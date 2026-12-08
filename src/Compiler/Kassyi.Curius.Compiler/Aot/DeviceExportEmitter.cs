@@ -574,6 +574,7 @@ internal static class DeviceExportEmitter
             AppendBoolProperty(writer, AttributeNames.Traits.StackOnly, traits.StackOnly);
             // [WHY] true is the attribute's default (a record of an older Curius has no key), so only false is written
             writer.AppendIf(!traits.MayThrow, $", {AttributeNames.Traits.MayThrow} = false");
+            AppendArrayProperty(writer, AttributeNames.Traits.StaticSharedMemorySites, traits.StaticSharedMemorySites);
         }
 
         writer.AppendLine("]");

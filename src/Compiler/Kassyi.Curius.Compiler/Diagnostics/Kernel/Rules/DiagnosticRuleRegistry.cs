@@ -34,6 +34,7 @@ internal static class DiagnosticRuleRegistry
         SharedMemoryWithoutCountRule.Instance,
         StackArrayEscapeRule.Instance,
         StaticMemberAccessRule.Instance,
+        StaticSharedMemoryTotalRule.Instance,
         StructLayoutRule.Instance,
         UnsupportedConstructRule.Instance,
         UserDefinedOperatorRule.Instance,

@@ -122,6 +122,59 @@ public static class NvccOutputParser
         }
     }
 
+    /// <summary>
+    /// Finds the ptxas error of an entry function whose static shared memory is above the 48 KB of a block
+    /// (<c>Entry function '_Z3foo' uses too much shared data (0x10004 bytes, 0xc000 max)</c>).
+    /// </summary>
+    /// <param name="text">The output of nvcc.</param>
+    /// <param name="entryFunction">The entry function as ptxas names it.</param>
+    /// <param name="usedBytes">The bytes the function uses.</param>
+    /// <param name="maxBytes">The bytes a block can have.</param>
+    public static bool TryFindSharedMemoryOverflow(string text, out string entryFunction, out long usedBytes,
+        out long maxBytes)
+    {
+        entryFunction = "";
+        usedBytes = 0;
+        maxBytes = 0;
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        const string Marker = "uses too much shared data (0x";
+        using var reader = new StringReader(text);
+        string? line;
+        while ((line = reader.ReadLine()) != null)
+        {
+            var marker = line.IndexOf(Marker, StringComparison.Ordinal);
+            if (marker < 0)
+            {
+                continue;
+            }
+
+            var numbers = line.Substring(marker + Marker.Length);
+            var usedEnd = numbers.IndexOf(" bytes, 0x", StringComparison.Ordinal);
+            var maxEnd = numbers.IndexOf(" max)", StringComparison.Ordinal);
+            if (usedEnd < 0 || maxEnd < usedEnd + " bytes, 0x".Length ||
+                !long.TryParse(numbers.Substring(0, usedEnd), System.Globalization.NumberStyles.AllowHexSpecifier,
+                    System.Globalization.CultureInfo.InvariantCulture, out usedBytes) ||
+                !long.TryParse(numbers.Substring(usedEnd + " bytes, 0x".Length, maxEnd - usedEnd - " bytes, 0x".Length),
+                    System.Globalization.NumberStyles.AllowHexSpecifier,
+                    System.Globalization.CultureInfo.InvariantCulture, out maxBytes))
+            {
+                continue;
+            }
+
+            const char Quote = '\'';
+            var nameStart = line.IndexOf(Quote, 0, marker);
+            var nameEnd = nameStart < 0 ? -1 : line.IndexOf(Quote, nameStart + 1, marker - nameStart - 1);
+            entryFunction = nameStart >= 0 && nameEnd > nameStart ? line.Substring(nameStart + 1, nameEnd - nameStart - 1) : "";
+            return true;
+        }
+
+        return false;
+    }
+
     public static IReadOnlyList<NativeCompilerWarning> ExtractWarnings(
         string output,
         string error,

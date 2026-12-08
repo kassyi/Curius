@@ -903,6 +903,12 @@
   messageFormat: "This {0} runs outside the scope of '{1}' in managed execution: {2}. The SharedMemory<T> declarations that it reaches get the buffer of another closed type there, while the GPU and the native CPU path give them the buffer of '{1}'."
   category: CuriusTranspiler
   defaultSeverity: Warning
+- name: StaticSharedMemoryAboveLimit
+  id: CURI0129
+  title: "A kernel has more than 48 KB of static shared memory"
+  messageFormat: "The kernel '{0}' uses at least {1} bytes of static shared memory ({2} declared in the kernel, {3} in the device functions it calls, {4} used by Curius), more than the {5} bytes that a block can have on every GPU; a count above 48 KB must be dynamic: give the SharedMemory<T> a count that is not a constant, and pass the bytes as sharedMemBytes"
+  category: CuriusTranspiler
+  defaultSeverity: Error
   isEnabledByDefault: true
 
 - name: StackLinqChainTooDeep

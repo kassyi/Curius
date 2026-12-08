@@ -145,6 +145,16 @@ internal static class NvccInvoker
         }
 
         RenamedIdentifierLogger.LogRenamedIdentifiers(log, result.StandardOutput, result.StandardError);
+
+        // [WHY] ptxas says only that the entry function uses too much shared data; the way out is Curius's (#695)
+        if (NvccOutputParser.TryFindSharedMemoryOverflow(result.StandardError, out var entry, out var used, out var max) ||
+            NvccOutputParser.TryFindSharedMemoryOverflow(result.StandardOutput, out entry, out used, out max))
+        {
+            log.LogError(
+                $"Curius: the kernel '{entry}' uses {used} bytes of static shared memory, more than the {max} bytes that a " +
+                "block can have on every GPU. Shared memory above 48 KB must be dynamic: give the SharedMemory<T> a " +
+                "count that is not a constant (a kernel parameter) and pass the bytes as sharedMemBytes.");
+        }
     }
 
     private static HashSet<string> CollectSuppressedSpillFunctions(
