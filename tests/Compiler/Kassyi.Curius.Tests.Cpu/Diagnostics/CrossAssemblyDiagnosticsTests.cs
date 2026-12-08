@@ -1195,6 +1195,65 @@ public class CrossAssemblyDiagnosticsTests
         return (diagnostics, generated);
     }
 
+    // #694: a device function of a library whose record says it reaches Gpu.SyncGrid, called from a kernel that is not
+    // cooperative (line 11, GridLib.Sync()); the block barrier of the other library function and the cooperative kernel
+    // are not reported
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryFunctionReachingSyncGrid_NonCooperativeKernel_ReportsCuri0030AtTheCall(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", null,
+            RoslynTestUtility.ReadTestCase(Folder + "GridBarrierLibrary.cs"));
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "GridBarrierConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 11, 13, 11, 27)],
+            diagnostics.Ranges(CuriusDiagnostics.SyncGridRequiresCooperativeKernel.Id));
+    }
+
+    // #694: a library without records is reported at the call (CURI0088); it is not guessed to reach a grid barrier
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_NonCooperativeKernel_ReportsNoCuri0030(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport,
+            RoslynTestUtility.ReadTestCase(Folder + "GridBarrierLibrary.cs"));
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "GridBarrierConsumer.cs"),
+            library);
+
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.SyncGridRequiresCooperativeKernel.Id));
+        Assert.NotEmpty(diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
+    // #694: a record of the current format that says the function reaches a grid barrier is reported at the call; a
+    // record of another format is not read for the answer (CURI0089 says so), so the call is not guessed to reach one
+    [Theory]
+    [InlineData("Cpu", 7, 1)]
+    [InlineData("Cuda", 7, 1)]
+    [InlineData("Cpu", 3, 0)]
+    [InlineData("Cuda", 3, 0)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryRecordReachingSyncGrid_NonCooperativeKernel_ReportsCuri0030OnlyForACompatibleRecord(
+        string dialect,
+        int formatVersion,
+        int expected)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenPrivateFrameRecord.cs", formatVersion: formatVersion)
+                .Replace("TRAITS", ", ManagedStateMachine = true, PrivateManagedFrame = true, ReachesGridBarrier = true",
+                    StringComparison.Ordinal));
+
+        var diagnostics = await RunAsync(dialect, ConsumerOfTwiceOnly(), library);
+
+        Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.SyncGridRequiresCooperativeKernel.Id).Count);
+    }
+
     private static Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string dialect, string consumer,
         Dictionary<string, string>? options, params MetadataReference[] libraries) =>
         RunAsync(dialect, DeviceLibraryBuilder.CreateConsumer(consumer, libraries), options);

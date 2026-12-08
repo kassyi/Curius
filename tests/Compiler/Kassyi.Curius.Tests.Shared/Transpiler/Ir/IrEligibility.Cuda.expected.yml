@@ -5125,6 +5125,9 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/ChainLibrary.cs", method: "LibMath.Quad", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Diagnostics/CrossAssembly/ConversionConsumer.cs", method: "ConsumerKernels.Take", reason: "OpaqueNode", detail: "Invalid/SimpleMemberAccessExpression", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/DeviceFunctionConsumer.cs", method: "ForwardKernels.Forward", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/GridBarrierLibrary.cs", method: "GridLib.BlockSync", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/GridBarrierLibrary.cs", method: "GridLib.BlockSync", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/GridBarrierLibrary.cs", method: "GridLib.Sync", reason: "Macro", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/HelperLibrary.cs", method: "LibMath.Helper", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/InnerLibrary.cs", method: "LibInner.Inc", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/Library.cs", method: "LibMath.Twice", reason: "None", count: 1}
@@ -5694,6 +5697,17 @@
 - {file: "TestCases/Diagnostics/SwitchSectionLocals.cu.cs", method: "SwitchSectionLocalDiagnosticKernels.TryHold", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/SwitchSectionLocals.cu.cs", method: "SwitchSectionLocalDiagnosticKernels.TryHold", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/SwitchSectionLocals.cu.cs", method: "SwitchSectionLocalDiagnosticKernels.TryHold", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Barrier", reason: "Macro", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.BlockOnly", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.BlockOnly", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Identity", reason: "Macro", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.One", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.One", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Ping", reason: "Macro", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Pong", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Pong", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Two", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Two", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/UniformDynamicSharedMemory.cu.cs", method: "UniformDynamicSharedMemoryKernels.Twice", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/UnimplementedIntrinsics.cu.cs", method: "Kernels.ArriveAndWait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/UnimplementedIntrinsics.cu.cs", method: "Kernels.ArriveAndWait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 2}

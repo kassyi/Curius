@@ -5,6 +5,7 @@ internal static class DiagnosticRuleRegistry
     public static readonly ImmutableArray<IValidationRule> Rules = ImmutableArray.Create<IValidationRule>(
         ActiveMaskScopeRule.Instance,
         CallTargetRule.Instance,
+        CooperativeReachRule.Instance,
         CopyAsyncRule.Instance,
         CppReservedIdentifierRule.Instance,
         DelegateRepresentationRule.Instance,
