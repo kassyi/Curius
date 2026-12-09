@@ -1,0 +1,297 @@
+#nullable enable
+using Kassyi.Curius.Compiler.Targets;
+using Kassyi.Curius.Runtime;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
+
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
+
+/// <summary>
+/// The constant launch arguments that a generated launcher rejects on every path, reported when the project is built
+/// (CURI0130, CURI0131; #1180). The analyzer runs on the compilation that the generator output joined, because the
+/// launchers are generated.
+/// </summary>
+[Category(TestCategory.Compiler)]
+[TestTarget(ExecutionTarget.CpuExecution)]
+public class LaunchArgumentAnalyzerTests
+{
+    private const string Cases = "Analyzers/LaunchArgumentCases.cs";
+    private const string ArchitecturesKey = "build_property.CuriusTargetArchitectures";
+
+    // Fill has no static shared memory but the 4 bytes of the launch epoch; Staged has a 32 KB declaration as well
+    private const string KernelSource = """
+        using Kassyi.Curius.Core;
+
+        public static partial class Kernels
+        {
+            [GpuKernel]
+            public static void Fill(int[] data)
+            {
+                data[ThreadIndex.X] = 1;
+            }
+
+            [GpuKernel]
+            public static void Staged(float[] data)
+            {
+                var tile = new SharedMemory<float>(8192);
+                tile[0] = data[0];
+                data[ThreadIndex.X] = (int)tile[0];
+            }
+
+            [GpuKernel(AllowOversizedSharedMemory = true)]
+            public static void Big(int[] data)
+            {
+                data[ThreadIndex.X] = 1;
+            }
+        }
+
+        """;
+
+    // Each constant that the launch rejects is reported at its argument, the block of too many threads at the argument
+    // list, on both dialects: the dimension limits are the same on every path
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task LaunchArgument_ConstantsOutOfRange_ReportAtTheArgument(string dialect)
+    {
+        var source = RoslynTestUtility.ReadTestCase(Cases);
+
+        var diagnostics = await RunAsync(source, dialect);
+
+        Assert.Equal(
+            [
+                Range(source, "blockDimX: 2048"),
+                Range(source, "blockDimZ: 66"),
+                Range(source, "gridDimY: 70000"),
+                Range(source, "gridDimX: 0"),
+                Range(source, "(data, blockDimX: 64, blockDimY: 32)"),
+                Range(source, "(data, blockDimX: 1024, blockDimY: 2, blockDimZ: z)"),
+                Range(source, "gridDimX: uint.MaxValue"),
+                Range(source, "gridDimX: 2147483648u"),
+                Range(source, "gridDimX: unchecked((uint)-1)"),
+                Range(source, "blockDimX: Wide"),
+                Range(source, "blockDimX: 2049"),
+                Range(source, "blockDimX: 4096"),
+                Range(source, "blockDimZ: 67")
+            ],
+            diagnostics.Select(static d => ToRange(d)).ToArray());
+        Assert.All(diagnostics, static d =>
+        {
+            Assert.Equal(CuriusDiagnostics.LaunchArgumentOutOfRange.Id, d.Id);
+            Assert.Equal(DiagnosticSeverity.Error, d.Severity);
+        });
+    }
+
+    // The words are those of the run-time check, so the build and the run say the same thing
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LaunchArgument_Messages_NameTheKernelTheValueAndTheLimit()
+    {
+        var source = RoslynTestUtility.ReadTestCase(Cases);
+
+        var messages = (await RunAsync(source, "Cpu")).Select(static d => d.GetMessage()).ToArray();
+
+        Assert.Equal("The launch of 'Kernels.Fill' always fails: blockDimX is 2048; a block can have at most 1024 threads in x",
+            messages[0]);
+        Assert.Equal("The launch of 'Kernels.Fill' always fails: blockDimZ is 66; a block can have at most 64 threads in z",
+            messages[1]);
+        Assert.Equal("The launch of 'Kernels.Fill' always fails: gridDimY is 70000; a grid can have at most 65535 blocks in y",
+            messages[2]);
+        Assert.Equal("The launch of 'Kernels.Fill' always fails: gridDimX is 0; every launch dimension must be at least 1",
+            messages[3]);
+        Assert.Equal("The launch of 'Kernels.Fill' always fails: a block of 64 x 32 x 1 threads exceeds the 1024 threads per block of every GPU",
+            messages[4]);
+        Assert.Equal("The launch of 'Kernels.Fill' always fails: the block dimensions that are constants multiply to 2048, more than the 1024 threads per block of every GPU",
+            messages[5]);
+        Assert.Equal("The launch of 'Imported.Scale' always fails: blockDimZ is 67; a block can have at most 64 threads in z",
+            messages[12]);
+    }
+
+    // The limits themselves, a block of 32 x 32, values that are read at run time, and arguments that are left out
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task LaunchArgument_ValuesAtTheLimits_ReportNothingInAccepted(string dialect)
+    {
+        var source = RoslynTestUtility.ReadTestCase(Cases);
+        var accepted = source.IndexOf("public static class Accepted", StringComparison.Ordinal);
+
+        var diagnostics = await RunAsync(source, dialect);
+
+        Assert.DoesNotContain(diagnostics, d => d.Location.SourceSpan.Start > accepted);
+    }
+
+    // The per-block shared memory of a launch: the strictest target GPU (dynamic plus the static bytes of the kernel on
+    // the CUDA dialect, the dynamic bytes alone on the CPU paths), the largest target GPU, and PTX or an unknown
+    // architecture, whose GPUs the table may not know
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    // The default targets (sm_86 SASS and compute_86 PTX): 99 KB less the 4 bytes of the epoch
+    [InlineData("Cuda", null, "Fill", 101372, null)]
+    [InlineData("Cuda", null, "Fill", 101373, "CURI0131")]
+    [InlineData("Cuda", null, "Fill", 300000, "CURI0131")]
+    [InlineData("Cuda", "compute_86,sm_86", "Fill", 101372, null)]
+    [InlineData("Cuda", "compute_86,sm_86", "Fill", 101373, "CURI0130")]
+    // 163 KB is the largest limit of sm_80 and sm_86
+    [InlineData("Cuda", "compute_80,sm_80;compute_86,sm_86", "Fill", 166908, "CURI0131")]
+    [InlineData("Cuda", "compute_80,sm_80;compute_86,sm_86", "Fill", 166909, "CURI0130")]
+    [InlineData("Cuda", "compute_86,sm_86;compute_130,sm_130", "Fill", 300000, "CURI0131")]
+    // 227 KB, and the oversized 327 KB of a kernel that allows it
+    [InlineData("Cuda", "compute_107,sm_107", "Fill", 232444, null)]
+    [InlineData("Cuda", "compute_107,sm_107", "Fill", 232445, "CURI0130")]
+    [InlineData("Cuda", "compute_107,sm_107", "Big", 300000, null)]
+    [InlineData("Cuda", "compute_107,sm_107", "Big", 334844, null)]
+    [InlineData("Cuda", "compute_107,sm_107", "Big", 334845, "CURI0130")]
+    // 32 KB of static shared memory and the epoch of Staged are in the CUDA total
+    [InlineData("Cuda", "compute_86,sm_86", "Staged", 68604, null)]
+    [InlineData("Cuda", "compute_86,sm_86", "Staged", 68605, "CURI0130")]
+    [InlineData("Cuda", null, "Staged", 68605, "CURI0131")]
+    // The CPU launch check counts the dynamic bytes alone, whatever PTX the fatbin carries
+    [InlineData("Cpu", null, "Fill", 101376, null)]
+    [InlineData("Cpu", null, "Fill", 101377, "CURI0130")]
+    [InlineData("Cpu", null, "Fill", 300000, "CURI0130")]
+    [InlineData("Cpu", "compute_86,sm_86", "Staged", 68605, null)]
+    [InlineData("Cpu", "compute_130,sm_130", "Fill", 300000, null)]
+    public async Task LaunchArgument_SharedMemory_ReportsByTheLimitsOfTheTargets(string dialect, string? architectures,
+        string kernel, int bytes, string? expectedId)
+    {
+        var call = $"sharedMemBytes: {bytes}";
+        var source = KernelSource + CallerSource(kernel, call);
+
+        var diagnostics = await RunAsync(source, dialect, architectures);
+
+        if (expectedId is null)
+        {
+            Assert.Empty(diagnostics);
+            return;
+        }
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal(expectedId, diagnostic.Id);
+        Assert.Equal(Range(source, call), ToRange(diagnostic));
+        Assert.Equal(expectedId == "CURI0130" ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning, diagnostic.Severity);
+    }
+
+    // The sizes in the warning: the total, its dynamic and static parts, and the strictest GPU
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LaunchArgument_SharedMemoryAboveStrictestTarget_WarningNamesTheParts()
+    {
+        var source = KernelSource + CallerSource("Staged", "sharedMemBytes: 70000");
+
+        var diagnostics = await RunAsync(source, "Cuda");
+
+        Assert.Equal(
+            "The launch of 'Kernels.Staged' requests 102772 bytes of shared memory per block (70000 dynamic plus 32772 static), " +
+            "more than the 101376 bytes of the target GPU sm_86 (CuriusTargetArchitectures); that GPU rejects the launch",
+            Assert.Single(diagnostics).GetMessage());
+    }
+
+    // The error of a launch that no target has: both parts and the largest limit
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LaunchArgument_SharedMemoryAboveEveryTarget_ErrorNamesTheParts()
+    {
+        var source = KernelSource + CallerSource("Staged", "sharedMemBytes: 70000");
+
+        var diagnostics = await RunAsync(source, "Cuda", "compute_86,sm_86");
+
+        Assert.Equal(
+            "The launch of 'Kernels.Staged' always fails: the 102772 bytes of shared memory per block " +
+            "(70000 dynamic plus 32772 static) are more than the 101376 bytes of every target GPU (CuriusTargetArchitectures)",
+            Assert.Single(diagnostics).GetMessage());
+    }
+
+    // The shared memory of a launch that leaves sharedMemBytes out, or reads it at run time, is not judged
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("")]
+    [InlineData("sharedMemBytes: bytes")]
+    public async Task LaunchArgument_SharedMemoryNotConstant_ReportsNothing(string argument)
+    {
+        var source = KernelSource + CallerSource("Fill", argument, "uint bytes");
+
+        var diagnostics = await RunAsync(source, "Cuda", "compute_86,sm_86");
+
+        Assert.Empty(diagnostics);
+    }
+
+    // The limits of the build and of the run are one set of numbers
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void LaunchDimensionLimits_RunTimeCheck_RejectsExactlyWhatTheBuildReports()
+    {
+        uint[] maxima =
+        [
+            LaunchLimits.MaxGridDimX, LaunchLimits.MaxGridDimYZ, LaunchLimits.MaxGridDimYZ,
+            LaunchLimits.MaxBlockDimXY, LaunchLimits.MaxBlockDimXY, LaunchLimits.MaxBlockDimZ
+        ];
+        Assert.Equal(LaunchLimits.MaxThreadsPerBlock, (uint)LaunchDimensionLimits.MaxThreadsPerBlock);
+
+        for (var axis = 0; axis < LaunchDimensionLimits.Count; axis++)
+        {
+            Assert.Equal(maxima[axis], (uint)LaunchDimensionLimits.GetMax(axis));
+            Assert.Null(LaunchDimensionLimits.Describe(axis, maxima[axis]));
+            foreach (var value in new[] { 0L, maxima[axis] + 1L })
+            {
+                var dimensions = new uint[] { 1, 1, 1, 1, 1, 1 };
+                dimensions[axis] = (uint)value;
+                var exception = Assert.Throws<ArgumentOutOfRangeException>(() => LaunchLimits.CheckLaunch(
+                    dimensions[0], dimensions[1], dimensions[2], dimensions[3], dimensions[4], dimensions[5], "K.Name"));
+                Assert.Contains(LaunchDimensionLimits.Describe(axis, value)!, exception.Message, StringComparison.Ordinal);
+            }
+        }
+    }
+
+    private static string CallerSource(string kernel, string argument, string parameters = "") =>
+        $$"""
+
+        public static class Caller
+        {
+            public static void Run({{(parameters.Length == 0 ? "" : parameters)}})
+            {
+                Kernels.Launch{{kernel}}({{(kernel == "Staged" ? "new float[1]" : "new int[1]")}}, gridDimX: 1, blockDimX: 32{{(argument.Length == 0 ? "" : ", " + argument)}});
+            }
+        }
+
+        """;
+
+    // Runs the generator, then the analyzer on the compilation with the launchers
+    private static async Task<ImmutableArray<Diagnostic>> RunAsync(string source, string dialect,
+        string? architectures = null)
+    {
+        Dictionary<string, string>? options = architectures is null
+            ? null
+            : new Dictionary<string, string> { [ArchitecturesKey] = architectures };
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect, options);
+        var analyzerOptions = new AnalyzerOptions(
+            ImmutableArray<AdditionalText>.Empty,
+            new TestAnalyzerConfigOptionsProvider(dialect, options));
+
+        var diagnostics = await output
+            .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new LaunchArgumentAnalyzer()), analyzerOptions)
+            .GetAnalyzerDiagnosticsAsync();
+        return diagnostics
+            .Where(static d => d.Id is "CURI0130" or "CURI0131")
+            .OrderBy(static d => d.Location.SourceSpan.Start)
+            .ToImmutableArray();
+    }
+
+    private static (int StartLine, int StartColumn, int EndLine, int EndColumn) ToRange(Diagnostic diagnostic)
+    {
+        var span = diagnostic.Location.GetLineSpan().Span;
+        return (span.Start.Line + 1, span.Start.Character + 1, span.End.Line + 1, span.End.Character + 1);
+    }
+
+    // The range of the one place where the text occurs
+    private static (int StartLine, int StartColumn, int EndLine, int EndColumn) Range(string source, string text)
+    {
+        var start = source.IndexOf(text, StringComparison.Ordinal);
+        Assert.True(start >= 0, $"'{text}' is not in the source");
+        Assert.Equal(start, source.LastIndexOf(text, StringComparison.Ordinal));
+        var span = SourceText.From(source).Lines.GetLinePositionSpan(new TextSpan(start, text.Length));
+        return (span.Start.Line + 1, span.Start.Character + 1, span.End.Line + 1, span.End.Character + 1);
+    }
+}

@@ -911,6 +911,22 @@
   defaultSeverity: Error
   isEnabledByDefault: true
 
+- name: LaunchArgumentOutOfRange
+  id: CURI0130
+  title: "A constant launch argument makes the launch fail"
+  messageFormat: "The launch of '{0}' always fails: {1}"
+  category: CuriusTranspiler
+  defaultSeverity: Error
+  isEnabledByDefault: true
+
+- name: LaunchSharedMemoryAboveTarget
+  id: CURI0131
+  title: "A launch asks for more shared memory than a target GPU has"
+  messageFormat: "The launch of '{0}' requests {1} bytes of shared memory per block ({2} dynamic plus {3} static), more than the {4} bytes of the target GPU {5} (CuriusTargetArchitectures); that GPU rejects the launch"
+  category: CuriusTranspiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
 - name: StackLinqChainTooDeep
   id: SLQ0001
   title: "StackLinq method chain is too deep"
