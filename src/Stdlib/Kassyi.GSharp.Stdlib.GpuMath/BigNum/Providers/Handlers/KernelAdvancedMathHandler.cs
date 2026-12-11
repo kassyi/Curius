@@ -207,10 +207,11 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
     /// <inheritdoc />
     bool IGpuAdvancedMathProvider.TryApproximateInverseSqrtLadderMega(GpuWorkspace workspace,
-        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, int marginWords, BigInteger seed)
+        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, int marginWords, BigInteger seed,
+        ReadOnlySpan<uint> topWords)
     {
         CooperativeMegaKernelLauncher.InverseSqrtLadderMega(
-            this, workspace, targetOperand, resultBuffer, marginWords, seed);
+            this, workspace, targetOperand, resultBuffer, marginWords, seed, topWords);
         return true;
     }
 

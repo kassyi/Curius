@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 /// shapes of its one or two launches, the check of the residual, and the routing of the flag.
 /// </summary>
 [TestTarget(ExecutionTarget.GpuExecution)]
-public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
+public partial class InverseSqrtLadderKernelTests(ITestOutputHelper output)
 {
     /// <summary>
     /// The operand words <c>h</c> and margin words <c>m</c> of the injected-seed check: <c>h</c> from 1 to 32 and
@@ -57,6 +57,25 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         return data;
     }
 
+    /// <summary>
+    /// The splits of the levels between the host, the launch of one block and the launch of the grid that the checks
+    /// run
+    /// under, as the longest transform in points that the host and the block take: the two launches of the device alone
+    /// (nothing on the host, the block up to 1024 points, or up to 8 so that most levels run on the grid), the host's
+    /// first levels with a launch of the block after them or none, the default split, and a host that takes the levels
+    /// of the 1024-point launch as well.
+    /// </summary>
+    private static readonly (int HostMaxLength, int SingleBlockLength)[] SplitVariants =
+    [
+        (0, 1024),
+        (0, 8),
+        (8, 1024),
+        (8, 8),
+        (64, 512),
+        (512, 512),
+        (1024, 512),
+    ];
+
     // The words of value from firstWord on, count words
     private static BigInteger Words(BigInteger value, int firstWord, int count) =>
         (value >> (32 * firstWord)) & ((BigInteger.One << (32 * count)) - 1);
@@ -70,6 +89,10 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         var index = Array.FindIndex(levels, level => level.Length > maxLength);
         return index < 0 ? levels.Length : index;
     }
+
+    // The levels that run on the host: those of at most hostMaxLength points at the start of the ladder (0 runs none)
+    private static int HostLevelCount(InverseSqrtLadderSchedule schedule, int hostMaxLength) =>
+        FirstLevelAbove(schedule, hostMaxLength);
 
     // The operands the model is run on: the extremes of the range, an exact square and random values
     private static List<(string Name, BigInteger Value)> KernelOperands(int operandWords, Random random, bool wide)
@@ -99,13 +122,15 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         private readonly int? _minWords = CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride;
         private readonly int? _singleBlockLength =
             CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride;
+        private readonly int? _hostMaxLength = CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride;
         private readonly bool? _check = CooperativeMegaKernelLauncher.InverseSqrtLadderCheckOverride;
         private readonly GpuBigUInt? _trace = CooperativeMegaKernelLauncher.InverseSqrtLadderTraceOverride;
 
         public LadderOverrides(int? minWords, int? singleBlockLength = null, bool? check = true,
-            GpuBigUInt? trace = null)
+            GpuBigUInt? trace = null, int? hostMaxLength = null)
         {
             CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride = minWords;
+            CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride = hostMaxLength;
             CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride = singleBlockLength;
             CooperativeMegaKernelLauncher.InverseSqrtLadderCheckOverride = check;
             CooperativeMegaKernelLauncher.InverseSqrtLadderTraceOverride = trace;
@@ -114,39 +139,53 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         public void Dispose()
         {
             CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride = _minWords;
+            CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride = _hostMaxLength;
             CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride = _singleBlockLength;
             CooperativeMegaKernelLauncher.InverseSqrtLadderCheckOverride = _check;
             CooperativeMegaKernelLauncher.InverseSqrtLadderTraceOverride = _trace;
         }
     }
 
-    // The shapes of the launches of the last ladder run: the first launch is one block over the levels up to
-    // firstFullLevel, the second the shape of the widest level over the rest, or none when every level is in the first
+    // The launches of the last ladder run: the levels of at most hostMaxLength points ran on the host; the launch of
+    // one block follows over the levels up to singleBlockMaxLength points, the second launch has the shape of the
+    // widest level over the rest. A launch with no level left for it is absent, and a ladder that ran on the host to
+    // its end launched nothing.
     private static void AssertLaunchShapes(GpuWorkspace workspace, InverseSqrtLadderSchedule schedule,
-        int singleBlockMaxLength, string where)
+        int hostMaxLength, int singleBlockMaxLength, string where)
     {
         var levels = schedule.Levels.ToArray();
-        var firstFull = FirstLevelAbove(schedule, singleBlockMaxLength);
+        var hostLevels = HostLevelCount(schedule, hostMaxLength);
+        var firstFull = Math.Max(hostLevels, FirstLevelAbove(schedule, singleBlockMaxLength));
         var shapes = workspace.LastInverseSqrtLadderLaunchShapes;
+        Assert.True(shapes.HostLevels == hostLevels,
+            $"{where}: {shapes.HostLevels} levels ran on the host, not {hostLevels}");
 
-        var singleBlock = shapes.SingleBlock;
-        var singleBlockLength = levels[firstFull - 1].Length;
-        Assert.True(singleBlock.GridDim == 1, $"{where}: the first launch has {singleBlock.GridDim} blocks");
-
-        // Up to 1024 points a thread owns at most two points of a pass; the two-pass transforms above that length
-        // loop over the rows of the block, and the result of the run is what shows they are right
-        if (singleBlockLength <= 1024)
+        if (firstFull == hostLevels)
         {
-            Assert.True(singleBlockLength <= 2 * singleBlock.BlockDim,
-                $"{where}: {singleBlockLength} points do not fit 2 x {singleBlock.BlockDim} threads");
+            Assert.True(shapes.SingleBlock is null, $"{where}: a launch of one block although no level is left for it");
         }
+        else
+        {
+            var singleBlock = shapes.SingleBlock
+                ?? throw new InvalidOperationException($"{where}: no launch of one block");
+            var singleBlockLength = levels[firstFull - 1].Length;
+            Assert.True(singleBlock.GridDim == 1, $"{where}: the first launch has {singleBlock.GridDim} blocks");
 
-        Assert.Equal(CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(singleBlockLength),
-            singleBlock.SharedMemBytes);
+            // Up to 1024 points a thread owns at most two points of a pass; the two-pass transforms above that length
+            // loop over the rows of the block, and the result of the run is what shows they are right
+            if (singleBlockLength <= 1024)
+            {
+                Assert.True(singleBlockLength <= 2 * singleBlock.BlockDim,
+                    $"{where}: {singleBlockLength} points do not fit 2 x {singleBlock.BlockDim} threads");
+            }
+
+            Assert.Equal(CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(singleBlockLength),
+                singleBlock.SharedMemBytes);
+        }
 
         if (firstFull == levels.Length)
         {
-            Assert.True(shapes.Full is null, $"{where}: a second launch although every level fits one block");
+            Assert.True(shapes.Full is null, $"{where}: a second launch although every level is before it");
             return;
         }
 
@@ -214,14 +253,14 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
             foreach (var (seedName, seed) in seeds)
             {
                 var model = InverseSqrtLadderReference.Run(operand, schedule, seed);
-                foreach (int? singleBlockLength in new int?[] { null, 8 })
+                foreach (var (hostMaxLength, singleBlockLength) in SplitVariants)
                 {
                     var where = $"h={operandWords} m={marginWords} {operandName} seed {seedName} "
-                        + $"single-block length {singleBlockLength}";
+                        + $"host length {hostMaxLength} single-block length {singleBlockLength}";
                     using var operandBuffer = GpuBigUInt.FromBigInteger(workspace, operand, operandWords);
                     using var result = new GpuBigUInt(workspace, operandWords + marginWords);
                     using var trace = GpuBigUInt.FromBigInteger(workspace, AllOnes(traceWords + 4), traceWords + 4);
-                    using var scope = new LadderOverrides(null, singleBlockLength, check: true, trace);
+                    using var scope = new LadderOverrides(null, singleBlockLength, check: true, trace, hostMaxLength);
                     var runsBefore = workspace.InverseSqrtLadderRuns;
 
                     var ran = handler.TryApproximateInverseSqrtLadderMega(
@@ -245,7 +284,7 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
                     }
 
                     Assert.True(x == model.X, $"{where}: x differs from the model");
-                    AssertLaunchShapes(workspace, schedule, singleBlockLength ?? 1024, where);
+                    AssertLaunchShapes(workspace, schedule, hostMaxLength, singleBlockLength, where);
                 }
             }
         }
@@ -255,8 +294,9 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
     // floor and within 16 of the result of the Newton-Raphson kernel, and each call is one ladder run. The break
     // shapes pin the number of the launches and the parity of the levels of the first launch; h = 511 puts the top of
     // the ladder at exactly 1024 points.
-    // mutant: CooperativeMegaKernelLauncher.cs:FirstLevelAbove `levels[i].Length > maxLength` -> `>= maxLength`
-    //         (h = 511: the first launch has 8 levels and a second launch appears; the values are the same)
+    // mutant: CooperativeMegaKernelLauncher.cs:CountLevelsUpTo `levels[i].Length > maxLength` -> `>= maxLength`
+    //         (h = 511 with the device alone, host length 0: the first launch has 8 levels and a second launch
+    //         appears; the values are the same)
     // mutant: GpuBigIntSqrtKernels.cu.cs:InverseSqrtLadderMegaKernel `(level & 1) == 0 ? y0 : y1` ->
     //         `((level - dims.LadderFirstLevel) & 1) == 0 ? y0 : y1` (an odd count of levels in the first launch:
     //         h = 512, 1022; equal for 700 and 1100)
@@ -301,13 +341,13 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
             using var newton = new GpuBigUInt(workspace, operandWords + marginWords);
 
             var laddersBefore = workspace.InverseSqrtLadderRuns;
-            using (new LadderOverrides(minWords: 2))
+            using (new LadderOverrides(minWords: 2, singleBlockLength: 1024, hostMaxLength: 0))
             {
                 GpuBigIntDivRem.ApproximateInverseSqrt(operandBuffer, ladder, marginWords);
             }
 
             Assert.Equal(laddersBefore + 1, workspace.InverseSqrtLadderRuns);
-            AssertLaunchShapes(workspace, schedule, 1024, where);
+            AssertLaunchShapes(workspace, schedule, 0, 1024, where);
             using (new LadderOverrides(minWords: null))
             {
                 var runsBefore = workspace.InverseSqrtLadderRuns;
@@ -327,7 +367,8 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
 
         // The layouts of the one-block launch: the levels of the first launch hold rows of both the packed layout
         // and the column layout when the ladder has levels above 256 points
-        var singleBlockShape = workspace.LastInverseSqrtLadderLaunchShapes.SingleBlock;
+        var singleBlockShape = workspace.LastInverseSqrtLadderLaunchShapes.SingleBlock
+            ?? throw new InvalidOperationException("the ladder ran no launch of one block");
         var firstLaunchLengths = lengths.Take(firstFull).ToArray();
         if (firstLaunchLengths.Max() >= 512)
         {
@@ -364,13 +405,13 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
             using var operandBuffer = GpuBigUInt.FromBigInteger(workspace, operand, operandWords);
             using var ladder = new GpuBigUInt(workspace, operandWords + marginWords);
 
-            using (new LadderOverrides(minWords: 2, singleBlockLength))
+            using (new LadderOverrides(minWords: 2, singleBlockLength, hostMaxLength: 0))
             {
                 GpuBigIntDivRem.ApproximateInverseSqrt(operandBuffer, ladder, marginWords);
             }
 
             Assert.True(ladder.ToBigInteger() == model.X, $"{where}: x differs from the model");
-            AssertLaunchShapes(workspace, schedule, singleBlockLength, where);
+            AssertLaunchShapes(workspace, schedule, 0, singleBlockLength, where);
             var firstFull = FirstLevelAbove(schedule, singleBlockLength);
             Assert.True(schedule.Levels[firstFull - 1].Length > 1024, $"{where}: no level above 1024 in one block");
         }
@@ -400,12 +441,20 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.SadPath)]
-    [InlineData(34, 1, 0, "R is negative")]
-    [InlineData(40, -1, 0, "D is too wide")]
-    [InlineData(39, -1, 1, "D is too wide at the second level only")]
-    [InlineData(34, -1, -1, "the seed is at the edge of the contract")]
+    [InlineData(34, 1, 0, "R is negative", 0)]
+    [InlineData(40, -1, 0, "D is too wide", 0)]
+    [InlineData(39, -1, 1, "D is too wide at the second level only", 0)]
+    [InlineData(34, -1, -1, "the seed is at the edge of the contract", 0)]
+    [InlineData(34, 1, 0, "R is negative on the host", CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLength)]
+    [InlineData(40, -1, 0, "D is too wide on the host", CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLength)]
+    [InlineData(39, -1, 1, "D is too wide at the second level only, on the host",
+        CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLength)]
+    [InlineData(34, -1, -1, "the seed is at the edge of the contract, on the host",
+        CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLength)]
+    [InlineData(39, -1, 1, "D is too wide at the second level, the last of the host's two before the device's", 8)]
+    [InlineData(34, -1, -1, "the seed is at the edge of the contract, with the device's levels after the host's", 8)]
     public void InverseSqrtLadder_SeedAtTheContractBound_ReportsOnlyOutsideIt(int distanceBits, int direction,
-        int firstBrokenLevel, string breaks)
+        int firstBrokenLevel, string breaks, int hostMaxLength)
     {
         CudaCapability.EnsureGpuAvailable();
         const int OperandWords = 8;
@@ -425,7 +474,7 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
         using var operandBuffer = GpuBigUInt.FromBigInteger(workspace, operand, OperandWords);
         using var result = new GpuBigUInt(workspace, OperandWords + MarginWords);
-        using var scope = new LadderOverrides(null, check: true);
+        using var scope = new LadderOverrides(null, check: true, hostMaxLength: hostMaxLength);
         // The provider of the process: its twiddle tables belong to the CUDA context and are reused by transform length
         IGpuAdvancedMathProvider handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
 
@@ -447,8 +496,8 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
     // square root, which runs the Newton-Raphson kernel; each ladder call counts once.
     // mutant: GpuBigIntDivRem.Sqrt.cs:TryApproximateInverseSqrtLadder `n < minWords` -> `n <= minWords`
     //         (the row with the word count equal to the flag)
-    // mutant: GpuBigIntDivRem.Sqrt.cs:TryApproximateInverseSqrtLadder
-    //         `actualBits < 32 * n - 1` -> `actualBits < 32 * n - 2`
+    // mutant: GpuBigIntDivRem.Sqrt.cs:TryLeadingBitsOfNormalized
+    //         `highest < 1u << 30` -> `highest < 1u << 29`
     //         (the operand of bit length 32n - 2)
     // mutant: GpuBigIntDivRem.Sqrt.cs:TryApproximateInverseSqrtLadder `n < 2` removed (one word)
     [SkippableFact]

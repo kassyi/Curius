@@ -77,10 +77,12 @@ public interface IGpuAdvancedMathProvider
     /// <param name="marginWords">The extra words of precision above the operand size.</param>
     /// <param name="seed">The first <c>Y</c> of two words, <c>0 &lt;= Y*(2) - seed &lt;= 2^34</c> for
     /// <c>Y*(2) = floor(2^(16n + 62) / sqrt(a))</c>.</param>
+    /// <param name="topWords">The top words of the operand, lowest word first, when the caller has read them already;
+    /// the ladder reads the words that its host levels need from the device when they are fewer.</param>
     /// <returns><see langword="true"/> when the provider ran the ladder; <see langword="false"/> when it has none, and
     /// the caller runs <see cref="ApproximateInverseSqrtMega"/>.</returns>
     internal bool TryApproximateInverseSqrtLadderMega(GpuWorkspace workspace, GpuBigUInt targetOperand,
-        GpuBigUInt resultBuffer, int marginWords, BigInteger seed) => false;
+        GpuBigUInt resultBuffer, int marginWords, BigInteger seed, ReadOnlySpan<uint> topWords = default) => false;
 
     /// <summary>
     /// Corrects an integer square root estimate <c>r</c> of <c>a</c> to <c>floor(sqrt(a))</c>.

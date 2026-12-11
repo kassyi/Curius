@@ -540,9 +540,10 @@ public class GpuWorkspace : IGpuResourceScope
         _launchRecord.LastInverseSqrtLadderLaunchShapes;
 
     internal void RecordInverseSqrtLadderLaunchShapes(
-        BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape singleBlock,
-        BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape? full) =>
-        _launchRecord.RecordInverseSqrtLadderLaunchShapes(singleBlock, full);
+        BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape? singleBlock,
+        BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape? full,
+        int hostLevels) =>
+        _launchRecord.RecordInverseSqrtLadderLaunchShapes(singleBlock, full, hostLevels);
 
     internal BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape LastReciprocalMegaLaunchShape =>
         _launchRecord.LastReciprocalMegaLaunchShape;

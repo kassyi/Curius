@@ -286,9 +286,10 @@ public sealed class GSharpKernelProvider : IGpuExecutionProvider
 
     /// <inheritdoc />
     bool IGpuAdvancedMathProvider.TryApproximateInverseSqrtLadderMega(GpuWorkspace workspace,
-        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, int marginWords, BigInteger seed) =>
+        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, int marginWords, BigInteger seed,
+        ReadOnlySpan<uint> topWords) =>
         AdvancedMathProvider.TryApproximateInverseSqrtLadderMega(workspace, targetOperand, resultBuffer, marginWords,
-            seed);
+            seed, topWords);
 
     /// <inheritdoc />
     public void SqrtFloorCorrection(GpuWorkspace workspace, GpuBigUInt operand, GpuBigUInt rootSquared,

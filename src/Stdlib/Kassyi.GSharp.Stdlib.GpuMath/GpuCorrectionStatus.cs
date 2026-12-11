@@ -82,6 +82,9 @@ internal sealed class GpuCorrectionStatus : IDisposable
     private int _pending;
     private int _reported;
     private int _reportedDomainErrors;
+    private int _hostFailures;
+    private int _hostFailuresDescribed;
+    private uint _hostFailureCode;
     private int _readsInFlight;
     private int _slotAbandoned;
     private int _slotReleased;
@@ -136,6 +139,20 @@ internal sealed class GpuCorrectionStatus : IDisposable
     /// after the launch.
     /// </summary>
     public void MarkPending() => Volatile.Write(ref _pending, 1);
+
+    /// <summary>
+    /// Records a failure that the host found itself, as a kernel that adds to the device count does: the next read of
+    /// the stream throws it with the description of <paramref name="code"/>. The host count is added to the device
+    /// count, so that every failure is reported once.
+    /// </summary>
+    /// <param name="code">The code of the failing operation, one of the codes of
+    /// <see cref="GpuBigIntDivRemKernels"/>.</param>
+    public void ReportHostFailure(uint code)
+    {
+        Volatile.Write(ref _hostFailureCode, code);
+        Interlocked.Increment(ref _hostFailures);
+        MarkPending();
+    }
 
     /// <summary>
     /// When a correction may have run since the previous check, enqueues the asynchronous copy of the device words into
@@ -199,8 +216,14 @@ internal sealed class GpuCorrectionStatus : IDisposable
     public unsafe void EndRead()
     {
         var words = (uint*)_slot;
-        var count = (int)Volatile.Read(ref words[0]);
-        var code = Volatile.Read(ref words[1]);
+        var hostFailures = Volatile.Read(ref _hostFailures);
+        var count = (int)Volatile.Read(ref words[0]) + hostFailures;
+
+        // The code of the last failure: the host's when it found one since the previous report, else the device's
+        var code = hostFailures > Volatile.Read(ref _hostFailuresDescribed)
+            ? Volatile.Read(ref _hostFailureCode)
+            : Volatile.Read(ref words[1]);
+        Volatile.Write(ref _hostFailuresDescribed, hostFailures);
         var domainCount = (int)Volatile.Read(ref words[GpuDomainErrors.CountWord]);
         var domainCode = Volatile.Read(ref words[GpuDomainErrors.CodeWord]);
         FinishRead();

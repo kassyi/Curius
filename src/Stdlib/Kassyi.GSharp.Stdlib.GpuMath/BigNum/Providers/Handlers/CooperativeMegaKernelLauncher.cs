@@ -29,12 +29,21 @@ internal static class CooperativeMegaKernelLauncher
     }
 
     /// <summary>
-    /// The longest transform, in points, of a level of the inverse square root ladder that the first launch runs in
-    /// one block; the levels above it run on the grid of the widest level.
+    /// The longest transform, in points, of a level of the inverse square root ladder that runs on the host: the
+    /// levels of at most 255 words take less time in <see cref="BigInteger"/> than in a launch of the kernel. The
+    /// longer levels run on the grid of the widest level.
     /// </summary>
-    internal const int InverseSqrtLadderSingleBlockMaxLength = GpuBigIntNttKernels.SharedRowMaxTransformLength;
+    internal const int InverseSqrtLadderHostMaxLength = 512;
+
+    /// <summary>
+    /// The longest transform, in points, of a level of the inverse square root ladder that the launch of one block runs
+    /// after the levels of the host; the levels above it run on the grid of the widest level. It is the host's longest
+    /// transform, so that no level runs in one block by default.
+    /// </summary>
+    internal const int InverseSqrtLadderSingleBlockMaxLength = InverseSqrtLadderHostMaxLength;
 
     private static readonly AsyncLocal<int?> s_inverseSqrtLadderMinWordsOverride = new();
+    private static readonly AsyncLocal<int?> s_inverseSqrtLadderHostMaxLengthOverride = new();
     private static readonly AsyncLocal<int?> s_inverseSqrtLadderSingleBlockMaxLengthOverride = new();
     private static readonly AsyncLocal<bool?> s_inverseSqrtLadderCheckOverride = new();
     private static readonly AsyncLocal<GpuBigUInt?> s_inverseSqrtLadderTraceOverride = new();
@@ -51,8 +60,19 @@ internal static class CooperativeMegaKernelLauncher
     }
 
     /// <summary>
-    /// Gets or sets the longest transform, in points, that the first launch of the ladder runs in one block, for tests
-    /// and measurements; null (the default) is <see cref="InverseSqrtLadderSingleBlockMaxLength"/>.
+    /// Gets or sets the longest transform, in points, of a level that the ladder runs on the host, for tests and
+    /// measurements; 0 runs every level on the device, null (the default) is
+    /// <see cref="InverseSqrtLadderHostMaxLength"/>.
+    /// </summary>
+    internal static int? InverseSqrtLadderHostMaxLengthOverride
+    {
+        get => s_inverseSqrtLadderHostMaxLengthOverride.Value;
+        set => s_inverseSqrtLadderHostMaxLengthOverride.Value = value;
+    }
+
+    /// <summary>
+    /// Gets or sets the longest transform, in points, that the launch of one block of the ladder runs, for tests and
+    /// measurements; null (the default) is <see cref="InverseSqrtLadderSingleBlockMaxLength"/>.
     /// </summary>
     internal static int? InverseSqrtLadderSingleBlockMaxLengthOverride
     {
@@ -84,20 +104,32 @@ internal static class CooperativeMegaKernelLauncher
     /// The inverse square root of <paramref name="targetOperand"/> by the precision-doubling ladder: the result of
     /// the approximate Newton-Raphson kernel (never above <c>floor(2^B / sqrt(a))</c>, within
     /// <see cref="GpuBigIntDivRem.ApproximateInverseSqrtMaxError"/> below it), from the two-word
-    /// <paramref name="seed"/>. The levels whose transforms fit <see cref="InverseSqrtLadderSingleBlockMaxLength"/>
-    /// points run in one launch of one block, the others in a second launch of the widest level's shape, on the same
-    /// stream with no wait between them.
+    /// <paramref name="seed"/>. The levels whose transforms fit <see cref="InverseSqrtLadderHostMaxLength"/> points
+    /// run on the host, the levels up to <see cref="InverseSqrtLadderSingleBlockMaxLength"/> points after them in one
+    /// launch of one block, and the others in a launch of the widest level's shape, on the same stream with no wait
+    /// between the launches. A ladder whose levels all run on the host launches nothing.
     /// </summary>
+    /// <param name="handler">The provider handler that owns the transform tables.</param>
+    /// <param name="workspace">The GPU workspace.</param>
+    /// <param name="targetOperand">The operand <c>a</c> of <c>h</c> words.</param>
+    /// <param name="resultBuffer">Receives the result.</param>
+    /// <param name="marginWords">The extra words of precision above the operand size.</param>
+    /// <param name="seed">The first <c>Y</c> of two words.</param>
+    /// <param name="topWords">The top words of the operand, lowest word first, when the caller has read them already;
+    /// the launcher reads the words that the host levels need from the device when they are fewer.</param>
     internal static void InverseSqrtLadderMega(
         KernelAdvancedMathHandler handler,
         GpuWorkspace workspace,
         GpuBigUInt targetOperand,
         GpuBigUInt resultBuffer,
         int marginWords,
-        BigInteger seed)
+        BigInteger seed,
+        ReadOnlySpan<uint> topWords = default)
     {
         var h = targetOperand.NumWords;
-        var plan = PlanLadderLaunches(workspace, InverseSqrtLadderSchedule.Build(h, marginWords));
+        var schedule = InverseSqrtLadderSchedule.Build(h, marginWords);
+        var hostLevels = InverseSqrtLadderHostLevelCount(schedule);
+        var plan = PlanLadderLaunches(workspace, schedule, hostLevels);
         var trace = InverseSqrtLadderTraceOverride;
         if (trace is { } traceBuffer && traceBuffer.NumWords < plan.TraceWords)
         {
@@ -106,17 +138,42 @@ internal static class CooperativeMegaKernelLauncher
                 + $"buffer has {traceBuffer.NumWords}.");
         }
 
+        var checksResidual = InverseSqrtLadderCheckOverride ?? IsDebugBuild;
+        var top = topWords;
+        var topNeeded = InverseSqrtLadderHostLevels.TopWordCount(schedule, hostLevels);
+        if (top.Length < topNeeded)
+        {
+            top = ReadTopWords(workspace, targetOperand, topNeeded);
+        }
+
+        if (hostLevels == schedule.LevelCount)
+        {
+            RunInverseSqrtLadderOnHost(workspace, resultBuffer, plan, seed, top, checksResidual, trace);
+            return;
+        }
+
         using var buffers = new NttWorkspaceBuffers(
             workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, plan.MaxProductWords, plan.MaxProductWords,
             plan.CarryChunkSize, handler);
         plan.ThrowIfBlockCarriesTooSmall(buffers.BlockCarries.NumWords);
 
-        var checksResidual = InverseSqrtLadderCheckOverride ?? IsDebugBuild;
         using var levelTable = CreateDeviceWords(
             workspace, InverseSqrtLadderTable.Create(plan.Schedule, buffers.TransformLength, checksResidual));
         using var scratch = InverseSqrtLadderScratch.Create(
             workspace, plan.MaxProductWords, plan.MaxDw, plan.Schedule.Levels[^1].P);
-        WriteSeed(workspace, scratch.YEven, seed);
+        if (hostLevels == 0)
+        {
+            WriteSeed(workspace, scratch.YEven, seed);
+        }
+        else
+        {
+            // The first level of the device reads the Y of the last host level where the parity of its index says
+            var y = RunHostLevels(workspace, plan, seed, top, checksResidual, trace);
+            var words = new uint[schedule.Levels[hostLevels - 1].P];
+            y.WriteLimbs(words);
+            var yBuffer = (hostLevels & 1) == 0 ? scratch.YEven : scratch.YOdd;
+            workspace.Provider.CopyHostToDevice(yBuffer.DevicePointer, words, words.Length, workspace.Stream);
+        }
 
         var ctx = BuildSqrtContext(targetOperand, resultBuffer, null, h, marginWords, 32 * h, 0, buffers,
             scratch.ToSqrtScratch());
@@ -128,14 +185,17 @@ internal static class CooperativeMegaKernelLauncher
         }
 
         // The seed is words 0 and 1 of the trace, then the levels one after the other
-        ctx.Dimensions.LadderFirstLevel = 0;
-        ctx.Dimensions.LadderLevelEnd = plan.FirstFullLevel;
-        ctx.Dimensions.LadderTraceOffset = 2;
-        LaunchInverseSqrtLadderMegaKernel(workspace, in ctx, plan.SingleBlockShape);
+        if (plan.SingleBlockShape is { } singleBlock)
+        {
+            ctx.Dimensions.LadderFirstLevel = plan.HostLevels;
+            ctx.Dimensions.LadderLevelEnd = plan.FirstFullLevel;
+            ctx.Dimensions.LadderTraceOffset = plan.SingleBlockTraceOffset;
+            LaunchInverseSqrtLadderMegaKernel(workspace, in ctx, singleBlock);
 
-        // The first launch may have reported a residual out of range: the next read must check the status even when the
-        // submission of the second launch throws.
-        workspace.CorrectionStatus?.MarkPending();
+            // The first launch may have reported a residual out of range: the next read must check the status even when
+            // the second launch's submission throws.
+            workspace.CorrectionStatus?.MarkPending();
+        }
 
         if (plan.FullShape is { } fullLaunch)
         {
@@ -146,39 +206,125 @@ internal static class CooperativeMegaKernelLauncher
             workspace.CorrectionStatus?.MarkPending();
         }
 
-        workspace.RecordInverseSqrtLadderLaunchShapes(plan.SingleBlockShape, plan.FullShape);
+        workspace.RecordInverseSqrtLadderLaunchShapes(plan.SingleBlockShape, plan.FullShape, plan.HostLevels);
         workspace.CountInverseSqrtLadder();
     }
 
     /// <summary>
-    /// The launches of one ladder: the levels below the break run in one block, the others, if any, in the widest
-    /// level's shape, with the sizes that the scratch of both needs.
+    /// The levels of <paramref name="schedule"/> that run on the host: those at the start of the ladder whose transform
+    /// has at most <see cref="InverseSqrtLadderHostMaxLength"/> points (the lengths never decrease, so they are one run
+    /// from the first level).
+    /// </summary>
+    /// <param name="schedule">The levels.</param>
+    /// <returns>The number of host levels, from 0 to the level count.</returns>
+    internal static int InverseSqrtLadderHostLevelCount(InverseSqrtLadderSchedule schedule)
+    {
+        var maxLength = InverseSqrtLadderHostMaxLengthOverride ?? InverseSqrtLadderHostMaxLength;
+        return CountLevelsUpTo(schedule, maxLength);
+    }
+
+    /// <summary>
+    /// The top words of an operand of <paramref name="operandWords"/> words that the ladder reads on the host: the
+    /// words of the deepest host level's <c>A_k</c>, and at least the three that the seed takes its leading 64 bits
+    /// from (the two of a two-word operand).
+    /// </summary>
+    /// <param name="operandWords">The words <c>h</c> of the operand.</param>
+    /// <param name="marginWords">The margin words.</param>
+    /// <returns>The words to read.</returns>
+    internal static int InverseSqrtLadderTopWordCount(int operandWords, int marginWords)
+    {
+        var schedule = InverseSqrtLadderSchedule.Build(operandWords, marginWords);
+        var hostWords = InverseSqrtLadderHostLevels.TopWordCount(schedule, InverseSqrtLadderHostLevelCount(schedule));
+        return Math.Max(Math.Min(operandWords, 3), hostWords);
+    }
+
+    // Reads the top words of the operand: one copy and the wait of the stream
+    private static uint[] ReadTopWords(GpuWorkspace workspace, GpuBigUInt operand, int count)
+    {
+        var words = new uint[count];
+        var firstWord = operand.NumWords - count;
+        workspace.Provider.CopyDeviceToHost(
+            words, operand.Handle.Slice(firstWord, count).DevicePointer, count, workspace.Stream);
+        return words;
+    }
+
+    // The levels on the host, with the host's trace copied to the device trace
+    private static BigInteger RunHostLevels(GpuWorkspace workspace, LadderLaunchPlan plan, BigInteger seed,
+        ReadOnlySpan<uint> top, bool checksResidual, GpuBigUInt? trace)
+    {
+        // The seed and the host levels' words of the trace, which the kernel does not write for these levels
+        var hostTrace = trace is null ? null : new uint[plan.SingleBlockTraceOffset];
+        var outcome = InverseSqrtLadderHostLevels.Run(
+            plan.Schedule, seed, top, plan.HostLevels, checksResidual, hostTrace);
+        if (trace is { } traceBuffer && hostTrace is not null)
+        {
+            workspace.Provider.CopyHostToDevice(
+                traceBuffer.DevicePointer, hostTrace, hostTrace.Length, workspace.Stream);
+        }
+
+        if (outcome.ResidualOutOfRange)
+        {
+            // The same failure as the check of the kernel, reported at the next read of the stream
+            workspace.CorrectionStatus?.ReportHostFailure(GpuBigIntDivRemKernels.InverseSqrtLadderResidualOutOfRange);
+        }
+
+        return outcome.Y;
+    }
+
+    // Every level on the host: the result is the last level's Y shifted, written in one copy; nothing is launched
+    private static void RunInverseSqrtLadderOnHost(GpuWorkspace workspace, GpuBigUInt resultBuffer,
+        LadderLaunchPlan plan, BigInteger seed, ReadOnlySpan<uint> top, bool checksResidual, GpuBigUInt? trace)
+    {
+        var y = RunHostLevels(workspace, plan, seed, top, checksResidual, trace);
+        var words = new uint[resultBuffer.NumWords];
+        (y >> plan.Schedule.OutShift).WriteLimbs(words);
+        workspace.Provider.CopyHostToDevice(resultBuffer.DevicePointer, words, words.Length, workspace.Stream);
+        workspace.RecordInverseSqrtLadderLaunchShapes(null, null, plan.HostLevels);
+        workspace.CountInverseSqrtLadder();
+    }
+
+    /// <summary>
+    /// The launches of one ladder: the levels below <see cref="HostLevels"/> run on the host, those from there to the
+    /// break in one block, the others, if any, in the widest level's shape, with the sizes that the scratch of the
+    /// launches needs.
     /// </summary>
     /// <param name="Schedule">The levels.</param>
+    /// <param name="HostLevels">The number of levels that run on the host.</param>
     /// <param name="FirstFullLevel">The index of the first level of the second launch, or the level count when there
     /// is none.</param>
-    /// <param name="SingleBlockShape">The shape of the first launch, of one block.</param>
-    /// <param name="FullShape">The shape of the second launch, or null when the ladder ends below the break.</param>
+    /// <param name="SingleBlockShape">The shape of the launch of one block, or null when no level is left between the
+    /// host's and the grid's.</param>
+    /// <param name="FullShape">The shape of the launch of the widest level's shape, or null when the ladder ends below
+    /// the break.</param>
     /// <param name="TraceWords">The words of a trace that holds the seed and every level.</param>
-    /// <param name="FullTraceOffset">The trace word where the second launch writes its first level.</param>
+    /// <param name="SingleBlockTraceOffset">The trace word where the launch of one block writes its first level; the
+    /// words before it are the host's.</param>
+    /// <param name="FullTraceOffset">The trace word where the launch of the grid writes its first level.</param>
     /// <param name="MaxProductWords">The words of the widest product.</param>
     /// <param name="MaxDw">The words of the widest correction.</param>
     internal sealed record LadderLaunchPlan(
         InverseSqrtLadderSchedule Schedule,
+        int HostLevels,
         int FirstFullLevel,
-        LaunchShape SingleBlockShape,
+        LaunchShape? SingleBlockShape,
         LaunchShape? FullShape,
         int TraceWords,
+        int SingleBlockTraceOffset,
         int FullTraceOffset,
         int MaxProductWords,
         int MaxDw)
     {
         /// <summary>
-        /// The kernel resolves carries in chunks of one launch block, so the smaller block sizes the block carries.
+        /// The kernel resolves carries in chunks of one launch block, so the smaller block size of the launches sizes
+        /// the block carries.
         /// </summary>
-        public int CarryChunkSize => (int)(FullShape is { } full
-            ? Math.Min(SingleBlockShape.BlockDim, full.BlockDim)
-            : SingleBlockShape.BlockDim);
+        public int CarryChunkSize => (int)((SingleBlockShape, FullShape) switch
+        {
+            ({ } single, { } full) => Math.Min(single.BlockDim, full.BlockDim),
+            ({ } single, null) => single.BlockDim,
+            (null, { } full) => full.BlockDim,
+            _ => 0u
+        });
 
         /// <summary>
         /// Throws when the block carries of <paramref name="blockCarryWords"/> words are too small for the last
@@ -186,8 +332,12 @@ internal static class CooperativeMegaKernelLauncher
         /// </summary>
         public void ThrowIfBlockCarriesTooSmall(int blockCarryWords)
         {
-            KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(
-                blockCarryWords, ProductWords(Schedule.Levels[FirstFullLevel - 1]), (int)SingleBlockShape.BlockDim);
+            if (SingleBlockShape is { } single)
+            {
+                KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(
+                    blockCarryWords, ProductWords(Schedule.Levels[FirstFullLevel - 1]), (int)single.BlockDim);
+            }
+
             if (FullShape is { } full)
             {
                 KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(
@@ -196,21 +346,29 @@ internal static class CooperativeMegaKernelLauncher
         }
     }
 
-    // Splits the levels into the launch of one block and the launch of the widest shape, and sizes what both need
-    internal static LadderLaunchPlan PlanLadderLaunches(GpuWorkspace workspace, InverseSqrtLadderSchedule schedule)
+    // Splits the levels into the host's, the launch of one block and the launch of the widest shape, and sizes what the
+    // launches need; a ladder with no level left for a launch gets no shape for it
+    internal static LadderLaunchPlan PlanLadderLaunches(
+        GpuWorkspace workspace, InverseSqrtLadderSchedule schedule, int hostLevels)
     {
         var levelCount = schedule.LevelCount;
         var singleBlockMaxLength = InverseSqrtLadderSingleBlockMaxLengthOverride
             ?? InverseSqrtLadderSingleBlockMaxLength;
-        var firstFullLevel = FirstLevelAbove(schedule, singleBlockMaxLength);
+        var firstFullLevel = FirstLevelAbove(schedule, singleBlockMaxLength, hostLevels);
         var maxProductWords = ProductWords(schedule.Levels[levelCount - 1]);
 
-        // The seed is words 0 and 1 of the trace; the second launch starts after the levels of the first
+        // The seed is words 0 and 1 of the trace; each launch starts after the levels before it
         var maxDw = 0;
         var traceWords = 2;
+        var singleBlockTraceOffset = 2;
         var fullTraceOffset = 2;
         for (var i = 0; i < levelCount; i++)
         {
+            if (i == hostLevels)
+            {
+                singleBlockTraceOffset = traceWords;
+            }
+
             if (i == firstFullLevel)
             {
                 fullTraceOffset = traceWords;
@@ -220,14 +378,22 @@ internal static class CooperativeMegaKernelLauncher
             traceWords += schedule.Levels[i].P;
         }
 
-        // Levels below the break take one block; a ladder that ends below it has one launch only
-        var singleBlockShape = PrepareLaunchShape(
-            workspace,
-            NttWorkspaceBuffers.MegaKernelResidueCount32,
-            ProductWords(schedule.Levels[firstFullLevel - 1]),
-            static () => GpuBigIntSqrtKernels.ResolveInverseSqrtLadderMegaKernel(),
-            InverseSqrtLadderKernelName,
-            smCount: 1);
+        // A ladder that runs on the host to its end has no launch to start at the end of the host's words
+        if (hostLevels == levelCount)
+        {
+            singleBlockTraceOffset = traceWords;
+        }
+
+        // The levels from the host's to the break take one block
+        var singleBlockShape = firstFullLevel > hostLevels
+            ? PrepareLaunchShape(
+                workspace,
+                NttWorkspaceBuffers.MegaKernelResidueCount32,
+                ProductWords(schedule.Levels[firstFullLevel - 1]),
+                static () => GpuBigIntSqrtKernels.ResolveInverseSqrtLadderMegaKernel(),
+                InverseSqrtLadderKernelName,
+                smCount: 1)
+            : (LaunchShape?)null;
         var fullShape = firstFullLevel < levelCount
             ? PrepareLaunchShape(
                 workspace,
@@ -237,8 +403,8 @@ internal static class CooperativeMegaKernelLauncher
                 InverseSqrtLadderKernelName)
             : (LaunchShape?)null;
         return new LadderLaunchPlan(
-            schedule, firstFullLevel, singleBlockShape, fullShape, traceWords, fullTraceOffset, maxProductWords,
-            maxDw);
+            schedule, hostLevels, firstFullLevel, singleBlockShape, fullShape, traceWords, singleBlockTraceOffset,
+            fullTraceOffset, maxProductWords, maxDw);
     }
 
     private static bool IsDebugBuild =>
@@ -251,29 +417,36 @@ internal static class CooperativeMegaKernelLauncher
     // The words of the product A_k * S of a level, the widest product of the level
     private static int ProductWords(in InverseSqrtLadderLevel level) => level.P + 1 + level.AWords;
 
-    // The index of the first level whose transform is longer than maxLength, or the level count when none is; the
-    // schedule keeps the lengths from decreasing, so the levels before it are one launch. The first level must fit.
-    private static int FirstLevelAbove(InverseSqrtLadderSchedule schedule, int maxLength)
+    // The number of levels from the first whose transform has at most maxLength points; the schedule keeps the lengths
+    // from decreasing, so they are the levels before the first longer one
+    private static int CountLevelsUpTo(InverseSqrtLadderSchedule schedule, int maxLength)
     {
         var levels = schedule.Levels;
-        var first = levels.Length;
         for (var i = 0; i < levels.Length; i++)
         {
             if (levels[i].Length > maxLength)
             {
-                first = i;
-                break;
+                return i;
             }
         }
 
-        if (first == 0)
+        return levels.Length;
+    }
+
+    // The index of the first level that the launch of the grid runs: the first whose transform is longer than maxLength
+    // or the level count when none is, but never before the host's levels. The first level must fit one block or run
+    // on the host.
+    private static int FirstLevelAbove(InverseSqrtLadderSchedule schedule, int maxLength, int hostLevels)
+    {
+        var first = CountLevelsUpTo(schedule, maxLength);
+        if (first == 0 && hostLevels == 0)
         {
             throw new InvalidOperationException(
-                $"The first ladder level has a transform of {levels[0].Length} points, more than the {maxLength} of "
-                + "a single block.");
+                $"The first ladder level has a transform of {schedule.Levels[0].Length} points, more than the "
+                + $"{maxLength} of a single block.");
         }
 
-        return first;
+        return Math.Max(first, hostLevels);
     }
 
     // Uploads the host words into a device number of the same size
