@@ -176,7 +176,7 @@ public class InverseSqrtLadderHostLevelsBenchmarkTests(ITestOutputHelper output)
             CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride);
         try
         {
-            CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride = config == Config.Old ? null : 2;
+            CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride = config == Config.Old ? int.MaxValue : 2;
             CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride = config == Config.Current ? 0 : null;
             CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride =
                 config == Config.Current ? 1024 : null;

@@ -290,7 +290,7 @@ public partial class InverseSqrtLadderKernelTests
                 GpuBigIntDivRem.ApproximateInverseSqrt(operandBuffer, result, MarginWords);
             }
 
-            using (new LadderOverrides(minWords: null))
+            using (new LadderOverrides(minWords: int.MaxValue))
             {
                 GpuBigIntDivRem.ApproximateInverseSqrt(operandBuffer, newton, MarginWords);
             }

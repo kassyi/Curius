@@ -348,7 +348,7 @@ public partial class InverseSqrtLadderKernelTests(ITestOutputHelper output)
 
             Assert.Equal(laddersBefore + 1, workspace.InverseSqrtLadderRuns);
             AssertLaunchShapes(workspace, schedule, 0, 1024, where);
-            using (new LadderOverrides(minWords: null))
+            using (new LadderOverrides(minWords: int.MaxValue))
             {
                 var runsBefore = workspace.InverseSqrtLadderRuns;
                 GpuBigIntDivRem.ApproximateInverseSqrt(operandBuffer, newton, marginWords);
@@ -491,9 +491,9 @@ public partial class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         }
     }
 
-    // The flag: off by default, on from the word count it names, never for one word or a result buffer of another
-    // size, never for an operand that is not normalized (bit length below 32n - 1), and never for the exact inverse
-    // square root, which runs the Newton-Raphson kernel; each ladder call counts once.
+    // The flag: on from 2 words by default, from the word count it names, off with int.MaxValue, never for one word or
+    // a result buffer of another size, never for an operand that is not normalized (bit length below 32n - 1), and
+    // never for the exact inverse square root, which runs the Newton-Raphson kernel; each ladder call counts once.
     // mutant: GpuBigIntDivRem.Sqrt.cs:TryApproximateInverseSqrtLadder `n < minWords` -> `n <= minWords`
     //         (the row with the word count equal to the flag)
     // mutant: GpuBigIntDivRem.Sqrt.cs:TryLeadingBitsOfNormalized
@@ -532,7 +532,8 @@ public partial class InverseSqrtLadderKernelTests(ITestOutputHelper output)
             return workspace.InverseSqrtLadderRuns - before;
         }
 
-        Assert.Equal(0, Runs(null, normalized, OperandWords));
+        Assert.Equal(1, Runs(null, normalized, OperandWords));
+        Assert.Equal(0, Runs(int.MaxValue, normalized, OperandWords));
         Assert.Equal(0, Runs(OperandWords + 1, normalized, OperandWords));
         Assert.Equal(1, Runs(OperandWords, normalized, OperandWords));
         Assert.Equal(1, Runs(1, normalized, OperandWords));

@@ -71,7 +71,7 @@ public static partial class GpuBigIntDivRem
     }
 
     // Runs the precision-doubling ladder when the operand has at least the words that the ladder is switched on at
-    // (never by default), is normalized (bit length 32n or 32n - 1, which the ladder needs) and has 2 words or more.
+    // (2 by default), is normalized (bit length 32n or 32n - 1, which the ladder needs) and has 2 words or more.
     // An operand that does not qualify, a result buffer of the wrong size and a provider without the ladder leave
     // everything to the Newton-Raphson iterations, which report the errors. One read of the top words of the operand
     // (the stream's only wait) decides whether the operand is normalized, gives the seed its leading bits and gives the
@@ -79,8 +79,9 @@ public static partial class GpuBigIntDivRem
     private static bool TryApproximateInverseSqrtLadder(GpuBigUInt operand, GpuBigUInt result, int marginWords)
     {
         var n = operand.NumWords;
-        if (CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride is not { } minWords || n < minWords
-            || n < 2 || result.NumWords != n + marginWords)
+        var minWords = CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride
+            ?? CooperativeMegaKernelLauncher.InverseSqrtLadderMinWords;
+        if (n < minWords || n < 2 || result.NumWords != n + marginWords)
         {
             return false;
         }

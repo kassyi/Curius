@@ -49,9 +49,15 @@ internal static class CooperativeMegaKernelLauncher
     private static readonly AsyncLocal<GpuBigUInt?> s_inverseSqrtLadderTraceOverride = new();
 
     /// <summary>
+    /// The fewest operand words at which the approximate inverse square root runs the precision-doubling ladder
+    /// instead of the Newton-Raphson iterations. An operand of one word never runs it.
+    /// </summary>
+    internal const int InverseSqrtLadderMinWords = 2;
+
+    /// <summary>
     /// Gets or sets the fewest operand words at which the approximate inverse square root runs the precision-doubling
-    /// ladder instead of the Newton-Raphson iterations; null (the default) never runs it. An operand of one word
-    /// never does either.
+    /// ladder instead of the Newton-Raphson iterations, for tests and measurements; null (the default) is
+    /// <see cref="InverseSqrtLadderMinWords"/>, <see cref="int.MaxValue"/> never runs the ladder.
     /// </summary>
     internal static int? InverseSqrtLadderMinWordsOverride
     {
