@@ -10,7 +10,13 @@ name: Duplicate review
 #   secret   ANTHROPIC_API_KEYS        one API key per line (blank lines and lines starting with # are ignored); the
 #                                      keys are tried in order and the first with credit makes the batch. The old
 #                                      secret ANTHROPIC_API_KEY is read when this one is empty.
+#   secret   GEMINI_API_KEYS           one Gemini API key per line (same format); used when Anthropic keys are empty
+#                                      or out of credit, or when DUPLICATE_REVIEW_PROVIDER is "gemini". GEMINI_API_KEY
+#                                      is read when this one is empty.
 #   variable DUPLICATE_REVIEW_ISSUE    the number of the issue that receives the comment
+#   variable DUPLICATE_REVIEW_PROVIDER optional: auto (default), anthropic, or gemini
+#   variable DUPLICATE_REVIEW_GEMINI_MODEL optional: defaults to gemini-4-neon (falls back to GEMINI_MODEL)
+#   variable DUPLICATE_REVIEW_GEMINI_THINKING_LEVEL optional: LOW, MEDIUM, HIGH (default), or XHIGH
 on:
   # Monday 03:00 JST
   schedule:
@@ -71,6 +77,11 @@ jobs:
         env:
           ANTHROPIC_API_KEYS: ${{ secrets.ANTHROPIC_API_KEYS }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DUPLICATE_REVIEW_PROVIDER: ${{ vars.DUPLICATE_REVIEW_PROVIDER }}
+          GEMINI_MODEL: ${{ vars.DUPLICATE_REVIEW_GEMINI_MODEL || vars.GEMINI_MODEL }}
+          GEMINI_THINKING_LEVEL: ${{ vars.DUPLICATE_REVIEW_GEMINI_THINKING_LEVEL }}
           DUPLICATE_REVIEW_ISSUE: ${{ vars.DUPLICATE_REVIEW_ISSUE }}
           GH_TOKEN: ${{ github.token }}
           REVIEW_SINCE: ${{ inputs.since }}

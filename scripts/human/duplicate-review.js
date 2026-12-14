@@ -18,7 +18,9 @@
 //                           call no API and read no key.
 //   --no-build              Do not build the Generators project first (it was built in Release already).
 // Environment: ANTHROPIC_API_KEYS (one key per line; blank lines and lines starting with # are ignored), or the old
-//   ANTHROPIC_API_KEY for a single key; DUPLICATE_REVIEW_ISSUE (the number of the issue that receives the comment);
+//   ANTHROPIC_API_KEY for a single key; GEMINI_API_KEYS / GEMINI_API_KEY for Gemini Batch API fallback (or primary when
+//   DUPLICATE_REVIEW_PROVIDER=gemini; GEMINI_MODEL defaults to gemini-4-neon, GEMINI_THINKING_LEVEL defaults to HIGH);
+//   DUPLICATE_REVIEW_ISSUE (the number of the issue that receives the comment);
 //   GH_TOKEN for `gh`; GITHUB_STEP_SUMMARY (written when set, up to 900,000 bytes; the whole report is always written to
 //   report.md in the work folder, which the workflow uploads as the artifact duplicate-review-report). A run for any GitHub event other than schedule and
 //   workflow_dispatch refuses to start.

@@ -5,14 +5,19 @@
 
 const { parseKeys, keyLabel, makeRedactor } = require('./keys');
 const api = require('./api');
+const geminiApi = require('./gemini-api');
 const { parseVerdictLines, keepFindings, dropMirroredPairs } = require('./verdicts');
 
 // 1.5 million tokens of input at about four characters a token: the most one run sends
 const InputLimitChars = 6000000;
 const CharsPerToken = 4;
-// Sonnet 5.5 costs $2 / $10 per million tokens in / out, and a batch half of that; the probe wrote 3,400 tokens per PR
-const BatchDollarsPerMillionIn = 1;
-const BatchDollarsPerMillionOut = 5;
+// Batch API prices per million tokens (in / out):
+//   Anthropic Sonnet 5.5: $2 / $10 standard -> $1 / $5 batch
+//   Gemini 4 Neon:        $3 / $15 standard -> $1.5 / $7.5 batch
+const BatchPrices = {
+  anthropic: { inPerMillion: 1, outPerMillion: 5 },
+  gemini: { inPerMillion: 1.5, outPerMillion: 7.5 },
+};
 const OutputTokensPerPullRequest = 3400;
 // The job summary of a step is limited to 1 MiB; stop well before it. The whole report goes to a file that the workflow uploads.
 const SummaryLimitBytes = 900000;
@@ -20,10 +25,11 @@ const ArtifactName = 'duplicate-review-report';
 const SkipMessage = (tried) => `Duplicate review skipped: no API credit (${tried} keys tried).`;
 
 /** The size and the cost of a run, as the dry run prints them. */
-function estimate(inputChars, requestCount) {
+function estimate(inputChars, requestCount, provider = 'anthropic') {
+  const prices = BatchPrices[provider] ?? BatchPrices.anthropic;
   const inputTokens = Math.ceil(inputChars / CharsPerToken);
   const outputTokens = requestCount * OutputTokensPerPullRequest;
-  const dollars = (inputTokens * BatchDollarsPerMillionIn + outputTokens * BatchDollarsPerMillionOut) / 1e6;
+  const dollars = (inputTokens * prices.inPerMillion + outputTokens * prices.outPerMillion) / 1e6;
   return { inputTokens, outputTokens, dollars };
 }
 
@@ -101,8 +107,10 @@ async function runReview(options, deps) {
     deps.log(`Refusing to run for the event "${event}": the review runs only for schedule and workflow_dispatch.`);
     return 1;
   }
-  const keys = parseKeys(env.ANTHROPIC_API_KEYS, env.ANTHROPIC_API_KEY);
-  const redact = makeRedactor(keys);
+  const providerMode = (env.DUPLICATE_REVIEW_PROVIDER ?? 'auto').trim().toLowerCase() || 'auto';
+  const anthropicKeys = parseKeys(env.ANTHROPIC_API_KEYS, env.ANTHROPIC_API_KEY);
+  const geminiKeys = parseKeys(env.GEMINI_API_KEYS, env.GEMINI_API_KEY);
+  const redact = makeRedactor([...anthropicKeys, ...geminiKeys]);
   const say = (line) => deps.log(redact(line));
   const summary = [];
   let flushed = 0;
@@ -154,10 +162,31 @@ async function runReview(options, deps) {
       return false;
     }
   };
-  const label = (index) => keyLabel(index, keys[index]);
+  const labelFor = (provider, keys, index) => (
+    provider === 'anthropic' ? keyLabel(index, keys[index]) : `gemini ${keyLabel(index, keys[index])}`
+  );
 
   try {
-    if (!options.dryRun && keys.length === 0) {
+    if (providerMode !== 'auto' && providerMode !== 'anthropic' && providerMode !== 'gemini') {
+      note(`Unsupported DUPLICATE_REVIEW_PROVIDER "${providerMode}": expected auto, anthropic or gemini.`);
+      return finish(1);
+    }
+    const candidates = [];
+    if ((providerMode === 'auto' || providerMode === 'anthropic') && anthropicKeys.length > 0) {
+      candidates.push({ provider: 'anthropic', keys: anthropicKeys, client: api });
+    }
+    if ((providerMode === 'auto' || providerMode === 'gemini') && geminiKeys.length > 0) {
+      candidates.push({ provider: 'gemini', keys: geminiKeys, client: geminiApi });
+    }
+    const primaryProvider = candidates.length > 0
+      ? candidates[0].provider
+      : (providerMode === 'gemini' ? 'gemini' : 'anthropic');
+    const geminiModel = (env.GEMINI_MODEL ?? '').trim() || geminiApi.DefaultModel;
+    const geminiThinkingLevel = (candidates.some((c) => c.provider === 'gemini') || (env.GEMINI_THINKING_LEVEL ?? '').trim())
+      ? geminiApi.normalizeThinkingLevel(env.GEMINI_THINKING_LEVEL)
+      : geminiApi.DefaultThinkingLevel;
+
+    if (!options.dryRun && candidates.length === 0) {
       note(SkipMessage(0));
       return finish(0);
     }
@@ -174,7 +203,7 @@ async function runReview(options, deps) {
       }
     }
     const { taken, left, total } = fitInput(withCandidates);
-    const cost = estimate(total, taken.length);
+    const cost = estimate(total, taken.length, primaryProvider);
     note(`Methods added: ${addedMethods}; pull requests with candidates: ${withCandidates.length}; sent: ${taken.length}`);
     note(`Input: ${total} characters (about ${cost.inputTokens} tokens); estimated output ${cost.outputTokens} tokens; estimated cost $${cost.dollars.toFixed(2)} with the Batch API`);
     for (const item of taken) {
@@ -192,20 +221,43 @@ async function runReview(options, deps) {
       return finish(0);
     }
 
-    const requests = taken.map((item) => api.batchRequest(item.number, item.context, deps.prompt));
-    const created = await api.createBatch(
-      deps.fetchFn, keys, requests, label, say, { deadline: options.deadline, now: deps.now, timers: deps.timers });
-    if ('tried' in created) {
-      note(SkipMessage(created.tried));
+    let created = null;
+    let active = null;
+    let totalTried = 0;
+    for (const candidate of candidates) {
+      const label = (index) => labelFor(candidate.provider, candidate.keys, index);
+      const requests = candidate.provider === 'gemini'
+        ? taken.map((item) => geminiApi.batchRequest(item.number, item.context, deps.prompt, { thinkingLevel: geminiThinkingLevel }))
+        : taken.map((item) => api.batchRequest(item.number, item.context, deps.prompt));
+      const attempt = candidate.provider === 'gemini'
+        ? await geminiApi.createBatch(
+            deps.fetchFn, candidate.keys, requests, label, say,
+            { deadline: options.deadline, now: deps.now, timers: deps.timers }, { model: geminiModel })
+        : await api.createBatch(
+            deps.fetchFn, candidate.keys, requests, label, say,
+            { deadline: options.deadline, now: deps.now, timers: deps.timers });
+      if ('tried' in attempt) {
+        totalTried += attempt.tried;
+        continue;
+      }
+      created = attempt;
+      active = { ...candidate, label };
+      break;
+    }
+    if (!created || !active) {
+      note(SkipMessage(totalTried));
       return finish(0);
     }
-    note(`Batch ${created.id} created with ${label(created.index)}.`);
+    const createdLabel = active.label(created.index);
+    const providerDetail = active.provider === 'gemini' ? ` (Gemini ${geminiModel}, thinking=${geminiThinkingLevel})` : '';
+    note(`Batch ${created.id} created with ${createdLabel}${providerDetail}.`);
 
     const clock = { deadline: options.deadline, now: deps.now, sleep: deps.sleep, timers: deps.timers };
     // The batch id is written where a person finds it, and a comment that cannot be posted is a failure
     const unfinished = () => {
-      const message = `Batch ${created.id} (created with ${label(created.index)}) did not end before the time limit of this run; `
-        + 'its results can be fetched with that key for 29 days.';
+      const retention = active.provider === 'gemini' ? 'while the batch job is retained' : 'for 29 days';
+      const message = `Batch ${created.id} (created with ${createdLabel}) did not end before the time limit of this run; `
+        + `its results can be fetched with that key ${retention}.`;
       note(message);
       flush();
       const waitingIssue = (env.DUPLICATE_REVIEW_ISSUE ?? '').trim();
@@ -214,13 +266,13 @@ async function runReview(options, deps) {
         : true;
       return finish(posted ? 0 : 1);
     };
-    const waited = await api.waitForBatch(deps.fetchFn, created.key, created.id, { pollMs: options.pollMs, ...clock });
+    const waited = await active.client.waitForBatch(deps.fetchFn, created.key, created.id, { pollMs: options.pollMs, ...clock });
     if (!waited.ended) {
       return unfinished();
     }
     let results;
     try {
-      results = await api.fetchResults(deps.fetchFn, created.key, created.id, clock);
+      results = await active.client.fetchResults(deps.fetchFn, created.key, created.id, clock, waited.batch);
     } catch (error) {
       if (error instanceof api.DeadlineReached) {
         return unfinished();

@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const { parseKeys, keyLabel, makeRedactor } = require('./keys');
 const { parseVerdictLines, keepFindings } = require('./verdicts');
 const { keyFailureOf } = require('./api');
+const geminiApi = require('./gemini-api');
 const {
   runReview, fitInput, estimate, formatComment, SkipMessage, CommentLimit, SummaryLimitBytes, ArtifactName,
 } = require('./flow');
@@ -606,6 +607,149 @@ test('a request that is still going on at the deadline is aborted, and the run e
     assert.equal(api.clock.t, h.startedAt + 600000, `${hang}: the abort comes at the deadline, not later`);
     assert.equal(api.pending.size, 0, 'every timer is cleared');
   }
+});
+
+const GeminiKeyOne = 'AIzaSyFakeKeyOne0123456789abcdefghij-g1H2';
+const GeminiKeyTwo = 'AIzaSyFakeKeyTwo9876543210zyxwvutsrq-k9M0';
+
+function fakeGeminiApi({
+  creditless = [], endsAfterPolls = 1, answerOf11 = '', expectedModel = 'gemini-4-neon', expectedThinkingLevel = 'HIGH',
+}) {
+  const calls = [];
+  const clock = { t: Date.UTC(2026, 11, 3, 18, 0, 0) };
+  const pending = new Set();
+  const timers = {
+    setTimeout: (fn, ms) => {
+      const timer = { fn, at: clock.t + ms };
+      pending.add(timer);
+      return timer;
+    },
+    clearTimeout: (timer) => pending.delete(timer),
+  };
+  let polls = 0;
+  const reply = (status, body) => ({ status, text: async () => (typeof body === 'string' ? body : JSON.stringify(body)) });
+  const fetchFn = async (url, init) => {
+    clock.t += RequestMs;
+    if (url.startsWith('https://api.anthropic.com')) {
+      const key = init.headers['x-api-key'];
+      calls.push({ route: `${init.method} ${url.replace('https://api.anthropic.com', '')}`, key });
+      return reply(400, { type: 'error', error: { type: 'invalid_request_error', message: `Your credit balance is too low (${key})` } });
+    }
+    const key = init.headers['x-goog-api-key'];
+    const route = `${init.method} ${url.replace(geminiApi.BaseUrl, '')}`;
+    calls.push({ route, key });
+    if (route === `POST /v1beta/models/${expectedModel}:batchGenerateContent`) {
+      const body = JSON.parse(init.body);
+      const reqs = body.batch.input_config.requests.requests;
+      assert.equal(reqs[0].request.generationConfig.thinkingConfig.thinkingLevel, expectedThinkingLevel);
+      if (creditless.includes(key)) {
+        return reply(403, { error: { status: 'PERMISSION_DENIED', message: `Billing account has no credit (${key})` } });
+      }
+      return reply(200, { name: 'batches/gem_batch_1', done: false, metadata: { state: 'JOB_STATE_PENDING' } });
+    }
+    if (route === 'GET /v1beta/batches/gem_batch_1') {
+      polls++;
+      if (polls <= endsAfterPolls) {
+        return reply(200, { name: 'batches/gem_batch_1', done: false, metadata: { state: 'JOB_STATE_RUNNING' } });
+      }
+      return reply(200, {
+        name: 'batches/gem_batch_1',
+        done: true,
+        metadata: { state: 'JOB_STATE_SUCCEEDED' },
+        response: {
+          inlinedResponses: {
+            inlinedResponses: [
+              {
+                metadata: { key: 'pr-11' },
+                response: {
+                  candidates: [{
+                    content: {
+                      parts: [
+                        { thought: true, text: 'a/One.cs:1 FakeThought | duplicate | a/Two.cs:1 FakeThought | must be ignored.' },
+                        { text: answerOf11 },
+                      ],
+                    },
+                  }],
+                },
+              },
+              {
+                metadata: { key: 'pr-9' },
+                response: {
+                  candidates: [{
+                    content: { parts: [{ text: 'a.cs:1 A | unrelated | - | Different questions.' }] },
+                  }],
+                },
+              },
+            ],
+          },
+        },
+      });
+    }
+    throw new Error(`unexpected call ${route}`);
+  };
+  return { fetchFn, calls, clock, timers, pending };
+}
+
+test('the redactor removes Gemini API keys and key-shaped AIza tokens', () => {
+  const redact = makeRedactor([GeminiKeyOne]);
+  const text = `a ${GeminiKeyOne} b AIzaSyAnotherRandomKey0123456789abcdef gemini key 1 (...g1H2)`;
+  const result = redact(text);
+  assert.ok(result.includes('gemini key 1 (...g1H2)'), result);
+  assert.ok(!result.includes('AIzaSy'), result);
+  for (let i = 0; i + 5 <= GeminiKeyOne.length; i++) {
+    assert.ok(!result.includes(GeminiKeyOne.slice(i, i + 5)), `${GeminiKeyOne.slice(i, i + 5)} left in: ${result}`);
+  }
+});
+
+test('Gemini Batch API runs when Anthropic keys are out of credit, skips thought parts and hides keys', async () => {
+  const answer = '`a/One.cs:5 Foo` | duplicate | `a/Two.cs:9 Foo` | Same body.';
+  const api = fakeGeminiApi({ creditless: [GeminiKeyOne], answerOf11: answer });
+  const h = harness({
+    env: {
+      ANTHROPIC_API_KEYS: KeyOne,
+      GEMINI_API_KEYS: `${GeminiKeyOne}\n${GeminiKeyTwo}`,
+      DUPLICATE_REVIEW_ISSUE: '77',
+    },
+    api,
+    merges: Merges,
+  });
+
+  assert.equal(await h.run(), 0);
+  assert.equal(h.comments.length, 1);
+  assert.ok(h.comments[0].body.includes('a/One.cs:5 Foo'), h.comments[0].body);
+  assert.ok(!h.comments[0].body.includes('FakeThought'), 'thought parts must be excluded');
+  assert.ok(h.summary.join('\n').includes('Gemini gemini-4-neon, thinking=HIGH'));
+  assertNoKeyLeak([...h.log, ...h.summary, ...h.comments.map((c) => c.body)], [KeyOne, GeminiKeyOne, GeminiKeyTwo]);
+});
+
+test('DUPLICATE_REVIEW_PROVIDER=gemini respects GEMINI_MODEL and GEMINI_THINKING_LEVEL overrides', async () => {
+  const api = fakeGeminiApi({
+    answerOf11: 'a.cs:1 A | unrelated | - | None.',
+    expectedModel: 'gemini-3.8-flash',
+    expectedThinkingLevel: 'MEDIUM',
+  });
+  const h = harness({
+    env: {
+      ANTHROPIC_API_KEYS: KeyOne,
+      GEMINI_API_KEY: GeminiKeyTwo,
+      DUPLICATE_REVIEW_PROVIDER: 'gemini',
+      GEMINI_MODEL: 'gemini-3.8-flash',
+      GEMINI_THINKING_LEVEL: 'medium',
+    },
+    api,
+    merges: Merges,
+  });
+
+  assert.equal(await h.run(), 0);
+  assert.ok(api.calls.every((c) => !c.route.includes('/v1/messages/batches')), 'must not call Anthropic when provider=gemini');
+});
+
+test('invalid GEMINI_THINKING_LEVEL or DUPLICATE_REVIEW_PROVIDER fails closed with exit 1', async () => {
+  const api = fakeGeminiApi({ answerOf11: '' });
+  const badThinking = harness({ env: { GEMINI_API_KEY: GeminiKeyOne, GEMINI_THINKING_LEVEL: 'MINIMAL' }, api, merges: Merges });
+  assert.equal(await badThinking.run(), 1);
+  const badProvider = harness({ env: { GEMINI_API_KEY: GeminiKeyOne, DUPLICATE_REVIEW_PROVIDER: 'vertex' }, api, merges: Merges });
+  assert.equal(await badProvider.run(), 1);
 });
 
 /** Runs every test; returns the number that failed. */
