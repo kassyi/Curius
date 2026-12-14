@@ -136,7 +136,7 @@ public static partial class DiagnosticGenerator
         else if (!IsValidId(diag.Id))
         {
             writer.Line($"#error Invalid diagnostic ID format '{diag.Id}' in diagnostics.yml. " +
-                $"Expected 3 alphanumeric characters followed by 4 digits (e.g. CURI0001).");
+                $"Expected 3 or 4 alphanumeric characters followed by 4 digits (e.g. CURI0001).");
         }
         else if (!seenIds.Add(diag.Id))
         {
@@ -166,20 +166,25 @@ public static partial class DiagnosticGenerator
         }
     }
 
+    // A 3- or 4-character prefix and a 4-digit number: CURI0001 and CDEV0012, and SLQ0001 from before the rename.
     private static bool IsValidId(string id)
     {
-        if (id.Length != 7)
+        if (id.Length is not (7 or 8))
         {
             return false;
         }
 
-        return isAsciiLetterOrDigit(id[0]) &&
-               isAsciiLetterOrDigit(id[1]) &&
-               isAsciiLetterOrDigit(id[2]) &&
-               isAsciiDigit(id[3]) &&
-               isAsciiDigit(id[4]) &&
-               isAsciiDigit(id[5]) &&
-               isAsciiDigit(id[6]);
+        var prefixLength = id.Length - 4;
+        for (var i = 0; i < id.Length; i++)
+        {
+            var valid = i < prefixLength ? isAsciiLetterOrDigit(id[i]) : isAsciiDigit(id[i]);
+            if (!valid)
+            {
+                return false;
+            }
+        }
+
+        return true;
 
         static bool isAsciiDigit(char c) => c is >= '0' and <= '9';
 

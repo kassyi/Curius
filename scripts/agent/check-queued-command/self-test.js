@@ -572,7 +572,6 @@ function checkNoProjectImportInEngine(assert, createEngine) {
   // Build forbidden pattern dynamically so self-test.js itself contains no literal banned identifiers
   const bannedWords = [
     'cur' + 'ius',
-    'cur' + 'ius',
     'kas' + 'syi',
     'dot' + 'net',
     'msb' + 'uild',

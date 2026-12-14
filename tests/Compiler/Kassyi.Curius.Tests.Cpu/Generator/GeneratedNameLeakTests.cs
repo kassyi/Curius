@@ -28,7 +28,7 @@ namespace Kassyi.Curius.Tests.Shared.Generator;
 /// error message (<c>MessageText.Name</c>), which never declares or references a C++ name.
 /// </para>
 /// <para>
-/// GCNR is the test-only family for internal consistency checks; it never appears in <c>diagnostics.yml</c>.
+/// CDEV0013 and CDEV0014 are test-only internal consistency checks; they never appear in <c>diagnostics.yml</c>.
 /// </para>
 /// </remarks>
 [Collection(TestCollections.CorpusScan)]
