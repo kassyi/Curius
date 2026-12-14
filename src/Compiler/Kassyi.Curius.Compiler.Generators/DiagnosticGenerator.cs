@@ -136,7 +136,7 @@ public static partial class DiagnosticGenerator
         else if (!IsValidId(diag.Id))
         {
             writer.Line($"#error Invalid diagnostic ID format '{diag.Id}' in diagnostics.yml. " +
-                $"Expected 3 or 4 alphanumeric characters followed by 4 digits (e.g. CURI0001).");
+                $"Expected 3 or 4 uppercase ASCII letters followed by 4 digits (e.g. CURI0001).");
         }
         else if (!seenIds.Add(diag.Id))
         {
@@ -166,7 +166,8 @@ public static partial class DiagnosticGenerator
         }
     }
 
-    // A 3- or 4-character prefix and a 4-digit number: CURI0001 and CDEV0012, and SLQ0001 from before the rename.
+    // A 3- or 4-letter uppercase prefix and 4 digits: CURI0001 and CDEV0012, and SLQ0001 from before the rename.
+    // The catalog parity test and manage-diagnostics.js read IDs with the same rule ([A-Z]{3,4}\d{4}).
     private static bool IsValidId(string id)
     {
         if (id.Length is not (7 or 8))
@@ -177,7 +178,7 @@ public static partial class DiagnosticGenerator
         var prefixLength = id.Length - 4;
         for (var i = 0; i < id.Length; i++)
         {
-            var valid = i < prefixLength ? isAsciiLetterOrDigit(id[i]) : isAsciiDigit(id[i]);
+            var valid = i < prefixLength ? isAsciiUpper(id[i]) : isAsciiDigit(id[i]);
             if (!valid)
             {
                 return false;
@@ -188,7 +189,6 @@ public static partial class DiagnosticGenerator
 
         static bool isAsciiDigit(char c) => c is >= '0' and <= '9';
 
-        static bool isAsciiLetterOrDigit(char c) =>
-            c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9';
+        static bool isAsciiUpper(char c) => c is >= 'A' and <= 'Z';
     }
 }

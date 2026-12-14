@@ -147,6 +147,10 @@ public class DiagnosticGeneratorTests
     [InlineData("CURI00012")]
     [InlineData("CUR-0001")]
     [InlineData("CURIA001")]
+    [InlineData("curi0001")]
+    [InlineData("slq0001")]
+    [InlineData("A1BC0001")]
+    [InlineData("C1R0001")]
     public void IdOfAnotherShape_IsAnErrorDirective(string id)
     {
         var source = DiagnosticGenerator.GenerateSource([Definition("Probe", id, "Error")]);
