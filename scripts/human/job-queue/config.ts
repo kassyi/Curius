@@ -530,8 +530,8 @@ export function loadLocalRemotesConfig(
 /**
  * Loads and validates job-queue.config.json.
  * - Missing config: returns defaults with status "missing".
- * - Invalid config: in `run` mode warns and exits with UsageExitCode (2); in all other modes warns and falls back to
- *   defaults.
+ * - Invalid config: in `run` and `serve` mode warns and exits with UsageExitCode (2); in all other modes warns and
+ *   falls back to defaults. A scheduler that ran on defaults would drop the configured pools and resource limits.
  * - When `stateDir` is provided and `JOB_QUEUE_CONFIG` is not set, `remotes` come strictly from
  *   `<stateDir>/remotes.local.json` (untrusted `remotes` in job-queue.config.json are ignored, even with `--config`).
  */
@@ -576,7 +576,7 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
   if (loaded.status === "invalid") {
     const location = loaded.path ? ` (${loaded.path})` : "";
     const detail = loaded.error ?? "invalid config";
-    if (options.mode === "run") {
+    if (options.mode === "run" || options.mode === "serve") {
       warn(`invalid config${location}: ${detail}`);
       return exit(UsageExitCode);
     }
@@ -602,7 +602,7 @@ export function loadConfig(options: LoadConfigOptions): LoadedConfig {
   } catch (error) {
     const location = loaded.path ? ` (${loaded.path})` : "";
     const detail = errorMessage(error);
-    if (options.mode === "run") {
+    if (options.mode === "run" || options.mode === "serve") {
       warn(`invalid config${location}: ${detail}`);
       return exit(UsageExitCode);
     }

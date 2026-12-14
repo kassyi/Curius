@@ -147,6 +147,22 @@ async function checkConfig(assert: AssertModule): Promise<void> {
     const badRes = loadConfig({ mode: "status", configPath: badResourcePath, warn: (m) => badResWarnings.push(m) });
     assert.strictEqual(badRes.status, "invalid");
     assert.ok(badResWarnings.length > 0);
+    // The scheduler refuses an invalid config as run does: on defaults it would drop the configured limits
+    let serveExitCode: number | null = null;
+    assert.throws(
+      () =>
+        loadConfig({
+          mode: "serve",
+          configPath: badResourcePath,
+          warn: () => {},
+          exit: (code) => {
+            serveExitCode = code;
+            throw new Error(`EXITED_${code}`);
+          },
+        }),
+      /EXITED_/,
+    );
+    assert.strictEqual(serveExitCode, UsageExitCode, "serve with an invalid config exits with code 2");
 
     // Broken JSON: run exits 2, status warns and continues (both in-process and subprocess)
     const brokenPath = path.join(tempDir, "broken.config.json");
@@ -175,7 +191,7 @@ async function checkConfig(assert: AssertModule): Promise<void> {
     removeDirectory(tempDir);
   }
 
-  // Subprocess verification for broken JSON in run (exit 2) and status (warn + exit 0)
+  // Subprocess verification for broken JSON in run and serve (exit 2) and status (warn + exit 0)
   const subDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-config-sub-"));
   try {
     const brokenPath = path.join(subDir, "broken.json");
@@ -198,6 +214,15 @@ async function checkConfig(assert: AssertModule): Promise<void> {
     });
     assert.strictEqual(statusResult.status, 0, "status with broken config warns and continues");
     assert.match(statusResult.stderr, /config/i);
+
+    // serve stops before it listens; the time limit only guards against a scheduler that would keep running
+    const serveResult = spawnSync(
+      process.execPath,
+      [EntryScript, "serve", "--port", String(unusedPort), "--state-dir", path.join(subDir, "state")],
+      { encoding: "utf8", windowsHide: true, env: subEnv, timeout: 30_000 },
+    );
+    assert.strictEqual(serveResult.status, UsageExitCode, "serve with broken config exits with code 2");
+    assert.match(serveResult.stdout + serveResult.stderr, /invalid config/i);
   } finally {
     removeDirectory(subDir);
   }
