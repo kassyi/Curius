@@ -201,11 +201,11 @@ flowchart TD
 
 ### Why "Curius"?
 
-A simple portmanteau of **GPU + C#**. Visually, **G** is just a **C** with an extra stroke, reflecting C# syntax scaling to GPU parallelism. (Musically, Curius is the natural fifth dominant over C, nodding to the harmony between host orchestration and bare-metal compute.)
+The name joins three things: **Crius** (_Κρεῖος_), one of the Titans of Greek myth; **curious**, for the urge to find out how far plain C# can go on a GPU; and **`.cu`**, the extension of the CUDA sources Curius writes. It is read as the Japanese クリウス (_ku-ri-u-su_), not as "Chris".
 
-### The "Curius" Codename
+### Where It Started
 
-From the Greek _hén_ (_ἕν_), meaning unity. The framework was born from a specific mathematical challenge: proving the primality of a 43-million-digit algebraic number ($N = 2X^2 - X + 11$ where $X = 2^{71428571}$) via specialized hardware modular reduction. Hitting bare-metal GPU limits in C# required a frictionless AOT pipeline—leading to Curius.
+The framework was born from a specific mathematical challenge: proving the primality of a 43-million-digit algebraic number ($N = 2X^2 - X + 11$ where $X = 2^{71428571}$) via specialized hardware modular reduction. Hitting bare-metal GPU limits in C# required a frictionless AOT pipeline, and that pipeline became Curius.
 
 ---
 
