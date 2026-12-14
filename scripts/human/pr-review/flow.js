@@ -95,12 +95,17 @@ async function runPrReview(options, deps) {
     const pr = deps.getPullRequest(options.prNumber);
     const files = deps.getPullRequestFiles(pr);
     const packed = packDiff(files, options.limitChars ?? DefaultInputLimitChars);
+    const missingFromApi = Math.max(0, (pr.changedFiles ?? 0) - files.length);
 
     note(`PR #${pr.number} (${pr.title}) @ ${String(pr.headSha ?? '').slice(0, 8)}`);
-    note(`Files: ${packed.included.length} included, ${packed.skipped.length} skipped, ${packed.omitted.length} omitted (${packed.text.length} chars)`);
+    note(`Files: ${packed.included.length} included, ${packed.skipped.length} skipped, ${packed.omitted.length} omitted, ${missingFromApi} truncated by compare API limit (${packed.text.length} chars)`);
 
     if (packed.included.length === 0) {
-      note('No reviewable code diff (only snapshots/binaries or empty diff): skipping API call.');
+      if (missingFromApi > 0 || packed.omitted.length > 0) {
+        note(`Partial coverage: ${packed.omitted.length + missingFromApi} file(s) were omitted by patch/API limits and no remaining files had reviewable patches; skipping API call.`);
+      } else {
+        note('No reviewable code diff (only snapshots/binaries or empty diff): skipping API call.');
+      }
       return finish(0);
     }
 

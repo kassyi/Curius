@@ -102,13 +102,20 @@ test('skips gracefully with exit 0 when no Gemini API key is configured', async 
   assert.ok(h.summary.join('\n').includes(SkipNoCredit(0)));
 });
 
-test('skips API call when PR only touches snapshot files', async () => {
+test('skips API call when PR only touches snapshot files, and discloses compare API truncation when changedFiles exceeds returned files', async () => {
   const { fetchFn, calls } = fakeGemini({});
   const h = makeDeps({ fetchFn, files: [{ filename: 'tests/A.verified.cs', patch: '+// snap' }] });
   const code = await runPrReview({ prNumber: 42, dryRun: false, env: { GEMINI_API_KEY: KeyOne } }, h.deps);
   assert.equal(code, 0);
   assert.equal(calls.length, 0);
   assert.equal(h.created.length, 0);
+  assert.ok(h.summary.join('\n').includes('No reviewable code diff'));
+
+  const hTrunc = makeDeps({ fetchFn, files: [{ filename: 'tests/A.verified.cs', patch: '+// snap' }] });
+  hTrunc.deps.getPullRequest = (n) => ({ number: n, title: 'big pr', body: '', baseSha: '000', headSha: '111', changedFiles: 350 });
+  assert.equal(await runPrReview({ prNumber: 43, dryRun: false, env: { GEMINI_API_KEY: KeyOne } }, hTrunc.deps), 0);
+  assert.ok(hTrunc.summary.join('\n').includes('Partial coverage: 349 file(s)'));
+  assert.ok(!hTrunc.summary.join('\n').includes('No reviewable code diff'));
 });
 
 test('falls back to second key, excludes thought parts, hides keys, and creates sticky comment', async () => {
