@@ -1,14 +1,14 @@
 'use strict';
 
-// Orchestration of the G#-specific first-pass PR review, with external I/O injected via `deps` for self-testing.
+// Orchestration of the Curius-specific first-pass PR review, with external I/O injected via `deps` for self-testing.
 
 const { parseKeys, keyLabel, makeRedactor } = require('../duplicate-review/keys');
 const { packDiff, DefaultInputLimitChars } = require('./diff');
 const api = require('./api');
 
-const CommentMarker = '<!-- gsharp-gemini-review -->';
+const CommentMarker = '<!-- curius-gemini-review -->';
 const CommentLimit = 65000;
-const SkipNoCredit = (tried) => `G# PR review skipped: no Gemini API credit (${tried} keys tried).`;
+const SkipNoCredit = (tried) => `Curius PR review skipped: no Gemini API credit (${tried} keys tried).`;
 
 /** Formats the user prompt containing PR metadata and packed diffs as untrusted data. */
 function buildUserContent(pr, packed) {
@@ -33,7 +33,7 @@ function formatComment({ pr, model, thinkingLevel, packed, reviewText, usage }) 
   const shortSha = String(pr.headSha ?? '').slice(0, 8);
   const header = [
     CommentMarker,
-    `### G# First-Pass Review (\`${model}\`, thinking: \`${thinkingLevel}\`, commit \`${shortSha}\`)`,
+    `### Curius First-Pass Review (\`${model}\`, thinking: \`${thinkingLevel}\`, commit \`${shortSha}\`)`,
     '',
   ].join('\n');
 
@@ -135,7 +135,7 @@ async function runPrReview(options, deps) {
     }
     return finish(0);
   } catch (error) {
-    note(`G# PR review failed: ${error.message}`);
+    note(`Curius PR review failed: ${error.message}`);
     return finish(1);
   }
 }

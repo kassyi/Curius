@@ -1,6 +1,6 @@
-name: G# PR review
+name: Curius PR review
 
-# First-pass automated PR review focused on Henicos / G# invariants (Semantics Charter, Cross-Path Parity, Fail-Closed
+# First-pass automated PR review focused on Curius invariants (Semantics Charter, Cross-Path Parity, Fail-Closed
 # form coverage, C#/CUDA divergence, and compiler guardrails) that general-purpose bots (CodeRabbit / Qodo) miss.
 #
 # Security:
@@ -38,7 +38,7 @@ permissions:
 
 jobs:
   review:
-    name: G# first-pass review
+    name: Curius first-pass review
     if: >-
       (github.event_name == 'pull_request' &&
         github.event.pull_request.draft == false &&
@@ -68,7 +68,7 @@ jobs:
         with:
           node-version: "22.18.0"
 
-      - name: Run G# first-pass review
+      - name: Run Curius first-pass review
         env:
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

@@ -39,7 +39,7 @@ test('packDiff prioritizes src/Compiler/ over docs/ when hitting the character b
   assert.equal(packed.truncated, true);
 });
 
-function fakeGemini({ creditless = [], reviewText = 'No G#-specific issues found.', expectedModel = 'gemini-4-neon', expectedThinking = 'MEDIUM' }) {
+function fakeGemini({ creditless = [], reviewText = 'No Curius-specific issues found.', expectedModel = 'gemini-4-neon', expectedThinking = 'MEDIUM' }) {
   const calls = [];
   const reply = (status, body) => ({ status, text: async () => JSON.stringify(body) });
   const fetchFn = async (url, init) => {
@@ -159,7 +159,7 @@ test('updates existing sticky comment instead of posting a duplicate', async () 
 
 test('workflow checks out default branch, scopes concurrency to review job, and never runs fork PR code with secrets', () => {
   const root = path.resolve(__dirname, '..', '..', '..');
-  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'gsharp-pr-review.yml'), 'utf8');
+  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'curius-pr-review.yml'), 'utf8');
   assert.ok(workflow.includes('head.repo.full_name == github.repository'), 'pull_request must skip forks');
   assert.ok(workflow.includes('/gemini-review'), 'issue_comment trigger must require /gemini-review');
   assert.ok(workflow.includes('scripts/human/pr-review.js'), 'workflow must invoke pr-review.js');

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 
-// G#-specific first-pass pull request reviewer using Gemini API (default: gemini-4-neon, thinkingLevel=MEDIUM).
-// Focuses on Henicos/G# invariants (Semantics Charter, Cross-Path Parity, Fail-Closed form coverage, C#/CUDA divergence,
+// Curius-specific first-pass pull request reviewer using Gemini API (default: gemini-4-neon, thinkingLevel=MEDIUM).
+// Focuses on Curius invariants (Semantics Charter, Cross-Path Parity, Fail-Closed form coverage, C#/CUDA divergence,
 // and compiler guardrails) rather than generic nits already covered by CodeRabbit / Qodo.
 //
 // Usage: node scripts/human/pr-review.js --pr <number> [--repo <owner/name>] [--dry-run] [--max-chars <n>]
@@ -122,7 +122,7 @@ function main(argv) {
       return selectOwnedStickyCommentId(comments, marker, resolveAuthorLogin());
     },
     createComment: (prNumber, body) => {
-      const tmpFile = path.join(os.tmpdir(), `gsharp-pr-review-${prNumber}-${process.pid}.json`);
+      const tmpFile = path.join(os.tmpdir(), `curius-pr-review-${prNumber}-${process.pid}.json`);
       try {
         fs.writeFileSync(tmpFile, JSON.stringify({ body }));
         gh(['api', '-X', 'POST', `repos/${repo}/issues/${prNumber}/comments`, '--input', tmpFile]);
@@ -133,7 +133,7 @@ function main(argv) {
       }
     },
     updateComment: (commentId, body) => {
-      const tmpFile = path.join(os.tmpdir(), `gsharp-pr-review-edit-${commentId}-${process.pid}.json`);
+      const tmpFile = path.join(os.tmpdir(), `curius-pr-review-edit-${commentId}-${process.pid}.json`);
       try {
         fs.writeFileSync(tmpFile, JSON.stringify({ body }));
         gh(['api', '-X', 'PATCH', `repos/${repo}/issues/comments/${commentId}`, '--input', tmpFile]);

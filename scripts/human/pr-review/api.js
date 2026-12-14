@@ -1,6 +1,6 @@
 'use strict';
 
-// Single-request Gemini API client for the G#-specific pull request review, as raw HTTP (Node's fetch; no SDK).
+// Single-request Gemini API client for the Curius-specific pull request review, as raw HTTP (Node's fetch; no SDK).
 // Reuses error classification and thinking-level validation from `duplicate-review/gemini-api.js`.
 
 const geminiBatch = require('../duplicate-review/gemini-api');

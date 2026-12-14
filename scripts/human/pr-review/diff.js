@@ -1,6 +1,6 @@
 'use strict';
 
-// Filters and packs pull request file diffs for the G#-specific review prompt.
+// Filters and packs pull request file diffs for the Curius-specific review prompt.
 // Snapshot files (*.verified.*, *.received.*) and binaries are skipped so a generator change does not crowd out code.
 
 const DefaultInputLimitChars = 240000;
