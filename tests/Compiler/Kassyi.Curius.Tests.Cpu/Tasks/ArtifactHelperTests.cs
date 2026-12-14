@@ -12,6 +12,9 @@ namespace Kassyi.Curius.Tests.Shared.Tasks;
 [Collection(TestCollections.GlobalStateSequential)]
 public class ArtifactHelperTests
 {
+    // The variable of the signing key under the former project name; a build that sets only it must fail.
+    private const string FormerSigningKeyVariable = "GSHARP_SIGNING_KEY"; // curius-rename: keep
+
     static ArtifactHelperTests()
     {
         MSBuildLocatorSetup.EnsureRegistered();
@@ -125,18 +128,57 @@ public class ArtifactHelperTests
         Assert.Equal(new byte[] { 1, 2, 3 }, ctx.ReadResult());
     }
 
+    [Fact]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.SadPath)]
+    public void TrySignArtifact_OnlyFormerVariableSet_ReportsCURI5003AndLeavesFileUnchanged()
+    {
+        using var ctx = new ArtifactTestContext(signingKeyEnv: null, formerSigningKeyEnv: new string('A', 64));
+
+        Assert.False(ctx.TrySignArtifact());
+
+        Assert.Equal(ArtifactHelper.InvalidSigningKeyErrorCode, Assert.Single(ctx.BuildEngine.LoggedErrorCodes));
+        Assert.Contains(FormerSigningKeyVariable, Assert.Single(ctx.BuildEngine.LoggedErrors));
+        Assert.Contains("CURIUS_SIGNING_KEY", ctx.BuildEngine.LoggedErrors[0]);
+        Assert.Empty(ctx.BuildEngine.LoggedWarnings);
+        Assert.Equal(new byte[] { 1, 2, 3 }, ctx.ReadResult());
+        Assert.Equal("invalid", ArtifactHelper.GetSigningKeyFingerprint());
+    }
+
+    [Fact]
+    [Category(TestCategory.Compiler)]
+    [Scenario(TestScenario.HappyPath)]
+    public void TrySignArtifact_BothVariablesSet_SignsWithCuriusKeyWithoutDiagnostics()
+    {
+        var hexKey = new string('A', 64);
+        using var ctx = new ArtifactTestContext(hexKey, formerSigningKeyEnv: new string('B', 64));
+
+        Assert.True(ctx.TrySignArtifact());
+
+        Assert.Equal(3 + Ed25519.SignatureSize, ctx.ReadResult().Length);
+        Assert.Empty(ctx.BuildEngine.LoggedWarnings);
+        Assert.Empty(ctx.BuildEngine.LoggedErrors);
+        Assert.NotEqual("invalid", ArtifactHelper.GetSigningKeyFingerprint());
+    }
+
     private sealed class ArtifactTestContext : IDisposable
     {
         private readonly string? _prevEnv;
+        private readonly string? _prevFormerEnv;
 
         public string TempFile { get; }
         public MockBuildEngine BuildEngine { get; } = new();
         public TaskLoggingHelper Log { get; }
 
-        public ArtifactTestContext(string? signingKeyEnv, byte[]? initialContent = null)
+        public ArtifactTestContext(
+            string? signingKeyEnv,
+            byte[]? initialContent = null,
+            string? formerSigningKeyEnv = null)
         {
             _prevEnv = Environment.GetEnvironmentVariable("CURIUS_SIGNING_KEY");
+            _prevFormerEnv = Environment.GetEnvironmentVariable(FormerSigningKeyVariable);
             Environment.SetEnvironmentVariable("CURIUS_SIGNING_KEY", signingKeyEnv);
+            Environment.SetEnvironmentVariable(FormerSigningKeyVariable, formerSigningKeyEnv);
             TempFile = Path.GetTempFileName();
             File.WriteAllBytes(TempFile, initialContent ?? [1, 2, 3]);
             Log = new TaskLoggingHelper(BuildEngine, "MockTask");
@@ -149,6 +191,7 @@ public class ArtifactHelperTests
         public void Dispose()
         {
             Environment.SetEnvironmentVariable("CURIUS_SIGNING_KEY", _prevEnv);
+            Environment.SetEnvironmentVariable(FormerSigningKeyVariable, _prevFormerEnv);
             if (File.Exists(TempFile))
             {
                 File.Delete(TempFile);
