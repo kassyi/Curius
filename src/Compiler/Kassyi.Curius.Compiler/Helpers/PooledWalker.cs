@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Helpers;
+namespace Kassyi.Curius.Compiler.Helpers;
 
 /// <summary>
 /// A base class for CSharpSyntaxWalker implementations that uses object pooling to eliminate heap allocations.

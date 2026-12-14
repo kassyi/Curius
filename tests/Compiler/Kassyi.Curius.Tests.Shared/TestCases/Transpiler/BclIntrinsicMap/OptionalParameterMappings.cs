@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-[assembly: BclIntrinsicMap("Kassyi.GSharp.Tests.Shared.TestCases.Transpiler.BclIntrinsicMap.MockBclWithOptional", "Compute", ["System.Int32", "System.Int32", "System.Int32"], "mock_compute")]
+[assembly: BclIntrinsicMap("Kassyi.Curius.Tests.Shared.TestCases.Transpiler.BclIntrinsicMap.MockBclWithOptional", "Compute", ["System.Int32", "System.Int32", "System.Int32"], "mock_compute")]
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler.BclIntrinsicMap;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler.BclIntrinsicMap;
 
 public static class MockBclWithOptional
 {

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 [Category(TestCategory.Compiler)]
 public class CompileCudaToFatbinTaskTests

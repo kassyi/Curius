@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
-namespace Henicos.Benchmarks.Repositories;
+namespace Kassyi.Curius.Benchmarks.Repositories;
 
 /// <summary>
 /// Stores a <see cref="FermatPrpCheckpoint"/> in a file with a SHA-256 hash, written through a temporary file and a move.

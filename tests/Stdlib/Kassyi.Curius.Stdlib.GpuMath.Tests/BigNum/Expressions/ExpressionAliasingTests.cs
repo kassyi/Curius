@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 /// <summary>
 /// An expression evaluated into one of its own operands (<c>x.Value = x / y</c>, #636): the root computes into a
@@ -26,7 +26,7 @@ public sealed class ExpressionAliasingTests : IDisposable
     public ExpressionAliasingTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var random = new Random(Seed);
         _a = RandomValue(random, 32 * 32);
         _b = RandomValue(random, 16 * 32) | 1;

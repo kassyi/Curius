@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 // Sibling blocks that declare the same label name: each goto jumps to the label of its own block, which C# binds, and
 // is judged by that label, not by the first label of the method with its name

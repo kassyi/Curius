@@ -1,15 +1,15 @@
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// The global context is the primary context of device 0. A reset of the primary context by another component of the
-/// process frees the page-locked memory G# keeps in it, so G# refuses to use the context afterwards instead of reading
+/// process frees the page-locked memory Curius keeps in it, so Curius refuses to use the context afterwards instead of reading
 /// freed memory, also after the context has been initialized again under the same handle.
 /// </summary>
 /// <remarks>
-/// The reset test runs in a child process: a reset cannot be undone for G#, and a missing check ends the process with
+/// The reset test runs in a child process: a reset cannot be undone for Curius, and a missing check ends the process with
 /// an access violation.
 /// </remarks>
 [Collection(TestCollections.DeviceExclusive)]
@@ -45,7 +45,7 @@ public class GlobalContextTests
             return;
         }
 
-        // The sequence of a component using the CUDA Runtime beside G#: cudaMalloc, cudaDeviceReset, cudaMalloc. The
+        // The sequence of a component using the CUDA Runtime beside Curius: cudaMalloc, cudaDeviceReset, cudaMalloc. The
         // Runtime calls are written as their driver equivalents, so the test needs no CUDA Runtime library.
         AssertAddKernelAdds();
         CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));

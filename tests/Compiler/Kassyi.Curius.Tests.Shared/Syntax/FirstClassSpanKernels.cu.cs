@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // Internal so GeneratorSnapshotTests (which compiles this file in a second assembly referencing the test assembly)
 // does not see two public extension methods on ReadOnlySpan<int> (#940)

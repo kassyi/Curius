@@ -1,6 +1,6 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // [CudaImport] launchers next to parameter names and types that the generated body must not depend on. Each case has
 // its own namespace, so that a type it declares shadows only its own launcher. No global using of the runtime: the

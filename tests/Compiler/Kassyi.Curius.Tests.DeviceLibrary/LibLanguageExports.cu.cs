@@ -1,11 +1,11 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.DeviceLibrary;
+namespace Kassyi.Curius.Tests.DeviceLibrary;
 
 /// <summary>
-/// A cross-assembly <see cref="IDisposable"/> struct exported from <c>Kassyi.GSharp.Tests.DeviceLibrary</c>
+/// A cross-assembly <see cref="IDisposable"/> struct exported from <c>Kassyi.Curius.Tests.DeviceLibrary</c>
 /// to verify <c>using</c> disposal across assembly boundaries.
 /// </summary>
 public struct LibDisposableGuard : IDisposable

@@ -2,9 +2,9 @@
 using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Diagnostics;
 
 [StructLayout(LayoutKind.Explicit)]
 public struct PartialOverlapStruct
@@ -51,7 +51,7 @@ public struct AutoLayoutBoundaryStruct
 
 public static partial class MarshalingBoundaryDiagnostics
 {
-    // Multidimensional array local variable -> GSH0003
+    // Multidimensional array local variable -> CURI0003
     [GpuKernel]
     public static void MultidimensionalLocalKernel(int[] output)
     {
@@ -59,7 +59,7 @@ public static partial class MarshalingBoundaryDiagnostics
         output[0] = grid2D.Length;
     }
 
-    // LayoutKind.Explicit partial overlap, misaligned field, and reference field -> GSH0078
+    // LayoutKind.Explicit partial overlap, misaligned field, and reference field -> CURI0078
     [GpuKernel]
     public static void ExplicitLayoutInvalidKernel(
         PartialOverlapStruct overlap,
@@ -68,7 +68,7 @@ public static partial class MarshalingBoundaryDiagnostics
     {
     }
 
-    // Non-unmanaged Deep Struct return type and multidimensional array return type -> GSH0004
+    // Non-unmanaged Deep Struct return type and multidimensional array return type -> CURI0004
     [GpuKernel]
     public static DeepStructForReturn DeepStructReturnKernel(int[] input)
     {
@@ -83,13 +83,13 @@ public static partial class MarshalingBoundaryDiagnostics
 #pragma warning restore CS8603
     }
 
-    // Field type without device representation (decimal) -> GSH0079
+    // Field type without device representation (decimal) -> CURI0079
     [GpuKernel]
     public static void DecimalFieldStructKernel(DecimalFieldStruct item)
     {
     }
 
-    // LayoutKind.Auto array/return -> GSH0080 warning; DeepStruct array -> GSH0080 (CPU) / GSH0080 + GSH0081 (CUDA)
+    // LayoutKind.Auto array/return -> CURI0080 warning; DeepStruct array -> CURI0080 (CPU) / CURI0080 + CURI0081 (CUDA)
     [GpuKernel]
     public static AutoLayoutBoundaryStruct AutoLayoutAndDeepArrayWarningsKernel(
         AutoLayoutBoundaryStruct[] autoArr,

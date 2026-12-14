@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
-// Cycles (CS0523) of several shapes as array elements: the GSH0080 reason names what holds itself by value
+// Cycles (CS0523) of several shapes as array elements: the CURI0080 reason names what holds itself by value
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]
 public static partial class CycleReasons
 {

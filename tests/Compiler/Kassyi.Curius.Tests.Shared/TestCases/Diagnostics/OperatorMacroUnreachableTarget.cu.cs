@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public static partial class ReachHolder
 {
@@ -39,7 +39,7 @@ public static partial class ReachHolder
 
 public static partial class OperatorMacroUnreachableTargetKernels
 {
-    // GSH0003 on the C++ dialect, whose managed fallback cannot call ReachHolder.Hidden.Add from here, also as an inner
+    // CURI0003 on the C++ dialect, whose managed fallback cannot call ReachHolder.Hidden.Add from here, also as an inner
     // operator macro under '-'; nothing for '-' itself
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]

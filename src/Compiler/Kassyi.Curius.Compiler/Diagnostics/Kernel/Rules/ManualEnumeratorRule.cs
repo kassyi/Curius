@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 internal sealed class ManualEnumeratorRule : ISyntaxValidationRule<InvocationExpressionSyntax>
 {
     public static readonly ManualEnumeratorRule Instance = new();
-    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(GSharpDiagnostics.ManualEnumeratorNotSupported);
+    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(CuriusDiagnostics.ManualEnumeratorNotSupported);
 
     private ManualEnumeratorRule()
     {
@@ -13,7 +13,7 @@ internal sealed class ManualEnumeratorRule : ISyntaxValidationRule<InvocationExp
     {
         if (context.SemanticModel.GetSymbol(node) is IMethodSymbol { Name: "GetEnumerator" })
         {
-            context.ReportDiagnostic(GSharpDiagnostics.ManualEnumeratorNotSupported, node);
+            context.ReportDiagnostic(CuriusDiagnostics.ManualEnumeratorNotSupported, node);
         }
     }
 }

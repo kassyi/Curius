@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Translates a kernel or a suspending device function into its native stack form, for the assembly's own native
@@ -117,7 +117,7 @@ internal static class NativeStackTranslator
         catch (InsufficientExecutionStackException)
         {
             var location = methodDeclaration.Identifier.GetLocation();
-            var failure = new TranspileFailure(GSharpDiagnostics.MethodTooComplexToCompile, location,
+            var failure = new TranspileFailure(CuriusDiagnostics.MethodTooComplexToCompile, location,
                 [context.TargetSymbol.Name]);
             return new DeviceStackForm(
                 HasForm: false,
@@ -192,14 +192,14 @@ internal static class NativeStackTranslator
     private static string InternalError(Exception ex) =>
         $"/*\n{ex}\n*/\n#error \"Internal Compiler Error: Check comments for details\"\n";
 
-    // // G#: runs on the state machine under GSharpNativeBarrierModel=Stack, as its stack body could not be lowered:
+    // // Curius: runs on the state machine under CuriusNativeBarrierModel=Stack, as its stack body could not be lowered:
     // <method>: <failure>
     // The reason of NativeStackObstacle.StackBodyLowering in the build output, as the managed stack model lists its
     // failures (ManagedStackPipeline); one line, without a backslash that would continue the comment
     internal static string StackBodyFailureComment(string reason)
     {
         using var writer = new SourceWriter();
-        writer.Append("// G#: runs on the state machine under GSharpNativeBarrierModel=Stack, ");
+        writer.Append("// Curius: runs on the state machine under CuriusNativeBarrierModel=Stack, ");
         writer.Append("as its stack body could not be lowered: ");
         for (var i = 0; i < reason.Length; i++)
         {

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public struct ValueFieldCell
 {
@@ -12,7 +12,7 @@ public partial struct ValueFieldOuter
     public ValueFieldCell Inner;
     public int F;
 
-    // ref this.F and ref this.Inner.F name fields of the struct itself: variables, no GSH0062
+    // ref this.F and ref this.Inner.F name fields of the struct itself: variables, no CURI0062
     [GpuDeviceFunction]
     public void AddToOwnFields()
     {
@@ -47,7 +47,7 @@ public static partial class ValueFieldInArgumentKernels
     }
 
     // A field of a value (a call that returns a copy, an assignment, a conditional, a creation) is a value in C#, so
-    // passing it to an in parameter without the keyword passes a copy: no GSH0062
+    // passing it to an in parameter without the keyword passes a copy: no CURI0062
     [GpuKernel]
     [SkipSnapshotConsistency("Analyzer case")]
     public static void ValueFieldInArgumentKernel(int[] result, int flag)

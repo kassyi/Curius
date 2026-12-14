@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>A plain struct for the <c>Nullable&lt;T&gt;</c> casts.</summary>
 public struct DiffNullablePair

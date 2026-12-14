@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// Represents the resulting binary exponent, sign flag, and 32-bit scalar remainder produced by a scalar division operation.

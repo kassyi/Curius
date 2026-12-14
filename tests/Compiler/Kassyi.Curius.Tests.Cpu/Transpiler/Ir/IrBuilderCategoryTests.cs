@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Verifies the value category the IR builder gives each expression from the way its holder uses it (#1561): ref, out,
@@ -82,7 +82,7 @@ public class IrBuilderCategoryTests
 
     /// <summary>
     /// Every location the builder makes is a variable by
-    /// <see cref="Kassyi.GSharp.Compiler.Extensions.OperationExtensions.IsVariable"/>, the one rule the analyses use:
+    /// <see cref="Kassyi.Curius.Compiler.Extensions.OperationExtensions.IsVariable"/>, the one rule the analyses use:
     /// for each argument of a by-reference parameter in the cases, the category matches the operation.
     /// </summary>
     [Theory]

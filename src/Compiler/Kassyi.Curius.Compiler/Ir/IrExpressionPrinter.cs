@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>Writes the expressions of an <see cref="IrPrinter"/> in the form it describes.</summary>
 /// <param name="owner">The printer whose variables and statements the expressions refer to.</param>

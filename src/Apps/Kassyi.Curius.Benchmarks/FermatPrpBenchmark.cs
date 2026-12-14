@@ -1,8 +1,8 @@
 using System.Numerics;
-using Henicos.Benchmarks.Repositories;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Benchmarks.Repositories;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 public class FermatPrpBenchmark
 {
@@ -21,7 +21,7 @@ public class FermatPrpBenchmark
         var leafFilePath = proofPath != null ? $"{proofPath}.leaves" : null;
 
         Logger<FermatPrpBenchmark>.Info("==================================================");
-        Logger<FermatPrpBenchmark>.Info(" G# Native Fermat PRP Test (Stdlib FermatAlgorithm)");
+        Logger<FermatPrpBenchmark>.Info(" Curius Native Fermat PRP Test (Stdlib FermatAlgorithm)");
         Logger<FermatPrpBenchmark>.Info("==================================================");
         Logger<FermatPrpBenchmark>.Info($"E       = {E}");
         Logger<FermatPrpBenchmark>.Info($"Base    = {@base}");
@@ -106,7 +106,7 @@ public class FermatPrpBenchmark
     {
         var proof = FermatPrpProof.Load(proofPath);
         Logger<FermatPrpBenchmark>.Info("==================================================");
-        Logger<FermatPrpBenchmark>.Info(" G# Pietrzak PRP Proof Verifier");
+        Logger<FermatPrpBenchmark>.Info(" Curius Pietrzak PRP Proof Verifier");
         Logger<FermatPrpBenchmark>.Info("==================================================");
         Logger<FermatPrpBenchmark>.Info($"Proof file   = {proofPath}");
         Logger<FermatPrpBenchmark>.Info($"E            = {proof.E:N0}");
@@ -141,7 +141,7 @@ public class FermatPrpBenchmark
     {
         var roundedIterations = Math.Max(256, ((iterations + 255) / 256) * 256);
         Logger<FermatPrpBenchmark>.Info("==================================================");
-        Logger<FermatPrpBenchmark>.Info(" G# Fermat PRP Steady-State Throughput Benchmark");
+        Logger<FermatPrpBenchmark>.Info(" Curius Fermat PRP Steady-State Throughput Benchmark");
         Logger<FermatPrpBenchmark>.Info("==================================================");
         Logger<FermatPrpBenchmark>.Info($"E                = {E:N0}");
         Logger<FermatPrpBenchmark>.Info($"Base             = {@base}");

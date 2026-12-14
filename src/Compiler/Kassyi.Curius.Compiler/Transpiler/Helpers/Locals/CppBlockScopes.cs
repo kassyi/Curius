@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 
 /// <summary>The C++ scope of a statement, where the transpiler writes nested blocks without braces.</summary>
 /// <remarks>

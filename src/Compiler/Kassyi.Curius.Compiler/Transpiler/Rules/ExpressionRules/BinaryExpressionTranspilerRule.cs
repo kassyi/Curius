@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionInterceptors;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionInterceptors;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles C# binary expressions (arithmetic, logical, bitwise, comparison, and null-coalescing <c>??</c>) into target dialect operations.
@@ -61,7 +61,7 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
-        // A user-defined operator has no C++ operator unless it is a macro, which its own rule expands (GSH0060)
+        // A user-defined operator has no C++ operator unless it is a macro, which its own rule expands (CURI0060)
         if (CallTargetEmitter.TryFailOperator(node, ref context))
         {
             return;
@@ -109,7 +109,7 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         // C++ has no >>>; every integer type, nint and nuint included, is handled above
         if (node.IsKind(SyntaxKind.UnsignedRightShiftExpression))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
         }
@@ -160,7 +160,7 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
-        context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, TypeTests.RuntimeTypeNeeded);
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, TypeTests.RuntimeTypeNeeded);
         context.Visitor.AppendUnsupportedPlaceholder(node);
     }
 
@@ -377,10 +377,10 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         }
     }
 
-    // ([&]() { auto __gsharp_seq_0 = <left>; auto __gsharp_seq_1 = <right>; return __gsharp_seq_0 <op> __gsharp_seq_1; }())
+    // ([&]() { auto __curius_seq_0 = <left>; auto __curius_seq_1 = <right>; return __curius_seq_0 <op> __curius_seq_1; }())
     // auto keeps the C++ type of each operand, so the operator promotes them as it would in place. Where C# promotes
-    // them to another type (#671), the temporaries are converted where they are used: (long long)__gsharp_seq_0
-    // The helper of an integer operation is called on the temporaries (__gsharp_div_i32(__gsharp_seq_0,__gsharp_seq_1,<site>)),
+    // them to another type (#671), the temporaries are converted where they are used: (long long)__curius_seq_0
+    // The helper of an integer operation is called on the temporaries (__curius_div_i32(__curius_seq_0,__curius_seq_1,<site>)),
     // and a floating-point remainder declares them as the type of the operation and calls fmod on them.
     private static void TranspileSequenced(BinaryExpressionSyntax node, SequencedBinary plan, ref TranspileContext context)
     {
@@ -493,7 +493,7 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         }
     }
 
-    // __gsharp_seq_<temp>, converted to <type> when the operand it holds has another C# type
+    // __curius_seq_<temp>, converted to <type> when the operand it holds has another C# type
     private static void AppendTemp(int temp, IOperation operand, ITypeSymbol type, ref TranspileContext context)
     {
         if (ArithmeticConversions.IsConverted(operand, type))

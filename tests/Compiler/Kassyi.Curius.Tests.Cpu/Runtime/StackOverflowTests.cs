@@ -3,10 +3,10 @@ using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
-using Kassyi.GSharp.Tests.Cpu.Core;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Cpu.Core;
+using Kassyi.Curius.Tests.Shared.Differential;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -21,7 +21,7 @@ public class StackOverflowTests
     [Scenario(TestScenario.HappyPath)]
     public void LargeLocalAcrossBarrier_OnNativeStack_Runs()
     {
-        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
         DiffPaths.EnsureNativeLibrary(s_dllPath);
 
         const uint blocks = 4;
@@ -39,7 +39,7 @@ public class StackOverflowTests
     [Scenario(TestScenario.SadPath)]
     public void HugeLocal_OnNativeStack_ReportsOverflowAndOtherThreadsFinish()
     {
-        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
         DiffPaths.EnsureNativeLibrary(s_dllPath);
 
         AssertHugeLocalOverflow();
@@ -49,7 +49,7 @@ public class StackOverflowTests
     [Scenario(TestScenario.Boundary)]
     public void LaunchAfterOverflow_OnNativeStack_Runs()
     {
-        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
         DiffPaths.EnsureNativeLibrary(s_dllPath);
 
         AssertHugeLocalOverflow();
@@ -69,7 +69,7 @@ public class StackOverflowTests
     [Scenario(TestScenario.HappyPath)]
     public void ManagedNullReferenceException_AfterNativeStackLaunch_OnCallingAndOtherThread_ThrowsNullReferenceException()
     {
-        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
         DiffPaths.EnsureNativeLibrary(s_dllPath);
 
         AssertHugeLocalOverflow();
@@ -120,9 +120,9 @@ public class StackOverflowTests
 
         Assert.Contains("thread (1,0,0) of block (0,0,0)", exception.Message, StringComparison.Ordinal);
         Assert.Contains("overflowed its stack of 1024 KiB", exception.Message, StringComparison.Ordinal);
-        Assert.Contains("GSharpNativeStackBytes", exception.Message, StringComparison.Ordinal);
-        Assert.Equal("(1,0,0)", exception.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(0,0,0)", exception.Data["GSharp.BlockIndex"]);
+        Assert.Contains("CuriusNativeStackBytes", exception.Message, StringComparison.Ordinal);
+        Assert.Equal("(1,0,0)", exception.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(0,0,0)", exception.Data["Curius.BlockIndex"]);
 
         for (int i = 0; i < output.Length; i++)
         {

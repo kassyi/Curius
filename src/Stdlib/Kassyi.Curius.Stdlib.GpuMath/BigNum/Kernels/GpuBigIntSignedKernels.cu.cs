@@ -1,7 +1,7 @@
 // ReSharper disable All
 #pragma warning disable IDE0051, IDE0022
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 /// <summary>
 /// Kernels of the signed expression nodes whose result sign depends on the values: they read the operands' signs and

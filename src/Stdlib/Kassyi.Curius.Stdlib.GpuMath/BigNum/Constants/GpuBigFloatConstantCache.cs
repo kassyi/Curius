@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Constants;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Constants;
 
 /// <summary>
 /// Keeps the device copies of the transcendental constants (ln 2) of one <see cref="GpuWorkspace"/>, uploaded once

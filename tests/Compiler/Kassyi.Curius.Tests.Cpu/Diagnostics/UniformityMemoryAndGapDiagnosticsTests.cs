@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// The uniformity analysis records a write of a field or auto-property of an array, span or shared-memory element,
@@ -15,7 +15,7 @@ public class UniformityMemoryAndGapDiagnosticsTests
     private const string FieldWrites = "Diagnostics/ElementFieldWrites.cu.cs";
     private const string GapBarrier = "Diagnostics/SyncGridGapBarrier.cu.cs";
 
-    // Written in part, then read under the condition of a barrier that the skipping threads meet again: GSH0083 at
+    // Written in part, then read under the condition of a barrier that the skipping threads meet again: CURI0083 at
     // the barrier, as for a write of the whole element (ElementKernel)
     [Theory]
     [InlineData("Cpu", "ArrayFieldKernel", 26)]
@@ -41,7 +41,7 @@ public class UniformityMemoryAndGapDiagnosticsTests
     [InlineData("Cuda", "SetterKernel", 233)]
     [InlineData("Cuda", "IndexerSetterKernel", 312)]
     [Scenario(TestScenario.SadPath)]
-    public async Task BarrierUniformity_PartOfAnElementWritten_ReportsGsh0083AtTheBarrier(
+    public async Task BarrierUniformity_PartOfAnElementWritten_ReportsCuri0083AtTheBarrier(
         string dialect,
         string kernel,
         int line
@@ -51,8 +51,8 @@ public class UniformityMemoryAndGapDiagnosticsTests
 
         Assert.Equal(
             [(Analyzer, line, 13, line, 30)],
-            InKernel(diagnostics, FieldWrites, kernel, GSharpDiagnostics.LaunchDependentDivergentBarrier.Id));
-        Assert.Empty(InKernel(diagnostics, FieldWrites, kernel, GSharpDiagnostics.BarrierAfterDivergentExit.Id));
+            InKernel(diagnostics, FieldWrites, kernel, CuriusDiagnostics.LaunchDependentDivergentBarrier.Id));
+        Assert.Empty(InKernel(diagnostics, FieldWrites, kernel, CuriusDiagnostics.BarrierAfterDivergentExit.Id));
     }
 
     // A barrier between the write and the read, a field of a local copy of the element, a readonly member called on
@@ -75,42 +75,42 @@ public class UniformityMemoryAndGapDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(FieldWrites, dialect);
 
-        Assert.Empty(InKernel(diagnostics, FieldWrites, kernel, GSharpDiagnostics.LaunchDependentDivergentBarrier.Id));
-        Assert.Empty(InKernel(diagnostics, FieldWrites, kernel, GSharpDiagnostics.BarrierAfterDivergentExit.Id));
+        Assert.Empty(InKernel(diagnostics, FieldWrites, kernel, CuriusDiagnostics.LaunchDependentDivergentBarrier.Id));
+        Assert.Empty(InKernel(diagnostics, FieldWrites, kernel, CuriusDiagnostics.BarrierAfterDivergentExit.Id));
     }
 
-    // The threads that skip the block barrier meet the others at the grid synchronization of the next gap: GSH0083,
-    // not GSH0084 (no thread leaves the kernel)
+    // The threads that skip the block barrier meet the others at the grid synchronization of the next gap: CURI0083,
+    // not CURI0084 (no thread leaves the kernel)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task BarrierUniformity_DivergentBarrierBeforeASyncGridGap_ReportsGsh0083(string dialect)
+    public async Task BarrierUniformity_DivergentBarrierBeforeASyncGridGap_ReportsCuri0083(string dialect)
     {
         const string kernel = "DivergentBarrierBeforeGapKernel";
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(GapBarrier, dialect);
 
         Assert.Equal(
             [(Analyzer, 17, 17, 17, 34)],
-            InKernel(diagnostics, GapBarrier, kernel, GSharpDiagnostics.LaunchDependentDivergentBarrier.Id));
-        Assert.Empty(InKernel(diagnostics, GapBarrier, kernel, GSharpDiagnostics.BarrierAfterDivergentExit.Id));
+            InKernel(diagnostics, GapBarrier, kernel, CuriusDiagnostics.LaunchDependentDivergentBarrier.Id));
+        Assert.Empty(InKernel(diagnostics, GapBarrier, kernel, CuriusDiagnostics.BarrierAfterDivergentExit.Id));
     }
 
-    // The divergent barrier in the last statement: no gap follows, the threads that skip it leave (GSH0084 at the
+    // The divergent barrier in the last statement: no gap follows, the threads that skip it leave (CURI0084 at the
     // condition)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.Boundary)]
-    public async Task BarrierUniformity_DivergentBarrierInTheLastStatement_ReportsGsh0084(string dialect)
+    public async Task BarrierUniformity_DivergentBarrierInTheLastStatement_ReportsCuri0084(string dialect)
     {
         const string kernel = "DivergentBarrierInLastStatementKernel";
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(GapBarrier, dialect);
 
         Assert.Equal(
             [(Analyzer, 32, 17, 32, 34)],
-            InKernel(diagnostics, GapBarrier, kernel, GSharpDiagnostics.BarrierAfterDivergentExit.Id));
-        Assert.Empty(InKernel(diagnostics, GapBarrier, kernel, GSharpDiagnostics.LaunchDependentDivergentBarrier.Id));
+            InKernel(diagnostics, GapBarrier, kernel, CuriusDiagnostics.BarrierAfterDivergentExit.Id));
+        Assert.Empty(InKernel(diagnostics, GapBarrier, kernel, CuriusDiagnostics.LaunchDependentDivergentBarrier.Id));
     }
 
     // The ranges of id inside the declaration of kernel in the test case

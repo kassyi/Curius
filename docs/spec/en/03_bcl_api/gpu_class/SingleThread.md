@@ -1,6 +1,6 @@
 ---
-title: "Gpu.SingleThread Method (G#)"
-site: "G# Documentation"
+title: "Gpu.SingleThread Method (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Runs the provided body once per launch, on the thread whose thread and block indices are all 0."
@@ -10,8 +10,8 @@ description: "Runs the provided body once per launch, on the thread whose thread
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Runs the provided body once per launch, on the thread whose thread and block indices are all 0.
 
@@ -44,13 +44,13 @@ Thrown when evaluated on the host CPU outside a kernel launch.
 ### Execution Guard
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 try {
     // Ensures the enclosed block runs once, on thread (0,0,0) of block (0,0,0)
@@ -82,7 +82,7 @@ A `return` in the body leaves the body only, as in C#: the statements after `Gpu
 The generated code jumps to a label after the guard instead of returning from the kernel:
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 Gpu.SingleThread(() =>
 {
     if (flag == 0)
@@ -107,5 +107,5 @@ a[ThreadIndex.X + 1] = 2;  // thread (0,0,0) of block (0,0,0) still runs this
 ### BCL API > Gpu Class
 
 - [Gpu Class](00_index.md)
-- [Gpu.GridStrideLoop Method (G#)](GridStrideLoop.md)
+- [Gpu.GridStrideLoop Method (Curius)](GridStrideLoop.md)
 

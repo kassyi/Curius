@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public class CollectionsAndMemoryTests : TranspilerTestBase
 {
@@ -29,7 +29,7 @@ public class CollectionsAndMemoryTests : TranspilerTestBase
 
         // The analyzer reports the construct (UnsupportedSyntaxKindDiagnosticsTests); the transpiler records the failure and
         // writes a placeholder
-        diagnostics.AssertFails(GSharpDiagnostics.UnsupportedSyntax, "'IndexExpression'");
+        diagnostics.AssertFails(CuriusDiagnostics.UnsupportedSyntax, "'IndexExpression'");
         Assert.Contains("/*unsupported:IndexExpression*/", cudaSource);
     }
 
@@ -41,8 +41,8 @@ public class CollectionsAndMemoryTests : TranspilerTestBase
             nameof(CollectionsAndMemoryTarget.SpanUsage), dialect: CurrentDialect);
 
         Assert.Empty(diagnostics);
-        Assert.Matches(@"GSharpArray<int> span = data\.AsSpan\(2,4, ""[^""]*""\);", cudaSource.WithCSharpNames());
-        Assert.Matches(@"GSharpArray<int> roSpan = data\.AsSpan\(0,2, ""[^""]*""\);", cudaSource.WithCSharpNames());
+        Assert.Matches(@"CuriusArray<int> span = data\.AsSpan\(2,4, ""[^""]*""\);", cudaSource.WithCSharpNames());
+        Assert.Matches(@"CuriusArray<int> roSpan = data\.AsSpan\(0,2, ""[^""]*""\);", cudaSource.WithCSharpNames());
         Assert.Contains("span.length", cudaSource.WithCSharpNames());
     }
 
@@ -56,7 +56,7 @@ public class CollectionsAndMemoryTests : TranspilerTestBase
         Assert.Empty(diagnostics);
         // The target is not a [GpuKernel], so its array parameters may be null and each read is checked (#706)
         Assert.Matches(
-            @"__gsharp_array_at\(output, 0, ""[^""]*""\)=__gsharp_array_at\(flatGrid, __gsharp_add_i32\(__gsharp_mul_i32\(row,width\),col\), ""[^""]*""\)",
+            @"__curius_array_at\(output, 0, ""[^""]*""\)=__curius_array_at\(flatGrid, __curius_add_i32\(__curius_mul_i32\(row,width\),col\), ""[^""]*""\)",
             cudaSource.WithCSharpNames());
     }
 }

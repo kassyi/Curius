@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for the calls that C# makes without a call in the source: a collection expression of a

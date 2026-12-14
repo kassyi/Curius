@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Microsoft.Extensions.Logging;
 using MSLogLevel = Microsoft.Extensions.Logging.LogLevel;
-using GSharpLogLevel = Kassyi.GSharp.Core.LogLevel;
+using CuriusLogLevel = Kassyi.Curius.Core.LogLevel;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 [Collection(TestCollections.GlobalStateSequential)]
 public class LoggerAndEnvironmentTests
@@ -13,7 +13,7 @@ public class LoggerAndEnvironmentTests
     {
         protected override string GetTag() => "TestLoggerConsumer";
 
-        public static void InvokePrintAccumulated(string tag, string prefix, GSharpLogLevel level = GSharpLogLevel.Debug) =>
+        public static void InvokePrintAccumulated(string tag, string prefix, CuriusLogLevel level = CuriusLogLevel.Debug) =>
             PrintAccumulatedInternal(tag, prefix, level);
 
         public static void InvokeAddInterval(string key, long ms) =>
@@ -29,7 +29,7 @@ public class LoggerAndEnvironmentTests
         var prevConsole = Logger.WriteToConsole;
         try
         {
-            Logger.ActiveLogLevel = GSharpLogLevel.Trace;
+            Logger.ActiveLogLevel = CuriusLogLevel.Trace;
             Logger.WriteToConsole = false; // Suppress output during tests
 
             var exception = Record.Exception(() =>
@@ -63,7 +63,7 @@ public class LoggerAndEnvironmentTests
         using var sw = new StringWriter();
         try
         {
-            Logger.ActiveLogLevel = GSharpLogLevel.Trace;
+            Logger.ActiveLogLevel = CuriusLogLevel.Trace;
             Logger.WriteToConsole = true;
             Console.SetOut(sw);
 
@@ -78,7 +78,7 @@ public class LoggerAndEnvironmentTests
             var elapsed = timer.Lap("TimedOp");
             Assert.True(elapsed >= 0);
 
-            using (var scope = new Logger.MeasureScope("PERF", "ScopedOperation", GSharpLogLevel.Debug))
+            using (var scope = new Logger.MeasureScope("PERF", "ScopedOperation", CuriusLogLevel.Debug))
             {
                 Thread.Sleep(5);
             }
@@ -105,8 +105,8 @@ public class LoggerAndEnvironmentTests
         var prevLevel = Logger.ActiveLogLevel;
         try
         {
-            Logger.ActiveLogLevel = GSharpLogLevel.Trace;
-            ILogger logger = new Kassyi.GSharp.Core.Logger<LoggerAndEnvironmentTests>();
+            Logger.ActiveLogLevel = CuriusLogLevel.Trace;
+            ILogger logger = new Kassyi.Curius.Core.Logger<LoggerAndEnvironmentTests>();
             Assert.NotNull(logger);
 
             Assert.Null(logger.BeginScope("ScopeState"));
@@ -166,7 +166,7 @@ public class LoggerAndEnvironmentTests
     public void Logger_NullMessage_IgnoredWithoutException()
     {
         // Sad Path: Null message should be ignored cleanly without throwing NullReferenceException
-        var exception = Record.Exception(() => Logger.Log(GSharpLogLevel.Info, "TAG", null));
+        var exception = Record.Exception(() => Logger.Log(CuriusLogLevel.Info, "TAG", null));
         Assert.Null(exception);
     }
 
@@ -178,8 +178,8 @@ public class LoggerAndEnvironmentTests
         var prevLevel = Logger.ActiveLogLevel;
         try
         {
-            Logger.ActiveLogLevel = GSharpLogLevel.Error;
-            ILogger logger = new Kassyi.GSharp.Core.Logger<LoggerAndEnvironmentTests>();
+            Logger.ActiveLogLevel = CuriusLogLevel.Error;
+            ILogger logger = new Kassyi.Curius.Core.Logger<LoggerAndEnvironmentTests>();
 
             Assert.False(logger.IsEnabled(MSLogLevel.Debug));
             Assert.False(logger.IsEnabled(MSLogLevel.Information));
@@ -204,7 +204,7 @@ public class LoggerAndEnvironmentTests
         using var sw = new StringWriter();
         try
         {
-            Logger.ActiveLogLevel = GSharpLogLevel.Info;
+            Logger.ActiveLogLevel = CuriusLogLevel.Info;
             Logger.WriteToConsole = true;
             Console.SetOut(TextWriter.Synchronized(sw));
             TestLoggerConsumer.ClearAccumulated();
@@ -219,7 +219,7 @@ public class LoggerAndEnvironmentTests
                 Interlocked.Exchange(ref threadProcessed[i], 1);
             });
 
-            TestLoggerConsumer.InvokePrintAccumulated("PERF", "Summary", GSharpLogLevel.Info);
+            TestLoggerConsumer.InvokePrintAccumulated("PERF", "Summary", CuriusLogLevel.Info);
 
             Assert.All(threadProcessed, static done => Assert.Equal(1, done));
 

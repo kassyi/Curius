@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Transpiler;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Managed;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Managed;
 
 /// <summary>
 /// Unit tests for <see cref="ManagedContextFields.PlanFieldName"/> and

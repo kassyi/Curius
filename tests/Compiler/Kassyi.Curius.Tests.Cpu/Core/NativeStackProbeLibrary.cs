@@ -1,12 +1,12 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Compiler.Tasks;
-using Kassyi.GSharp.Compiler.Tasks.Helpers;
-using Kassyi.GSharp.Compiler.Tasks.Toolchains;
-using Kassyi.GSharp.Tests.Shared.Tasks;
+using Kassyi.Curius.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks.Helpers;
+using Kassyi.Curius.Compiler.Tasks.Toolchains;
+using Kassyi.Curius.Tests.Shared.Tasks;
 using Microsoft.Build.Utilities;
 
-namespace Kassyi.GSharp.Tests.Cpu.Core;
+namespace Kassyi.Curius.Tests.Cpu.Core;
 
 /// <summary>
 /// A shared library compiled from the C++ prelude, the stack threads header and a probe from
@@ -42,13 +42,13 @@ internal sealed class NativeStackProbeLibrary : IDisposable
             toolchain.PrepareEnvironment(["x64"], log) != ToolchainPreparationResult.Ready,
             "GCC/Clang toolchain is not available.");
 
-        var directory = CreateTempDirectory("gsharp-" + stem + "-");
+        var directory = CreateTempDirectory("curius-" + stem + "-");
         try
         {
             var sourcePath = Path.Combine(directory, stem + ".cpp");
             File.WriteAllText(
                 sourcePath,
-                GSharpPreludeResources.Cpp + GSharpPreludeResources.CppStackThreads + "\n" +
+                CuriusPreludeResources.Cpp + CuriusPreludeResources.CppStackThreads + "\n" +
                 RoslynTestUtility.ReadTestCase(testCase));
             var libraryPath = Path.Combine(directory, "lib" + stem + ".so");
 
@@ -84,13 +84,13 @@ internal sealed class NativeStackProbeLibrary : IDisposable
             toolchain.PrepareEnvironment(["x64"], log) != ToolchainPreparationResult.Ready,
             "GCC/Clang toolchain is not available.");
 
-        var directory = CreateTempDirectory("gsharp-" + stem + "-");
+        var directory = CreateTempDirectory("curius-" + stem + "-");
         try
         {
             var sourcePath = Path.Combine(directory, stem + ".cpp");
             File.WriteAllText(
                 sourcePath,
-                GSharpPreludeResources.Cpp + GSharpPreludeResources.CppStackThreads + "\n" +
+                CuriusPreludeResources.Cpp + CuriusPreludeResources.CppStackThreads + "\n" +
                 RoslynTestUtility.ReadTestCase(testCase));
             var objPath = Path.Combine(directory, stem + ".o");
             var libraryPath = Path.Combine(directory, "lib" + stem + ".so");
@@ -153,13 +153,13 @@ internal sealed class NativeStackProbeLibrary : IDisposable
             toolchain.PrepareEnvironment(["x64"], log) != ToolchainPreparationResult.Ready,
             "C++ toolchain is not available.");
 
-        var directory = CreateTempDirectory("gsharp-" + stem + "-");
+        var directory = CreateTempDirectory("curius-" + stem + "-");
         try
         {
             var sourcePath = Path.Combine(directory, stem + ".cpp");
             File.WriteAllText(
                 sourcePath,
-                GSharpPreludeResources.Cpp + GSharpPreludeResources.CppStackThreads + "\n" +
+                CuriusPreludeResources.Cpp + CuriusPreludeResources.CppStackThreads + "\n" +
                 RoslynTestUtility.ReadTestCase(testCase));
             var libraryFileName = OperatingSystem.IsWindows() ? stem + ".dll" : "lib" + stem + ".so";
             var libraryPath = Path.Combine(directory, libraryFileName);

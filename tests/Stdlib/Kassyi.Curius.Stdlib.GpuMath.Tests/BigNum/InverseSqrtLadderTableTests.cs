@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The level table that the ladder kernel reads: the header, the 16 words of each level and the inverse lengths that
@@ -13,7 +13,7 @@ public class InverseSqrtLadderTableTests
 {
     // Each level is the 14 fields of its row at the offsets the kernel reads, after a header of the level count, the
     // shift of the result and the flags; the inverse lengths are those of its own length over the table of the launch.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/InverseSqrtLadderTable.cs:Create
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/InverseSqrtLadderTable.cs:Create
     //         `table[offset + 4] = (uint)row.AFirstWord;` -> `table[offset + 5] = (uint)row.AFirstWord;` (and the same
     //         for any pair of fields)
     // input: h = 1100, m = 550 (12 levels, the table of the last level)

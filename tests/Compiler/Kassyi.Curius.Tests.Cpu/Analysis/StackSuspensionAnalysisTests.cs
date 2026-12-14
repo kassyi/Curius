@@ -1,9 +1,9 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Cpu.Analysis;
+namespace Kassyi.Curius.Tests.Cpu.Analysis;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -83,7 +83,7 @@ public class StackSuspensionAnalysisTests
     {
         var library = DeviceLibraryBuilder.Build(
             "XasmLib",
-            new Dictionary<string, string> { ["build_property.GSharpExportDeviceCode"] = "false" },
+            new Dictionary<string, string> { ["build_property.CuriusExportDeviceCode"] = "false" },
             RoslynTestUtility.ReadTestCase("Diagnostics/CrossAssembly/Library.cs"),
             HandWrittenExportRecords.Read("Diagnostics/CrossAssembly/HandWrittenSuspendingRecord.cs",
                 formatVersion: 3));

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
 /// Chooses on the host, before any device work, the term counts, block sizes and working precisions of the big-float

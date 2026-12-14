@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// The window of the tests onto the race detector of the managed path (<c>ManagedRaceDetector</c>, internal to Core): a

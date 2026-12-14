@@ -1,23 +1,23 @@
 #nullable enable
 using System;
 using System.IO;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Tests.Infrastructure;
 using Microsoft.CodeAnalysis;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Layout.TransferPlannerTestHelper;
+using static Kassyi.Curius.Tests.Shared.Layout.TransferPlannerTestHelper;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 public class TransferPlannerDiagnosticsTests
 {
-    // An explicit-layout union with a layout-converted arm is rejected with GSH0078 (#1006)
+    // An explicit-layout union with a layout-converted arm is rejected with CURI0078 (#1006)
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.SadPath)]
-    public void Plan_ExplicitUnionWithLayoutConvertedArm_IsGsh0078()
+    public void Plan_ExplicitUnionWithLayoutConvertedArm_IsCuri0078()
     {
         var (compilation, _, _) = GetContext(Path.Combine("Diagnostics", "StructLayoutReturnDiagnostics.cs"));
         var brokenUnion = Assert.IsAssignableFrom<INamedTypeSymbol>(
@@ -25,26 +25,26 @@ public class TransferPlannerDiagnosticsTests
         foreach (var dialect in s_dialects)
         {
             var plan = Assert.IsType<TransferPlan.Unsupported>(TransferPlanner.Plan(brokenUnion, dialect));
-            Assert.Equal("GSH0078", plan.DiagnosticId);
+            Assert.Equal("CURI0078", plan.DiagnosticId);
             Assert.Contains("field 'Shifted' at offset 0 overlaps field", plan.Reason, StringComparison.Ordinal);
             Assert.Contains("Shifted", plan.Reason, StringComparison.Ordinal);
         }
     }
 
-    // A struct outside the user structs that has no device representation is GSH0078 with no field to name
+    // A struct outside the user structs that has no device representation is CURI0078 with no field to name
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.SadPath)]
-    public void Plan_DecimalOutsideAStruct_IsGsh0078WithoutAField()
+    public void Plan_DecimalOutsideAStruct_IsCuri0078WithoutAField()
     {
         var (compilation, _, _) = GetContext(Path.Combine("Layout", "HostLayoutCases.cs"));
         var plan = Assert.IsType<TransferPlan.Unsupported>(
             TransferPlanner.Plan(compilation.GetSpecialType(SpecialType.System_Decimal), HostDialects.Cuda));
 
-        Assert.Equal("GSH0078", plan.DiagnosticId);
+        Assert.Equal("CURI0078", plan.DiagnosticId);
         Assert.Equal("'decimal' has no device representation", plan.Reason);
         Assert.Null(plan.FieldPath);
-        // The type is kept, so that a struct member of this type becomes GSH0079 naming it
+        // The type is kept, so that a struct member of this type becomes CURI0079 naming it
         Assert.Equal("decimal", plan.FieldTypeName);
     }
 
@@ -53,12 +53,12 @@ public class TransferPlannerDiagnosticsTests
     [Theory]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("NullablePricedHolder", "GSH0079", "Item.Price", "decimal", "field 'Item' of type ")]
-    [InlineData("NullableMisalignedHolder", "GSH0078", null, null, "field 'Item' of type ")]
-    [InlineData("DecimalArrayHolder", "GSH0079", "Items", "decimal", "field 'Items' of type 'decimal[]': ")]
-    [InlineData("PricedArrayHolder", "GSH0079", "Items.Price", "decimal", "field 'Items' of type ")]
-    [InlineData("NestedHolder", "GSH0079", "Holder.Item.Price", "decimal", "field 'Holder' of type ")]
-    [InlineData("PricedOptionsHolder", "GSH0079", "Options.Price", "decimal", "field 'Options' of type ")]
+    [InlineData("NullablePricedHolder", "CURI0079", "Item.Price", "decimal", "field 'Item' of type ")]
+    [InlineData("NullableMisalignedHolder", "CURI0078", null, null, "field 'Item' of type ")]
+    [InlineData("DecimalArrayHolder", "CURI0079", "Items", "decimal", "field 'Items' of type 'decimal[]': ")]
+    [InlineData("PricedArrayHolder", "CURI0079", "Items.Price", "decimal", "field 'Items' of type ")]
+    [InlineData("NestedHolder", "CURI0079", "Holder.Item.Price", "decimal", "field 'Holder' of type ")]
+    [InlineData("PricedOptionsHolder", "CURI0079", "Options.Price", "decimal", "field 'Options' of type ")]
     public void Plan_MemberWithAnUnsupportedPlan_MakesTheStructUnsupported(string name, string diagnosticId,
         string? fieldPath, string? fieldTypeName, string reasonStart)
     {

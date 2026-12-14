@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// Runs the native build of the device functions of <see cref="IrNullSpellingKernels"/>. A build that asks for the IR

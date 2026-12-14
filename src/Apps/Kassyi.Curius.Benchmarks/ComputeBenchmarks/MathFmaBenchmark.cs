@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 public sealed class MathFmaBenchmark(int count = 1_000_000, int iterations = 1000) : IComputeBenchmark
 {
@@ -11,7 +11,7 @@ public sealed class MathFmaBenchmark(int count = 1_000_000, int iterations = 100
 
     private float[] _input = [];
     private float[] _dataCpu = [];
-    private float[] _dataGsharp = [];
+    private float[] _dataCurius = [];
     private float[] _dataNative = [];
 
     public string Name => $"Math FMA ({count:N0} x {iterations})";
@@ -23,7 +23,7 @@ public sealed class MathFmaBenchmark(int count = 1_000_000, int iterations = 100
     {
         _input = new float[count];
         _dataCpu = new float[count];
-        _dataGsharp = new float[count];
+        _dataCurius = new float[count];
         _dataNative = new float[count];
 
         var rand = new Random(42);
@@ -47,10 +47,10 @@ public sealed class MathFmaBenchmark(int count = 1_000_000, int iterations = 100
         }
     }
 
-    public void RunGSharp()
+    public void RunCurius()
     {
-        Array.Copy(_input, _dataGsharp, count);
-        MathFmaKernels.LaunchMathFmaKernel(_dataGsharp, count, iterations, gridDimX: GridDim, blockDimX: BlockSize);
+        Array.Copy(_input, _dataCurius, count);
+        MathFmaKernels.LaunchMathFmaKernel(_dataCurius, count, iterations, gridDimX: GridDim, blockDimX: BlockSize);
     }
 
     public void RunNativeCuda()
@@ -61,13 +61,13 @@ public sealed class MathFmaBenchmark(int count = 1_000_000, int iterations = 100
 
     public void Verify()
     {
-        BenchmarkVerification.AssertClose("G#", _dataCpu, _dataGsharp, Tolerance);
+        BenchmarkVerification.AssertClose("Curius", _dataCpu, _dataCurius, Tolerance);
         BenchmarkVerification.AssertClose("Native", _dataCpu, _dataNative, Tolerance);
     }
 
     public IntPtr GetNativeFunction() => NativeKernelInvoker.FunctionMathFma;
     public string NativeKernelName => "MathFmaKernel_Native";
-    public string GSharpKernelName => "__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__MathFmaKernels__MathFmaKernel";
+    public string CuriusKernelName => "__curius_k_Kassyi__Curius__Benchmarks__ComputeBenchmarks__MathFmaKernels__MathFmaKernel";
 
     private uint GridDim => (uint)((count + BlockSize - 1) / BlockSize);
 }

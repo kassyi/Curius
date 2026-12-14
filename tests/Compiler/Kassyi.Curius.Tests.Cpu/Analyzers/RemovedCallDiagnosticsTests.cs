@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
 /// A call that C# removes, its arguments included, never runs, so the barrier and iterator diagnostics do not look
@@ -49,11 +49,11 @@ public class RemovedCallDiagnosticsTests
 
         Assert.Equal(
             [
-                (GSharpDiagnostics.IteratorBodyConstructNotSupported.Id, 26, 14, 26, 36),
-                (GSharpDiagnostics.BarrierAfterDivergentExit.Id, 52, 13, 52, 19),
-                (GSharpDiagnostics.BarrierAfterDivergentExit.Id, 68, 14, 68, 19),
-                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 86, 33, 86, 55),
-                (GSharpDiagnostics.DivergentDynamicSharedMemory.Id, 107, 21, 107, 34)
+                (CuriusDiagnostics.IteratorBodyConstructNotSupported.Id, 26, 14, 26, 36),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 52, 13, 52, 19),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 68, 14, 68, 19),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 86, 33, 86, 55),
+                (CuriusDiagnostics.DivergentDynamicSharedMemory.Id, 107, 21, 107, 34)
             ],
             actual);
     }

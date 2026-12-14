@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Henicos.Benchmarks.Comparison;
+namespace Kassyi.Curius.Benchmarks.Comparison;
 
 /// <summary>Writes a <see cref="ComparisonReport"/> as a Markdown table or as JSON.</summary>
 public static class ComparisonReportWriter

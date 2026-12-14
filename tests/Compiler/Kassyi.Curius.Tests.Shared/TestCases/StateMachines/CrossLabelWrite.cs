@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.StateMachines;
+namespace Kassyi.Curius.Tests.Shared.TestCases.StateMachines;
 
 // done starts a state (the goto after the barrier reaches it). extra is declared before done and used after it, so it
 // must live in the context; before is used only before done and stays a local. Both are declared without an

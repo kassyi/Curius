@@ -5,10 +5,10 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Generators;
+namespace Kassyi.Curius.Tests.Generators;
 
 /// <summary>
-/// HNT0011: finds the tests that lose their meaning on a Linux worker (they skip, or return before they check
+/// CDEV0011: finds the tests that lose their meaning on a Linux worker (they skip, or return before they check
 /// anything) and reports those that do not carry <c>[Platform(TestPlatform.Windows)]</c> on the method or on the
 /// concrete class that runs them.
 /// </summary>

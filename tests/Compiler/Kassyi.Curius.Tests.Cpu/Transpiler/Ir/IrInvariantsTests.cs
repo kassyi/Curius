@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Verifies that <see cref="IrInvariants.Verify"/> reports each invariant (#1561): every check gets a tree, built by

@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Helpers;
 using Kassyi.ZeroAlloc.Linq.Embedded;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// Verifies the netstandard2.0 copy of StackLinq that the compiler builds in, over the collections the compiler uses.

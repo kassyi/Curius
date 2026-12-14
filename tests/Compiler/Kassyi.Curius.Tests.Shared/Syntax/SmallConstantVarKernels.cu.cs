@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>An enum with a byte base, so that its arithmetic wraps at 256.</summary>
 public enum SmallConstantByteEnum : byte

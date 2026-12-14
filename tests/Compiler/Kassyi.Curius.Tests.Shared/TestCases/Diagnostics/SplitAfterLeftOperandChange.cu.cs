@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public static partial class SplitAfterLeftOperandKernels
 {
@@ -20,7 +20,7 @@ public static partial class SplitAfterLeftOperandKernels
         return Warp.ShuffleSync(FullMask, value, 0);
     }
 
-    // The left operand changes s and runs before the split, as C# evaluates it; s is read after the split (GSH0039)
+    // The left operand changes s and runs before the split, as C# evaluates it; s is read after the split (CURI0039)
     [GpuDeviceFunction]
     public static int ChangedInLeftOperand(Span<int> s, bool c)
     {

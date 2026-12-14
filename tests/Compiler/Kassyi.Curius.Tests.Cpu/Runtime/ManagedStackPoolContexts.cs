@@ -2,7 +2,7 @@
 using System;
 using System.Threading;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>
 /// The synchronization contexts that <see cref="ManagedStackPoolTests"/> set on the launching thread: each asks for

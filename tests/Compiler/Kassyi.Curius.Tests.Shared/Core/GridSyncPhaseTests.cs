@@ -1,12 +1,12 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Runs the grid syncs of <see cref="GridSyncManagedKernels"/> and <see cref="GridSyncPhaseKernels"/> on CUDA and on both

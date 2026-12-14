@@ -1,5 +1,5 @@
 
-namespace Henicos.Benchmarks.Tests.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.Tests.ComputeBenchmarks;
 
 [Category(TestCategory.Unit)]
 public class ComputeBenchmarkRunnerTests
@@ -36,7 +36,7 @@ public class ComputeBenchmarkRunnerTests
         Assert.True(fake.Initialized);
         Assert.Equal(1, fake.CpuCount);
         Assert.Equal(4, fake.NativeCount); // 1 warmup + 3 iterations
-        Assert.Equal(4, fake.GSharpCount); // 1 warmup + 3 iterations
+        Assert.Equal(4, fake.CuriusCount); // 1 warmup + 3 iterations
         Assert.True(result.Success);
         Assert.Equal("FakeBenchmark", result.Name);
         Assert.Empty(result.ErrorMessage);
@@ -70,13 +70,13 @@ public class ComputeBenchmarkRunnerTests
         public bool Initialized { get; private set; }
         public int CpuCount { get; private set; }
         public int NativeCount { get; private set; }
-        public int GSharpCount { get; private set; }
+        public int CuriusCount { get; private set; }
         public bool ShouldFailVerify { get; set; }
 
         public void Initialize() => Initialized = true;
         public void RunReferenceCpu() => CpuCount++;
         public void RunNativeCuda() => NativeCount++;
-        public void RunGSharp() => GSharpCount++;
+        public void RunCurius() => CuriusCount++;
         public void Verify()
         {
             if (ShouldFailVerify)

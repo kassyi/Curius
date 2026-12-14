@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Helpers;
 using System;
 using VerifyTests;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 public static class SnapshotNamingHelper
 {

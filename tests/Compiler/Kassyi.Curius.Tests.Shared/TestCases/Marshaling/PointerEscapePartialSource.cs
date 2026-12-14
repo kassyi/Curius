@@ -1,6 +1,6 @@
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Marshaling;
 
 // The implementing parts of partial methods that PointerEscapeSource.cs defines: the body is in another syntax tree
 public static unsafe partial class PointerEscapeCases

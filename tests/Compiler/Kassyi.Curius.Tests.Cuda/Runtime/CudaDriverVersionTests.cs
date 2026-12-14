@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Checks the minimum driver version the runtime requires when it initializes CUDA.

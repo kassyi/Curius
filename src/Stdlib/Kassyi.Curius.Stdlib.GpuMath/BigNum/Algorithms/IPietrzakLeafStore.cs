@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Backing storage for the <c>2 * M_p</c> recorded chain leaves (slots <c>0 .. 2*M_p - 1</c>) and the tree-folding

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Which arguments of a launch the launcher compares by address for overlaps (<c>HostAliasGroups</c> of the runtime),
@@ -276,8 +276,8 @@ internal readonly struct LaunchAliasPlan
         {
             var transfer = dialect.IsCuda ? shape.Cuda : shape.Cpu;
             var allocations = dialect.IsCuda
-                ? (shape.MarshalsCudaArrays ? GSharpInternalNames.Launcher.DeviceArrays : "null")
-                : GSharpInternalNames.Launcher.AliasHandles;
+                ? (shape.MarshalsCudaArrays ? CuriusInternalNames.Launcher.DeviceArrays : "null")
+                : CuriusInternalNames.Launcher.AliasHandles;
             return shape.IsArray
                 ? new AliasConversion(key, host,
                     ConvertedArrayEmitter.GetElementShadowPath(shape, transfer),

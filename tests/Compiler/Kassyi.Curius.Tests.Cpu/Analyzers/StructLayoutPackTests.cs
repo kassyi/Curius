@@ -1,13 +1,13 @@
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Tests.Infrastructure;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class StructLayoutPackTests
 {
@@ -80,7 +80,7 @@ public class StructLayoutPackTests
             RoslynTestUtility.ReadTestCase(Path.Combine("Analyzers", "StructLayoutPackTestCase.cs")));
         var consumer = DeviceLibraryBuilder.CreateConsumer("class Consumer { }", library);
         var assembly = Assert.IsAssignableFrom<IAssemblySymbol>(consumer.GetAssemblyOrModuleSymbol(library));
-        var symbol = assembly.GetTypeByMetadataName($"Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.{structName}");
+        var symbol = assembly.GetTypeByMetadataName($"Kassyi.Curius.Tests.Shared.TestCases.Analyzers.{structName}");
         Assert.NotNull(symbol);
 
         var hasPack = StructLayoutReader.TryGetPack(symbol, out var pack);

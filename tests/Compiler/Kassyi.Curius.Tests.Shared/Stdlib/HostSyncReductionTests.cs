@@ -1,11 +1,11 @@
 using System.Numerics;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Tests.Shared.Differential;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
 /// <summary>
 /// Validates that helper code which uploads small host data no longer drains the workspace stream before returning.

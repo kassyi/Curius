@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // An operation that reads a value from the device refuses a CUDA graph capture before the read: a capture cannot
 // record a host read (the read would invalidate it with a driver error), and the graph would replay the choice made for

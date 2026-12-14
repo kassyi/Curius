@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Classifies whether an <see cref="IOperation"/> receiver is a C# readonly variable (C# §12.6.6.1 / §12.8.10.2), so

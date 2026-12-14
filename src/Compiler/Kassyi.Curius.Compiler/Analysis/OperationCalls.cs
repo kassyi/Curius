@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The methods that one operation calls by itself, whatever the syntax that wrote the call: an invocation, a

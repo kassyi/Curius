@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 // A loop that may need an iteration key of Warp.ActiveMask() on CUDA, and where its counter is reset and stepped
 internal sealed class LoopCandidate

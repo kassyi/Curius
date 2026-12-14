@@ -303,7 +303,7 @@ function fingerprintOf(
 }
 
 /**
- * The checkShare answer of the henicos plugin: undefined when the command is not a name-only filtered test run, else
+ * The checkShare answer of the curius plugin: undefined when the command is not a name-only filtered test run, else
  * "shared" or "exclusive" from the listed tests, with one line saying which and how many exclusive tests it saw.
  * "shared" also needs the assemblies the list read: the runner must name them, none may have been written since the
  * list job started, and the answer carries a `stillValid` that hashes them again when the turn is granted, so a

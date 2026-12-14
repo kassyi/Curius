@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
-/// The message arguments of GSH0003 for an operator macro that cannot be expanded: the resolution of its target
+/// The message arguments of CURI0003 for an operator macro that cannot be expanded: the resolution of its target
 /// (<see cref="OperatorMacroResolver"/>, <see cref="OperatorMacroOverloadResolver"/>), its context
 /// (<see cref="OperatorMacroContext"/>), where it is written (<see cref="OperatorMacroPosition"/>) and whether its
 /// target and context are assigned (<see cref="OperatorMacroAssignment"/>).

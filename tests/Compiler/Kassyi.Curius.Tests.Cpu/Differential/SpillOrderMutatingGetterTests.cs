@@ -6,12 +6,12 @@ using System.Reflection;
 using System.Runtime.Loader;
 using System.Threading;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// In-memory generator and managed state-machine compilation shape tests for mutating getters, indexers, pointers, and
@@ -25,7 +25,7 @@ public class SpillOrderMutatingGetterTests : TranspilerTestBase
     private const string PointerShapePath = "Transpiler/Emission/SpillOrderPointerShapeKernels.cu.cs";
 
     private const string PointerShapeTypeName =
-        "Kassyi.GSharp.Tests.Shared.TestCases.Transpiler.Emission.SpillOrderPointerShapeKernels";
+        "Kassyi.Curius.Tests.Shared.TestCases.Transpiler.Emission.SpillOrderPointerShapeKernels";
 
     private static Assembly CompileManagedShapeAssembly(
         string testId,
@@ -57,7 +57,7 @@ public class SpillOrderMutatingGetterTests : TranspilerTestBase
         string runMethodName,
         string relativePath = "Transpiler/Emission/SpillOrderMutatingGetterShapeKernels.cu.cs",
         string typeName =
-            "Kassyi.GSharp.Tests.Shared.TestCases.Transpiler.Emission.SpillOrderMutatingGetterShapeKernels")
+            "Kassyi.Curius.Tests.Shared.TestCases.Transpiler.Emission.SpillOrderMutatingGetterShapeKernels")
     {
         var assembly = CompileManagedShapeAssembly(runMethodName, relativePath);
         var kernelsType = assembly.GetType(typeName, throwOnError: true);

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Which callables take the hidden iteration mask parameter of the CUDA dialect: the device functions and the local
@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// as an argument and the callee narrows <c>__activemask()</c> to them. A kernel has no caller: its mask is every lane.
 /// <para>
 /// The answer for a device function of another assembly is the <c>ReachesActiveMask</c> trait of its export record, the
-/// same answer that decided whether its text takes the parameter; a record written by another G# is not imported at
+/// same answer that decided whether its text takes the parameter; a record written by another Curius is not imported at
 /// all (<see cref="ImportedDeviceRecord.IsCompatible"/>), so a caller and a callee never disagree on the arity.
 /// </para>
 /// </remarks>

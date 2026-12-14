@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// The result buffer of a flag node (one word per element: 1 = true, 0 = false), allocated at the first evaluation with

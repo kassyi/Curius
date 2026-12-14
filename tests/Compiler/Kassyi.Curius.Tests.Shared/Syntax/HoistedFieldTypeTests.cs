@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 [Category(TestCategory.Compiler)]
 public class HoistedFieldTypeTests : TranspilerTestBase

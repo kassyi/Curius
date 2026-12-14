@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.StateMachines;
+namespace Kassyi.Curius.Tests.Shared.TestCases.StateMachines;
 
 public static class DupSpanDemo
 {

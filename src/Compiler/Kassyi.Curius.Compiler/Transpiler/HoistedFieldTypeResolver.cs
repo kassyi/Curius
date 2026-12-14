@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Resolves the static type of a hoisted state-machine context field for both the managed C# and the C++ CPU dialects.
@@ -158,14 +158,14 @@ internal static class HoistedFieldTypeResolver
         var reason = DescribeRejection(type1) ?? DescribeRejection(type2) ?? "no lookup produced a type";
 
         return
-            $"G# internal compiler error: cannot determine the type of the hoisted state-machine field '{fieldName}' in kernel '{kernelName}'.\n" +
+            $"Curius internal compiler error: cannot determine the type of the hoisted state-machine field '{fieldName}' in kernel '{kernelName}'.\n" +
             $"Original location: {locationText}\n" +
             $"Declared type: {declaredTypeText}\n" +
             $"Initializer: {initializerText}\n" +
             $"Lookup 1, declared local symbol: {lookup1Text}\n" +
             $"Lookup 2, initializer type: {lookup2Text}\n" +
             $"Reason: {reason}\n" +
-            "Please report this at https://github.com/kassyi/GSharp/issues and include the kernel source and this message.";
+            "Please report this at https://github.com/kassyi/Curius/issues and include the kernel source and this message.";
     }
 #pragma warning restore RS0030
 

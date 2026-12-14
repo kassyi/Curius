@@ -3,10 +3,10 @@ using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.DeviceLibrary;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public struct DiffBoolPack
 {

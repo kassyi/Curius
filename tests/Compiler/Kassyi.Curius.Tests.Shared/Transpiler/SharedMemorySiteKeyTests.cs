@@ -1,12 +1,12 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// <see cref="SharedMemorySiteKey.Compute"/> keys every member body that creates shared memory apart (#564): the

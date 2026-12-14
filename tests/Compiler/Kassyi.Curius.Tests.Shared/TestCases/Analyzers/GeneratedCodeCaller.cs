@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public static class GeneratedCodeCaller
 {

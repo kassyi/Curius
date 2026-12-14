@@ -1,17 +1,17 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.ErrorSites;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
-using Kassyi.GSharp.Tests.Shared.Helpers;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.ErrorSites;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
+using Kassyi.Curius.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Numeric;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Numeric;
 
 /// <summary>
 /// Unit tests for pure decision functions of <see cref="NullRepresentation"/>, <see cref="ArrayNullCheck"/>,

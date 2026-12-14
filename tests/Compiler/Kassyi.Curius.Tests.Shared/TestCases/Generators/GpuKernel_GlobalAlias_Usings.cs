@@ -1,1 +1,1 @@
-global using K = Kassyi.GSharp.Core.GpuKernelAttribute;
+global using K = Kassyi.Curius.Core.GpuKernelAttribute;

@@ -1,15 +1,15 @@
 #nullable enable
 using System.Linq;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
 /// Analyzer and static-analysis tests pinning current behavior for open issues (#926, #1082)
@@ -22,10 +22,10 @@ public class PendingBugsAnalyzerTests : TranspilerTestBase
     private static readonly BarrierUsageAnalyzer s_barrierAnalyzer = new();
     private static readonly GpuKernelAnalyzer s_kernelAnalyzer = new();
 
-    // #926: Expect IsRecursiveSuspendingFunction to return true and 3 GSH0061 diagnostics to be reported once ReducedFrom is normalized.
+    // #926: Expect IsRecursiveSuspendingFunction to return true and 3 CURI0061 diagnostics to be reported once ReducedFrom is normalized.
     [Fact(Skip = "#926: Extension-form recursion does not recognize recursive suspending functions.")]
     [Scenario(TestScenario.SadPath)]
-    public async Task RecursiveExtensionDeviceFunction_DirectRecursionToBarrier_ReportsGSH0061()
+    public async Task RecursiveExtensionDeviceFunction_DirectRecursionToBarrier_ReportsCURI0061()
     {
         var (compilation, tree, model) =
             RoslynTestUtility.GetTestCaseContext("Analyzers/PendingBugs/RecursiveExtensionBarrierKernels.cu.cs");
@@ -50,21 +50,21 @@ public class PendingBugsAnalyzerTests : TranspilerTestBase
                 s_barrierAnalyzer)
             .GetDiagnosticsAsync();
 
-        var gsh0061 = diagnostics
-            .Where(d => d.Id == GSharpDiagnostics.RecursiveDeviceFunctionBarrierProhibited.Id)
+        var curi0061 = diagnostics
+            .Where(d => d.Id == CuriusDiagnostics.RecursiveDeviceFunctionBarrierProhibited.Id)
             .OrderBy(d => d.Location.SourceSpan.Start)
             .ToArray();
 
-        Assert.Equal(3, gsh0061.Length);
-        Assert.All(gsh0061, d => Assert.Equal(GSharpDiagnostics.RecursiveDeviceFunctionBarrierProhibited.Id, d.Id));
+        Assert.Equal(3, curi0061.Length);
+        Assert.All(curi0061, d => Assert.Equal(CuriusDiagnostics.RecursiveDeviceFunctionBarrierProhibited.Id, d.Id));
 
         var expectedDirect = methodSyntaxes["DirectRec"].Identifier.GetLocation().GetLineSpan();
         var expectedMutualA = methodSyntaxes["MutualA"].Identifier.GetLocation().GetLineSpan();
         var expectedMutualB = methodSyntaxes["MutualB"].Identifier.GetLocation().GetLineSpan();
 
-        Assert.Equal(expectedDirect.Span, gsh0061[0].Location.GetLineSpan().Span);
-        Assert.Equal(expectedMutualA.Span, gsh0061[1].Location.GetLineSpan().Span);
-        Assert.Equal(expectedMutualB.Span, gsh0061[2].Location.GetLineSpan().Span);
+        Assert.Equal(expectedDirect.Span, curi0061[0].Location.GetLineSpan().Span);
+        Assert.Equal(expectedMutualA.Span, curi0061[1].Location.GetLineSpan().Span);
+        Assert.Equal(expectedMutualB.Span, curi0061[2].Location.GetLineSpan().Span);
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public class PendingBugsAnalyzerTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task SyncThreads_InGridStrideLoop_ReportsGSH0037()
+    public async Task SyncThreads_InGridStrideLoop_ReportsCURI0037()
     {
         var (_, tree, _) =
             RoslynTestUtility.GetTestCaseContext("Analyzers/PendingBugs/GridStrideLoopBarrierKernels.cu.cs");
@@ -135,24 +135,24 @@ public class PendingBugsAnalyzerTests : TranspilerTestBase
                 s_barrierAnalyzer)
             .GetDiagnosticsAsync();
 
-        var gsh0037 = diagnostics
-            .Where(d => d.Id == GSharpDiagnostics.DivergentBarrierProhibited.Id)
+        var curi0037 = diagnostics
+            .Where(d => d.Id == CuriusDiagnostics.DivergentBarrierProhibited.Id)
             .ToArray();
-        var gsh0062 = diagnostics
-            .Where(d => d.Id == GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id)
+        var curi0062 = diagnostics
+            .Where(d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id)
             .ToArray();
 
-        var diagnostic = Assert.Single(gsh0037);
-        Assert.Equal(GSharpDiagnostics.DivergentBarrierProhibited.Id, diagnostic.Id);
+        var diagnostic = Assert.Single(curi0037);
+        Assert.Equal(CuriusDiagnostics.DivergentBarrierProhibited.Id, diagnostic.Id);
         Assert.Equal(expectedSpan.Span, diagnostic.Location.GetLineSpan().Span);
-        Assert.Empty(gsh0062);
+        Assert.Empty(curi0062);
     }
 
-    // #1082: ToArray() and CopyTo(Span<T>) have no device function and report GSH0003 at their call; SumSequential() adds
+    // #1082: ToArray() and CopyTo(Span<T>) have no device function and report CURI0003 at their call; SumSequential() adds
     // in order as Sum does in one thread, and is supported
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task StackLinqTerminals_HostOnlyMethodsInKernel_ReportsGSH0003()
+    public async Task StackLinqTerminals_HostOnlyMethodsInKernel_ReportsCURI0003()
     {
         var (_, tree, _) =
             RoslynTestUtility.GetTestCaseContext("Analyzers/PendingBugs/HostOnlyStackLinqProhibitedKernels.cu.cs");
@@ -173,14 +173,14 @@ public class PendingBugsAnalyzerTests : TranspilerTestBase
                 s_kernelAnalyzer)
             .GetDiagnosticsAsync();
 
-        var gsh0003 = diagnostics
-            .Where(d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id)
+        var curi0003 = diagnostics
+            .Where(d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id)
             .OrderBy(d => d.Location.SourceSpan.Start)
             .ToArray();
 
-        Assert.Equal(2, gsh0003.Length);
-        Assert.All(gsh0003, d => Assert.Equal(GSharpDiagnostics.UnsupportedSyntax.Id, d.Id));
-        Assert.Equal(invocations[0].GetLocation().GetLineSpan().Span, gsh0003[0].Location.GetLineSpan().Span);
-        Assert.Equal(invocations[1].GetLocation().GetLineSpan().Span, gsh0003[1].Location.GetLineSpan().Span);
+        Assert.Equal(2, curi0003.Length);
+        Assert.All(curi0003, d => Assert.Equal(CuriusDiagnostics.UnsupportedSyntax.Id, d.Id));
+        Assert.Equal(invocations[0].GetLocation().GetLineSpan().Span, curi0003[0].Location.GetLineSpan().Span);
+        Assert.Equal(invocations[1].GetLocation().GetLineSpan().Span, curi0003[1].Location.GetLineSpan().Span);
     }
 }

@@ -1,7 +1,7 @@
 #nullable enable
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Unit tests for <see cref="WarpActiveMaskDifferentialTests.RunWithinLoopBounds"/>, verifying upper-bound mask

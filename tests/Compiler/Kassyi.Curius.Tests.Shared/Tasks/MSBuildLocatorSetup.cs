@@ -1,9 +1,9 @@
 #nullable enable
 using Microsoft.Build.Locator;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
-/// <summary>Registers the installed MSBuild once for the tests that create the G# build tasks.</summary>
+/// <summary>Registers the installed MSBuild once for the tests that create the Curius build tasks.</summary>
 /// <remarks>
 /// The test projects reference <c>Microsoft.Build.Framework</c> and <c>Microsoft.Build.Utilities.Core</c> without their
 /// runtime assets, so the MSBuild assemblies load only from the instance <see cref="MSBuildLocator"/> registers.

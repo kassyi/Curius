@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// Probes native library candidates on behalf of the <c>DllImportResolver</c> emitted for YAML native API

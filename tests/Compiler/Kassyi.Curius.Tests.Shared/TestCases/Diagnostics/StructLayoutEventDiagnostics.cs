@@ -1,5 +1,5 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace StructLayoutEventDiagnosticsTest
 {
@@ -13,7 +13,7 @@ namespace StructLayoutEventDiagnosticsTest
         public event Action Changed { add { } remove { } }
     }
 
-    // GSH0078 at the parameter, the array and the local; the last kernel reports nothing
+    // CURI0078 at the parameter, the array and the local; the last kernel reports nothing
     public static partial class StructLayoutEventKernels
     {
         [GpuKernel]

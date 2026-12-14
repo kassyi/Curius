@@ -1,8 +1,8 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public struct GridStrideLoopInputs
 {
@@ -191,7 +191,7 @@ public static partial class LaunchShapeDifferentialKernels
             header[2] = 222;
         });
 
-        // Per C# and G# specification (#693), a `return` inside `Gpu.SingleThread` leaves only the
+        // Per C# and Curius specification (#693), a `return` inside `Gpu.SingleThread` leaves only the
         // SingleThread lambda body; statements after `Gpu.SingleThread` still run on thread (0,0,0).
         if (gid < rows)
         {

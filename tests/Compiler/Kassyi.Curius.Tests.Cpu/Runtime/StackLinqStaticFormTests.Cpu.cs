@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public partial class StackLinqStaticFormTests
 {

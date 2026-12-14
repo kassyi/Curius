@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Text.Json;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The model of the precision-doubling inverse square root in <see cref="BigInteger"/>, stage by stage, and the golden

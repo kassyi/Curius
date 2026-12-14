@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>
 /// Decisions for an <see cref="Expressions.IrAssignment"/> node (#1561). <see cref="Accessor"/> is a native-dialect

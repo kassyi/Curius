@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis.Checks;
+namespace Kassyi.Curius.Compiler.Analysis.Checks;
 
 /// <summary>
 /// What the divisor check of an integer <c>x / y</c> or <c>x % y</c> does (<see cref="DivisionCheckRule"/>).

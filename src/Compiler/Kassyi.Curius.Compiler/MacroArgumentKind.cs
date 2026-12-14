@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>What an argument of the call of an operator macro's target is (<see cref="MacroArgument"/>).</summary>
 internal enum MacroArgumentKind

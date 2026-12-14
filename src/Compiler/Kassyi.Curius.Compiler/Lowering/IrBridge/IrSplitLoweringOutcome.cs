@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Splitting;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// What <see cref="IrSplitLoweringPass"/> did with one statement of the source whose IR statements hold a split.

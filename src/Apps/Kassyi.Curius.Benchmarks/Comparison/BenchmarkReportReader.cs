@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Henicos.Benchmarks.Comparison;
+namespace Kassyi.Curius.Benchmarks.Comparison;
 
 /// <summary>
 /// Reads the benchmarks and their measurements from the BenchmarkDotNet full JSON reports of one run.

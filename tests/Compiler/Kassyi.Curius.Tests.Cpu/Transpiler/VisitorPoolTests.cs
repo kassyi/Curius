@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The pool of <see cref="RoslynToCudaVisitor"/>: a visitor that is still rented is never handed out again, a returned
@@ -13,7 +13,7 @@ namespace Kassyi.GSharp.Tests.Shared.Transpiler;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class VisitorPoolTests
 {
-    private static readonly GSharpCudaDialect s_dialect = new();
+    private static readonly CuriusCudaDialect s_dialect = new();
 
     [Fact]
     [Scenario(TestScenario.Boundary)]

@@ -1,15 +1,15 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Managed;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Infrastructure;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Managed;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Syntax)]

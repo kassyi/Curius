@@ -3,12 +3,12 @@ using System;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Tests.Shared.Differential;
-using Kassyi.GSharp.Tests.Shared.Stdlib;
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Stdlib;
+using Kassyi.Curius.Tests.Shared.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Cpu.Core;
+namespace Kassyi.Curius.Tests.Cpu.Core;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Category(TestCategory.Runtime)]
@@ -18,11 +18,11 @@ public class NativeStackTests
 
     private static readonly string s_dllPath = DiffPaths.NativeLibraryPath(typeof(NativeStackTests).Assembly);
 
-    // Whether this build runs the native kernels on stacks (GSharpNativeBarrierModel=Stack)
+    // Whether this build runs the native kernels on stacks (CuriusNativeBarrierModel=Stack)
     internal static bool IsStackBuild() =>
         typeof(NativeStackTests).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
-            .Any(static a => string.Equals(a.Key, "GSharpNativeBarrierModel", StringComparison.OrdinalIgnoreCase) &&
+            .Any(static a => string.Equals(a.Key, "CuriusNativeBarrierModel", StringComparison.OrdinalIgnoreCase) &&
                              string.Equals(a.Value, "Stack", StringComparison.OrdinalIgnoreCase));
 
     [Fact]
@@ -132,7 +132,7 @@ public class NativeStackTests
                 buffers: new FailureAfterBarrierBuffers { Source = source, Before = before, After = after },
                 failingThread: 2, badIndex: 5, blockDimX: 4));
 
-        Assert.Equal("(2,0,0)", exception.Data["GSharp.ThreadIndex"]);
+        Assert.Equal("(2,0,0)", exception.Data["Curius.ThreadIndex"]);
         Assert.Equal([100, 101, 102, 103], before);
         Assert.Equal([50, 51, Sentinel, 53], after);
     }
@@ -148,7 +148,7 @@ public class NativeStackTests
         var exception = Assert.Throws<IndexOutOfRangeException>(() =>
             NativeStackKernels.LaunchTwoThreadsFailAfterBarrierKernel(source, after, badIndex: 9, blockDimX: 4));
 
-        Assert.Equal("(1,0,0)", exception.Data["GSharp.ThreadIndex"]);
+        Assert.Equal("(1,0,0)", exception.Data["Curius.ThreadIndex"]);
         Assert.Equal([50, Sentinel, 52, Sentinel], after);
     }
 
@@ -193,7 +193,7 @@ public class NativeStackTests
     // The stacks the calling thread has created in this module so far
     private static unsafe ulong ReadCreatedStackCount()
     {
-        var export = NativeLibrary.GetExport(NativeLibrary.Load(s_dllPath), "__gsharp_stack_get_created_count");
+        var export = NativeLibrary.GetExport(NativeLibrary.Load(s_dllPath), "__curius_stack_get_created_count");
         return ((delegate* unmanaged[Cdecl]<ulong>)export)();
     }
 
@@ -201,7 +201,7 @@ public class NativeStackTests
     [Scenario(TestScenario.Boundary)]
     public void NeighbourKernel_SecondLaunchOnTheSameThread_CreatesNoStacks()
     {
-        Skip.IfNot(IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
         DiffPaths.EnsureNativeLibrary(s_dllPath);
         var buffer = new int[4];
         var output = new int[4];
@@ -212,7 +212,7 @@ public class NativeStackTests
         NativeStackKernels.LaunchNeighbourKernel(buffer, output, gridDimX: 1, blockDimX: 4);
         ulong after = ReadCreatedStackCount();
 
-        // mutant: __gsharp_stack_trim_kept sets want to 0: the second launch creates 4
+        // mutant: __curius_stack_trim_kept sets want to 0: the second launch creates 4
         Assert.Equal([2, 3, 4, 1], output);
         Assert.Equal(before, after);
     }
@@ -221,7 +221,7 @@ public class NativeStackTests
     [Scenario(TestScenario.Boundary)]
     public void FailureAfterBarrierKernel_LaunchAfterAFailedLaunch_ReusesItsStacks()
     {
-        Skip.IfNot(IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
         DiffPaths.EnsureNativeLibrary(s_dllPath);
         int[] source = [50, 60];
         var before = Enumerable.Repeat(Sentinel, 4).ToArray();
@@ -240,7 +240,7 @@ public class NativeStackTests
             failingThread: 2, badIndex: 1, blockDimX: 4);
         ulong createdAfter = ReadCreatedStackCount();
 
-        // mutant (caught on Windows; on Linux every stack is released): ~__gsharp_stack_block_of keeps only the stacks
+        // mutant (caught on Windows; on Linux every stack is released): ~__curius_stack_block_of keeps only the stacks
         // of threads that never started: the second launch creates 4
         Assert.Equal([100, 101, 102, 103], before);
         Assert.Equal([50, 51, 62, 53], after);
@@ -251,14 +251,14 @@ public class NativeStackTests
     [Scenario(TestScenario.HappyPath)]
     public void NeighbourKernelSource_StackModelBuild_UsesStackResumeWithoutStateMachineYield()
     {
-        Skip.IfNot(IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
 
         Assert.Contains(
-            GSharpInternalNames.NativeStack.Resume,
+            CuriusInternalNames.NativeStack.Resume,
             NativeStackKernels.NeighbourKernel_Source,
             StringComparison.Ordinal);
         Assert.DoesNotContain(
-            "__gsharp_yielded_for_block_barrier=true",
+            "__curius_yielded_for_block_barrier=true",
             NativeStackKernels.NeighbourKernel_Source,
             StringComparison.Ordinal);
     }
@@ -267,14 +267,14 @@ public class NativeStackTests
     [Scenario(TestScenario.HappyPath)]
     public void NeighbourKernelSource_DefaultStateMachineBuild_UsesStateMachineWithoutStackResume()
     {
-        Skip.If(IsStackBuild(), "Runs only when GSharpNativeBarrierModel is not Stack.");
+        Skip.If(IsStackBuild(), "Runs only when CuriusNativeBarrierModel is not Stack.");
 
         Assert.DoesNotContain(
-            GSharpInternalNames.NativeStack.Resume,
+            CuriusInternalNames.NativeStack.Resume,
             NativeStackKernels.NeighbourKernel_Source,
             StringComparison.Ordinal);
         Assert.Contains(
-            "__gsharp_yielded_for_block_barrier=true",
+            "__curius_yielded_for_block_barrier=true",
             NativeStackKernels.NeighbourKernel_Source,
             StringComparison.Ordinal);
     }
@@ -333,26 +333,26 @@ public class NativeStackTests
     [Scenario(TestScenario.HappyPath)]
     public void SuspendingDeviceKernelSources_StackModelBuild_RunOnStacksWithTheirShuffles()
     {
-        Skip.IfNot(IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
 
         Assert.Contains(
-            GSharpInternalNames.NativeStack.Resume,
+            CuriusInternalNames.NativeStack.Resume,
             NativeStackKernels.OneLevelSuspendingDeviceKernel_Source,
             StringComparison.Ordinal);
         Assert.DoesNotContain(
-            "__gsharp_yielded_for_block_barrier=true",
+            "__curius_yielded_for_block_barrier=true",
             NativeStackKernels.OneLevelSuspendingDeviceKernel_Source,
             StringComparison.Ordinal);
         Assert.Contains(
-            GSharpInternalNames.NativeStack.Resume,
+            CuriusInternalNames.NativeStack.Resume,
             NativeStackKernels.MultiLevelSuspendingDeviceKernel_Source,
             StringComparison.Ordinal);
         Assert.Contains(
-            GSharpInternalNames.NativeStack.Resume,
+            CuriusInternalNames.NativeStack.Resume,
             NativeStackKernels.ShuffleDeviceFallbackKernel_Source,
             StringComparison.Ordinal);
         Assert.Contains(
-            GSharpInternalNames.StackWarp.ShuffleXorSync,
+            CuriusInternalNames.StackWarp.ShuffleXorSync,
             NativeStackKernels.ShuffleAndBarrierKernel_Source,
             StringComparison.Ordinal);
     }
@@ -361,7 +361,7 @@ public class NativeStackTests
     [Scenario(TestScenario.HappyPath)]
     public void CrossAssemblyBlockBarrierKernels_StackModelBuild_UseStackLauncherWithoutContext()
     {
-        Skip.IfNot(IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
 
         string[] stackSources =
         [
@@ -375,12 +375,12 @@ public class NativeStackTests
 
         foreach (var source in stackSources)
         {
-            Assert.Contains(GSharpInternalNames.NativeStack.Resume, source, StringComparison.Ordinal);
-            Assert.DoesNotContain("__gsharp_yielded_for_block_barrier=true", source, StringComparison.Ordinal);
+            Assert.Contains(CuriusInternalNames.NativeStack.Resume, source, StringComparison.Ordinal);
+            Assert.DoesNotContain("__curius_yielded_for_block_barrier=true", source, StringComparison.Ordinal);
         }
 
         Assert.DoesNotContain(
-            GSharpInternalNames.NativeStack.Resume,
+            CuriusInternalNames.NativeStack.Resume,
             CrossAssemblyStdlibKernels.WarpScanKernel_Source,
             StringComparison.Ordinal);
     }

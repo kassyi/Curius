@@ -1,7 +1,7 @@
 #nullable enable
 using System.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Classifies the IR of every GPU method and emitted struct member of the generator snapshot inputs and the
@@ -27,7 +27,7 @@ public class IrClassificationEquivalenceTests(ITestOutputHelper output)
         "run and fails on any difference; a received file goes to tmp/, and the full list of differences to",
         "tmp/IrClassificationEquivalence.<assembly>.received.txt. The test output prints the total of each reason.",
         "",
-        "  file:   the source file, relative to tests/Compiler/Kassyi.GSharp.Tests.Shared",
+        "  file:   the source file, relative to tests/Compiler/Kassyi.Curius.Tests.Shared",
         "  method: the containing type and the method (an accessor, constructor or operator by its metadata name)",
         "  reason: the known reason of the difference (IrEffectDifferences.Reason)",
         "  count:  how many such expressions the method has"

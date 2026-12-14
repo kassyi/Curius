@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
 /// <summary>
 /// Plans and emits <c>GetPinnableReference</c> calls for <c>fixed (T* p = e)</c>
@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
 internal static class PinnableReferenceMethod
 {
     // Prefix of the local that holds the copy of a receiver (PinnableReceiverForm.Spill); only this helper spells it
-    private const string SpillPrefix = "__gsharp_pin_";
+    private const string SpillPrefix = "__curius_pin_";
 
     /// <summary>
     /// What <paramref name="declarator"/> of a <c>fixed</c> statement writes when its initializer is pinned through

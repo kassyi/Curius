@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // Sum is not symmetric in a and b, so arguments that land in the wrong parameter show
 public struct CtorScaled

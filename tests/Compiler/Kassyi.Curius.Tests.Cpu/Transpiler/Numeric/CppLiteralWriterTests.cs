@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Numeric;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Numeric;
 
 /// <summary>
 /// Unit tests for <see cref="CppLiteralWriter.AppendNumeric"/> and <see cref="CppLiteralWriter.GetLiteralType"/>

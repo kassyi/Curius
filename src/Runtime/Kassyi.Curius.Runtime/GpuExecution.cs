@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 /// <summary>
 /// Selects how the generated <c>Launch{Kernel}</c> methods run kernels (<see cref="KernelExecution"/>) for the code

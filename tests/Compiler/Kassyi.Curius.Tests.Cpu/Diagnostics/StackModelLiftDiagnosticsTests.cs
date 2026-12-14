@@ -6,25 +6,25 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 [Category(TestCategory.Compiler)]
 public class StackModelLiftDiagnosticsTests
 {
     private const string LiftTestCase = "Analyzers/BarrierUsage/StackModelLiftKernels.cu.cs";
 
-    private static string Gsh0003 => GSharpDiagnostics.UnsupportedSyntax.Id;
+    private static string Curi0003 => CuriusDiagnostics.UnsupportedSyntax.Id;
 
-    private static string Gsh0039 => GSharpDiagnostics.CrossBarrierRefStructProhibited.Id;
+    private static string Curi0039 => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
 
-    private static string Gsh0041 => GSharpDiagnostics.CrossBarrierLocalPointerProhibited.Id;
+    private static string Curi0041 => CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id;
 
-    private static string Gsh0121 => GSharpDiagnostics.GotoToChainedLabelAcrossStates.Id;
+    private static string Curi0121 => CuriusDiagnostics.GotoToChainedLabelAcrossStates.Id;
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
@@ -41,20 +41,20 @@ public class StackModelLiftDiagnosticsTests
 
         Assert.Equal(
             [
-                (13, Gsh0039),
-                (22, Gsh0039),
-                (30, Gsh0039),
-                (37, Gsh0039),
-                (47, Gsh0039),
-                (58, Gsh0041),
-                (66, Gsh0041),
-                (82, Gsh0039),
-                (90, Gsh0041)
+                (13, Curi0039),
+                (22, Curi0039),
+                (30, Curi0039),
+                (37, Curi0039),
+                (47, Curi0039),
+                (58, Curi0041),
+                (66, Curi0041),
+                (82, Curi0039),
+                (90, Curi0041)
             ],
-            OrderByLine(run.Analyzer, Gsh0039, Gsh0041));
+            OrderByLine(run.Analyzer, Curi0039, Curi0041));
 
         var messages = run.Analyzer
-            .Where(d => d.Id == Gsh0039 || d.Id == Gsh0041)
+            .Where(d => d.Id == Curi0039 || d.Id == Curi0041)
             .OrderBy(static d => LineOf(d))
             .ToArray();
 
@@ -108,15 +108,15 @@ public class StackModelLiftDiagnosticsTests
 
         Assert.Equal(
             [
-                (82, Gsh0039),
-                (90, Gsh0041)
+                (82, Curi0039),
+                (90, Curi0041)
             ],
-            OrderByLine(run.Analyzer, Gsh0039, Gsh0041));
+            OrderByLine(run.Analyzer, Curi0039, Curi0041));
 
-        Assert.Empty(OrderByLine(run.Generator, Gsh0039, Gsh0041));
+        Assert.Empty(OrderByLine(run.Generator, Curi0039, Curi0041));
 
         var messages = run.Analyzer
-            .Where(d => d.Id == Gsh0039 || d.Id == Gsh0041)
+            .Where(d => d.Id == Curi0039 || d.Id == Curi0041)
             .OrderBy(static d => LineOf(d))
             .Select(static d => d.GetMessage(CultureInfo.InvariantCulture))
             .ToArray();
@@ -131,17 +131,17 @@ public class StackModelLiftDiagnosticsTests
     {
         var run = await RunLiftCasesAsync("Cuda", "Stack", "Stack");
 
-        Assert.Empty(OrderByLine(run.Analyzer, Gsh0039, Gsh0041));
-        Assert.Empty(OrderByLine(run.Generator, Gsh0039, Gsh0041));
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
+        Assert.Empty(OrderByLine(run.Generator, Curi0039, Curi0041));
     }
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public async Task ChangedSpanParameterDeviceFunction_BothOnStacksWithExport_ReportsNoGsh0039()
+    public async Task ChangedSpanParameterDeviceFunction_BothOnStacksWithExport_ReportsNoCuri0039()
     {
         const string Source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace StackModelExportedDeviceCases;
 
@@ -161,17 +161,17 @@ public class StackModelLiftDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
 
-        Assert.Empty(OrderByLine(run.Analyzer, Gsh0039, Gsh0041));
-        Assert.Empty(OrderByLine(run.Generator, Gsh0039, Gsh0041));
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
+        Assert.Empty(OrderByLine(run.Generator, Curi0039, Curi0041));
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task SafetyNet_KernelFallsBackOnlyOnManagedPath_GeneratorReportsGsh0039WithManagedReason()
+    public async Task SafetyNet_KernelFallsBackOnlyOnManagedPath_GeneratorReportsCuri0039WithManagedReason()
     {
         const string Source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace StackModelSafetyNetCases;
 
@@ -221,10 +221,10 @@ public class StackModelLiftDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
 
-        Assert.Empty(OrderByLine(run.Analyzer, Gsh0039, Gsh0041));
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
 
         var generatorDiagnostics = run.Generator
-            .Where(d => d.Id == Gsh0039 || d.Id == Gsh0041)
+            .Where(d => d.Id == Curi0039 || d.Id == Curi0041)
             .OrderBy(static d => LineOf(d))
             .ToArray();
 
@@ -242,11 +242,11 @@ public class StackModelLiftDiagnosticsTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task SafetyNet_FallbackKernelWithOutSpanFromSuspendingCall_GeneratorReportsGsh0039WithManagedReason()
+    public async Task SafetyNet_FallbackKernelWithOutSpanFromSuspendingCall_GeneratorReportsCuri0039WithManagedReason()
     {
         const string Source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace StackModelSafetyNetOutSpanCases;
 
@@ -295,10 +295,10 @@ public class StackModelLiftDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
 
-        Assert.Empty(OrderByLine(run.Analyzer, Gsh0039, Gsh0041));
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
 
-        var diagnostic = Assert.Single(run.Generator.Where(d => d.Id == Gsh0039 || d.Id == Gsh0041));
-        Assert.Equal(Gsh0039, diagnostic.Id);
+        var diagnostic = Assert.Single(run.Generator.Where(d => d.Id == Curi0039 || d.Id == Curi0041));
+        Assert.Equal(Curi0039, diagnostic.Id);
         Assert.Equal(39, LineOf(diagnostic));
         var message = diagnostic.GetMessage(CultureInfo.InvariantCulture);
         Assert.Contains("managed", message, StringComparison.Ordinal);
@@ -307,11 +307,11 @@ public class StackModelLiftDiagnosticsTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task SafetyNet_FallbackKernelWithHeldRefLocal_GeneratorReportsGsh0003()
+    public async Task SafetyNet_FallbackKernelWithHeldRefLocal_GeneratorReportsCuri0003()
     {
         const string Source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace StackModelSafetyNetHeldRefCases;
 
@@ -358,10 +358,10 @@ public class StackModelLiftDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
 
-        Assert.Empty(OrderByLine(run.Analyzer, Gsh0039, Gsh0041));
-        Assert.DoesNotContain(run.Analyzer, static d => d.Id == Gsh0003 && LineOf(d) == 33);
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
+        Assert.DoesNotContain(run.Analyzer, static d => d.Id == Curi0003 && LineOf(d) == 33);
 
-        var diagnostic = Assert.Single(run.Generator.Where(d => d.Id == Gsh0003));
+        var diagnostic = Assert.Single(run.Generator.Where(d => d.Id == Curi0003));
         Assert.Equal(33, LineOf(diagnostic));
         Assert.Contains(
             GpuCodeConstraints.RefLocalHeldByCpuStateMachine,
@@ -375,7 +375,7 @@ public class StackModelLiftDiagnosticsTests
     {
         const string Source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace StackModelSafetyNetLiftedCalleeCases;
 
@@ -456,14 +456,14 @@ public class StackModelLiftDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
 
-        Assert.Empty(OrderByLine(run.Analyzer, Gsh0039, Gsh0041));
-        Assert.DoesNotContain(run.Analyzer, static d => d.Id == Gsh0003 && LineOf(d) == 48);
+        Assert.Empty(OrderByLine(run.Analyzer, Curi0039, Curi0041));
+        Assert.DoesNotContain(run.Analyzer, static d => d.Id == Curi0003 && LineOf(d) == 48);
 
-        var spanDiagnostic = Assert.Single(run.Generator.Where(d => d.Id == Gsh0039));
+        var spanDiagnostic = Assert.Single(run.Generator.Where(d => d.Id == Curi0039));
         Assert.Equal(37, LineOf(spanDiagnostic));
         Assert.Contains("managed", spanDiagnostic.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
-        var refDiagnostic = Assert.Single(run.Generator.Where(d => d.Id == Gsh0003));
+        var refDiagnostic = Assert.Single(run.Generator.Where(d => d.Id == Curi0003));
         Assert.Equal(48, LineOf(refDiagnostic));
         Assert.Contains(
             GpuCodeConstraints.RefLocalHeldByCpuStateMachine,
@@ -482,11 +482,11 @@ public class StackModelLiftDiagnosticsTests
             heldCompilation, "Cpu", BuildOptions("Stack", "Stack"));
 
         Assert.NotEmpty(heldDefault.Generator.Where(d =>
-            d.Id == Gsh0003 &&
+            d.Id == Curi0003 &&
             d.GetMessage(CultureInfo.InvariantCulture).Contains(
                 GpuCodeConstraints.RefLocalHeldByCpuStateMachine, StringComparison.Ordinal)));
         Assert.Empty(heldBoth.Generator.Where(d =>
-            d.Id == Gsh0003 &&
+            d.Id == Curi0003 &&
             d.GetMessage(CultureInfo.InvariantCulture).Contains(
                 GpuCodeConstraints.RefLocalHeldByCpuStateMachine, StringComparison.Ordinal)));
 
@@ -496,8 +496,8 @@ public class StackModelLiftDiagnosticsTests
         var spanBoth = await KernelDiagnostics.RunCompilationAsync(
             spanCompilation, "Cpu", BuildOptions("Stack", "Stack"));
 
-        Assert.Equal(4, spanDefault.Generator.Count(d => d.Id == Gsh0039));
-        Assert.Empty(spanBoth.Generator.Where(d => d.Id == Gsh0039));
+        Assert.Equal(4, spanDefault.Generator.Count(d => d.Id == Curi0039));
+        Assert.Empty(spanBoth.Generator.Where(d => d.Id == Curi0039));
 
         var gotoCompilation = RoslynTestUtility.CreateCompilation(
             RoslynTestUtility.ReadTestCase("Analyzers/BarrierUsage/ChainedLabelGotoKernels.cu.cs"));
@@ -506,35 +506,35 @@ public class StackModelLiftDiagnosticsTests
             gotoCompilation, "Cpu", BuildOptions("Stack", "Stack"));
 
         Assert.Equal(
-            OrderByLine(gotoDefault.Generator, Gsh0121),
-            OrderByLine(gotoBoth.Generator, Gsh0121));
+            OrderByLine(gotoDefault.Generator, Curi0121),
+            OrderByLine(gotoBoth.Generator, Curi0121));
     }
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public async Task ExistingSuppressedSites_BothOnStacks_ReportsNeitherGsh0039NorGsh0041()
+    public async Task ExistingSuppressedSites_BothOnStacks_ReportsNeitherCuri0039NorCuri0041()
     {
         var splitPath = RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "Differential",
+            "tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Differential",
             "SplitOperandOrderDifferentialKernels.cu.cs");
         var splitCompilation = RoslynTestUtility.CreateCompilationAt(splitPath, File.ReadAllText(splitPath));
         var splitDefault = await KernelDiagnostics.RunCompilationAsync(splitCompilation, "Cpu");
         var splitBoth = await KernelDiagnostics.RunCompilationAsync(
             splitCompilation, "Cpu", BuildOptions("Stack", "Stack"));
 
-        Assert.Contains(splitDefault.Analyzer, static d => d.Id == "GSH0039" && LineOf(d) == 299);
-        Assert.DoesNotContain(splitBoth.Analyzer, static d => d.Id == "GSH0039" && LineOf(d) == 299);
+        Assert.Contains(splitDefault.Analyzer, static d => d.Id == "CURI0039" && LineOf(d) == 299);
+        Assert.DoesNotContain(splitBoth.Analyzer, static d => d.Id == "CURI0039" && LineOf(d) == 299);
 
         var pointerPath = RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "Core",
+            "tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Core",
             "PrivateFrameTypeKernels.cu.cs");
         var pointerCompilation = RoslynTestUtility.CreateCompilationAt(pointerPath, File.ReadAllText(pointerPath));
         var pointerDefault = await KernelDiagnostics.RunCompilationAsync(pointerCompilation, "Cpu");
         var pointerBoth = await KernelDiagnostics.RunCompilationAsync(
             pointerCompilation, "Cpu", BuildOptions("Stack", "Stack"));
 
-        Assert.Contains(pointerDefault.Analyzer, static d => d.Id == "GSH0041" && LineOf(d) == 207);
-        Assert.DoesNotContain(pointerBoth.Analyzer, static d => d.Id == "GSH0041" && LineOf(d) == 207);
+        Assert.Contains(pointerDefault.Analyzer, static d => d.Id == "CURI0041" && LineOf(d) == 207);
+        Assert.DoesNotContain(pointerBoth.Analyzer, static d => d.Id == "CURI0041" && LineOf(d) == 207);
     }
 
     private static async Task<KernelDiagnosticsRun> RunLiftCasesAsync(
@@ -556,17 +556,17 @@ public class StackModelLiftDiagnosticsTests
         var options = new Dictionary<string, string>();
         if (nativeModel is not null)
         {
-            options["build_property.GSharpNativeBarrierModel"] = nativeModel;
+            options["build_property.CuriusNativeBarrierModel"] = nativeModel;
         }
 
         if (managedModel is not null)
         {
-            options["build_property.GSharpManagedBarrierModel"] = managedModel;
+            options["build_property.CuriusManagedBarrierModel"] = managedModel;
         }
 
         if (exportDeviceCode is not null)
         {
-            options["build_property.GSharpExportDeviceCode"] = exportDeviceCode;
+            options["build_property.CuriusExportDeviceCode"] = exportDeviceCode;
         }
 
         return options.Count == 0 ? null : options;

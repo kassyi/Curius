@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Operations;
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Pins <see cref="ManagedRewriteClassifier"/> to <see cref="ManagedExecutionRewriter"/> (#711, #578, #730): over every
@@ -15,7 +15,7 @@ namespace Kassyi.GSharp.Tests.Shared.Transpiler;
 /// <remarks>
 /// A function that needs no managed version runs as the user's method on the managed path. Rewriting its body must then
 /// give the body with its names qualified and nothing else, apart from the rewrites whose result the user's method
-/// already gives: the body macros with a lambda (Kassyi.GSharp.Core runs them), the site key of a
+/// already gives: the body macros with a lambda (Kassyi.Curius.Core runs them), the site key of a
 /// <c>SharedMemory&lt;T&gt;</c> (its caller-info constructor computes the same key), the length of an optional array,
 /// the calls that C# removes (<c>RemovedCalls</c>), which the user's method does not make either, the arm that C# adds
 /// to a switch expression that is not exhaustive, the <c>in</c> of a variable passed to a <c>ref readonly</c>

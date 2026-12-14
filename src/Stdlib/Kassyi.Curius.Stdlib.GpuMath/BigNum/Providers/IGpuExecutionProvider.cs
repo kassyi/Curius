@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
 /// Defines the aggregated contract for executing GPU-accelerated BigInteger arithmetic algorithms, managing device memory, and capturing CUDA graphs.

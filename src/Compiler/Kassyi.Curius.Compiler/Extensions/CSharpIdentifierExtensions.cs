@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 /// <summary>Spells user identifiers for generated host C#.</summary>
 internal static class CSharpIdentifierExtensions

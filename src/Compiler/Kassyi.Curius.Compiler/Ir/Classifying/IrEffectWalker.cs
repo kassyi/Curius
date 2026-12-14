@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir.Classifying;
+namespace Kassyi.Curius.Compiler.Ir.Classifying;
 
 /// <summary>
 /// Collects what one IR expression reads and writes, for <see cref="IrEffects"/>. Members, properties and calls are in
@@ -158,8 +158,8 @@ internal sealed class IrEffectWalker(Compilation compilation)
         }
     }
 
-    // The operands of an operator, then the operator itself: an operator macro (the only user-defined operator G#
-    // accepts; a plain one is GSH0060) is a call: it may read anything, and it is taken as writing memory, since what
+    // The operands of an operator, then the operator itself: an operator macro (the only user-defined operator Curius
+    // accepts; a plain one is CURI0060) is a call: it may read anything, and it is taken as writing memory, since what
     // runs is its target, not its body
     private void AddOperands(IMethodSymbol? userOperator, IrExpression first, IrExpression? second)
     {

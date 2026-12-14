@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The C++ names of the functions that a kernel reaches, directly or through other functions, for the spill warnings
@@ -22,7 +22,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// another assembly is named here; what it reaches in its own assembly is added from its record by
 /// <see cref="Aot.DeviceImportAssembler.ExtendReach"/>. A member of another assembly's struct that has no record of its
 /// own (an accessor, <c>Dispose</c>) is named by its struct's record, which stands for every member of the struct.
-/// That name (<c>__gsharp_ty_*</c>) can then appear on the suppression line; it never equals the function of a ptxas
+/// That name (<c>__curius_ty_*</c>) can then appear on the suppression line; it never equals the function of a ptxas
 /// line, so it silences nothing.
 /// </para>
 /// <para>

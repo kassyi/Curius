@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Models;
+namespace Kassyi.Curius.Compiler.Models;
 
 /// <summary>
-/// The named arguments of <c>Kassyi.GSharp.Core.GpuDeviceExportAttribute</c>: the names that
+/// The named arguments of <c>Kassyi.Curius.Core.GpuDeviceExportAttribute</c>: the names that
 /// <c>DeviceExportEmitter</c> writes and <c>DeviceExportTable</c> reads back, kept in one place so the two sides cannot
 /// drift apart. Grouped as <see cref="DeviceExportRecord"/> groups its members.
 /// </summary>

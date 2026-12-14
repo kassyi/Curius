@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Dedicated capture-stream isolation, zero-clear capture, and post-abort recovery tests for
@@ -20,7 +20,7 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
     public CapturedStreamGraphIsolationTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(64, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(64, GpuExecutionEngine.CuriusAot);
         GpuBigUInt a = default;
         GpuBigUInt b = default;
         GpuBigUInt result = default;
@@ -65,7 +65,7 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
             return;
         }
 
-        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         using var a = new GpuBigInt(new GpuBigUInt(workspace, Words), isNegative: false);
         using var b = new GpuBigInt(new GpuBigUInt(workspace, Words), isNegative: false);
         using var c = new GpuBigInt(new GpuBigUInt(workspace, Words), isNegative: false);
@@ -114,7 +114,7 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
     public void Capture_FreshAllocationInBody_IsZeroAtEveryLaunch()
     {
         const int FreshWords = 17;
-        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         using var output = new GpuBigUInt(workspace, 1);
         var allocsBefore = workspace.GetMemoryStatistics().DriverAllocations;
         GpuBigUInt fresh = default;

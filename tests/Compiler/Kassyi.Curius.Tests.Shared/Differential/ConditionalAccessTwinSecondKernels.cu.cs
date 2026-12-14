@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinB;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessTwinB;
 
 // The second file of ConditionalAccessTwinKernels (ConditionalAccessTwinFirstKernels.cu.cs)
-namespace Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinB
+namespace Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessTwinB
 {
     internal static partial class TwinBExtensions
     {
@@ -15,7 +15,7 @@ namespace Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinB
     }
 }
 
-namespace Kassyi.GSharp.Tests.Shared.Differential
+namespace Kassyi.Curius.Tests.Shared.Differential
 {
     public static partial class ConditionalAccessTwinKernels
     {

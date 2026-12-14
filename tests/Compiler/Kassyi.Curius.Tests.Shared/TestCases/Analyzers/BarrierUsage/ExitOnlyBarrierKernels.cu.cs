@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
-using static Kassyi.GSharp.Core.Gpu;
+using Kassyi.Curius.Core;
+using static Kassyi.Curius.Core.Gpu;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 // Exit only: a thread-variant branch decides whether a thread reaches the barrier, and the threads that skip it leave
-// the kernel (or the device function) without reaching another split point. These are the shapes the GSH0037 tests
-// used before the barrier analysis followed the control flow graph. They are not GSH0037; a later stage reports them
+// the kernel (or the device function) without reaching another split point. These are the shapes the CURI0037 tests
+// used before the barrier analysis followed the control flow graph. They are not CURI0037; a later stage reports them
 // as a warning.
 public static partial class ExitOnlyBarrierKernels
 {

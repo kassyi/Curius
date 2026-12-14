@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>An element of the arrays that <see cref="RefArgumentOrderKernels"/> pass a field of by reference.</summary>
 public struct RefOrderCell

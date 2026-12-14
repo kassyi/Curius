@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // Another part of the class whose other file defines CONDITIONAL_CALL_FILE_DEFINED for a kept call. The symbol is not
 // defined in this file, so its block stays inactive, also in the generated managed file that defines it for that call

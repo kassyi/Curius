@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigIntMulTests
@@ -10,7 +10,7 @@ public class GpuBigIntMulTests
     public void Multiply_SmallValues_ProducesExpectedProduct()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         
         using var a = new GpuBigUInt(ctx, new uint[] { 3, 0, 0, 0 });
         using var b = new GpuBigUInt(ctx, new uint[] { 4, 0, 0, 0 });
@@ -28,7 +28,7 @@ public class GpuBigIntMulTests
     public void Multiply_LargeValues_ProducesNonEmptyResult()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         
         var aArr = new uint[512];
         var bArr = new uint[512];
@@ -57,7 +57,7 @@ public class GpuBigIntMulTests
     public void MultiplyNtt_VariousSizes_MatchesBigIntegerReference(int wordsA, int wordsB, int wordsResult)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(wordsResult * 4, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(wordsResult * 4, GpuExecutionEngine.CuriusAot);
 
         var aArr = new uint[wordsA];
         var bArr = new uint[wordsB];
@@ -88,7 +88,7 @@ public class GpuBigIntMulTests
     public void MultiplyNtt_AllMaxWords_PropagatesCarriesCorrectly()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.CuriusAot);
 
         var aArr = new uint[64];
         var bArr = new uint[64];
@@ -112,7 +112,7 @@ public class GpuBigIntMulTests
     public void MultiplyNtt_AsymmetricAndZero_EvaluatesCorrectly()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.CuriusAot);
 
         var aArr = new uint[96];
         for (var i = 0; i < aArr.Length; i++)
@@ -141,7 +141,7 @@ public class GpuBigIntMulTests
     public void LaunchMultiplyNttKernel_DirectDeviceExecution_MatchesExpected()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
 
         var aArr = new uint[32];
         var bArr = new uint[32];
@@ -172,7 +172,7 @@ public class GpuBigIntMulTests
     public void MultiplyNtt_InsufficientResultCapacity_ThrowsArgumentException()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
 
         using var a = new GpuBigUInt(ctx, new uint[8]);
         using var b = new GpuBigUInt(ctx, new uint[8]);
@@ -192,7 +192,7 @@ public class GpuBigIntMulTests
     public void Mul_SameOperandSquaring_SingleAndTwoDimensionalNtt_MatchesBigIntegerReference(int numWords)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(numWords * 8, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(numWords * 8, GpuExecutionEngine.CuriusAot);
 
         var aArr = new uint[numWords];
         for (var i = 0; i < numWords; i++)
@@ -219,7 +219,7 @@ public class GpuBigIntMulTests
     public void Mul_DistinctOperands_TwoDimensionalNtt_MatchesBigIntegerReference(int numWords)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(numWords * 8, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(numWords * 8, GpuExecutionEngine.CuriusAot);
 
         var aArr = new uint[numWords];
         var bArr = new uint[numWords];
@@ -246,7 +246,7 @@ public class GpuBigIntMulTests
     public void Mul_WhenTransformLengthExceedsTwoAdicLimit_ThrowsArgumentExceptionBeforeAllocatingBuffers()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         using var dummyBuffer = new GpuBigUInt(ctx, 1);
 
         const int ExceededWords = (1 << 23) + 1;

@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The release of a group of device numbers after a failed allocation or at the end of a launch: every release is
@@ -25,7 +25,7 @@ public class GpuBigUIntReleaseTests
     }
 
     // One release that throws does not stop the ones after it, a missing number is skipped, and the failure is kept.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/GpuBigUIntRelease.cs:Release
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/GpuBigUIntRelease.cs:Release
     //         `(errors ??= []).Add(ex);` -> `throw;` (the releases after the failed one never run)
     // mutant: GpuBigUIntRelease.cs:ReleaseIfAllocated `if (number is { } allocated)` ->
     //         `if (number is null)` (an allocated number stays allocated)

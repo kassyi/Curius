@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.Macros;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.Macros;
 
 /// <summary>Checks <c>Gpu.InlinePtx</c>: the dialect supports inline PTX, and the text is a constant string.</summary>
 internal static class InlinePtxChecks
@@ -11,7 +11,7 @@ internal static class InlinePtxChecks
         if (!DialectCallSupport.SupportsInlinePtx(context.Dialect))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.IntrinsicNotImplementedByDialect,
+                CuriusDiagnostics.IntrinsicNotImplementedByDialect,
                 invocation,
                 InlinePtxName,
                 context.Dialect.Name);
@@ -21,7 +21,7 @@ internal static class InlinePtxChecks
         var args = invocation.ArgumentList.Arguments;
         if (args.Count >= 1 && !GpuCodeConstraints.IsInlinePtxText(args[0].Expression, context.SemanticModel))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.InlinePtxArgumentMustBeStringLiteral, args[0].Expression);
+            context.ReportDiagnostic(CuriusDiagnostics.InlinePtxArgumentMustBeStringLiteral, args[0].Expression);
         }
     }
 }

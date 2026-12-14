@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Handle-identity equality and hash codes for <see cref="GpuBigUIntArray"/>, <see cref="GpuBigIntArray"/>, and

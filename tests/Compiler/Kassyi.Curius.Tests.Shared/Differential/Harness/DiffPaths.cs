@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>The execution paths a differential test compares with the oracle.</summary>
 [Flags]
@@ -76,7 +76,7 @@ public static partial class DiffPaths
 
     private static partial IReadOnlyList<DiffPathRunner> GetAvailablePaths();
 
-    /// <summary>Gets a value indicating whether the current test assembly was built with <c>GSharpCheckedBuild=true</c>.</summary>
+    /// <summary>Gets a value indicating whether the current test assembly was built with <c>CuriusCheckedBuild=true</c>.</summary>
     public static bool IsCudaCheckedBuild { get; } = ResolveIsCudaCheckedBuild();
 
     /// <summary>
@@ -130,7 +130,7 @@ public static partial class DiffPaths
 
     /// <summary>
     /// Returns the path of the native kernel library that the generated launchers of <paramref name="assembly"/> load:
-    /// <c>Kassyi.GSharp.Kernels_{assembly}_{arch}.dll</c> next to the test assembly (the same name as
+    /// <c>Kassyi.Curius.Kernels_{assembly}_{arch}.dll</c> next to the test assembly (the same name as
     /// <c>CpuKernelLoader.ModulePath</c> returns).
     /// </summary>
     /// <param name="assembly">The assembly that declares the kernels.</param>
@@ -162,7 +162,7 @@ public static partial class DiffPaths
     {
         foreach (var attr in typeof(DiffPaths).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>())
         {
-            if (string.Equals(attr.Key, "GSharpCheckedBuild", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(attr.Key, "CuriusCheckedBuild", StringComparison.OrdinalIgnoreCase))
             {
                 return string.Equals(attr.Value, "true", StringComparison.OrdinalIgnoreCase);
             }

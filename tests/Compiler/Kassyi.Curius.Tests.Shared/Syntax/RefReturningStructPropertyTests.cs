@@ -2,7 +2,7 @@
 using System;
 using System.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// A ref-returning property of a struct reads and writes the location it returns, on the managed and the native path of

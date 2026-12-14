@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.Comparison;
+namespace Kassyi.Curius.Benchmarks.Comparison;
 
 /// <summary>
 /// A report that cannot be read or two runs that cannot be compared (a missing path, malformed JSON, a benchmark

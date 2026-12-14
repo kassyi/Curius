@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // Two structs that hold each other (CS0523 on both fields) as a kernel parameter
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

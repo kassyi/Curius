@@ -3,12 +3,12 @@ using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Interop;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.MarshalingDifferentialTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Differential.MarshalingDifferentialTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for arguments that overlap one memory: the launchers give each group of overlapping arguments one

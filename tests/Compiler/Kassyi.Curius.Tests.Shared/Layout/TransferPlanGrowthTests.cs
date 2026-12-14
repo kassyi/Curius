@@ -2,14 +2,14 @@
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
+using static Kassyi.Curius.Tests.Shared.Layout.TypeLayoutTestHelper;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
 /// The transfer plan of a struct is a tree that shares nothing, so a chain of structs that each hold the struct below
@@ -99,7 +99,7 @@ public class TransferPlanGrowthTests
     public async Task RunGenerator_KernelParameterOfAPlainChain_Completes()
     {
         var source = $$"""
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             {{PlainChain()}}
 
@@ -123,7 +123,7 @@ public class TransferPlanGrowthTests
     public async Task RunGenerator_KernelParameterOfANullableChain_Completes()
     {
         var source = $$"""
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             {{NullableChain()}}
 
@@ -154,7 +154,7 @@ public class TransferPlanGrowthTests
             $"public struct {name} {{ [System.Runtime.InteropServices.FieldOffset(0)] public {below} A; " +
             $"[System.Runtime.InteropServices.FieldOffset(0)] public {below} B; }}");
         var source = $$"""
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             {{union}}
 
@@ -203,7 +203,7 @@ public class TransferPlanGrowthTests
     public async Task RunGenerator_KernelParameterNullableChainByValue_Completes()
     {
         var source = $$"""
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             {{NullableChain()}}
 

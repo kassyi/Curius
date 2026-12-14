@@ -1,9 +1,9 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Accuracy tests of the big-float <c>Log</c> and <c>Exp</c> (and later <c>Pow</c>) of the GPU provider
-/// (<see cref="GSharpKernelFloatProvider"/>) and the CPU provider (<see cref="CSharpCpuBigFloatArithmetic"/>).
+/// (<see cref="CuriusKernelFloatProvider"/>) and the CPU provider (<see cref="CSharpCpuBigFloatArithmetic"/>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -36,7 +36,7 @@ public class GpuBigFloatTranscendentalTests : IDisposable
     public GpuBigFloatTranscendentalTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;
@@ -139,7 +139,7 @@ public class GpuBigFloatTranscendentalTests : IDisposable
     {
         var logCase = s_logCases[caseName];
 
-        var gpu = RunLog(GSharpKernelFloatProvider.Instance, logCase);
+        var gpu = RunLog(CuriusKernelFloatProvider.Instance, logCase);
         var cpu = RunLog(CSharpCpuBigFloatArithmetic.Instance, logCase);
 
         Assert.Equal(cpu, gpu);
@@ -357,7 +357,7 @@ public class GpuBigFloatTranscendentalTests : IDisposable
     {
         var expCase = s_expCases[caseName];
 
-        var gpu = RunExp(GSharpKernelFloatProvider.Instance, expCase);
+        var gpu = RunExp(CuriusKernelFloatProvider.Instance, expCase);
         var cpu = RunExp(CSharpCpuBigFloatArithmetic.Instance, expCase);
 
         Assert.Equal(cpu, gpu);
@@ -495,7 +495,7 @@ public class GpuBigFloatTranscendentalTests : IDisposable
         new(Workspace, Workspace.MemoryManager, new LegacyProviderArithmeticAdapter(), Workspace.Stream);
 
     private static IGpuBigFloatArithmetic Arithmetic(string engine) =>
-        engine == "Gpu" ? GSharpKernelFloatProvider.Instance : CSharpCpuBigFloatArithmetic.Instance;
+        engine == "Gpu" ? CuriusKernelFloatProvider.Instance : CSharpCpuBigFloatArithmetic.Instance;
 
     private static string Describe(BigInteger sig, GpuFloatResult result) =>
         $"{(result.IsNegative ? "-" : "+")}0x{sig:X} * 2^{result.Exponent}";
@@ -634,7 +634,7 @@ public class GpuBigFloatTranscendentalTests : IDisposable
 
         var ln2Bits = (plan.Ln2FractionBits + 31) / 32 * 32;
         var dropped = ln2Bits - (plan.WorkingBits - plan.Halvings);
-        var fixedPoint = k * Kassyi.GSharp.Stdlib.GpuMath.BigNum.Constants.GpuBigFloatConstants.GetLn2Fixed(ln2Bits)
+        var fixedPoint = k * Kassyi.Curius.Stdlib.GpuMath.BigNum.Constants.GpuBigFloatConstants.GetLn2Fixed(ln2Bits)
                          + (BigInteger.One << (plan.WorkingBits - plan.Halvings + dropped))
                          + (BigInteger.One << dropped) - 1;
         var significand = (fixedPoint << 40) + (BigInteger.One << 40) - 1;

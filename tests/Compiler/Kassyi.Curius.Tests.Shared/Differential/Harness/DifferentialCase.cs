@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// One kernel under differential test: its launch shapes, its inputs per seed, and the definition of the right result, either

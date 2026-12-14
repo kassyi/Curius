@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 public sealed class MemoryCopyBenchmark(int count = 10_000_000) : IComputeBenchmark
 {
@@ -6,7 +6,7 @@ public sealed class MemoryCopyBenchmark(int count = 10_000_000) : IComputeBenchm
 
     private float[] _src = [];
     private float[] _dstCpu = [];
-    private float[] _dstGsharp = [];
+    private float[] _dstCurius = [];
     private float[] _dstNative = [];
 
     public string Name => $"Memory Copy ({count:N0} floats)";
@@ -18,7 +18,7 @@ public sealed class MemoryCopyBenchmark(int count = 10_000_000) : IComputeBenchm
     {
         _src = new float[count];
         _dstCpu = new float[count];
-        _dstGsharp = new float[count];
+        _dstCurius = new float[count];
         _dstNative = new float[count];
 
         var rand = new Random(42);
@@ -36,21 +36,21 @@ public sealed class MemoryCopyBenchmark(int count = 10_000_000) : IComputeBenchm
         }
     }
 
-    public void RunGSharp() =>
-        MemoryCopyKernels.LaunchMemoryCopyKernel(_src, _dstGsharp, count, gridDimX: GridDim, blockDimX: BlockSize);
+    public void RunCurius() =>
+        MemoryCopyKernels.LaunchMemoryCopyKernel(_src, _dstCurius, count, gridDimX: GridDim, blockDimX: BlockSize);
 
     public void RunNativeCuda() =>
         NativeKernelInvoker.LaunchMemoryCopy(_src, _dstNative, count, gridDimX: GridDim, blockDimX: BlockSize);
 
     public void Verify()
     {
-        BenchmarkVerification.AssertEqual("G#", _dstCpu, _dstGsharp);
+        BenchmarkVerification.AssertEqual("Curius", _dstCpu, _dstCurius);
         BenchmarkVerification.AssertEqual("Native", _dstCpu, _dstNative);
     }
 
     public IntPtr GetNativeFunction() => NativeKernelInvoker.FunctionMemoryCopy;
     public string NativeKernelName => "MemoryCopyKernel_Native";
-    public string GSharpKernelName => "__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__MemoryCopyKernels__MemoryCopyKernel";
+    public string CuriusKernelName => "__curius_k_Kassyi__Curius__Benchmarks__ComputeBenchmarks__MemoryCopyKernels__MemoryCopyKernel";
 
     private uint GridDim => (uint)((count + BlockSize - 1) / BlockSize);
 }

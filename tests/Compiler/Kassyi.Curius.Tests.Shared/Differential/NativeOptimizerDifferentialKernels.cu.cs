@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential kernels for integer shapes that the MSVC global optimizer (<c>/Og</c>, part of <c>/O2</c>) miscompiles

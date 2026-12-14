@@ -1,11 +1,11 @@
 #nullable enable
 using System;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Category(TestCategory.Runtime)]
@@ -74,9 +74,9 @@ public class SharedMemberErrorSiteRuntimeTests
             return;
         }
 
-        Assert.Equal(nameof(GSharpErrorCode.SwitchExpression), ex.Data["GSharp.ErrorCode"]);
-        Assert.Equal("Dispose", ex.Data["GSharp.MemberName"]);
-        Assert.Equal("SharedMemberErrorSiteRuntimeKernels.cu.cs(16,25)", ex.Data["GSharp.SourceLocation"]);
+        Assert.Equal(nameof(CuriusErrorCode.SwitchExpression), ex.Data["Curius.ErrorCode"]);
+        Assert.Equal("Dispose", ex.Data["Curius.MemberName"]);
+        Assert.Equal("SharedMemberErrorSiteRuntimeKernels.cu.cs(16,25)", ex.Data["Curius.SourceLocation"]);
         Assert.Contains("in Dispose at SharedMemberErrorSiteRuntimeKernels.cu.cs(16,25)", ex.Message);
     }
 }

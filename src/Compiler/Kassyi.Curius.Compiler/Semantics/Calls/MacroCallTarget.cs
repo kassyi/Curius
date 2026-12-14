@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Decides whether a call of a <c>Gpu</c> macro is written by its rule, for <see cref="CallTargetClassifier"/>: a macro
@@ -8,15 +8,15 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// </summary>
 /// <remarks>
 /// [WHY] Anywhere else the call reaches the standard emission, which would write the macro's C# name; it is a form of
-/// the call the macro does not take, so it is reported as unsupported syntax (GSH0003), as <c>Gpu.SyncGrid</c> reports
+/// the call the macro does not take, so it is reported as unsupported syntax (CURI0003), as <c>Gpu.SyncGrid</c> reports
 /// its body that is not a lambda itself (<see cref="GpuCodeConstraints.SyncGridRequiresLambda"/>).
 /// </remarks>
 internal static class MacroCallTarget
 {
-    /// <summary>The end of the GSH0003 text for a macro body that is not a lambda.</summary>
+    /// <summary>The end of the CURI0003 text for a macro body that is not a lambda.</summary>
     public const string BodyMustBeLambda = "(a Gpu macro body must be a lambda)";
 
-    /// <summary>The end of the GSH0003 text for a statement macro outside a statement of its own.</summary>
+    /// <summary>The end of the CURI0003 text for a statement macro outside a statement of its own.</summary>
     public const string MustBeStatement = "(call it as a statement of its own)";
 
     /// <summary>

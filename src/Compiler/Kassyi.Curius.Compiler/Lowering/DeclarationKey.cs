@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Identifies a declaration instance across AST lowering: its Roslyn symbol (or syntax name when no semantic model is

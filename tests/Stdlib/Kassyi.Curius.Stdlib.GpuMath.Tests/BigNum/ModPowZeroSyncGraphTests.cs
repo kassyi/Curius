@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Tests for CUDA Graph capture and replay in <see cref="ModPowZeroSyncController"/>.
@@ -24,7 +24,7 @@ public sealed class ModPowZeroSyncGraphTests
         }
 
         const int Seed = 2391;
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
         using var operands = ZeroSyncOperands.Create(
             workspace, Seed, ZeroSyncOperands.FromWords([0x89ABCDEFu, 0x01234567u]), 2);
@@ -98,7 +98,7 @@ public sealed class ModPowZeroSyncGraphTests
 
         const int Seed = 2392;
         const int Iterations = 40;
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
         using var operands = ZeroSyncOperands.Create(
             workspace, Seed, ZeroSyncOperands.FromWords([0x89ABCDEFu, 0x01234567u]), 2);
@@ -137,7 +137,7 @@ public sealed class ModPowZeroSyncGraphTests
     {
         CudaCapability.EnsureGpuAvailable();
         var seed = 2393 + (int)(expWord0 & 1u);
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
         using var operands = ZeroSyncOperands.Create(
             workspace, seed, ZeroSyncOperands.FromWords([expWord0, expWord1]), 2);
@@ -209,7 +209,7 @@ public sealed class ModPowZeroSyncGraphTests
 
         var numWords = modulusBits / 32;
         var expWords = (expBits + 31) / 32;
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
 
         var seed = 2346 + modulusBits * 17 + expBits;
         var random = new Random(seed);
@@ -246,7 +246,7 @@ public sealed class ModPowZeroSyncGraphTests
     {
         CudaCapability.EnsureGpuAvailable();
 
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
         var seed = 2347 + bitCount;
         var expValue = allOnes ? (BigInteger.One << bitCount) - 1 : BigInteger.One << bitCount;
@@ -270,7 +270,7 @@ public sealed class ModPowZeroSyncGraphTests
         CudaCapability.EnsureGpuAvailable();
 
         const int NumWords = ZeroSyncOperands.NumWords;
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
         const int Seed = 2349;
         using var operands = ZeroSyncOperands.Create(workspace, Seed, (BigInteger.One << 200) + 1, NumWords);
@@ -306,7 +306,7 @@ public sealed class ModPowZeroSyncGraphTests
     {
         CudaCapability.EnsureGpuAvailable();
 
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
         var seed = 2350 + (int)expWord;
         using var operands = ZeroSyncOperands.Create(workspace, seed, new BigInteger(expWord), 1);
@@ -365,7 +365,7 @@ public sealed class ModPowZeroSyncGraphTests
         var numWords = modulusBits / 32;
         var exponent = new BigInteger(low) + (topBit >= 0 ? BigInteger.One << topBit : BigInteger.Zero);
         var expWords = fullWidthBuffer ? numWords : Math.Max(1, (int)((exponent.GetBitLength() + 31) / 32));
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
 
         var seed = 2132 + modulusBits + (int)(low & 0xFFFF) + topBit;
         var random = new Random(seed);
@@ -415,7 +415,7 @@ public sealed class ModPowZeroSyncGraphTests
         CudaCapability.EnsureGpuAvailable();
 
         const int NumWords = ZeroSyncOperands.NumWords;
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
         const int Seed = 2351;
         using var operands =

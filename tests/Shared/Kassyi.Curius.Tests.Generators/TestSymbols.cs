@@ -1,10 +1,10 @@
 #nullable enable
 using Microsoft.CodeAnalysis;
 
-namespace Kassyi.GSharp.Tests.Generators;
+namespace Kassyi.Curius.Tests.Generators;
 
 /// <summary>
-/// Symbol queries shared by the test convention analyzers (HNT0002, HNT0004 ...).
+/// Symbol queries shared by the test convention analyzers (CDEV0002, CDEV0004 ...).
 /// </summary>
 internal static class TestSymbols
 {
@@ -12,7 +12,7 @@ internal static class TestSymbols
 
     /// <summary>
     /// Whether the compilation is one of this repository's test assemblies. The compiler also loads the analyzers
-    /// (for HNT0003), so the analyzers that check tests return early elsewhere.
+    /// (for CDEV0003), so the analyzers that check tests return early elsewhere.
     /// </summary>
     public static bool IsTestAssembly(Compilation compilation) =>
         compilation.AssemblyName?.Contains("Test") == true;

@@ -1,12 +1,12 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [Collection(TestCollections.GlobalStateSequential)]
-public class GSharpKernelFloatProviderTests : IDisposable
+public class CuriusKernelFloatProviderTests : IDisposable
 {
     private readonly GpuKernelLoader.CudaContextScope _scope;
 
-    public GSharpKernelFloatProviderTests()
+    public CuriusKernelFloatProviderTests()
     {
         CudaCapability.EnsureGpuAvailable();
         _scope = new GpuKernelLoader.CudaContextScope();
@@ -27,9 +27,9 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [Scenario(TestScenario.HappyPath)]
     public void Arithmetic_AddMultiplyDivide_ProducesExpectedResults()
     {
-        using var customCtx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var customCtx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var execContext = new GpuBigIntExecutionContext(customCtx, customCtx.MemoryManager, new LegacyProviderArithmeticAdapter(), customCtx.Stream);
-        var arith = GSharpKernelFloatProvider.Instance;
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var aSig = new GpuBigUInt(customCtx, new uint[] { 4 });
         using var bSig = new GpuBigUInt(customCtx, new uint[] { 2 });
@@ -59,9 +59,9 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [Scenario(TestScenario.HappyPath)]
     public void Arithmetic_ReciprocalSqrtRsqrt_ProducesExpectedResults()
     {
-        using var customCtx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var customCtx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var execContext = new GpuBigIntExecutionContext(customCtx, customCtx.MemoryManager, new LegacyProviderArithmeticAdapter(), customCtx.Stream);
-        var arith = GSharpKernelFloatProvider.Instance;
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var aSig = new GpuBigUInt(customCtx, new uint[] { 4 });
         using var resSig = new GpuBigUInt(customCtx, 4);
@@ -121,9 +121,9 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [Scenario(TestScenario.HappyPath)]
     public void Arithmetic_ExpLogPow_ProducesExpectedResults()
     {
-        using var customCtx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var customCtx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var execContext = new GpuBigIntExecutionContext(customCtx, customCtx.MemoryManager, new LegacyProviderArithmeticAdapter(), customCtx.Stream);
-        var arith = GSharpKernelFloatProvider.Instance;
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var aSig = new GpuBigUInt(customCtx, new uint[] { 2 });
         using var bSig = new GpuBigUInt(customCtx, new uint[] { 3 });
@@ -153,9 +153,9 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [Scenario(TestScenario.HappyPath)]
     public void Arithmetic_NormalizeAndDivideByUInt32_ProducesExpectedResults()
     {
-        using var customCtx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var customCtx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var execContext = new GpuBigIntExecutionContext(customCtx, customCtx.MemoryManager, new LegacyProviderArithmeticAdapter(), customCtx.Stream);
-        var arith = GSharpKernelFloatProvider.Instance;
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var aSig = new GpuBigUInt(customCtx, new uint[] { 10 });
         using var resSig = new GpuBigUInt(customCtx, 4);
@@ -180,9 +180,9 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public void Arithmetic_SignedAddAndTranscendentalInputs_ProducesExpectedResults()
     {
-        using var customCtx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var customCtx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var execContext = new GpuBigIntExecutionContext(customCtx, customCtx.MemoryManager, new LegacyProviderArithmeticAdapter(), customCtx.Stream);
-        var arith = GSharpKernelFloatProvider.Instance;
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var sig3 = new GpuBigUInt(customCtx, new uint[] { 3 });
         using var sig1 = new GpuBigUInt(customCtx, new uint[] { 1 });
@@ -263,9 +263,9 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [InlineData(true)]
     public void Add_WideExponentGap_IsExact(bool rightIsNegative)
     {
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var context = CreateContext(workspace);
-        var arith = GSharpKernelFloatProvider.Instance;
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var leftSig = new GpuBigUInt(workspace, [0xFFFFFFFFu]);
         using var rightSig = new GpuBigUInt(workspace, [1u]);
@@ -275,7 +275,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
 
         var res = arith.Add(ref context, in left, in right, resSig.Handle);
 
-        // mutant: GSharpKernelFloatProvider.cs:AddAligned `Math.Max` -> `Math.Min`, `NumWords + ...` -> `NumWords - ...`,
+        // mutant: CuriusKernelFloatProvider.cs:AddAligned `Math.Max` -> `Math.Min`, `NumWords + ...` -> `NumWords - ...`,
         // `(shiftBits + 31L) / 32` -> `(shiftBits - 31L) / 32` (the aligned buffer becomes 2 words and the 65-bit sum
         // is cut)
         var expected = (new BigInteger(0xFFFFFFFFu) << 33) + (rightIsNegative ? -1 : 1);
@@ -289,8 +289,8 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [Scenario(TestScenario.SadPath)]
     public void Arithmetic_ZeroAndInvalidOperands_ProducesZerosOrThrowsExpectedExceptions()
     {
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
-        var arith = GSharpKernelFloatProvider.Instance;
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var zeroSig = new GpuBigUInt(workspace, [0u]);
         using var threeSig = new GpuBigUInt(workspace, [3u]);
@@ -298,7 +298,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
         using var resSig = new GpuBigUInt(workspace, 4);
 
         // Normalize(-0 * 2^5) is +0 * 2^0.
-        // mutant: GSharpKernelFloatProvider.cs:NormalizeScaled `return new GpuFloatResult(0, false);` removed / `false` -> `true`
+        // mutant: CuriusKernelFloatProvider.cs:NormalizeScaled `return new GpuFloatResult(0, false);` removed / `false` -> `true`
         {
             var context = CreateContext(workspace);
             var negZero = new GpuFloatOperand(zeroSig.Handle, 5, true);
@@ -307,7 +307,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
         }
 
         // 0 / 0 is a division by zero, not the early return for a zero dividend.
-        // mutant: GSharpKernelFloatProvider.cs:Divide `throw` removed
+        // mutant: CuriusKernelFloatProvider.cs:Divide `throw` removed
         Assert.Throws<DivideByZeroException>(() =>
         {
             var context = CreateContext(workspace);
@@ -316,7 +316,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
         });
 
         // 0 / -3 is +0 and clears every word of a result that held garbage.
-        // mutant: GSharpKernelFloatProvider.cs:Divide ClearMemoryAsync removed, :Divide `false` -> `true`
+        // mutant: CuriusKernelFloatProvider.cs:Divide ClearMemoryAsync removed, :Divide `false` -> `true`
         {
             using var dirty = new GpuBigUInt(workspace, [0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu]);
             var context = CreateContext(workspace);
@@ -328,7 +328,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
         }
 
         // Sqrt(0) is +0 and clears the result.
-        // mutant: GSharpKernelFloatProvider.cs:Sqrt ClearMemoryAsync removed, :Sqrt `return new GpuFloatResult(0, false)` -> `true`
+        // mutant: CuriusKernelFloatProvider.cs:Sqrt ClearMemoryAsync removed, :Sqrt `return new GpuFloatResult(0, false)` -> `true`
         {
             using var dirty = new GpuBigUInt(workspace, [0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu]);
             var context = CreateContext(workspace);
@@ -348,7 +348,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
         });
 
         // (-2)^3: a negative base is not supported.
-        // mutant: GSharpKernelFloatProvider.cs:Pow `throw` removed (GpuBigFloatTranscendentals.Pow ignores the sign of the
+        // mutant: CuriusKernelFloatProvider.cs:Pow `throw` removed (GpuBigFloatTranscendentals.Pow ignores the sign of the
         // base and would return 8)
         var powError = Assert.Throws<InvalidOperationException>(() =>
         {
@@ -380,9 +380,9 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [InlineData(-1)]
     public void Exp_HighPrecision(int x)
     {
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var context = CreateContext(workspace);
-        var arith = GSharpKernelFloatProvider.Instance;
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var xSig = new GpuBigUInt(workspace, [(uint)Math.Abs(x)]);
         using var resSig = new GpuBigUInt(workspace, 4);
@@ -404,9 +404,9 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public void Log_HighPrecision()
     {
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var context = CreateContext(workspace);
-        var arith = GSharpKernelFloatProvider.Instance;
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var twoSig = new GpuBigUInt(workspace, [2u]);
         using var resSig = new GpuBigUInt(workspace, 4);
@@ -430,7 +430,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
-    // mutant: GSharpKernelFloatProvider.cs:Rsqrt `- 32L * (words + marginWords)` -> `... + 1` (4 and 16, inverse)
+    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `- 32L * (words + marginWords)` -> `... + 1` (4 and 16, inverse)
     // mutant: GpuBigIntDivRem.Sqrt.cs:CorrectSqrtFloor `SqrtFloorCorrection(...)` removed (9: the estimate 3 - 2^-126 is kept)
     [InlineData(4u, false, 2, 1)]
     [InlineData(9u, false, 3, 1)]
@@ -438,9 +438,9 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [InlineData(16u, true, 1, 4)]
     public void Sqrt_Rsqrt_PerfectSquares_AreExact(uint value, bool inverse, int num, int den)
     {
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var context = CreateContext(workspace);
-        var arith = GSharpKernelFloatProvider.Instance;
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var sig = new GpuBigUInt(workspace, [value]);
         using var resSig = new GpuBigUInt(workspace, 4);
@@ -459,7 +459,7 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
-    // mutant: GSharpKernelFloatProvider.cs:Rsqrt `resultSig.NumWords - words / 2` -> `resultSig.NumWords - words`
+    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `resultSig.NumWords - words / 2` -> `resultSig.NumWords - words`
     //         (2 and 3, inverse: 113 bits)
     [InlineData(2u, false)]
     [InlineData(2u, true)]
@@ -467,9 +467,9 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [InlineData(3u, true)]
     public void Sqrt_Rsqrt_HighPrecision(uint value, bool inverse)
     {
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var context = CreateContext(workspace);
-        var arith = GSharpKernelFloatProvider.Instance;
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var sig = new GpuBigUInt(workspace, [value]);
         using var resSig = new GpuBigUInt(workspace, 4);
@@ -506,14 +506,14 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [InlineData(2u, 0, 12500)]
     public void Sqrt_SignificandAroundDefaultThreshold_IsRoundedTowardZero(uint value, int exponent, int resultWords)
     {
-        using var workspace = new GpuWorkspace(resultWords * 8, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(resultWords * 8, GpuExecutionEngine.CuriusAot);
         var context = CreateContext(workspace);
         using var sig = new GpuBigUInt(workspace, [value]);
         using var resSig = new GpuBigUInt(workspace, resultWords);
         var operand = new GpuFloatOperand(sig.Handle, exponent);
         var runsBefore = workspace.InverseSqrtDoublingRuns;
 
-        var res = GSharpKernelFloatProvider.Instance.Sqrt(ref context, in operand, resSig.Handle);
+        var res = CuriusKernelFloatProvider.Instance.Sqrt(ref context, in operand, resSig.Handle);
 
         // RZ_p(sqrt(value·2^exponent)) from the reference, with exactly 32·resultWords bits.
         var (expectedSig, expectedExp) = BigFloatReference.RzSqrt(value, exponent, 32 * resultWords);
@@ -532,9 +532,9 @@ public class GSharpKernelFloatProviderTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public void Exp_Zero_IntoDirtyBuffer_IsExactlyOne()
     {
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var context = CreateContext(workspace);
-        var arith = GSharpKernelFloatProvider.Instance;
+        var arith = CuriusKernelFloatProvider.Instance;
 
         using var zeroSig = new GpuBigUInt(workspace, [0u]);
         using var dirty = new GpuBigUInt(workspace, [0x12345678u, 0x9ABCDEF0u, 0x0F0F0F0Fu, 0x00000001u]);

@@ -1,15 +1,15 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// Verifies the table of <see cref="SyncIntrinsicClassifier"/> (#503): each synchronization intrinsic of
-/// <c>Kassyi.GSharp.Core</c> by symbol, user types of the same names, and every public static method of the Core
+/// <c>Kassyi.Curius.Core</c> by symbol, user types of the same names, and every public static method of the Core
 /// <c>Gpu</c>, <c>Warp</c> and <c>Wmma</c> types, so that a new intrinsic is classified when it is added.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class SyncIntrinsicClassifierTests
 {
-    private const string CoreNamespace = "Kassyi.GSharp.Core";
+    private const string CoreNamespace = "Kassyi.Curius.Core";
 
     private static readonly Compilation s_compilation = RoslynTestUtility.CreateCompilation(
         RoslynTestUtility.ReadTestCase("Analysis/SyncIntrinsicClassifierCases.cs")

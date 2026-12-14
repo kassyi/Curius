@@ -1,14 +1,14 @@
 #nullable enable
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Analysis.Checks;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Numeric;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Numeric;
 
 /// <summary>
 /// Unit tests for <see cref="IntegerSemantics"/> pure decision functions taking facts and ranges (#1561).
@@ -38,7 +38,7 @@ public class IntegerSemanticsFactsTests
 
         var helper = IntegerSemantics.GetBinaryHelper(facts);
 
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.AddInt32, helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.AddInt32, helper);
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public class IntegerSemanticsFactsTests
 
         var helper = IntegerSemantics.GetBinaryHelper(facts);
 
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.DivideInt32, helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.DivideInt32, helper);
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public class IntegerSemanticsFactsTests
 
         var helper = IntegerSemantics.GetBinaryHelper(facts);
 
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.ShiftLeftInt32, helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.ShiftLeftInt32, helper);
     }
 
     [Fact]
@@ -180,7 +180,7 @@ public class IntegerSemanticsFactsTests
 
         var helper = IntegerSemantics.GetNegationHelper(facts);
 
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.NegateInt32, helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.NegateInt32, helper);
     }
 
     [Fact]
@@ -212,8 +212,8 @@ public class IntegerSemanticsFactsTests
         var helper = IntegerSemantics.GetStepHelper(facts, undo: false);
         var undoHelper = IntegerSemantics.GetStepHelper(facts, undo: true);
 
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.AddInt32, helper);
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.SubtractInt32, undoHelper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.AddInt32, helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.SubtractInt32, undoHelper);
     }
 
     [Fact]
@@ -270,7 +270,7 @@ public class IntegerSemanticsFactsTests
         var helper = IntegerSemantics.GetCompoundHelper(facts);
         var narrowing = IntegerSemantics.GetCompoundNarrowing(facts);
 
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.AddInt32, helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.AddInt32, helper);
         Assert.True(SymbolEqualityComparer.Default.Equals(ShortType, narrowing));
     }
 

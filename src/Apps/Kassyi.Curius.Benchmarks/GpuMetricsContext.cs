@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 /// <summary>
 /// A context to pass metrics (GPU execution time, operations count, bytes transferred)

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// The passes of a chunked reduction, shared by the integer and the floating-point vector reductions.

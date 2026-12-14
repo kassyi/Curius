@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The failure a member of an array view reports for a view without an array
-/// (<see cref="ArrayViewMethods.GetChecks"/>), named as the <c>GSharpErrorCode</c> of the Prelude that carries it.
+/// (<see cref="ArrayViewMethods.GetChecks"/>), named as the <c>CuriusErrorCode</c> of the Prelude that carries it.
 /// </summary>
 internal enum ViewCheck : byte
 {

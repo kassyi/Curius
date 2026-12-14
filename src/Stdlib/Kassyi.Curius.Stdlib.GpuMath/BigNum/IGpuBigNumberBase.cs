@@ -1,6 +1,6 @@
 using System.Diagnostics.Contracts;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// The root contract for all GPU big number types (both fixed-width stack/register structs and arbitrary-precision device-backed structs).

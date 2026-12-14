@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for a <c>[GpuReadOnly]</c> array that is cast to its array type and kept across a barrier: the

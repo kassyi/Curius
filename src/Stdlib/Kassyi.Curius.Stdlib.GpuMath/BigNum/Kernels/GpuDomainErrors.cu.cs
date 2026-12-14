@@ -1,7 +1,7 @@
 // ReSharper disable All
 #pragma warning disable IDE0051, IDE0022
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 /// <summary>
 /// The domain errors that kernels report through the device status words of a workspace: a result that does not fit in

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.Helpers;
+namespace Kassyi.Curius.Compiler.Tasks.Helpers;
 
 /// <summary>Represents the exit code and captured standard streams of an executed process.</summary>
 public readonly struct ProcessResult(int exitCode, string standardOutput, string? standardError)

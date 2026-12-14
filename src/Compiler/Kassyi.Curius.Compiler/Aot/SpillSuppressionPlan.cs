@@ -1,16 +1,16 @@
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Cuda;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Cuda;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
-/// The functions of a CUDA module whose register spills ptxas may report without a GS0001 warning: the kernels under
-/// <c>#pragma warning disable GS0001</c> and the device functions that only those kernels reach.
+/// The functions of a CUDA module whose register spills ptxas may report without a CURI5001 warning: the kernels under
+/// <c>#pragma warning disable CURI5001</c> and the device functions that only those kernels reach.
 /// </summary>
 /// <remarks>
 /// A device function that a kernel without the pragma also reaches keeps its warning: the pragma of one kernel does not
 /// speak for the other. The build task compares whole names with the function that each ptxas line names
-/// (<c>SpillSuppression</c> of <c>Kassyi.GSharp.Compiler.Tasks</c>), reading them from the line that
+/// (<c>SpillSuppression</c> of <c>Kassyi.Curius.Compiler.Tasks</c>), reading them from the line that
 /// <see cref="SpillSuppressionLine.Marker"/> starts at the top of the module.
 /// </remarks>
 internal static class SpillSuppressionPlan

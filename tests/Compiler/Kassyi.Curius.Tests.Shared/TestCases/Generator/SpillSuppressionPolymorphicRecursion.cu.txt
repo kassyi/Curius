@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Generic structs whose constructors construct a struct with a type argument that holds their own type parameter
 // (polymorphic recursion): every step is a new construction. Kept out of the *.cs test cases, which the IR tests

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The C++ text of a device function in the native module: its state machine, followed by its native stack form when it

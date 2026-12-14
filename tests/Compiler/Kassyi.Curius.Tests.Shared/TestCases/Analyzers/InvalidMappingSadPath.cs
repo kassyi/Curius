@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 [assembly: BclIntrinsicMap("NonExistentType.DoesNotExist", "NonExistentMethod", new[] { "System.Int32" }, "__invalid_intrinsic")]
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 [System.AttributeUsage(System.AttributeTargets.Method)]
 public class UnknownCustomAttribute : System.Attribute
@@ -12,7 +12,7 @@ public class UnknownCustomAttribute : System.Attribute
 public static class GEN_39_52_InvalidMappingSadPath
 {
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     [UnknownCustom]
     public static void KernelWithUnknownAttribute(int[] data)
     {
@@ -21,10 +21,10 @@ public static class GEN_39_52_InvalidMappingSadPath
     }
 
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void KernelWithUnsupportedSyntax(int[] data)
     {
-        // Object creation in GPU kernel (emits GSH0001 diagnostic error)
+        // Object creation in GPU kernel (emits CURI0001 diagnostic error)
         var obj = new object();
         data[0] = obj.GetHashCode();
     }

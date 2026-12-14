@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.NativeUnits;
+namespace Kassyi.Curius.Compiler.Tasks.NativeUnits;
 
 /// <summary>What a native build has to do: which units to compile, which are current, and what to link.</summary>
 /// <param name="PendingUnits">The units whose object file is missing or out of date.</param>

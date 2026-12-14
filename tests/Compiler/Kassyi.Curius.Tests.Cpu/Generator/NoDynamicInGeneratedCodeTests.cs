@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 [Category(TestCategory.Compiler)]
 [Collection(TestCollections.CorpusScan)]

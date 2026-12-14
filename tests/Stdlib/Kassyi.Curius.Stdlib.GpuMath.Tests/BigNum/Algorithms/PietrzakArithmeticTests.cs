@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 using static FermatTestMath;
 
@@ -45,8 +45,8 @@ public class PietrzakArithmeticTests
                 var actual = math.PowAbs(ToWords(x, modulus.Words), exponent);
 
                 // |x^exponent mod N| and bitLength(exponent) - 1 squarings (none for exponent 1).
-                // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:PowAbs `var bit = bits - 2` -> `var bit = bits - 3`
-                // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:PowAbs `Squarings += bits - 1;` -> `Squarings += bits;`
+                // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:PowAbs `var bit = bits - 2` -> `var bit = bits - 3`
+                // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:PowAbs `Squarings += bits - 1;` -> `Squarings += bits;`
                 Assert.Equal(Signed(BigInteger.ModPow(x, exponent, n), n), FromWords(actual));
                 Assert.Equal((long)exponent.GetBitLength() - 1, math.Squarings);
             }
@@ -91,8 +91,8 @@ public class PietrzakArithmeticTests
             var actual = math.MulPow64(ToWords(baseValue, modulus.Words), challenge, ToWords(factor, modulus.Words));
 
             // base^challenge * factor mod N in 63 squarings, whatever the other bits are.
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:ChallengeSquarings `63` -> `62`
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:MulPow64 `((exponent >> bit) & 1) != 0` -> `((exponent >> bit) & 1) == 0`
+            // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:ChallengeSquarings `63` -> `62`
+            // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:MulPow64 `((exponent >> bit) & 1) != 0` -> `((exponent >> bit) & 1) == 0`
             Assert.Equal(BigInteger.ModPow(baseValue, challenge, n) * factor % n, FromWords(actual));
             Assert.Equal(63L, math.Squarings);
         }

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// The call <see cref="IrSpillStep.Node"/> splits the state machine here; its value, if any, is its temporary.

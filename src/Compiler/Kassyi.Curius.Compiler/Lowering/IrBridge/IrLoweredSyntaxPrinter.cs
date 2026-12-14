@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Writes a statement whose split plan was applied on the IR (<see cref="IrLoweredStatement"/>) back as the syntax the

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// One step that the split pass puts before a statement, in the C# order of evaluation: <see cref="IrSpillValue"/>,

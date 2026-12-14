@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;/// <summary>
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;/// <summary>
 /// Transpiles anonymous function syntax nodes (simple lambdas, parenthesized lambdas, and anonymous methods)
 /// into target dialect C++ capture-by-reference lambdas (<c>[&amp;](...) { ... }</c>).
 /// </summary>
@@ -21,7 +21,7 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         // An expression tree is a graph of objects on the heap, which device code cannot build
         if (GpuCodeConstraints.IsExpressionTreeLambda(node, context.Query.SemanticModel))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ExpressionTreeLambda);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ExpressionTreeLambda);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
         }

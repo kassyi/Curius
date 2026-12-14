@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Pins the layout of the native shadow structs (<c>AotContexts.*</c>) that a <c>ref</c> struct parameter is marshaled
@@ -166,12 +166,12 @@ public class StructAbiTests
     [Scenario(TestScenario.HappyPath)]
     public void CoreFieldStruct_RoundtripsThroughShadow()
     {
-        var data = new AbiCoreFieldStruct { A = 1, B = new Kassyi.GSharp.Core.Float3(2f, 3f, 4f), C = 7 };
+        var data = new AbiCoreFieldStruct { A = 1, B = new Kassyi.Curius.Core.Float3(2f, 3f, 4f), C = 7 };
 
         StructAbiKernels.LaunchRoundtripCoreFieldKernel(ref data);
 
         Assert.Equal(2, data.A);
-        Assert.Equal(new Kassyi.GSharp.Core.Float3(2f, 3f, 4f), data.B);
+        Assert.Equal(new Kassyi.Curius.Core.Float3(2f, 3f, 4f), data.B);
         Assert.Equal(8, data.C);
     }
 

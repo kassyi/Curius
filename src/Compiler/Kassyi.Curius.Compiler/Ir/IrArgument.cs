@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>The argument of one parameter of a call, an indexer or a constructor.</summary>
 /// <param name="parameter">The parameter.</param>

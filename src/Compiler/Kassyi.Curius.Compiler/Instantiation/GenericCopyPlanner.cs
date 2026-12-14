@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
 /// Decides how the closed copy of a generic declaration is written: which names become the type arguments, and which

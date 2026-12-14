@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using XasmLib;
 
 // Uses the hand-written Alpha as a type only: its field, no constructor or computed property

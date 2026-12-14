@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir.Building;
+namespace Kassyi.Curius.Compiler.Ir.Building;
 
 /// <summary>Classifies a Roslyn conversion as an <see cref="IrConversionKind"/>.</summary>
 internal static class IrConversionKinds

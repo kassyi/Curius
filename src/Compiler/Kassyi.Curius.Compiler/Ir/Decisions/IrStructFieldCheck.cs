@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>
 /// A non-nullable array field check within a struct argument of a device function call (#1561).

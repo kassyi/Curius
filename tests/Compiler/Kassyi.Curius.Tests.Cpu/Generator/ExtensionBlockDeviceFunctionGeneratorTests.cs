@@ -1,15 +1,15 @@
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// A <c>[GpuDeviceFunction]</c> in a C# 14 <c>extension(...)</c> block: C# compiles a member of the block to a static
 /// method of the class around it, and the generator names, declares and calls it as that method. Instance members have no
-/// receiver parameter in the device forms and are reported (GSH0066). Neither shape stops the generator, so the other
+/// receiver parameter in the device forms and are reported (CURI0066). Neither shape stops the generator, so the other
 /// kernels of the project keep their code.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -56,11 +56,11 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     }
 
     // The managed copy reports each array element that a kernel reads to the race entries: data[1] is written
-    // __gsharp_race_load(in data[1], <site>). The tests of the call writer check the call as the writer wrote it, around
+    // __curius_race_load(in data[1], <site>). The tests of the call writer check the call as the writer wrote it, around
     // that wrapper, so it is taken off again here
     private static string WithoutRaceLoads(string source)
     {
-        const string Prefix = "global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in ";
+        const string Prefix = "global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in ";
         var text = source;
         int start;
         while ((start = text.IndexOf(Prefix, StringComparison.Ordinal)) >= 0)
@@ -148,8 +148,8 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     // call that C# bound is the call that runs
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Cpu", "GSharpSharedCpuDeviceCode.g.cs")]
-    [InlineData("Cuda", "GSharpSharedCudaDeviceCode.g.cs")]
+    [InlineData("Cpu", "CuriusSharedCpuDeviceCode.g.cs")]
+    [InlineData("Cuda", "CuriusSharedCudaDeviceCode.g.cs")]
     public void Generator_OverloadsOfBlocksAndClass_GetDistinctDeviceFunctions(string dialect, string deviceHint)
     {
         var (result, _, _) = Run("ExtensionBlockDeviceFunctions", dialect);
@@ -158,10 +158,10 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 
         string[] names =
         [
-            "__gsharp_fn_ExtensionBlockCase__Ext__Twice_o0",
-            "__gsharp_fn_ExtensionBlockCase__Ext__Twice_o1",
-            "__gsharp_fn_ExtensionBlockCase__Ext__Twice_o2",
-            "__gsharp_fn_ExtensionBlockCase__Ext__Twice_o3",
+            "__curius_fn_ExtensionBlockCase__Ext__Twice_o0",
+            "__curius_fn_ExtensionBlockCase__Ext__Twice_o1",
+            "__curius_fn_ExtensionBlockCase__Ext__Twice_o2",
+            "__curius_fn_ExtensionBlockCase__Ext__Twice_o3",
         ];
         foreach (var name in names)
         {
@@ -210,25 +210,25 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 
         Assert.Null(result.Exception);
         var machines = GetSource(result, "ExtensionBlockSuspendingCase__Ext.DeviceStateMachines.g.cs");
-        Assert.Contains("__gsharp_statemachine_ExtensionBlockSuspendingCase__Ext__SyncAdd", machines,
+        Assert.Contains("__curius_statemachine_ExtensionBlockSuspendingCase__Ext__SyncAdd", machines,
             StringComparison.Ordinal);
         Assert.DoesNotContain("is not generated",
             GetSource(result, "ExtensionBlockSuspendingCase__Kern.g.cs"), StringComparison.Ordinal);
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
     }
 
-    // An instance member, an instance accessor and a member of a generic block: GSH0066 names the class around the block
+    // An instance member, an instance accessor and a member of a generic block: CURI0066 names the class around the block
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task Analyzers_InstanceMembersOfExtensionBlocks_ReportGSH0066WithTheClassAroundTheBlock(string dialect)
+    public async Task Analyzers_InstanceMembersOfExtensionBlocks_ReportCURI0066WithTheClassAroundTheBlock(string dialect)
     {
         var run = await KernelDiagnostics.RunCompilationAsync(CreateCompilation("ExtensionBlockUnsupportedMembers"),
             dialect);
 
         var reported = run.Analyzer
-            .Where(static d => d.Id == "GSH0066")
+            .Where(static d => d.Id == "CURI0066")
             .Select(static d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture))
             .Order(StringComparer.Ordinal)
             .ToList();
@@ -249,8 +249,8 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     // by the implementation method, so each call reaches the function that the library defines
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Cpu", "GSharpSharedCpuDeviceCode.g.cs")]
-    [InlineData("Cuda", "GSharpSharedCudaDeviceCode.g.cs")]
+    [InlineData("Cpu", "CuriusSharedCpuDeviceCode.g.cs")]
+    [InlineData("Cuda", "CuriusSharedCudaDeviceCode.g.cs")]
     public void Generator_MembersOfExtensionBlocksOfAnotherAssembly_CallTheFunctionsOfTheLibrary(string dialect,
         string deviceHint)
     {
@@ -272,7 +272,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         var device = GetSource(result, deviceHint);
         for (var ordinal = 0; ordinal < 4; ordinal++)
         {
-            var name = "__gsharp_fn_ExtensionBlockCase__Ext__Twice_o" + ordinal;
+            var name = "__curius_fn_ExtensionBlockCase__Ext__Twice_o" + ordinal;
             Assert.Contains(name + "(", kernel, StringComparison.Ordinal);
             Assert.Contains(name + "(", device, StringComparison.Ordinal);
         }
@@ -305,11 +305,11 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Analyzers_StaticAccessorOfExtensionBlock_ReportsGSH0065WithTheClassAroundTheBlock()
+    public async Task Analyzers_StaticAccessorOfExtensionBlock_ReportsCURI0065WithTheClassAroundTheBlock()
     {
         var run = await KernelDiagnostics.RunCompilationAsync(CreateCompilation("ExtensionBlockUnsupportedMembers"), "Cpu");
 
-        var message = Assert.Single(run.Analyzer, static d => d.Id == "GSH0065")
+        var message = Assert.Single(run.Analyzer, static d => d.Id == "CURI0065")
             .GetMessage(System.Globalization.CultureInfo.InvariantCulture);
         Assert.Contains("'Ext.StaticProp'", message, StringComparison.Ordinal);
     }
@@ -336,7 +336,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         foreach (var (element, callee) in expected)
         {
             var assignment = new System.Text.RegularExpressions.Regex(
-                $@"__gsharp_array_at\(__gsharp_id_0_data, {element}, \d+u\)=__gsharp_fn_ExtensionBlockCase__Ext__{callee}\(");
+                $@"__curius_array_at\(__curius_id_0_data, {element}, \d+u\)=__curius_fn_ExtensionBlockCase__Ext__{callee}\(");
             Assert.Matches(assignment, kernel);
         }
     }
@@ -379,32 +379,32 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
     }
 
-    // A transpiler failure of a block member is reported (GSH0048) without stopping the generator: the other kernels of
+    // A transpiler failure of a block member is reported (CURI0048) without stopping the generator: the other kernels of
     // the compilation keep their code
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public void Generator_BlockMemberThatTheTranspilerFailsOn_ReportsGSH0048AndKeepsTheOtherKernels(string dialect)
+    public void Generator_BlockMemberThatTheTranspilerFailsOn_ReportsCURI0048AndKeepsTheOtherKernels(string dialect)
     {
         var (result, _, diagnostics) = Run("ExtensionBlockInternalError", dialect);
 
         Assert.Null(result.Exception);
         Assert.DoesNotContain(diagnostics, static d => d.Id == "CS8785");
-        Assert.Contains(diagnostics, static d => d.Id == "GSH0048");
+        Assert.Contains(diagnostics, static d => d.Id == "CURI0048");
         Assert.NotEmpty(GetSource(result, "ExtensionBlockInternalErrorCase__Kern.g.cs"));
     }
 
-    // A kernel has no launcher in an extension block (GSH0111), and the other kernels keep theirs
+    // A kernel has no launcher in an extension block (CURI0111), and the other kernels keep theirs
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task Analyzers_KernelInExtensionBlock_ReportsGSH0111AndGeneratesNoLauncher(string dialect)
+    public async Task Analyzers_KernelInExtensionBlock_ReportsCURI0111AndGeneratesNoLauncher(string dialect)
     {
         var run = await KernelDiagnostics.RunCompilationAsync(CreateCompilation("ExtensionBlockKernel"), dialect);
 
-        Assert.Contains(run.Analyzer, static d => d.Id == "GSH0111");
+        Assert.Contains(run.Analyzer, static d => d.Id == "CURI0111");
         Assert.DoesNotContain(run.Generator, static d => d.Id == "CS8785");
         var generated = string.Join("\n", run.Output.SyntaxTrees
             .Where(tree => !run.Input.SyntaxTrees.Contains(tree))
@@ -418,8 +418,8 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     // the library exports
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Cpu", "GSharpSharedCpuDeviceCode.g.cs")]
-    [InlineData("Cuda", "GSharpSharedCudaDeviceCode.g.cs")]
+    [InlineData("Cpu", "CuriusSharedCpuDeviceCode.g.cs")]
+    [InlineData("Cuda", "CuriusSharedCudaDeviceCode.g.cs")]
     public void Generator_SuspendingMemberOfExtensionBlockOfAnotherAssembly_RunsThroughTheLibrarysFrame(string dialect,
         string deviceHint)
     {
@@ -433,7 +433,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.Null(result.Exception);
         var kernel = GetSource(result, "ExtensionBlockSuspendingImportCase__ImportKernels.g.cs");
         Assert.DoesNotContain("is not generated", kernel, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_fn_ExtensionBlockSuspendingCase__Ext__SyncAdd(", GetSource(result, deviceHint),
+        Assert.Contains("__curius_fn_ExtensionBlockSuspendingCase__Ext__SyncAdd(", GetSource(result, deviceHint),
             StringComparison.Ordinal);
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
     }
@@ -475,7 +475,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     {
         var (result, _, _) = Run("ExtensionBlockUnsupportedMembers", dialect);
         var kernel = GetSource(result, "ExtensionBlockUnsupportedCase__Kern.g.cs");
-        var device = GetSource(result, dialect == "Cpu" ? "GSharpSharedCpuDeviceCode.g.cs" : "GSharpSharedCudaDeviceCode.g.cs");
+        var device = GetSource(result, dialect == "Cpu" ? "CuriusSharedCpuDeviceCode.g.cs" : "CuriusSharedCudaDeviceCode.g.cs");
 
         // A static property named through its type, an instance member, one that reaches a barrier, a parameter type
         Assert.Contains("The static member 'Ext.StaticProp'", kernel, StringComparison.Ordinal);
@@ -486,11 +486,11 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Analyzers_DeviceFunctionParameterOfExtensionBlock_ReportsGSH0112WithTheClassAroundTheBlock()
+    public async Task Analyzers_DeviceFunctionParameterOfExtensionBlock_ReportsCURI0112WithTheClassAroundTheBlock()
     {
         var run = await KernelDiagnostics.RunCompilationAsync(CreateCompilation("ExtensionBlockUnsupportedMembers"), "Cpu");
 
-        var message = Assert.Single(run.Analyzer, static d => d.Id == "GSH0112")
+        var message = Assert.Single(run.Analyzer, static d => d.Id == "CURI0112")
             .GetMessage(System.Globalization.CultureInfo.InvariantCulture);
         Assert.Contains("device function 'Ext.Sink'", message, StringComparison.Ordinal);
     }
@@ -514,21 +514,21 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     // The type parameter of the block is the one of a member of a generic type: its use is reported
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Analyzers_StaticMemberOfGenericExtensionBlockNamingItsTypeParameter_ReportsGSH0003()
+    public async Task Analyzers_StaticMemberOfGenericExtensionBlockNamingItsTypeParameter_ReportsCURI0003()
     {
         var run = await KernelDiagnostics.RunCompilationAsync(CreateCompilation("ExtensionBlockGenericMembers"), "Cpu");
 
-        Assert.Contains(run.Analyzer, static d => d.Id == "GSH0003" &&
+        Assert.Contains(run.Analyzer, static d => d.Id == "CURI0003" &&
             d.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Contains("type parameter", StringComparison.Ordinal));
     }
 
-    // Without export records (the library was built without GSharpExportDeviceCode), the consumer is told which function
+    // Without export records (the library was built without CuriusExportDeviceCode), the consumer is told which function
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task Analyzers_BlockMemberOfALibraryWithoutRecords_NamesTheClassAroundTheBlock()
     {
         var library = DeviceLibraryBuilder.Build("ExtensionBlockNoRecordLibrary",
-            new Dictionary<string, string> { ["build_property.GSharpExportDeviceCode"] = "false" },
+            new Dictionary<string, string> { ["build_property.CuriusExportDeviceCode"] = "false" },
             RoslynTestUtility.ReadTestCase("Generators/ExtensionBlockDeviceFunctions.cs"));
         var consumer = DeviceLibraryBuilder.CreateConsumer(
             RoslynTestUtility.ReadTestCase("Generators/ExtensionBlockImportConsumer.cs"), library);
@@ -547,12 +547,12 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task Analyzers_InArgumentThatIsNotAVariableNextToAByValueOverload_ReportsGSH0003OnlyForThatCall(
+    public async Task Analyzers_InArgumentThatIsNotAVariableNextToAByValueOverload_ReportsCURI0003OnlyForThatCall(
         string dialect)
     {
         var run = await KernelDiagnostics.RunCompilationAsync(CreateCompilation("ExtensionBlockInArgumentNet"), dialect);
 
-        var reported = Assert.Single(run.Analyzer, static d => d.Id == "GSH0003");
+        var reported = Assert.Single(run.Analyzer, static d => d.Id == "CURI0003");
         Assert.Contains("extension block member", reported.GetMessage(System.Globalization.CultureInfo.InvariantCulture),
             StringComparison.Ordinal);
         Assert.Equal(26, reported.Location.GetLineSpan().StartLinePosition.Line + 1);
@@ -566,7 +566,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         var (result, output, diagnostics) = Run("ExtensionBlockCallArguments", "Cpu");
 
         Assert.Null(result.Exception);
-        Assert.DoesNotContain(diagnostics, static d => d.Id == "GSH0048");
+        Assert.DoesNotContain(diagnostics, static d => d.Id == "CURI0048");
         Assert.Contains("global::ExtensionBlockArgumentsCase.Ext.Add3(data[1], (long)(data[2]))",
             WithoutRaceLoads(GetSource(result, "ExtensionBlockArgumentsCase__Kern.g.cs")), StringComparison.Ordinal);
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
@@ -607,7 +607,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         var kernel = GetSource(result, "ExtensionBlockArgumentsCase__Kern.g.cs");
 
         Assert.Null(result.Exception);
-        Assert.DoesNotContain(diagnostics, static d => d.Id == "GSH0048");
+        Assert.DoesNotContain(diagnostics, static d => d.Id == "CURI0048");
         Assert.Contains("Money(m: (decimal)(79228162514264337593543950335m))", kernel, StringComparison.Ordinal);
         Assert.Contains("Cents(m: (decimal)(1.50m))", kernel, StringComparison.Ordinal);
         Assert.Contains("Stamp(d: (global::System.DateTime)(new global::System.DateTime(5L)))", kernel,
@@ -635,7 +635,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         // Pick reads its in parameter, which the managed path reports to the race entries: its managed version has a name
         // of its own, so the managed copy calls it with the arguments as they are, by reference where they are variables
         Assert.DoesNotContain("int.Pick(", kernel, StringComparison.Ordinal);
-        const string Managed = "Ext.__gsharp_managed_ExtensionBlockInCase__Ext__Pick(";
+        const string Managed = "Ext.__curius_managed_ExtensionBlockInCase__Ext__Pick(";
         Assert.Contains(Managed + "data[i])", kernel, StringComparison.Ordinal);
         Assert.Contains(Managed + "p.X)", kernel, StringComparison.Ordinal);
         Assert.Contains(Managed + "global::ExtensionBlockInCase.Kern.GetPoint().X)", kernel, StringComparison.Ordinal);
@@ -658,7 +658,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 
         var written = BuildBlockCalls("ExtensionBlockOutVariables");
 
-        Assert.Empty(run.Analyzer.Where(static d => d.Id == "GSH0003"));
+        Assert.Empty(run.Analyzer.Where(static d => d.Id == "CURI0003"));
         // The call as the writer gives it: the declared type of the block's parameter
         Assert.Contains("Ext.Split(out long x)", written, StringComparison.Ordinal);
         Assert.Contains("Ext.Split(out long _)", written, StringComparison.Ordinal);
@@ -670,7 +670,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.Contains("Ext.Chain(out long c, (long)(9))", written, StringComparison.Ordinal);
         // Every member writes its out parameter, which the managed path reports to the race entries: the managed copy calls
         // the managed version, whose name is its own (one per overload), so the declaration binds it as it is
-        const string Managed = "Ext.__gsharp_managed_ExtensionBlockOutCase__Ext__";
+        const string Managed = "Ext.__curius_managed_ExtensionBlockOutCase__Ext__";
         Assert.Contains(Managed + "Split_o0(out var x) + x", kernel, StringComparison.Ordinal);
         Assert.Contains(Managed + "Split_o0(out _)", kernel, StringComparison.Ordinal);
         Assert.Contains(Managed + "Chain_o0(out var c, 9) + c", kernel, StringComparison.Ordinal);
@@ -689,7 +689,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         var (result, output, _) = RunCompilation(compilation, "Cpu");
         var kernel = GetSource(result, "ExtensionBlockCallerInfoCase__Kern.g.cs");
 
-        Assert.Empty(run.Analyzer.Where(static d => d.Id == "GSH0003"));
+        Assert.Empty(run.Analyzer.Where(static d => d.Id == "CURI0003"));
         Assert.Contains("Ext.Line(1, line: 29)", kernel, StringComparison.Ordinal);
         Assert.Contains("Ext.Line(2, 99)", kernel, StringComparison.Ordinal);
         Assert.Contains("Ext.Both(1, y: (int)(4), line: 31)", kernel, StringComparison.Ordinal);
@@ -702,14 +702,14 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     // written form can bind the block's member and the call is reported, and only that call
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public async Task Analyzers_ArgumentWithoutATypeNextToAClassOverload_ReportsGSH0003OnlyForTheCallsThatFitBoth()
+    public async Task Analyzers_ArgumentWithoutATypeNextToAClassOverload_ReportsCURI0003OnlyForTheCallsThatFitBoth()
     {
         var compilation = CreateCompilation("ExtensionBlockTypelessArguments");
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
         var (_, output, _) = RunCompilation(compilation, "Cpu");
 
         var lines = run.Analyzer
-            .Where(static d => d.Id == "GSH0003")
+            .Where(static d => d.Id == "CURI0003")
             .Select(static d => d.Location.GetLineSpan().StartLinePosition.Line + 1)
             .Order()
             .ToArray();
@@ -745,12 +745,12 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     // reported instead of being written with another one
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Analyzers_DefaultThatIsAWrapperObject_ReportsGSH0003OnTheCall()
+    public async Task Analyzers_DefaultThatIsAWrapperObject_ReportsCURI0003OnTheCall()
     {
         var run = await KernelDiagnostics.RunCompilationAsync(CreateCompilation("ExtensionBlockCallArguments"), "Cpu");
 
         var lines = run.Analyzer
-            .Where(static d => d.Id == "GSH0003" &&
+            .Where(static d => d.Id == "CURI0003" &&
                                d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)
                                    .Contains("extension block member", StringComparison.Ordinal))
             .Select(static d => d.Location.GetLineSpan().StartLinePosition.Line + 1)
@@ -770,7 +770,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
         var sources = GetAllSources(result);
 
-        Assert.DoesNotContain(run.Analyzer, static d => d.Id == "GSH0003" &&
+        Assert.DoesNotContain(run.Analyzer, static d => d.Id == "CURI0003" &&
             d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)
                 .Contains("extension block member", StringComparison.Ordinal));
         // The call as the writer gives it
@@ -785,12 +785,12 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         // PickI and PickH read their in parameter, which the managed path reports to the race entries: the managed copy
         // calls their managed versions, which have names of their own, with the arguments as they are (the local that the
         // state machine keeps is a field of its context)
-        const string Managed = "Ext.__gsharp_managed_ExtensionBlockInFormsCase__Ext__";
+        const string Managed = "Ext.__curius_managed_ExtensionBlockInFormsCase__Ext__";
         Assert.Contains(Managed + "PickI_o0(f[1])", sources, StringComparison.Ordinal);
         Assert.Contains(Managed + "PickI_o0(*p)", sources, StringComparison.Ordinal);
         Assert.Contains(Managed + "PickI_o0(p[0])", sources, StringComparison.Ordinal);
         Assert.Contains(Managed + "PickI_o0(fx.B[1])", sources, StringComparison.Ordinal);
-        Assert.Contains(Managed + "PickI_o0(__gsharp_ctx.v)", sources, StringComparison.Ordinal);
+        Assert.Contains(Managed + "PickI_o0(__curius_ctx.v)", sources, StringComparison.Ordinal);
         Assert.Contains(Managed + "PickH_o0(this)", sources, StringComparison.Ordinal);
         Assert.True(GetErrors(output).Length == 0, GetErrors(output));
     }
@@ -809,7 +809,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     }
 
     // No caller changes the number of arguments, and a call written with another number would give them to other
-    // parameters: it is an internal error (GSH0048), not a silently different call
+    // parameters: it is an internal error (CURI0048), not a silently different call
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void BuildCall_ArgumentsOfAnotherNumberThanTheCalls_ThrowsAnInternalError()

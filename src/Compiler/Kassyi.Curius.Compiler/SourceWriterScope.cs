@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>A zero-allocation scope that appends an opening string on creation and a closing string on disposal.</summary>
 public readonly ref struct SourceWriterScope

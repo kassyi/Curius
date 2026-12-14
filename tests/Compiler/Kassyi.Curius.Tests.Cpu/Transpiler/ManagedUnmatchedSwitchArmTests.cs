@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The arm that the managed copy of a kernel adds to a switch expression that is not exhaustive

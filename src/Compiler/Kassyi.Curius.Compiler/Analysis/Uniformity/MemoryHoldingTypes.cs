@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.Analysis.MemoryOperations;
+using static Kassyi.Curius.Compiler.Analysis.MemoryOperations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Which types hold memory (<see cref="FieldAttachment"/>): bare memory, or a struct that holds it in a field.

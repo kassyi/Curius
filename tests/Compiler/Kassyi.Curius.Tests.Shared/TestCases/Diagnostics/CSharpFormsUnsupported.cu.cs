@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// C# forms the device cannot run are GSH0003 at the construct, not a C++ build error: an extern local function has
+// C# forms the device cannot run are CURI0003 at the construct, not a C++ build error: an extern local function has
 // no body, and a store through the pointer of fixed over a string (or through a pointer that is read from it, passed
 // on or held by a reference) would change the interned string.
 public static unsafe partial class CSharpFormsUnsupportedKernels

@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 // StructLayout.Size is a multiple of the alignment: 16 bytes on both sides, so the array is copied as one block
 [StructLayout(LayoutKind.Sequential, Size = 16)]

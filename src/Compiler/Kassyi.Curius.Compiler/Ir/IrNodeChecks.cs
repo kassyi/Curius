@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Ir.Building;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Building;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>
 /// The invariants that one node keeps by itself, for <see cref="IrInvariants"/>. Each check returns the violation, a

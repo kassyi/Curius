@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>A statement.</summary>
 /// <param name="source">Where the node comes from.</param>

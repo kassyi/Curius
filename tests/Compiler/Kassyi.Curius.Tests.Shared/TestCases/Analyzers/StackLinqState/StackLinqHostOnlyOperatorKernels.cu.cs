@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
 public static partial class TestKernelContainer

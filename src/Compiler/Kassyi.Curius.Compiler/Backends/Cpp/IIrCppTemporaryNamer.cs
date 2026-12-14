@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>Gives a C++ name to one kind of IR temporary.</summary>
 internal interface IIrCppTemporaryNamer

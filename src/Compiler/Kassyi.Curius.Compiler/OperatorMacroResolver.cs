@@ -1,8 +1,8 @@
 using Microsoft.CodeAnalysis.Operations;
-using static Kassyi.GSharp.Compiler.OperatorMacroOverloadResolver;
-using static Kassyi.GSharp.Compiler.OperatorMacroSyntax;
+using static Kassyi.Curius.Compiler.OperatorMacroOverloadResolver;
+using static Kassyi.Curius.Compiler.OperatorMacroSyntax;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Resolves a <c>[GpuOperatorMacro]</c> operator: the target it maps to and the operator macros among its operands.
@@ -17,7 +17,7 @@ internal static class OperatorMacroResolver
 {
     /// <summary>
     /// The <c>[GpuOperatorMacro]</c> operator that the right side of <paramref name="assignment"/> calls, and the
-    /// overload of its target that the call maps to. The analyzer reports a target that cannot be resolved (GSH0003)
+    /// overload of its target that the call maps to. The analyzer reports a target that cannot be resolved (CURI0003)
     /// from the same answer, and so are the forms an operator macro does not expand: a compound assignment whose
     /// operator or right side is an operator macro, an increment or decrement, and a lifted (nullable) operator.
     /// </summary>
@@ -151,7 +151,7 @@ internal static class OperatorMacroResolver
     /// <summary>
     /// The device function that a call of the <c>[GpuOperatorMacro]</c> operator <paramref name="operatorMethod"/>
     /// runs instead of the operator's body; false when the operator is no operator macro or its target does not
-    /// resolve (the analyzer's GSH0003).
+    /// resolve (the analyzer's CURI0003).
     /// </summary>
     internal static bool TryGetTarget(IMethodSymbol? operatorMethod, Compilation compilation,
         [NotNullWhen(true)] out IMethodSymbol? target)
@@ -287,7 +287,7 @@ internal static class OperatorMacroResolver
         public bool HasContext { get; } = hasContext;
 
         /// <summary>
-        /// Why the attribute's target cannot be called (the message argument of GSH0003), or <see langword="null"/>
+        /// Why the attribute's target cannot be called (the message argument of CURI0003), or <see langword="null"/>
         /// when it can, or when the attribute names no target.
         /// </summary>
         public string? Failure { get; } = failure;

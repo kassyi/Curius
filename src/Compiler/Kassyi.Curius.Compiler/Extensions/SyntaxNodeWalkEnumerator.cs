@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 internal struct SyntaxNodeWalkEnumerator(IEnumerable<SyntaxNode> nodes) : IStackEnumerator<SyntaxNode>
 {

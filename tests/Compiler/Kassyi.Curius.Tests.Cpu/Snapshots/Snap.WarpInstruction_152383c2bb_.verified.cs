@@ -4,8 +4,8 @@
 {
     if (lane > 0)
     {
-        var __gsharp_warp_temp_0 = Warp.ShuffleSync(mask, value, lane);
-        value = __gsharp_warp_temp_0 * 2;
+        var __curius_warp_temp_0 = Warp.ShuffleSync(mask, value, lane);
+        value = __curius_warp_temp_0 * 2;
     }
 }
 }

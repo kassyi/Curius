@@ -1,10 +1,10 @@
 #nullable enable
 using System.Diagnostics;
-using Kassyi.GSharp.Compiler.Tasks.Helpers;
-using Kassyi.GSharp.Compiler.Tasks.Toolchains;
+using Kassyi.Curius.Compiler.Tasks.Helpers;
+using Kassyi.Curius.Compiler.Tasks.Toolchains;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 /// <summary>
 /// The process-wide cache of the <c>vcvarsall.bat</c> environment keeps a result, not the exception of a resolution

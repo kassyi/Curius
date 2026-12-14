@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Kernels that evaluate <c>StackLinq</c> <see cref="float"/> and <see cref="double"/> <c>Sum</c> overloads across

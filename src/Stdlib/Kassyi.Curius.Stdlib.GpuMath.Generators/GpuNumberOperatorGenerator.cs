@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Generators;
+namespace Kassyi.Curius.Stdlib.GpuMath.Generators;
 
 /// <summary>
 /// Source generator that automatically implements operators for GPU numbers based on the
@@ -15,9 +15,9 @@ public class GpuNumberOperatorGenerator : IIncrementalGenerator
     /// <summary>
     /// The fully qualified name of the target attribute.
     /// </summary>
-    private const string AttributeName = "Kassyi.GSharp.Stdlib.GpuMath.BigNum.GenerateGpuNumberOperatorsAttribute";
+    private const string AttributeName = "Kassyi.Curius.Stdlib.GpuMath.BigNum.GenerateGpuNumberOperatorsAttribute";
 
-    private const string ExpressionsNamespace = "Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions";
+    private const string ExpressionsNamespace = "Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions";
 
     // The operators only the expression type (GpuBigUInt) has, by the name of their expression node.
     private static readonly string[] s_expressionOnlyOperators =

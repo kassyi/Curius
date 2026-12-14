@@ -2,16 +2,16 @@
 using System;
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// Tier 2 tests for the arguments of a suspending call or a warp shuffle that lowering evaluates into temporaries
@@ -68,7 +68,7 @@ public class SuspendingCallArgumentOrderTests
             .OfType<InvocationExpressionSyntax>()
             .First(static i => i.Expression is IdentifierNameSyntax { Identifier.ValueText: "S" });
         var first = call0.ArgumentList.Arguments[0].Expression;
-        var spills = GetTargetName(first).StartsWith(GSharpInternalNames.Lowering.ArgumentTempPrefix,
+        var spills = GetTargetName(first).StartsWith(CuriusInternalNames.Lowering.ArgumentTempPrefix,
             StringComparison.Ordinal);
         Assert.Equal(spillsFirstArgument, spills);
     }
@@ -91,7 +91,7 @@ public class SuspendingCallArgumentOrderTests
         var temps = rewritten.Statements
             .OfType<LocalDeclarationStatementSyntax>()
             .Select(static s => s.Declaration.Variables[0])
-            .Where(static v => v.Identifier.ValueText.StartsWith(GSharpInternalNames.Lowering.ArgumentTempPrefix,
+            .Where(static v => v.Identifier.ValueText.StartsWith(CuriusInternalNames.Lowering.ArgumentTempPrefix,
                 StringComparison.Ordinal))
             .ToArray();
         SyntaxAssert.Equivalent(
@@ -109,16 +109,16 @@ public class SuspendingCallArgumentOrderTests
             shuffle.ArgumentList.Arguments.Select(static a => a.Expression));
     }
 
-    // <frame>__gsharp_arg_temp_<n> = <value>; in statement order (the frame access stripped)
+    // <frame>__curius_arg_temp_<n> = <value>; in statement order (the frame access stripped)
     private static (string Name, ExpressionSyntax Value)[] GetArgumentTemps(LoweredStateMachine lowered) =>
         lowered.LoweredBody.DescendantNodes()
             .OfType<AssignmentExpressionSyntax>()
             .Where(static a => GetTargetName(a.Left)
-                .StartsWith(GSharpInternalNames.Lowering.ArgumentTempPrefix, StringComparison.Ordinal))
+                .StartsWith(CuriusInternalNames.Lowering.ArgumentTempPrefix, StringComparison.Ordinal))
             .Select(static a => (GetTargetName(a.Left), a.Right))
             .ToArray();
 
-    // The arguments of CombineAcrossBarrier inside __gsharp_resume(...)
+    // The arguments of CombineAcrossBarrier inside __curius_resume(...)
     private static string[] GetResumedArguments(LoweredStateMachine lowered)
     {
         var call = lowered.LoweredBody.DescendantNodes()
@@ -136,8 +136,8 @@ public class SuspendingCallArgumentOrderTests
         _ => string.Empty
     };
 
-    // A local that lives across the barrier is a member of the frame: __gsharp_ctx-><name>
-    private static string Frame(string name) => $"{GSharpInternalNames.StateMachine.Context}->{name}";
+    // A local that lives across the barrier is a member of the frame: __curius_ctx-><name>
+    private static string Frame(string name) => $"{CuriusInternalNames.StateMachine.Context}->{name}";
 
     private static LoweredStateMachine LowerKernel(string methodName)
     {

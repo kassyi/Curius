@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.Wmma;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.Wmma;
 
 /// <summary>
 /// Checks the arguments of the <c>Wmma</c> operations: fragments must be variables, the memory of <c>Load</c> and
@@ -57,7 +57,7 @@ internal static class WmmaCallArguments
                 out var reason
             ))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedWarpMatrixOperation, node, Operation, reason);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedWarpMatrixOperation, node, Operation, reason);
         }
 
         foreach (var argument in arguments)
@@ -112,7 +112,7 @@ internal static class WmmaCallArguments
         if (argument is not null && !RefSyntaxHelper.IsCppLValue(argument.Expression, context.SemanticModel))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UnsupportedWarpMatrixOperation,
+                CuriusDiagnostics.UnsupportedWarpMatrixOperation,
                 argument.Expression,
                 operation,
                 reason
@@ -129,7 +129,7 @@ internal static class WmmaCallArguments
         if (argument is not null && !IsGlobalOrSharedMemoryElement(argument.Expression, context.SemanticModel))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UnsupportedWarpMatrixOperation,
+                CuriusDiagnostics.UnsupportedWarpMatrixOperation,
                 argument.Expression,
                 operation,
                 reason

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Writes the pins and the ranges that a managed launch hands to the race detector: the data of the array, span and
@@ -12,7 +12,7 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// </remarks>
 internal static class ManagedRaceRangeEmitter
 {
-    private const string RangeType = "global::Kassyi.GSharp.Core.ManagedRaceRange";
+    private const string RangeType = "global::Kassyi.Curius.Core.ManagedRaceRange";
     private const string RangesType = "global::System.ReadOnlySpan<" + RangeType + ">";
 
     /// <summary>The ranges of the arguments of the state machine launch of <paramref name="kernel"/>.</summary>
@@ -118,16 +118,16 @@ internal static class ManagedRaceRangeEmitter
         }
     }
 
-    // global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+    // global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
     // [
     //     new((global::System.IntPtr)<pointer>, (global::System.IntPtr)<count> * sizeof(<element>), sizeof(<element>), "<name>"), ...
     // ];
-    /// <summary>Writes the local that holds the ranges (<see cref="GSharpInternalNames.RaceAccess.Ranges"/>).</summary>
+    /// <summary>Writes the local that holds the ranges (<see cref="CuriusInternalNames.RaceAccess.Ranges"/>).</summary>
     /// <param name="writer">The writer.</param>
     /// <param name="ranges">The ranges, not empty.</param>
     public static void WriteRangesLocal(SourceWriter writer, in ManagedRaceRanges ranges)
     {
-        writer.AppendLine($"{RangesType} {GSharpInternalNames.RaceAccess.Ranges} =");
+        writer.AppendLine($"{RangesType} {CuriusInternalNames.RaceAccess.Ranges} =");
         writer.AppendLine("[");
         for (var i = 0; i < ranges.Ranges.Length; i++)
         {
@@ -183,6 +183,6 @@ internal static class ManagedRaceRangeEmitter
         public void AddRange(string pointer, string count, string element, string name) =>
             _ranges.Add($"new((global::System.IntPtr){pointer}, (global::System.IntPtr){count} * sizeof({element}), sizeof({element}), {name})");
 
-        private string NextPin() => GSharpInternalNames.RaceAccess.PinPrefix + _pins.Count.ToString(CultureInfo.InvariantCulture);
+        private string NextPin() => CuriusInternalNames.RaceAccess.PinPrefix + _pins.Count.ToString(CultureInfo.InvariantCulture);
     }
 }

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
 // - The correction takes a remainder of n + 1 words in [0, 3M) to [0, M) with the top word 0: k * M + t -> t for
@@ -38,7 +38,7 @@ public class NWordBarrettCorrectionTests
     public void Correct_RemainderWithinTwoModuliOfTheResidue_ReturnsTheResidue(int words, int moduli)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.CuriusAot);
         var random = new Random(3000 + words * 3 + moduli);
         var modulus = RandomWords(random, words);
         using var gpuModulus = new GpuBigUInt(workspace, ToWords(modulus, words));
@@ -69,7 +69,7 @@ public class NWordBarrettCorrectionTests
     public void Correct_NormalizedModulus_CorrectsUpToTwoModuliAndReportsThree(int words)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.CuriusAot);
         var random = new Random(3400 + words);
         var beta = BigInteger.One << (32 * words);
         foreach (var modulus in new[] { (beta >> 1) + 5, beta - 1 })
@@ -110,7 +110,7 @@ public class NWordBarrettCorrectionTests
     public void Correct_RemainderOfThreeModuli_ThrowsAtTheNextReadAndRecovers(int words)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.CuriusAot);
         var random = new Random(3100 + words);
         var modulus = RandomWords(random, words);
         var residue = RandomBelow(random, modulus);
@@ -145,7 +145,7 @@ public class NWordBarrettCorrectionTests
     public void Correct_NegativeRemainder_ThrowsAtTheNextRead(int words, bool minusOne)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.CuriusAot);
         var random = new Random(3200 + words);
         var modulus = RandomWords(random, words);
         using var gpuModulus = new GpuBigUInt(workspace, ToWords(modulus, words));
@@ -166,7 +166,7 @@ public class NWordBarrettCorrectionTests
     public void Correct_RemainderAsWideAsTheModulus_ThrowsArgumentException()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.CuriusAot);
         using var gpuModulus = new GpuBigUInt(workspace, 4);
         using var gpuRemainder = new GpuBigUInt(workspace, 4);
 
@@ -175,7 +175,7 @@ public class NWordBarrettCorrectionTests
 
     // The replay of a captured launch. The read between the capture and the replay consumes the check that the capture
     // itself requested, so only the replay's own request (LaunchGraph) can make the last read throw.
-    // mutant: GSharpKernelProvider.cs:LaunchGraph `GpuCorrectionStatus.Find(stream)?.MarkPending();` -> removed
+    // mutant: CuriusKernelProvider.cs:LaunchGraph `GpuCorrectionStatus.Find(stream)?.MarkPending();` -> removed
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(4)]
@@ -183,7 +183,7 @@ public class NWordBarrettCorrectionTests
     public void Correct_CapturedInGraphAndReplayed_ReplaysTheCorrectionAndReportsAtTheNextRead(int words)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.CuriusAot);
         var random = new Random(3300 + words);
         var modulus = RandomWords(random, words);
         var residue = RandomBelow(random, modulus);

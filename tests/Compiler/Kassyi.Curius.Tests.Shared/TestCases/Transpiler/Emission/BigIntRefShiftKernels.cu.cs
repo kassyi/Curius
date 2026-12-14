@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 // GpuBigIntRef's << and >> name GpuBigIntKernels.ExecuteShiftLeft / ExecuteShiftRight, each overloaded: the
 // (GpuBigIntContext, int, int) overload comes first, but only (ref GpuBigIntContext, uint[], uint[], int) takes the

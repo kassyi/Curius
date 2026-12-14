@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 /// <summary>Count of floating-point vector chains, with and without a workspace, against System.Linq.</summary>
 [TestTarget(ExecutionTarget.GpuExecution)]

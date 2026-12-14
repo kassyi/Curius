@@ -4,19 +4,19 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers.Rules;
+namespace Kassyi.Curius.Tests.Shared.Analyzers.Rules;
 
 public class ForEachNotSupportedRuleTests : TranspilerTestBase
 {
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.SadPath)]
-    public void Validate_GSH01_ReportsDiagnostic_OnForEachStatement()
+    public void Validate_CURI01_ReportsDiagnostic_OnForEachStatement()
     {
         var compilation = RoslynTestUtility.CreateCompilation(
             RoslynTestUtility.ReadTestCase("Analyzers/ForEachNotSupported/ForEachOverEnumerable.cs"));
@@ -34,7 +34,7 @@ public class ForEachNotSupportedRuleTests : TranspilerTestBase
         ForEachNotSupportedRule.Instance.Analyze(forEachNode, ref context);
 
         var diagnostic = Assert.Single(reportedDiagnostics);
-        Assert.Equal(GSharpDiagnostics.ForeachNotSupported.Id, diagnostic.Id);
+        Assert.Equal(CuriusDiagnostics.ForeachNotSupported.Id, diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
     }
 
@@ -59,7 +59,7 @@ public class ForEachNotSupportedRuleTests : TranspilerTestBase
         ForEachNotSupportedRule.Instance.Analyze(forEachNode, ref context);
 
         var diagnostic = Assert.Single(reportedDiagnostics);
-        Assert.Equal(GSharpDiagnostics.ForeachNotSupported.Id, diagnostic.Id);
+        Assert.Equal(CuriusDiagnostics.ForeachNotSupported.Id, diagnostic.Id);
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public class ForEachNotSupportedRuleTests : TranspilerTestBase
         ForEachNotSupportedRule.Instance.Analyze(forEachNode, ref context);
 
         var diagnostic = Assert.Single(reportedDiagnostics);
-        Assert.Equal(GSharpDiagnostics.ForeachNotSupported.Id, diagnostic.Id);
+        Assert.Equal(CuriusDiagnostics.ForeachNotSupported.Id, diagnostic.Id);
     }
 
     [Fact]

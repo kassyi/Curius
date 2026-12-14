@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>A minimal C++ tokenizer: identifiers, single-character punctuation, and everything else.</summary>
 internal struct CudaLexer(string source)

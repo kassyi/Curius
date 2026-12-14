@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class CopyAsyncWaitGroupAnalyzerTests : TranspilerTestBase
@@ -9,16 +9,16 @@ public class CopyAsyncWaitGroupAnalyzerTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task CopyAsyncWaitGroup_NonConstantOrOutOfRange_ReportsGSH0074OnArgument()
+    public async Task CopyAsyncWaitGroup_NonConstantOrOutOfRange_ReportsCURI0074OnArgument()
     {
         var diagnostics = (await GeneratorTestRunner
             .TestAnalyzer("Analyzers/CopyAsyncWaitGroup_SadPath.cs", s_analyzer)
             .GetDiagnosticsAsync())
-            .Where(static d => d.Id == GSharpDiagnostics.CopyAsyncWaitGroupCountOutOfRange.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.CopyAsyncWaitGroupCountOutOfRange.Id)
             .OrderBy(static d => d.Location.SourceSpan.Start)
             .ToArray();
 
-        // 0 and 7 are accepted; dynamicCount (line 26), -1 (line 27), and 8 (line 28) report GSH0074
+        // 0 and 7 are accepted; dynamicCount (line 26), -1 (line 27), and 8 (line 28) report CURI0074
         Assert.Equal(3, diagnostics.Length);
         Assert.All(diagnostics, static d => Assert.Equal(DiagnosticSeverity.Error, d.Severity));
 
@@ -37,17 +37,17 @@ public class CopyAsyncWaitGroupAnalyzerTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task CopyAsync_InvalidDestinationOrNonGlobalSource_ReportsGSH0075OnArgument()
+    public async Task CopyAsync_InvalidDestinationOrNonGlobalSource_ReportsCURI0075OnArgument()
     {
         var diagnostics = (await GeneratorTestRunner
             .TestAnalyzer("Analyzers/CopyAsyncWaitGroup_SadPath.cs", s_analyzer)
             .GetDiagnosticsAsync())
-            .Where(static d => d.Id == GSharpDiagnostics.InvalidCopyAsyncArgument.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.InvalidCopyAsyncArgument.Id)
             .OrderBy(static d => d.Location.SourceSpan.Start)
             .ToArray();
 
         // Device function `in int src` (line 10) and kernel `in/implicit input[tid]` (lines 20..21) are accepted;
-        // lines 33..38 report GSH0075 on input[tid] + 1, s, x, smem2[tid], local, and output[tid]
+        // lines 33..38 report CURI0075 on input[tid] + 1, s, x, smem2[tid], local, and output[tid]
         Assert.Equal(6, diagnostics.Length);
         Assert.All(diagnostics, static d => Assert.Equal(DiagnosticSeverity.Error, d.Severity));
 

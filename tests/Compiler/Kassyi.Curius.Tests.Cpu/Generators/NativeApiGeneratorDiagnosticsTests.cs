@@ -2,23 +2,23 @@
 
 using System;
 using System.Linq;
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.NativeApi;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Generators.NativeApiGeneratorTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Generators.NativeApiGeneratorTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 [Category(TestCategory.Compiler)]
 public class NativeApiGeneratorDiagnosticsTests
 {
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void YamlWithoutGSharpApiMetadata_IsIgnored()
+    public void YamlWithoutCuriusApiMetadata_IsIgnored()
     {
-        var result = RunGenerator(new TestFile("other.yml", LibraryYaml, IsGSharpApi: false));
+        var result = RunGenerator(new TestFile("other.yml", LibraryYaml, IsCuriusApi: false));
 
         Assert.Empty(result.GeneratedTrees);
         Assert.Empty(result.Diagnostics);
@@ -33,7 +33,7 @@ public class NativeApiGeneratorDiagnosticsTests
         var result = RunGenerator(Api("broken.yml", Yaml));
 
         var diagnostic = Assert.Single(result.Diagnostics);
-        Assert.Equal(GSharpDiagnostics.NativeApiYamlSyntaxError.Id, diagnostic.Id);
+        Assert.Equal(CuriusDiagnostics.NativeApiYamlSyntaxError.Id, diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Equal("broken.yml", diagnostic.Location.GetLineSpan().Path);
         Assert.Equal(2, diagnostic.Location.GetLineSpan().StartLinePosition.Line);
@@ -50,7 +50,7 @@ public class NativeApiGeneratorDiagnosticsTests
         var result = RunGenerator(Api("invalid.yml", yaml));
 
         var diagnostic = Assert.Single(result.Diagnostics);
-        Assert.Equal(GSharpDiagnostics.NativeApiSchemaViolation.Id, diagnostic.Id);
+        Assert.Equal(CuriusDiagnostics.NativeApiSchemaViolation.Id, diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         Assert.Empty(result.GeneratedTrees);
     }
@@ -97,7 +97,7 @@ public class NativeApiGeneratorDiagnosticsTests
         var result = RunGenerator(Api("k.yml", yaml));
 
         var diagnostic = Assert.Single(result.Diagnostics);
-        Assert.Equal(GSharpDiagnostics.NativeApiSchemaViolation.Id, diagnostic.Id);
+        Assert.Equal(CuriusDiagnostics.NativeApiSchemaViolation.Id, diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
         var span = diagnostic.Location.GetLineSpan();
         Assert.Equal("k.yml", span.Path);
@@ -134,7 +134,7 @@ public class NativeApiGeneratorDiagnosticsTests
         var result = RunGenerator(Api("k.yml", yaml));
 
         var diagnostic = Assert.Single(result.Diagnostics);
-        Assert.Equal(GSharpDiagnostics.NativeApiSchemaViolation.Id, diagnostic.Id);
+        Assert.Equal(CuriusDiagnostics.NativeApiSchemaViolation.Id, diagnostic.Id);
         var span = diagnostic.Location.GetLineSpan();
         Assert.Equal(new LinePosition(7, 0), span.StartLinePosition);
         Assert.Equal(new LinePosition(7, 0), span.EndLinePosition);
@@ -150,7 +150,7 @@ public class NativeApiGeneratorDiagnosticsTests
         var result = RunGenerator(Api("a.yml", LibraryYaml), Api("b.yml", LibraryYaml));
 
         var diagnostic = Assert.Single(result.Diagnostics);
-        Assert.Equal(GSharpDiagnostics.NativeApiSchemaViolation.Id, diagnostic.Id);
+        Assert.Equal(CuriusDiagnostics.NativeApiSchemaViolation.Id, diagnostic.Id);
         Assert.Equal("b.yml", diagnostic.Location.GetLineSpan().Path);
         Assert.Null(result.Results[0].Exception);
     }

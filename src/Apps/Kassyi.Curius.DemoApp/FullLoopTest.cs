@@ -1,5 +1,5 @@
 
-namespace Henicos.Cli;
+namespace Kassyi.Curius.DemoApp;
 
 /// <summary>End-to-end verification test comparing CPU BigInteger ModPow against GPU hybrid reduction loops.</summary>
 public class FullLoopTest

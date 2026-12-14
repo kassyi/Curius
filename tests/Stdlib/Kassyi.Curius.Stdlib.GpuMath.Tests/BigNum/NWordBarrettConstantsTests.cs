@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
 // - M is the modulus shifted left by its leading zero bits in n words (top bit set), and r = floor(beta^(2n) / M) is
@@ -34,7 +34,7 @@ public class NWordBarrettConstantsTests
     public void ComputeConstants_ModuliOfEveryShape_GiveExactReciprocal(int words)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.CuriusAot);
         var random = new Random(4000 + words);
         var beta2n = BigInteger.One << (64 * words);
 
@@ -74,7 +74,7 @@ public class NWordBarrettConstantsTests
     public void ComputeConstants_PowerOfTwoModulus_GivesTwiceBetaToTheN(int words, int leadingZeros)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.CuriusAot);
         var modulus = BigInteger.One << (32 * words - 1 - leadingZeros);
         using var gpuModulus = new GpuBigUInt(workspace, ToWords(modulus, words));
 
@@ -92,7 +92,7 @@ public class NWordBarrettConstantsTests
     public void ComputeConstants_ZeroModulus_ThrowsDivideByZeroException()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(8192, GpuExecutionEngine.CuriusAot);
         using var gpuModulus = new GpuBigUInt(workspace, 3);
 
         Assert.Throws<DivideByZeroException>(() => NWordBarrett.ComputeConstants(gpuModulus));

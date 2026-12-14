@@ -1,18 +1,18 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Extensions;
+namespace Kassyi.Curius.Tests.Shared.Extensions;
 
 /// <summary>
 /// Classifies the argument of an in / ref parameter: whether C# passes a variable
 /// (<see cref="OperationExtensions.IsVariable"/>), and how the CPU lowering passes it to a call that may suspend
-/// (<see cref="SpilledArguments.ClassifyByReference"/>), which GSH0062 reports when the variable would be selected
+/// (<see cref="SpilledArguments.ClassifyByReference"/>), which CURI0062 reports when the variable would be selected
 /// again on every resume (#1585).
 /// </summary>
 [Category(TestCategory.Compiler)]

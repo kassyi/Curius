@@ -1,9 +1,9 @@
 {
   "stryker-config": {
-    "project": "Kassyi.GSharp.Stdlib.GpuMath.csproj",
+    "project": "Kassyi.Curius.Stdlib.GpuMath.csproj",
     "test-projects": [
-      "Kassyi.GSharp.Stdlib.GpuMath.Tests.csproj",
-      "../../Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj"
+      "Kassyi.Curius.Stdlib.GpuMath.Tests.csproj",
+      "../../Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj"
     ],
     "mutate": ["!**/*.cu.cs", "!**/*.g.cs"],
     "coverage-analysis": "perTest",

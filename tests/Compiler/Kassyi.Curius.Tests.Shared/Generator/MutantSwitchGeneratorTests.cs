@@ -1,11 +1,11 @@
 using System;
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.Generator;
+namespace Kassyi.Curius.Tests.Generators.Generator;
 
 /// <summary>
 /// The managed code the generator copies out of device code that Stryker.NET mutated (state machines of kernels and of

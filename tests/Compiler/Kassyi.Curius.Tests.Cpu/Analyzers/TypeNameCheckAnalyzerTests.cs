@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Tests.Generators;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Generators;
+using Kassyi.Curius.Tests.Infrastructure;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class TypeNameCheckAnalyzerTests : AnalyzerTestBase

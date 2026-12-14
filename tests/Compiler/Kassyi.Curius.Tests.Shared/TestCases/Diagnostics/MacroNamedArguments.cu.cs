@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // Gpu.ForUnroll and Gpu.GridStrideLoop with named arguments in another order than the parameters: the analyzer checks
 // the argument that each parameter receives. The first kernels report; the last records what stays legal.

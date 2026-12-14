@@ -1,12 +1,12 @@
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Aot;
+using Kassyi.Curius.Compiler.Aot;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 [Category(TestCategory.Compiler)]
 public class NativeModuleSplitterTests
 {
-    private const string ModuleStem = "Kassyi.GSharp.Kernels_TestModule";
+    private const string ModuleStem = "Kassyi.Curius.Kernels_TestModule";
     private const string Prelude = "// prelude\n";
     private const string DeviceSource = "// device\n";
 

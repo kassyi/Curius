@@ -1,8 +1,8 @@
 #nullable disable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>A delegate type of its own that a method group converts to.</summary>
 public delegate int DelegateSquareOp(int x);

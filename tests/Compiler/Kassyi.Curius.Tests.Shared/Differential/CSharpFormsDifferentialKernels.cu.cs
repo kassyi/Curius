@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A struct whose constructor initializer and field initializer declare a variable with <c>out var</c>.

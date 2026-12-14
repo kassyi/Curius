@@ -6,14 +6,14 @@ using System.Runtime.InteropServices;
 using FluentAssertions;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 public sealed class MSBuildSplitPackagingTests : IDisposable
 {
-    private const string ManifestFileName = "Kassyi.GSharp.Kernels.artifacts";
+    private const string ManifestFileName = "Kassyi.Curius.Kernels.artifacts";
 
     private readonly ITestOutputHelper _output;
     private readonly string _rootDir;
@@ -27,7 +27,7 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
         _output = output;
         _rootDir = Path.Combine(
             Path.GetTempPath(),
-            "GSharpIntegrationTests",
+            "CuriusIntegrationTests",
             Guid.NewGuid().ToString("N"));
         _producerDir = Path.Combine(_rootDir, "Producer");
         _objDir = Path.Combine(_producerDir, "obj", "Debug", "net10.0");
@@ -36,12 +36,12 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
         _targetsPath = RepositoryPaths.Combine(
             "src",
             "Compiler",
-            "Kassyi.GSharp.Compiler",
+            "Kassyi.Curius.Compiler",
             "build",
-            "Kassyi.GSharp.Compiler.targets");
+            "Kassyi.Curius.Compiler.targets");
         _taskAssemblyPath = Path.Combine(
             Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? AppContext.BaseDirectory,
-            "Kassyi.GSharp.Compiler.Tasks.dll");
+            "Kassyi.Curius.Compiler.Tasks.dll");
     }
 
     public void Dispose()
@@ -66,7 +66,7 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
         WriteProducerProject(mockCompilation: true, multiTarget: false);
 
         WriteObjFile("ModA.g.hpp", "#pragma once\n");
-        WriteObjFile("ModA.g.hpp.gsym.json", "{}");
+        WriteObjFile("ModA.g.hpp.csym.json", "{}");
         WriteObjFile("ModA.g.cpp", "#include \"ModA.g.hpp\"\n");
         WriteObjFile("ModA.1.g.cpp", "#include \"ModA.g.hpp\"\n");
         WriteManifest("ModA.g.cpp", "ModA.1.g.cpp");
@@ -83,7 +83,7 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
             ]);
 
         result.ExitCode.Should().Be(0, $"DesignTimeBuild failed.\nSTDOUT:\n{result.Stdout}\nSTDERR:\n{result.Stderr}");
-        Directory.Exists(Path.Combine(_objDir, "GSharpNativeDlls")).Should().BeFalse();
+        Directory.Exists(Path.Combine(_objDir, "CuriusNativeDlls")).Should().BeFalse();
     }
 
     [SkippableFact]
@@ -96,11 +96,11 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
         var headerPath = WriteObjFile(
             "ModSplit.g.hpp",
             "#pragma once\ninline int shared_mul(int x) { return x * 2; }\n");
-        WriteObjFile("ModSplit.g.hpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.hpp.csym.json", "{}");
         WriteObjFile("ModSplit.g.cpp", FormatUnitSource(0, "shared_mul(x) + 1"));
-        WriteObjFile("ModSplit.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.cpp.csym.json", "{}");
         var unit1Path = WriteObjFile("ModSplit.1.g.cpp", FormatUnitSource(1, "shared_mul(x) + 10"));
-        WriteObjFile("ModSplit.1.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.1.g.cpp.csym.json", "{}");
         WriteObjFile("ModSplit.partition.json", "{\"dialect\":\"Cpu\",\"B\":2,\"units\":[],\"classes\":[]}");
         WriteManifest("ModSplit.g.cpp", "ModSplit.1.g.cpp");
 
@@ -108,7 +108,7 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
             _producerDir,
             "Producer.csproj",
             extraArguments: ["-m:2"]);
-        var dllPath = Path.Combine(_objDir, "GSharpNativeDlls", $"ModSplit_{arch}.dll");
+        var dllPath = Path.Combine(_objDir, "CuriusNativeDlls", $"ModSplit_{arch}.dll");
         if (!File.Exists(dllPath) &&
             build1.Stdout.Contains("Skipping native CPU kernel compilation", StringComparison.Ordinal))
         {
@@ -117,7 +117,7 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
 
         build1.ExitCode.Should().Be(0, $"Build 1 failed.\nSTDOUT:\n{build1.Stdout}\nSTDERR:\n{build1.Stderr}");
 
-        var objsDir = Path.Combine(_objDir, "GSharpNativeObjs");
+        var objsDir = Path.Combine(_objDir, "CuriusNativeObjs");
         var unit0Obj = FindUnitObject(objsDir, "ModSplit.g", "ModSplit");
         var unit1Obj = FindUnitObject(objsDir, "ModSplit.1.g", "ModSplit.1");
 
@@ -157,7 +157,7 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public async Task Build_TestNoCpuEnvVar_SkipsRealBuildAndRunsMockBuild()
     {
-        var env = new Dictionary<string, string?> { ["GSHARP_TEST_NO_CPU"] = "1" };
+        var env = new Dictionary<string, string?> { ["CURIUS_TEST_NO_CPU"] = "1" };
         var arch = HostArchitecture();
 
         WriteObjFile("ModA.g.hpp", "#pragma once\n");
@@ -172,9 +172,9 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
             environment: env);
         realSkipped.ExitCode.Should().Be(
             0,
-            $"Real build with GSHARP_TEST_NO_CPU=1 failed.\n" +
+            $"Real build with CURIUS_TEST_NO_CPU=1 failed.\n" +
             $"STDOUT:\n{realSkipped.Stdout}\nSTDERR:\n{realSkipped.Stderr}");
-        var nativeDllsDir = Path.Combine(_objDir, "GSharpNativeDlls");
+        var nativeDllsDir = Path.Combine(_objDir, "CuriusNativeDlls");
         (Directory.Exists(nativeDllsDir) ? Directory.GetFiles(nativeDllsDir, "*.dll") : []).Should().BeEmpty();
 
         WriteProducerProject(mockCompilation: true, multiTarget: false);
@@ -184,7 +184,7 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
             environment: env);
         mockBuilt.ExitCode.Should().Be(
             0,
-            $"Mock build with GSHARP_TEST_NO_CPU=1 failed.\n" +
+            $"Mock build with CURIUS_TEST_NO_CPU=1 failed.\n" +
             $"STDOUT:\n{mockBuilt.Stdout}\nSTDERR:\n{mockBuilt.Stderr}");
         File.Exists(Path.Combine(nativeDllsDir, $"ModA_{arch}.dll")).Should().BeTrue();
     }
@@ -196,11 +196,11 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
         WriteProducerProject(mockCompilation: true, multiTarget: true);
 
         WriteObjFile("ModSplit.g.hpp", "#pragma once\n");
-        WriteObjFile("ModSplit.g.hpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.hpp.csym.json", "{}");
         WriteObjFile("ModSplit.g.cpp", "#include \"ModSplit.g.hpp\"\n");
-        WriteObjFile("ModSplit.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.cpp.csym.json", "{}");
         WriteObjFile("ModSplit.1.g.cpp", "#include \"ModSplit.g.hpp\"\n");
-        WriteObjFile("ModSplit.1.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.1.g.cpp.csym.json", "{}");
         WriteObjFile("ModSplit.partition.json", "{\"dialect\":\"Cpu\",\"B\":2,\"units\":[],\"classes\":[]}");
         WriteManifest("ModSplit.g.cpp", "ModSplit.1.g.cpp");
 
@@ -224,7 +224,7 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
             0,
             $"Consumer build failed.\nSTDOUT:\n{result.Stdout}\nSTDERR:\n{result.Stderr}");
 
-        var producerDlls = Directory.GetFiles(Path.Combine(_objDir, "GSharpNativeDlls"), "*.dll")
+        var producerDlls = Directory.GetFiles(Path.Combine(_objDir, "CuriusNativeDlls"), "*.dll")
             .Select(Path.GetFileName)
             .OrderBy(static name => name, StringComparer.Ordinal)
             .ToArray();
@@ -238,18 +238,18 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
         Directory.GetFiles(consumerBinDir, "*.o").Should().BeEmpty();
         Directory.GetFiles(consumerBinDir, "*.g.hpp").Should().BeEmpty();
         Directory.GetFiles(consumerBinDir, "*.g.cpp").Should().BeEmpty();
-        Directory.GetFiles(consumerBinDir, "*.gsym.json").Should().BeEmpty();
+        Directory.GetFiles(consumerBinDir, "*.csym.json").Should().BeEmpty();
         Directory.GetFiles(consumerBinDir, "*.partition.json").Should().BeEmpty();
     }
 
     private static string FormatUnitSource(int unitIndex, string expression) =>
         "#include \"ModSplit.g.hpp\"\n" +
         "#if !defined(_MSC_VER)\n" +
-        "#define GSHARP_TEST_EXPORT __attribute__((visibility(\"default\")))\n" +
+        "#define CURIUS_TEST_EXPORT __attribute__((visibility(\"default\")))\n" +
         "#else\n" +
-        "#define GSHARP_TEST_EXPORT __declspec(dllexport)\n" +
+        "#define CURIUS_TEST_EXPORT __declspec(dllexport)\n" +
         "#endif\n" +
-        $"extern \"C\" GSHARP_TEST_EXPORT int fn_unit{unitIndex}(int x) {{ return {expression}; }}\n";
+        $"extern \"C\" CURIUS_TEST_EXPORT int fn_unit{unitIndex}(int x) {{ return {expression}; }}\n";
 
     private static string FindUnitObject(string objsDir, string unitStem, string cleanStem)
     {
@@ -292,9 +292,9 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup>
                 <TargetFramework>net10.0</TargetFramework>
-                <GSharpMockCompilation>{mockLiteral}</GSharpMockCompilation>
-                <GSharpMultiTarget>{multiTargetLiteral}</GSharpMultiTarget>
-                <GSharpCompilerTaskAssembly>{_taskAssemblyPath}</GSharpCompilerTaskAssembly>
+                <CuriusMockCompilation>{mockLiteral}</CuriusMockCompilation>
+                <CuriusMultiTarget>{multiTargetLiteral}</CuriusMultiTarget>
+                <CuriusCompilerTaskAssembly>{_taskAssemblyPath}</CuriusCompilerTaskAssembly>
               </PropertyGroup>
               <Import Project="{_targetsPath}" />
             </Project>

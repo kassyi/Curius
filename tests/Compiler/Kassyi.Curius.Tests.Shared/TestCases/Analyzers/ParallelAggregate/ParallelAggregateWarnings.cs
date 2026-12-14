@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.ParallelAggregate;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.ParallelAggregate;
 
 [SkipSnapshotConsistency("Analyzer case")]
 public static partial class ParallelAggregateWarnings
@@ -111,7 +111,7 @@ public static partial class ParallelAggregateWarnings
         result[ThreadIndex.X] = data.AsStackEnumerable().Select(x => x + Tid()).AsParallel().Sum();
     }
 
-    // A block-dependent lambda in a kernel that is not cooperative: shared by the block, no GSH0100
+    // A block-dependent lambda in a kernel that is not cooperative: shared by the block, no CURI0100
     [GpuKernel]
     public static void LambdaBlockIndexKernel(int[] data, int[] result)
     {
@@ -207,7 +207,7 @@ public static partial class ParallelAggregateWarnings
         result[ThreadIndex.X] = data.AsStackEnumerable().Skip(holder.Value).AsParallel().Sum();
     }
 
-    // #847: SharedMemory<T> after a block barrier is uniform within a block, but varies between blocks (no GSH0100)
+    // #847: SharedMemory<T> after a block barrier is uniform within a block, but varies between blocks (no CURI0100)
     [GpuKernel]
     public static void SharedMemoryBlockInputKernel(int[] data, int[] result)
     {

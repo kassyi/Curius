@@ -1,10 +1,10 @@
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Tests.Shared.Runtime;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Tests.Shared.Runtime;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// Launches captured into a CUDA graph whose kernel waits at a barrier that counts a fixed number of arrivals (the
@@ -39,7 +39,7 @@ public sealed class CapturedBarrierTests
         var failing = new int[GraphBlocks * GraphThreads];
         Array.Fill(failing, GridBarrierKernels.FailKey, GraphThreads, GraphThreads);
 
-        return AssertCapturedFailureLeavesContextUsableAsync(failing, "(1,0,0)", "GSharp.BlockIndex",
+        return AssertCapturedFailureLeavesContextUsableAsync(failing, "(1,0,0)", "Curius.BlockIndex",
             static (keys, result, stream) => GridBarrierKernels.LaunchWholeBlockFailsBeforeGridSyncKernelPtr(keys,
                 result, gridDimX: GraphBlocks, blockDimX: GraphThreads, hStream: stream));
     }
@@ -53,7 +53,7 @@ public sealed class CapturedBarrierTests
         var failing = new int[BlockSize];
         failing[5] = DeviceErrorExitKernels.FailKey;
 
-        return AssertCapturedFailureLeavesContextUsableAsync(failing, "(5,0,0)", "GSharp.ThreadIndex",
+        return AssertCapturedFailureLeavesContextUsableAsync(failing, "(5,0,0)", "Curius.ThreadIndex",
             static (keys, result, stream) => DeviceErrorExitKernels.LaunchMBarrierFailKernelPtr(keys, result,
                 blockDimX: BlockSize, hStream: stream));
     }
@@ -71,7 +71,7 @@ public sealed class CapturedBarrierTests
         var failing = new int[Threads];
         failing[5] = CapturedBarrierKernels.FailKey;
 
-        return AssertCapturedFailureLeavesContextUsableAsync(failing, "(5,0,0)", "GSharp.ThreadIndex",
+        return AssertCapturedFailureLeavesContextUsableAsync(failing, "(5,0,0)", "Curius.ThreadIndex",
             (keys, result, stream) => CapturedBarrierKernels.LaunchDelayedMBarrierKernelPtr(keys, cycles, result,
                 blockDimX: Threads, hStream: stream));
     }
@@ -262,7 +262,7 @@ public sealed class CapturedBarrierTests
     // recorded error with no CUDA error inside and that no thread wrote after the barrier; then replays the same graph
     // with healthy keys, which must pass the barrier, and runs a launch outside the graph, which needs a usable context
     private static Task AssertCapturedFailureLeavesContextUsableAsync(int[] failing, string failedAt,
-        string failedAtKey, Action<GSharpArrayProxy, GSharpArrayProxy, IntPtr> launch) =>
+        string failedAtKey, Action<CuriusArrayProxy, CuriusArrayProxy, IntPtr> launch) =>
         Task.Run(() =>
         {
             using var scope = new GpuKernelLoader.CudaContextScope();
@@ -300,7 +300,7 @@ public sealed class CapturedBarrierTests
     // Captures <launch> twice into one graph, both with the failing keys, and replays it twice: each synchronization
     // throws one recorded error with no CUDA error inside, and a launch outside the graph runs afterwards
     private static Task AssertTwoFailingNodesAsync(int[] failing,
-        Action<GSharpArrayProxy, GSharpArrayProxy, IntPtr> launch) =>
+        Action<CuriusArrayProxy, CuriusArrayProxy, IntPtr> launch) =>
         Task.Run(() =>
         {
             using var scope = new GpuKernelLoader.CudaContextScope();
@@ -330,7 +330,7 @@ public sealed class CapturedBarrierTests
 
     // Captures <launch> with healthy keys and replays it HealthyReplays times; every replay writes every thread's index
     private static Task AssertHealthyReplaysAsync(int threads,
-        Action<GSharpArrayProxy, GSharpArrayProxy, IntPtr> launch) =>
+        Action<CuriusArrayProxy, CuriusArrayProxy, IntPtr> launch) =>
         Task.Run(() =>
         {
             using var scope = new GpuKernelLoader.CudaContextScope();
@@ -355,7 +355,7 @@ public sealed class CapturedBarrierTests
     // thread failing (thread 0 of every block among them, and in block 2 a whole warp but thread 1), replays it once
     // and checks that the synchronization throws the recorded error and that no surviving thread wrote its sum
     private static void AssertEveryBlockLeavesBarrierOfGraph(int failKey,
-        Action<GSharpArrayProxy, int, GSharpArrayProxy, GSharpArrayProxy, IntPtr> launch)
+        Action<CuriusArrayProxy, int, CuriusArrayProxy, CuriusArrayProxy, IntPtr> launch)
     {
         const int Rounds = 64;
 

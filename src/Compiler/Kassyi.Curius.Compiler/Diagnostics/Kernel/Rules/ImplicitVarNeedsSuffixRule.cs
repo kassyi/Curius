@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>Diagnostic rule that requires explicit type suffixes on implicit var declarations with numeric literals.</summary>
 internal sealed class ImplicitVarNeedsSuffixRule : ISyntaxValidationRule<VariableDeclaratorSyntax>
 {
     public static readonly ImplicitVarNeedsSuffixRule Instance = new();
-    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(GSharpDiagnostics.ImplicitVarNeedsSuffix);
+    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(CuriusDiagnostics.ImplicitVarNeedsSuffix);
 
     private ImplicitVarNeedsSuffixRule()
     {
@@ -31,7 +31,7 @@ internal sealed class ImplicitVarNeedsSuffixRule : ISyntaxValidationRule<Variabl
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.ImplicitVarNeedsSuffix,
+            CuriusDiagnostics.ImplicitVarNeedsSuffix,
             variable,
             variable.Identifier.Text);
     }

@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Classifying;
+namespace Kassyi.Curius.Compiler.Ir.Classifying;
 
 /// <summary>
 /// What evaluating an IR expression reads and writes (<see cref="ExpressionEffects"/>), from the nodes and the
@@ -23,7 +23,7 @@ namespace Kassyi.GSharp.Compiler.Ir.Classifying;
 /// the receiver of an extension method is an argument like the others, so a by-value receiver is not written.
 /// </para>
 /// <para>
-/// Two rules state what the IR does not know yet. An operator macro (the only user-defined operator G# accepts) is
+/// Two rules state what the IR does not know yet. An operator macro (the only user-defined operator Curius accepts) is
 /// taken as writing memory: what runs is its target, which the node does not name, so a statement that holds one stays
 /// on the syntax-based path for its split. Only calls carry a decision (<see cref="IrCall.Classification"/>); for
 /// properties, operators, conversions, creations and aliased locals the walk asks the symbol each time, and whether a

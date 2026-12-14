@@ -1,11 +1,11 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A collection expression whose target is a class or an interface writes no <c>new</c>, but C# creates a class value,
-/// which device code cannot represent: GSH0001 at the whole collection expression (#2503). A struct with <c>Add</c>
-/// is stopped with GSH0003 until its <c>Add</c> calls are written (#1984).
+/// which device code cannot represent: CURI0001 at the whole collection expression (#2503). A struct with <c>Add</c>
+/// is stopped with CURI0003 until its <c>Add</c> calls are written (#1984).
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class CollectionExpressionHeapTargetDiagnosticsTests
@@ -18,7 +18,7 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task HeapTarget_ClassesAndInterfaces_ReportGsh0001AtTheCollectionExpression(string dialect)
+    public async Task HeapTarget_ClassesAndInterfaces_ReportCuri0001AtTheCollectionExpression(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -39,7 +39,7 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
                 (Analyzer, 115, 30, 115, 42),
                 (Analyzer, 124, 34, 124, 40)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id));
+            diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id));
     }
 
     // No 'new' is written, so the message names the target type of the collection expression instead of 'new'
@@ -52,7 +52,7 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
         var messages = diagnostics
-            .Where(static d => d.Id == GSharpDiagnostics.ObjectCreationNotSupported.Id && d.StartLine is 73 or 75)
+            .Where(static d => d.Id == CuriusDiagnostics.ObjectCreationNotSupported.Id && d.StartLine is 73 or 75)
             .OrderBy(static d => d.StartLine)
             .Select(static d => d.Message)
             .Distinct()
@@ -65,7 +65,7 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
         Assert.All(messages, static m => Assert.Contains("is not supported in GPU kernels.", m, StringComparison.Ordinal));
     }
 
-    // The other uses of GSH0001 keep the text about 'new' (object creation at line 65 of the type-test case)
+    // The other uses of CURI0001 keep the text about 'new' (object creation at line 65 of the type-test case)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -76,7 +76,7 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
 
         Assert.Contains(
             diagnostics,
-            static d => d.Id == GSharpDiagnostics.ObjectCreationNotSupported.Id && d.StartLine == 65 &&
+            static d => d.Id == CuriusDiagnostics.ObjectCreationNotSupported.Id && d.StartLine == 65 &&
                 d.Message.StartsWith("Object creation ('new') is not supported in GPU kernels.", StringComparison.Ordinal));
     }
 
@@ -93,18 +93,18 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
         Assert.Contains(diagnostics, static d => d.StartLine == 86);
     }
 
-    // The parameter of an interface type has its own GSH0112 at the declaration of Count; the argument is reported
+    // The parameter of an interface type has its own CURI0112 at the declaration of Count; the argument is reported
     // at the call, which may be in another file or assembly
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task HeapTarget_ArgumentOfInterfaceParameter_ReportsGsh0001AtTheArgument(string dialect)
+    public async Task HeapTarget_ArgumentOfInterfaceParameter_ReportsCuri0001AtTheArgument(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Contains((Analyzer, 81, 26, 81, 32), diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id));
-        Assert.NotEmpty(diagnostics.Ranges(GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
+        Assert.Contains((Analyzer, 81, 26, 81, 32), diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id));
+        Assert.NotEmpty(diagnostics.Ranges(CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
     }
 
     // List<int> l = [] and IReadOnlyList<int> r = [] (lines 95 and 96) are reference values as well
@@ -112,13 +112,13 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.Boundary)]
-    public async Task HeapTarget_EmptyCollection_ReportsGsh0001(string dialect)
+    public async Task HeapTarget_EmptyCollection_ReportsCuri0001(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
             [(Analyzer, 95, 30, 95, 32), (Analyzer, 96, 47, 96, 49)],
-            diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id)
+            diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id)
                 .Where(static r => r.StartLine is 95 or 96)
                 .ToList());
     }
@@ -128,11 +128,11 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.Boundary)]
-    public async Task HeapTarget_NullableAnnotatedClass_ReportsGsh0001(string dialect)
+    public async Task HeapTarget_NullableAnnotatedClass_ReportsCuri0001(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Contains((Analyzer, 105, 31, 105, 37), diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id));
+        Assert.Contains((Analyzer, 105, 31, 105, 37), diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id));
     }
 
     // List<int> l = [with(4), t] (line 115): the unknown with element is not reported on top of the class target
@@ -140,31 +140,31 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.Boundary)]
-    public async Task HeapTarget_WithElement_ReportsOnlyGsh0001(string dialect)
+    public async Task HeapTarget_WithElement_ReportsOnlyCuri0001(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
             [(Analyzer, 115, 30, 115, 42)],
-            diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id)
+            diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id)
                 .Where(static r => r.StartLine == 115)
                 .ToList());
         Assert.DoesNotContain(
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id),
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id),
             static r => r.StartLine == 115);
     }
 
-    // IEnumerable<int> e = [t, 2] (line 124): GSH0001 names the cause; GSH0071 would ask the user to enumerate in place,
+    // IEnumerable<int> e = [t, 2] (line 124): CURI0001 names the cause; CURI0071 would ask the user to enumerate in place,
     // which the code already does
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task HeapTarget_EnumerableLocal_ReportsNoGsh0071(string dialect)
+    public async Task HeapTarget_EnumerableLocal_ReportsNoCuri0071(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace.Id, "'e'"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.IteratorValueMustBeEnumeratedInPlace.Id, "'e'"));
     }
 
     // An array, a Span, a ReadOnlySpan and a [CollectionBuilder] struct (lines 136 to 139) are not class values
@@ -172,33 +172,33 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.HappyPath)]
-    public async Task StorageAndBuilderTargets_ReportNoGsh0001(string dialect)
+    public async Task StorageAndBuilderTargets_ReportNoCuri0001(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.DoesNotContain(
-            diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id),
+            diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id),
             static r => r.StartLine is >= 134 and <= 141);
     }
 
-    // ImmutableArray<int> x = [t] (line 148) is a struct built by ImmutableArray.Create, which has no device form: GSH0109
-    // and no GSH0001 or GSH0003
+    // ImmutableArray<int> x = [t] (line 148) is a struct built by ImmutableArray.Create, which has no device form: CURI0109
+    // and no CURI0001 or CURI0003
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.Boundary)]
-    public async Task ImmutableArrayTarget_ReportsOnlyGsh0109(string dialect)
+    public async Task ImmutableArrayTarget_ReportsOnlyCuri0109(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Contains(
-            diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id),
+            diagnostics.Ranges(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id),
             static r => r.StartLine == 148);
         Assert.DoesNotContain(
-            diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id),
+            diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id),
             static r => r.StartLine == 148);
         Assert.DoesNotContain(
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id),
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id),
             static r => r.StartLine == 148);
     }
 
@@ -224,7 +224,7 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task StructWithAdd_CollectionExpression_ReportsGsh0003NotSupportedYet(string dialect)
+    public async Task StructWithAdd_CollectionExpression_ReportsCuri0003NotSupportedYet(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -235,6 +235,6 @@ public class CollectionExpressionHeapTargetDiagnosticsTests
                 (Analyzer, 160, 39, 160, 41),
                 (Analyzer, 161, 28, 161, 30)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "struct with Add (not supported yet)"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "struct with Add (not supported yet)"));
     }
 }

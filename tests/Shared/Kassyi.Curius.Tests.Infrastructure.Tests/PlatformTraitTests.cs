@@ -2,7 +2,7 @@
 using System.Linq;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Tests.Infrastructure.Tests;
+namespace Kassyi.Curius.Tests.Infrastructure.Tests;
 
 /// <summary>
 /// Verifies <see cref="PlatformAttribute"/> and <see cref="PlatformDiscoverer"/> trait discovery without colliding with

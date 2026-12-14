@@ -1,7 +1,7 @@
 #nullable enable
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 [Collection(TestCollections.GlobalStateSequential)]
 public class CompileTasksSanitizerTests
@@ -29,7 +29,7 @@ public class CompileTasksSanitizerTests
 
         var toolchain = ctx.CreateGccClangToolchain(compiler);
         var task = ctx.CreateCppTask(["kernel.cpp"], toolchain);
-        task.GSharpNativeSanitizers = sanitizers;
+        task.CuriusNativeSanitizers = sanitizers;
 
         Assert.True(task.Execute());
         Assert.Single(task.OutputDlls);
@@ -57,7 +57,7 @@ public class CompileTasksSanitizerTests
 
         var toolchain = ctx.CreateGccClangToolchain("g++");
         var task = ctx.CreateCppTask(["kernel.cpp"], toolchain);
-        task.GSharpNativeSanitizers = sanitizers;
+        task.CuriusNativeSanitizers = sanitizers;
 
         Assert.True(task.Execute());
         var compileInvocation = Assert.Single(
@@ -83,7 +83,7 @@ public class CompileTasksSanitizerTests
         ctx.CreateDummySource("kernel.cpp", "// source");
 
         var task = ctx.CreateCppTask(["kernel.cpp"], ctx.CreateMsvcToolchain());
-        task.GSharpNativeSanitizers = sanitizers;
+        task.CuriusNativeSanitizers = sanitizers;
 
         Assert.True(task.Execute());
         Assert.Single(task.OutputDlls);
@@ -112,7 +112,7 @@ public class CompileTasksSanitizerTests
         ctx.CreateDummySource("kernel.cpp", "// source");
 
         var task = ctx.CreateCppTask(["kernel.cpp"], ctx.CreateMsvcToolchain());
-        task.GSharpNativeSanitizers = sanitizers;
+        task.CuriusNativeSanitizers = sanitizers;
 
         Assert.True(task.Execute());
         var compileInvocation = Assert.Single(
@@ -139,7 +139,7 @@ public class CompileTasksSanitizerTests
         ctx.CreateDummySource("kernel.cpp", "// source");
 
         var task = ctx.CreateCppTask(["kernel.cpp"], ctx.CreateMsvcToolchain());
-        task.GSharpNativeSanitizers = sanitizers;
+        task.CuriusNativeSanitizers = sanitizers;
 
         Assert.True(task.Execute());
         Assert.Single(task.OutputDlls);
@@ -179,8 +179,8 @@ public class CompileTasksSanitizerTests
         ctx.CreateDummySource("kernel2.cpp", "// source 2");
 
         var task = ctx.CreateCppTask(["kernel1.cpp", "kernel2.cpp"], ctx.CreateMsvcToolchain());
-        task.GSharpMultiTarget = true;
-        task.GSharpNativeSanitizers = "address;undefined";
+        task.CuriusMultiTarget = true;
+        task.CuriusNativeSanitizers = "address;undefined";
 
         Assert.True(task.Execute());
         // Two sources for x64 and arm64: four cl.exe compilations, one DLL each
@@ -209,7 +209,7 @@ public class CompileTasksSanitizerTests
 
         var toolchain = ctx.CreateGccClangToolchain("g++");
         var task = ctx.CreateCppTask(["kernel.cpp"], toolchain);
-        task.GSharpNativeSanitizers = invalidSanitizers;
+        task.CuriusNativeSanitizers = invalidSanitizers;
 
         Assert.False(task.Execute());
         Assert.Empty(task.OutputDlls);
@@ -235,7 +235,7 @@ public class CompileTasksSanitizerTests
         var task = ctx.CreateCppTask(
             ["Module.g.cpp", "Module.1.g.cpp", "Module.2.g.cpp"],
             ctx.CreateMsvcToolchain());
-        task.GSharpNativeSanitizers = "address";
+        task.CuriusNativeSanitizers = "address";
 
         Assert.True(task.Execute());
         Assert.Single(task.OutputDlls);
@@ -279,8 +279,8 @@ public class CompileTasksSanitizerTests
             ["Module.g.cpp", "Module.1.g.cpp"],
             ctx.CreateMsvcToolchain(),
             objRoot);
-        task.GSharpMultiTarget = true;
-        task.GSharpNativeSanitizers = "address";
+        task.CuriusMultiTarget = true;
+        task.CuriusNativeSanitizers = "address";
 
         Assert.True(task.Execute());
         Assert.Equal(2, task.OutputDlls.Length);

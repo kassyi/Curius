@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
 
 /// <summary>
 /// Transpiles <c>Gpu.GridStrideLoop</c> macros into grid-stride for-loops over the linear rank of the whole launch
-/// (the Prelude helpers <c>__gsharp_grid_stride_start</c> / <c>_step</c> / <c>_count</c>), for CUDA and the native CPU.
+/// (the Prelude helpers <c>__curius_grid_stride_start</c> / <c>_step</c> / <c>_count</c>), for CUDA and the native CPU.
 /// </summary>
 internal sealed class GridStrideLoopMacroRule : IMacroTranspilerRule
 {
@@ -46,11 +46,11 @@ internal sealed class GridStrideLoopMacroRule : IMacroTranspilerRule
         }
 
         // {
-        // unsigned int __gsharp_gsl_n_<n> = __gsharp_grid_stride_count(<count>);
-        // unsigned int __gsharp_gsl_s_<n> = __gsharp_grid_stride_step();
-        // for(unsigned int __gsharp_gsl_<n> = __gsharp_grid_stride_start(); __gsharp_gsl_<n> < __gsharp_gsl_n_<n>; __gsharp_gsl_<n> += __gsharp_gsl_s_<n>)
+        // unsigned int __curius_gsl_n_<n> = __curius_grid_stride_count(<count>);
+        // unsigned int __curius_gsl_s_<n> = __curius_grid_stride_step();
+        // for(unsigned int __curius_gsl_<n> = __curius_grid_stride_start(); __curius_gsl_<n> < __curius_gsl_n_<n>; __curius_gsl_<n> += __curius_gsl_s_<n>)
         // {
-        // int <i> = (int)__gsharp_gsl_<n>;
+        // int <i> = (int)__curius_gsl_<n>;
         // <body>
         // }
         // }
@@ -58,22 +58,22 @@ internal sealed class GridStrideLoopMacroRule : IMacroTranspilerRule
         // the loop does not depend on the compiler hoisting the 64-bit products of the step helper. The index is unsigned
         // and the start and step saturate at 2^31, so index + step never wraps around (#712)
         var number = context.Emitter.GridStrideLoopCounter++;
-        var index = $"{GSharpInternalNames.Lowering.GridStrideIndexPrefix}{number}";
-        var count = $"{GSharpInternalNames.Lowering.GridStrideCountPrefix}{number}";
-        var step = $"{GSharpInternalNames.Lowering.GridStrideStepPrefix}{number}";
+        var index = $"{CuriusInternalNames.Lowering.GridStrideIndexPrefix}{number}";
+        var count = $"{CuriusInternalNames.Lowering.GridStrideCountPrefix}{number}";
+        var step = $"{CuriusInternalNames.Lowering.GridStrideStepPrefix}{number}";
         var writer = context.Emitter.Writer;
         using (writer.Scope())
         {
-            writer.Append($"unsigned int {count} = {GSharpInternalNames.Prelude.GridStrideCount}");
+            writer.Append($"unsigned int {count} = {CuriusInternalNames.Prelude.GridStrideCount}");
             using (writer.Parentheses())
             {
                 context.Visitor.Visit(countExpr);
             }
 
             writer.AppendLine(";");
-            writer.AppendLine($"unsigned int {step} = {GSharpInternalNames.Prelude.GridStrideStep}();");
+            writer.AppendLine($"unsigned int {step} = {CuriusInternalNames.Prelude.GridStrideStep}();");
             writer.AppendLine(
-                $"for(unsigned int {index} = {GSharpInternalNames.Prelude.GridStrideStart}(); {index} < {count}; {index} += {step})"
+                $"for(unsigned int {index} = {CuriusInternalNames.Prelude.GridStrideStart}(); {index} < {count}; {index} += {step})"
             );
             using (writer.Scope())
             {

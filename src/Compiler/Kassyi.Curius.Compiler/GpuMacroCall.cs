@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>A <c>Gpu</c> macro and the overload a call resolved to.</summary>
 /// <remarks>

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis;
 
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>
 /// What the classify pass decided about a call: whether it splits the state machine of the CPU paths, what it may

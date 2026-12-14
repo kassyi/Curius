@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures;
 
 /// <summary>
 /// C# 8 features about types and members (nullable references, readonly members, unmanaged constructed types, notnull structs), run on the managed path and on the native path of the project.

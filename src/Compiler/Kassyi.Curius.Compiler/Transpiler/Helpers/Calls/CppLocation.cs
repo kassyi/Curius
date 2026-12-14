@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
 internal enum CppLocation
 {

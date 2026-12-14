@@ -1,9 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
 [SkipSnapshotConsistency("Analyzer sad path test case")]
 public partial class IteratorShapeSadPathKernels

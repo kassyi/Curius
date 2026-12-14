@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// What <see cref="ExpressionDisposal"/> asks of the expression tree it disposes: the signed tree

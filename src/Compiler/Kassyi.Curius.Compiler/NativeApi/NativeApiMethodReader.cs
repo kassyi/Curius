@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.NativeApi.NativeApiYamlValues;
+using static Kassyi.Curius.Compiler.NativeApi.NativeApiYamlValues;
 
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Reads an entry of the <c>methods</c> list of a YAML native API definition: its keys, type parameters and
@@ -51,7 +51,7 @@ internal static class NativeApiMethodReader
         {
             throw Schema(LineOf(mapping, "managed"),
                 $"'managed' value '{method.ManagedName}' must be a dotted member name " +
-                "of Kassyi.GSharp.Core on an intrinsic.");
+                "of Kassyi.Curius.Core on an intrinsic.");
         }
 
         ValidateUnsupportedDialects(mapping, method, bindingKind);

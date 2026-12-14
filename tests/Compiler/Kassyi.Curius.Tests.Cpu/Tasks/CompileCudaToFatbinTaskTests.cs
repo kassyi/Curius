@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Tasks;
-using Kassyi.GSharp.Compiler.Tasks.Helpers;
+using Kassyi.Curius.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks.Helpers;
 using System.Diagnostics;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [Category(TestCategory.Compiler)]
@@ -19,7 +19,7 @@ public class CompileCudaToFatbinTaskTests
     public void CompileCudaToFatbinTask_WhenNoCudaEnv_SkipsAndSucceeds()
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.SetEnv("GSHARP_TEST_NO_CUDA", "1");
+        ctx.SetEnv("CURIUS_TEST_NO_CUDA", "1");
         var task = ctx.CreateCudaTask(["dummy.cu"]);
         task.TargetArchitectures = "sm_86";
         Assert.True(task.Execute());
@@ -30,7 +30,7 @@ public class CompileCudaToFatbinTaskTests
     public void CompileCudaToFatbinTask_WhenNvccMissing_SkipsGracefully()
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.SetEnv("GSHARP_TEST_NO_CUDA", null);
+        ctx.SetEnv("CURIUS_TEST_NO_CUDA", null);
         var task = ctx.CreateCudaTask(["dummy.cu"], null);
         task.ProcessRunner = new ProcessRunner();
         task.NvccPath = "non_existent_nvcc_executable_12345";
@@ -52,10 +52,10 @@ public class CompileCudaToFatbinTaskTests
 
         Assert.True(task.Execute());
         var outputItem = Assert.Single(task.OutputFatbins);
-        var expectedPath = Path.Combine(ctx.TempDir, "native_benchmarks.gfatbin");
+        var expectedPath = Path.Combine(ctx.TempDir, "native_benchmarks.cfatbin");
         Assert.Equal(expectedPath, outputItem.ItemSpec);
         Assert.True(File.Exists(expectedPath));
-        Assert.Equal("Kassyi.GSharp.Kernels.native_benchmarks.gfatbin", outputItem.GetMetadata("LogicalName"));
+        Assert.Equal("Kassyi.Curius.Kernels.native_benchmarks.cfatbin", outputItem.GetMetadata("LogicalName"));
     }
 
     [Theory]
@@ -74,7 +74,7 @@ public class CompileCudaToFatbinTaskTests
 
         Assert.True(task.Execute());
         var output = Assert.Single(task.OutputFatbins);
-        Assert.Contains($"{combinedName}.gfatbin", output.ItemSpec);
+        Assert.Contains($"{combinedName}.cfatbin", output.ItemSpec);
     }
 
     [Theory]
@@ -86,7 +86,7 @@ public class CompileCudaToFatbinTaskTests
     {
         using var ctx = new CompileTaskTestContext();
         var src = ctx.CreateDummySource("kernel1.cu", "dummy1");
-        var outFileName = string.IsNullOrEmpty(combinedName) ? "kernel1.gfatbin" : $"{combinedName}.gfatbin";
+        var outFileName = string.IsNullOrEmpty(combinedName) ? "kernel1.cfatbin" : $"{combinedName}.cfatbin";
         var outPath = Path.Combine(ctx.TempDir, outFileName);
 
         // A first build writes the fatbin and the nvcc command record, so that only the timestamps differ below
@@ -127,54 +127,54 @@ public class CompileCudaToFatbinTaskTests
     // ptxas lines of nvcc 13.4 for two overloads of a recursive device function
     private const string SpilledInFibO0 =
         "ptxas warning : Registers are spilled to local memory in function " +
-        "'_Z39__gsharp_fn_SpillProbe__Kernels__Fib_o0i', 12 bytes spill stores, 12 bytes spill loads\n" +
-        "ptxas info    : Function properties for _Z39__gsharp_fn_SpillProbe__Kernels__Fib_o0i\n" +
+        "'_Z39__curius_fn_SpillProbe__Kernels__Fib_o0i', 12 bytes spill stores, 12 bytes spill loads\n" +
+        "ptxas info    : Function properties for _Z39__curius_fn_SpillProbe__Kernels__Fib_o0i\n" +
         "    16 bytes stack frame, 12 bytes spill stores, 12 bytes spill loads\n";
 
     private const string SpilledInFibO1 =
         "ptxas warning : Registers are spilled to local memory in function " +
-        "'_Z39__gsharp_fn_SpillProbe__Kernels__Fib_o1x', 12 bytes spill stores, 12 bytes spill loads\n" +
-        "ptxas info    : Function properties for _Z39__gsharp_fn_SpillProbe__Kernels__Fib_o1x\n" +
+        "'_Z39__curius_fn_SpillProbe__Kernels__Fib_o1x', 12 bytes spill stores, 12 bytes spill loads\n" +
+        "ptxas info    : Function properties for _Z39__curius_fn_SpillProbe__Kernels__Fib_o1x\n" +
         "    16 bytes stack frame, 12 bytes spill stores, 12 bytes spill loads\n";
 
-    private const string FibO0Line = "// gsharp:suppress GS0001 __gsharp_fn_SpillProbe__Kernels__Fib_o0\n";
+    private const string FibO0Line = "// curius:suppress CURI5001 __curius_fn_SpillProbe__Kernels__Fib_o0\n";
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public void CompileCudaToFatbinTask_SuppressionLineNamesTheFunction_LogsNoGs0001()
+    public void CompileCudaToFatbinTask_SuppressionLineNamesTheFunction_LogsNoCuri5001()
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.CreateDummySource("kernel1.cu", FibO0Line + "int __gsharp_fn_SpillProbe__Kernels__Fib_o0(int x);\n");
+        ctx.CreateDummySource("kernel1.cu", FibO0Line + "int __curius_fn_SpillProbe__Kernels__Fib_o0(int x);\n");
         ctx.Runner.NextStandardError = SpilledInFibO0;
 
         var task = ctx.CreateCudaTask(["kernel1.cu"], null);
 
         Assert.True(task.Execute());
-        Assert.DoesNotContain("GS0001", ctx.BuildEngine.LoggedWarningCodes);
+        Assert.DoesNotContain("CURI5001", ctx.BuildEngine.LoggedWarningCodes);
     }
 
     // Another overload of the listed function (a kernel without the pragma reaching it is the same case)
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void CompileCudaToFatbinTask_SpillOfAFunctionNotOnTheLine_LogsGs0001()
+    public void CompileCudaToFatbinTask_SpillOfAFunctionNotOnTheLine_LogsCuri5001()
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.CreateDummySource("kernel1.cu", FibO0Line + "int __gsharp_fn_SpillProbe__Kernels__Fib_o0(int x);\n");
+        ctx.CreateDummySource("kernel1.cu", FibO0Line + "int __curius_fn_SpillProbe__Kernels__Fib_o0(int x);\n");
         ctx.Runner.NextStandardError = SpilledInFibO0 + SpilledInFibO1;
 
         var task = ctx.CreateCudaTask(["kernel1.cu"], null);
 
         Assert.True(task.Execute());
-        Assert.Single(ctx.BuildEngine.LoggedWarningCodes, static code => code == "GS0001");
+        Assert.Single(ctx.BuildEngine.LoggedWarningCodes, static code => code == "CURI5001");
     }
 
     // The marker without names, as the generator wrote it before it listed names, silences nothing
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void CompileCudaToFatbinTask_MarkerWithoutNames_LogsGs0001()
+    public void CompileCudaToFatbinTask_MarkerWithoutNames_LogsCuri5001()
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.CreateDummySource("kernel1.cu", "// gsharp:suppress GS0001\ndummy");
+        ctx.CreateDummySource("kernel1.cu", "// curius:suppress CURI5001\ndummy");
         ctx.Runner.NextStandardError =
             "ptxas warning : Registers are spilled to local memory in function '_Z3fooi', 8 bytes spill stores, " +
             "8 bytes spill loads\nptxas info    : Function properties for _Z3fooi\n";
@@ -182,7 +182,7 @@ public class CompileCudaToFatbinTaskTests
         var task = ctx.CreateCudaTask(["kernel1.cu"], null);
 
         Assert.True(task.Execute());
-        Assert.Single(ctx.BuildEngine.LoggedWarningCodes, static code => code == "GS0001");
+        Assert.Single(ctx.BuildEngine.LoggedWarningCodes, static code => code == "CURI5001");
     }
 
     [Fact]
@@ -236,7 +236,7 @@ public class CompileCudaToFatbinTaskTests
     {
         using var ctx = new CompileTaskTestContext();
         // File is missing, but output exists (with the nvcc command record of a first build)
-        File.WriteAllText(Path.Combine(ctx.TempDir, "combined_fatbin.gfatbin"), "old content");
+        File.WriteAllText(Path.Combine(ctx.TempDir, "combined_fatbin.cfatbin"), "old content");
         Assert.True(ctx.CreateCudaTask(["missing.cu"]).Execute());
         ctx.Runner.Invocations.Clear();
 
@@ -410,13 +410,13 @@ public class CompileCudaToFatbinTaskTests
         var commandFile = Assert.Single(first.OutputFatbins).GetMetadata("NvccCommandFile");
 
         // The command changes and nvcc runs, then the invalid key makes signing fail
-        ctx.SetEnv("GSHARP_SIGNING_KEY", "not-a-key");
+        ctx.SetEnv("CURIUS_SIGNING_KEY", "not-a-key");
         var second = ctx.CreateCudaTask(["kernel1.cu"], combinedName);
         second.TargetArchitectures = "compute_89,sm_89";
         Assert.False(second.Execute());
         Assert.False(File.Exists(commandFile));
 
-        ctx.SetEnv("GSHARP_SIGNING_KEY", null);
+        ctx.SetEnv("CURIUS_SIGNING_KEY", null);
         var third = ctx.CreateCudaTask(["kernel1.cu"], combinedName);
         third.TargetArchitectures = "compute_89,sm_89";
         Assert.True(third.Execute());
@@ -453,7 +453,7 @@ public class CompileCudaToFatbinTaskTests
         CreateOldSource(ctx);
         Assert.True(ctx.CreateCudaTask(["kernel1.cu"], combinedName: "").Execute());
 
-        ctx.SetEnv("GSHARP_SIGNING_KEY", new string('a', 64));
+        ctx.SetEnv("CURIUS_SIGNING_KEY", new string('a', 64));
         var second = ctx.CreateCudaTask(["kernel1.cu"], combinedName: "");
         Assert.True(second.Execute());
 

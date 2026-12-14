@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Writes the comparison of a module launcher's arrays and <c>ref</c> / <c>in</c> values for shared memory
@@ -19,18 +19,18 @@ internal static class ModuleAliasGroupEmitter
     /// <summary>The device address of member <paramref name="index"/> in its group's region.</summary>
     public static string DevicePointer(int index) => $"{Aliases}.GetDevicePointer({index})";
 
-    // HostAliasGroups? __gsharp_aliases = null;
+    // HostAliasGroups? __curius_aliases = null;
     /// <summary>Declares the groups, before the <c>try</c> block whose <c>finally</c> frees them.</summary>
     public static void EmitDeclaration(SourceWriter writer) =>
         writer.AppendLine($"{AliasRangeEmitter.GroupsType}? {Aliases} = null;");
 
-    // __gsharp_aliases?.FreeDevice(<stream>);
+    // __curius_aliases?.FreeDevice(<stream>);
     /// <summary>Frees the regions of the groups, in the launcher's <c>finally</c> block.</summary>
     public static void EmitFree(SourceWriter writer, ModuleKernelLaunchPlan plan) =>
         writer.AppendLine($"{Aliases}?.FreeDevice({plan.Launch.Stream ?? Zero});");
 
-    // unsafe { <pins> { __gsharp_aliases = HostAliasGroups.Find(...);
-    //   __gsharp_aliases?.CopyToDevice(<ranges>, <stream>); } }
+    // unsafe { <pins> { __curius_aliases = HostAliasGroups.Find(...);
+    //   __curius_aliases?.CopyToDevice(<ranges>, <stream>); } }
     /// <summary>Finds the groups and fills their regions, inside the launcher's <c>try</c> block.</summary>
     public static void EmitGroups(SourceWriter writer, ModuleKernelLaunchPlan plan)
     {
@@ -47,7 +47,7 @@ internal static class ModuleAliasGroupEmitter
         writer.AppendLine();
     }
 
-    // if (__gsharp_aliases != null) { unsafe { <pins> { __gsharp_aliases.CopyToHost(<ranges>, <stream>); } } }
+    // if (__curius_aliases != null) { unsafe { <pins> { __curius_aliases.CopyToHost(<ranges>, <stream>); } } }
     /// <summary>Copies the groups back after the launch, pinning the arguments again.</summary>
     public static void EmitCopyBack(SourceWriter writer, ModuleKernelLaunchPlan plan)
     {

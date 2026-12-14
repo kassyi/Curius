@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>How a stack reaches the variable that is the receiver of a call or an indexer.</summary>
 internal enum IrVariableTarget

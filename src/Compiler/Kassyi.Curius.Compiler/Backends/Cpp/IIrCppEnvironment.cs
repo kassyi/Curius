@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// The host environment contract through which the C++ IR writer emits types, tracks used structs, writes C++, and

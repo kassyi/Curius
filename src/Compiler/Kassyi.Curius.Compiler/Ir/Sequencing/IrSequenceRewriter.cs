@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
+namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>
 /// The rewriter of <see cref="IrSequencer"/>: plans each form from its original operands, rewrites the operands, then

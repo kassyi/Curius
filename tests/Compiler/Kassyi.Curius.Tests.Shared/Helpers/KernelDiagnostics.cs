@@ -2,7 +2,7 @@
 using System.Globalization;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>Who reported a diagnostic in a <see cref="KernelDiagnostics.RunAsync"/> run.</summary>
 public enum DiagnosticOrigin
@@ -61,8 +61,8 @@ public sealed record KernelDiagnosticsRun(
     ImmutableArray<Diagnostic> Generator);
 
 /// <summary>
-/// Runs the G# kernel analyzers and <see cref="GpuKernelGenerator"/> on one source, as a build of a project with the
-/// given <c>GSharpTargetDialect</c> does, and returns every diagnostic of both with its reporter.
+/// Runs the Curius kernel analyzers and <see cref="GpuKernelGenerator"/> on one source, as a build of a project with the
+/// given <c>CuriusTargetDialect</c> does, and returns every diagnostic of both with its reporter.
 /// </summary>
 /// <remarks>
 /// A test that pins where a diagnostic comes from, and how many times it is reported, uses this instead of running the
@@ -117,7 +117,7 @@ public static class KernelDiagnostics
     // #error ""<path>(<line>,<column>): <ID>: ..."" in a verbatim string of the generated C#, or <no original span>
 #pragma warning disable RS0030 // Generated #error text has no syntax tree; pairs its place and ID with the analyzer
     private static readonly Regex s_statedFailure = new(
-        "#error \"\"(?:(?<path>[^\"\r\n]*?)\\((?<line>\\d+),(?<column>\\d+)\\)|(?<none><no original span>)): (?<id>GSH\\d{4}):",
+        "#error \"\"(?:(?<path>[^\"\r\n]*?)\\((?<line>\\d+),(?<column>\\d+)\\)|(?<none><no original span>)): (?<id>CURI\\d{4}):",
         RegexOptions.Compiled);
 #pragma warning restore RS0030
 

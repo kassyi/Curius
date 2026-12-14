@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Standard factories and launch-shape matrices for differential and metamorphic shape-invariance tests.

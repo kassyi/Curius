@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // Structs that hold the same struct more than once without a cycle
 public struct Pair

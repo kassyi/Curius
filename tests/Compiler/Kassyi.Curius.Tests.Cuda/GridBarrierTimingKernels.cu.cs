@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// A cooperative kernel for <see cref="GridBarrierTimingTests"/>. It reads the clock of the multiprocessor

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // a + b and a - b. Same effective host signs add the magnitudes into max + 1 bits, which never overflows; different
 // signs (or a device sign) go to one kernel that subtracts, negates on a borrow and writes the sign into a device word.

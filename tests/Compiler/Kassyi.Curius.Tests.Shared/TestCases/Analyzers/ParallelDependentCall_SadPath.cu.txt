@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public struct MyBigInt
 {
@@ -22,7 +22,7 @@ public struct MyBigInt
     }
 }
 
-public static class GSH35_ParallelDependentCall_SadPath
+public static class CURI35_ParallelDependentCall_SadPath
 {
     [GpuDeviceFunction]
     private static void ParallelMethod()
@@ -40,19 +40,19 @@ public static class GSH35_ParallelDependentCall_SadPath
     [GpuKernel]
     public static void SadKernel()
     {
-        // 1. Direct invocation inside SingleThread (GSH0035)
+        // 1. Direct invocation inside SingleThread (CURI0035)
         Gpu.SingleThread(() => 
         {
             ParallelMethod();
         });
         
-        // 2. Indirect invocation inside SingleThread (GSH0035)
+        // 2. Indirect invocation inside SingleThread (CURI0035)
         Gpu.SingleThread(() => 
         {
             NestedParallelMethod();
         });
 
-        // 3. Invocation inside manual if (GSH0035)
+        // 3. Invocation inside manual if (CURI0035)
         if (ThreadIndex.X == 0)
         {
             ParallelMethod();
@@ -63,10 +63,10 @@ public static class GSH35_ParallelDependentCall_SadPath
         
         Gpu.SingleThread(() => 
         {
-            // 4. Object creation containing parallel logic (GSH0035)
+            // 4. Object creation containing parallel logic (CURI0035)
             var c = new MyBigInt(3);
             
-            // 5. Operator overload containing parallel logic (GSH0035)
+            // 5. Operator overload containing parallel logic (CURI0035)
             var d = a + b;
         });
     }

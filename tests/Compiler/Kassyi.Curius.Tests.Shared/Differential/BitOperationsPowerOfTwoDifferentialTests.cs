@@ -1,9 +1,9 @@
 #nullable enable
 using System.Numerics;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for signed <see cref="BitOperations.TrailingZeroCount(int)"/>, all
@@ -161,7 +161,7 @@ public class BitOperationsPowerOfTwoDifferentialTests
     };
 
     // Signed BitOperations.TrailingZeroCount (int, long, nint) matches .NET bit counts including 0 and MinValue.
-    // mutant: BclMappings.cs `TrailingZeroCount(System.Int32)` -> `__gsharp_tzc_64` (0 gives 64 instead of 32)
+    // mutant: BclMappings.cs `TrailingZeroCount(System.Int32)` -> `__curius_tzc_64` (0 gives 64 instead of 32)
     // input: 0, -1, MinValue of each width
     [SkippableFact]
     public void BitOperations_TrailingZeroCountSigned_MatchesTheOracleOnEveryPath()
@@ -171,10 +171,10 @@ public class BitOperationsPowerOfTwoDifferentialTests
     }
 
     // BitOperations.IsPow2 across signed and unsigned 32/64/native overloads matches .NET without MinValue - 1 UB.
-    // mutant: Prelude/IntegerSemantics.hpp `__gsharp_is_pow2_i32` remove `v > 0 &&`
-    // mutant: Prelude/IntegerSemantics.hpp `__gsharp_is_pow2_i64` remove `v > 0 &&`
-    // mutant: Prelude/IntegerSemantics.hpp `__gsharp_is_pow2_u32` remove `v != 0u &&`
-    // mutant: BclMappings.cs `IsPow2(System.IntPtr)` -> `__gsharp_is_pow2_u64` (nint MinValue gives true)
+    // mutant: Prelude/IntegerSemantics.hpp `__curius_is_pow2_i32` remove `v > 0 &&`
+    // mutant: Prelude/IntegerSemantics.hpp `__curius_is_pow2_i64` remove `v > 0 &&`
+    // mutant: Prelude/IntegerSemantics.hpp `__curius_is_pow2_u32` remove `v != 0u &&`
+    // mutant: BclMappings.cs `IsPow2(System.IntPtr)` -> `__curius_is_pow2_u64` (nint MinValue gives true)
     // input: 0, int.MinValue, long.MinValue, and (nint)long.MinValue (NOT -8, which stays false)
     [SkippableFact]
     public void BitOperations_IsPow2_MatchesTheOracleOnEveryPath()
@@ -184,8 +184,8 @@ public class BitOperationsPowerOfTwoDifferentialTests
     }
 
     // BitOperations.RoundUpToPowerOf2 (uint, ulong, nuint) matches .NET for 0, powers of 2, and > 2^(W-1) wrap to 0.
-    // mutant: Prelude.cu / Prelude/MathAndBitOps.hpp `__gsharp_round_up_pow2_32` `value - 1u` -> `value`
-    // mutant: Prelude.cu / Prelude/MathAndBitOps.hpp `__gsharp_round_up_pow2_64` `: 0ull` -> `: 1ull`
+    // mutant: Prelude.cu / Prelude/MathAndBitOps.hpp `__curius_round_up_pow2_32` `value - 1u` -> `value`
+    // mutant: Prelude.cu / Prelude/MathAndBitOps.hpp `__curius_round_up_pow2_64` `: 0ull` -> `: 1ull`
     // input: 0, exact powers of 2 (1, 2, 4, 0x4000_0000, 1UL<<62, 1UL<<63), and 2^31+1 / 2^63+1 -> 0
     [SkippableFact]
     public void BitOperations_RoundUpToPowerOf2_MatchesTheOracleOnEveryPath()

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Writes the marshaling of a struct field whose array-like type is not an array, from its
@@ -117,7 +117,7 @@ internal static class ArrayViewFieldEmitter
     // <span> view = <span of host>; if (!ArrayPinning.IsNull(view)) { int size = ...; if (size > 0)
     // { if (deviceArrays != null && deviceArrays.TryGetViewRegion(view, out IntPtr region)) { <native>.Data = region; }
     //   else { cuMemAllocAsync(out <native>.Data, size, hStream); deviceArrays?.AddOwned(<native>.Data); <copy> } }
-    // else { <native>.Data = GSharpArrayProxy.EmptyArrayData; } <native>.Length = view.Length; }
+    // else { <native>.Data = CuriusArrayProxy.EmptyArrayData; } <native>.Length = view.Length; }
     private static void WriteCudaMarshal(SourceWriter writer, ArrayFieldView view, string host, string native)
     {
         writer.AppendLine($"{view.SpanTypeName} {View} = {view.SpanExpression(host)};");
@@ -200,7 +200,7 @@ internal static class ArrayViewFieldEmitter
         {
             var memory = view.MemoryExpression(host);
             writer.AppendLine(
-                $"{native}.Data = global::Kassyi.GSharp.Runtime.Interop.HostArrayViews.Pin<{view.ElementTypeName}>" +
+                $"{native}.Data = global::Kassyi.Curius.Runtime.Interop.HostArrayViews.Pin<{view.ElementTypeName}>" +
                 $"({memory}, pinnedHandles);");
             writer.AppendLine($"{native}.Length = {memory}.Length;");
             return;

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>
 /// The host layouts of the leaf types, by the CLR's rules: the primitives and <c>System.Numerics.Vector2/3/4</c>
@@ -28,7 +28,7 @@ internal static class HostLeafLayouts
         return layout.Size > 0;
     }
 
-    // [WHY] Not IsSystemNumericsVector: that also takes the Kassyi.GSharp.Core vectors, whose host layout follows from
+    // [WHY] Not IsSystemNumericsVector: that also takes the Kassyi.Curius.Core vectors, whose host layout follows from
     // their fields
     private static TypeLayout GetNumericsVectorLayout(ITypeSymbol type)
     {

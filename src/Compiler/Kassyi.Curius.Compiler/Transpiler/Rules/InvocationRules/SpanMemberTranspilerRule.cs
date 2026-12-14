@@ -1,14 +1,14 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 using System.Buffers;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
 /// <summary>
 /// Transpiles <c>Span&lt;T&gt;</c>, <c>ReadOnlySpan&lt;T&gt;</c>, <c>MemoryExtensions</c>, and <c>System.Array</c> write and
 /// slice methods (<c>Fill</c>, <c>Clear</c>, <c>CopyTo</c>, <c>TryCopyTo</c>, <c>Reverse</c>, <c>Slice</c>, <c>AsSpan</c>,
-/// <c>Array.Fill</c>, <c>Array.Clear</c>, <c>Array.Reverse</c>, <c>Array.Copy</c>) to <c>GSharpArray&lt;T&gt;</c> member
-/// calls (#731), and reports any unmapped method on those four types as <c>GSH0003</c>.
+/// <c>Array.Fill</c>, <c>Array.Clear</c>, <c>Array.Reverse</c>, <c>Array.Copy</c>) to <c>CuriusArray&lt;T&gt;</c> member
+/// calls (#731), and reports any unmapped method on those four types as <c>CURI0003</c>.
 /// </summary>
 public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
 {
@@ -37,7 +37,7 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
         var arguments = node.ArgumentList.Arguments;
         if (!IsInParameterOrder(arguments, symbol))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, ReorderedArguments);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, ReorderedArguments);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return true;
         }
@@ -84,7 +84,7 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
 
     private static void FailUnsupported(InvocationExpressionSyntax node, IMethodSymbol symbol, ref TranspileContext context)
     {
-        context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, SpanWriteClassifier.FormatUnsupportedMethod(symbol));
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, SpanWriteClassifier.FormatUnsupportedMethod(symbol));
         context.Visitor.AppendUnsupportedPlaceholder(node);
     }
 
@@ -270,7 +270,7 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
         return -1;
     }
 
-    // __gsharp_array_argument(<array>), or __gsharp_copy_arguments(<source>, <destination>) for the source of
+    // __curius_array_argument(<array>), or __curius_copy_arguments(<source>, <destination>) for the source of
     // Array.Copy: the array operand of a System.Array call, checked for null (ArgumentNullException) before the call
     // reads it. The destination of Array.Copy is written a second time for the check; an operand with an effect is a
     // temporary
@@ -288,8 +288,8 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
             _ => -1,
         };
         writer.Append(destination < 0
-            ? GSharpInternalNames.Prelude.ArrayArgument
-            : GSharpInternalNames.Prelude.CopyArguments);
+            ? CuriusInternalNames.Prelude.ArrayArgument
+            : CuriusInternalNames.Prelude.CopyArguments);
         using (writer.Parentheses())
         {
             WriteOperand(operands, temps, 0, ref context);
@@ -403,9 +403,9 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
 
     private static string FormatRangeMessage(SliceErrorCode errorCode, string place) => errorCode switch
     {
-        SliceErrorCode.IndexOutOfRange => $"G#: index was outside the bounds of the array at {place}",
-        SliceErrorCode.Argument => $"G#: offset and length were out of bounds for the array at {place}",
-        _ => $"G#: index was out of range at {place}",
+        SliceErrorCode.IndexOutOfRange => $"Curius: index was outside the bounds of the array at {place}",
+        SliceErrorCode.Argument => $"Curius: offset and length were out of bounds for the array at {place}",
+        _ => $"Curius: index was out of range at {place}",
     };
 
     private static void AppendRangeMessage(
@@ -483,7 +483,7 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
     {
         var writer = context.Emitter.Writer;
         WriteArrayOperand(SpanMemberKind.ArrayClear3, operands, temps, ref context);
-        writer.Append(".AsSpan<GSharpErrorCode::IndexOutOfRange>");
+        writer.Append(".AsSpan<CuriusErrorCode::IndexOutOfRange>");
         using (writer.Parentheses())
         {
             WriteOperand(operands, temps, 1, ref context);

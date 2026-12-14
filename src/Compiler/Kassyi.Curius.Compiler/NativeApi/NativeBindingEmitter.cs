@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Produces C# sources for <see cref="NativeApiBindingKind.Library"/> and <see cref="NativeApiBindingKind.Module"/>
@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Compiler.NativeApi;
 /// </summary>
 internal static class NativeBindingEmitter
 {
-    public const string ResolverClassName = "GSharpNativeLibraryResolver";
+    public const string ResolverClassName = "CuriusNativeLibraryResolver";
 
     /// <summary>
     /// Emits self-contained <c>extern</c> <c>[DllImport]</c> P/Invoke bindings for a
@@ -78,9 +78,9 @@ internal static class NativeBindingEmitter
         writer.AppendGeneratedFileHeader();
         writer.AppendLine("using System;");
         writer.AppendLine("using System.Runtime.InteropServices;");
-        writer.AppendLine("using Kassyi.GSharp.Runtime;");
-        writer.AppendLine("using Kassyi.GSharp.Runtime.Aot;");
-        writer.AppendLine("using Kassyi.GSharp.Runtime.Interop;");
+        writer.AppendLine("using Kassyi.Curius.Runtime;");
+        writer.AppendLine("using Kassyi.Curius.Runtime.Aot;");
+        writer.AppendLine("using Kassyi.Curius.Runtime.Interop;");
         writer.AppendLine();
         WriteNamespace(writer, def.Namespace);
         writer.AppendExcludeFromCodeCoverageAttribute();
@@ -179,7 +179,7 @@ internal static class NativeBindingEmitter
         writer.AppendLine("using System.Runtime.CompilerServices;");
         writer.AppendLine("using System.Runtime.InteropServices;");
         writer.AppendLine();
-        writer.AppendLine("namespace Kassyi.GSharp.Generated;");
+        writer.AppendLine("namespace Kassyi.Curius.Generated;");
         writer.AppendLine();
         writer.AppendExcludeFromCodeCoverageAttribute();
         writer.AppendLine($"internal static class {ResolverClassName}");
@@ -217,7 +217,7 @@ internal static class NativeBindingEmitter
                 for (var i = 0; i < libraries.Length; i++)
                 {
                     writer.AppendLine($"case {ModuleKernelLaunchEmitter.Literal(libraries[i].LibraryName)}:");
-                    writer.Append("return global::Kassyi.GSharp.Runtime.Interop.NativeLibraryProbe.Load");
+                    writer.Append("return global::Kassyi.Curius.Runtime.Interop.NativeLibraryProbe.Load");
                     writer.AppendLine("(assembly, searchPath,");
                     writer.Append($"OperatingSystem.IsWindows() ? s_candidates{i}Windows : ");
                     writer.AppendLine($"OperatingSystem.IsLinux() ? s_candidates{i}Linux : s_candidates{i}OSX);");

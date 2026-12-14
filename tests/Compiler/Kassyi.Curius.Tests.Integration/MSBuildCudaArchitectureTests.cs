@@ -3,12 +3,12 @@ using System.Reflection;
 using FluentAssertions;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 /// <summary>
-/// Kassyi.GSharp.Compiler.targets checks <c>GSharpTargetArchitectures</c> in every build, also when the CUDA
-/// compilation is skipped (<c>GSHARP_TEST_NO_CUDA</c>, <c>GSharpSkipCudaCompilation</c>) and when the project has no
-/// kernels: a malformed entry fails the build with error GS0004.
+/// Kassyi.Curius.Compiler.targets checks <c>CuriusTargetArchitectures</c> in every build, also when the CUDA
+/// compilation is skipped (<c>CURIUS_TEST_NO_CUDA</c>, <c>CuriusSkipCudaCompilation</c>) and when the project has no
+/// kernels: a malformed entry fails the build with error CURI5004.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class MSBuildCudaArchitectureTests : IDisposable
@@ -19,7 +19,7 @@ public class MSBuildCudaArchitectureTests : IDisposable
     public MSBuildCudaArchitectureTests(ITestOutputHelper output)
     {
         _output = output;
-        _projectDir = Path.Combine(Path.GetTempPath(), "GSharpIntegrationTests", Guid.NewGuid().ToString("N"), "Arch");
+        _projectDir = Path.Combine(Path.GetTempPath(), "CuriusIntegrationTests", Guid.NewGuid().ToString("N"), "Arch");
         Directory.CreateDirectory(_projectDir);
     }
 
@@ -38,26 +38,26 @@ public class MSBuildCudaArchitectureTests : IDisposable
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Build_MalformedEntryWithoutCuda_FailsWithGs0004()
+    public async Task Build_MalformedEntryWithoutCuda_FailsWithCuri5004()
     {
         WriteProject("compute_86,sm_86;sm89", extraProperties: "");
 
         var result = await BuildWithoutCudaAsync();
 
         result.ExitCode.Should().NotBe(0, Describe(result));
-        result.Stdout.Should().Contain("error GS0004: GSharpTargetArchitectures entry 'sm89'");
+        result.Stdout.Should().Contain("error CURI5004: CuriusTargetArchitectures entry 'sm89'");
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Build_MalformedEntryWithCudaCompilationSkipped_FailsWithGs0004()
+    public async Task Build_MalformedEntryWithCudaCompilationSkipped_FailsWithCuri5004()
     {
-        WriteProject("sm_89,compute_89", "<GSharpSkipCudaCompilation>true</GSharpSkipCudaCompilation>");
+        WriteProject("sm_89,compute_89", "<CuriusSkipCudaCompilation>true</CuriusSkipCudaCompilation>");
 
         var result = await BuildWithoutCudaAsync();
 
         result.ExitCode.Should().NotBe(0, Describe(result));
-        result.Stdout.Should().Contain("error GS0004: GSharpTargetArchitectures entry 'sm_89,compute_89'");
+        result.Stdout.Should().Contain("error CURI5004: CuriusTargetArchitectures entry 'sm_89,compute_89'");
     }
 
     [Fact]
@@ -69,24 +69,24 @@ public class MSBuildCudaArchitectureTests : IDisposable
         var result = await BuildWithoutCudaAsync();
 
         result.ExitCode.Should().Be(0, Describe(result));
-        result.Stdout.Should().NotContain("GS0004");
+        result.Stdout.Should().NotContain("CURI5004");
     }
 
     private void WriteProject(string architectures, string extraProperties)
     {
         var targetsPath = RepositoryPaths.Combine(
-            "src", "Compiler", "Kassyi.GSharp.Compiler", "build", "Kassyi.GSharp.Compiler.targets"
+            "src", "Compiler", "Kassyi.Curius.Compiler", "build", "Kassyi.Curius.Compiler.targets"
         );
         var taskAssemblyPath = Path.Combine(
             Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? AppContext.BaseDirectory,
-            "Kassyi.GSharp.Compiler.Tasks.dll"
+            "Kassyi.Curius.Compiler.Tasks.dll"
         );
         File.WriteAllText(Path.Combine(_projectDir, "Arch.csproj"), $"""
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup>
                 <TargetFramework>net10.0</TargetFramework>
-                <GSharpCompilerTaskAssembly>{taskAssemblyPath}</GSharpCompilerTaskAssembly>
-                <GSharpTargetArchitectures>{architectures}</GSharpTargetArchitectures>
+                <CuriusCompilerTaskAssembly>{taskAssemblyPath}</CuriusCompilerTaskAssembly>
+                <CuriusTargetArchitectures>{architectures}</CuriusTargetArchitectures>
                 {extraProperties}
               </PropertyGroup>
               <Import Project="{targetsPath}" />
@@ -98,7 +98,7 @@ public class MSBuildCudaArchitectureTests : IDisposable
         BuildProcessRunner.RunBuildAsync(
             _projectDir,
             "Arch.csproj",
-            new Dictionary<string, string?> { ["GSHARP_TEST_NO_CUDA"] = "1" }
+            new Dictionary<string, string?> { ["CURIUS_TEST_NO_CUDA"] = "1" }
         );
 
     private static string Describe(BuildResult result) =>

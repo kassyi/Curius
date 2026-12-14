@@ -1,7 +1,7 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Launches and checks the kernels of <see cref="ResumeLocalKernels"/>. The native and managed test classes share these

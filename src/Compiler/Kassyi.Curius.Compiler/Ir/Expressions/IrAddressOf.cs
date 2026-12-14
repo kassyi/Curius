@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>The address of a location, <c>&amp;x</c>.</summary>
 /// <param name="operand">The location (<see cref="IrCategory.Location"/>).</param>

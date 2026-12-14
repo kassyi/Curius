@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Unsigned expression nodes. Every node has a static upper bound of its result in bits (BigIntWidths), computed from
 // the bounds of its children when the node is built; its result has the words of that bound, so no node drops a carry,

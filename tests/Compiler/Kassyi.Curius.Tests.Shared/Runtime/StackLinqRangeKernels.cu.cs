@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public struct TwoStageRangeParameters
 {

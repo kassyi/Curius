@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 using System.Collections;
 
 /// <summary>

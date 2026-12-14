@@ -1,7 +1,7 @@
 #nullable enable
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests of C# forms that the C++ output writes by its own rule (<see cref="CSharpFormsDifferentialKernels"/>):

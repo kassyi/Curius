@@ -1,22 +1,22 @@
-using Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Emits the user-defined constructors of a struct (a constructor with a body, or the primary constructor) as
-/// value-returning device functions (<c>__gsharp_ctor_...</c>) after the struct definition.
+/// value-returning device functions (<c>__curius_ctor_...</c>) after the struct definition.
 /// </summary>
 /// <remarks>
 /// [WHY] Defining a C++ constructor inside the struct makes it non-aggregate, which breaks CUDA __shared__ and brace
 /// initialization. Instead, each user-defined constructor is emitted right after the struct as an inline factory
-/// function that default-initializes __gsharp_self{}, runs the body, and returns __gsharp_self (matching Roslyn's
+/// function that default-initializes __curius_self{}, runs the body, and returns __curius_self (matching Roslyn's
 /// LocalRewriter_ObjectCreationExpression.MakeObjectCreationExpressionForStruct).
 /// </remarks>
 internal static class StructConstructorEmitter
 {
     /// <summary>
     /// Whether <paramref name="constructor"/> is a user-defined struct constructor emitted as a value-returning device
-    /// function (<c>__gsharp_ctor_...</c>) rather than aggregate initialization: a constructor with a body, or the
+    /// function (<c>__curius_ctor_...</c>) rather than aggregate initialization: a constructor with a body, or the
     /// primary constructor (#495). A constructor of another assembly (<see cref="DeviceExportTable.IsOutside"/>) is one
     /// when its assembly recorded it with its struct (<see cref="DeviceExportTable"/>), whose definition the consumer
     /// imports.
@@ -134,11 +134,11 @@ internal static class StructConstructorEmitter
         return false;
     }
 
-    // __device__ inline <StructType> __gsharp_ctor_<Name>(<params>) {
-    // <StructType> __gsharp_self{}; (or = __gsharp_ctor_...(...) when chaining : this(...))
+    // __device__ inline <StructType> __curius_ctor_<Name>(<params>) {
+    // <StructType> __curius_self{}; (or = __curius_ctor_...(...) when chaining : this(...))
     // <member initializers when not chaining>
     // <body>
-    // return __gsharp_self;
+    // return __curius_self;
     // }
     // A primary constructor (declared by the type declaration) has no body and no initializer; its member
     // initializers also store the captured parameters and, in a record struct, the positional properties.
@@ -185,7 +185,7 @@ internal static class StructConstructorEmitter
             {
                 WriteSelfInitialization(structSym, constructor, declaration, saved.Model, ref context);
                 WriteConstructorBody(declaration, ref context);
-                context.Emitter.Writer.AppendLine($"return {GSharpInternalNames.Lowering.ConstructorSelf};");
+                context.Emitter.Writer.AppendLine($"return {CuriusInternalNames.Lowering.ConstructorSelf};");
             }
         }
         finally
@@ -196,8 +196,8 @@ internal static class StructConstructorEmitter
         }
     }
 
-    // `<struct type> __gsharp_self = <chained constructor call>;` for `: this(...)`, otherwise
-    // `<struct type> __gsharp_self{};` followed by the member initializers. The variables that the arguments of a
+    // `<struct type> __curius_self = <chained constructor call>;` for `: this(...)`, otherwise
+    // `<struct type> __curius_self{};` followed by the member initializers. The variables that the arguments of a
     // chained call declare (`out var`) are in scope in the whole constructor, so they are declared before the type.
     private static void WriteSelfInitialization(INamedTypeSymbol structSym, IMethodSymbol constructor,
         ConstructorDeclarationSyntax? declaration, SemanticModel model, ref TranspileContext context)
@@ -205,7 +205,7 @@ internal static class StructConstructorEmitter
         if (declaration?.Initializer is not { } initializer)
         {
             context.Emitter.Dialect.AppendType(ref context, structSym);
-            context.Emitter.Writer.AppendLine($" {GSharpInternalNames.Lowering.ConstructorSelf}{{}};");
+            context.Emitter.Writer.AppendLine($" {CuriusInternalNames.Lowering.ConstructorSelf}{{}};");
             WriteStructMemberInitializers(structSym, declaration == null ? constructor : null, ref context);
             return;
         }
@@ -215,7 +215,7 @@ internal static class StructConstructorEmitter
         var target = ResolveChainedConstructor(structSym, model.GetSymbol(initializer) as IMethodSymbol);
         if (target != null && IsEmittedStructConstructor(target, model.Compilation))
         {
-            context.Emitter.Writer.Append($" {GSharpInternalNames.Lowering.ConstructorSelf} = ");
+            context.Emitter.Writer.Append($" {CuriusInternalNames.Lowering.ConstructorSelf} = ");
             ObjectCreationHelper.TranspileConstructorCall(structSym, target, initializer.ArgumentList, ref context);
             context.Emitter.Writer.AppendLine(";");
             return;
@@ -223,10 +223,10 @@ internal static class StructConstructorEmitter
 
         if (target is not { Parameters.Length: 0 })
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, initializer, initializer.Kind().ToString());
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, initializer, initializer.Kind().ToString());
         }
 
-        context.Emitter.Writer.AppendLine($" {GSharpInternalNames.Lowering.ConstructorSelf}{{}};");
+        context.Emitter.Writer.AppendLine($" {CuriusInternalNames.Lowering.ConstructorSelf}{{}};");
     }
 
     // The block body, or `<expression>;` for an expression body; nothing for a primary constructor
@@ -244,7 +244,7 @@ internal static class StructConstructorEmitter
     }
 
     // The member initializers in declaration order. The primary constructor first stores the parameters that members
-    // capture (__gsharp_self.__gsharp_mb_a = a;), which Roslyn lists before the declared members, and initializes the
+    // capture (__curius_self.__curius_mb_a = a;), which Roslyn lists before the declared members, and initializes the
     // positional properties of a record struct from their parameters at the position of the parameter list.
     private static void WriteStructMemberInitializers(INamedTypeSymbol structSym, IMethodSymbol? primaryConstructor,
         ref TranspileContext context)
@@ -254,7 +254,7 @@ internal static class StructConstructorEmitter
         {
             if (primaryConstructor != null && TryGetPrimaryParameter(member, primaryConstructor, out var parameter))
             {
-                context.Emitter.Writer.Append($"{GSharpInternalNames.Lowering.ConstructorSelf}.")
+                context.Emitter.Writer.Append($"{CuriusInternalNames.Lowering.ConstructorSelf}.")
                     .Append(StructMemberEmitter.GetMemberName(member, ref context))
                     .Append(" = ");
                 CppNameResolver.AppendSymbolName(parameter, ref context);
@@ -269,7 +269,7 @@ internal static class StructConstructorEmitter
         }
     }
 
-    // __gsharp_self.<member> = <initializer>; bound with a model of the initializer's own tree. The variables that the
+    // __curius_self.<member> = <initializer>; bound with a model of the initializer's own tree. The variables that the
     // initializer declares (`out var`) are in scope in that initializer only, so it is a block of its own where it
     // declares any: two initializers may name a variable alike, and so may a parameter of the constructor.
     private static void WriteMemberInitializer(StructAbiMember member, EqualsValueClauseSyntax initializer,
@@ -299,7 +299,7 @@ internal static class StructConstructorEmitter
     private static void AppendMemberAssignment(StructAbiMember member, EqualsValueClauseSyntax initializer,
         ref TranspileContext context)
     {
-        context.Emitter.Writer.Append($"{GSharpInternalNames.Lowering.ConstructorSelf}.")
+        context.Emitter.Writer.Append($"{CuriusInternalNames.Lowering.ConstructorSelf}.")
             .Append(StructMemberEmitter.GetMemberName(member, ref context))
             .Append(" = ");
         context.Visitor.Visit(initializer.Value);

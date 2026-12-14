@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigIntSqrtTests
@@ -9,7 +9,7 @@ public class GpuBigIntSqrtTests
     public void Sqrt_SmallValues_ProducesExactFloorRoot()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         
         using var a = new GpuBigUInt(ctx, new uint[] { 10000, 0, 0, 0 });
         using var result = new GpuBigUInt(ctx, 4);
@@ -25,7 +25,7 @@ public class GpuBigIntSqrtTests
     public void Sqrt_LargeAllOnesOperand_IsFloorOfSquareRoot()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.CuriusAot);
 
         var aArr = new uint[512];
         Array.Fill(aArr, 0xFFFFFFFFu);
@@ -52,7 +52,7 @@ public class GpuBigIntSqrtTests
     public void Sqrt_SingleWordValueInWideBuffer_ReturnsFloorRoot(uint value)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
 
         // Only word 0 carries data; the single-word fast path must still read exactly that word.
         var words = new uint[64];
@@ -76,7 +76,7 @@ public class GpuBigIntSqrtTests
     public void Sqrt_MultiWordValue_ReturnsFloorRoot(int bits, int offset)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.CuriusAot);
 
         var value = (BigInteger.One << bits) + offset;
         const int Words = 24;
@@ -98,7 +98,7 @@ public class GpuBigIntSqrtTests
         // operations never check the sizes, so only this check rejects the buffer.
         // mutant: GpuBigIntDivRem.Sqrt.cs SqrtCore `ThrowIfResultNarrower` removed
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         using var a = new GpuBigUInt(ctx, new uint[] { 9, 0, 0, 0 });
         using var result = new GpuBigUInt(ctx, resultWords);
 
@@ -116,7 +116,7 @@ public class GpuBigIntSqrtTests
         // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtCore `resultBuffer.Clear()` removed (value 0)
         // mutant: GpuBigIntDivRem.Sqrt.cs:TryComputeSingleWordSqrt `resultBuffer.Clear()` removed (value 10000)
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         using var a = new GpuBigUInt(ctx, new uint[] { value, 0, 0, 0 });
         using var result = new GpuBigUInt(ctx, Enumerable.Repeat(uint.MaxValue, 4).ToArray());
 
@@ -159,7 +159,7 @@ public class GpuBigIntSqrtTests
     {
         CudaCapability.EnsureGpuAvailable();
         var a = BuildSqrtFloorOperand(kind, n);
-        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, 2 * n);
         using var root = new GpuBigUInt(ctx, n);
 
@@ -247,7 +247,7 @@ public class GpuBigIntSqrtTests
     public void SqrtFloor_OperandNotTwiceTheRoot_ThrowsArgumentException()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var operand = new GpuBigUInt(ctx, 7);
         using var root = new GpuBigUInt(ctx, 4);
 
@@ -324,7 +324,7 @@ public class GpuBigIntSqrtTests
     {
         CudaCapability.EnsureGpuAvailable();
         var a = BuildSqrtOperand(kind, words);
-        using var ctx = new GpuWorkspace(16 * words + 4096, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16 * words + 4096, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, words);
         using var result = new GpuBigUInt(ctx, words);
 
@@ -360,7 +360,7 @@ public class GpuBigIntSqrtTests
     {
         CudaCapability.EnsureGpuAvailable();
         var a = RandomWithBitLength(new Random(911 + bitLength), bitLength);
-        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, 4);
         using var result = new GpuBigUInt(ctx, 4);
 
@@ -405,7 +405,7 @@ public class GpuBigIntSqrtTests
             "MinimumWidth" => OperandWords / 2,
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown result buffer.")
         };
-        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, OperandWords);
         using var separate = new GpuBigUInt(ctx, Enumerable.Repeat(uint.MaxValue, resultWords).ToArray());
         var result = kind == "OperandItself" ? operand : separate;
@@ -427,7 +427,7 @@ public class GpuBigIntSqrtTests
     {
         CudaCapability.EnsureGpuAvailable();
         var a = RandomWithBitLength(new Random(919 + 131), 131);
-        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, 8);
         using var result = new GpuBigUInt(ctx, 3);
 

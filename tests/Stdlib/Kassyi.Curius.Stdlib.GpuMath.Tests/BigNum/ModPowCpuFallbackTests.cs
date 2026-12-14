@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// <see cref="GpuBigIntDivRem.ModPow"/> under the CPU fallback, on both sides of

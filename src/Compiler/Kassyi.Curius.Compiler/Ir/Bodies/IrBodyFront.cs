@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Bodies;
+namespace Kassyi.Curius.Compiler.Ir.Bodies;
 
 /// <summary>
 /// The dialect-independent front-end result for one method: its classified IR body and scan facts, both

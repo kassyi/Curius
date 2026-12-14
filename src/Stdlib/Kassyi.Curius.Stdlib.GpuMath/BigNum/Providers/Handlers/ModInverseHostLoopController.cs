@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// Encapsulates the host-orchestrated Euclidean algorithm loop for modular inverse,

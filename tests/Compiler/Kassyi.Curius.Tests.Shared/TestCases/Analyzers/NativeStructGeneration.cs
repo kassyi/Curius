@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using System.Runtime.InteropServices;
-namespace Kassyi.GSharp.Tests.GeneratorTestCode;
+namespace Kassyi.Curius.Tests.GeneratorTestCode;
 
 public struct ChildStruct
 {
@@ -30,19 +30,19 @@ public struct PackedShadowStruct
 public static partial class GEN_33_TestKernels
 {
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void KernelWithArrayStruct(ParentStruct parent)
     {
     }
 
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void KernelWithStructArray(StructWithArrayOfStructs container)
     {
     }
 
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void KernelWithPackedShadowStruct(PackedShadowStruct data)
     {
     }

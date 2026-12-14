@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// Formats Roslyn symbols and namespaces into safe, collision-free C++ identifiers and fully-qualified names.
@@ -35,7 +35,7 @@ internal static class CppNameFormatter
         string suffix = "")
     {
         using var writer = new SourceWriter();
-        writer.Append("__GSHARP_STRUCT_")
+        writer.Append("__CURIUS_STRUCT_")
             .AppendFullyQualifiedCppName(structSymbol, tryGetUserTypeName)
             .Append(suffix)
             .Append("__");
@@ -60,7 +60,7 @@ internal static class CppNameFormatter
     }
 
     /// <summary>
-    /// Whether <paramref name="c"/> can appear in a C++ identifier that G# writes: an ASCII letter, a digit or
+    /// Whether <paramref name="c"/> can appear in a C++ identifier that Curius writes: an ASCII letter, a digit or
     /// <c>_</c>. Used to find a name in generated text as a whole word.
     /// </summary>
     public static bool IsIdentifierChar(char c) =>

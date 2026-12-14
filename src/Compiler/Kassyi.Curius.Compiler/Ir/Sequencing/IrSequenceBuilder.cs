@@ -1,13 +1,13 @@
-using Kassyi.GSharp.Compiler.Ir.Building;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Building;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
+namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>
 /// Collects the temporaries of one <see cref="IrSequence"/> in the order they are declared, which is the order the
-/// syntax path declares its <c>__gsharp_seq_&lt;n&gt;</c> temporaries in.
+/// syntax path declares its <c>__curius_seq_&lt;n&gt;</c> temporaries in.
 /// </summary>
 /// <remarks>
 /// A read of a temporary that replaces an operand takes the spelling of the operand (its span, and whether it holds a

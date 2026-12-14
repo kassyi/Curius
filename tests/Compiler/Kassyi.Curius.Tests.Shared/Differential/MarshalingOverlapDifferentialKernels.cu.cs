@@ -2,9 +2,9 @@
 using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>A struct whose host and device layouts are the same, passed by reference twice.</summary>
 public struct DiffOverlapPoint

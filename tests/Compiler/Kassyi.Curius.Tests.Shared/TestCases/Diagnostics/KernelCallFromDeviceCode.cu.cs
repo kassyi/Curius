@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003: a [GpuKernel] method called from a kernel, a device function or a lambda in device code
+// CURI0003: a [GpuKernel] method called from a kernel, a device function or a lambda in device code
 public static partial class KernelCallFromDeviceCodeKernels
 {
     [GpuKernel]

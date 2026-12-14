@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Verifies that by-reference parameters in device functions re-read memory after another thread writes across a barrier

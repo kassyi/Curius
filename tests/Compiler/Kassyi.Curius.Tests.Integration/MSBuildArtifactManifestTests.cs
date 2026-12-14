@@ -2,17 +2,17 @@ using System.Reflection;
 using FluentAssertions;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 /// <summary>
-/// Kassyi.GSharp.Compiler.targets compiles the native sources that the generator lists in
-/// <c>$(IntermediateOutputPath)Kassyi.GSharp.Kernels.artifacts</c>, not every <c>.cu</c> / <c>.cpp</c> under
+/// Kassyi.Curius.Compiler.targets compiles the native sources that the generator lists in
+/// <c>$(IntermediateOutputPath)Kassyi.Curius.Kernels.artifacts</c>, not every <c>.cu</c> / <c>.cpp</c> under
 /// <c>obj/</c>. The projects here use mock compilation and write the manifest themselves, as the generator would.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class MSBuildArtifactManifestTests : IDisposable
 {
-    private const string ManifestFileName = "Kassyi.GSharp.Kernels.artifacts";
+    private const string ManifestFileName = "Kassyi.Curius.Kernels.artifacts";
 
     private readonly ITestOutputHelper _output;
     private readonly string _projectDir;
@@ -21,20 +21,20 @@ public class MSBuildArtifactManifestTests : IDisposable
     public MSBuildArtifactManifestTests(ITestOutputHelper output)
     {
         _output = output;
-        _projectDir = Path.Combine(Path.GetTempPath(), "GSharpIntegrationTests", Guid.NewGuid().ToString("N"), "Producer");
+        _projectDir = Path.Combine(Path.GetTempPath(), "CuriusIntegrationTests", Guid.NewGuid().ToString("N"), "Producer");
         _objDir = Path.Combine(_projectDir, "obj", "Debug", "net10.0");
         Directory.CreateDirectory(_objDir);
 
-        var targetsPath = RepositoryPaths.Combine("src", "Compiler", "Kassyi.GSharp.Compiler", "build", "Kassyi.GSharp.Compiler.targets");
+        var targetsPath = RepositoryPaths.Combine("src", "Compiler", "Kassyi.Curius.Compiler", "build", "Kassyi.Curius.Compiler.targets");
         var taskAssemblyPath = Path.Combine(
             Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? AppContext.BaseDirectory,
-            "Kassyi.GSharp.Compiler.Tasks.dll");
+            "Kassyi.Curius.Compiler.Tasks.dll");
         File.WriteAllText(Path.Combine(_projectDir, "Producer.csproj"), $"""
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup>
                 <TargetFramework>net10.0</TargetFramework>
-                <GSharpMockCompilation>true</GSharpMockCompilation>
-                <GSharpCompilerTaskAssembly>{taskAssemblyPath}</GSharpCompilerTaskAssembly>
+                <CuriusMockCompilation>true</CuriusMockCompilation>
+                <CuriusCompilerTaskAssembly>{taskAssemblyPath}</CuriusCompilerTaskAssembly>
               </PropertyGroup>
               <Import Project="{targetsPath}" />
             </Project>
@@ -65,15 +65,15 @@ public class MSBuildArtifactManifestTests : IDisposable
 
         await BuildAsync();
 
-        Directory.GetFiles(Path.Combine(_objDir, "GSharpNativeDlls"), "*.dll").Should().NotBeEmpty();
+        Directory.GetFiles(Path.Combine(_objDir, "CuriusNativeDlls"), "*.dll").Should().NotBeEmpty();
 
         WriteObjFile("X.g.cu");
         WriteManifest("X.g.cu");
 
         await BuildAsync();
 
-        File.Exists(Path.Combine(_objDir, "GSharpFatbins", "X.gfatbin")).Should().BeTrue();
-        var nativeDlls = Path.Combine(_objDir, "GSharpNativeDlls");
+        File.Exists(Path.Combine(_objDir, "CuriusFatbins", "X.cfatbin")).Should().BeTrue();
+        var nativeDlls = Path.Combine(_objDir, "CuriusNativeDlls");
         (Directory.Exists(nativeDlls) ? Directory.GetFiles(nativeDlls, "*.dll") : []).Should().BeEmpty();
         File.Exists(cppPath).Should().BeFalse("IncrementalClean removes the source of the earlier dialect");
         Directory.GetFiles(Path.Combine(_projectDir, "bin", "Debug", "net10.0"), "X_*.dll").Should().BeEmpty();
@@ -93,8 +93,8 @@ public class MSBuildArtifactManifestTests : IDisposable
 
         File.Exists(cuPath).Should().BeTrue();
         File.Exists(cppPath).Should().BeTrue();
-        File.Exists(Path.Combine(_objDir, "GSharpFatbins", "X.gfatbin")).Should().BeTrue();
-        Directory.GetFiles(Path.Combine(_objDir, "GSharpNativeDlls"), "Y_*.dll").Should().NotBeEmpty();
+        File.Exists(Path.Combine(_objDir, "CuriusFatbins", "X.cfatbin")).Should().BeTrue();
+        Directory.GetFiles(Path.Combine(_objDir, "CuriusNativeDlls"), "Y_*.dll").Should().NotBeEmpty();
         File.Exists(Path.Combine(_objDir, ManifestFileName)).Should().BeTrue();
     }
 
@@ -110,8 +110,8 @@ public class MSBuildArtifactManifestTests : IDisposable
 
         await BuildAsync();
 
-        File.Exists(Path.Combine(_objDir, "GSharpFatbins", "X.gfatbin")).Should().BeTrue();
-        File.Exists(Path.Combine(_objDir, "GSharpFatbins", "Stray.gfatbin")).Should().BeFalse();
+        File.Exists(Path.Combine(_objDir, "CuriusFatbins", "X.cfatbin")).Should().BeTrue();
+        File.Exists(Path.Combine(_objDir, "CuriusFatbins", "Stray.cfatbin")).Should().BeFalse();
     }
 
     // An assembly without kernels gets an empty manifest: nothing is compiled
@@ -125,8 +125,8 @@ public class MSBuildArtifactManifestTests : IDisposable
 
         await BuildAsync();
 
-        Directory.Exists(Path.Combine(_objDir, "GSharpFatbins")).Should().BeFalse();
-        Directory.Exists(Path.Combine(_objDir, "GSharpNativeDlls")).Should().BeFalse();
+        Directory.Exists(Path.Combine(_objDir, "CuriusFatbins")).Should().BeFalse();
+        Directory.Exists(Path.Combine(_objDir, "CuriusNativeDlls")).Should().BeFalse();
     }
 
     // An IDE (Visual Studio, Rider, the C# Dev Kit, MSBuildWorkspace) runs design-time builds on every edit; they
@@ -146,8 +146,8 @@ public class MSBuildArtifactManifestTests : IDisposable
             "-p:ProvideCommandLineArgs=true"
         );
 
-        Directory.Exists(Path.Combine(_objDir, "GSharpFatbins")).Should().BeFalse("no fatbin is built at design time");
-        Directory.Exists(Path.Combine(_objDir, "GSharpNativeDlls")).Should().BeFalse("no DLL is built at design time");
+        Directory.Exists(Path.Combine(_objDir, "CuriusFatbins")).Should().BeFalse("no fatbin is built at design time");
+        Directory.Exists(Path.Combine(_objDir, "CuriusNativeDlls")).Should().BeFalse("no DLL is built at design time");
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public class MSBuildArtifactManifestTests : IDisposable
         WriteObjFile("X.g.cpp");
         WriteObjFile("X.1.g.cpp");
         var headerPath = WriteObjFile("X.g.hpp");
-        var headerSymbolPath = WriteObjFile("X.g.hpp.gsym.json");
+        var headerSymbolPath = WriteObjFile("X.g.hpp.csym.json");
         WriteManifest("X.g.cpp", "X.1.g.cpp");
 
         await BuildAsync();
@@ -174,7 +174,7 @@ public class MSBuildArtifactManifestTests : IDisposable
         var unit0Path = WriteObjFile("X.g.cpp");
         var unit1Path = WriteObjFile("X.1.g.cpp");
         var headerPath = WriteObjFile("X.g.hpp");
-        var headerSymbolPath = WriteObjFile("X.g.hpp.gsym.json");
+        var headerSymbolPath = WriteObjFile("X.g.hpp.csym.json");
         WriteManifest("X.g.cpp", "X.1.g.cpp");
 
         await BuildAsync();
@@ -197,7 +197,7 @@ public class MSBuildArtifactManifestTests : IDisposable
         WriteObjFile("X.g.cpp");
         WriteObjFile("X.1.g.cpp");
         var headerPath = WriteObjFile("X.g.hpp");
-        var headerSymbolPath = WriteObjFile("X.g.hpp.gsym.json");
+        var headerSymbolPath = WriteObjFile("X.g.hpp.csym.json");
         WriteManifest("X.g.cpp", "X.1.g.cpp");
 
         await BuildAsync();
@@ -221,7 +221,7 @@ public class MSBuildArtifactManifestTests : IDisposable
 
         await BuildAsync();
 
-        var nativeDlls = Path.Combine(_objDir, "GSharpNativeDlls");
+        var nativeDlls = Path.Combine(_objDir, "CuriusNativeDlls");
         Directory.GetFiles(nativeDlls, "X_*.dll").Should().ContainSingle();
         Directory.GetFiles(nativeDlls, "X.1_*.dll").Should().BeEmpty();
     }
@@ -244,12 +244,12 @@ public class MSBuildArtifactManifestTests : IDisposable
             "#include \"X.g.hpp\"\nextern \"C\" int unit1(int v) { return shared_helper(v) + 1; }\n");
         WriteManifest("X.g.cpp", "X.1.g.cpp");
 
-        await BuildAsync("-p:GSharpMockCompilation=false");
+        await BuildAsync("-p:CuriusMockCompilation=false");
 
-        var archObjDir = Path.Combine(_objDir, "GSharpNativeObjs", arch);
+        var archObjDir = Path.Combine(_objDir, "CuriusNativeObjs", arch);
         var obj0 = Path.Combine(archObjDir, $"X{objExt}");
         var obj1 = Path.Combine(archObjDir, $"X.1{objExt}");
-        var dllPath = Path.Combine(_objDir, "GSharpNativeDlls", $"X_{arch}.dll");
+        var dllPath = Path.Combine(_objDir, "CuriusNativeDlls", $"X_{arch}.dll");
         if (!File.Exists(dllPath))
         {
             // Toolchain unavailable on host (e.g., Linux without g++).
@@ -264,7 +264,7 @@ public class MSBuildArtifactManifestTests : IDisposable
         var secondBuild = await BuildProcessRunner.RunBuildAsync(
             _projectDir,
             "Producer.csproj",
-            extraArguments: ["-p:GSharpMockCompilation=false", "-v:normal"]);
+            extraArguments: ["-p:CuriusMockCompilation=false", "-v:normal"]);
         secondBuild.ExitCode.Should().Be(0);
         secondBuild.Stdout.Should().Contain(
             "Skipping C++ object compilation: all 2 translation unit(s) are up-to-date.");
@@ -275,13 +275,13 @@ public class MSBuildArtifactManifestTests : IDisposable
         File.Delete(unit1Path);
         WriteManifest("X.g.cpp");
 
-        await BuildAsync("-p:GSharpMockCompilation=false");
+        await BuildAsync("-p:CuriusMockCompilation=false");
 
         File.Exists(obj0).Should().BeTrue();
         File.Exists(obj1).Should().BeFalse("IncrementalClean removes orphaned unit 1 object");
         File.Exists(obj1 + ".record").Should().BeFalse("IncrementalClean removes orphaned unit 1 record");
 
-        await BuildAsync("-t:Clean", "-p:GSharpMockCompilation=false");
+        await BuildAsync("-t:Clean", "-p:CuriusMockCompilation=false");
 
         File.Exists(obj0).Should().BeFalse("Clean deletes compiled object file");
         File.Exists(obj0 + ".record").Should().BeFalse("Clean deletes object command record");

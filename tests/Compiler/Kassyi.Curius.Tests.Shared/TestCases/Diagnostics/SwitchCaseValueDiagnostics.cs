@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics.SwitchCaseValues
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics.SwitchCaseValues
 {
-    // GSH0003 for a case value that names no C++ case label: a float constant
+    // CURI0003 for a case value that names no C++ case label: a float constant
     public static partial class SwitchCaseValueKernels
     {
         [GpuKernel]

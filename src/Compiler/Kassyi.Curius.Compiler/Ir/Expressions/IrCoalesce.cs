@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Decisions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>A null-coalescing expression <c>a ?? b</c>.</summary>
 /// <param name="value">The value, evaluated once.</param>

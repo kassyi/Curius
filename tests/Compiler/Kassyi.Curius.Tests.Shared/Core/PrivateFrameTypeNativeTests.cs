@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// The kernels of <see cref="PrivateFrameTypeKernels"/> on the native target (CPU or CUDA): device functions that keep

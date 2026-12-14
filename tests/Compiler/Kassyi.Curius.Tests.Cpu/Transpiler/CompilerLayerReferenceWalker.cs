@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler;
 
 /// <summary>
 /// Collects, per declared type, the types its syntax references by symbol, for <see cref="CompilerLayerGraph"/>.

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>The temporary namers of the C++ writer, in the order <see cref="IrCppNames"/> tries them.</summary>
 internal static class IrCppTemporaryNamers

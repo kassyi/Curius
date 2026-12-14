@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Syntax.HostWrapperCollision;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Syntax.HostWrapperCollision;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 [Category(TestCategory.Syntax)]
 [Collection(TestCollections.GlobalStateSequential)]

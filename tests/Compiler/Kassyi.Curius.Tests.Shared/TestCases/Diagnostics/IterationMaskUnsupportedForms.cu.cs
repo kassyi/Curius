@@ -2,9 +2,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // Forms that call a device function that reads Warp.ActiveMask() without a call expression to pass the iteration mask
 // through: a method group, an operator macro target, a collection initializer Add and a collection builder

@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// A foreach (ref ...) whose loop holds a split point is GSH0039 at its variable: a block barrier, a warp shuffle,
+// A foreach (ref ...) whose loop holds a split point is CURI0039 at its variable: a block barrier, a warp shuffle,
 // Gpu.SyncWarp, Gpu.SyncGrid or a call that may suspend, which is the rule of the cross-barrier checks. A split point
 // outside the loop, or in a lambda or local function of it, does not make the loop one.
 public static partial class RefForEachAroundSplitKernels

@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Kassyi.GSharp.Compiler.Tasks.Toolchains;
+namespace Kassyi.Curius.Compiler.Tasks.Toolchains;
 
 /// <summary>
 /// Finds Visual Studio with <c>vswhere.exe</c>, runs <c>vcvarsall.bat</c> to read the build environment of an

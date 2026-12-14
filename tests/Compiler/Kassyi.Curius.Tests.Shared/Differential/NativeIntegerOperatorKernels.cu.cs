@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Kernels of <c>nint</c> and <c>nuint</c> operators in device code, one operator or compound assignment per kernel.

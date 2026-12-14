@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// Address-range checks between device buffers. Under CUDA unified addressing distinct allocations never share an

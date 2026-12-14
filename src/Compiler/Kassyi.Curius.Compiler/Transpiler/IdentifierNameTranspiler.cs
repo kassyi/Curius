@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Transpiles a simple name (a local, a parameter, a field, a property or a method group) to CUDA C++.
@@ -64,7 +64,7 @@ internal static class IdentifierNameTranspiler
         AppendName(node, symbol, ref context);
     }
 
-    // A Core intrinsic named without its type (using static Kassyi.GSharp.Core.Gpu) maps as Gpu.<name> does (#565);
+    // A Core intrinsic named without its type (using static Kassyi.Curius.Core.Gpu) maps as Gpu.<name> does (#565);
     // so does a Math or MathF member (using static System.Math), which ProhibitedApiRule allows when it is mapped
     // (#899)
     private static bool TryAppendUnqualifiedIntrinsic(ISymbol? symbol, ref TranspileContext context) =>
@@ -158,7 +158,7 @@ internal static class IdentifierNameTranspiler
     }
 
     // The member named by an object initializer (new Vector3(v) { Y = l }) of a type whose members the dialect maps, as
-    // a member access to it would be written (__gsharp_tmp.y)
+    // a member access to it would be written (__curius_tmp.y)
     private static string? TryGetMappedInitializerMember(IdentifierNameSyntax node, ISymbol? symbol,
         ref TranspileContext context) =>
         node.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment &&
@@ -184,7 +184,7 @@ internal static class IdentifierNameTranspiler
             ))
         {
             context.Reporter.Fail(
-                GSharpDiagnostics.StaticMemberAccessNotSupported,
+                CuriusDiagnostics.StaticMemberAccessNotSupported,
                 node,
                 symbol.ContainingType?.Name ?? string.Empty,
                 symbol.Name);

@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.IntegerTrapAndCheckedDifferentialTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Differential.IntegerTrapAndCheckedDifferentialTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for the shift-count masking boundary matrix across negative and &gt;= width counts (#722) and

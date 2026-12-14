@@ -1,14 +1,14 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Sequencing;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
-using Kassyi.GSharp.Compiler.Analysis;
-using static Kassyi.GSharp.Tests.Shared.Transpiler.Ir.IrSequenceTestCases;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Sequencing;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
+using Kassyi.Curius.Compiler.Analysis;
+using static Kassyi.Curius.Tests.Shared.Transpiler.Ir.IrSequenceTestCases;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// The sequences the sequence pass makes for the arguments of calls and struct creations on

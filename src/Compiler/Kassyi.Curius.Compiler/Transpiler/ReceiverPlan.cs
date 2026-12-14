@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The emission plan for the receiver of a struct instance device function call or a reduced extension call.

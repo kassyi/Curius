@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Cpu.Differential;
+namespace Kassyi.Curius.Tests.Cpu.Differential;
 
 /// <summary>
 /// The delegate of a user-defined conversion is checked for null at its call: the operator may return null whatever its

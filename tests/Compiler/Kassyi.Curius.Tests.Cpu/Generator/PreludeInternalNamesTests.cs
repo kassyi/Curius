@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// Keeps the hand-written C++ prelude in sync with the internal names that the C# emitters produce.
@@ -21,7 +21,7 @@ public partial class PreludeInternalNamesTests
     public static TheoryData<string, string> PreludeDeclaredNames()
     {
         var data = new TheoryData<string, string>();
-        foreach (var (path, value, preludeFile) in GSharpInternalNames.All)
+        foreach (var (path, value, preludeFile) in CuriusInternalNames.All)
         {
             if (preludeFile != null)
             {
@@ -39,23 +39,23 @@ public partial class PreludeInternalNamesTests
     public void Prelude_DeclaresInternalName(string path, string identifier)
     {
         Assert.True(
-            ContainsIdentifier(GSharpPreludeResources.Cpp, identifier) ||
-            ContainsIdentifier(GSharpPreludeResources.CppStackThreads, identifier) ||
-            ContainsIdentifier(GSharpPreludeResources.StringView, identifier) ||
-            ContainsIdentifier(GSharpPreludeResources.Cuda, identifier),
+            ContainsIdentifier(CuriusPreludeResources.Cpp, identifier) ||
+            ContainsIdentifier(CuriusPreludeResources.CppStackThreads, identifier) ||
+            ContainsIdentifier(CuriusPreludeResources.StringView, identifier) ||
+            ContainsIdentifier(CuriusPreludeResources.Cuda, identifier),
             $"No prelude declares '{identifier}' ({path}); update Resources/Prelude or InternalNames.yml.");
     }
 
-    // The runtime cannot see GSharpInternalNames, so it spells the exported error accessor itself.
+    // The runtime cannot see CuriusInternalNames, so it spells the exported error accessor itself.
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.HappyPath)]
     public void CpuKernelLoader_LoadsThePreludeErrorAccessor()
     {
-        var loader = File.ReadAllText(RepositoryPaths.Combine("src", "Runtime", "Kassyi.GSharp.Runtime", "Aot", "CpuKernelLoader.cs"));
+        var loader = File.ReadAllText(RepositoryPaths.Combine("src", "Runtime", "Kassyi.Curius.Runtime", "Aot", "CpuKernelLoader.cs"));
 
-        Assert.Contains($"\"{GSharpInternalNames.Prelude.ConsumeLastError}\"", loader);
-        Assert.Contains($"\"{GSharpInternalNames.Prelude.ConsumeLastErrorDetails}\"", loader);
+        Assert.Contains($"\"{CuriusInternalNames.Prelude.ConsumeLastError}\"", loader);
+        Assert.Contains($"\"{CuriusInternalNames.Prelude.ConsumeLastErrorDetails}\"", loader);
     }
 
     [Fact]
@@ -63,33 +63,33 @@ public partial class PreludeInternalNamesTests
     [Scenario(TestScenario.SadPath)]
     public void Preludes_ContainNoLegacyInternalNames()
     {
-        Assert.DoesNotMatch(LegacyInternalNameRegex(), GSharpPreludeResources.Cpp);
-        Assert.DoesNotMatch(LegacyInternalNameRegex(), GSharpPreludeResources.Cuda);
+        Assert.DoesNotMatch(LegacyInternalNameRegex(), CuriusPreludeResources.Cpp);
+        Assert.DoesNotMatch(LegacyInternalNameRegex(), CuriusPreludeResources.Cuda);
     }
 
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.HappyPath)]
-    public void Preludes_DeclareIdenticalGSharpErrorCodeEnumValues()
+    public void Preludes_DeclareIdenticalCuriusErrorCodeEnumValues()
     {
         // The runtime reads a device error code as the C# enum, so both preludes declare exactly its values
         // mutant: SwitchExpression = 11 in Prelude/Types.hpp
-        AssertDeclaresErrorCodes(GSharpPreludeResources.Cpp, "int32_t");
-        AssertDeclaresErrorCodes(GSharpPreludeResources.Cuda, "int");
+        AssertDeclaresErrorCodes(CuriusPreludeResources.Cpp, "int32_t");
+        AssertDeclaresErrorCodes(CuriusPreludeResources.Cuda, "int");
     }
 
-    // enum class GSharpErrorCode : <type> {<line break><name> = <value>,<line break>...<name> = <value><line break>};
+    // enum class CuriusErrorCode : <type> {<line break><name> = <value>,<line break>...<name> = <value><line break>};
     // The prelude generator removes the indentation and keeps the line breaks of the checkout.
     private static void AssertDeclaresErrorCodes(string prelude, string underlyingType)
     {
         var lineBreak = prelude.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
         var entries = string.Join(
             "," + lineBreak,
-            Enum.GetValues<GSharpErrorCode>().Select(static code => $"{code} = {(int)code}")
+            Enum.GetValues<CuriusErrorCode>().Select(static code => $"{code} = {(int)code}")
         );
 
         Assert.Contains(
-            $"enum class GSharpErrorCode : {underlyingType} {{{lineBreak}{entries}{lineBreak}}};",
+            $"enum class CuriusErrorCode : {underlyingType} {{{lineBreak}{entries}{lineBreak}}};",
             prelude,
             StringComparison.Ordinal
         );

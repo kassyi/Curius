@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// A construct that the transpiler could not emit: the diagnostic that describes it, its place in the user's source and

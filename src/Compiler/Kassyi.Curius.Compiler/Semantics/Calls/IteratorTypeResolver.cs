@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Resolves <c>[GpuDeviceFunction]</c> iterator methods (<c>IEnumerable&lt;T&gt;</c> with <c>yield</c>) and their
@@ -42,7 +42,7 @@ internal static class IteratorTypeResolver
 
     /// <summary>
     /// Checks whether <paramref name="elementType"/> is unsupported as the element type <c>T</c> of a GPU iterator and
-    /// returns the diagnostic reason for GSH0070 when unsupported.
+    /// returns the diagnostic reason for CURI0070 when unsupported.
     /// </summary>
     public static bool TryGetUnsupportedElementTypeReason(
         ITypeSymbol elementType,
@@ -148,7 +148,7 @@ internal static class IteratorTypeResolver
 
     /// <summary>
     /// Determines whether <paramref name="expression"/> is an invocation of a <c>[GpuDeviceFunction]</c> whose body
-    /// contains <c>yield</c> (whether valid or rejected by GSH0070).
+    /// contains <c>yield</c> (whether valid or rejected by CURI0070).
     /// </summary>
     public static bool IsIteratorCandidateInvocation(ExpressionSyntax expression, SemanticModel semanticModel) =>
         expression.UnwrapParentheses() is InvocationExpressionSyntax inv &&
@@ -395,7 +395,7 @@ internal static class IteratorTypeResolver
 
     /// <summary>
     /// Determines whether <paramref name="expression"/> is an iterator source in a <c>foreach</c> statement (so
-    /// <c>ForEachNotSupportedRule</c> does not report GSH0007 on it).
+    /// <c>ForEachNotSupportedRule</c> does not report CURI0007 on it).
     /// </summary>
     public static bool IsIteratorForEachSource(ExpressionSyntax expression, SemanticModel semanticModel)
     {

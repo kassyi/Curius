@@ -1,6 +1,6 @@
 // ReSharper disable All
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 /// <summary>
 /// 64-bit Goldilocks prime (<c>P = 2^64 - 2^32 + 1</c>) constants and modular arithmetic device functions.

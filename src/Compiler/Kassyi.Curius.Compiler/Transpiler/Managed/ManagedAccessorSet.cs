@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The <c>[UnsafeAccessor]</c> stubs through which one managed body (a kernel or device function state machine, or a
@@ -12,14 +12,14 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// used; the native code calls it by its C++ name, which has no accessibility. The managed expansion is C#, so it calls
 /// the target through a stub that the runtime binds to the method by name, as <c>UnsafeAccessorKind.StaticMethod</c>
 /// does (.NET 8; the declaring type named by <c>[UnsafeAccessorType]</c>, which also reaches a static or inaccessible
-/// type, .NET 10; Kassyi.GSharp.Core requires .NET 10).
+/// type, .NET 10; Kassyi.Curius.Core requires .NET 10).
 /// </para>
 /// <para>
 /// Each stub is a private nested class of the type that holds the body, generic over the type parameters of the
 /// target's declaring types (the runtime matches them by position, <c>!0</c>, <c>!1</c>, ...), with the extern accessor
 /// and a method <c>Invoke</c> that passes the arguments on:
-/// (<c>__gsharp_stackaccessor_</c> in a stack form)
-/// <c>private static class __gsharp_accessor_&lt;body&gt;_&lt;n&gt;&lt;T&gt; { [UnsafeAccessor(...)] private static extern R Target(object? _, ...); internal static R Invoke(...) =&gt; Target(null, ...); }</c>.
+/// (<c>__curius_stackaccessor_</c> in a stack form)
+/// <c>private static class __curius_accessor_&lt;body&gt;_&lt;n&gt;&lt;T&gt; { [UnsafeAccessor(...)] private static extern R Target(object? _, ...); internal static R Invoke(...) =&gt; Target(null, ...); }</c>.
 /// A backing field stub takes the struct by <c>in</c> and returns its field by reference:
 /// <c>[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "&lt;P&gt;k__BackingField")] private static extern ref F Target(ref S _); internal static ref F Invoke(in S p0) =&gt; ref Target(ref Unsafe.AsRef(in p0));</c>.
 /// </para>
@@ -39,7 +39,7 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
     /// <summary>
     /// The callee of a call of <paramref name="callee"/> through its stub, which calls the method named
     /// <paramref name="targetName"/> (the function itself or its managed version):
-    /// <c>global::&lt;body type&gt;.__gsharp_accessor_&lt;body&gt;_&lt;n&gt;[&lt;type arguments&gt;].Invoke</c>.
+    /// <c>global::&lt;body type&gt;.__curius_accessor_&lt;body&gt;_&lt;n&gt;[&lt;type arguments&gt;].Invoke</c>.
     /// </summary>
     public ExpressionSyntax Spell(IMethodSymbol callee, string targetName) =>
         SpellInvoke(callee.OriginalDefinition, callee.ContainingType, targetName);
@@ -47,7 +47,7 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
     /// <summary>
     /// A reference to the backing field of the auto-property <paramref name="property"/> of the struct that
     /// <paramref name="receiver"/> (storage) names:
-    /// <c>global::&lt;body type&gt;.__gsharp_accessor_&lt;body&gt;_&lt;n&gt;[&lt;type arguments&gt;].Invoke(in &lt;receiver&gt;)</c>,
+    /// <c>global::&lt;body type&gt;.__curius_accessor_&lt;body&gt;_&lt;n&gt;[&lt;type arguments&gt;].Invoke(in &lt;receiver&gt;)</c>,
     /// which returns it by reference.
     /// </summary>
     public ExpressionSyntax SpellBackingField(IPropertySymbol property, ExpressionSyntax receiver)
@@ -77,8 +77,8 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
         if (!_holders.TryGetValue(definition, out var holder))
         {
             var prefix = isStackForm
-                ? GSharpInternalNames.StackModel.AccessorPrefix
-                : GSharpInternalNames.ManagedVersion.AccessorPrefix;
+                ? CuriusInternalNames.StackModel.AccessorPrefix
+                : CuriusInternalNames.ManagedVersion.AccessorPrefix;
             holder = GlobalCppNames.GetKernelDerivedName(prefix, caller) + "_" +
                      _stubs.Count.ToString(CultureInfo.InvariantCulture);
             _holders.Add(definition, holder);
@@ -231,7 +231,7 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
     /// </summary>
     /// <remarks>
     /// [WHY] C# cannot name the struct, and the runtime's <c>[UnsafeAccessorType]</c>, which names an inaccessible type by
-    /// string, does not take value types; reaching it would take reflection, which G# does not emit. A class (static or
+    /// string, does not take value types; reaching it would take reflection, which Curius does not emit. A class (static or
     /// not) is named by string, and an accessible struct by its type, so any other target is reached.
     /// </remarks>
     public static string? GetUnreachableTargetFailure(IMethodSymbol target, INamedTypeSymbol within,

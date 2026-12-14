@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Verifies <see cref="IrSplitLowering"/> and <see cref="IrSpillRewriter.TryApplyLoopCondition"/>: failure precedence,

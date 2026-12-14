@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
-public static partial class GSH_34_ParamsProhibited_HappyPath
+public static partial class CURI_34_ParamsProhibited_HappyPath
 {
     [GpuKernel]
     public static unsafe void KernelWithoutParams(int* items, int length)

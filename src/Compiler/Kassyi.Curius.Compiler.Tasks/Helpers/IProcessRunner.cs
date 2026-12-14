@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.Helpers;
+namespace Kassyi.Curius.Compiler.Tasks.Helpers;
 
 public interface IProcessRunner
 {

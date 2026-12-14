@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Constants;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Constants;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath;
+namespace Kassyi.Curius.Stdlib.GpuMath;
 
 /// <summary>
 /// Represents a GPU execution context managing memory allocation pools, device workspaces, and backend providers for large integer computations.
@@ -36,7 +36,7 @@ public class GpuWorkspace : IGpuResourceScope
     /// <summary>
     /// Gets the active GPU arithmetic execution provider implementation.
     /// </summary>
-    public IGpuExecutionProvider Provider => GSharpKernelProvider.Instance;
+    public IGpuExecutionProvider Provider => CuriusKernelProvider.Instance;
 
     /// <summary>
     /// Gets the dedicated CUDA Stream for this context, used for operations, CUDA Graph playback and captures
@@ -108,8 +108,8 @@ public class GpuWorkspace : IGpuResourceScope
     /// Only a CPU fallback workspace has no status words, and it launches no kernel: its operations compute on the host.
     /// The kernels therefore take the status as a non-nullable array; a null one throws where a kernel reads it.
     /// </remarks>
-    internal GSharpArrayProxy CorrectionStatusProxy =>
-        CorrectionStatus is { } status ? new GSharpArrayProxy(status.DevicePointer, GpuCorrectionStatus.DeviceWords) : default;
+    internal CuriusArrayProxy CorrectionStatusProxy =>
+        CorrectionStatus is { } status ? new CuriusArrayProxy(status.DevicePointer, GpuCorrectionStatus.DeviceWords) : default;
 
     /// <summary>
     /// Gets or sets the bit length threshold for algorithm selection in poly-algorithms like ModPow.
@@ -237,7 +237,7 @@ public class GpuWorkspace : IGpuResourceScope
     /// <c>CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED</c> (NVIDIA bug 7081224). Relaxed mode is not affected.
     /// </param>
     /// <exception cref="InvalidOperationException">Thrown when CUDA context or native workspace allocation fails.</exception>
-    public GpuWorkspace(int maxWords, GpuExecutionEngine engine = GpuExecutionEngine.GSharpAot,
+    public GpuWorkspace(int maxWords, GpuExecutionEngine engine = GpuExecutionEngine.CuriusAot,
         bool useIsolatedContext = false)
     {
         MaxWords = maxWords;
@@ -358,7 +358,7 @@ public class GpuWorkspace : IGpuResourceScope
         List<Exception>? exceptions = disposing ? [] : null;
 
         IDisposable? contextScope = null;
-        if (Engine == GpuExecutionEngine.GSharpAot)
+        if (Engine == GpuExecutionEngine.CuriusAot)
         {
             try
             {
@@ -409,7 +409,7 @@ public class GpuWorkspace : IGpuResourceScope
 
     private void AbortLeakedCapture(List<Exception>? exceptions)
     {
-        if (Engine != GpuExecutionEngine.GSharpAot || _stream == IntPtr.Zero)
+        if (Engine != GpuExecutionEngine.CuriusAot || _stream == IntPtr.Zero)
         {
             return;
         }
@@ -487,7 +487,7 @@ public class GpuWorkspace : IGpuResourceScope
 
             if (IsolatedContext.Handle != IntPtr.Zero)
             {
-                GSharpKernelProvider.Instance.KernelAdvancedMath.Twiddles.Forget(IsolatedContext.Id);
+                CuriusKernelProvider.Instance.KernelAdvancedMath.Twiddles.Forget(IsolatedContext.Id);
                 GpuKernelLoader.DestroyContext(IsolatedContext.Handle);
             }
         }

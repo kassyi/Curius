@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.GSharpInternalNames.StackLinq;
+using static Kassyi.Curius.Compiler.CuriusInternalNames.StackLinq;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
 
 // TakeLast and SkipLast exist only right after an array or span source, so StackLinqFusionRule always folds them into the
 // range of the loop (StackLinqChainExtractor.CountRangeStages); nothing is written inside the loop.

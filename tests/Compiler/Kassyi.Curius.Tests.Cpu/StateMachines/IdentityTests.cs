@@ -3,16 +3,16 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// Tier 2 state-machine lowering tests for duplicated regions (<see cref="LoweringAnnotations.StampRegion{TNode}"/>)
@@ -51,7 +51,7 @@ public class IdentityTests : StateMachineTestBase
             static (localInitNames, fieldNames, _) =>
             {
                 Assert.Empty(localInitNames);
-                Assert.Equal(["tid", "__gsharp_il_1_2_s", "__gsharp_il_2_2_s"], fieldNames);
+                Assert.Equal(["tid", "__curius_il_1_2_s", "__curius_il_2_2_s"], fieldNames);
             });
 
     // A ref struct local is declared again on every resume instead of living in the context class
@@ -73,8 +73,8 @@ public class IdentityTests : StateMachineTestBase
             },
             static (localInitNames, fieldNames, body) =>
             {
-                Assert.Equal(["__gsharp_il_1_3_view", "__gsharp_il_2_3_view"], localInitNames);
-                Assert.Equal(["tid", "__gsharp_il_1_2_s", "__gsharp_il_2_2_s"], fieldNames);
+                Assert.Equal(["__curius_il_1_3_view", "__curius_il_2_3_view"], localInitNames);
+                Assert.Equal(["tid", "__curius_il_1_2_s", "__curius_il_2_2_s"], fieldNames);
 
                 // No context access to a ref struct local is left; every reference is the bare local name
                 Assert.DoesNotContain(
@@ -91,7 +91,7 @@ public class IdentityTests : StateMachineTestBase
                     .Where(static name => name.EndsWith("view", StringComparison.Ordinal))
                     .ToArray();
                 Assert.Equal(
-                    ["__gsharp_il_1_3_view", "__gsharp_il_1_3_view", "__gsharp_il_2_3_view", "__gsharp_il_2_3_view"],
+                    ["__curius_il_1_3_view", "__curius_il_1_3_view", "__curius_il_2_3_view", "__curius_il_2_3_view"],
                     viewAssignments);
 
                 var viewReads = body.DescendantNodes()
@@ -100,7 +100,7 @@ public class IdentityTests : StateMachineTestBase
                     .OfType<IdentifierNameSyntax>()
                     .Select(static name => name.Identifier.ValueText)
                     .ToArray();
-                Assert.Equal(["__gsharp_il_1_3_view", "__gsharp_il_2_3_view"], viewReads);
+                Assert.Equal(["__curius_il_1_3_view", "__curius_il_2_3_view"], viewReads);
             });
 
     // Checks the IteratorInliner half of the boundary: seeded with RegionCount, the highest region a pre-lowering
@@ -134,7 +134,7 @@ public class IdentityTests : StateMachineTestBase
 
         Assert.Empty(failures);
         var endLabel = Assert.IsType<LabeledStatementSyntax>(expanded.Statements[1]);
-        Assert.Equal($"{GSharpInternalNames.Iterator.EndLabelPrefix}{RegionCount + 1}", endLabel.Identifier.ValueText);
+        Assert.Equal($"{CuriusInternalNames.Iterator.EndLabelPrefix}{RegionCount + 1}", endLabel.Identifier.ValueText);
         var stampedRegions = expanded.DescendantNodes()
             .Select(LoweringIdentity.GetRegion)
             .Where(static region => region > 0)

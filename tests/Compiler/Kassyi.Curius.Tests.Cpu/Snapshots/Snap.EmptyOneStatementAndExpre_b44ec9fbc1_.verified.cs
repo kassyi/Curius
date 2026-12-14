@@ -2,7 +2,7 @@
 {
     public void LoweredMethod()
 {
-    switch (__gsharp_state)
+    switch (__curius_state)
     {
         case 0:
         {
@@ -18,7 +18,7 @@
                 x += 2;
             }
 
-            __gsharp_state = -1;
+            __curius_state = -1;
             return;
         }
     }

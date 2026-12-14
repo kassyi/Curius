@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Context parameters for NTT-related operations in Fermat sequences.

@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Semantics;
 using Microsoft.CodeAnalysis;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The calls that a rule of <c>TranspilerRuleRegistry.InvocationRules</c> writes (the <c>out</c> overloads of

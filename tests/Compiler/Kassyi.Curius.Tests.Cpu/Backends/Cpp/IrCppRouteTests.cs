@@ -1,18 +1,18 @@
 #nullable enable
 using System.IO;
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Naming;
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
-using static Kassyi.GSharp.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Naming;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
+using static Kassyi.Curius.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The C++ of a device function written from the IR (<see cref="MethodEmissionPlan.GetIrBodyFor"/>) against the C++ the
@@ -26,7 +26,7 @@ public class IrCppRouteTests(ITestOutputHelper output)
     private const string DifferencesFile = "IrCppRouteDifferences.NativePlain.expected.yml";
     private const int SampleSize = 5;
     private const string NullSpellingKind = "NullSpelling";
-    private const string SessionFailure = "// GSharp Transpilation failed for ";
+    private const string SessionFailure = "// Curius Transpilation failed for ";
 
     private static readonly CppBodyProfile s_plain = CppBodyProfile.For(new StandardCppDialect());
 
@@ -113,7 +113,7 @@ public class IrCppRouteTests(ITestOutputHelper output)
         var compilation = RoslynTestUtility.CreateCompilationAt("/__dummy__/IrCppDeviceFunctions.cs",
             RoslynTestUtility.ReadTestCase(DeviceFunctionCases));
         var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, "Division");
-        ITranspilerDialect dialect = onCuda ? new GSharpCudaDialect() : new StandardCppDialect();
+        ITranspilerDialect dialect = onCuda ? new CuriusCudaDialect() : new StandardCppDialect();
 
         var comparison = IrCppRouteComparer.Compare(compilation, method, dialect, withErrorSiteTable: false);
 
@@ -141,7 +141,7 @@ public class IrCppRouteTests(ITestOutputHelper output)
         var compilation = RoslynTestUtility.CreateCompilationAt("/__dummy__/IrCppDeviceFunctions.cs",
             RoslynTestUtility.ReadTestCase(DeviceFunctionCases));
         var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, "Division");
-        ITranspilerDialect dialect = onCuda ? new GSharpCudaDialect() : new StandardCppDialect();
+        ITranspilerDialect dialect = onCuda ? new CuriusCudaDialect() : new StandardCppDialect();
 
         var comparison = IrCppRouteComparer.Compare(compilation, method, dialect);
 
@@ -193,11 +193,11 @@ public class IrCppRouteTests(ITestOutputHelper output)
         // Two of the seven locals are arrays, which get the empty view (the syntax route writes that for the cast of
         // null alike, so only one of the two lines differs); the other five get the zero value of their type
         var irLines = LinesOf(comparison.Ir.Source);
-        Assert.Equal(2, irLines.Count(static line => line.Contains(" = GSharpArray<int>()", StringComparison.Ordinal)));
+        Assert.Equal(2, irLines.Count(static line => line.Contains(" = CuriusArray<int>()", StringComparison.Ordinal)));
         var written = LinesOnlyIn(comparison.Ir.Source, comparison.Legacy.Source);
         Assert.Equal(6, written.Count);
         Assert.Equal(5, written.Count(static line =>
-            line.Contains(GSharpInternalNames.Prelude.TypedValue + "<", StringComparison.Ordinal)));
+            line.Contains(CuriusInternalNames.Prelude.TypedValue + "<", StringComparison.Ordinal)));
     }
 
     [Fact]
@@ -308,7 +308,7 @@ public class IrCppRouteTests(ITestOutputHelper output)
     public void Generate_KernelEntryWithADeviceAttribute_StaysOnTheLegacyRoute(bool generatedAsKernel)
     {
         var compilation = RoslynTestUtility.CreateCompilation(
-            "using Kassyi.GSharp.Core;\n" +
+            "using Kassyi.Curius.Core;\n" +
             "public static class IrBothAttributes\n" +
             "{\n" +
             "    [GpuKernel, GpuDeviceFunction]\n" +
@@ -328,8 +328,8 @@ public class IrCppRouteTests(ITestOutputHelper output)
     public void Generate_NullSpellingKernels_DeviceFunctionsTakeTheIrRoute()
     {
         var compilation = RoslynTestUtility.CreateCompilation(File.ReadAllText(RepositoryPaths.Combine("tests",
-            "Compiler", "Kassyi.GSharp.Tests.Cpu", "Backends", "Cpp", "IrNullSpellingKernels.cu.cs")));
-        const string Type = "Kassyi.GSharp.Tests.Cpu.Backends.Cpp.IrNullSpellingKernels";
+            "Compiler", "Kassyi.Curius.Tests.Cpu", "Backends", "Cpp", "IrNullSpellingKernels.cu.cs")));
+        const string Type = "Kassyi.Curius.Tests.Cpu.Backends.Cpp.IrNullSpellingKernels";
 
         // The IR writer ran for each of them (observed at its Write stage), and the syntax route did not
         foreach (var name in new[] { "NullableInt", "NullableDouble", "NullDelegates", "NullArrays" })

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// What the CPU launcher knows about the kernel it calls for each thread
@@ -23,6 +23,6 @@ internal enum KernelStepTraits
     /// <summary>The kernel reaches a warp shuffle, so the threads of a warp run in rounds.</summary>
     ReachesWarpShuffle = 8,
 
-    /// <summary>Each GPU thread runs on a native stack of its own (<c>GSharpNativeBarrierModel=Stack</c>).</summary>
+    /// <summary>Each GPU thread runs on a native stack of its own (<c>CuriusNativeBarrierModel=Stack</c>).</summary>
     UsesStack = 16
 }

@@ -1,16 +1,16 @@
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers.Rules;
+namespace Kassyi.Curius.Tests.Shared.Analyzers.Rules;
 
 [Category(TestCategory.Compiler)]
 public class LinqNotSupportedRuleTests
 :  TranspilerTestBase{
 
     [Fact]
-    public void Validate_GSH02_ReportsDiagnostic_OnQueryExpression()
+    public void Validate_CURI02_ReportsDiagnostic_OnQueryExpression()
     {
         // Arrange
         var rule = LinqNotSupportedRule.Instance;
-        var (model, method) = RoslynTestUtility.GetLocalMethodContext(nameof(Dummy_GSH02), "Invalid");
+        var (model, method) = RoslynTestUtility.GetLocalMethodContext(nameof(Dummy_CURI02), "Invalid");
         var node = method.DeclaringSyntaxReferences[0].GetSyntax().DescendantNodes().OfType<QueryExpressionSyntax>().First();
         
         var reportedDiagnostics = new List<Diagnostic>();
@@ -21,14 +21,14 @@ public class LinqNotSupportedRuleTests
 
         // Assert
         var diagnostic = Assert.Single(reportedDiagnostics);
-        Assert.Equal(GSharpDiagnostics.LinqNotSupported.Id, diagnostic.Id);
+        Assert.Equal(CuriusDiagnostics.LinqNotSupported.Id, diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
     }
 
 
 }
 
-class Dummy_GSH02 { 
+class Dummy_CURI02 { 
     public void Valid(System.Collections.Generic.IEnumerable<int> items) {
         foreach(var item in items) { }
     }

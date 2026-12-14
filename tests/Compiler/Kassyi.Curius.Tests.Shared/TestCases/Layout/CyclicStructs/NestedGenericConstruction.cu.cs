@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // Valid C#: V<T> names V<T> in a property, Tr<T> in an array; V<V<int>> and Tr<Tr<int>> hold another construction
 // by value without a cycle

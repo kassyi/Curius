@@ -1,6 +1,6 @@
 ---
-title: "GpuKernelAttribute Class (G#)"
-site: "G# Documentation"
+title: "GpuKernelAttribute Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Marks a C# method as a GPU execution entry point."
@@ -10,8 +10,8 @@ description: "Marks a C# method as a GPU execution entry point."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Marks a C# method as a GPU execution entry point.
 
@@ -39,12 +39,12 @@ GPUs of compute capability 10.7 can give one block up to 327 KB of shared memory
 
 On CUDA, a launch whose `sharedMemBytes` fits the normal limit of the GPU makes the same driver calls with or without the property. A larger launch on a GPU that has an oversized configuration sets the kernel's shared memory mode (`CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE`) once, before its first such launch. On a GPU without one, the property changes nothing.
 
-On the CPU paths (native, managed and `KernelExecution.CSharp`), a launch is checked against the smallest limit among the GPUs that the fatbin of `GSharpTargetArchitectures` may run on. For a kernel with the property, a GPU that has an oversized configuration counts with its oversized limit. The property therefore raises the CPU limit only when every target GPU has an oversized configuration:
+On the CPU paths (native, managed and `KernelExecution.CSharp`), a launch is checked against the smallest limit among the GPUs that the fatbin of `CuriusTargetArchitectures` may run on. For a kernel with the property, a GPU that has an oversized configuration counts with its oversized limit. The property therefore raises the CPU limit only when every target GPU has an oversized configuration:
 
-| `GSharpTargetArchitectures` | GPUs it may run on | Without the property | With the property |
+| `CuriusTargetArchitectures` | GPUs it may run on | Without the property | With the property |
 | :--- | :--- | :--- | :--- |
 | default (`compute_86,sm_86;compute_86,compute_86`) | 8.6 to 12.1 | 101376 (sm_86) | 101376 (sm_86) |
-| `compute_86,sm_86` | 8.6, 8.9 | 101376 (sm_86) | 101376 (sm_86), and warning [GSH0116](../diagnostics/GSH0116.md) |
+| `compute_86,sm_86` | 8.6, 8.9 | 101376 (sm_86) | 101376 (sm_86), and warning [CURI0116](../diagnostics/CURI0116.md) |
 | `compute_100,sm_100` | 10.0, 10.3, 10.7 | 232448 (sm_100) | 232448 (sm_100) |
 | `compute_107,sm_107` or `sm_107a` | 10.7 | 232448 (sm_107) | 334848 (sm_107) |
 
@@ -69,13 +69,13 @@ public bool Cooperative { get; set; }
 ### Defining and Launching a GPU Kernel
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 Console.WriteLine("MathKernels defines VectorAdd as a [GpuKernel].");
 
 public static partial class MathKernels
@@ -92,7 +92,7 @@ public static partial class MathKernels
 }
 ```
 
-G# generates `LaunchVectorAdd` into the `partial` class so host code can invoke the kernel directly. This call needs the G# compiler package in the project (the generator writes the launcher), so it is shown as a separate snippet:
+Curius generates `LaunchVectorAdd` into the `partial` class so host code can invoke the kernel directly. This call needs the Curius compiler package in the project (the generator writes the launcher), so it is shown as a separate snippet:
 
 ```csharp
 // Execution Context: Host (CPU)
@@ -105,11 +105,11 @@ MathKernels.LaunchVectorAdd(a, b, c, gridDimX: 1, blockDimX: 4);
 
 ## Remarks
 
-Methods marked with this attribute are mapped to `__global__` functions in CUDA C++. They are invoked from the CPU (Host) using the G# Runtime.
+Methods marked with this attribute are mapped to `__global__` functions in CUDA C++. They are invoked from the CPU (Host) using the Curius Runtime.
 
 ### Where a Kernel May Be Declared
 
-A kernel runs only through the `Launch{Kernel}` method that G# generates into its class, so `[GpuKernel]` is allowed only on an ordinary `static` method of a class (a `static` class, a record class, or a class nested in a type that is not generic). The class and every type around it must be `partial` ([GSH0036](../diagnostics/GSH0036.md)). G# reports [GSH0111](../diagnostics/GSH0111.md) and generates nothing for a kernel that is:
+A kernel runs only through the `Launch{Kernel}` method that Curius generates into its class, so `[GpuKernel]` is allowed only on an ordinary `static` method of a class (a `static` class, a record class, or a class nested in a type that is not generic). The class and every type around it must be `partial` ([CURI0036](../diagnostics/CURI0036.md)). Curius reports [CURI0111](../diagnostics/CURI0111.md) and generates nothing for a kernel that is:
 
 - an operator, a conversion operator, an accessor, a lambda or a local function;
 - an instance method, or a member of a struct, an interface, a C# 14 extension block or a `file` type;
@@ -125,7 +125,7 @@ The `[GpuKernel]` method signature strictly permits only the following types:
 
 | Category | Allowed | Prohibited |
 | :--- | :--- | :--- |
-| **Primitives** | Value types (`int`, `float`, `bool`, etc.) | Reference types (`class`, `string`, interfaces, delegates, `object`), and arrays of them ([GSH0112](../diagnostics/GSH0112.md)) |
+| **Primitives** | Value types (`int`, `float`, `bool`, etc.) | Reference types (`class`, `string`, interfaces, delegates, `object`), and arrays of them ([CURI0112](../diagnostics/CURI0112.md)) |
 | **Structs** | Blittable `struct` (passed by value, `ref`, `in` / `ref readonly`, or `out`), or structs with 1D array fields (`T[]`) | Structs containing non-array reference types |
 | **Arrays** | 1D Managed Arrays (`T[]`) | Multi-dimensional Arrays (`T[,]`) |
 | **Spans / Buffers** | `Span<T>`, `ReadOnlySpan<T>`, `Memory<T>`, `ReadOnlyMemory<T>`, `ArraySegment<T>`, `ImmutableArray<T>` | N/A |
@@ -138,7 +138,7 @@ The `[GpuKernel]` method signature strictly permits only the following types:
 
 ### Getting Started
 
-- [0. Getting Started with G# (GSharp)](../../00_getting_started/00_index.md)
+- [0. Getting Started with Curius](../../00_getting_started/00_index.md)
 - [3. The "Hello GPU" Tutorial](../../00_getting_started/03_hello_gpu.md)
 
 ### Language Specification
@@ -149,7 +149,7 @@ The `[GpuKernel]` method signature strictly permits only the following types:
 ### Architecture
 
 - [2. Compiler and Runtime Architecture](../../02_architecture/00_index.md)
-- [2. Runtime Execution and AOT Loader Pipeline (`Kassyi.GSharp.Runtime`)](../../02_architecture/02_runtime_loader.md)
+- [2. Runtime Execution and AOT Loader Pipeline (`Kassyi.Curius.Runtime`)](../../02_architecture/02_runtime_loader.md)
 
 ### BCL API > Execution Context
 
@@ -158,4 +158,4 @@ The `[GpuKernel]` method signature strictly permits only the following types:
 ### BCL API > Gpu Class
 
 - [Gpu Class](../gpu_class/00_index.md)
-- [Gpu.GridStrideLoop Method (G#)](../gpu_class/GridStrideLoop.md)
+- [Gpu.GridStrideLoop Method (Curius)](../gpu_class/GridStrideLoop.md)

@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// Verifies what <see cref="DeviceFunctionTraps"/> says a call of a function may raise: nothing (no exception C#
@@ -131,8 +131,8 @@ public class DeviceFunctionTrapsTests
     [InlineData("System.Math", "Clamp", new[] { SpecialType.System_Double, SpecialType.System_Double, SpecialType.System_Double }, true)]
     [InlineData("System.Math", "Clamp", new[] { SpecialType.System_Single, SpecialType.System_Single, SpecialType.System_Single }, true)]
     [InlineData("System.Double", "Clamp", new[] { SpecialType.System_Double, SpecialType.System_Double, SpecialType.System_Double }, true)]
-    [InlineData("Kassyi.GSharp.Core.Gpu", "SyncThreads", new SpecialType[0], false)]
-    [InlineData("Kassyi.GSharp.Core.Gpu", "AddWithCarry", new[] { SpecialType.System_UInt32, SpecialType.System_UInt32, SpecialType.System_UInt64 }, true)]
+    [InlineData("Kassyi.Curius.Core.Gpu", "SyncThreads", new SpecialType[0], false)]
+    [InlineData("Kassyi.Curius.Core.Gpu", "AddWithCarry", new[] { SpecialType.System_UInt32, SpecialType.System_UInt32, SpecialType.System_UInt64 }, true)]
     public void MayThrow_FunctionWithoutBody_ByDeclaration(string type, string name, SpecialType[] parameters,
         bool mayThrow)
     {
@@ -153,7 +153,7 @@ public class DeviceFunctionTrapsTests
     public void MayThrow_ConstructorWithoutBody_ByDeclaration(string type, int parameters, bool mayThrow) =>
         Assert.Equal(mayThrow, DeviceFunctionTraps.MayThrow(GetConstructor(type, parameters), s_compilation));
 
-    // The record of the library says it; a library of an older G# has none, and its functions may throw
+    // The record of the library says it; a library of an older Curius has none, and its functions may throw
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("TakeOne", false)]

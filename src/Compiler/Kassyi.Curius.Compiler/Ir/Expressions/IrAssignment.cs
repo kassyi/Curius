@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Decisions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>A simple assignment <c>t = v</c>, or a ref assignment <c>t = ref v</c>.</summary>
 /// <param name="target">The location assigned (<see cref="IrCategory.Location"/>).</param>

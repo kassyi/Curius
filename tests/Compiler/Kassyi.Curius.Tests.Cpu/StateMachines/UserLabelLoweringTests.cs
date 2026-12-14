@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// Tier 2 tests of how the state machine lowering treats labels of the user (<c>LabeledStatementSplitter</c>,
@@ -27,12 +27,12 @@ public class UserLabelLoweringTests : StateMachineTestBase
             var publish = lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(static i => i.Expression is IdentifierNameSyntax
                 {
-                    Identifier.ValueText: "__gsharp_warp_publish"
+                    Identifier.ValueText: "__curius_warp_publish"
                 });
             var case2 = lowered.LoweredBody.DescendantNodes().OfType<CaseSwitchLabelSyntax>()
                 .First(static c => c.Value is LiteralExpressionSyntax { Token.ValueText: "2" });
             var temp = lowered.LoweredBody.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                .First(static v => v.Identifier.ValueText == "__gsharp_warp_temp_0");
+                .First(static v => v.Identifier.ValueText == "__curius_warp_temp_0");
 
             Assert.True(case1.SpanStart < publish.SpanStart &&
                         publish.SpanStart < case2.SpanStart &&
@@ -149,17 +149,17 @@ public class UserLabelLoweringTests : StateMachineTestBase
             var goto1 = body.DescendantNodes().OfType<GotoStatementSyntax>()
                 .First(static g => g.Expression is IdentifierNameSyntax
                 {
-                    Identifier.ValueText: "__gsharp_label_1_done"
+                    Identifier.ValueText: "__curius_label_1_done"
                 });
             var label1 = body.DescendantNodes().OfType<LabeledStatementSyntax>()
-                .First(static l => l.Identifier.ValueText == "__gsharp_label_1_done");
+                .First(static l => l.Identifier.ValueText == "__curius_label_1_done");
             var goto2 = body.DescendantNodes().OfType<GotoStatementSyntax>()
                 .First(static g => g.Expression is IdentifierNameSyntax
                 {
-                    Identifier.ValueText: "__gsharp_label_2_done"
+                    Identifier.ValueText: "__curius_label_2_done"
                 });
             var label2 = body.DescendantNodes().OfType<LabeledStatementSyntax>()
-                .First(static l => l.Identifier.ValueText == "__gsharp_label_2_done");
+                .First(static l => l.Identifier.ValueText == "__curius_label_2_done");
 
             Assert.True(goto1.SpanStart < label1.SpanStart);
             Assert.True(label1.SpanStart < goto2.SpanStart);

@@ -1,16 +1,16 @@
 #nullable enable
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Building;
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Managed;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Building;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Managed;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Verifies the split pass of the IR as the first pass of the lowering (#1561): the syntax it writes for each form, the
@@ -259,7 +259,7 @@ public class IrSplitLoweringTests
 
         var names = body.DescendantNodes()
             .OfType<IdentifierNameSyntax>()
-            .Where(static node => node.Identifier.ValueText.StartsWith("__gsharp_ref_temp_", StringComparison.Ordinal))
+            .Where(static node => node.Identifier.ValueText.StartsWith("__curius_ref_temp_", StringComparison.Ordinal))
             .ToList();
         Assert.NotEmpty(names);
         Assert.All(names, static node => Assert.True(RefLocals.IsCompilerMade(node), node.Parent?.ToString()));
@@ -300,7 +300,7 @@ public class IrSplitLoweringTests
         var names = hoisted.DescendantNodes()
             .OfType<VariableDeclaratorSyntax>()
             .Select(static declarator => declarator.Identifier.ValueText)
-            .Where(static name => name.StartsWith("__gsharp_", StringComparison.Ordinal))
+            .Where(static name => name.StartsWith("__curius_", StringComparison.Ordinal))
             .ToArray();
         Assert.Contains(outcomes, static outcome => outcome.IsLowered);
         Assert.True(names.Length >= 4, $"Only {names.Length} temporaries: {string.Join(", ", names)}");
@@ -329,8 +329,8 @@ public class IrSplitLoweringTests
         var managedFields = localInits.Concat(regularFields)
             .Select(static field => field.Declarator.Identifier.ValueText)
             .ToArray();
-        Assert.StartsWith(GSharpInternalNames.Lowering.ArgumentTempPrefix, checkName, StringComparison.Ordinal);
-        Assert.Contains(fields, static name => name.StartsWith(GSharpInternalNames.Lowering.CallTempPrefix,
+        Assert.StartsWith(CuriusInternalNames.Lowering.ArgumentTempPrefix, checkName, StringComparison.Ordinal);
+        Assert.Contains(fields, static name => name.StartsWith(CuriusInternalNames.Lowering.CallTempPrefix,
             StringComparison.Ordinal));
         Assert.DoesNotContain(checkName, fields);
         Assert.DoesNotContain(checkName, managedFields);

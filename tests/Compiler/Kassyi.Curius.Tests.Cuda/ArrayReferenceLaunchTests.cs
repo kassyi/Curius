@@ -1,10 +1,10 @@
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Tests.Shared.Differential;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// The CUDA launcher of a kernel that assigns a <c>ref</c> or <c>out</c> array parameter: a launch it rejects on a
@@ -21,7 +21,7 @@ namespace Kassyi.GSharp.Tests.Cuda;
 public sealed class ArrayReferenceLaunchTests
 {
     private const string CaptureRejected =
-        "G#: kernel 'ArrayReferenceLaunchKernels.PickAfterGridSyncKernel' cannot be launched on a stream that is " +
+        "Curius: kernel 'ArrayReferenceLaunchKernels.PickAfterGridSyncKernel' cannot be launched on a stream that is " +
         "being captured into a CUDA Graph: its ref/out parameter 'dst' is read back after the launch. End the " +
         "capture first.";
 
@@ -177,7 +177,7 @@ public sealed class ArrayReferenceLaunchTests
         int[] dst = [5, 6];
         var original = dst;
 
-        (Exception? Thrown, GSharpDeviceErrorSlot? Consumed, uint Epoch) taken;
+        (Exception? Thrown, CuriusDeviceErrorSlot? Consumed, uint Epoch) taken;
         using (LaunchErrorRecords.SharedEpochsAfterForTest(0x7FFFF804u))
         {
             taken = LaunchWhileRecordIsTaken(() =>
@@ -247,7 +247,7 @@ public sealed class ArrayReferenceLaunchTests
 
         Assert.Same(src, dst);
         Assert.True(DeviceErrorSlot.TryConsumeSlot(out var left), "the other launch's error was taken");
-        Assert.Equal((uint)GSharpErrorCode.SwitchExpression, left.Code & GSharpErrorMapper.ErrorCodeMask);
+        Assert.Equal((uint)CuriusErrorCode.SwitchExpression, left.Code & CuriusErrorMapper.ErrorCodeMask);
         Assert.Equal(1u, left.ThreadLinear & 0x3FFu);
     }
 
@@ -286,7 +286,7 @@ public sealed class ArrayReferenceLaunchTests
         return keys;
     }
 
-    private static void AssertFailureTakenElsewhere(Exception? thrown, GSharpDeviceErrorSlot? consumed, uint epoch)
+    private static void AssertFailureTakenElsewhere(Exception? thrown, CuriusDeviceErrorSlot? consumed, uint epoch)
     {
         // The consumption took the record of this launch (its epoch, of the shared range): the switch expression of
         // AssignThenFailKernel failed. The case reached the window it is about.
@@ -295,7 +295,7 @@ public sealed class ArrayReferenceLaunchTests
         Assert.Equal(epoch, consumed.Value.Epoch);
         var slot = consumed.Value;
         var recorded = Assert.IsType<SwitchExpressionException>(
-            GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException: null));
+            CuriusErrorMapper.CreateExceptionFromSlot(in slot, innerException: null));
         Assert.Contains(AssignThenFailSwitchSite, recorded.Message);
         var error = Assert.IsType<InvalidOperationException>(thrown);
         Assert.Equal(LaunchErrorRecords.FailedLaunchRecordTakenMessage(AssignThenFailName), error.Message);
@@ -306,10 +306,10 @@ public sealed class ArrayReferenceLaunchTests
     // synchronization of another launch would (DeviceErrorSlot.TryConsumeSlot) right before the launcher reads it.
     // [WHY] At that point, not on another thread: the order of the consumption and the launcher's read is then fixed,
     // and nothing runs past the end of the test.
-    private static (Exception? Thrown, GSharpDeviceErrorSlot? Consumed, uint Epoch) LaunchWhileRecordIsTaken(
+    private static (Exception? Thrown, CuriusDeviceErrorSlot? Consumed, uint Epoch) LaunchWhileRecordIsTaken(
         Action launch)
     {
-        GSharpDeviceErrorSlot? consumed = null;
+        CuriusDeviceErrorSlot? consumed = null;
         var epoch = 0u;
         using var held = LaunchErrorRecords.HoldEveryRecordForTest();
         using var taken = LaunchErrorRecords.BeforeSharedRecordReadForTest(launchEpoch =>

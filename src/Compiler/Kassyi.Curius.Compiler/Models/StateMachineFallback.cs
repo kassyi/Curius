@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Models;
+namespace Kassyi.Curius.Compiler.Models;
 
 /// <summary>
 /// One kernel or suspending device function that stays on the CPU state machine under a stack switch.

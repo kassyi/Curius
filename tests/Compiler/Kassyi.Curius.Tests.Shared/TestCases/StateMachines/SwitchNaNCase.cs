@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.StateMachines;
+namespace Kassyi.Curius.Tests.Shared.TestCases.StateMachines;
 
 // A float switch flattened for its shuffle with a case float.NaN label: the dispatch tests NaN with temp != temp, since
 // == never matches NaN while C# does

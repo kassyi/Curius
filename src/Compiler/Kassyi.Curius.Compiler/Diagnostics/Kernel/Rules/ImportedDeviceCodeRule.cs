@@ -1,19 +1,19 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
 /// Reports a use of device code of another assembly that the native module cannot import: a <c>[GpuDeviceFunction]</c>,
-/// or a struct's constructor or computed property, whose assembly recorded nothing for it (GSH0088), recorded it for
-/// another G# or failed to transpile it (GSH0089), or gave its C++ name to something else too (GSH0090); and the same for
+/// or a struct's constructor or computed property, whose assembly recorded nothing for it (CURI0088), recorded it for
+/// another Curius or failed to transpile it (CURI0089), or gave its C++ name to something else too (CURI0090); and the same for
 /// every record that its text reaches through the names it refers to, reported at the use with the dependency's name.
 /// </summary>
 /// <remarks>
 /// [WHY] The consumer's native module copies the text that the declaring assembly recorded, and the records that text
 /// refers to (cross-assembly-device-code.md §3.8). Without a usable record the C++ build would fail on an undefined name,
 /// a struct constructor would be emitted as an aggregate initialization that skips its body, or a name would bind to
-/// another assembly's function; the analyzer stops the build with a G# diagnostic instead. The generator reports
+/// another assembly's function; the analyzer stops the build with a Curius diagnostic instead. The generator reports
 /// nothing itself and names the call as usual.
 /// </remarks>
 internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationExpressionSyntax>,
@@ -30,9 +30,9 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     }
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
-        GSharpDiagnostics.DeviceFunctionNotExported,
-        GSharpDiagnostics.DeviceExportUnusable,
-        GSharpDiagnostics.DeviceExportNameCollision);
+        CuriusDiagnostics.DeviceFunctionNotExported,
+        CuriusDiagnostics.DeviceExportUnusable,
+        CuriusDiagnostics.DeviceExportNameCollision);
 
     public void Analyze(InvocationExpressionSyntax node, ref ValidationContext context)
     {
@@ -41,7 +41,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             return;
         }
 
-        // An iterator of another assembly is GSH0003 (it is expanded where it is enumerated, from its body)
+        // An iterator of another assembly is CURI0003 (it is expanded where it is enumerated, from its body)
         var function = (symbol.ReducedFrom ?? symbol).OriginalDefinition;
         if (!function.HasAttribute(KnownAttributes.GpuDeviceFunction) ||
             !DeviceExportTable.IsOutside(function, context.SemanticModel.Compilation) ||
@@ -102,7 +102,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
 
     // A struct used as a type (a local, a parameter, a type argument, an array element, a field of the consumer's own
     // struct): its record is imported by its name (or, when it cannot be, the struct is defined from metadata), so
-    // only a C++ name that two references give to the same path is a problem (GSH0090), reported at the written type
+    // only a C++ name that two references give to the same path is a problem (CURI0090), reported at the written type
     public void Analyze(ParameterSyntax node, ref ValidationContext context)
     {
         if (node.Type is { } type)
@@ -123,7 +123,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         if (FindTypeCollision(type, compilation, index, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default)) is
             ({ } colliding, var imported, { } other))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.DeviceExportNameCollision, typeSyntax.GetLocation(),
+            context.ReportDiagnostic(CuriusDiagnostics.DeviceExportNameCollision, typeSyntax.GetLocation(),
                 FormatName(colliding), imported.AssemblyName, other, imported.Record.Names.CppName);
         }
     }
@@ -196,8 +196,8 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         CheckTypeUse(node.Type, ref context);
     }
 
-    // [WHY] Without a record the transpiler reports the Dispose as GSH0003 (no body in this compilation); with one that
-    // cannot be used (another G#, failed in the dialect) this rule reports it, and the transpiler stays silent
+    // [WHY] Without a record the transpiler reports the Dispose as CURI0003 (no body in this compilation); with one that
+    // cannot be used (another Curius, failed in the dialect) this rule reports it, and the transpiler stays silent
     private static void CheckDisposed(TypeSyntax typeSyntax, Location location, ref ValidationContext context)
     {
         var compilation = context.SemanticModel.Compilation;
@@ -208,7 +208,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         }
     }
 
-    // A struct of another G# assembly (not of Kassyi.GSharp.Core or the BCL, whose types the dialects map)
+    // A struct of another Curius assembly (not of Kassyi.Curius.Core or the BCL, whose types the dialects map)
     private static bool IsImportedStruct(INamedTypeSymbol type, Compilation compilation) =>
         EmittedUserTypes.IsEmittedUserType(type) &&
         !type.ContainingNamespace.IsCoreNamespace() &&
@@ -224,7 +224,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         var displayName = FormatName(named);
         if (!DeviceExportTable.TryFind(symbol, out var imported))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.DeviceFunctionNotExported, location, displayName, assemblyName);
+            context.ReportDiagnostic(CuriusDiagnostics.DeviceFunctionNotExported, location, displayName, assemblyName);
             return;
         }
 
@@ -302,7 +302,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         }
 
         /// <summary>
-        /// Why <paramref name="imported"/> cannot be used in the dialect: another G#, a failed text, or a C++ name that
+        /// Why <paramref name="imported"/> cannot be used in the dialect: another Curius, a failed text, or a C++ name that
         /// another assembly (<paramref name="others"/>, all the records of the name) or the compilation also gives.
         /// </summary>
         public Problem CheckRecord(ImportedDeviceRecord imported, string displayName, bool isCuda,
@@ -311,11 +311,11 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             var assemblyName = imported.AssemblyName;
             if (!imported.IsCompatible)
             {
-                return new Problem(GSharpDiagnostics.DeviceExportUnusable,
+                return new Problem(CuriusDiagnostics.DeviceExportUnusable,
                 [
                     displayName, assemblyName,
-                    $"it was written by another version of G# (record format {imported.FormatVersion}, prelude " +
-                    $"{imported.PreludeHash}; this G#: {DeviceExportRecord.CurrentFormatVersion}, " +
+                    $"it was written by another version of Curius (record format {imported.FormatVersion}, prelude " +
+                    $"{imported.PreludeHash}; this Curius: {DeviceExportRecord.CurrentFormatVersion}, " +
                     $"{DeviceExportRecord.CurrentPreludeHash})"
                 ]);
             }
@@ -323,7 +323,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             if (imported.FailedFor(isCuda))
             {
                 var dialect = isCuda ? "CUDA" : "C++";
-                return new Problem(GSharpDiagnostics.DeviceExportUnusable,
+                return new Problem(CuriusDiagnostics.DeviceExportUnusable,
                 [
                     displayName, assemblyName,
                     imported.Record.InternalError.Length > 0
@@ -339,11 +339,11 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             {
                 if (!bothOnStacks)
                 {
-                    return new Problem(GSharpDiagnostics.DeviceExportUnusable,
+                    return new Problem(CuriusDiagnostics.DeviceExportUnusable,
                     [
                         displayName, assemblyName,
                         $"'{displayName}' of '{assemblyName}' runs only on the stack models; build the consumer with " +
-                        "GSharpNativeBarrierModel=Stack and GSharpManagedBarrierModel=Stack"
+                        "CuriusNativeBarrierModel=Stack and CuriusManagedBarrierModel=Stack"
                     ]);
                 }
             }
@@ -356,7 +356,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
                          Traits: { Suspends: true, ManagedStateMachine: false }
                      })
             {
-                return new Problem(GSharpDiagnostics.DeviceExportUnusable,
+                return new Problem(CuriusDiagnostics.DeviceExportUnusable,
                 [
                     displayName, assemblyName,
                     $"it waits at a barrier, and the build of '{assemblyName}' did not emit its managed state machine, which the managed form of this call runs (the fallback of the C++ dialect, or the state machine of an exported device function)"
@@ -365,7 +365,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
 
             if (FindCollision(imported, others ?? Find(imported.Record.Names.CppName)) is { } other)
             {
-                return new Problem(GSharpDiagnostics.DeviceExportNameCollision,
+                return new Problem(CuriusDiagnostics.DeviceExportNameCollision,
                     [displayName, assemblyName, other, imported.Record.Names.CppName]);
             }
 
@@ -401,7 +401,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
                     if (reported.Add(name))
                     {
                         var (display, assembly) = DescribeUnresolved(name, referrer.AssemblyName);
-                        problems.Add(new Problem(GSharpDiagnostics.DeviceFunctionNotExported, [display, assembly]));
+                        problems.Add(new Problem(CuriusDiagnostics.DeviceFunctionNotExported, [display, assembly]));
                     }
 
                     continue;
@@ -485,13 +485,13 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         // sees it (else the assembly whose record refers to it)
         private (string Display, string Assembly) DescribeUnresolved(string name, string referrer)
         {
-            if (!GSharpNameEncoding.TryDecode(name, out var path) || path.Length == 0)
+            if (!CuriusNameEncoding.TryDecode(name, out var path) || path.Length == 0)
             {
                 return (name, referrer);
             }
 
             // The longest prefix of the path that names a type: the function's type, or the type itself
-            var display = LastSegments(path, name.StartsWith(GSharpNameEncoding.FunctionPrefix, StringComparison.Ordinal) ? 2 : 1);
+            var display = LastSegments(path, name.StartsWith(CuriusNameEncoding.FunctionPrefix, StringComparison.Ordinal) ? 2 : 1);
             for (var end = path.Length; end > 0; end = path.LastIndexOf('.', end - 1))
             {
                 if (_compilation.GetTypeByMetadataName(path[..end]) is { ContainingAssembly: { } assembly })

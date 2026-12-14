@@ -1,20 +1,20 @@
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.NativeApi;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Tells the syntax trees that the generators of this assembly added from the user's own and other generated code.
 /// </summary>
 /// <remarks>
 /// The host rules analyze generated code too, since another generator's output can call a kernel or read
-/// <c>ThreadIndex.X</c> on the host. They skip only G#'s own output: its managed kernel bodies call the intrinsics, and
+/// <c>ThreadIndex.X</c> on the host. They skip only Curius's own output: its managed kernel bodies call the intrinsics, and
 /// they run inside a managed launch. Roslyn names a generated tree
 /// <c>[&lt;base directory&gt;/]&lt;generator assembly&gt;/&lt;generator type&gt;/&lt;hint name&gt;</c>, so a tree of
 /// this assembly sits in a directory named after one of its generator types, inside one named after the assembly.
 /// </remarks>
-internal static class GSharpGeneratedTrees
+internal static class CuriusGeneratedTrees
 {
-    private const string AssemblyName = "Kassyi.GSharp.Compiler";
+    private const string AssemblyName = "Kassyi.Curius.Compiler";
 
     // The full names of the generator types of this assembly, as Roslyn writes them into the path
     private const string GpuKernelGeneratorName = AssemblyName + "." + nameof(GpuKernelGenerator);
@@ -22,7 +22,7 @@ internal static class GSharpGeneratedTrees
     private const string CudaImportGeneratorName = AssemblyName + ".NativeApi." + nameof(CudaImportGenerator);
     private const string NativeApiGeneratorName = AssemblyName + ".NativeApi." + nameof(NativeApiGenerator);
 
-    /// <summary>Whether a generator of <c>Kassyi.GSharp.Compiler</c> added <paramref name="tree"/>.</summary>
+    /// <summary>Whether a generator of <c>Kassyi.Curius.Compiler</c> added <paramref name="tree"/>.</summary>
     public static bool IsOwnOutput(SyntaxTree? tree)
     {
         if (tree is null)

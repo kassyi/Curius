@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 // Types of the user that implement IWmmaShape or IWmmaLayout are ordinary structs; only the marker types of Core are
 // WMMA markers and cannot be declared as locals

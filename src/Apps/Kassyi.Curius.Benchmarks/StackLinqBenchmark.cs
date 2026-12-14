@@ -1,9 +1,9 @@
 using System.Linq;
 using ZLinq;
 
-#pragma warning disable RS0030 // System.Linq is banned in G# but required here for benchmark comparison
+#pragma warning disable RS0030 // System.Linq is banned in Curius but required here for benchmark comparison
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 [MemoryDiagnoser]
 public class StackLinqBenchmark

@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// What the race detector of a block state held when a grid ended, for the tests that capture the launches of the managed

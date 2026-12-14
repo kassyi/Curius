@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>Classifies how a C# struct transfers between host and device memory.</summary>
 public static class TransferClassifier
 {
     /// <summary>
     /// Describes the first difference between the host and device layouts of a <see cref="TransferClass.Convert"/>
-    /// struct or of a converted <c>Nullable&lt;T&gt;</c>, as the <c>{1}</c> of GSH0080 (<c>field 'V' is at offset 4 on
+    /// struct or of a converted <c>Nullable&lt;T&gt;</c>, as the <c>{1}</c> of CURI0080 (<c>field 'V' is at offset 4 on
     /// the host and 8 on the device</c>, <c>the value is at offset 4 on the host and 8 on the device</c>).
     /// </summary>
     public static string DescribeLayoutDifference(ITypeSymbol type, ITranspilerDialect dialect) =>

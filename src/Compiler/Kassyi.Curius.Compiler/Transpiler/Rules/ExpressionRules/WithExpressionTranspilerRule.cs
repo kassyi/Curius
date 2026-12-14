@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles <c>value with { X = a, Y = b }</c> on a struct into an immediately invoked C++ lambda that copies the value once,
@@ -14,7 +14,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 /// <para>
 /// A field or auto-property is assigned directly on the copy, and a computed property with a <c>set</c> or <c>init</c>
 /// body is assigned through the setter member function emitted by <c>StructPropertyEmitter</c>
-/// (<see cref="PropertyAccessorCall"/>). A <c>with</c> on a class would allocate and is reported (GSH0003).
+/// (<see cref="PropertyAccessorCall"/>). A <c>with</c> on a class would allocate and is reported (CURI0003).
 /// </para>
 /// <para><b>Thread Safety:</b> This rule is stateless and thread-safe.</para>
 /// <para><b>Execution Target:</b> Host-only (Roslyn compiler environment).</para>
@@ -34,7 +34,7 @@ public sealed class WithExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
 
         if (!type.IsValueType)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.WithOnReferenceType);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.WithOnReferenceType);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
         }
@@ -45,7 +45,7 @@ public sealed class WithExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
             if (expression is AssignmentExpressionSyntax { Left: { } left } &&
                 GpuCodeConstraints.GetWithMemberProblem(context.Query.SemanticModel.GetSymbol(left)) is { } problem)
             {
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, left, problem);
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, left, problem);
                 supported = false;
             }
         }
@@ -56,17 +56,17 @@ public sealed class WithExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
             return;
         }
 
-        // ([&]() { <type> __gsharp_tmp = <value>; __gsharp_tmp.<member> = <rhs>; ... return __gsharp_tmp; }())
+        // ([&]() { <type> __curius_tmp = <value>; __curius_tmp.<member> = <rhs>; ... return __curius_tmp; }())
         using (context.Emitter.Writer.ImmediatelyInvokedLambda())
         {
             context.Emitter.Dialect.AppendType(ref context, type);
-            context.Emitter.Writer.Append($" {GSharpInternalNames.Lowering.AggregateTemp} = ");
+            context.Emitter.Writer.Append($" {CuriusInternalNames.Lowering.AggregateTemp} = ");
             context.Visitor.Visit(node.Expression);
             context.Emitter.Writer.AppendLine(";");
 
             ObjectInitializerAssignments.Append(node.Initializer, lineBreaks: true, ref context);
 
-            context.Emitter.Writer.AppendLine($"return {GSharpInternalNames.Lowering.AggregateTemp};");
+            context.Emitter.Writer.AppendLine($"return {CuriusInternalNames.Lowering.AggregateTemp};");
         }
     }
 }

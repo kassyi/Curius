@@ -2,10 +2,10 @@
 
 using System;
 using System.Threading;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 [StructLayout(LayoutKind.Sequential)]
 public struct AtomicTestStruct

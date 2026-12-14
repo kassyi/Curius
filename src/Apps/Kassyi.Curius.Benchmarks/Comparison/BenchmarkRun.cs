@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.Comparison;
+namespace Kassyi.Curius.Benchmarks.Comparison;
 
 /// <summary>
 /// The measurements of one benchmark and job, read from a BenchmarkDotNet <c>*-report-full.json</c>.

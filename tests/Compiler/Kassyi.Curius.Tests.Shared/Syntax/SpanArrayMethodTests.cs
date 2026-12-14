@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Tests.Shared.Differential;
-using static Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteTestHelpers;
+using Kassyi.Curius.Tests.Shared.Differential;
+using static Kassyi.Curius.Tests.Shared.Syntax.SpanWriteTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Differential and property tests for <c>System.Array</c> Fill, Clear, Reverse, Copy, and Sort (#731).

@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures;
 
 /// <summary>
 /// Shared check of the C# 10 to 12 feature tests: a kernel writes the value of a feature twice, as a device function

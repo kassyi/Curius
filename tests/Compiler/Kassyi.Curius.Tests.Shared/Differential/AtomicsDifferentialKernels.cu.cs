@@ -1,8 +1,8 @@
 // ReSharper disable All
 using System.Threading;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Unmanaged packet struct used to verify atomic operations targeting struct fields (<c>ref packets[i].Counter</c>,

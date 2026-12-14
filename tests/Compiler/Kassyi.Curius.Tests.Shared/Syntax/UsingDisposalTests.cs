@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// A <c>using</c> in device code disposes its resource on every exit of its scope, in the order C# does. Each kernel

@@ -1,8 +1,8 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using System.Numerics;
 
-namespace Kassyi.GSharp.Tests
+namespace Kassyi.Curius.Tests
 {
     public static partial class BitOpsTestKernels
     {

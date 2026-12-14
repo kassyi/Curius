@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.GpuBigIntCoreTestHelpers;
+using static Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.GpuBigIntCoreTestHelpers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Collection(TestCollections.GlobalStateSequential)]
@@ -19,7 +19,7 @@ public class GpuBigIntCoreNumberTheoryTests
     {
         CudaCapability.EnsureGpuAvailable();
         // Issue #112 & #117: Test large GCD to trigger pipeline stalls / TDR issues.
-        using var ctx = new GpuWorkspace(128, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(128, GpuExecutionEngine.CuriusAot);
 
         var arrA = GenerateRandomArray(128, 42); // 4096-bit number
         var arrB = GenerateRandomArray(128, 43);
@@ -65,7 +65,7 @@ public class GpuBigIntCoreNumberTheoryTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void Gcd_RandomLargeOperands_MatchesBigIntegerGcd(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -93,7 +93,7 @@ public class GpuBigIntCoreNumberTheoryTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void Gcd_EmptyCollection_ThrowsException(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -112,19 +112,19 @@ public class GpuBigIntCoreNumberTheoryTests
 
     [SkippableTheory]
     // Happy path
-    [InlineData(GpuExecutionEngine.GSharpAot, 48u, 18u)]
+    [InlineData(GpuExecutionEngine.CuriusAot, 48u, 18u)]
     // Edge cases: 0
-    [InlineData(GpuExecutionEngine.GSharpAot, 0u, 0u)]
-    [InlineData(GpuExecutionEngine.GSharpAot, 0u, 10u)]
-    [InlineData(GpuExecutionEngine.GSharpAot, 10u, 0u)]
+    [InlineData(GpuExecutionEngine.CuriusAot, 0u, 0u)]
+    [InlineData(GpuExecutionEngine.CuriusAot, 0u, 10u)]
+    [InlineData(GpuExecutionEngine.CuriusAot, 10u, 0u)]
     // Edge cases: 1
-    [InlineData(GpuExecutionEngine.GSharpAot, 1u, 1u)]
-    [InlineData(GpuExecutionEngine.GSharpAot, 1u, 100u)]
-    [InlineData(GpuExecutionEngine.GSharpAot, 100u, 1u)]
+    [InlineData(GpuExecutionEngine.CuriusAot, 1u, 1u)]
+    [InlineData(GpuExecutionEngine.CuriusAot, 1u, 100u)]
+    [InlineData(GpuExecutionEngine.CuriusAot, 100u, 1u)]
     // Edge cases: MaxValue and Alternating Bits
-    [InlineData(GpuExecutionEngine.GSharpAot, uint.MaxValue, uint.MaxValue)]
-    [InlineData(GpuExecutionEngine.GSharpAot, uint.MaxValue, 1u)]
-    [InlineData(GpuExecutionEngine.GSharpAot, 0x80000000u, 0x55555555u)]
+    [InlineData(GpuExecutionEngine.CuriusAot, uint.MaxValue, uint.MaxValue)]
+    [InlineData(GpuExecutionEngine.CuriusAot, uint.MaxValue, 1u)]
+    [InlineData(GpuExecutionEngine.CuriusAot, 0x80000000u, 0x55555555u)]
     public void Gcd_SingleWordOperands_ReturnsExpectedGcd(GpuExecutionEngine engine, uint valA, uint valB)
     {
         CudaCapability.EnsureGpuAvailable();

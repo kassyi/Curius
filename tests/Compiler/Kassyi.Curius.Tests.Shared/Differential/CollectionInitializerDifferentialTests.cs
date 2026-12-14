@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for collection initializers in GPU code: every element reaches the <c>Add</c> that C# binds, in

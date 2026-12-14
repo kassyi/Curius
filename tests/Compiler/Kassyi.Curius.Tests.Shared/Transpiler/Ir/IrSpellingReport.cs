@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// What <see cref="IrCppSpellingComparer"/> found for one method or, after <see cref="Add"/>, for many: for each key of

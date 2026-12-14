@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// Represents an arbitrary-precision GPU big number backed by a <see cref="GpuBigUInt"/> magnitude buffer in device memory,

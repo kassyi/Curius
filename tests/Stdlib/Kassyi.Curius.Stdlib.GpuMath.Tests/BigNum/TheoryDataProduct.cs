@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Builds <see cref="TheoryData"/> tables from Cartesian products so parameterized tests share one loop shape.

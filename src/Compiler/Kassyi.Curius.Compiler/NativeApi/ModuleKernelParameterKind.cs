@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>How a module (kernel) launcher passes a parameter to the kernel.</summary>
 internal enum ModuleKernelParameterKind

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Hashing;
+using Kassyi.Curius.Hashing;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 [Category(TestCategory.Unit)]
 public class Fnv1A64Tests

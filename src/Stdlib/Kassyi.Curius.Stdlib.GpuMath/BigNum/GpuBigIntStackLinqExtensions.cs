@@ -1,7 +1,7 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-#pragma warning disable GSH0005 // GpuBigIntExpr Direct Assignment
+#pragma warning disable CURI0005 // GpuBigIntExpr Direct Assignment
 
 /// <summary>
 /// Provides extension methods for zero-allocation stack-based LINQ operations on GPU BigNum types.
@@ -602,4 +602,4 @@ public static class GpuBigIntStackLinqExtensions
         source.AsParallel().Average();
 }
 
-#pragma warning restore GSH0005 // GpuBigIntExpr Direct Assignment
+#pragma warning restore CURI0005 // GpuBigIntExpr Direct Assignment

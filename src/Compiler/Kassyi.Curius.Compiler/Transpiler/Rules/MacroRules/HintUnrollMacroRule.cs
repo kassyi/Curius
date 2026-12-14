@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
 
 /// <summary>
 /// Transpiles <c>Gpu.Hint.Unroll</c> invocations into CUDA <c>#pragma unroll</c> directives preceding loop constructs.
@@ -18,7 +18,7 @@ internal sealed class HintUnrollMacroRule : IMacroTranspilerRule
 
         if (GpuCodeConstraints.GetUnrolledLoop(statement) == null)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnrollHintMustPrecedeLoop, invocation);
+            context.Reporter.Fail(CuriusDiagnostics.UnrollHintMustPrecedeLoop, invocation);
             return true;
         }
 
@@ -29,7 +29,7 @@ internal sealed class HintUnrollMacroRule : IMacroTranspilerRule
             var factorExpr = args[0].Expression;
             if (!GpuCodeConstraints.TryGetUnrollFactor(factorExpr, context.Query.SemanticModel, out factor))
             {
-                context.Reporter.Fail(GSharpDiagnostics.UnrollFactorMustBeNonNegativeConstant, factorExpr);
+                context.Reporter.Fail(CuriusDiagnostics.UnrollFactorMustBeNonNegativeConstant, factorExpr);
                 return true;
             }
         }

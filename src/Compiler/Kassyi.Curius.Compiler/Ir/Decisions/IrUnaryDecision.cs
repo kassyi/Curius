@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>What the decision pass decided for an <see cref="Expressions.IrUnary"/>.</summary>
 /// <param name="folded">The constant or negated literal value when folded, or <see langword="null"/>.</param>

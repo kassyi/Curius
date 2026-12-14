@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Statements;
+namespace Kassyi.Curius.Compiler.Ir.Statements;
 
 /// <summary>An expression evaluated for its effects.</summary>
 /// <param name="expression">The expression.</param>

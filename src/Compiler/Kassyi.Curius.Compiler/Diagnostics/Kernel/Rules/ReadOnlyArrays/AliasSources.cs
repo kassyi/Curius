@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
 
 /// <summary>
 /// What each variable that can hold an array (<see cref="AliasKey"/>) is given in a method body. The readable values

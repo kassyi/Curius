@@ -1,7 +1,7 @@
 #nullable enable
 using System.Globalization;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// The seeds of a differential test: 0 to 8, fixed in code, plus one seed derived from <c>TEST_SEED</c> when

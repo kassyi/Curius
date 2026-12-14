@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 public class PoolStressTests
 :  TranspilerTestBase{
@@ -16,7 +16,7 @@ public class PoolStressTests
         {
             try
             {
-                using var visitor = RoslynToCudaVisitor.Rent(new Kassyi.GSharp.Compiler.Dialects.GSharpCudaDialect(), semanticModel, null);
+                using var visitor = RoslynToCudaVisitor.Rent(new Kassyi.Curius.Compiler.Dialects.CuriusCudaDialect(), semanticModel, null);
 
                 Assert.Empty(visitor.Context.Query.UsedStructs);
                 Assert.Empty(visitor.Context.Emitter.LocalVariableOverrides);

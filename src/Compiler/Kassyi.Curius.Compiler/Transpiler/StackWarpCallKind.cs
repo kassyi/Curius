@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>What the native stack form adds to a call (<see cref="StackWarpEmitter.Plan"/>).</summary>
 internal enum StackWarpCallKind

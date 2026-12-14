@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// The string view header is part of a native module when the device code of the module, kernels included, names the
@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Tests.Shared.Generator;
 [Category(TestCategory.Compiler)]
 public class OnDemandPreludeModuleTests
 {
-    private const string Definition = "struct __gsharp_string {";
+    private const string Definition = "struct __curius_string {";
 
     private static readonly string s_kernelOnly = RoslynTestUtility.ReadTestCase("Generator/KernelOnlyStrings.cu.cs");
 
@@ -37,7 +37,7 @@ public class OnDemandPreludeModuleTests
     {
         var (_, output, _) = GeneratorTestRunner.RunGenerator(s_kernelOnly, dialect);
         var prelude = output.SyntaxTrees
-            .Single(t => t.FilePath.EndsWith($"GSharpShared{dialect}Prelude.g.cs", StringComparison.Ordinal))
+            .Single(t => t.FilePath.EndsWith($"CuriusShared{dialect}Prelude.g.cs", StringComparison.Ordinal))
             .ToString();
 
         Assert.Contains(Definition, prelude, StringComparison.Ordinal);
@@ -64,7 +64,7 @@ public class OnDemandPreludeModuleTests
     {
         var module = WriteAotSource(s_callerInfoBcl, dialect, extension);
 
-        Assert.DoesNotContain("__gsharp_string_of", module, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_string_of", module, StringComparison.Ordinal);
         Assert.DoesNotContain(Definition, module, StringComparison.Ordinal);
     }
 
@@ -79,7 +79,7 @@ public class OnDemandPreludeModuleTests
                 { "build_property.MSBuildProjectDirectory", tempDir }
             };
             GeneratorTestRunner.RunGenerator(source, dialect, options);
-            return File.ReadAllText(Path.Combine(tempDir, $"Kassyi.GSharp.Kernels_MegaTestCompilationBase{extension}"));
+            return File.ReadAllText(Path.Combine(tempDir, $"Kassyi.Curius.Kernels_MegaTestCompilationBase{extension}"));
         }
         finally
         {

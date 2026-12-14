@@ -1,12 +1,12 @@
 #nullable enable
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Lowering;
 using Microsoft.CodeAnalysis.Text;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Runs the first round of the lowering with the split pass of the IR in front of the syntax passes

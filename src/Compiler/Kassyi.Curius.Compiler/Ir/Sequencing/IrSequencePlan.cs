@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
+namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>
 /// The plan of one form: the operands that go into temporaries, in the C# order of evaluation. A form that needs no

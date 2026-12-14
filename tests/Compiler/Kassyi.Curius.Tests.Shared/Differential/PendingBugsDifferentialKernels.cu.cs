@@ -1,10 +1,10 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential kernels for open issues (#904) and regression coverage (#1080, #1091, StackLinq Take(0)).

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// What the post-order walk of <see cref="ExpressionWalk"/> asks of the expression tree it evaluates: the signed tree

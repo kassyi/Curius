@@ -1,11 +1,11 @@
 #nullable enable
-global using static Kassyi.GSharp.Tests.Shared.LanguageFeatures.GlobalUsingHelpers;
-global using GlobalAliasPoint = Kassyi.GSharp.Tests.Shared.LanguageFeatures.GlobalUsingPoint;
+global using static Kassyi.Curius.Tests.Shared.LanguageFeatures.GlobalUsingHelpers;
+global using GlobalAliasPoint = Kassyi.Curius.Tests.Shared.LanguageFeatures.GlobalUsingPoint;
 
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures;
 
 public readonly record struct ReadonlyRecordPoint(int X, int Y);
 

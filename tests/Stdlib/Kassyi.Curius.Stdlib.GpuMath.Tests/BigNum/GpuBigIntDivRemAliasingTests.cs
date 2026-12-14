@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Division, modulo and square root whose output is one of their inputs (#636, design gpumath-m1-misc 4.2.3): as GMP's
@@ -22,7 +22,7 @@ public sealed class GpuBigIntDivRemAliasingTests : IDisposable
     public GpuBigIntDivRemAliasingTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;

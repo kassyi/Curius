@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// A value with operator macros for <c>&amp;</c> and <c>|</c> and its own <c>operator true</c> and

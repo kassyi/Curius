@@ -1,12 +1,12 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class AllocationAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(
-            GSharpDiagnostics.UnguardedMultiAllocation,
-            GSharpDiagnostics.StaticDisposableAllocation
+            CuriusDiagnostics.UnguardedMultiAllocation,
+            CuriusDiagnostics.StaticDisposableAllocation
         );
 
     public override void Initialize(AnalysisContext context)
@@ -29,7 +29,7 @@ public class AllocationAnalyzer : DiagnosticAnalyzer
         field.TryGetDeclaringSyntax<VariableDeclaratorSyntax>(out var syntax);
         if (syntax?.Initializer?.Value is BaseObjectCreationExpressionSyntax)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.StaticDisposableAllocation,
+            context.ReportDiagnostic(CuriusDiagnostics.StaticDisposableAllocation,
                 syntax.GetLocation());
         }
     }
@@ -70,7 +70,7 @@ public class AllocationAnalyzer : DiagnosticAnalyzer
 
         if (allocationCount >= 2 && !hasTry)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnguardedMultiAllocation,
+            context.ReportDiagnostic(CuriusDiagnostics.UnguardedMultiAllocation,
                 ctor.Identifier.GetLocation());
         }
     }

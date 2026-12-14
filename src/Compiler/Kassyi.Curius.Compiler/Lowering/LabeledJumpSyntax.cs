@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Syntax-only lookup of the target of a <c>break</c> or <c>continue</c> statement, with or without a label (#1990).

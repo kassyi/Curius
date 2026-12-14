@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// The states of a flattened body that <see cref="StateLabelPlanner.Plan"/> found: the top-level labels that start a
@@ -22,7 +22,7 @@ internal sealed class StatePlan(
 
     /// <summary>
     /// The gotos that reach an inner label of chained labels from another state, which the state machine cannot jump
-    /// (GSH0121, or GSH0040 across a barrier): the generator reports the first, the analyzer the second, and the
+    /// (CURI0121, or CURI0040 across a barrier): the generator reports the first, the analyzer the second, and the
     /// managed output of the method is not written.
     /// </summary>
     public ImmutableArray<ChainedLabelGoto> GotosToChainedLabelsAcrossStates { get; init; } =

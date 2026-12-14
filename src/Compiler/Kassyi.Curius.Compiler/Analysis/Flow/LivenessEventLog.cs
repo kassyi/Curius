@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The events that <see cref="LivenessRecorder"/> records: the index of each local, the events of each node, and the

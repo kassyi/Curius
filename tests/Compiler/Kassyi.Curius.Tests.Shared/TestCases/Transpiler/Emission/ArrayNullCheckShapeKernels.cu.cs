@@ -1,8 +1,8 @@
 #nullable enable
 #pragma warning disable CS8600, CS8601, CS8602, CS8604 // Nullable arrays flow into non-nullable places on purpose
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 public struct NullCheckHolder
 {
@@ -15,7 +15,7 @@ public struct ProvenHolder
     public int[] Data;
 }
 
-// Which array reads get the null check (__gsharp_array_ref, #706): a receiver that may be null does, a kernel array
+// Which array reads get the null check (__curius_array_ref, #706): a receiver that may be null does, a kernel array
 // parameter included; a stack array local and a span do not
 [SkipSnapshotConsistency("Array null checks checked by EmissionShapeTests")]
 public static partial class ArrayNullCheckShapeKernels

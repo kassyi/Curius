@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
 public static class MacroOps_UserDefinedOpTest
 {
@@ -43,7 +43,7 @@ public struct HostVec_UserDefinedOpTest
         new HostVec_UserDefinedOpTest { X = a.X + 1, Y = a.Y + 1 };
 }
 
-public static partial class GSH_62_UserDefinedOperator_HappyPath
+public static partial class CURI_62_UserDefinedOperator_HappyPath
 {
     [GpuKernel]
     public static void PrimitiveArithmeticKernel(float[] data)

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
 // - The model cuts where the step says: h is a / beta^(n-1) (at most n + 1 words), q is h * r / beta^(n+1), and the

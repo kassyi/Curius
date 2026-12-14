@@ -1,13 +1,13 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
-/// The kernels and device functions that G# does not compile as they are written because they are async, or hold an
+/// The kernels and device functions that Curius does not compile as they are written because they are async, or hold an
 /// async local function, lambda or anonymous method: the builder of the task type is never run, and no copy of the
 /// body (native, CUDA, managed, state machine, stack form) can give the value that C# gives.
 /// </summary>
 /// <remarks>
 /// The generator, the analyzer and the managed path ask <see cref="IsLeftOut"/>, so the answer is one. A method that
-/// is left out gets GSH0046 at each place <see cref="FindLocations"/> names and an <c>#error</c> in both dialects
+/// is left out gets CURI0046 at each place <see cref="FindLocations"/> names and an <c>#error</c> in both dialects
 /// (<see cref="DeviceMethodResults.LeftOutAsync"/>); no copy is written, so a <c>#pragma</c> that hides the diagnostic
 /// does not bring back a function without a return value. Lowering an async function without <c>await</c> through its
 /// builder is #2588 (Lower await-less async device functions through their AsyncMethodBuilder); until it exists the
@@ -51,7 +51,7 @@ internal static class AsyncDefinitions
             .Any(IsAsyncFunction);
 
     /// <summary>
-    /// Where GSH0046 is reported for the left-out <paramref name="method"/>: the name of the method or local function,
+    /// Where CURI0046 is reported for the left-out <paramref name="method"/>: the name of the method or local function,
     /// the <c>async</c> keyword of a lambda or anonymous method.
     /// </summary>
     public static ImmutableArray<Location> FindLocations(IMethodSymbol method)

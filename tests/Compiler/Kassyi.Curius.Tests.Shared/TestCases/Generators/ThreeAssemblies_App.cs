@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // The application calls the second library only
 namespace XasmApp

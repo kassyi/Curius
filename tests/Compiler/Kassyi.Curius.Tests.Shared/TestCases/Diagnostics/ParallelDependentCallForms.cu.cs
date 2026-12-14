@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
-using static Kassyi.GSharp.Tests.TestCases.Diagnostics.ParallelFormsHelpers;
+using Kassyi.Curius.Core;
+using static Kassyi.Curius.Tests.TestCases.Diagnostics.ParallelFormsHelpers;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public static class ParallelFormsHelpers
 {

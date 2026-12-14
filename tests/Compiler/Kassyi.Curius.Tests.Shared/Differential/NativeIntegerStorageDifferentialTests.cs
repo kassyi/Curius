@@ -2,11 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests of <c>nint</c> and <c>nuint</c> as a constant, a struct field, an element of a span and an index

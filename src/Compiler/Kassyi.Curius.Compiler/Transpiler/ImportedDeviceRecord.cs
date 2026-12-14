@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>A record read from a referenced assembly, with what the consumer checks before using it.</summary>
 /// <param name="Record">The record.</param>
@@ -14,7 +14,7 @@ internal readonly record struct ImportedDeviceRecord(
     string PreludeHash)
 {
     /// <summary>
-    /// Whether the text was written by this G#: the same record layout, preludes and internal names
+    /// Whether the text was written by this Curius: the same record layout, preludes and internal names
     /// (<see cref="DeviceExportRecord.CurrentPreludeHash"/>).
     /// </summary>
     public bool IsCompatible =>

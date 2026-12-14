@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// The two halves of a warp collective in the CPU state machine (<see cref="StateMachineLowerer"/>): the publish of the
@@ -6,7 +6,7 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// </summary>
 internal static class WarpShuffleSyntax
 {
-    // __gsharp_warp_publish(__gsharp_root, __gsharp_ctx, <site>, <mask or 0>, <val or 0>, "<name>", "<place>");
+    // __curius_warp_publish(__curius_root, __curius_ctx, <site>, <mask or 0>, <val or 0>, "<name>", "<place>");
     // Warp.ActiveMask() publishes the mask 0: it waits for no lane, and goes on in the next round
     internal static ExpressionStatementSyntax CreatePublish(InvocationExpressionSyntax shuffle,
         WarpShuffleShape shape, int site, string place)
@@ -18,8 +18,8 @@ internal static class WarpShuffleSyntax
             ? GetMaskArgument(shuffle)
             : SyntaxFactory.Argument(IntegerLiteral(0));
         var arguments = SyntaxFactory.SeparatedList<ArgumentSyntax>()
-            .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(GSharpInternalNames.SuspendingCall.Root)))
-            .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(GSharpInternalNames.StateMachine.Context)))
+            .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.SuspendingCall.Root)))
+            .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context)))
             .Add(SyntaxFactory.Argument(IntegerLiteral(site)))
             .Add(mask)
             .Add(value)
@@ -27,7 +27,7 @@ internal static class WarpShuffleSyntax
             .Add(SyntaxFactory.Argument(StringLiteral(place)));
         return SyntaxFactory.ExpressionStatement(
             SyntaxFactory.InvocationExpression(
-                SyntaxFactory.IdentifierName(GSharpInternalNames.Prelude.WarpPublish),
+                SyntaxFactory.IdentifierName(CuriusInternalNames.Prelude.WarpPublish),
                 SyntaxFactory.ArgumentList(arguments)
             )
         );
@@ -55,8 +55,8 @@ internal static class WarpShuffleSyntax
         // The root context owns the published values of the lane, also when the call is in a device function; the frame
         // gives the path and the visit count of this instance
         var newArgs = SyntaxFactory.SeparatedList<ArgumentSyntax>()
-            .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(GSharpInternalNames.SuspendingCall.Root)))
-            .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(GSharpInternalNames.StateMachine.Context)))
+            .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.SuspendingCall.Root)))
+            .Add(SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context)))
             .Add(SyntaxFactory.Argument(IntegerLiteral(site)));
         if (shape.HasMask)
         {
@@ -88,7 +88,7 @@ internal static class WarpShuffleSyntax
 
         newArgs = newArgs.Add(SyntaxFactory.Argument(StringLiteral(place)));
 
-        // __gsharp_warp_shuffle_read_<kind>(__gsharp_root, __gsharp_ctx, <site>, mask, val, delta, width,
+        // __curius_warp_shuffle_read_<kind>(__curius_root, __curius_ctx, <site>, mask, val, delta, width,
         //     "<file>(<line>,<column>)")
         var rewrittenInv = SyntaxFactory.InvocationExpression(
             SyntaxFactory.IdentifierName(shape.ReadFunction),

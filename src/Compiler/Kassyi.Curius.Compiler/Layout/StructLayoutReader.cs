@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>
 /// Reads <c>[StructLayout]</c> (kind, <c>Pack</c>, <c>Size</c>) of a struct and <c>[FieldOffset]</c> of its fields,

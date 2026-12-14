@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Aot;
+using Kassyi.Curius.Compiler.Aot;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// A header of <see cref="NativeModuleAssembler.OnDemandHeaders"/> is added to the prelude of a module only when the
@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Tests.Shared.Generator;
 [Category(TestCategory.Compiler)]
 public class OnDemandPreludeTests
 {
-    private const string Mark = "__gsharp_string";
+    private const string Mark = "__curius_string";
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
@@ -19,7 +19,7 @@ public class OnDemandPreludeTests
         var prelude = NativeModuleAssembler.AppendOnDemandHeaders("PRELUDE", "int f(" + Mark + " text) { return 0; }");
 
         Assert.StartsWith("PRELUDE\n", prelude, StringComparison.Ordinal);
-        Assert.EndsWith(GSharpPreludeResources.StringView, prelude, StringComparison.Ordinal);
+        Assert.EndsWith(CuriusPreludeResources.StringView, prelude, StringComparison.Ordinal);
         Assert.Contains("struct " + Mark + " {", prelude, StringComparison.Ordinal);
     }
 
@@ -31,7 +31,7 @@ public class OnDemandPreludeTests
         var prelude = NativeModuleAssembler.AppendOnDemandHeaders("PRELUDE",
             "int f(System_ValueTuple<int, long long> t) { return t.Item1; }");
 
-        Assert.Equal("PRELUDE\n" + GSharpPreludeResources.ValueTuple, prelude);
+        Assert.Equal("PRELUDE\n" + CuriusPreludeResources.ValueTuple, prelude);
         Assert.Contains("struct System_ValueTuple<T1, T2> {", prelude, StringComparison.Ordinal);
         Assert.Equal("PRELUDE",
             NativeModuleAssembler.AppendOnDemandHeaders("PRELUDE", "int f(System_ValueTupleLike t) { return 0; }"));
@@ -39,8 +39,8 @@ public class OnDemandPreludeTests
 
     [Theory]
     [InlineData("int f(int x) { return x; }")]
-    [InlineData("char16_t c = __gsharp_string_char(u\"ab\", 1);")]
-    [InlineData("int __gsharp_string_x = 0; int y__gsharp_string = 1;")]
+    [InlineData("char16_t c = __curius_string_char(u\"ab\", 1);")]
+    [InlineData("int __curius_string_x = 0; int y__curius_string = 1;")]
     [InlineData("")]
     [Scenario(TestScenario.Boundary)]
     public void AppendOnDemandHeaders_DeviceCodeDoesNotNameTheType_LeavesThePreludeAsItIs(string deviceSource)

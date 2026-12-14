@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 /// <summary>
 /// Disposal of <see cref="GpuBigIntExpr"/> and vector expressions across value-type copies, shared sub-expressions,
@@ -24,7 +24,7 @@ public sealed class ExpressionDisposalTests : IDisposable
     public ExpressionDisposalTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(256, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(256, GpuExecutionEngine.CuriusAot);
         GpuBigIntArray array1 = default;
         GpuBigIntArray array2 = default;
         GpuBigInt scalar = default;

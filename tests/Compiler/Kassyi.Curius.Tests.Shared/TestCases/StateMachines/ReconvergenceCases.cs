@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.StateMachines;
+namespace Kassyi.Curius.Tests.Shared.TestCases.StateMachines;
 
 // Kernels that reach Warp.ActiveMask(). Mark(n) is the first call where the lanes of a thread-dependent branch or loop
 // meet again: the statement after it, or the incrementor of a loop that some lanes continue

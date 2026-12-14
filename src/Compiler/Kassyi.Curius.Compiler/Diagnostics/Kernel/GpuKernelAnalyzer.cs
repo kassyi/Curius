@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Compiler.Targets;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Compiler.Targets;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>Roslyn analyzer that validates C# syntax rules inside GPU kernel and device methods.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -12,7 +12,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
     private const TypeKind ExtensionTypeKind = (TypeKind)14;
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        GSharpDiagnostics.Reported;
+        CuriusDiagnostics.Reported;
 
     public override void Initialize(AnalysisContext context)
     {
@@ -24,13 +24,13 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             // The checks that depend on the dialect see the one the generator emits for
             var dialect = TranspilerDialects.Create(TranspilerDialects.GetName(globalOptions));
             // Exported unless the project turns it off, as the generator reads it
-            var exports = !(globalOptions.TryGetValue("build_property.GSharpExportDeviceCode", out var export) &&
+            var exports = !(globalOptions.TryGetValue("build_property.CuriusExportDeviceCode", out var export) &&
                             string.Equals(export, "false", StringComparison.OrdinalIgnoreCase));
             var bothOnStacks = CpuBarrierModels.Read(globalOptions).BothOnStacks;
             // The launch limits of the target GPUs, resolved once per compilation from the MSBuild property
-            globalOptions.TryGetValue("build_property.GSharpTargetArchitectures", out var architectures);
+            globalOptions.TryGetValue("build_property.CuriusTargetArchitectures", out var architectures);
             var targetLimits = GpuArchitectureLimits.Resolve(architectures);
-            // One GSH0036 per type declaration, however many GPU methods it holds or encloses
+            // One CURI0036 per type declaration, however many GPU methods it holds or encloses
             var reportedTypes = new ConcurrentDictionary<TypeDeclarationSyntax, byte>();
             // One diagnostic per ID and location outside the GPU method that found it: the body of a struct member
             // that several GPU methods write
@@ -89,7 +89,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
     }
 
     // An instance accessor of an extension block (a property of the receiver, `value.Total`) has the receiver as an
-    // implicit first parameter, which the device function forms have no way to declare or to pass: GSH0066, as for an
+    // implicit first parameter, which the device function forms have no way to declare or to pass: CURI0066, as for an
     // instance method of the block (KernelSignatureRule)
     private static void ReportInstanceAccessorOfExtensionBlock(SyntaxNodeAnalysisContext context, IMethodSymbol symbol)
     {
@@ -101,7 +101,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.InstanceDeviceFunctionNotSupported,
+            CuriusDiagnostics.InstanceDeviceFunctionNotSupported,
             ((AccessorDeclarationSyntax)context.Node).Keyword.GetLocation(),
             ExtensionBlocks.GetHostTypeName(symbol),
             symbol.AssociatedSymbol?.Name ?? symbol.Name,
@@ -136,7 +136,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             if (!typeDecl.Modifiers.Any(SyntaxKind.PartialKeyword) && reportedTypes.TryAdd(typeDecl, 0))
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.KernelClassMustBePartial,
+                    CuriusDiagnostics.KernelClassMustBePartial,
                     typeDecl.Identifier.GetLocation(),
                     typeDecl.Identifier.Text);
             }
@@ -163,7 +163,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
 
         // The generator transpiles the defining declaration of a partial method from its implementing declaration,
         // which this analyzer visits on its own. A device function that is a partial method without an implementing
-        // declaration needs nothing either: C# removes its calls, and so does G#. An extern method or a kernel with no
+        // declaration needs nothing either: C# removes its calls, and so does Curius. An extern method or a kernel with no
         // body has nothing to transpile or launch.
         if (methodDeclaration.Body == null && methodDeclaration.ExpressionBody == null)
         {
@@ -171,7 +171,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
                 !(methodSymbol.IsPartialDefinition && !methodSymbol.HasAttribute(KnownAttributes.GpuKernel)))
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.UnsupportedSyntax,
+                    CuriusDiagnostics.UnsupportedSyntax,
                     methodDeclaration.Identifier.GetLocation(),
                     $"GPU function '{methodSymbol.Name}' without a body " +
                     "(an extern method, or a partial kernel without an implementing declaration)");
@@ -205,7 +205,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
     }
 
     // What the generator could not emit for the declaration. It does not transpile an async kernel or device function
-    // (AsyncDefinitions): GSH0046 at each async declaration says so, and what else the transpiler finds in the body is
+    // (AsyncDefinitions): CURI0046 at each async declaration says so, and what else the transpiler finds in the body is
     // reported as before. Nor does it transpile a generic device function that uses its type parameters
     // (GenericDefinitions): one diagnostic at its name says so, instead of one for each use of a type parameter that
     // the transpiler meets
@@ -216,7 +216,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
         {
             AsyncDefinitions.FindLocations(method)
                 .AsStackEnumerable()
-                .Select(static location => Diagnostic.Create(GSharpDiagnostics.AsyncYieldInKernelProhibited, location))
+                .Select(static location => Diagnostic.Create(CuriusDiagnostics.AsyncYieldInKernelProhibited, location))
                 .AddTo(diagnostics);
         }
 
@@ -224,7 +224,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             GenericDefinitions.IsLeftOut(method, model.Compilation))
         {
             diagnostics.Add(Diagnostic.Create(
-                GSharpDiagnostics.GenericDeviceFunctionNotCompiled,
+                CuriusDiagnostics.GenericDeviceFunctionNotCompiled,
                 declaration.Identifier.GetLocation(),
                 method.Name,
                 GenericDefinitions.NotSupportedReason));

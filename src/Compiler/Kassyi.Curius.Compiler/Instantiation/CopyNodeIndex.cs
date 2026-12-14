@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
 /// Numbers the nodes of a generic declaration so that each node of its closed copy names the node it came from: the
@@ -12,7 +12,7 @@ namespace Kassyi.GSharp.Compiler.Instantiation;
 internal static class CopyNodeIndex
 {
     /// <summary>The annotation kind; its data is the node number.</summary>
-    public const string AnnotationKind = "GSharpGenericCopyNode";
+    public const string AnnotationKind = "CuriusGenericCopyNode";
 
     /// <summary>The nodes of <paramref name="declaration"/> in pre-order, itself first.</summary>
     public static SyntaxNode[] List(SyntaxNode declaration) =>

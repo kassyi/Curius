@@ -1,9 +1,9 @@
 using System.Threading;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Validates device-side stream gating (<see cref="CudaStreamGate"/>) and inter-stream event dependencies

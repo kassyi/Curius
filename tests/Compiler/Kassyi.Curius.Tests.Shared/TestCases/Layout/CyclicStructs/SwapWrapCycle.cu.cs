@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // A<T, U> holds A<U, Wrap<T>> (CS0523): the constructions met below A<int, long> are other constructions of A
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

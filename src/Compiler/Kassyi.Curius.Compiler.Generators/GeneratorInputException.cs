@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
 /// An input file of a generator mode that cannot be turned into source. <see cref="Program"/> prints

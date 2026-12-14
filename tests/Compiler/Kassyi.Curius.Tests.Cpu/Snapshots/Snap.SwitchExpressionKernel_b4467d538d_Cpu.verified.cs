@@ -1,23 +1,23 @@
-﻿struct __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel {
-int __gsharp_state = 0;
-__gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel* __gsharp_all_contexts = nullptr;
-bool __gsharp_yielded_for_grid_sync = false;
-bool __gsharp_yielded_for_block_barrier = false;
+﻿struct __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel {
+int __curius_state = 0;
+__curius_context_Kassyi__Curius__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
 };
-extern "C" __declspec(dllexport) void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel(GSharpArray<int> __gsharp_id_0_input, GSharpArray<int> __gsharp_id_1_output, __gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel* __gsharp_ctx){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
-auto* __gsharp_root = __gsharp_ctx;
-switch(__gsharp_state)
+extern "C" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel(CuriusArray<int> __curius_id_0_input, CuriusArray<int> __curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-int __gsharp_id_2_tid = (int)threadIdx.x;
-int __gsharp_id_3_val = __gsharp_array_at(__gsharp_id_0_input, __gsharp_id_2_tid, "G#: a null array is read at ControlFlowKernels.cu.cs(36,19)");
-__gsharp_array_at(__gsharp_id_1_output, __gsharp_id_2_tid, "G#: a null array is read at ControlFlowKernels.cu.cs(37,9)")=([&]() {
-switch(__gsharp_id_3_val)
+int __curius_id_2_tid = (int)threadIdx.x;
+int __curius_id_3_val = __curius_array_at(__curius_id_0_input, __curius_id_2_tid, "Curius: a null array is read at ControlFlowKernels.cu.cs(36,19)");
+__curius_array_at(__curius_id_1_output, __curius_id_2_tid, "Curius: a null array is read at ControlFlowKernels.cu.cs(37,9)")=([&]() {
+switch(__curius_id_3_val)
 {
 case 1: return 10;
 case 2: return 20;
@@ -25,96 +25,96 @@ case 3: return 30;
 default: return 99;
 }
 }());
-__gsharp_state=-1;
+__curius_state=-1;
 return;
 }
 }
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
-extern "C" __declspec(dllexport) void __gsharp_launch_Kassyi__GSharp__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_input, GSharpArray<int> __gsharp_id_1_output)
+extern "C" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_input, CuriusArray<int> __curius_id_1_output)
 {
-__gsharp_host_last_error.Reset();
-GSharpErrorSlot __gsharp_launch_error;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
 #pragma omp parallel
 {
-__gsharp_block_frames<__gsharp_context_Kassyi__GSharp__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel> __gsharp_contexts;
+__curius_block_frames<__curius_context_Kassyi__Curius__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel> __curius_contexts;
 #pragma omp for schedule(dynamic)
-for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
 {
-int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
-int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
-int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
-__gsharp_reset_smem(__gsharp_shared_mem_bytes);
-__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_active_error_slot = &__gsharp_launch_error;
-__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
-__gsharp_launch_ctx.__gsharp_state = 0;
-__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-bool __gsharp_any_active = true;
-while (__gsharp_any_active)
+bool __curius_any_active = true;
+while (__curius_any_active)
 {
-__gsharp_any_active = false;
-int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-uint32_t __gsharp_ctx_tid = 0;
-for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
 {
-for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
 {
-auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
-__gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel(__gsharp_id_0_input, __gsharp_id_1_output, &__gsharp_thread_ctx);
-if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_Kassyi__Curius__Tests__Shared__Syntax__ControlFlowKernels__SwitchExpressionKernel(__curius_id_0_input, __curius_id_1_output, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_trap(GSharpErrorCode::InvalidOperation, "G#: Gpu.SyncGrid reached in ControlFlowKernels.SwitchExpressionKernel, which is not [GpuKernel(Cooperative = true)]");
+__curius_trap(CuriusErrorCode::InvalidOperation, "Curius: Gpu.SyncGrid reached in ControlFlowKernels.SwitchExpressionKernel, which is not [GpuKernel(Cooperative = true)]");
 }
 }
-catch (const __gsharp_step_abort&)
+catch (const __curius_step_abort&)
 {
-__gsharp_thread_ctx.__gsharp_state = -1;
-__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
-__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_any_active = true;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-if (!__gsharp_any_active)
+if (!__curius_any_active)
 {
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
 {
-__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
-__gsharp_any_active = true;
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-catch (const __gsharp_step_abort&) {}
+catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
-__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, "G#: the native CPU path could not allocate memory for a kernel step");
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, "Curius: the native CPU path could not allocate memory for a kernel step");
 }
 }
 }
-if (__gsharp_launch_error.HasError()) {
-__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
 }
 }

@@ -1,11 +1,11 @@
 #nullable enable
 
 using System;
-using Kassyi.GSharp.Cryptography;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Cryptography;
+using Kassyi.Curius.Runtime.Aot;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public class AotSignatureValidatorTests
 {
@@ -66,7 +66,7 @@ public class AotSignatureValidatorTests
         var dynamicSeed = new byte[32];
         Array.Fill(dynamicSeed, (byte)0x5A);
         var dynamicPublicKey = Ed25519.GetPublicKey(dynamicSeed);
-        Kassyi.GSharp.Runtime.Fatbin.GpuSecurityPolicy.RegisterTrustedKey(dynamicPublicKey);
+        Kassyi.Curius.Runtime.Fatbin.GpuSecurityPolicy.RegisterTrustedKey(dynamicPublicKey);
 
         var payload = "DynamicKeySignedAotBinary"u8.ToArray();
         var signature = Ed25519.Sign(payload, dynamicSeed);

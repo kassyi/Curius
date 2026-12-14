@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir.Bodies;
+namespace Kassyi.Curius.Compiler.Ir.Bodies;
 
 /// <summary>
 /// The walk over a classified body that collects the dialect-independent facts used to decide eligibility before the

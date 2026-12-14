@@ -1,24 +1,24 @@
 #nullable enable
 using System.IO;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Cpu.Generator;
+namespace Kassyi.Curius.Tests.Cpu.Generator;
 
 /// <summary>
 /// The kind of build (release or checked) is not in the text of a body: it is the one line that the CUDA module
-/// starts with, <c>#define GSHARP_CHECKED 1</c>, which the prelude reads to keep or drop the range and index checks.
+/// starts with, <c>#define CURIUS_CHECKED 1</c>, which the prelude reads to keep or drop the range and index checks.
 /// This is the premise that lets a route spell a body once for both kinds of build; the test runs the syntax route.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class CheckedBuildModuleTests
 {
-    private const string DefineLine = "#define GSHARP_CHECKED 1";
-    private const string HashHeader = "// gsharp-symbols: ";
+    private const string DefineLine = "#define CURIUS_CHECKED 1";
+    private const string HashHeader = "// curius-symbols: ";
     private const string AssemblyName = "MegaTestCompilationBase";
 
     // Device code with every form a check is made for: an index, a division, a slice and a call between functions
     private const string Source =
-        "using Kassyi.GSharp.Core;\n" +
+        "using Kassyi.Curius.Core;\n" +
         "namespace CheckedBuildTest\n" +
         "{\n" +
         "public static partial class Kernels\n" +
@@ -62,9 +62,9 @@ public class CheckedBuildModuleTests
     {
         var release = GenerateModule(isCheckedBuild: false);
 
-        Assert.Contains("__gsharp_fn_CheckedBuildTest__Kernels__Pick", release, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_fn_CheckedBuildTest__Kernels__First", release, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_k_CheckedBuildTest__Kernels__Fill", release, StringComparison.Ordinal);
+        Assert.Contains("__curius_fn_CheckedBuildTest__Kernels__Pick", release, StringComparison.Ordinal);
+        Assert.Contains("__curius_fn_CheckedBuildTest__Kernels__First", release, StringComparison.Ordinal);
+        Assert.Contains("__curius_k_CheckedBuildTest__Kernels__Fill", release, StringComparison.Ordinal);
     }
 
     private static List<string> LinesOf(string text)
@@ -89,11 +89,11 @@ public class CheckedBuildModuleTests
             {
                 { "build_property.IntermediateOutputPath", "." },
                 { "build_property.MSBuildProjectDirectory", directory },
-                { "build_property.GSharpCheckedBuild", isCheckedBuild ? "true" : "false" }
+                { "build_property.CuriusCheckedBuild", isCheckedBuild ? "true" : "false" }
             };
             var (_, _, diagnostics) = GeneratorTestRunner.RunGenerator(RoslynTestUtility.CreateCompilation(Source),
                 "Cuda", options);
-            var path = Path.Combine(directory, $"Kassyi.GSharp.Kernels_{AssemblyName}.g.cu");
+            var path = Path.Combine(directory, $"Kassyi.Curius.Kernels_{AssemblyName}.g.cu");
             Assert.True(File.Exists(path),
                 "The generator wrote " + string.Join(", ", Directory.GetFiles(directory)) + "; diagnostics: " +
                 string.Join("; ", diagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error)));

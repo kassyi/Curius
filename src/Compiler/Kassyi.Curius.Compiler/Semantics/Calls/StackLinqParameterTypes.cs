@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// The parameters of a device function whose type is a StackLinq query, or on CUDA a delegate. The C++ type of such a
@@ -29,7 +29,7 @@ internal static class StackLinqParameterTypes
         StackLinqSymbols.IsStackLinqType(parameter.Type);
 
     /// <summary>
-    /// The name of the C++ type parameter of <paramref name="parameter"/>, <c>__gsharp_tq_&lt;n&gt;</c> with <c>n</c>
+    /// The name of the C++ type parameter of <paramref name="parameter"/>, <c>__curius_tq_&lt;n&gt;</c> with <c>n</c>
     /// counting the StackLinq parameters of the method from 0.
     /// </summary>
     public static string GetTypeParameterName(IParameterSymbol parameter, ITranspilerDialect dialect)
@@ -51,7 +51,7 @@ internal static class StackLinqParameterTypes
             }
         }
 
-        return GSharpInternalNames.StackLinq.ParameterTypePrefix + index;
+        return CuriusInternalNames.StackLinq.ParameterTypePrefix + index;
     }
 
     /// <summary>The names of the C++ type parameters of <paramref name="method"/>, in parameter order.</summary>

@@ -1,8 +1,8 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Core;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Kernels that use a local function before the statement that declares it, and recursive local functions. C# allows

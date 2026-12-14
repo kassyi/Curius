@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Constants passed to a <c>ref readonly</c> parameter without a keyword. C# passes a temporary for a constant and

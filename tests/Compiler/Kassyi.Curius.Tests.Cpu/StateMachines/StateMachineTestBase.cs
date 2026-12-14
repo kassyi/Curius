@@ -5,16 +5,16 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Transpiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using VerifyXunit;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 public abstract class StateMachineTestBase
 {

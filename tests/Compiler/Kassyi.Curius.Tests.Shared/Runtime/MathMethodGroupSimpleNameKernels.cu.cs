@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using static System.Math;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Kernels for <see cref="MathMethodGroupTests"/> that name the members without their type (<c>using static

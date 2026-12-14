@@ -1,12 +1,12 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Backends.Managed;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Tests.Cpu.Backends.Managed;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Managed;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Tests.Cpu.Backends.Managed;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler.Managed;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler.Managed;
 
 /// <summary>
 /// The managed IR route of the emission plan (<see cref="MethodEmissionPlan.GetManagedIrResult"/>): asked for when the

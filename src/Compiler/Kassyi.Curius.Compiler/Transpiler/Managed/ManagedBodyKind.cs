@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>The managed body that <see cref="ManagedExecutionRewriter"/> rewrites.</summary>
 internal enum ManagedBodyKind

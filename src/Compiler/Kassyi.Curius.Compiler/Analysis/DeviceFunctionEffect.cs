@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>What a call of a function may write, besides its own locals and by-value parameters.</summary>
 internal enum DeviceFunctionEffect

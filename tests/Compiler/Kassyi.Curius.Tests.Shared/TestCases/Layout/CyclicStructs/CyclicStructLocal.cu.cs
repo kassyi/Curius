@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // A cyclic struct (CS0523) as a local and as the return type of a device function
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The C++ that the generator writes for shapes the snapshot kernels do not cover: explicit struct layouts with gaps,
@@ -10,10 +10,10 @@ namespace Kassyi.GSharp.Tests.Shared.Transpiler;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public partial class EmissionShapeTests
 {
-    private const string Ns = "Kassyi__GSharp__Tests__TestCases__Emission__";
-    private const string StructType = "__gsharp_ty_" + Ns;
-    private const string Signatures = "__gsharp_fn_" + Ns + "SignatureShapeKernels__";
-    private const string Statements = "__gsharp_fn_" + Ns + "StatementShapeKernels__";
+    private const string Ns = "Kassyi__Curius__Tests__TestCases__Emission__";
+    private const string StructType = "__curius_ty_" + Ns;
+    private const string Signatures = "__curius_fn_" + Ns + "SignatureShapeKernels__";
+    private const string Statements = "__curius_fn_" + Ns + "StatementShapeKernels__";
 
     // Explicit layout: fields in offset order, the 4-byte gap and the 16 bytes up to Size = 32 as padding, and a union
     // for the fields that share an offset with the larger one first
@@ -28,20 +28,20 @@ public partial class EmissionShapeTests
         AssertContainsLines(source,
             $"struct {StructType}GappedExplicit",
             "{",
-            "int __gsharp_mb_A;",
-            "unsigned char __gsharp_pad_0[4];",
-            "long long __gsharp_mb_B;",
-            "unsigned char __gsharp_pad_1[16];",
+            "int __curius_mb_A;",
+            "unsigned char __curius_pad_0[4];",
+            "long long __curius_mb_B;",
+            "unsigned char __curius_pad_1[16];",
             "}");
         AssertContainsLines(source,
             $"struct {StructType}OverlapExplicit",
             "{",
             "union{",
-            "long long __gsharp_mb_L;",
-            "int __gsharp_mb_I;",
+            "long long __curius_mb_L;",
+            "int __curius_mb_I;",
             "}",
             ";",
-            "int __gsharp_mb_After;",
+            "int __curius_mb_After;",
             "}");
     }
 
@@ -57,16 +57,16 @@ public partial class EmissionShapeTests
         const string Generic = StructType + "ChainedGeneric_g1_bSystem__Int32_e";
 
         AssertContainsLines(source,
-            $"__device__ inline {StructType}ChainToDefault __gsharp_ctor_{Ns}ChainToDefault(int __gsharp_id_0_a) {{",
-            $"{StructType}ChainToDefault __gsharp_self{{}};",
-            "__gsharp_self.__gsharp_mb_A=__gsharp_id_0_a;",
-            "return __gsharp_self;",
+            $"__device__ inline {StructType}ChainToDefault __curius_ctor_{Ns}ChainToDefault(int __curius_id_0_a) {{",
+            $"{StructType}ChainToDefault __curius_self{{}};",
+            "__curius_self.__curius_mb_A=__curius_id_0_a;",
+            "return __curius_self;",
             "}");
         AssertContainsLines(source,
-            $"__device__ inline {Generic} __gsharp_ctor_{Ns}ChainedGeneric_g1_bSystem__Int32_e_o1(int __gsharp_id_0_v, int __gsharp_id_1_k) {{",
-            $"{Generic} __gsharp_self = __gsharp_ctor_{Ns}ChainedGeneric_g1_bSystem__Int32_e_o0(__gsharp_id_0_v);",
-            "__gsharp_self.__gsharp_mb_K=__gsharp_id_1_k;",
-            "return __gsharp_self;",
+            $"__device__ inline {Generic} __curius_ctor_{Ns}ChainedGeneric_g1_bSystem__Int32_e_o1(int __curius_id_0_v, int __curius_id_1_k) {{",
+            $"{Generic} __curius_self = __curius_ctor_{Ns}ChainedGeneric_g1_bSystem__Int32_e_o0(__curius_id_0_v);",
+            "__curius_self.__curius_mb_K=__curius_id_1_k;",
+            "return __curius_self;",
             "}");
     }
 
@@ -79,9 +79,9 @@ public partial class EmissionShapeTests
         var source = Generate("StructShapeKernels", dialect);
 
         AssertContainsLines(source,
-            "const int __gsharp_mb_Limit;",
-            "GSharpArray<const int> __gsharp_mb_Table;",
-            "int __gsharp_mb_Plain;");
+            "const int __curius_mb_Limit;",
+            "CuriusArray<const int> __curius_mb_Table;",
+            "int __curius_mb_Plain;");
     }
 
     // The result buffer follows the parameters with a comma only when something precedes it; an expression body
@@ -92,39 +92,39 @@ public partial class EmissionShapeTests
     {
         var cuda = Generate("SignatureShapeKernels", "Cuda");
         var cpu = Generate("SignatureShapeKernels", "Cpu");
-        const string Kernel = "__gsharp_k_" + Ns + "SignatureShapeKernels__";
-        const string Context = "__gsharp_context_" + Ns + "SignatureShapeKernels__";
+        const string Kernel = "__curius_k_" + Ns + "SignatureShapeKernels__";
+        const string Context = "__curius_context_" + Ns + "SignatureShapeKernels__";
 
         // A CUDA kernel takes the epoch of its launch after everything else and stores it first
         AssertContainsLines(cuda,
-            $"{Kernel}ExpressionResultKernel(int* __restrict__ __gsharp_auto_result, unsigned int __gsharp_epoch){{",
-            "__gsharp_launch_epoch = __gsharp_epoch;",
-            "unsigned int __gsharp_global_tid = (blockIdx.z * gridDim.y * gridDim.x + blockIdx.y * gridDim.x + blockIdx.x) * (blockDim.x * blockDim.y * blockDim.z) + threadIdx.z * blockDim.y * blockDim.x + threadIdx.y * blockDim.x + threadIdx.x;",
-            "__gsharp_auto_result[__gsharp_global_tid] = 7;",
+            $"{Kernel}ExpressionResultKernel(int* __restrict__ __curius_auto_result, unsigned int __curius_epoch){{",
+            "__curius_launch_epoch = __curius_epoch;",
+            "unsigned int __curius_global_tid = (blockIdx.z * gridDim.y * gridDim.x + blockIdx.y * gridDim.x + blockIdx.x) * (blockDim.x * blockDim.y * blockDim.z) + threadIdx.z * blockDim.y * blockDim.x + threadIdx.y * blockDim.x + threadIdx.x;",
+            "__curius_auto_result[__curius_global_tid] = 7;",
             "return;",
             "}");
         Assert.Contains(
-            $"{Kernel}BlockResultKernel(GSharpArray<int> __gsharp_id_0_input, " +
-            "int* __restrict__ __gsharp_auto_result, unsigned int __gsharp_epoch){",
+            $"{Kernel}BlockResultKernel(CuriusArray<int> __curius_id_0_input, " +
+            "int* __restrict__ __curius_auto_result, unsigned int __curius_epoch){",
             cuda,
             StringComparison.Ordinal);
         Assert.Contains(
-            $"{Kernel}GridSyncResultKernel(int* __restrict__ __gsharp_auto_result, unsigned int __gsharp_epoch){{",
+            $"{Kernel}GridSyncResultKernel(int* __restrict__ __curius_auto_result, unsigned int __curius_epoch){{",
             cuda,
             StringComparison.Ordinal);
         // The CPU dialects take no epoch
-        Assert.DoesNotContain("__gsharp_epoch", cpu, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_epoch", cpu, StringComparison.Ordinal);
         Assert.Contains(
-            $"{Kernel}ExpressionResultKernel({Context}ExpressionResultKernel* __gsharp_ctx, int* __restrict__ __gsharp_auto_result){{",
+            $"{Kernel}ExpressionResultKernel({Context}ExpressionResultKernel* __curius_ctx, int* __restrict__ __curius_auto_result){{",
             cpu,
             StringComparison.Ordinal);
         Assert.Contains(
-            $"{Kernel}GridSyncResultKernel({Context}GridSyncResultKernel* __gsharp_ctx, int* __restrict__ __gsharp_auto_result){{",
+            $"{Kernel}GridSyncResultKernel({Context}GridSyncResultKernel* __curius_ctx, int* __restrict__ __curius_auto_result){{",
             cpu,
             StringComparison.Ordinal);
 
         // The managed state machine returns the local hoisted into its context
-        Assert.Contains("\n__gsharp_auto_result = __gsharp_ctx.value;\n", cpu, StringComparison.Ordinal);
+        Assert.Contains("\n__curius_auto_result = __curius_ctx.value;\n", cpu, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -136,12 +136,12 @@ public partial class EmissionShapeTests
     {
         var source = Generate("SignatureShapeKernels", dialect);
 
-        Assert.Contains($"\ninline{deviceKeyword} int {Signatures}DefaultImpl(int __gsharp_id_0_x){{", source, StringComparison.Ordinal);
+        Assert.Contains($"\ninline{deviceKeyword} int {Signatures}DefaultImpl(int __curius_id_0_x){{", source, StringComparison.Ordinal);
         Assert.Contains(
-            $"\n{noInlineKeyword}{deviceKeyword} int {Signatures}ShortNoInlining(int __gsharp_id_0_x){{",
+            $"\n{noInlineKeyword}{deviceKeyword} int {Signatures}ShortNoInlining(int __curius_id_0_x){{",
             source,
             StringComparison.Ordinal);
-        Assert.Contains($"\n__forceinline__{deviceKeyword} int {Signatures}EnumAggressiveInlining(int __gsharp_id_0_x){{", source, StringComparison.Ordinal);
+        Assert.Contains($"\n__forceinline__{deviceKeyword} int {Signatures}EnumAggressiveInlining(int __curius_id_0_x){{", source, StringComparison.Ordinal);
     }
 
     // in and ref readonly stay read-only references in both the C++ and the managed state machine; without parameters
@@ -151,23 +151,23 @@ public partial class EmissionShapeTests
     public void SuspendingDeviceFunctions_KeepReadOnlyParametersAndStartWithTheFrame()
     {
         var cpu = Generate("SignatureShapeKernels", "Cpu");
-        const string Frame = "__gsharp_frame_" + Ns + "SignatureShapeKernels__";
-        const string StateMachine = "__gsharp_statemachine_" + Ns + "SignatureShapeKernels__";
+        const string Frame = "__curius_frame_" + Ns + "SignatureShapeKernels__";
+        const string StateMachine = "__curius_statemachine_" + Ns + "SignatureShapeKernels__";
 
         Assert.Contains(
-            $"template <typename TRoot> inline bool {Signatures}SuspendingReadOnlyParameters(const int* __gsharp_id_0_a, const int* __gsharp_id_1_b, {Frame}SuspendingReadOnlyParameters* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){{",
+            $"template <typename TRoot> inline bool {Signatures}SuspendingReadOnlyParameters(const int* __curius_id_0_a, const int* __curius_id_1_b, {Frame}SuspendingReadOnlyParameters* __curius_ctx, TRoot* __curius_root, int* __curius_result){{",
             cpu,
             StringComparison.Ordinal);
         Assert.Contains(
-            $"template <typename TRoot> inline bool {Signatures}SuspendingWithoutParameters({Frame}SuspendingWithoutParameters* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){{",
+            $"template <typename TRoot> inline bool {Signatures}SuspendingWithoutParameters({Frame}SuspendingWithoutParameters* __curius_ctx, TRoot* __curius_root, int* __curius_result){{",
             cpu,
             StringComparison.Ordinal);
         Assert.Contains(
-            $"public static bool {StateMachine}SuspendingReadOnlyParameters(in int a, ref readonly int b, {Frame}SuspendingReadOnlyParameters __gsharp_ctx, ref int __gsharp_result) {{",
+            $"public static bool {StateMachine}SuspendingReadOnlyParameters(in int a, ref readonly int b, {Frame}SuspendingReadOnlyParameters __curius_ctx, ref int __curius_result) {{",
             cpu,
             StringComparison.Ordinal);
         Assert.Contains(
-            $"public static bool {StateMachine}SuspendingWithoutParameters({Frame}SuspendingWithoutParameters __gsharp_ctx, ref int __gsharp_result) {{",
+            $"public static bool {StateMachine}SuspendingWithoutParameters({Frame}SuspendingWithoutParameters __curius_ctx, ref int __curius_result) {{",
             cpu,
             StringComparison.Ordinal);
     }
@@ -182,38 +182,38 @@ public partial class EmissionShapeTests
         var cpu = Generate("StatementShapeKernels", "Cpu");
 
         // A foreach over a kernel parameter checks its source, which may be null
-        Assert.Matches(@"for\(int __gsharp_id_5_typed : __gsharp_array_ref\(__gsharp_id_0_data, \d+u\)\)\r?\n\{\r?\n" +
-            @"__gsharp_id_4_sum=__gsharp_add_i32\(__gsharp_id_4_sum,__gsharp_id_5_typed\);\r?\n\}", cuda);
+        Assert.Matches(@"for\(int __curius_id_5_typed : __curius_array_ref\(__curius_id_0_data, \d+u\)\)\r?\n\{\r?\n" +
+            @"__curius_id_4_sum=__curius_add_i32\(__curius_id_4_sum,__curius_id_5_typed\);\r?\n\}", cuda);
         AssertContainsLines(cuda,
-            "int __gsharp_id_6_i;",
-            "int __gsharp_id_7_j;",
-            "for(__gsharp_id_6_i=0,__gsharp_id_7_j=__gsharp_id_2_n;__gsharp_id_6_i<__gsharp_id_7_j;__gsharp_id_6_i++,__gsharp_id_7_j--)",
+            "int __curius_id_6_i;",
+            "int __curius_id_7_j;",
+            "for(__curius_id_6_i=0,__curius_id_7_j=__curius_id_2_n;__curius_id_6_i<__curius_id_7_j;__curius_id_6_i++,__curius_id_7_j--)",
             "{",
-            "__gsharp_id_4_sum=__gsharp_add_i32(__gsharp_id_4_sum,__gsharp_mul_i32(__gsharp_id_6_i,__gsharp_id_7_j));",
+            "__curius_id_4_sum=__curius_add_i32(__curius_id_4_sum,__curius_mul_i32(__curius_id_6_i,__curius_id_7_j));",
             "}",
-            "int __gsharp_id_9_first;");
+            "int __curius_id_9_first;");
         Assert.Contains(
-            $"for(auto __gsharp_id_8_picked : __gsharp_array_ref(({Statements}TryGet(__gsharp_id_0_data," +
-            "&__gsharp_id_9_first)?__gsharp_id_0_data:__gsharp_id_1_output), ",
+            $"for(auto __curius_id_8_picked : __curius_array_ref(({Statements}TryGet(__curius_id_0_data," +
+            "&__curius_id_9_first)?__curius_id_0_data:__curius_id_1_output), ",
             cuda,
             StringComparison.Ordinal);
         AssertContainsLines(cuda,
-            $"inline __device__ int {Statements}ReturnWithOutVar(GSharpArray<int> __gsharp_id_0_data){{",
-            "int __gsharp_id_1_v;",
-            $"return ({Statements}TryGet(__gsharp_id_0_data,&__gsharp_id_1_v)?__gsharp_id_1_v:0);",
+            $"inline __device__ int {Statements}ReturnWithOutVar(CuriusArray<int> __curius_id_0_data){{",
+            "int __curius_id_1_v;",
+            $"return ({Statements}TryGet(__curius_id_0_data,&__curius_id_1_v)?__curius_id_1_v:0);",
             "}");
         AssertContainsLines(cuda,
-            "__gsharp_id_4_sum=__gsharp_add_i32(__gsharp_id_4_sum," + "__gsharp_ctor_" + Ns +
-            "EarlyReturnConstructor(__gsharp_id_3_tid).__gsharp_mb_A);",
-            "auto __gsharp_id_10_addFound = [&](int __gsharp_id_11_x) {",
-            "int __gsharp_id_13_found;",
-            $"int __gsharp_id_12_r = ({Statements}TryGet(__gsharp_id_0_data,&__gsharp_id_13_found)?__gsharp_add_i32(__gsharp_id_13_found,__gsharp_id_11_x):__gsharp_id_11_x);");
+            "__curius_id_4_sum=__curius_add_i32(__curius_id_4_sum," + "__curius_ctor_" + Ns +
+            "EarlyReturnConstructor(__curius_id_3_tid).__curius_mb_A);",
+            "auto __curius_id_10_addFound = [&](int __curius_id_11_x) {",
+            "int __curius_id_13_found;",
+            $"int __curius_id_12_r = ({Statements}TryGet(__curius_id_0_data,&__curius_id_13_found)?__curius_add_i32(__curius_id_13_found,__curius_id_11_x):__curius_id_11_x);");
 #pragma warning disable RS0030 // Generated C++ has no syntax tree; counts the declarations of one local in a scope
-        Assert.Single(Regex.Matches(cuda, @"int __gsharp_id_13_found;"));
+        Assert.Single(Regex.Matches(cuda, @"int __curius_id_13_found;"));
 #pragma warning restore RS0030
         AssertContainsLines(cpu,
-            "int __gsharp_id_1_w;",
-            $"*__gsharp_result = ({Statements}TryGet(__gsharp_ctx->__gsharp_id_0_data,&__gsharp_id_1_w)?__gsharp_id_1_w:0);");
+            "int __curius_id_1_w;",
+            $"*__curius_result = ({Statements}TryGet(__curius_ctx->__curius_id_0_data,&__curius_id_1_w)?__curius_id_1_w:0);");
     }
 
     // An early return in a struct constructor returns the value under construction
@@ -224,14 +224,14 @@ public partial class EmissionShapeTests
     public void EarlyReturnInStructConstructor_ReturnsTheValue(string dialect)
     {
         AssertContainsLines(Generate("StatementShapeKernels", dialect),
-            $"{StructType}EarlyReturnConstructor __gsharp_self{{}};",
-            "__gsharp_self.__gsharp_mb_A=__gsharp_id_0_a;",
-            "if(__gsharp_id_0_a>0)",
+            $"{StructType}EarlyReturnConstructor __curius_self{{}};",
+            "__curius_self.__curius_mb_A=__curius_id_0_a;",
+            "if(__curius_id_0_a>0)",
             "{",
-            "return __gsharp_self;",
+            "return __curius_self;",
             "}",
-            "__gsharp_self.__gsharp_mb_A=__gsharp_neg_i32(__gsharp_id_0_a);",
-            "return __gsharp_self;",
+            "__curius_self.__curius_mb_A=__curius_neg_i32(__curius_id_0_a);",
+            "return __curius_self;",
             "}");
     }
 
@@ -260,7 +260,7 @@ public partial class EmissionShapeTests
         Assert.Equal(copies, userLabels.Count);
         Assert.Equal(copies, gotos.Count(static g => g.Contains("_Skip", StringComparison.Ordinal)));
         Assert.All(
-            labels.Where(static l => l.StartsWith("__gsharp_iter_", StringComparison.Ordinal)),
+            labels.Where(static l => l.StartsWith("__curius_iter_", StringComparison.Ordinal)),
             static label => Assert.DoesNotContain("_Unroll_", label, StringComparison.Ordinal));
         if (kernel == "LabelInUnrolledIteratorBodyKernel")
         {
@@ -285,23 +285,23 @@ public partial class EmissionShapeTests
 
         Assert.Equal(
             [
-                ("(12,16): GSH0066", true),
-                ("(16,60): GSH0003", true),
-                ("(24,26): GSH0004", true),
-                ("(30,23): GSH0065", true),
-                ("(31,9): GSH0002", true)
+                ("(12,16): CURI0066", true),
+                ("(16,60): CURI0003", true),
+                ("(24,26): CURI0004", true),
+                ("(30,23): CURI0065", true),
+                ("(31,9): CURI0002", true)
             ],
             KernelDiagnostics.FindStatedFailures(run).OrderBy(static f => f.Failure, StringComparer.Ordinal));
         var generated = string.Join("\n", run.Output.SyntaxTrees.Where(t => !run.Input.SyntaxTrees.Contains(t)).Select(static t => t.ToString()));
         Assert.Contains(
-            "(30,23): GSH0065: The static member 'StatedFailureKernels.s_hostCounter' cannot be accessed in GPU code",
+            "(30,23): CURI0065: The static member 'StatedFailureKernels.s_hostCounter' cannot be accessed in GPU code",
             generated,
             StringComparison.Ordinal);
         Assert.Contains(
-            "(12,16): GSH0066: The method 'StatedFailureKernels.InstanceHelper' is marked with [GpuDeviceFunction] but is declared on a reference type",
+            "(12,16): CURI0066: The method 'StatedFailureKernels.InstanceHelper' is marked with [GpuDeviceFunction] but is declared on a reference type",
             generated,
             StringComparison.Ordinal);
-        Assert.Contains("(16,60): GSH0003: The syntax 'FunctionPointerType' is not supported", generated, StringComparison.Ordinal);
+        Assert.Contains("(16,60): CURI0003: The syntax 'FunctionPointerType' is not supported", generated, StringComparison.Ordinal);
     }
 
     // A call qualified with the type name and a call in an expanded iterator pass the dynamic shared memory table
@@ -310,11 +310,11 @@ public partial class EmissionShapeTests
     public void DynamicSharedMemoryHelper_QualifiedOrInsideAnIterator_GetsTheTable()
     {
         var cuda = Generate("DynamicSharedMemoryCallKernels", "Cuda");
-        const string Helper = "__gsharp_fn_" + Ns + "DynamicSharedMemoryCallKernels__PlainHelper";
+        const string Helper = "__curius_fn_" + Ns + "DynamicSharedMemoryCallKernels__PlainHelper";
 
-        Assert.Contains($"={Helper}(__gsharp_id_1_n,__gsharp_id_2_tid,__gsharp_dsmem);", cuda, StringComparison.Ordinal);
-        Assert.Contains($"int __gsharp_il_2_4_v = {Helper}(__gsharp_il_1_0_n,1,__gsharp_dsmem);", cuda, StringComparison.Ordinal);
-        Assert.Contains($"int __gsharp_il_3_4_v = {Helper}(__gsharp_il_1_0_n,2,__gsharp_dsmem);", cuda, StringComparison.Ordinal);
+        Assert.Contains($"={Helper}(__curius_id_1_n,__curius_id_2_tid,__curius_dsmem);", cuda, StringComparison.Ordinal);
+        Assert.Contains($"int __curius_il_2_4_v = {Helper}(__curius_il_1_0_n,1,__curius_dsmem);", cuda, StringComparison.Ordinal);
+        Assert.Contains($"int __curius_il_3_4_v = {Helper}(__curius_il_1_0_n,2,__curius_dsmem);", cuda, StringComparison.Ordinal);
     }
 
     // A call in a loop of a device function that has a mask of its own passes the lanes of its iteration, narrowed to
@@ -324,15 +324,15 @@ public partial class EmissionShapeTests
     public void IterationMask_CallInLoopOfDeviceFunction_PassesKeysNarrowedToOwnMask()
     {
         var cuda = Generate("IterationMaskCallKernels", "Cuda");
-        const string Kernels = "__gsharp_fn_" + Ns + "IterationMaskCallKernels__";
+        const string Kernels = "__curius_fn_" + Ns + "IterationMaskCallKernels__";
 
         Assert.Contains(
-            $"__gsharp_id_1_mask={Kernels}MaskOf((__match_any_sync(__activemask(),(unsigned int)__gsharp_id_2_i)&__gsharp_iteration_mask));",
+            $"__curius_id_1_mask={Kernels}MaskOf((__match_any_sync(__activemask(),(unsigned int)__curius_id_2_i)&__curius_iteration_mask));",
             cuda,
             StringComparison.Ordinal);
-        Assert.Contains($"{Kernels}InLoop(__gsharp_id_1_t,0xFFFFFFFFu)", cuda, StringComparison.Ordinal);
+        Assert.Contains($"{Kernels}InLoop(__curius_id_1_t,0xFFFFFFFFu)", cuda, StringComparison.Ordinal);
         Assert.Contains(
-            $"unsigned int {Kernels}InLoop(int __gsharp_id_0_t, unsigned int __gsharp_iteration_mask){{",
+            $"unsigned int {Kernels}InLoop(int __curius_id_0_t, unsigned int __curius_iteration_mask){{",
             cuda,
             StringComparison.Ordinal);
     }
@@ -346,26 +346,26 @@ public partial class EmissionShapeTests
         var cuda = Generate("IterationMaskCallKernels", "Cuda");
 
         Assert.Contains(
-            "auto __gsharp_lf_impl___gsharp_id_1_Down = [&](auto& __gsharp_lf_self___gsharp_id_1_Down, auto& __gsharp_lf_self___gsharp_id_2_Up, unsigned int __gsharp_iteration_mask) -> unsigned int",
+            "auto __curius_lf_impl___curius_id_1_Down = [&](auto& __curius_lf_self___curius_id_1_Down, auto& __curius_lf_self___curius_id_2_Up, unsigned int __curius_iteration_mask) -> unsigned int",
             cuda,
             StringComparison.Ordinal);
         Assert.Contains(
-            "return __gsharp_lf_impl___gsharp_id_1_Down(__gsharp_lf_impl___gsharp_id_1_Down, __gsharp_lf_impl___gsharp_id_2_Up, __gsharp_iteration_mask);",
+            "return __curius_lf_impl___curius_id_1_Down(__curius_lf_impl___curius_id_1_Down, __curius_lf_impl___curius_id_2_Up, __curius_iteration_mask);",
             cuda,
             StringComparison.Ordinal);
     }
 
-    // A method group of a helper that takes the table cannot become a delegate (GSH0003 on the method name)
+    // A method group of a helper that takes the table cannot become a delegate (CURI0003 on the method name)
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task DynamicSharedMemoryHelper_AsMethodGroup_FailsWithGSH0003()
+    public async Task DynamicSharedMemoryHelper_AsMethodGroup_FailsWithCURI0003()
     {
         var compilation = RoslynTestUtility.CreateCompilation(
             RoslynTestUtility.ReadTestCase("Transpiler/Emission/DynamicSharedMemoryDelegateKernels.cu.cs"));
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cuda");
 
-        Assert.Equal([("(22,38): GSH0003", true)], KernelDiagnostics.FindStatedFailures(run));
+        Assert.Equal([("(22,38): CURI0003", true)], KernelDiagnostics.FindStatedFailures(run));
         var diagnostic = Assert.Single(run.Analyzer);
         var span = diagnostic.Location.GetLineSpan().Span;
         Assert.Equal((22, 38, 22, 49), (span.Start.Line + 1, span.Start.Character + 1, span.End.Line + 1, span.End.Character + 1));
@@ -383,7 +383,7 @@ public partial class EmissionShapeTests
     {
         var body = KernelSource(Generate(testCase, "Cuda"), kernel);
 
-        Assert.Contains("\nint __gsharp_id_2_value = {};\n", body, StringComparison.Ordinal);
+        Assert.Contains("\nint __curius_id_2_value = {};\n", body, StringComparison.Ordinal);
     }
 
     // A stack array declaration is zeroed ({}) unless it is a stackalloc without an initializer under [SkipLocalsInit].
@@ -430,14 +430,14 @@ public partial class EmissionShapeTests
     // unless [SkipLocalsInit] applies, as a declaration is
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("ZeroInitializedKernel", "__gsharp_stackalloc_zero")]
-    [InlineData("MethodSkipsKernel", "__gsharp_stackalloc_span")]
+    [InlineData("ZeroInitializedKernel", "__curius_stackalloc_zero")]
+    [InlineData("MethodSkipsKernel", "__curius_stackalloc_span")]
     public void StackAllocInAnArgument_IsZeroedUnlessSkipLocalsInitApplies(string kernel, string view)
     {
         var body = KernelSource(Generate("SkipLocalsInitKernels", "Cuda"), kernel);
 
 #pragma warning disable RS0030 // Generated C++ has no syntax tree; reads the stackalloc storage name to find its use
-        var storage = Regex.Match(body, @"\nint (__gsharp_stackalloc_\d+)\[4\];\n");
+        var storage = Regex.Match(body, @"\nint (__curius_stackalloc_\d+)\[4\];\n");
 #pragma warning restore RS0030
         Assert.True(storage.Success, "The storage of the stackalloc is not declared.");
         Assert.Contains($"ReadFirst({view}({storage.Groups[1].Value}))", body, StringComparison.Ordinal);
@@ -447,22 +447,22 @@ public partial class EmissionShapeTests
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task RecursiveIterators_ReportGSH0070AndNoInternalCompilerError(string dialect)
+    public async Task RecursiveIterators_ReportCURI0070AndNoInternalCompilerError(string dialect)
     {
         var compilation = RoslynTestUtility.CreateCompilation(
             RoslynTestUtility.ReadTestCase("Transpiler/Emission/RecursiveIteratorKernels.cu.cs"));
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
-        // Verify no GSH0048 (internal compiler error)
-        Assert.DoesNotContain(run.Generator, static d => d.Id == GSharpDiagnostics.InternalCompilerError.Id);
+        // Verify no CURI0048 (internal compiler error)
+        Assert.DoesNotContain(run.Generator, static d => d.Id == CuriusDiagnostics.InternalCompilerError.Id);
 
-        // Verify no GSH0102 (method too complex)
-        Assert.DoesNotContain(run.Analyzer, static d => d.Id == GSharpDiagnostics.MethodTooComplexToCompile.Id);
+        // Verify no CURI0102 (method too complex)
+        Assert.DoesNotContain(run.Analyzer, static d => d.Id == CuriusDiagnostics.MethodTooComplexToCompile.Id);
 
-        // Verify GSH0070 is reported for Rec, MutualA, and MutualB with exact spans and no duplicates
-        var gsh0070Diagnostics = run.Analyzer
-            .Where(static d => d.Id == GSharpDiagnostics.IteratorShapeNotSupported.Id)
+        // Verify CURI0070 is reported for Rec, MutualA, and MutualB with exact spans and no duplicates
+        var curi0070Diagnostics = run.Analyzer
+            .Where(static d => d.Id == CuriusDiagnostics.IteratorShapeNotSupported.Id)
             .OrderBy(static d => d.Location.GetLineSpan().StartLinePosition.Line)
             .Select(static d =>
             {
@@ -479,11 +479,11 @@ public partial class EmissionShapeTests
 
         Assert.Equal(
             [
-                (GSharpDiagnostics.IteratorShapeNotSupported.Id, 10, 36, 10, 39, "Iterator method 'Rec' is not supported on the GPU: recursive iterators are not supported."),
-                (GSharpDiagnostics.IteratorShapeNotSupported.Id, 33, 36, 33, 43, "Iterator method 'MutualA' is not supported on the GPU: recursive iterators are not supported."),
-                (GSharpDiagnostics.IteratorShapeNotSupported.Id, 46, 36, 46, 43, "Iterator method 'MutualB' is not supported on the GPU: recursive iterators are not supported.")
+                (CuriusDiagnostics.IteratorShapeNotSupported.Id, 10, 36, 10, 39, "Iterator method 'Rec' is not supported on the GPU: recursive iterators are not supported."),
+                (CuriusDiagnostics.IteratorShapeNotSupported.Id, 33, 36, 33, 43, "Iterator method 'MutualA' is not supported on the GPU: recursive iterators are not supported."),
+                (CuriusDiagnostics.IteratorShapeNotSupported.Id, 46, 36, 46, 43, "Iterator method 'MutualB' is not supported on the GPU: recursive iterators are not supported.")
             ],
-            gsh0070Diagnostics);
+            curi0070Diagnostics);
     }
 
     [GeneratedRegex(@"(?m)^(\w+):;?$")]
@@ -520,7 +520,7 @@ public partial class EmissionShapeTests
     // withPath: the tree carries the test case's file name, so that places in the output name it
     private static string Generate(string testCase, string dialect, bool withPath = false)
     {
-        var preludeHint = $"GSharpShared{dialect}Prelude.g.cs";
+        var preludeHint = $"CuriusShared{dialect}Prelude.g.cs";
         var texts = GenerateTrees(testCase, dialect, withPath)
             .Select(static t => (t.FilePath, Text: t.GetText().ToString()))
             .ToList();

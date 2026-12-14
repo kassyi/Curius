@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public partial class MathKernels
 {
@@ -24,13 +24,13 @@ public class Invoker
 {
     public void CallDirectly()
     {
-        // SAD PATH: This should trigger GSH0031
+        // SAD PATH: This should trigger CURI0031
         MathKernels.ProcessHeavySimulation(null, null, 0);
     }
     
     public void CallLauncher()
     {
-        // HAPPY PATH: Should NOT trigger GSH0031
+        // HAPPY PATH: Should NOT trigger CURI0031
         MathKernels.LaunchProcessHeavySimulation(null, null, 0, default, default);
         MathKernels.NormalMethod();
     }

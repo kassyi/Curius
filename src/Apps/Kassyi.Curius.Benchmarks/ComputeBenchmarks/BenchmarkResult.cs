@@ -1,13 +1,13 @@
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 public sealed record BenchmarkResult(
     string Name,
     double CpuMeanMs,
     BenchmarkStats NativeStats,
-    BenchmarkStats GsharpStats,
+    BenchmarkStats CuriusStats,
     bool Success,
     string ErrorMessage = "",
     GpuKernelLoader.KernelResourceAttributes? NativeAttributes = null,
-    GpuKernelLoader.KernelResourceAttributes? GsharpAttributes = null,
+    GpuKernelLoader.KernelResourceAttributes? CuriusAttributes = null,
     int NativeInstructionCount = -1,
-    int GsharpInstructionCount = -1);
+    int CuriusInstructionCount = -1);

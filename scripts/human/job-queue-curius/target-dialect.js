@@ -1,6 +1,6 @@
 "use strict";
 
-// Target dialect and test project helpers for Henicos.
+// Target dialect and test project helpers for Curius.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -52,7 +52,7 @@ function stripXmlComments(text) {
 }
 
 /**
- * Reads a csproj file (ignoring XML comments) and extracts its GSharpTargetDialect.
+ * Reads a csproj file (ignoring XML comments) and extracts its CuriusTargetDialect.
  * Returns "cpu" or "cuda" (lowercase), or null if undefined, unreadable, or another dialect.
  * @param {string} projectFile - Absolute or relative path to .csproj.
  * @returns {"cpu" | "cuda" | null}
@@ -60,7 +60,7 @@ function stripXmlComments(text) {
 function dialectOf(projectFile) {
   try {
     const content = stripXmlComments(fs.readFileSync(projectFile, "utf8"));
-    const match = /<GSharpTargetDialect(?:\s[^>]*)?>\s*(Cpu|Cuda)\s*<\/GSharpTargetDialect>/i.exec(content);
+    const match = /<CuriusTargetDialect(?:\s[^>]*)?>\s*(Cpu|Cuda)\s*<\/CuriusTargetDialect>/i.exec(content);
     return match ? match[1].toLowerCase() : null;
   } catch {
     return null;
@@ -68,7 +68,7 @@ function dialectOf(projectFile) {
 }
 
 /**
- * Reads a csproj file (ignoring XML comments) and extracts its GSharpRemoteOffload value.
+ * Reads a csproj file (ignoring XML comments) and extracts its CuriusRemoteOffload value.
  * Returns the trimmed lowercase value (e.g. "local"), or null if undefined or unreadable.
  * @param {string} projectFile - Absolute or relative path to .csproj.
  * @returns {string | null}
@@ -76,7 +76,7 @@ function dialectOf(projectFile) {
 function remoteOffloadOf(projectFile) {
   try {
     const content = stripXmlComments(fs.readFileSync(projectFile, "utf8"));
-    const match = /<GSharpRemoteOffload(?:\s[^>]*)?>\s*([^\s<]+)\s*<\/GSharpRemoteOffload>/i.exec(content);
+    const match = /<CuriusRemoteOffload(?:\s[^>]*)?>\s*([^\s<]+)\s*<\/CuriusRemoteOffload>/i.exec(content);
     return match ? match[1].toLowerCase() : null;
   } catch {
     return null;

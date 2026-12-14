@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles prefix unary expressions (<c>++x</c>, <c>--x</c>, <c>!x</c>, <c>~x</c>, <c>-x</c>, <c>+x</c>, and pointer indirection <c>*ptr</c>) into target dialect syntax.
@@ -29,7 +29,7 @@ public sealed class PrefixUnaryExpressionTranspilerRule : SyntaxNodeTranspilerRu
             return;
         }
 
-        // A user-defined operator has no C++ operator unless it is a macro, which its own rule expands (GSH0060)
+        // A user-defined operator has no C++ operator unless it is a macro, which its own rule expands (CURI0060)
         if (CallTargetEmitter.TryFailOperator(node, ref context))
         {
             return;

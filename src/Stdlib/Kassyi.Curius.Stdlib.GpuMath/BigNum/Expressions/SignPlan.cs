@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // The decision for the sign of one node, made from the kinds of its operands' signs before anything is launched
 internal readonly record struct SignPlan(

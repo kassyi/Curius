@@ -1,8 +1,8 @@
 #nullable enable
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 public struct StackModelRefOutBuffers
 {

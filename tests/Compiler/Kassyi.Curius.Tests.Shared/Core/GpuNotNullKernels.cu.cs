@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>A struct argument whose array field may be null.</summary>
 public struct NotNullHolder

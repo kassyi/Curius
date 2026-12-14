@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Category(TestCategory.Stdlib)]
@@ -124,7 +124,7 @@ public class GpuStreamCompactionTests : IDisposable
     public void Orchestrator_EmptyRequests_DoNothing()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         using var buffer = new GpuBigUInt(workspace, 4);
         var ptr = buffer.DevicePointer;
 
@@ -163,7 +163,7 @@ public class GpuStreamCompactionTests : IDisposable
     public void ExecuteExclusiveScan_MatchesCpuPrefixSum(int elementCount)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(4 * elementCount + 64, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4 * elementCount + 64, GpuExecutionEngine.CuriusAot);
 
         var random = new Random(1234 + elementCount);
         var input = new uint[elementCount];
@@ -194,7 +194,7 @@ public class GpuStreamCompactionTests : IDisposable
         CudaCapability.EnsureGpuAvailable();
         const int ElementCount = 16;
         const int WordsPerElement = 4;
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         var input = new uint[ElementCount * WordsPerElement];
         for (var i = 0; i < input.Length; i++)

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.ResumeLocals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.ResumeLocals;
 
 /// <summary>
 /// Decides which hoisted locals of a state machine stay out of its frame and are declared again before the state switch
@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.ResumeLocals;
 /// <para>
 /// [WHY] A ref struct (a span) cannot be a field of the managed frame class, and a stackalloc pointer points into the
 /// stack of one call of the state function: copied into the frame, it is null on the native CPU dialect and dangles in
-/// managed code. The analyzer rejects such a local when it is live across a split point (GSH0039, GSH0041,
+/// managed code. The analyzer rejects such a local when it is live across a split point (CURI0039, CURI0041,
 /// <c>CrossBarrierLiveness</c>), so every state that uses it either declares it or assigns it first; declaring its
 /// storage again on each resume keeps its memory. The lowering (<c>ContextHoister</c>) still hoists it by its text, and
 /// both dialects turn its accesses back into a local (<c>ContextLocalRewriter</c>).
@@ -131,7 +131,7 @@ internal static class ResumeLocals
             .Any(static node => node is StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax);
 
     /// <summary>The name of the C++ array behind the stackalloc pointer named <paramref name="pointer"/>.</summary>
-    public static string StackStorageName(string pointer) => GSharpInternalNames.Lowering.StackStoragePrefix + pointer;
+    public static string StackStorageName(string pointer) => CuriusInternalNames.Lowering.StackStoragePrefix + pointer;
 
     /// <summary>
     /// The statement that takes the place of the declaration of <paramref name="local"/> in the body, or
@@ -150,7 +150,7 @@ internal static class ResumeLocals
     {
         switch (local.Kind)
         {
-            // [WHY] An unsupported stackalloc is reported where its storage would be written (GSH0003); writing the
+            // [WHY] An unsupported stackalloc is reported where its storage would be written (CURI0003); writing the
             // stackalloc where it was declared as well would report it a second time
             case ResumeLocalKind.Initialized or ResumeLocalKind.Unsupported:
                 return null;
@@ -217,10 +217,10 @@ internal static class ResumeLocals
         return elements.MoveToImmutable();
     }
 
-    // for (var __gsharp_resume_fill = 0; __gsharp_resume_fill < <length>; __gsharp_resume_fill++) <memory>[__gsharp_resume_fill] = default;
+    // for (var __curius_resume_fill = 0; __curius_resume_fill < <length>; __curius_resume_fill++) <memory>[__curius_resume_fill] = default;
     private static ForStatementSyntax CreateZeroFill(SimpleNameSyntax memory, int length)
     {
-        var index = SyntaxFactory.IdentifierName(GSharpInternalNames.Lowering.ResumeFillIndex);
+        var index = SyntaxFactory.IdentifierName(CuriusInternalNames.Lowering.ResumeFillIndex);
         var declaration = SyntaxFactory.VariableDeclaration(
             // var (auto): a synthesized declaration has no symbol for the emitter to resolve int from
             SyntaxFactory.IdentifierName("var"),

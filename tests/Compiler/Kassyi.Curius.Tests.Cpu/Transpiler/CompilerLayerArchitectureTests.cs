@@ -1,8 +1,8 @@
 #nullable enable
 using System.Text;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler;
 
 /// <summary>
 /// Enforces the #2314 compiler layering gate: <c>Ir/</c>,
@@ -67,7 +67,7 @@ public class CompilerLayerArchitectureTests(ITestOutputHelper output)
         var expectedPath = RepositoryPaths.Combine(
             "tests",
             "Compiler",
-            "Kassyi.GSharp.Tests.Cpu",
+            "Kassyi.Curius.Tests.Cpu",
             "Transpiler",
             expectedFile);
 

@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Generator;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Generator;
 
 public static partial class OversizedSharedMemoryKernelCases
 {

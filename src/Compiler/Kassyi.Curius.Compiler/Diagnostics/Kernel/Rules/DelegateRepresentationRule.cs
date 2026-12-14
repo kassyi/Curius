@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Reports the delegate forms that device code cannot represent (GSH0003). On the device a delegate is the value of its
+/// Reports the delegate forms that device code cannot represent (CURI0003). On the device a delegate is the value of its
 /// initializer: a closure type of its own for each lambda, anonymous method and local function, and a function pointer
 /// for a static method group. A form that needs one type for two different closures, a name for a closure type, or a
 /// class (which has no device representation) in the signature has no C++ spelling, so the build of the generated code
-/// would fail without a diagnostic of G#. Reported on every dialect: the CPU paths must not accept what the GPU build
+/// would fail without a diagnostic of Curius. Reported on every dialect: the CPU paths must not accept what the GPU build
 /// cannot compile.
 /// </summary>
 /// <remarks>
@@ -39,7 +39,7 @@ internal sealed class DelegateRepresentationRule :
     public static readonly DelegateRepresentationRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.UnsupportedSyntax);
+        ImmutableArray.Create(CuriusDiagnostics.UnsupportedSyntax);
 
     private DelegateRepresentationRule()
     {
@@ -59,7 +59,7 @@ internal sealed class DelegateRepresentationRule :
             if (IsClass(delegateType.TypeArguments[i]))
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.UnsupportedSyntax,
+                    CuriusDiagnostics.UnsupportedSyntax,
                     arguments[i],
                     GpuCodeConstraints.ClassInDelegateType);
             }
@@ -90,7 +90,7 @@ internal sealed class DelegateRepresentationRule :
         var type = context.SemanticModel.GetTypeSymbol(node.Type);
         if (type is IArrayTypeSymbol { ElementType.TypeKind: TypeKind.Delegate } || IsSpanOfDelegates(type))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node.Type, GpuCodeConstraints.ArrayOfDelegates);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node.Type, GpuCodeConstraints.ArrayOfDelegates);
             return;
         }
 
@@ -108,7 +108,7 @@ internal sealed class DelegateRepresentationRule :
             if (variable.Initializer is null)
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.UnsupportedSyntax,
+                    CuriusDiagnostics.UnsupportedSyntax,
                     variable,
                     GpuCodeConstraints.DelegateWithoutInitialValue);
             }
@@ -126,7 +126,7 @@ internal sealed class DelegateRepresentationRule :
             return;
         }
 
-        // A field or property that holds a delegate is an escape out of the kernel (GSH0065), not a reassigned local
+        // A field or property that holds a delegate is an escape out of the kernel (CURI0065), not a reassigned local
         if (model.GetSymbol(node.Left.UnwrapParentheses()) is IFieldSymbol or IPropertySymbol)
         {
             return;
@@ -144,7 +144,7 @@ internal sealed class DelegateRepresentationRule :
             return;
         }
 
-        context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ReassignedDelegate);
+        context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ReassignedDelegate);
     }
 
     // c ? x => 1 : x => 2: the two closures have two types
@@ -158,7 +158,7 @@ internal sealed class DelegateRepresentationRule :
             return;
         }
 
-        context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ReassignedDelegate);
+        context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ReassignedDelegate);
     }
 
     // f ?? g
@@ -167,7 +167,7 @@ internal sealed class DelegateRepresentationRule :
         if (node.IsKind(SyntaxKind.CoalesceExpression) &&
             context.SemanticModel.GetTypeSymbol(node) is { TypeKind: TypeKind.Delegate })
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ReassignedDelegate);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ReassignedDelegate);
         }
     }
 
@@ -183,14 +183,14 @@ internal sealed class DelegateRepresentationRule :
         // Span<Func<int, int>> p: the elements have no one closure type, as in a local of that type
         if (node.Type is { } spanType && IsSpanOfDelegates(context.SemanticModel.GetTypeSymbol(spanType)))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, spanType, GpuCodeConstraints.ArrayOfDelegates);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, spanType, GpuCodeConstraints.ArrayOfDelegates);
         }
 
         if (node.Type is { } type &&
             node.Modifiers.AsStackEnumerable().Any(static m => m.IsKind(SyntaxKind.RefKeyword) || m.IsKind(SyntaxKind.OutKeyword)) &&
             context.SemanticModel.GetTypeSymbol(type) is { TypeKind: TypeKind.Delegate })
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, type, GpuCodeConstraints.ReferenceToDelegate);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, type, GpuCodeConstraints.ReferenceToDelegate);
         }
     }
 
@@ -202,7 +202,7 @@ internal sealed class DelegateRepresentationRule :
             !DelegateNullCheck.IsProvenNonNull(node.Expression, context.SemanticModel))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UnsupportedSyntax,
+                CuriusDiagnostics.UnsupportedSyntax,
                 node,
                 GpuCodeConstraints.InvokeGroupOfNullableDelegate);
         }
@@ -216,7 +216,7 @@ internal sealed class DelegateRepresentationRule :
             node.Parent is not VariableDeclarationSyntax &&
             !IsInitializerOfDeclaration(node.Parent))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ArrayOfDelegates);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ArrayOfDelegates);
         }
     }
 
@@ -226,7 +226,7 @@ internal sealed class DelegateRepresentationRule :
         if (context.SemanticModel.GetTypeSymbol(node) is IArrayTypeSymbol { ElementType.TypeKind: TypeKind.Delegate } &&
             !IsInitializerOfDeclaration(node))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ArrayOfDelegates);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ArrayOfDelegates);
         }
     }
 
@@ -242,7 +242,7 @@ internal sealed class DelegateRepresentationRule :
         };
         if (element is { TypeKind: TypeKind.Delegate } && !IsInitializerOfDeclaration(node))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ArrayOfDelegates);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ArrayOfDelegates);
         }
     }
 
@@ -259,7 +259,7 @@ internal sealed class DelegateRepresentationRule :
         {
             if (!IsStaticMethodValue(arm.Expression, model))
             {
-                context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ReassignedDelegate);
+                context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ReassignedDelegate);
                 return;
             }
         }
@@ -277,7 +277,7 @@ internal sealed class DelegateRepresentationRule :
                 DelegateInvokeMethod.ReturnType.TypeKind: TypeKind.Delegate
             })
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.NullDelegateOfDelegateResult);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.NullDelegateOfDelegateResult);
         }
     }
 
@@ -311,7 +311,7 @@ internal sealed class DelegateRepresentationRule :
         var model = context.SemanticModel;
         if (expressionBody is not null && ReturnsClosure(expressionBody, node, model))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.LambdaReturningLambda);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.LambdaReturningLambda);
             return;
         }
 
@@ -325,7 +325,7 @@ internal sealed class DelegateRepresentationRule :
         {
             if (child is ReturnStatementSyntax { Expression: { } value } && ReturnsClosure(value, node, model))
             {
-                context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.LambdaReturningLambda);
+                context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.LambdaReturningLambda);
                 return;
             }
         }
@@ -450,7 +450,7 @@ internal sealed class DelegateRepresentationRule :
 
         if (hasClass)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, syntax, GpuCodeConstraints.ClassInDelegateType);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, syntax, GpuCodeConstraints.ClassInDelegateType);
         }
     }
 

@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
-using Kassyi.GSharp.Compiler.NativeApi;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Compiler.NativeApi;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 public class CoreIntrinsicsTests
 {
@@ -37,7 +37,7 @@ public class CoreIntrinsicsTests
     [Scenario(TestScenario.SadPath)]
     public void GpuSyncAndControl_HostInvocation_ThrowsGpuOnlyException()
     {
-#pragma warning disable GSH0018, GSH0042 // The host call is what this test checks: the GpuOnlyException backstop
+#pragma warning disable CURI0018, CURI0042 // The host call is what this test checks: the GpuOnlyException backstop
         // Sad Path: Hardware sync & control markers must throw GpuOnlyException when invoked on the host CPU
         Assert.Throws<GpuOnlyException>(() => Gpu.SyncThreads());
         Assert.Throws<GpuOnlyException>(() => Gpu.SyncGrid());
@@ -51,14 +51,14 @@ public class CoreIntrinsicsTests
         Assert.Throws<GpuOnlyException>(() => Gpu.GridStrideLoop(10, _ => { }));
         Assert.Throws<GpuOnlyException>(() => Gpu.GridStrideLoop(ref ctx, 10, (ref int c, int i) => { }));
         Assert.Throws<GpuOnlyException>(() => Gpu.SingleThread(() => { }));
-#pragma warning restore GSH0018, GSH0042
+#pragma warning restore CURI0018, CURI0042
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void GpuArithmetics_HostInvocation_ThrowsGpuOnlyException()
     {
-#pragma warning disable GSH0018 // The host call is what this test checks: the GpuOnlyException backstop
+#pragma warning disable CURI0018 // The host call is what this test checks: the GpuOnlyException backstop
         // Sad Path: Carry arithmetic intrinsics must throw GpuOnlyException (the atomics: the theory below)
         uint uintVal = 20;
         ulong ulongVal = 30;
@@ -73,7 +73,7 @@ public class CoreIntrinsicsTests
         Assert.Throws<GpuOnlyException>(() => Gpu.MultiplyHigh(ulongVal, 2ul));
         Assert.Throws<GpuOnlyException>(() => Gpu.FunnelShiftLeft(uintVal, uintVal, 2u));
         Assert.Throws<GpuOnlyException>(() => Gpu.FunnelShiftRight(uintVal, uintVal, 2u));
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
     }
 
     // Every stub that forwards to ManagedAtomics, by "<name>(<element type>)"; each call starts from 7 and is
@@ -126,7 +126,7 @@ public class CoreIntrinsicsTests
     }
 
     // The same stubs called on the host, by the keys above; each call starts from 7 and must leave it
-#pragma warning disable GSH0018 // The host call is what these entries check: the GpuOnlyException backstop
+#pragma warning disable CURI0018 // The host call is what these entries check: the GpuOnlyException backstop
     private static readonly Dictionary<string, Action> s_hostAtomicStubs = new()
     {
         ["AtomicAdd(int)"] = static () => RunOnHost(7, static (ref int v) => Gpu.AtomicAdd(ref v, 1)),
@@ -162,7 +162,7 @@ public class CoreIntrinsicsTests
         ["ReductionAdd(ulong)"] = static () => RunOnHost(7ul, static (ref ulong v) => Gpu.ReductionAdd(ref v, 1ul)),
         ["ReductionAdd(float)"] = static () => RunOnHost(7f, static (ref float v) => Gpu.ReductionAdd(ref v, 1f)),
     };
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
 
     // Outside a managed launch each stub still throws, and throws before it writes (#728): one overload that skips the
     // check would pass the managed launch above, so every overload is called here
@@ -288,7 +288,7 @@ public class CoreIntrinsicsTests
     [Scenario(TestScenario.SadPath)]
     public void CoordinateProperties_HostEvaluation_ThrowsGpuOnlyException()
     {
-#pragma warning disable GSH0018 // The host call is what this test checks: the GpuOnlyException backstop
+#pragma warning disable CURI0018 // The host call is what this test checks: the GpuOnlyException backstop
         // Sad Path: Thread/Block coordinate markers must throw GpuOnlyException on CPU
         var dim = new Dim3();
         Assert.Throws<GpuOnlyException>(() => _ = dim.X);
@@ -310,14 +310,14 @@ public class CoreIntrinsicsTests
         Assert.Throws<GpuOnlyException>(() => _ = GridDimension.X);
         Assert.Throws<GpuOnlyException>(() => _ = GridDimension.Y);
         Assert.Throws<GpuOnlyException>(() => _ = GridDimension.Z);
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void GpuShuffleAndMask_HostInvocation_ThrowsGpuOnlyException()
     {
-#pragma warning disable GSH0018 // The host call is what this test checks: the GpuOnlyException backstop
+#pragma warning disable CURI0018 // The host call is what this test checks: the GpuOnlyException backstop
         // Sad Path: Shuffle and active mask intrinsics on Gpu class must throw GpuOnlyException
         Assert.Throws<GpuOnlyException>(() => Warp.ActiveMask());
 
@@ -335,28 +335,28 @@ public class CoreIntrinsicsTests
 
         Assert.Throws<GpuOnlyException>(() => Warp.ShuffleXorSync(0xFFFFFFFF, 42, 1));
         Assert.Throws<GpuOnlyException>(() => Warp.ShuffleXorSync(0xFFFFFFFF, 42.0f, 1));
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void WarpIntrinsics_HostEvaluation_ThrowsGpuOnlyException()
     {
-#pragma warning disable GSH0018 // The host call is what this test checks: the GpuOnlyException backstop
+#pragma warning disable CURI0018 // The host call is what this test checks: the GpuOnlyException backstop
         // Sad Path: Warp-level intrinsics must throw GpuOnlyException
         Assert.Throws<GpuOnlyException>(() => Warp.ShuffleDownSync(0xFFFFFFFF, 42, 1));
         Assert.Throws<GpuOnlyException>(() => Warp.ShuffleDownSync(0xFFFFFFFF, 42u, 1u));
         Assert.Throws<GpuOnlyException>(() => Warp.ShuffleDownSync(0xFFFFFFFF, 42.0f, 1u));
         Assert.Throws<GpuOnlyException>(() => Warp.ShuffleDownSync(0xFFFFFFFF, 42.0, 1u));
         Assert.Throws<GpuOnlyException>(() => Warp.ShuffleUpSync(0xFFFFFFFF, 42u, 1u));
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void SharedMemory_HostEvaluation_ThrowsGpuOnlyException()
     {
-#pragma warning disable GSH0018 // The host call is what this test checks: the GpuOnlyException backstop
+#pragma warning disable CURI0018 // The host call is what this test checks: the GpuOnlyException backstop
         // Happy Path: Constructing SharedMemory on host does not throw, since it's just a marker
         var _ = new SharedMemory<int>(128);
 
@@ -376,7 +376,7 @@ public class CoreIntrinsicsTests
             var sm = new SharedMemory<int>(128);
             ref int r = ref sm[0];
         });
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
     }
 
     [Theory]
@@ -423,7 +423,7 @@ public class CoreIntrinsicsTests
     [Scenario(TestScenario.SadPath)]
     public void AddedPtxIntrinsics_HostInvocation_ThrowsGpuOnlyException()
     {
-#pragma warning disable GSH0018 // The host call is what this test checks: the GpuOnlyException backstop
+#pragma warning disable CURI0018 // The host call is what this test checks: the GpuOnlyException backstop
         // Verify all Phase 3 PTX Intrinsics throw GpuOnlyException when invoked on the host CPU
         uint a = 10, b = 20;
         ulong c = 30, carry = 0;
@@ -470,6 +470,6 @@ public class CoreIntrinsicsTests
         Assert.Throws<GpuOnlyException>(() => Wmma.Load(ref fragC, in elemInt, 16, WmmaMemoryLayout.RowMajor));
         Assert.Throws<GpuOnlyException>(() => Wmma.Store(ref elemInt, in fragC, 16, WmmaMemoryLayout.RowMajor));
         Assert.Throws<GpuOnlyException>(() => Wmma.MultiplyAccumulate(ref fragC, in fragA, in fragB, in fragC));
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
     }
 }

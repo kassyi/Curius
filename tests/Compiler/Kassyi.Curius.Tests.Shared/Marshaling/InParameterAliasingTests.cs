@@ -1,10 +1,10 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Semantics;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Unit tests for <see cref="InParameterAliasing"/>: which <c>in</c> parameters of a kernel another argument may write
@@ -18,7 +18,7 @@ public class InParameterAliasingTests
     private static IMethodSymbol Kernel(string name)
     {
         var compilation = RoslynTestUtility.CreateCompilation(s_source);
-        var type = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasKernels");
+        var type = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasKernels");
         Assert.NotNull(type);
         return type.GetMembers(name).OfType<IMethodSymbol>().Single();
     }

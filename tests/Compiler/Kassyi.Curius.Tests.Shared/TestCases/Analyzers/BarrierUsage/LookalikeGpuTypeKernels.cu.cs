@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class LookalikeGpuTypeKernels
 {
-    // A user's own type that only shares its name with Kassyi.GSharp.Core.Gpu
+    // A user's own type that only shares its name with Kassyi.Curius.Core.Gpu
     public static class Lookalike
     {
         public static class Gpu
@@ -21,7 +21,7 @@ public static partial class LookalikeGpuTypeKernels
     {
         if (ThreadIndex.X < 16)
         {
-            // Not a barrier: no GSH0037
+            // Not a barrier: no CURI0037
             Lookalike.Gpu.SyncThreads();
         }
     }

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.StateMachines;
+namespace Kassyi.Curius.Tests.Shared.TestCases.StateMachines;
 
 // An int switch flattened for its shuffles: goto case 1.0 and goto case 1.5 name case 1 (C# converts the double constant
 // to the int governing type, warning CS0469), so the flattened gotos must reach the section of case 1

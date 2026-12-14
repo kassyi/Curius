@@ -1,13 +1,13 @@
 using System.Globalization;
 
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 // The OS thread limits of Linux that a process can read (cgroup pids, RLIMIT_NPROC, kernel.threads-max,
 // kernel.pid_max, vm.max_map_count) and the available memory of /proc/meminfo, for CooperativeStackBudget
 internal static class LinuxThreadLimits
 {
     private const int CooperativeVmasPerManagedThread = 4;
-    private const string TestThreadLimitEnvVar = "GSHARP_TEST_STACK_THREAD_LIMIT";
+    private const string TestThreadLimitEnvVar = "CURIUS_TEST_STACK_THREAD_LIMIT";
 
     internal static bool TryReadMemAvailableBytes(out ulong availableBytes)
     {
@@ -97,7 +97,7 @@ internal static class LinuxThreadLimits
         if (hasLimit && threadCount > minMayStart)
         {
             throw new InsufficientMemoryException(
-                $"G#: the cooperative launch of {kernelName} needs {threadCount} OS threads on the managed CPU " +
+                $"Curius: the cooperative launch of {kernelName} needs {threadCount} OS threads on the managed CPU " +
                 $"path, one per GPU thread, but this process may start only about {minMayStart} ({limitingName}). " +
                 "The GPU runs the launch.");
         }

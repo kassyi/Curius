@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>An additional barrier-reaching call sharing a syntax node with a primary <see cref="BarrierSite"/>.</summary>
 /// <param name="Call">The barrier call site.</param>

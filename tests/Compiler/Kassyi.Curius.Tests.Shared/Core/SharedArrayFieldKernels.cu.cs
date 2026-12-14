@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>A struct with two array fields, which a caller may set to the same array.</summary>
 public struct SharedArrayPair

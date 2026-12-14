@@ -2,11 +2,11 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
 /// Resolves the provenance of pointer locals to detect those pointing to stack memory (<c>stackalloc</c>, address-of,
-/// or derived pointer arithmetic) for cross-barrier validation (GSH0041, #1004).
+/// or derived pointer arithmetic) for cross-barrier validation (CURI0041, #1004).
 /// </summary>
 internal static class StackPointerProvenance
 {

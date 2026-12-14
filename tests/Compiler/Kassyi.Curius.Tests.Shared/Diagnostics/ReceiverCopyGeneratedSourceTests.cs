@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A <c>ref</c> getter marked <c>[UnscopedRef]</c> that is called on the copy of a readonly receiver returns a
@@ -27,12 +27,12 @@ public class ReceiverCopyGeneratedSourceTests
         // pair.P += 5, ref pair.P and ref pair.Q: one copy each, declared before the statement that uses it
         foreach (var number in new[] { 0, 1, 2 })
         {
-            var declaration = generated.IndexOf($" __gsharp_receiver_copy_{number}{{}};", StringComparison.Ordinal);
-            var use = generated.IndexOf($"(__gsharp_receiver_copy_{number} = ", StringComparison.Ordinal);
+            var declaration = generated.IndexOf($" __curius_receiver_copy_{number}{{}};", StringComparison.Ordinal);
+            var use = generated.IndexOf($"(__curius_receiver_copy_{number} = ", StringComparison.Ordinal);
             Assert.True(declaration >= 0, $"copy {number} is not declared");
             Assert.True(use > declaration, $"copy {number} is not used after its declaration");
         }
 
-        Assert.DoesNotContain("(__gsharp_receiver_copy_3 = ", generated, StringComparison.Ordinal);
+        Assert.DoesNotContain("(__curius_receiver_copy_3 = ", generated, StringComparison.Ordinal);
     }
 }

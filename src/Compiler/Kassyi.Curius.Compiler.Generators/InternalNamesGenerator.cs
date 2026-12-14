@@ -1,15 +1,15 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
-/// Generates the nested constant classes of <c>GSharpInternalNames</c> from <c>Resources/InternalNames.yml</c>, and
-/// checks the vocabulary while doing so: values are unique, start with <c>__gsharp_</c>, end in <c>_</c> exactly when
+/// Generates the nested constant classes of <c>CuriusInternalNames</c> from <c>Resources/InternalNames.yml</c>, and
+/// checks the vocabulary while doing so: values are unique, start with <c>__curius_</c>, end in <c>_</c> exactly when
 /// the name ends in <c>Prefix</c>, and names marked with a Prelude file or a Managed (Core) file are declared in that
 /// file.
 /// </summary>
 public static class InternalNamesGenerator
 {
     // DO NOT add any more magic strings here. Add them to InternalNames.yml and update this class.
-    private const string RequiredPrefix = "__gsharp_";
+    private const string RequiredPrefix = "__curius_";
     private const string PrefixSuffix = "Prefix";
 
     private sealed record InternalName(
@@ -24,7 +24,7 @@ public static class InternalNamesGenerator
 
     /// <summary>
     /// Reads <paramref name="yamlPath"/>, checks it against the Prelude files in <paramref name="preludeDir"/> and the
-    /// Core sources in <paramref name="coreDir"/>, and writes <c>GSharpInternalNames.g.cs</c> to
+    /// Core sources in <paramref name="coreDir"/>, and writes <c>CuriusInternalNames.g.cs</c> to
     /// <paramref name="outputDir"/>.
     /// </summary>
     public static void Run(string yamlPath, string preludeDir, string coreDir, string outputDir)
@@ -33,7 +33,7 @@ public static class InternalNamesGenerator
         Check(yamlPath, groups, preludeDir, coreDir);
 
         Directory.CreateDirectory(outputDir);
-        File.WriteAllText(Path.Combine(outputDir, "GSharpInternalNames.g.cs"), Generate(groups), Encoding.UTF8);
+        File.WriteAllText(Path.Combine(outputDir, "CuriusInternalNames.g.cs"), Generate(groups), Encoding.UTF8);
     }
 
     private static List<NameGroup> Read(string yamlPath)
@@ -168,7 +168,7 @@ public static class InternalNamesGenerator
 
                 if (entry.ManagedFile is { } managedFile)
                 {
-                    CheckDeclared(yamlPath, path, entry.Value, coreDir, managedFile, "Kassyi.GSharp.Core", entry.Line);
+                    CheckDeclared(yamlPath, path, entry.Value, coreDir, managedFile, "Kassyi.Curius.Core", entry.Line);
                 }
             }
         }
@@ -211,9 +211,9 @@ public static class InternalNamesGenerator
     {
         using var writer = new SourceWriter();
         writer.AppendGeneratedFileHeader();
-        writer.Line("namespace Kassyi.GSharp.Compiler;");
+        writer.Line("namespace Kassyi.Curius.Compiler;");
         writer.Line();
-        writer.Line("internal static partial class GSharpInternalNames");
+        writer.Line("internal static partial class CuriusInternalNames");
         using (writer.Scope())
         {
             foreach (var group in groups)

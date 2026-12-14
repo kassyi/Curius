@@ -3,15 +3,15 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// Tier 2 tests for <see cref="ReconvergenceInserter"/> (#844): the lanes of a warp that took different ways through a
@@ -126,7 +126,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
     {
         var (_, stackLowered) = LowerFromTestCase("ForLoopLeftAfterContinueKernel", isDeviceFunction: false);
 
-        var enterSites = ExtractRegionSites(stackLowered.Body, GSharpInternalNames.StackWarp.RegionEnter, siteIndex: 1);
+        var enterSites = ExtractRegionSites(stackLowered.Body, CuriusInternalNames.StackWarp.RegionEnter, siteIndex: 1);
         Assert.True(enterSites.Length >= 2, $"Expected join and loop token enters, got [{string.Join(", ", enterSites)}].");
         var loopTokenSite = enterSites[1];
 
@@ -137,8 +137,8 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var afterFor = Assert.IsType<ExpressionStatementSyntax>(enclosingBlock.Statements[forIndex + 1]);
         var call = Assert.IsType<InvocationExpressionSyntax>(afterFor.Expression);
         Assert.True(
-            Calls(call, GSharpInternalNames.StackWarp.RegionLeave),
-            $"Expected {GSharpInternalNames.StackWarp.RegionLeave}({loopTokenSite}) on condition-false exit, got {call}.");
+            Calls(call, CuriusInternalNames.StackWarp.RegionLeave),
+            $"Expected {CuriusInternalNames.StackWarp.RegionLeave}({loopTokenSite}) on condition-false exit, got {call}.");
         Assert.Equal(loopTokenSite, ExtractRegionSite(call, siteIndex: 1));
     }
 
@@ -149,10 +149,10 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var (lowered, stackLowered) = LowerFromTestCase("TrailingForLoopLeftAfterContinueKernel", isDeviceFunction: false);
         AssertHasBalancedRegionSites(stackLowered, lowered);
 
-        var enterSites = ExtractRegionSites(stackLowered.Body, GSharpInternalNames.StackWarp.RegionEnter, siteIndex: 1);
+        var enterSites = ExtractRegionSites(stackLowered.Body, CuriusInternalNames.StackWarp.RegionEnter, siteIndex: 1);
         Assert.NotEmpty(enterSites);
         var loopTokenSite = enterSites[0];
-        var joinLabelName = $"{GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix}{loopTokenSite}";
+        var joinLabelName = $"{CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix}{loopTokenSite}";
 
         var forStatement = Assert.Single(stackLowered.Body.DescendantNodes().OfType<ForStatementSyntax>());
         var enclosingBlock = Assert.IsType<BlockSyntax>(forStatement.Parent);
@@ -163,8 +163,8 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var leaveStmt = Assert.IsType<ExpressionStatementSyntax>(enclosingBlock.Statements[forIndex + 1]);
         var leaveCall = Assert.IsType<InvocationExpressionSyntax>(leaveStmt.Expression);
         Assert.True(
-            Calls(leaveCall, GSharpInternalNames.StackWarp.RegionLeave),
-            $"Expected {GSharpInternalNames.StackWarp.RegionLeave}({loopTokenSite}) on condition-false exit, got {leaveCall}.");
+            Calls(leaveCall, CuriusInternalNames.StackWarp.RegionLeave),
+            $"Expected {CuriusInternalNames.StackWarp.RegionLeave}({loopTokenSite}) on condition-false exit, got {leaveCall}.");
         Assert.Equal(loopTokenSite, ExtractRegionSite(leaveCall, siteIndex: 1));
 
         var joinLabeled = Assert.IsType<LabeledStatementSyntax>(enclosingBlock.Statements[forIndex + 2]);
@@ -193,11 +193,11 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var arriveCount = lowered.LoweredBody
             .DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Count(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive));
+            .Count(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive));
         var enterCount = lowered.LoweredBody
             .DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Count(static call => Calls(call, GSharpInternalNames.Prelude.WarpRegionEnter));
+            .Count(static call => Calls(call, CuriusInternalNames.Prelude.WarpRegionEnter));
 
         Assert.Equal(6, arriveCount);
         Assert.Equal(5, enterCount);
@@ -218,11 +218,11 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var arriveCount = lowered.LoweredBody
             .DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Count(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive));
+            .Count(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive));
         var enterCount = lowered.LoweredBody
             .DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Count(static call => Calls(call, GSharpInternalNames.Prelude.WarpRegionEnter));
+            .Count(static call => Calls(call, CuriusInternalNames.Prelude.WarpRegionEnter));
 
         Assert.Equal(6, arriveCount);
         Assert.Equal(5, enterCount);
@@ -243,14 +243,14 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var stackLowered = AstLoweringPipeline.LowerForStack(method, model, symbol, isDeviceFunction: false);
 
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive)));
         Assert.NotEmpty(stackLowered.Body.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.StackWarp.Reconverge)));
+            .Where(static call => Calls(call, CuriusInternalNames.StackWarp.Reconverge)));
 
         var afterReconvergence = lowered.LoweredBody
             .DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergePass))
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergePass))
             .Select(static pass => FirstUserCallAfter(pass))
             .OfType<string>()
             .ToArray();
@@ -266,7 +266,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var mark39Index = mark39Block.Statements.IndexOf(mark39);
         Assert.Contains(
             mark39Block.Statements.Take(mark39Index).Select(static s => (s as ExpressionStatementSyntax)?.Expression).OfType<InvocationExpressionSyntax>(),
-            static call => Calls(call, GSharpInternalNames.StackWarp.Reconverge));
+            static call => Calls(call, CuriusInternalNames.StackWarp.Reconverge));
     }
 
     [Fact]
@@ -276,7 +276,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var (lowered, stackLowered) = LowerFromTestCase("GotoLoopWithContinueBeforeGateInForKernel", isDeviceFunction: false);
 
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive)));
         var afterReconvergence = GetCallsAfterReconvergencePass(lowered);
         Assert.Contains("Mark(43)", afterReconvergence);
 
@@ -286,7 +286,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         Assert.Contains(
             stackLowered.Body.DescendantNodes().OfType<GotoStatementSyntax>(),
             static g => g.Expression is IdentifierNameSyntax { Identifier.ValueText: var label } &&
-                        label.StartsWith(GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
+                        label.StartsWith(CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -296,7 +296,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var (lowered, stackLowered) = LowerFromTestCase("GotoLoopWithLabeledBreakIntoLoopInNestedForKernel", isDeviceFunction: false);
 
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive)));
         var afterReconvergence = GetCallsAfterReconvergencePass(lowered);
         Assert.Contains("Mark(45)", afterReconvergence);
         Assert.Contains("Mark(46)", afterReconvergence);
@@ -306,7 +306,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         Assert.DoesNotContain(
             stackLowered.Body.DescendantNodes().OfType<GotoStatementSyntax>(),
             static g => g.Expression is IdentifierNameSyntax { Identifier.ValueText: var label } &&
-                        label.StartsWith(GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
+                        label.StartsWith(CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -316,7 +316,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var (lowered, stackLowered) = LowerFromTestCase("NestedGotoLoopsWithContinueAndBreakExitingInnerLoopKernel", isDeviceFunction: false);
 
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive)));
 
         AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(47)");
         AssertHasPrecedingStackReconverge(stackLowered.Body, "Mark(49)");
@@ -328,10 +328,10 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .Take(mark47Index)
             .Reverse()
             .SkipWhile(static s => s is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax c } &&
-                                   (Calls(c, GSharpInternalNames.StackWarp.RegionEnter) ||
-                                    Calls(c, GSharpInternalNames.StackWarp.Reconverge)))
+                                   (Calls(c, CuriusInternalNames.StackWarp.RegionEnter) ||
+                                    Calls(c, CuriusInternalNames.StackWarp.Reconverge)))
             .TakeWhile(static s => s is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax c } &&
-                                   Calls(c, GSharpInternalNames.StackWarp.RegionLeave))
+                                   Calls(c, CuriusInternalNames.StackWarp.RegionLeave))
             .Count();
         // Mark(47) cannot come back to the start of either goto loop, so it is the gate of both: the leaves above the
         // token of the inner L1 (its backward goto is the statement before Mark(47)) and above the token of L0
@@ -341,7 +341,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .DescendantNodes()
             .OfType<GotoStatementSyntax>()
             .Single(static g => g.Expression is IdentifierNameSyntax { Identifier.ValueText: var label } &&
-                                label.StartsWith(GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
+                                label.StartsWith(CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
         var joinGotoBlock = Assert.IsType<BlockSyntax>(joinGoto.Parent);
         var joinGotoIndex = joinGotoBlock.Statements.IndexOf(joinGoto);
         Assert.Contains(
@@ -349,7 +349,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
                 .Take(joinGotoIndex)
                 .Select(static s => (s as ExpressionStatementSyntax)?.Expression)
                 .OfType<InvocationExpressionSyntax>(),
-            static call => Calls(call, GSharpInternalNames.StackWarp.Reconverge));
+            static call => Calls(call, CuriusInternalNames.StackWarp.Reconverge));
     }
 
     [Fact]
@@ -359,7 +359,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var (lowered, stackLowered) = LowerFromTestCase("GotoLoopWithConditionalForwardGotoToMemberBeforeGateKernel", isDeviceFunction: false);
 
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive)));
 
         AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(50)");
         AssertHasPrecedingStackReconverge(stackLowered.Body, "Mark(51)");
@@ -372,7 +372,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var (lowered, stackLowered) = LowerFromTestCase("GotoInForWithEarlyReturn", isDeviceFunction: true);
 
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive)));
 
         var mark52 = FindMarkStatement(stackLowered.Body, "Mark(52)");
         var mark52Block = Assert.IsType<BlockSyntax>(mark52.Parent);
@@ -386,7 +386,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .Take(earlyReturnIndex - (mark52Index + 1))
             .Select(static s => (s as ExpressionStatementSyntax)?.Expression)
             .OfType<InvocationExpressionSyntax>()
-            .Count(static call => Calls(call, GSharpInternalNames.StackWarp.RegionLeave));
+            .Count(static call => Calls(call, CuriusInternalNames.StackWarp.RegionLeave));
         Assert.Equal(2, regionLeaveCount);
 
         AssertHasPrecedingStackReconverge(stackLowered.Body, "Mark(53)");
@@ -401,7 +401,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             isDeviceFunction: false);
 
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive)));
         Assert.Contains("Mark(55)", GetCallsAfterReconvergencePass(lowered));
 
         AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(54)");
@@ -418,7 +418,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             isDeviceFunction: false);
 
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive)));
         Assert.Contains("Mark(58)", GetCallsAfterReconvergencePass(lowered));
 
         AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(56)");
@@ -429,7 +429,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .DescendantNodes()
             .OfType<GotoStatementSyntax>()
             .Count(static g => g.Expression is IdentifierNameSyntax { Identifier.ValueText: var label } &&
-                               label.StartsWith(GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
+                               label.StartsWith(CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
         Assert.Equal(3, joinGotoCount);
     }
 
@@ -442,7 +442,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             isDeviceFunction: false);
 
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive)));
         Assert.Contains("Mark(60)", GetCallsAfterReconvergencePass(lowered));
 
         AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(59)");
@@ -459,7 +459,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             isDeviceFunction: false);
 
         Assert.NotEmpty(lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive)));
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive)));
         Assert.Contains("Mark(63)", GetCallsAfterReconvergencePass(lowered));
 
         AssertHasGateStackReconvergeBefore(stackLowered.Body, "Mark(61)");
@@ -551,7 +551,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         Assert.Contains(
             stackLowered.Body.DescendantNodes().OfType<GotoStatementSyntax>(),
             static g => g.Expression is IdentifierNameSyntax { Identifier.ValueText: var label } &&
-                        label.StartsWith(GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
+                        label.StartsWith(CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
         var (afterReconvergence, _) = LowerAndAnalyze("GotoLoopInSwitchWithoutDefaultKernel");
         Assert.Contains("Mark(75)", afterReconvergence);
     }
@@ -569,7 +569,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         Assert.Contains(
             stackLowered.Body.DescendantNodes().OfType<GotoStatementSyntax>(),
             static g => g.Expression is IdentifierNameSyntax { Identifier.ValueText: var label } &&
-                        label.StartsWith(GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
+                        label.StartsWith(CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -598,7 +598,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         Assert.Contains(
             stackLowered.Body.DescendantNodes().OfType<GotoStatementSyntax>(),
             static g => g.Expression is IdentifierNameSyntax { Identifier.ValueText: var label } &&
-                        label.StartsWith(GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
+                        label.StartsWith(CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -621,7 +621,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .Single(static pair =>
                 pair.statement is LabeledStatementSyntax labeled &&
                 labeled.Identifier.ValueText.StartsWith(
-                    GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix,
+                    CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix,
                     StringComparison.Ordinal))
             .index;
         Assert.True(switchIndex < joinIndex,
@@ -632,11 +632,11 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .Take(joinIndex - switchIndex - 1)
             .Select(static s => (s as ExpressionStatementSyntax)?.Expression)
             .OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.StackWarp.Reconverge))
+            .Where(static call => Calls(call, CuriusInternalNames.StackWarp.Reconverge))
             .Select(static call => ExtractRegionSite(call, siteIndex: 1))
             .ToArray();
         var enterSites = ExtractRegionSites(
-            stackLowered.Body, GSharpInternalNames.StackWarp.RegionEnter, siteIndex: 1);
+            stackLowered.Body, CuriusInternalNames.StackWarp.RegionEnter, siteIndex: 1);
         Assert.Single(fallthroughReconvergeSites);
         Assert.Equal(enterSites[0], fallthroughReconvergeSites[0]);
 
@@ -647,7 +647,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             .Take(mark85Index - joinIndex - 1)
             .Select(static s => (s as ExpressionStatementSyntax)?.Expression)
             .OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.StackWarp.Reconverge))
+            .Where(static call => Calls(call, CuriusInternalNames.StackWarp.Reconverge))
             .Select(static call => ExtractRegionSite(call, siteIndex: 1))
             .ToArray();
         Assert.Single(postJoinReconvergeSites);
@@ -655,7 +655,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         Assert.Contains(
             stackLowered.Body.DescendantNodes().OfType<GotoStatementSyntax>(),
             static g => g.Expression is IdentifierNameSyntax { Identifier.ValueText: var label } &&
-                        label.StartsWith(GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
+                        label.StartsWith(CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -700,7 +700,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         // region is the only one; a join would add its own
         Assert.Single(
             lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-            static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive));
+            static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive));
     }
 
     [Fact]
@@ -745,7 +745,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             });
         Assert.DoesNotContain(
             forwardGoto.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-            static call => Calls(call, GSharpInternalNames.Prelude.WarpRegionLeave));
+            static call => Calls(call, CuriusInternalNames.Prelude.WarpRegionLeave));
     }
 
     [Fact]
@@ -762,7 +762,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var arriveCount = lowered.LoweredBody
             .DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Count(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive));
+            .Count(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive));
         Assert.Equal(2, arriveCount);
         Assert.Equal(4, lowered.WarpSiteCount);
     }
@@ -786,7 +786,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
 
         Assert.DoesNotContain(
             lowered.LoweredBody.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-            static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergeArrive));
+            static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergeArrive));
         Assert.Equal(0, lowered.WarpSiteCount - CountWarpCalls(lowered.LoweredBody));
     }
 
@@ -801,7 +801,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var afterReconvergence = lowered.LoweredBody
             .DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergePass))
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergePass))
             .Select(static pass => FirstUserCallAfter(pass))
             .OfType<string>()
             .OrderBy(static call => call, StringComparer.Ordinal)
@@ -857,7 +857,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
     private static int CountWarpCalls(BlockSyntax body) =>
         body.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Count(static call => Calls(call, GSharpInternalNames.Prelude.WarpPublish));
+            .Count(static call => Calls(call, CuriusInternalNames.Prelude.WarpPublish));
 
     private static void AssertHasBalancedStackRegionsAndTrailingGotoLatch(
         StackLoweredBody stackLowered,
@@ -889,7 +889,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
                 .DescendantNodes()
                 .OfType<LabeledStatementSyntax>()
                 .Single(static labeled => labeled.Identifier.ValueText.StartsWith(
-                    GSharpInternalNames.Lowering.ReconvergeContinueLabelPrefix,
+                    CuriusInternalNames.Lowering.ReconvergeContinueLabelPrefix,
                     StringComparison.Ordinal));
             var block = Assert.IsType<BlockSyntax>(continueLabel.Parent);
             var index = block.Statements.IndexOf(continueLabel);
@@ -898,10 +898,10 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             var nextInvocation = Assert.IsType<ExpressionStatementSyntax>(block.Statements[index + 1])
                 .Expression as InvocationExpressionSyntax;
             Assert.NotNull(nextInvocation);
-            Assert.True(Calls(nextInvocation, GSharpInternalNames.StackWarp.Reconverge),
-                $"Expected {GSharpInternalNames.StackWarp.Reconverge} after {continueLabel.Identifier.ValueText}, got {nextInvocation}.");
+            Assert.True(Calls(nextInvocation, CuriusInternalNames.StackWarp.Reconverge),
+                $"Expected {CuriusInternalNames.StackWarp.Reconverge} after {continueLabel.Identifier.ValueText}, got {nextInvocation}.");
             var continueSite = ExtractRegionSite(nextInvocation, siteIndex: 1);
-            var enterSites = ExtractRegionSites(stackLowered.Body, GSharpInternalNames.StackWarp.RegionEnter, siteIndex: 1);
+            var enterSites = ExtractRegionSites(stackLowered.Body, CuriusInternalNames.StackWarp.RegionEnter, siteIndex: 1);
             Assert.Contains(continueSite, enterSites);
         }
     }
@@ -910,9 +910,9 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         StackLoweredBody stackLowered,
         LoweredStateMachine lowered)
     {
-        var stackEnters = ExtractRegionSites(stackLowered.Body, GSharpInternalNames.StackWarp.RegionEnter, siteIndex: 1);
-        var stackLeaves = ExtractRegionSites(stackLowered.Body, GSharpInternalNames.StackWarp.RegionLeave, siteIndex: 1);
-        var stackReconverges = ExtractRegionSites(stackLowered.Body, GSharpInternalNames.StackWarp.Reconverge, siteIndex: 1);
+        var stackEnters = ExtractRegionSites(stackLowered.Body, CuriusInternalNames.StackWarp.RegionEnter, siteIndex: 1);
+        var stackLeaves = ExtractRegionSites(stackLowered.Body, CuriusInternalNames.StackWarp.RegionLeave, siteIndex: 1);
+        var stackReconverges = ExtractRegionSites(stackLowered.Body, CuriusInternalNames.StackWarp.Reconverge, siteIndex: 1);
 
         Assert.NotEmpty(stackEnters);
         Assert.NotEmpty(stackReconverges);
@@ -925,9 +925,9 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         var maxSite = stackEnters.Concat(stackReconverges).Max();
         Assert.Equal(maxSite + 1, stackLowered.RegionCount);
 
-        var loweredEnters = ExtractRegionSites(lowered.LoweredBody, GSharpInternalNames.Prelude.WarpRegionEnter, siteIndex: 2);
-        var loweredLeaves = ExtractRegionSites(lowered.LoweredBody, GSharpInternalNames.Prelude.WarpRegionLeave, siteIndex: 2);
-        var loweredArrives = ExtractRegionSites(lowered.LoweredBody, GSharpInternalNames.Prelude.WarpReconvergeArrive, siteIndex: 2);
+        var loweredEnters = ExtractRegionSites(lowered.LoweredBody, CuriusInternalNames.Prelude.WarpRegionEnter, siteIndex: 2);
+        var loweredLeaves = ExtractRegionSites(lowered.LoweredBody, CuriusInternalNames.Prelude.WarpRegionLeave, siteIndex: 2);
+        var loweredArrives = ExtractRegionSites(lowered.LoweredBody, CuriusInternalNames.Prelude.WarpReconvergeArrive, siteIndex: 2);
 
         Assert.Equal(loweredEnters.OrderBy(static s => s), stackEnters.OrderBy(static s => s));
         Assert.Equal(loweredLeaves.OrderBy(static s => s), stackLeaves.OrderBy(static s => s));
@@ -967,7 +967,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         lowered.LoweredBody
             .DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
-            .Where(static call => Calls(call, GSharpInternalNames.Prelude.WarpReconvergePass))
+            .Where(static call => Calls(call, CuriusInternalNames.Prelude.WarpReconvergePass))
             .Select(static pass => FirstUserCallAfter(pass))
             .OfType<string>()
             .ToArray();
@@ -996,8 +996,8 @@ public class ReconvergenceInserterTests : StateMachineTestBase
                       {
                           Expression: InvocationExpressionSyntax call
                       } &&
-                      (Calls(call, GSharpInternalNames.StackWarp.Reconverge) ||
-                       Calls(call, GSharpInternalNames.StackWarp.RegionEnter));
+                      (Calls(call, CuriusInternalNames.StackWarp.Reconverge) ||
+                       Calls(call, CuriusInternalNames.StackWarp.RegionEnter));
         Assert.False(hasGate, $"Expected no gate before {markCall}.");
     }
 
@@ -1014,13 +1014,13 @@ public class ReconvergenceInserterTests : StateMachineTestBase
                     Expression: InvocationExpressionSyntax call
                 })
             {
-                if (Calls(call, GSharpInternalNames.StackWarp.Reconverge))
+                if (Calls(call, CuriusInternalNames.StackWarp.Reconverge))
                 {
                     reconvergeIndex = i;
                     break;
                 }
 
-                if (Calls(call, GSharpInternalNames.StackWarp.RegionEnter))
+                if (Calls(call, CuriusInternalNames.StackWarp.RegionEnter))
                 {
                     continue;
                 }
@@ -1030,7 +1030,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         }
 
         Assert.True(reconvergeIndex >= 0,
-            $"Expected {GSharpInternalNames.StackWarp.Reconverge} (followed only by {GSharpInternalNames.StackWarp.RegionEnter}) immediately before {markCall}.");
+            $"Expected {CuriusInternalNames.StackWarp.Reconverge} (followed only by {CuriusInternalNames.StackWarp.RegionEnter}) immediately before {markCall}.");
     }
 
     private static void AssertHasPrecedingStackReconverge(BlockSyntax body, string markCall)
@@ -1043,7 +1043,7 @@ public class ReconvergenceInserterTests : StateMachineTestBase
                 .Take(index)
                 .Select(static s => (s as ExpressionStatementSyntax)?.Expression)
                 .OfType<InvocationExpressionSyntax>(),
-            static call => Calls(call, GSharpInternalNames.StackWarp.Reconverge));
+            static call => Calls(call, CuriusInternalNames.StackWarp.Reconverge));
     }
 
     private static void AssertHasLatchBeforeAllBackGotos(BlockSyntax body, string labelName, int expectedCount)
@@ -1064,8 +1064,8 @@ public class ReconvergenceInserterTests : StateMachineTestBase
             var prevInvocation = Assert.IsType<ExpressionStatementSyntax>(statements[index - 1])
                 .Expression as InvocationExpressionSyntax;
             Assert.NotNull(prevInvocation);
-            Assert.True(Calls(prevInvocation, GSharpInternalNames.StackWarp.Reconverge),
-                $"Expected {GSharpInternalNames.StackWarp.Reconverge} before backward goto, got {prevInvocation}.");
+            Assert.True(Calls(prevInvocation, CuriusInternalNames.StackWarp.Reconverge),
+                $"Expected {CuriusInternalNames.StackWarp.Reconverge} before backward goto, got {prevInvocation}.");
         }
     }
 }

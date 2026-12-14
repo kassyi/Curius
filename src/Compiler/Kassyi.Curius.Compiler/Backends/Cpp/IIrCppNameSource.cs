@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// Resolves the C++ identifiers of user-declared symbols for the IR body naming plan, implemented outside the C++

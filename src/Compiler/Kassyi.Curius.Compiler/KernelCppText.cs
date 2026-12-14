@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>The C++ text of a kernel in the native module: its state machine, or its native stack form.</summary>
 internal readonly record struct KernelCppText(

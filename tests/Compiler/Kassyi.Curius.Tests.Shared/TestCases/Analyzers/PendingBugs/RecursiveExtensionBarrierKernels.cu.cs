@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.PendingBugs;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.PendingBugs;
 
 // #926: Non-generic extension [GpuDeviceFunction] reaching Gpu.SyncThreads() via reduced extension syntax
 // ((x - 1).DirectRec() / (x - 1).MutualA()).

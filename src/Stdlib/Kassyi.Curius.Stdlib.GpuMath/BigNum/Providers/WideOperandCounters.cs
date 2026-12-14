@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
-/// Counts how often the big-float <c>Divide</c> and <c>Rsqrt</c> of <see cref="GSharpKernelFloatProvider"/> truncate a
+/// Counts how often the big-float <c>Divide</c> and <c>Rsqrt</c> of <see cref="CuriusKernelFloatProvider"/> truncate a
 /// wide operand and how often they run the full-width check of the estimate (#661 §4.12), for one
 /// <see cref="GpuWorkspace"/>.
 /// </summary>

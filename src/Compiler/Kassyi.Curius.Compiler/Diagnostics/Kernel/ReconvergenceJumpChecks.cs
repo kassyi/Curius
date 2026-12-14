@@ -1,13 +1,13 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
 /// Validates that <c>goto</c> statements in methods reaching <c>Warp.ActiveMask()</c> do not jump into the middle of a
-/// reconvergence region (<c>ForwardRange</c>, <c>GotoLoop</c>, or a loop through a <c>switch</c> join, GSH0120)
+/// reconvergence region (<c>ForwardRange</c>, <c>GotoLoop</c>, or a loop through a <c>switch</c> join, CURI0120)
 /// (<see cref="KernelBarrierValidator"/>).
 /// </summary>
 internal static class ReconvergenceJumpChecks
 {
-    /// <summary>Reports GSH0120 for every <c>goto</c> that enters the middle of a reconvergence region.</summary>
+    /// <summary>Reports CURI0120 for every <c>goto</c> that enters the middle of a reconvergence region.</summary>
     internal static void Validate(KernelBarrierScan scan)
     {
         if (!scan.HasSplitPoint || ((scan.Gotos.Count == 0 || scan.Labels.Count == 0) && !scan.HasSwitchJump))
@@ -88,7 +88,7 @@ internal static class ReconvergenceJumpChecks
             reported ??= new HashSet<GotoStatementSyntax>();
             reported.Add(rejected.Goto);
             scan.Context.ReportDiagnostic(
-                GSharpDiagnostics.GotoEntersReconvergenceRegionMiddle,
+                CuriusDiagnostics.GotoEntersReconvergenceRegionMiddle,
                 rejected.Goto.GetLocation(),
                 rejected.TargetLabelName,
                 $"into the statements between '{rejected.RegionLabelName}:' and a goto to it that hold a warp " +
@@ -137,7 +137,7 @@ internal static class ReconvergenceJumpChecks
             }
 
             scan.Context.ReportDiagnostic(
-                GSharpDiagnostics.GotoEntersReconvergenceRegionMiddle,
+                CuriusDiagnostics.GotoEntersReconvergenceRegionMiddle,
                 rejected.GetLocation(),
                 FormatSwitchJumpTarget(rejected),
                 "along a loop through a place where lanes from different sections of a thread-dependent switch that " +
@@ -166,7 +166,7 @@ internal static class ReconvergenceJumpChecks
                 : string.Empty;
             var rangeLabelName = FindEnclosingRegionLabelName(statements, plan.Regions, gotoStmt, targetLabelName);
             scan.Context.ReportDiagnostic(
-                GSharpDiagnostics.GotoEntersReconvergenceRegionMiddle,
+                CuriusDiagnostics.GotoEntersReconvergenceRegionMiddle,
                 gotoStmt.GetLocation(),
                 targetLabelName,
                 $"into the statements between '{rangeLabelName}:' and a goto to it that hold a warp collective " +

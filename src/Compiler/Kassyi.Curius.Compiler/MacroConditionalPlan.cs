@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The expansion of a <c>&amp;&amp;</c> or <c>||</c> over an operator macro

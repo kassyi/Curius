@@ -1,12 +1,12 @@
 using System.Globalization;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// The methods of <c>Memory&lt;T&gt;</c>, <c>ReadOnlyMemory&lt;T&gt;</c>, <c>ArraySegment&lt;T&gt;</c> and
 /// <c>ImmutableArray&lt;T&gt;</c> that the array view of device code defines with their C# meaning (Slice, AsSpan,
-/// CopyTo, TryCopyTo) are not reported; the others are GSH0109: <c>ImmutableArray&lt;T&gt;.Clear()</c> returns an
+/// CopyTo, TryCopyTo) are not reported; the others are CURI0109: <c>ImmutableArray&lt;T&gt;.Clear()</c> returns an
 /// empty array in C# where the array view's <c>Clear()</c> zeroes the elements, and the view has no
 /// <c>CopyTo(T[], int)</c> or <c>ToArray()</c>.
 /// </summary>
@@ -34,7 +34,7 @@ public class ArrayViewMemberDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task UnfaithfulMembers_ClearAndMissingOverloads_ReportGsh0109AtCall(string dialect)
+    public async Task UnfaithfulMembers_ClearAndMissingOverloads_ReportCuri0109AtCall(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -45,7 +45,7 @@ public class ArrayViewMemberDiagnosticsTests
                 (Analyzer, 35, 13, 35, 31),
                 (Analyzer, 36, 22, 36, 35)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id));
     }
 
     // The line of "(line,column): ID", a failure the generator states in its output

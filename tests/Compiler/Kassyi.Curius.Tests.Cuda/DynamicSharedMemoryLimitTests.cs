@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Generated;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Generated;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// Dynamic shared memory above the default 48 KB per block on the CUDA path (#545): the launch's <c>sharedMemBytes</c>
@@ -21,7 +21,7 @@ public class DynamicSharedMemoryLimitTests : TranspilerTestBase
     private const int BlockSize = 256;
     private const uint DefaultLimitBytes = 48 * 1024;
     private const int StaticElements = 1024;
-    private const string KernelPrefix = "__gsharp_k_Kassyi__GSharp__Tests__Cuda__DynamicSharedMemoryLimitKernels__";
+    private const string KernelPrefix = "__curius_k_Kassyi__Curius__Tests__Cuda__DynamicSharedMemoryLimitKernels__";
 
     private delegate void Launcher(uint[] output, int n, uint sharedMemBytes);
 
@@ -59,7 +59,7 @@ public class DynamicSharedMemoryLimitTests : TranspilerTestBase
 
     private static IntPtr GetFunction(string kernel)
     {
-        var module = GSharpModuleContext_Kassyi_x00002eGSharp_x00002eTests_x00002eCuda.GetOrLoadModule();
+        var module = CuriusModuleContext_Kassyi_x00002eCurius_x00002eTests_x00002eCuda.GetOrLoadModule();
         return GpuKernelLoader.GetFunction(module, KernelPrefix + kernel);
     }
 
@@ -174,7 +174,7 @@ public class DynamicSharedMemoryLimitTests : TranspilerTestBase
 
         Assert.Equal("sharedMemBytes", ex.ParamName);
         Assert.StartsWith(
-            $"G#: sharedMemBytes {bytes} plus {staticBytes} bytes of static shared memory exceeds the {limit} bytes of " +
+            $"Curius: sharedMemBytes {bytes} plus {staticBytes} bytes of static shared memory exceeds the {limit} bytes of " +
             $"shared memory per block of this GPU (sm_{DeviceComputeCapability()}); the GPU rejects the launch with " +
             "CUDA_ERROR_INVALID_VALUE (DynamicSharedMemoryLimitKernels.FillAndSumKernel).", ex.Message);
         Assert.All(output, static value => Assert.Equal(0u, value));

@@ -4,22 +4,22 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 /// <summary>
 /// Runs <c>dotnet build</c> for the MSBuild integration tests. The wait is generous because the Windows CI runner
-/// runs several test assemblies at once; set <c>GSHARP_TEST_BUILD_TIMEOUT_SECONDS</c> to change it.
+/// runs several test assemblies at once; set <c>CURIUS_TEST_BUILD_TIMEOUT_SECONDS</c> to change it.
 /// </summary>
 /// <remarks>
-/// Every build writes a binary log. It goes to <c>GSHARP_TEST_BUILD_LOG_DIR</c> when that is set (CI uploads that
+/// Every build writes a binary log. It goes to <c>CURIUS_TEST_BUILD_LOG_DIR</c> when that is set (CI uploads that
 /// directory when the job fails), otherwise next to the project directory, where the test's cleanup removes it.
 /// The builds run without build servers (<c>--disable-build-servers</c>), so no compiler or MSBuild server outlives the
 /// test and keeps its temporary directory locked.
 /// </remarks>
 internal static class BuildProcessRunner
 {
-    internal const string TimeoutEnvironmentVariable = "GSHARP_TEST_BUILD_TIMEOUT_SECONDS";
-    internal const string LogDirectoryEnvironmentVariable = "GSHARP_TEST_BUILD_LOG_DIR";
+    internal const string TimeoutEnvironmentVariable = "CURIUS_TEST_BUILD_TIMEOUT_SECONDS";
+    internal const string LogDirectoryEnvironmentVariable = "CURIUS_TEST_BUILD_LOG_DIR";
 
     private const int DefaultTimeoutSeconds = 300;
 
@@ -173,7 +173,7 @@ internal static class BuildProcessRunner
 
     // The build runs in a temporary directory, which the repository's global.json does not reach. Without a copy the
     // child dotnet selects the newest installed SDK while it inherits the MSBuild environment of the test host's SDK,
-    // and the task host of the G# tasks cannot start (MSB4216) on a machine with a newer SDK than the pinned one.
+    // and the task host of the Curius tasks cannot start (MSB4216) on a machine with a newer SDK than the pinned one.
     private static void PinRepositorySdk(string workingDirectory)
     {
         var globalJson = RepositoryPaths.Combine("global.json");

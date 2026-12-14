@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>
 /// Reads the layout of a struct from a metadata reference: the layout kind from its TypeDef flags, <c>Pack</c> and
@@ -14,7 +14,7 @@ namespace Kassyi.GSharp.Compiler.Layout;
 /// reads rows of the tables Roslyn has already loaded; it loads no type at run time.
 /// </para>
 /// <para>
-/// Measured for #736: 0.3 to 2.4 us per struct, at most 0.4 ms per compilation (the Kassyi.GSharp.Tests.Cpu build: 1095
+/// Measured for #736: 0.3 to 2.4 us per struct, at most 0.4 ms per compilation (the Kassyi.Curius.Tests.Cpu build: 1095
 /// reads), under 0.01% of the generator's time. A type of the compilation, or of a compilation reference (the IDE),
 /// has no metadata and is read from its attributes by <see cref="StructLayoutReader"/>.
 /// </para>

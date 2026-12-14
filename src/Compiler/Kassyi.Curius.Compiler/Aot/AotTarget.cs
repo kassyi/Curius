@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>What <see cref="AotArtifactWriter"/> takes from the compilation.</summary>
 /// <param name="ModuleName">The module name (<see cref="AotModuleNames.GetModuleName"/>), naming the files.</param>

@@ -1,14 +1,14 @@
-using Kassyi.GSharp.Compiler.Diagnostics.Host;
+using Kassyi.Curius.Compiler.Diagnostics.Host;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
-/// <summary>Reports a <c>SharedMemory&lt;T&gt;</c> whose element type is <see cref="IDisposable"/> (GSH0069).</summary>
+/// <summary>Reports a <c>SharedMemory&lt;T&gt;</c> whose element type is <see cref="IDisposable"/> (CURI0069).</summary>
 internal sealed class SharedMemoryDisposableRule : ISyntaxValidationRule<BaseObjectCreationExpressionSyntax>
 {
     public static readonly SharedMemoryDisposableRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.SharedMemoryDisposableNotSupported);
+        ImmutableArray.Create(CuriusDiagnostics.SharedMemoryDisposableNotSupported);
 
     private SharedMemoryDisposableRule()
     {
@@ -22,7 +22,7 @@ internal sealed class SharedMemoryDisposableRule : ISyntaxValidationRule<BaseObj
             IsDisposableElement(type.TypeArguments[0]))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.SharedMemoryDisposableNotSupported,
+                CuriusDiagnostics.SharedMemoryDisposableNotSupported,
                 node,
                 type.TypeArguments[0].Name);
         }

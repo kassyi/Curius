@@ -1,6 +1,6 @@
 # Test-only intrinsic definition: generic methods, nested classes, generic value types and ref readonly parameters.
 # The supporting types (ITestShape, TestShape, TestFragment<TShape, T>) are declared in GenericIntrinsicCalls.cu.cs.
-namespace: Kassyi.GSharp.Tests.NativeApi
+namespace: Kassyi.Curius.Tests.NativeApi
 className: TestIntrinsics
 
 methods:

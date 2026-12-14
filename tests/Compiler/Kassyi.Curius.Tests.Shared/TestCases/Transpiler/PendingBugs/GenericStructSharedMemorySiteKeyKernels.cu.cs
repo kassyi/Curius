@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
-using SMemInt = Kassyi.GSharp.Core.SharedMemory<int>;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
+using SMemInt = Kassyi.Curius.Core.SharedMemory<int>;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler.PendingBugs;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler.PendingBugs;
 
 // #543: Generic struct constructors, operators, and computed properties allocating SharedMemory<T> (or via type alias):
 // - Specializations `<int>` and `<float>` collide on the same static shared memory site key in constructors and operators.

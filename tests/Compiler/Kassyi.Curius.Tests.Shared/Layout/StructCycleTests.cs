@@ -1,7 +1,7 @@
 using System.Linq;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
 /// Structs whose getters, constructors or conversions create each other are written as forward declarations, the

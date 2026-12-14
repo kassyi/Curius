@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles parenthesized expressions (<c>(expr)</c>) into target dialect parenthesized syntax.

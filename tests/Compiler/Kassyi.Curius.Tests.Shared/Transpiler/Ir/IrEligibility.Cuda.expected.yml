@@ -9,7 +9,7 @@
 #                 the hidden table of regions
 #   Only methods of the population have reason, detail and unsupported lines.
 #
-#   file:         the source file, relative to tests/Compiler/Kassyi.GSharp.Tests.Shared
+#   file:         the source file, relative to tests/Compiler/Kassyi.Curius.Tests.Shared
 #   method:       the containing type and the method
 #   reason:       why the method of the population takes no IR route (IrBodyIneligibility); None is eligible
 #   detail:       the opaque node that stops the method (reason/syntax kind), the kind of the split call, or the
@@ -4391,16 +4391,16 @@
 - {file: "TestCases/Analyzers/CopyAsyncWaitGroup_SadPath.cs", method: "CopyAsyncWaitGroupSadPathKernels.LoadFromInParam", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/CopyAsyncWaitGroup_SadPath.cs", method: "CopyAsyncWaitGroupSadPathKernels.LoadFromInParam", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/CopyAsyncWaitGroup_SadPath.cs", method: "CopyAsyncWaitGroupSadPathKernels.LoadFromInParam", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.GetValue", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.GetValue", unsupported: "Cuda:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.class", reason: "None", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.friend", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.GetValue", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.GetValue", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.class", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.friend", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/CyclicStructParameter.cu.cs", method: "CyclicStructParameter.ReadCyc", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Analyzers/CyclicStructParameter.cu.cs", method: "CyclicStructParameter.ReadCyc", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Analyzers/DeviceFunctionReturnType_SadPath.cs", method: "DeviceFunctionReturnType_SadPath.ManagedResult", reason: "UnsupportedForm", detail: "Cuda:IrConstant/NonDeviceValue", count: 1}
 - {file: "TestCases/Analyzers/DeviceFunctionReturnType_SadPath.cs", method: "DeviceFunctionReturnType_SadPath.ManagedResult", unsupported: "Cuda:IrConstant/NonDeviceValue", count: 1}
 - {file: "TestCases/Analyzers/DirectGpuKernelInvocationNested.cs", method: "NestedInvocationKernels.DeviceFunctionCallingFromLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
-- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "GSH_57_DoubleUnderscoreIdentifier_SadPath.__Helper", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "CURI_57_DoubleUnderscoreIdentifier_SadPath.__Helper", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/DuplicateOutVar.cs", method: "SYN03_DuplicateOutVarCase.TryCompute", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/DuplicateOutVar.cs", method: "SYN03_DuplicateOutVarCase.TryCompute", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/EnclosingTypeMustBePartial_Members_SadPath.cs", method: "NonPartialExtensions.Twice", reason: "None", count: 1}
@@ -4620,12 +4620,12 @@
 - {file: "TestCases/Analyzers/SuspendingCallProtectedFrame.cs", method: "ProtectedFrameBase.HoldsProtectedTypeProtected", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.Read", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.Read", unsupported: "Cuda:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "GSH_30_SyncGridCooperativeSadPath.DeviceFunctionValid", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "CURI_30_SyncGridCooperativeSadPath.DeviceFunctionValid", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "MacroOps_UserDefinedOpTest.AddVec", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "MacroOps_UserDefinedOpTest.AddVec", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "MacroOps_UserDefinedOpTest.AddVec", unsupported: "Cuda:IrFieldReference/-", count: 3}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.AddInDevice", reason: "UnsupportedForm", detail: "Cuda:IrBinary/UserDefined", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.AddInDevice", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "CURI_62_UserDefinedOperator_SadPath.AddInDevice", reason: "UnsupportedForm", detail: "Cuda:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "CURI_62_UserDefinedOperator_SadPath.AddInDevice", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
 - {file: "TestCases/Analyzers/WarpShuffleHappyPath.cs", method: "WarpShuffleHappyPath.DeviceMethod", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/WarpShuffleHappyPath.cs", method: "WarpShuffleHappyPath.DeviceMethod", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/WarpShuffleHappyPath.cs", method: "WarpShuffleHappyPath.DeviceMethod", unsupported: "Cuda:IrConstant/Unwritten", count: 1}

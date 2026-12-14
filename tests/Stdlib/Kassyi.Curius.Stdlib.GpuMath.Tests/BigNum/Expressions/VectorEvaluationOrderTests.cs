@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // The order in which the evaluation of a vector expression reads its leaves and scalars, recorded on random expression
 // trees (fixed seeds) of every vector node kind, with the values or the exception of each evaluation and the order in
@@ -23,7 +23,7 @@ public sealed partial class VectorEvaluationOrderTests
     private const int MaxDepth = 5;
     private const int Elements = 6;
 
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/VectorWalk.cs Walker.Enter -> no check (the
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/VectorWalk.cs Walker.Enter -> no check (the
     // walked trees evaluate inputs before a length check throws)
     // mutant: VectorCompareExpressions.cs VectorCompareVectorExpression.EvaluateDirect -> without `Enter(request)`
     // mutant: VectorBinaryVectorExpressions.cs EvaluateDirect (recursion) -> the right input evaluated as the first
@@ -66,7 +66,7 @@ public sealed partial class VectorEvaluationOrderTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var workspace = new GpuWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
         var traces = new string[Trees];
         for (var seed = 0; seed < Trees; seed++)
         {

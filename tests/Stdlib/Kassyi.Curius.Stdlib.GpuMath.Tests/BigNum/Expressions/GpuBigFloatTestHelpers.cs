@@ -2,11 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 using Xunit;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 /// <summary>
 /// Shared test helper methods and test data for GpuBigFloat tests.

@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>Spells a block barrier where it stands, as the call of the barrier of the native stack model.</summary>
 internal static class IrCppBarrierWriter
@@ -19,6 +19,6 @@ internal static class IrCppBarrierWriter
                 "A block barrier is spelled in place only as a bare call on a route that spells it in place.");
         }
 
-        context.Environment.Writer.Append(GSharpInternalNames.NativeStack.Barrier).Append('(').Append(')');
+        context.Environment.Writer.Append(CuriusInternalNames.NativeStack.Barrier).Append('(').Append(')');
     }
 }

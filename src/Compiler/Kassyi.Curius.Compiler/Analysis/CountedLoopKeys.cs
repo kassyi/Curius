@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 // A counted for loop whose own variable can serve as the iteration key: one int or uint variable, a unit step,
 // a strict bound, an initializer that does not vary, and no other write to the variable

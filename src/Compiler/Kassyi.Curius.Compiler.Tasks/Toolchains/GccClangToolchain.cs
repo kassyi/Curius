@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.Toolchains;
+namespace Kassyi.Curius.Compiler.Tasks.Toolchains;
 
 /// <summary>
 /// POSIX / Linux native toolchain implementation using <c>g++</c> or <c>clang++</c> to build shared libraries.
@@ -62,7 +62,7 @@ public sealed class GccClangToolchain : INativeToolchain
                 log.LogError(
                     $"The GCC/Clang toolchain cannot build native CPU kernels for {architecture}: it builds only for " +
                     $"the host architecture ({_hostArchitecture}) and does not cross-compile. " +
-                    $"Remove GSharpMultiTarget, or build on an {architecture} machine.");
+                    $"Remove CuriusMultiTarget, or build on an {architecture} machine.");
                 return ToolchainPreparationResult.Failed;
             }
         }

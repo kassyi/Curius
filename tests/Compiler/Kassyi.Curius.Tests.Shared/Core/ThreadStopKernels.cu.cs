@@ -1,9 +1,9 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>A resource that writes <c>Id + 100</c> to <c>Log[Id]</c> when it is disposed.</summary>
 public struct ThreadStopRecorder : IDisposable

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// Sets the calling thread to relaxed stream capture mode until it is disposed, then restores the mode it had. Use it in

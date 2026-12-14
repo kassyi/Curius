@@ -35,7 +35,7 @@ static void RunFpLaunch(
         std::memcpy(&sumBits[idx], &sum, sizeof(uint32_t));
         std::memcpy(&prodBits[idx], &prod, sizeof(uint32_t));
 
-        __gsharp_stack_barrier();
+        __curius_stack_barrier();
 
         __asm__ __volatile__("stmxcsr %0\n\tfnstcw %1" : "=m"(mx), "=m"(fc));
         afterMxcsr[idx] = mx;
@@ -47,9 +47,9 @@ static void RunFpLaunch(
 #endif
     };
 
-    const auto fp = __gsharp_stack_capture_fp();
+    const auto fp = __curius_stack_capture_fp();
     #pragma omp parallel \
-        num_threads(__gsharp_stack_thread_limit(static_cast<uint64_t>(threadsPerBlock), totalBlocks, 0))
+        num_threads(__curius_stack_thread_limit(static_cast<uint64_t>(threadsPerBlock), totalBlocks, 0))
     {
         #pragma omp single
         {
@@ -60,36 +60,36 @@ static void RunFpLaunch(
 #endif
         }
 
-        __gsharp_stack_pool stacks(fp);
+        __curius_stack_pool stacks(fp);
         #pragma omp for schedule(dynamic)
         for (int64_t b = 0; b < totalBlocks; ++b) {
-            __gsharp_reset_smem(0);
-            __gsharp_stack_block block(stacks, threadsPerBlock, body);
-            __gsharp_stack_thread* contexts = block.threads.data();
+            __curius_reset_smem(0);
+            __curius_stack_block block(stacks, threadsPerBlock, body);
+            __curius_stack_thread* contexts = block.threads.data();
             bool anyActive = true;
             while (anyActive) {
                 anyActive = false;
                 for (uint32_t t = 0; t < threadsPerBlock; ++t) {
-                    if (contexts[t].__gsharp_state != -1 &&
-                        !contexts[t].__gsharp_yielded_for_block_barrier &&
-                        !contexts[t].__gsharp_yielded_for_grid_sync) {
-                        __gsharp_set_thread_idx(
+                    if (contexts[t].__curius_state != -1 &&
+                        !contexts[t].__curius_yielded_for_block_barrier &&
+                        !contexts[t].__curius_yielded_for_grid_sync) {
+                        __curius_set_thread_idx(
                             t, 0, 0,
                             static_cast<uint32_t>(b), 0, 0,
                             threadsPerBlock, 1, 1,
                             static_cast<uint32_t>(totalBlocks), 1, 1);
-                        __gsharp_stack_resume(contexts[t]);
-                        if (contexts[t].__gsharp_state != -1 &&
-                            !contexts[t].__gsharp_yielded_for_block_barrier &&
-                            !contexts[t].__gsharp_yielded_for_grid_sync) {
+                        __curius_stack_resume(contexts[t]);
+                        if (contexts[t].__curius_state != -1 &&
+                            !contexts[t].__curius_yielded_for_block_barrier &&
+                            !contexts[t].__curius_yielded_for_grid_sync) {
                             anyActive = true;
                         }
                     }
                 }
                 if (!anyActive) {
                     for (uint32_t t = 0; t < threadsPerBlock; ++t) {
-                        if (contexts[t].__gsharp_yielded_for_block_barrier) {
-                            contexts[t].__gsharp_yielded_for_block_barrier = false;
+                        if (contexts[t].__curius_yielded_for_block_barrier) {
+                            contexts[t].__curius_yielded_for_block_barrier = false;
                             anyActive = true;
                         }
                     }

@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// Spells a conversion from the form of its decision: the operand alone where C# converts it implicitly and the

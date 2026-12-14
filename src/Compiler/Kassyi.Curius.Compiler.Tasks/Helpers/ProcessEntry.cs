@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.Helpers;
+namespace Kassyi.Curius.Compiler.Tasks.Helpers;
 
 /// <summary>One row of a process table: the process, the process that created it, and when it was created.</summary>
 /// <param name="ProcessId">The process ID.</param>

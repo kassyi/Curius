@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>A loop in a method body that requires iteration keying on CUDA.</summary>
 internal sealed record KeyedLoop(

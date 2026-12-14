@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The precision-doubling inverse square root kernel against the <see cref="BigInteger"/> model of its levels: every
@@ -203,9 +203,9 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         var schedule = InverseSqrtLadderSchedule.Build(operandWords, marginWords);
         var traceWords = 2 + schedule.Levels.ToArray().Sum(level => level.P);
         var random = new Random(4001 + 31 * operandWords + marginWords);
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         // The provider of the process: its twiddle tables belong to the CUDA context and are reused by transform length
-        IGpuAdvancedMathProvider handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        IGpuAdvancedMathProvider handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
 
         foreach (var (operandName, operand) in KernelOperands(operandWords, random, wide: false))
         {
@@ -287,7 +287,7 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         CudaCapability.EnsureGpuAvailable();
         var schedule = InverseSqrtLadderSchedule.Build(operandWords, marginWords);
         var random = new Random(5003 + operandWords);
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         var lengths = schedule.Levels.ToArray().Select(level => level.Length).ToArray();
         var firstFull = FirstLevelAbove(schedule, 1024);
 
@@ -354,7 +354,7 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         CudaCapability.EnsureGpuAvailable();
         var schedule = InverseSqrtLadderSchedule.Build(operandWords, marginWords);
         var random = new Random(6007 + operandWords);
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
 
         foreach (var (operandName, operand) in KernelOperands(operandWords, random, wide: true))
         {
@@ -422,12 +422,12 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         Assert.True(modelFirstBroken == firstBrokenLevel,
             $"the model's first broken level is {modelFirstBroken}, not {firstBrokenLevel}: {breaks}");
 
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var operandBuffer = GpuBigUInt.FromBigInteger(workspace, operand, OperandWords);
         using var result = new GpuBigUInt(workspace, OperandWords + MarginWords);
         using var scope = new LadderOverrides(null, check: true);
         // The provider of the process: its twiddle tables belong to the CUDA context and are reused by transform length
-        IGpuAdvancedMathProvider handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        IGpuAdvancedMathProvider handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
 
         handler.TryApproximateInverseSqrtLadderMega(workspace, operandBuffer, result, MarginWords, seed);
 
@@ -461,7 +461,7 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         const int MarginWords = 4;
         var normalized = (BigInteger.One << (32 * OperandWords - 2)) + 977;
         var notNormalized = (BigInteger.One << (32 * OperandWords - 3)) + 977;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         var oneWord = (BigInteger.One << 30) + 977;
 
         int Runs(int? minWords, BigInteger operand, int words, bool exact = false)
@@ -506,7 +506,7 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         const int OperandWords = 8;
         const int MarginWords = 4;
         var operand = (BigInteger.One << (32 * OperandWords - 2)) + 977;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var operandBuffer = GpuBigUInt.FromBigInteger(workspace, operand, OperandWords);
         using var tooWide = new GpuBigUInt(workspace, OperandWords + MarginWords + 1);
         using var exact = new GpuBigUInt(workspace, OperandWords + MarginWords);
@@ -539,7 +539,7 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         var marginWords = operandWords / 2;
         var schedule = InverseSqrtLadderSchedule.Build(operandWords, marginWords);
         var random = new Random(7001 + operandWords);
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
 
         var low = BigInteger.One << (32 * operandWords - 2);
         var high = BigInteger.One << (32 * operandWords);
@@ -598,7 +598,7 @@ public class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         var random = new Random(8009 + rootWords);
         var low = BigInteger.One << (64 * rootWords - 2);
         var high = BigInteger.One << (64 * rootWords);
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         Assert.True(rootWords <= workspace.SqrtPrecisionDoublingThresholdWords);
 
         foreach (var (name, operand) in new[]

@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
-/// <summary>Reads the <c>GSharpTargetArchitectures</c> entries as nvcc reads its architecture options.</summary>
+/// <summary>Reads the <c>CuriusTargetArchitectures</c> entries as nvcc reads its architecture options.</summary>
 internal static class NvccArchitectures
 {
     /// <summary>The MSBuild error code for an entry that is not a GPU architecture nvcc accepts.</summary>
-    public const string InvalidEntryErrorCode = "GS0004";
+    public const string InvalidEntryErrorCode = "CURI5004";
 
     /// <summary>
     /// Turns each entry into its <c>-gencode</c> options, as <see cref="CudaArchitectureList"/> reads them, and
@@ -53,7 +53,7 @@ internal static class NvccArchitectures
 
     /// <summary>The error message for an entry that <see cref="Parse"/> found invalid.</summary>
     public static string FormatInvalidEntry(string entry) =>
-        $"GSharpTargetArchitectures entry '{entry}' is not a GPU architecture nvcc accepts. " +
+        $"CuriusTargetArchitectures entry '{entry}' is not a GPU architecture nvcc accepts. " +
         "Write 'compute_XY,sm_XY' (SASS for X.Y), 'compute_XY,compute_XY' (PTX for X.Y), " +
         "'sm_XY' (SASS and PTX for X.Y, as nvcc -arch=sm_XY) or 'compute_XY' (PTX for X.Y); " +
         "an architecture may end in 'a' or 'f'.";

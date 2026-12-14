@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
 /// What the closed copy of a generic declaration changes, decided from the semantic model of the declaration before

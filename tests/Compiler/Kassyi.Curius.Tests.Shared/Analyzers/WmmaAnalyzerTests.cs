@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class WmmaAnalyzerTests : TranspilerTestBase
@@ -9,16 +9,16 @@ public class WmmaAnalyzerTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Wmma_UnsupportedFragmentsLocationsAndOperands_ReportsGSH0076()
+    public async Task Wmma_UnsupportedFragmentsLocationsAndOperands_ReportsCURI0076()
     {
         var diagnostics = (await GeneratorTestRunner
             .TestAnalyzer("Analyzers/Wmma_SadPath.cs", s_analyzer)
             .GetDiagnosticsAsync())
-            .Where(static d => d.Id == GSharpDiagnostics.UnsupportedWarpMatrixOperation.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.UnsupportedWarpMatrixOperation.Id)
             .OrderBy(static d => d.Location.SourceSpan.Start)
             .ToArray();
 
-        // ValidWmmaKernel produces 0 GSH0076 diagnostics;
+        // ValidWmmaKernel produces 0 CURI0076 diagnostics;
         // InvalidFragmentAsKernelParam (1) + InvalidWmmaOperationsKernel (8) = 9 diagnostics
         Assert.Equal(9, diagnostics.Length);
         Assert.All(diagnostics, static d => Assert.Equal(DiagnosticSeverity.Error, d.Severity));
@@ -71,7 +71,7 @@ public class WmmaAnalyzerTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Wmma_UserAndCoreMarkerLocals_ReportsGSH0076OnlyForTheCoreMarkers()
+    public async Task Wmma_UserAndCoreMarkerLocals_ReportsCURI0076OnlyForTheCoreMarkers()
     {
         var diagnostics = (await GeneratorTestRunner
             .TestAnalyzer("Analyzers/Wmma_MarkerKinds.cs", s_analyzer)
@@ -83,7 +83,7 @@ public class WmmaAnalyzerTests : TranspilerTestBase
         // The locals of UserWmmaShape and UserWmmaLayout (lines 22-23) are ordinary structs; only the Core markers are
         // reported
         Assert.Equal(2, diagnostics.Length);
-        Assert.All(diagnostics, static d => Assert.Equal(GSharpDiagnostics.UnsupportedWarpMatrixOperation.Id, d.Id));
+        Assert.All(diagnostics, static d => Assert.Equal(CuriusDiagnostics.UnsupportedWarpMatrixOperation.Id, d.Id));
         Assert.All(diagnostics, static d => Assert.Equal(DiagnosticSeverity.Error, d.Severity));
 
         // 0: WmmaM16N16K16 coreShape (line 28, 0-based 27)
@@ -119,13 +119,13 @@ public class WmmaAnalyzerTests : TranspilerTestBase
         var runResult = driver.GetRunResult();
         Assert.DoesNotContain(runResult.Diagnostics, static d => d.Severity >= DiagnosticSeverity.Warning);
 
-        // The definition line of the struct: struct __gsharp_ty_<namespace>__<name>
+        // The definition line of the struct: struct __curius_ty_<namespace>__<name>
         var lines = runResult.GeneratedTrees
             .SelectMany(static t => t.GetText().Lines)
             .Select(static line => line.ToString());
         Assert.Contains(
             lines,
-            line => line.StartsWith("struct __gsharp_ty_", StringComparison.Ordinal) &&
+            line => line.StartsWith("struct __curius_ty_", StringComparison.Ordinal) &&
                 line.EndsWith("__" + structName, StringComparison.Ordinal)
         );
     }

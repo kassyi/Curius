@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 // L1 enumerates L2, ..., L16 enumerates L17: a foreach over L(k) expands 18 - k iterators inside each other
 [SkipSnapshotConsistency("Input of the IR coverage tests; Syntax/IteratorDepthKernels.cu.cs has the snapshot")]

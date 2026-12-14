@@ -1,7 +1,7 @@
 using System.Globalization;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>Verifies C++ and C# literal formatting for <c>[GpuConstexpr]</c> parameter specialization values.</summary>
 [Category(TestCategory.Compiler)]
@@ -140,12 +140,12 @@ public class ConstexprLiteralTests
     // and a negative value is parenthesized so that it cannot merge with a preceding - or + operator
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(SpecialType.System_Single, float.NaN, "__gsharp_nan_f", "float.NaN")]
-    [InlineData(SpecialType.System_Single, float.PositiveInfinity, "__gsharp_inf_f", "float.PositiveInfinity")]
-    [InlineData(SpecialType.System_Single, float.NegativeInfinity, "(-__gsharp_inf_f)", "float.NegativeInfinity")]
-    [InlineData(SpecialType.System_Double, double.NaN, "__gsharp_nan_d", "double.NaN")]
-    [InlineData(SpecialType.System_Double, double.PositiveInfinity, "__gsharp_inf_d", "double.PositiveInfinity")]
-    [InlineData(SpecialType.System_Double, double.NegativeInfinity, "(-__gsharp_inf_d)", "double.NegativeInfinity")]
+    [InlineData(SpecialType.System_Single, float.NaN, "__curius_nan_f", "float.NaN")]
+    [InlineData(SpecialType.System_Single, float.PositiveInfinity, "__curius_inf_f", "float.PositiveInfinity")]
+    [InlineData(SpecialType.System_Single, float.NegativeInfinity, "(-__curius_inf_f)", "float.NegativeInfinity")]
+    [InlineData(SpecialType.System_Double, double.NaN, "__curius_nan_d", "double.NaN")]
+    [InlineData(SpecialType.System_Double, double.PositiveInfinity, "__curius_inf_d", "double.PositiveInfinity")]
+    [InlineData(SpecialType.System_Double, double.NegativeInfinity, "(-__curius_inf_d)", "double.NegativeInfinity")]
     [InlineData(SpecialType.System_Single, 2.0f, "2.0f", "2F")]
     [InlineData(SpecialType.System_Int32, int.MinValue, "(-2147483647-1)", "-2147483648")]
     [InlineData(SpecialType.System_Int32, -5, "(-5)", "-5")]
@@ -182,7 +182,7 @@ public class ConstexprLiteralTests
         var nullableChar = nullable.Construct(s_compilation.GetSpecialType(SpecialType.System_Char));
 
         Assert.True(ConstexprLiteral.TryFormatConstant(nullableSingle, float.NaN, out var nan));
-        Assert.Equal(("__gsharp_nan_f", "float.NaN"), nan);
+        Assert.Equal(("__curius_nan_f", "float.NaN"), nan);
         Assert.True(ConstexprLiteral.TryFormatConstant(nullableChar, 'A', out var letter));
         Assert.Equal(("(char16_t)65", "'A'"), letter);
     }
@@ -205,7 +205,7 @@ public class ConstexprLiteralTests
         Assert.False(ConstexprLiteral.TryFormatConstant(s_compilation.GetSpecialType(SpecialType.System_String), "abc", out _));
     }
 
-    // Without a device literal the transpiler writes the invariant text; the analyzer reports the use (GSH0003)
+    // Without a device literal the transpiler writes the invariant text; the analyzer reports the use (CURI0003)
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void FormatCppConstant_DecimalAndNullString_FallsBackToInvariantText()

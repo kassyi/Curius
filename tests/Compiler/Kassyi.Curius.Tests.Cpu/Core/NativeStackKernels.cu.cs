@@ -1,8 +1,8 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cpu.Core;
+namespace Kassyi.Curius.Tests.Cpu.Core;
 
 public struct NativeStackRecorder : IDisposable
 {

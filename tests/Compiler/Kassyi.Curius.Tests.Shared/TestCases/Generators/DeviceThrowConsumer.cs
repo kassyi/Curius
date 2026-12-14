@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using DeviceThrowCase;
 
 // A kernel that calls the device function of DeviceThrowLibrary.cs, built as another assembly

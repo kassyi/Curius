@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Models;
+namespace Kassyi.Curius.Compiler.Models;
 
 internal enum NativeBarrierModel
 {

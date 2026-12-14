@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntNttKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntNttKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "CUDA kernel implementations for Number Theoretic Transform (NTT) core algorithms used in large integer multiplication."
@@ -10,8 +10,8 @@ description: "CUDA kernel implementations for Number Theoretic Transform (NTT) c
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Contains the core GPU kernels, device functions, and prime/Barrett constants required for performing the Number Theoretic Transform (NTT) and Chinese Remainder Theorem (CRT) carry resolution.
 
@@ -244,13 +244,13 @@ public static void _DiagnosticsWrapper_ExecuteNttSharedRow(uint[] data);
 ### Internal Kernel Usage
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 // Inspect the 32-bit NTT primes and modular arithmetic helpers that GpuBigIntNttKernels uses.
 uint sum = NttPrimeArithmetic.ModAdd(4194304000u, 5u, NttPrimeArithmetic.Prime1);
 Console.WriteLine($"Prime1={NttPrimeArithmetic.Prime1}, Prime2={NttPrimeArithmetic.Prime2}, ModAdd={sum}");
@@ -258,7 +258,7 @@ Console.WriteLine($"Prime1={NttPrimeArithmetic.Prime1}, Prime2={NttPrimeArithmet
 
 ## Remarks
 
-This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the G# Roslyn Source Generator and launched via the `GpuWorkspace`.
+This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the Curius Roslyn Source Generator and launched via the `GpuWorkspace`.
 
 ## See also
 

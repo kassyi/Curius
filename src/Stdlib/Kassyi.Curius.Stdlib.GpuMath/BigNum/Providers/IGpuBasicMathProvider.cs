@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
 /// Defines elementary arbitrary-precision arithmetic, bitwise operations, and relational predicates executed on GPU device kernels.

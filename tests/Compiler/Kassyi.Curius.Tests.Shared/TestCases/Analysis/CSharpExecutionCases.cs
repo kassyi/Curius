@@ -1,6 +1,6 @@
 using System;
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
 namespace CSharpExecutionCases;

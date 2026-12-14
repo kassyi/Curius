@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
 /// Provides shared logic for transpiling C# anonymous functions and local functions into C++ capture-by-reference lambdas.

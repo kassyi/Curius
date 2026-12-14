@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Transpiler;
+namespace Kassyi.Curius.Tests.TestCases.Transpiler;
 
 // Every member body that creates one SharedMemory<int>; the count argument (1 to 6) names the creation
 public struct SiteKeyOwners

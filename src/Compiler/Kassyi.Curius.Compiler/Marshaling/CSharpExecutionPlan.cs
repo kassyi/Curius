@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Targets;
+using Kassyi.Curius.Compiler.Targets;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// What a launcher does under <c>KernelExecution.CSharp</c> of the runtime: call the kernel's own method once per GPU

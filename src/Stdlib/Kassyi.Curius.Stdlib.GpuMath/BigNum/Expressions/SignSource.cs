@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Where the sign of a signed value comes from: a flag the host knows (the sign of a leaf, or a sign the host can
 // derive without reading the device), or one word on the device that a kernel wrote (a sign that depends on the

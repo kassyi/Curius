@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>Emits host mirror struct bindings, block memory copies, and inline array copying for marshaled structs.</summary>
 internal static class StructBlockCopyEmitter
@@ -21,7 +21,7 @@ internal static class StructBlockCopyEmitter
         writer.Append($">() != {HostTypeNames.Unsafe}.SizeOf<");
         writer.AppendAotStructPath(s);
         writer.Append($".{NativeStructEmitter.HostMirrorName}>()) ");
-        writer.Append("global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch(\"");
+        writer.Append("global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch(\"");
         writer.Append(TypeLayoutCalculator.FormatTypeName(s));
         writer.Append($"\", {HostTypeNames.Unsafe}.SizeOf<");
         writer.AppendAotStructPath(s);
@@ -31,7 +31,7 @@ internal static class StructBlockCopyEmitter
         writer.Append("if (!");
         writer.AppendAotStructPath(s);
         writer.Append($".{NativeStructEmitter.HostMirrorName}.{NativeStructEmitter.HostMirrorOffsetsMatch}) ");
-        writer.Append("global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch(\"");
+        writer.Append("global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch(\"");
         writer.Append(TypeLayoutCalculator.FormatTypeName(s));
         writer.AppendLine("\");");
         writer.Append(readOnly ? "ref readonly " : "ref ");
@@ -122,7 +122,7 @@ internal static class StructBlockCopyEmitter
     }
 
     // Whether an inline array element is copied one by one: a user struct or a Nullable<T> that is not Identical, or an
-    // array-like value (a GSharpArray on the device, a reference on the host)
+    // array-like value (a CuriusArray on the device, a reference on the host)
     internal static bool NeedsElementCopy(ITypeSymbol elementType, ITranspilerDialect dialect) =>
         elementType.IsArrayLikeType() || HostShadowStructs.IsConverted(elementType, dialect);
 
@@ -135,7 +135,7 @@ internal static class StructBlockCopyEmitter
         {
             if (member.Type.IsArrayLikeType())
             {
-                const string NativeElement = "((global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*)pField)[k]";
+                const string NativeElement = "((global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy*)pField)[k]";
                 if (toNative)
                 {
                     StructMarshalMethodEmitter.WriteMarshalArrayLikeMember(

@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures;
 
 // C# 8 using declaration (using var) on an IDisposable struct: order, early return, barrier
 public struct UdRes : IDisposable

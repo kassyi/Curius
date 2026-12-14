@@ -1,16 +1,16 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Tests.Infrastructure;
-using Kassyi.GSharp.Tests.Shared.TestCases.Layout;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Shared.TestCases.Layout;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Layout.TransferPlannerTestHelper;
+using static Kassyi.Curius.Tests.Shared.Layout.TransferPlannerTestHelper;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 public class TransferPlanGuardsTests
 {

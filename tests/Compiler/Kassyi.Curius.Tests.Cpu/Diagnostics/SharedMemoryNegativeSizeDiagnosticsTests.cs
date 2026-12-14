@@ -1,9 +1,9 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// GSH0117: a <c>SharedMemory&lt;T&gt;</c> whose count is a negative C# constant is an error at the count, on every
+/// CURI0117: a <c>SharedMemory&lt;T&gt;</c> whose count is a negative C# constant is an error at the count, on every
 /// dialect, as C# rejects an array of a negative constant size (CS0248). A count of 0 declares empty shared memory,
 /// and a count known only at run time is checked when the kernel runs (#1790).
 /// </summary>
@@ -18,7 +18,7 @@ public class SharedMemoryNegativeSizeDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task NegativeConstantCount_EveryForm_ReportsGsh0117AtCount(string dialect)
+    public async Task NegativeConstantCount_EveryForm_ReportsCuri0117AtCount(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(SadPath, dialect);
 
@@ -29,7 +29,7 @@ public class SharedMemoryNegativeSizeDiagnosticsTests
                 (Analyzer, 24, 40, 24, 49),
                 (Analyzer, 31, 39, 31, 51)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.SharedMemorySizeNegative.Id));
+            diagnostics.Ranges(CuriusDiagnostics.SharedMemorySizeNegative.Id));
         Assert.Equal(
             [
                 "SharedMemory<T> cannot have a negative count (-1)",
@@ -38,7 +38,7 @@ public class SharedMemoryNegativeSizeDiagnosticsTests
                 "SharedMemory<T> cannot have a negative count (-2147483648)"
             ],
             diagnostics
-                .Where(static d => d.Id == GSharpDiagnostics.SharedMemorySizeNegative.Id)
+                .Where(static d => d.Id == CuriusDiagnostics.SharedMemorySizeNegative.Id)
                 .Select(static d => d.Message));
     }
 
@@ -52,7 +52,7 @@ public class SharedMemoryNegativeSizeDiagnosticsTests
             await KernelDiagnostics.GetDiagnosticsAsync(RoslynTestUtility.ReadTestCase(SadPath), dialect);
 
         var reported = analyzer
-            .Where(static d => d.Id == GSharpDiagnostics.SharedMemorySizeNegative.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.SharedMemorySizeNegative.Id)
             .ToList();
 
         Assert.Equal(4, reported.Count);

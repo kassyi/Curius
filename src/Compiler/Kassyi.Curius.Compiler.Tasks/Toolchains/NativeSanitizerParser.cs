@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Tasks.Toolchains;
+namespace Kassyi.Curius.Compiler.Tasks.Toolchains;
 
 /// <summary>
-/// Parses the <c>GSharpNativeSanitizers</c> MSBuild property into <see cref="NativeSanitizers"/> flags.
+/// Parses the <c>CuriusNativeSanitizers</c> MSBuild property into <see cref="NativeSanitizers"/> flags.
 /// </summary>
 public static class NativeSanitizerParser
 {

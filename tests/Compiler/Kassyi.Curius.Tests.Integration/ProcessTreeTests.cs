@@ -1,15 +1,15 @@
 #nullable enable
 using System.Diagnostics;
 using System.Text;
-using Kassyi.GSharp.Compiler.Tasks.Helpers;
+using Kassyi.Curius.Compiler.Tasks.Helpers;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 [Category(TestCategory.Compiler)]
 public sealed class ProcessTreeTests : IDisposable
 {
     private readonly string _directory =
-        Path.Combine(Path.GetTempPath(), "gsharp-process-tree-" + Guid.NewGuid().ToString("N"));
+        Path.Combine(Path.GetTempPath(), "curius-process-tree-" + Guid.NewGuid().ToString("N"));
 
     public ProcessTreeTests()
     {
@@ -67,7 +67,7 @@ public sealed class ProcessTreeTests : IDisposable
         // The grandchild is in the job; a walk that skipped the members of a job it was told had been terminated would
         // leave it running.
         Skip.IfNot(OperatingSystem.IsWindows(), "Job objects are Windows only.");
-        using var probe = Kassyi.GSharp.Tests.Shared.Helpers.DescendantProcessProbe.Create();
+        using var probe = Kassyi.Curius.Tests.Shared.Helpers.DescendantProcessProbe.Create();
         var startInfo = probe.WaitingShell(60);
         startInfo.UseShellExecute = false;
         startInfo.RedirectStandardOutput = true;

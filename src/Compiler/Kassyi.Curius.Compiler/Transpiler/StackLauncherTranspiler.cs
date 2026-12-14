@@ -1,15 +1,15 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
-using static GSharpInternalNames.Launcher;
-using static GSharpInternalNames.NativeStack;
-using static GSharpInternalNames.Prelude;
-using static GSharpInternalNames.StateMachine;
+using static CuriusInternalNames.Launcher;
+using static CuriusInternalNames.NativeStack;
+using static CuriusInternalNames.Prelude;
+using static CuriusInternalNames.StateMachine;
 
 /// <summary>
 /// Emits the part of the CPU launcher that runs the GPU threads of a block on native stacks of their own
-/// (<c>GSharpNativeBarrierModel=Stack</c>); <see cref="HostLauncherTranspiler"/> emits the rest.
+/// (<c>CuriusNativeBarrierModel=Stack</c>); <see cref="HostLauncherTranspiler"/> emits the rest.
 /// </summary>
 internal static class StackLauncherTranspiler
 {
@@ -46,7 +46,7 @@ internal static class StackLauncherTranspiler
                     HostLauncherTranspiler.WriteBlockState(ref context);
                     // The threads of a kernel that reaches a warp collective carry the warp state of the state machine
                     var (blockType, threadType) = step.ReachesWarpShuffle
-                        ? (GSharpInternalNames.StackWarp.BlockType, GSharpInternalNames.StackWarp.ThreadType)
+                        ? (CuriusInternalNames.StackWarp.BlockType, CuriusInternalNames.StackWarp.ThreadType)
                         : (BlockType, ThreadType);
                     context.Emitter.Writer.Append(
                         $"{blockType} {Block}({Stacks}, {BlockDimX} * {BlockDimY} * {BlockDimZ}, {Body}, ");

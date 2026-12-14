@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for generic device functions whose type parameters are named nowhere, called with several type

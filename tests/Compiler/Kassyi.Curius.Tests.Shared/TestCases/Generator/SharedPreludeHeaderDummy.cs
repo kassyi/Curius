@@ -1,1 +1,1 @@
-using Kassyi.GSharp.Core; partial class Dummy { [GpuKernel] public static void Kernel() {} }
+using Kassyi.Curius.Core; partial class Dummy { [GpuKernel] public static void Kernel() {} }

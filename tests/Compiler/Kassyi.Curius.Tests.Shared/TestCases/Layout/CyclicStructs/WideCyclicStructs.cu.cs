@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // Structs that hold themselves three and four times (CS0523), as kernel parameters and as locals
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

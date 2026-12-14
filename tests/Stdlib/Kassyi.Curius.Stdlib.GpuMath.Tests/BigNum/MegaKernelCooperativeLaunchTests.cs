@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class MegaKernelCooperativeLaunchTests
@@ -16,7 +16,7 @@ public class MegaKernelCooperativeLaunchTests
         // We mock SmCount to 2, so it should clamp to 2 and succeed instead of 720 Error.
         int sizeWords = 8192; // 256K bits
 
-        using var context = new GpuWorkspace(sizeWords * 3, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(sizeWords * 3, GpuExecutionEngine.CuriusAot);
 
         // Mock the SM count down to 2
         context.DeviceSmCount = 2;

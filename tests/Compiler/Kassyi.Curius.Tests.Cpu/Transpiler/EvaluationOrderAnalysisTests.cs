@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Transpiler.Helpers;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
+using Kassyi.Curius.Compiler.Transpiler.Helpers;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Verifies what <see cref="ExpressionEffects"/> says an expression reads and writes, and which operands
@@ -324,7 +324,7 @@ public class EvaluationOrderAnalysisTests
         Assert.False(effects.WithThrow(false, true).EmitsCheck);
     }
 
-    // Only a C# array element access with a ulong index emits __gsharp_array_index_u64 (#1988)
+    // Only a C# array element access with a ulong index emits __curius_array_index_u64 (#1988)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("ElementTargetWithULongIndex", true)]

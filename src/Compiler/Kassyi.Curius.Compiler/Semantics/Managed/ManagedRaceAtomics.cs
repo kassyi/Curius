@@ -1,11 +1,11 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Which calls are atomic operations that the managed path reports to the race entry, with their family and the way the
 /// call passes its operands (<see cref="ManagedRaceAccess"/>): the <c>Gpu.Atomic*</c> and <c>Gpu.ReductionAdd</c>
-/// intrinsics of Kassyi.GSharp.Core and the <see cref="System.Threading.Interlocked"/> methods that a kernel may call.
+/// intrinsics of Kassyi.Curius.Core and the <see cref="System.Threading.Interlocked"/> methods that a kernel may call.
 /// </summary>
 /// <remarks>
 /// [WHY] A call is recognized by its symbol, as in <see cref="SyncIntrinsicClassifier"/>: a user's own type named

@@ -2,13 +2,13 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
-using Kassyi.GSharp.Compiler.Tasks;
-using Kassyi.GSharp.Compiler.Tasks.Helpers;
-using Kassyi.GSharp.Compiler.Tasks.Toolchains;
-using Kassyi.GSharp.Tests.Shared.Tasks;
+using Kassyi.Curius.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks.Helpers;
+using Kassyi.Curius.Compiler.Tasks.Toolchains;
+using Kassyi.Curius.Tests.Shared.Tasks;
 using Microsoft.Build.Utilities;
 
-namespace Kassyi.GSharp.Tests.Cpu.Core;
+namespace Kassyi.Curius.Tests.Cpu.Core;
 
 // Process-wide: the probes go through NativeLibrary.Load, share the OpenMP runtime, and one counts /proc/self/maps
 [Collection(TestCollections.GlobalStateSequential)]
@@ -256,11 +256,11 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
         TaskLoggingHelper log,
         string outputFileName)
     {
-        var directory = NativeStackProbeLibrary.CreateTempDirectory("gsharp-stack-asan-");
+        var directory = NativeStackProbeLibrary.CreateTempDirectory("curius-stack-asan-");
         try
         {
             var sourcePath = Path.Combine(directory, "stack_asan.cpp");
-            File.WriteAllText(sourcePath, GSharpPreludeResources.Cpp + GSharpPreludeResources.CppStackThreads);
+            File.WriteAllText(sourcePath, CuriusPreludeResources.Cpp + CuriusPreludeResources.CppStackThreads);
             var libraryPath = Path.Combine(directory, outputFileName);
 
             var compiled = toolchain.TryCompileCppToSharedLibrary(
@@ -274,7 +274,7 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
             Assert.Contains(
                 engine.LoggedErrors,
                 static message => message.Contains(
-                    "GSharpNativeBarrierModel=Stack does not support AddressSanitizer yet",
+                    "CuriusNativeBarrierModel=Stack does not support AddressSanitizer yet",
                     StringComparison.Ordinal));
         }
         finally
@@ -330,7 +330,7 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
             }
         }
 
-        Assert.Equal((int)Kassyi.GSharp.Runtime.Aot.GSharpErrorCode.InsufficientExecutionStack, block1ErrorCode);
+        Assert.Equal((int)Kassyi.Curius.Runtime.Aot.CuriusErrorCode.InsufficientExecutionStack, block1ErrorCode);
         Assert.Equal([-1, 101], block1Outputs);
         Assert.Equal([200, 201], block2Outputs);
         Assert.Equal(2UL, block1CreatedDelta);
@@ -440,7 +440,7 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
             toolchain.PrepareEnvironment(["x64"], log) != ToolchainPreparationResult.Ready,
             "GCC/Clang toolchain is not available.");
 
-        var directory = NativeStackProbeLibrary.CreateTempDirectory("gsharp-stack-post-dtor-host-");
+        var directory = NativeStackProbeLibrary.CreateTempDirectory("curius-stack-post-dtor-host-");
         try
         {
             var hostSourcePath = Path.Combine(directory, "host.cpp");
@@ -557,7 +557,7 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
             probeOverflowReuse(pBlock1, pBlock2, &block1ErrorCode, &block1CreatedDelta, &block2CreatedDelta);
         }
 
-        Assert.Equal((int)Kassyi.GSharp.Runtime.Aot.GSharpErrorCode.InsufficientExecutionStack, block1ErrorCode);
+        Assert.Equal((int)Kassyi.Curius.Runtime.Aot.CuriusErrorCode.InsufficientExecutionStack, block1ErrorCode);
         Assert.Equal([-1, 101], block1Outputs);
         Assert.Equal([200, 201], block2Outputs);
         Assert.Equal(2UL, block1CreatedDelta);

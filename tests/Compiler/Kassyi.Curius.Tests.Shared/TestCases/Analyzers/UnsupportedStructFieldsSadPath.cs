@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public struct InvalidStructWithString
 {
@@ -17,13 +17,13 @@ public struct InvalidStructWithList
 public static partial class GEN_33_SadPathKernels
 {
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void KernelWithStringStruct(InvalidStructWithString s)
     {
     }
 
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void KernelWithListStruct(InvalidStructWithList s)
     {
     }

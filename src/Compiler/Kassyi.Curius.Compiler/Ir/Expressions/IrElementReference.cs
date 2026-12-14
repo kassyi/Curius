@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Decisions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>An element of a one-dimensional array.</summary>
 /// <param name="receiver">The array.</param>

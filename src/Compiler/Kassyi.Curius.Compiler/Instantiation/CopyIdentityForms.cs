@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
 /// The forms in which a copy writes the identity of a type or a static member of it: as a constant, or, where C# would

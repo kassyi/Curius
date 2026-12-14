@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// The part of an exponent that the NTT ModPow mega kernel walks: which word and bit are the top set bit, and how

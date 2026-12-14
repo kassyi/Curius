@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
-/// Authoritative 3D thread/block linearization and warp mask math matching CUDA specification and G# intrinsics.
+/// Authoritative 3D thread/block linearization and warp mask math matching CUDA specification and Curius intrinsics.
 /// </summary>
 public static class LaunchShapeIndexMath
 {

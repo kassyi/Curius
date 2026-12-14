@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// The arrays and views that the struct arguments of a launch hold in their fields, which the launcher compares by

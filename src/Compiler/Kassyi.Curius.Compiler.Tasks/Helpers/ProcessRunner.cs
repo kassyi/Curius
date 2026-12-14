@@ -1,6 +1,6 @@
 using Task = System.Threading.Tasks.Task;
 
-namespace Kassyi.GSharp.Compiler.Tasks.Helpers;
+namespace Kassyi.Curius.Compiler.Tasks.Helpers;
 
 /// <summary>Standard process execution helper that prevents stdout/stderr pipe buffer deadlocks.</summary>
 /// <remarks>

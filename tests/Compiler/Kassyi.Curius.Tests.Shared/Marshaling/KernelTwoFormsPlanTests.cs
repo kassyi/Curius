@@ -1,15 +1,15 @@
 #nullable enable
 using System.Collections.Immutable;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Helpers;
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Marshaling;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Unit tests for <see cref="KernelTwoFormsPlan"/> verifying plan computation from classified shapes
@@ -23,7 +23,7 @@ public class KernelTwoFormsPlanTests
     private static (KernelTwoFormsPlan Plan, IMethodSymbol Method) PlanFor(string methodName)
     {
         var compilation = RoslynTestUtility.CreateCompilation(Source);
-        var type = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.TestKernels");
+        var type = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Shared.TestCases.Marshaling.TestKernels");
         Assert.NotNull(type);
         var method = type.GetMembers(methodName).OfType<IMethodSymbol>().Single();
         var shapes = method.Parameters
@@ -42,10 +42,10 @@ public class KernelTwoFormsPlanTests
 
         Assert.True(plan.HasTwoForms);
         Assert.EndsWith("MatchingKernel", plan.ByValueKernelName);
-        Assert.Equal(plan.ByValueKernelName + GSharpInternalNames.Kernel.InByAddressSuffix, plan.ByAddressKernelName);
-        Assert.Equal(GSharpInternalNames.Launcher.ByAddressFieldSuffix, plan.ByAddressFieldSuffix);
-        Assert.Equal(plan.ByValueKernelName, plan.GetKernelName(Kassyi.GSharp.Compiler.Transpiler.KernelFormKind.ByValue));
-        Assert.Equal(plan.ByAddressKernelName, plan.GetKernelName(Kassyi.GSharp.Compiler.Transpiler.KernelFormKind.ByAddress));
+        Assert.Equal(plan.ByValueKernelName + CuriusInternalNames.Kernel.InByAddressSuffix, plan.ByAddressKernelName);
+        Assert.Equal(CuriusInternalNames.Launcher.ByAddressFieldSuffix, plan.ByAddressFieldSuffix);
+        Assert.Equal(plan.ByValueKernelName, plan.GetKernelName(Kassyi.Curius.Compiler.Transpiler.KernelFormKind.ByValue));
+        Assert.Equal(plan.ByAddressKernelName, plan.GetKernelName(Kassyi.Curius.Compiler.Transpiler.KernelFormKind.ByAddress));
         Assert.True(plan.IsPassedByAddress(0));
         Assert.False(plan.IsPassedByAddress(1));
     }
@@ -59,8 +59,8 @@ public class KernelTwoFormsPlanTests
         Assert.False(plan.HasTwoForms);
         Assert.EndsWith("NonMatchingKernel", plan.ByValueKernelName);
         Assert.Equal(plan.ByValueKernelName, plan.ByAddressKernelName);
-        Assert.Equal(plan.ByValueKernelName, plan.GetKernelName(Kassyi.GSharp.Compiler.Transpiler.KernelFormKind.ByValue));
-        Assert.Equal(plan.ByValueKernelName, plan.GetKernelName(Kassyi.GSharp.Compiler.Transpiler.KernelFormKind.ByAddress));
+        Assert.Equal(plan.ByValueKernelName, plan.GetKernelName(Kassyi.Curius.Compiler.Transpiler.KernelFormKind.ByValue));
+        Assert.Equal(plan.ByValueKernelName, plan.GetKernelName(Kassyi.Curius.Compiler.Transpiler.KernelFormKind.ByAddress));
         Assert.False(plan.IsPassedByAddress(0));
         Assert.False(plan.IsPassedByAddress(1));
     }

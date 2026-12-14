@@ -1,14 +1,14 @@
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Toolchains.InProcess.Emit;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 /// <summary>
-/// The big-float <c>Divide</c> and <c>Rsqrt</c> of <see cref="GSharpKernelFloatProvider"/> with a divisor or radicand
+/// The big-float <c>Divide</c> and <c>Rsqrt</c> of <see cref="CuriusKernelFloatProvider"/> with a divisor or radicand
 /// much wider than the result, with the cut to the top <c>n + 2</c> words forced on and forced off (#661 §4.12, #767).
 /// </summary>
 /// <remarks>
@@ -35,7 +35,7 @@ public class GpuBigFloatWideOperandBenchmark : IDisposable
         [(1, 7), (1, 32), (4, 10), (4, 24), (8, 14), (8, 24), (16, 22), (16, 34)];
 
     private GpuKernelLoader.CudaContextScope? _scope;
-    // Created in [GlobalSetup] before any benchmark runs; a non-null field so that the ownership analyzer (GSH0022)
+    // Created in [GlobalSetup] before any benchmark runs; a non-null field so that the ownership analyzer (CURI0022)
     // sees Dispose() call _workspace.Dispose().
     private GpuWorkspace _workspace = null!;
     private GpuBigUInt? _dividend;
@@ -106,10 +106,10 @@ public class GpuBigFloatWideOperandBenchmark : IDisposable
         var context = GpuWorkspaceArithmetic.CreateContext(workspace);
         var left = new GpuFloatOperand(Buffer(_dividend).Handle, 0);
         var right = new GpuFloatOperand(Buffer(_wide).Handle, 0);
-        GSharpKernelFloatProvider.Instance.Divide(ref context, in left, in right, Buffer(_result).Handle);
+        CuriusKernelFloatProvider.Instance.Divide(ref context, in left, in right, Buffer(_result).Handle);
         CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
 
-        global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.ThrowIfDeviceError();
+        global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.ThrowIfDeviceError();
     }
 
     /// <summary>The inverse square root of the wide radicand, rounded to <c>n</c> words.</summary>
@@ -119,10 +119,10 @@ public class GpuBigFloatWideOperandBenchmark : IDisposable
         var workspace = _workspace;
         var context = GpuWorkspaceArithmetic.CreateContext(workspace);
         var value = new GpuFloatOperand(Buffer(_wide).Handle, 0);
-        GSharpKernelFloatProvider.Instance.Rsqrt(ref context, in value, Buffer(_result).Handle);
+        CuriusKernelFloatProvider.Instance.Rsqrt(ref context, in value, Buffer(_result).Handle);
         CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
 
-        global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.ThrowIfDeviceError();
+        global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.ThrowIfDeviceError();
     }
 
     public void Dispose()

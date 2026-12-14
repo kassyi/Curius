@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Classifies what a call of a <c>[GpuDeviceFunction]</c>, a struct constructor or member, or an intrinsic may write

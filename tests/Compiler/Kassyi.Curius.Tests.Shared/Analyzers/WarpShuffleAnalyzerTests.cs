@@ -1,10 +1,10 @@
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class WarpShuffleAnalyzerTests : TranspilerTestBase
 {
@@ -17,7 +17,7 @@ public class WarpShuffleAnalyzerTests : TranspilerTestBase
         // Asserting diagnostic error for host-side intrinsic use
         // Replace with actual analyzer if HostIntrinsicAnalyzer doesn't exist
         await GeneratorTestRunner.TestAnalyzer("Analyzers/WarpShuffleSadPath.cs", s_analyzer)
-                               .ReportsErrorsAsync(GSharpDiagnostics.HostIntrinsicCallError);
+                               .ReportsErrorsAsync(CuriusDiagnostics.HostIntrinsicCallError);
     }
 
     [SkippableFact]

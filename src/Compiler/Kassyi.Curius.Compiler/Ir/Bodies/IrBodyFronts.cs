@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Building;
-using Kassyi.GSharp.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Building;
+using Kassyi.Curius.Compiler.Ir.Classifying;
 
-namespace Kassyi.GSharp.Compiler.Ir.Bodies;
+namespace Kassyi.Curius.Compiler.Ir.Bodies;
 
 /// <summary>
 /// The dialect-independent front-end of the IR body pipeline: builds, classifies, and scans the body of a method once

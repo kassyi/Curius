@@ -1,29 +1,29 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class InstanceDeviceFunctionAnalyzerTests : TranspilerTestBase
 {
-    private const string GSH0066 = "GSH0066";
+    private const string CURI0066 = "CURI0066";
     private static readonly GpuKernelAnalyzer s_analyzer = new();
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task InstanceDeviceFunction_InstanceMethod_ReportsGSH0066()
+    public async Task InstanceDeviceFunction_InstanceMethod_ReportsCURI0066()
     {
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/InstanceDeviceFunction_SadPath.cs", s_analyzer)
             .GetDiagnosticsAsync();
 
-        var reported = diagnostics.Where(d => d.Id == GSH0066).ToList();
+        var reported = diagnostics.Where(d => d.Id == CURI0066).ToList();
 
         var single = Assert.Single(reported);
         Assert.Equal(DiagnosticSeverity.Error, single.Severity);
@@ -46,7 +46,7 @@ public class InstanceDeviceFunctionAnalyzerTests : TranspilerTestBase
             .TestAnalyzer("Analyzers/InstanceDeviceFunction_HappyPath.cs", s_analyzer)
             .GetDiagnosticsAsync();
 
-        Assert.DoesNotContain(diagnostics, d => d.Id == GSH0066);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CURI0066);
     }
 
     [Theory]
@@ -56,7 +56,7 @@ public class InstanceDeviceFunctionAnalyzerTests : TranspilerTestBase
     public async Task InstanceDeviceFunction_NonSuspendingStructVariants_ReportsNoDiagnostics(string dialect)
     {
         const string source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace StructVariants;
 
@@ -129,10 +129,10 @@ public class InstanceDeviceFunctionAnalyzerTests : TranspilerTestBase
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.HappyPath)]
-    public async Task InstanceDeviceFunction_DifferentialKernelsWithAnalyzerEnabled_ReportsNoGsh0066(string dialect)
+    public async Task InstanceDeviceFunction_DifferentialKernelsWithAnalyzerEnabled_ReportsNoCuri0066(string dialect)
     {
         var source = File.ReadAllText(RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "Differential", "InstanceDeviceFunctionKernels.cu.cs"));
+            "tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Differential", "InstanceDeviceFunctionKernels.cu.cs"));
         var run = await KernelDiagnostics.RunCompilationAsync(RoslynTestUtility.CreateCompilation(source), dialect);
 
         Assert.Empty(run.Analyzer.Where(static d => d.Severity == DiagnosticSeverity.Error));
@@ -144,10 +144,10 @@ public class InstanceDeviceFunctionAnalyzerTests : TranspilerTestBase
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task InstanceDeviceFunction_UnsupportedForms_ReportsGsh0066WithReasonInAnalyzerAndGenerator(string dialect)
+    public async Task InstanceDeviceFunction_UnsupportedForms_ReportsCuri0066WithReasonInAnalyzerAndGenerator(string dialect)
     {
         const string source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace UnsupportedForms;
 
@@ -209,13 +209,13 @@ public class InstanceDeviceFunctionAnalyzerTests : TranspilerTestBase
 
         var run = await KernelDiagnostics.RunCompilationAsync(RoslynTestUtility.CreateCompilation(source), dialect);
 
-        var analyzerGsh0066 = run.Analyzer
-            .Where(static d => d.Id == GSH0066)
+        var analyzerCuri0066 = run.Analyzer
+            .Where(static d => d.Id == CURI0066)
             .Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Analyzer, d))
             .OrderBy(static d => d.StartLine)
             .ToArray();
 
-        Assert.Equal(6, analyzerGsh0066.Length);
+        Assert.Equal(6, analyzerCuri0066.Length);
         Assert.Equal(
             [
                 (DiagnosticOrigin.Analyzer, 13, 17, 13, 30),
@@ -225,27 +225,27 @@ public class InstanceDeviceFunctionAnalyzerTests : TranspilerTestBase
                 (DiagnosticOrigin.Analyzer, 39, 17, 39, 20),
                 (DiagnosticOrigin.Analyzer, 45, 16, 45, 19),
             ],
-            analyzerGsh0066.Select(static d => (d.Origin, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
+            analyzerCuri0066.Select(static d => (d.Origin, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
 
-        Assert.Contains(GpuCodeConstraints.InstanceSuspendingReason, analyzerGsh0066[0].Message, StringComparison.Ordinal);
-        Assert.Contains(GpuCodeConstraints.InstanceSuspendingReason, analyzerGsh0066[1].Message, StringComparison.Ordinal);
-        Assert.Contains(GpuCodeConstraints.InstanceSuspendingReason, analyzerGsh0066[2].Message, StringComparison.Ordinal);
-        Assert.Contains(GpuCodeConstraints.InstanceSuspendingReason, analyzerGsh0066[3].Message, StringComparison.Ordinal);
-        Assert.Contains(GpuCodeConstraints.InstanceOnGenericStructReason, analyzerGsh0066[4].Message, StringComparison.Ordinal);
-        Assert.Contains(GpuCodeConstraints.InstanceOnReferenceTypeReason, analyzerGsh0066[5].Message, StringComparison.Ordinal);
+        Assert.Contains(GpuCodeConstraints.InstanceSuspendingReason, analyzerCuri0066[0].Message, StringComparison.Ordinal);
+        Assert.Contains(GpuCodeConstraints.InstanceSuspendingReason, analyzerCuri0066[1].Message, StringComparison.Ordinal);
+        Assert.Contains(GpuCodeConstraints.InstanceSuspendingReason, analyzerCuri0066[2].Message, StringComparison.Ordinal);
+        Assert.Contains(GpuCodeConstraints.InstanceSuspendingReason, analyzerCuri0066[3].Message, StringComparison.Ordinal);
+        Assert.Contains(GpuCodeConstraints.InstanceOnGenericStructReason, analyzerCuri0066[4].Message, StringComparison.Ordinal);
+        Assert.Contains(GpuCodeConstraints.InstanceOnReferenceTypeReason, analyzerCuri0066[5].Message, StringComparison.Ordinal);
 
         Assert.Empty(run.Generator);
         Assert.DoesNotContain(
             run.Analyzer,
-            static d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id &&
+            static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id &&
                         d.GetMessage().Contains("extension method call of a device function", StringComparison.Ordinal));
 
         var stated = KernelDiagnostics.FindStatedFailures(run)
             .OrderBy(static f => f.Failure, StringComparer.Ordinal)
             .ToArray();
         Assert.Equal(7, stated.Length);
-        Assert.Equal(6, stated.Count(static f => f.Failure.Contains(GSH0066, StringComparison.Ordinal)));
-        Assert.Equal(1, stated.Count(static f => f.Failure.Contains("(34,34): GSH0003", StringComparison.Ordinal)));
+        Assert.Equal(6, stated.Count(static f => f.Failure.Contains(CURI0066, StringComparison.Ordinal)));
+        Assert.Equal(1, stated.Count(static f => f.Failure.Contains("(34,34): CURI0003", StringComparison.Ordinal)));
         Assert.All(stated, static f => Assert.True(f.IsReported));
     }
 }

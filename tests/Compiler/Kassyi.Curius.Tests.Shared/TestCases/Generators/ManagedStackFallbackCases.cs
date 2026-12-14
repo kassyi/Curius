@@ -1,5 +1,5 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace ManagedStackFallbackGeneratorCases;
 
@@ -25,7 +25,7 @@ public struct WarpValue
 
 // A kernel that the stack eligibility keeps on the state machine: it passes BarrierStep, which has no stack form, as a
 // method group. BarrierStep waits at a block barrier and reaches no warp collective; its body names a file-local type,
-// which the managed copies cannot name (GSH0119), so IsStackKernel rejects the kernel cleanly without running TryGenerate
+// which the managed copies cannot name (CURI0119), so IsStackKernel rejects the kernel cleanly without running TryGenerate
 [SkipSnapshotConsistency("Input for ManagedStackModelGeneratorTests")]
 public static partial class FallbackKernels
 {

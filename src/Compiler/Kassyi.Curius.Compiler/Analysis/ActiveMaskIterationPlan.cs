@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Planned CUDA iteration keys for <c>Warp.ActiveMask()</c> calls inside loops of one method body.

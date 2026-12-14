@@ -1,7 +1,7 @@
 #nullable enable
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>A file a pull request added or modified.</summary>
 /// <param name="Path">The path of the file.</param>

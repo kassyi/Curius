@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // a.Truncate(words): a mod 2^(32 words), as a C# unchecked narrowing; a.Fit(words): the same value, but a value that
 // does not fit is a domain error, as a C# checked narrowing

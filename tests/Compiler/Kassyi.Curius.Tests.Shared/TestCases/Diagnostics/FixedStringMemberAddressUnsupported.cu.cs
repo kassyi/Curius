@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // The address of a member of an element of the pointer of fixed over a string is a pointer into the string: a store
 // through it changes the interned string, as a store through p[i] does

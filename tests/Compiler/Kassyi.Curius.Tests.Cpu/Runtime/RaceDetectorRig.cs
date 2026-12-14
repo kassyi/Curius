@@ -2,10 +2,10 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>
 /// A race detector with one pinned array of 4096 <see cref="int"/> registered as the range <c>a</c>, and a table of sites

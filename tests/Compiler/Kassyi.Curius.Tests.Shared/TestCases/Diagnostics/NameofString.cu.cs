@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0002 where the value of nameof stays a string on the device; none where its length or a comparison is used
+// CURI0002 where the value of nameof stays a string on the device; none where its length or a comparison is used
 public static partial class NameofStringKernels
 {
     [GpuKernel]
@@ -17,7 +17,7 @@ public static partial class NameofStringKernels
 
     private const string Missing = null;
 
-    // The Length of a null constant string throws in C#, known at compile time: GSH0003, not nullptr.length
+    // The Length of a null constant string throws in C#, known at compile time: CURI0003, not nullptr.length
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void NullConstantLengthKernel(int[] r)

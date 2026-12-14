@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
-/// Reflection-free, zero-dependency parser for the YAML subset used by G# native API definitions,
+/// Reflection-free, zero-dependency parser for the YAML subset used by Curius native API definitions,
 /// dialect configurations, and compiler-internal metadata.
 /// </summary>
 /// <remarks>

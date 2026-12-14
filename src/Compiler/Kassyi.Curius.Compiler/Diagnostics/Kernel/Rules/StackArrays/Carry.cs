@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 
 /// <summary>How a child expression carries the reference of its parent's value.</summary>
 internal enum Carry

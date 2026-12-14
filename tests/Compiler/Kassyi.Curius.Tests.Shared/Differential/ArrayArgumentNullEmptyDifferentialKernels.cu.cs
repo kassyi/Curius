@@ -2,10 +2,10 @@
 using System;
 using System.Collections.Immutable;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Kernels that read an array-like argument that may be null, empty or populated, one read per <c>mode</c>

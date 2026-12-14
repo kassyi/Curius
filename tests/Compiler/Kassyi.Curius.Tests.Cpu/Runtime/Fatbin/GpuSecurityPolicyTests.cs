@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime.Fatbin;
+namespace Kassyi.Curius.Tests.Shared.Runtime.Fatbin;
 
 [Category(TestCategory.Runtime)]
 public class GpuSecurityPolicyTests

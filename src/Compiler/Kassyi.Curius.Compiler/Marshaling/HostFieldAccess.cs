@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>Which fields of a user struct the generated launcher can name on the struct itself.</summary>
 internal static class HostFieldAccess

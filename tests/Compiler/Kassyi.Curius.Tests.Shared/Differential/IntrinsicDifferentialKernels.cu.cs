@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public struct Integer32IntrinsicOperands
 {
@@ -358,9 +358,9 @@ public static partial class IntrinsicDifferentialKernels
         }
 
         int size = sizes[i];
-#pragma warning disable GSH0029 // The block is freed below
+#pragma warning disable CURI0029 // The block is freed below
         byte* block = (byte*)Gpu.Unsafe.Malloc(size);
-#pragma warning restore GSH0029
+#pragma warning restore CURI0029
         if (block == null)
         {
             output[i] = -1;

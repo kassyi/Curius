@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Decides how the terminal call of a fused <c>AsParallel()</c> chain is evaluated (#624). The meaning is the one of C#:

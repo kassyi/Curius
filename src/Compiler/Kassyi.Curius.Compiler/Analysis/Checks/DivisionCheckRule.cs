@@ -1,10 +1,10 @@
 using System.Numerics;
 
-namespace Kassyi.GSharp.Compiler.Analysis.Checks;
+namespace Kassyi.Curius.Compiler.Analysis.Checks;
 
 /// <summary>
 /// Decides the divisor check of an integer division or remainder from the type the operator works in and the ranges of
-/// its operands (#718): C# throws <see cref="DivideByZeroException"/> for a divisor of 0, and G# gives the GPU result
+/// its operands (#718): C# throws <see cref="DivideByZeroException"/> for a divisor of 0, and Curius gives the GPU result
 /// for <c>MinValue / -1</c>, which x86 <c>idiv</c> cannot compute. The answer is the one definition that the transpiler
 /// (<see cref="IntegerSemantics"/>, which writes the Prelude function) and the evaluation order
 /// (<see cref="ExpressionTraps"/>, which orders a check that may throw against writes) both read.
@@ -36,7 +36,7 @@ internal static class DivisionCheckRule
 
     /// <summary>
     /// Whether the signed division or remainder in <paramref name="operatorType"/> (int or long) may divide the minimum
-    /// of the type by -1, whose GPU result (MinValue, and 0 for the remainder) G# gives where the CPU and
+    /// of the type by -1, whose GPU result (MinValue, and 0 for the remainder) Curius gives where the CPU and
     /// constant-folded CUDA would not: x86 <c>idiv</c> raises a hardware exception, <c>nvcc</c> folds constant
     /// <c>MinValue / -1</c> as undefined behavior, and .NET throws <see cref="OverflowException"/> (the managed path
     /// rewrites such a division, <c>ManagedDivision</c>).

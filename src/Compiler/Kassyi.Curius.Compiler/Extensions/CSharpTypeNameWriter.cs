@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 /// <summary>
 /// Writes the C# names of Roslyn symbols for generated C# source: type references from <c>global::</c>, namespace names

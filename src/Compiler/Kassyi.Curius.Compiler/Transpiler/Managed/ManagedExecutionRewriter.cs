@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Rewrites lowered device function calls and state machine constructs into managed execution equivalents.
@@ -86,9 +86,9 @@ internal sealed partial class ManagedExecutionRewriter(
         foreach (var token in root.DescendantTokens())
         {
             if (token.IsKind(SyntaxKind.IdentifierToken) &&
-                token.ValueText.StartsWith(GSharpInternalNames.Lowering.UnrollIndexPrefix, StringComparison.Ordinal) &&
+                token.ValueText.StartsWith(CuriusInternalNames.Lowering.UnrollIndexPrefix, StringComparison.Ordinal) &&
                 int.TryParse(
-                    token.ValueText[GSharpInternalNames.Lowering.UnrollIndexPrefix.Length..],
+                    token.ValueText[CuriusInternalNames.Lowering.UnrollIndexPrefix.Length..],
                     NumberStyles.None,
                     CultureInfo.InvariantCulture,
                     out var id) &&
@@ -102,7 +102,7 @@ internal sealed partial class ManagedExecutionRewriter(
     }
 
     // An int or long division that may divide the minimum by -1 gives the GPU result (ManagedDivision):
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.<helper>(<left>, <right>)
+    // global::Kassyi.Curius.Core.ManagedGpuContext.<helper>(<left>, <right>)
     public override SyntaxNode? VisitBinaryExpression(BinaryExpressionSyntax node)
     {
         var visited = base.VisitBinaryExpression(node);
@@ -117,8 +117,8 @@ internal sealed partial class ManagedExecutionRewriter(
     }
 
     // The compound form of the same division:
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.<helper>(ref <target>, <value>), which stores and returns the
-    // result, or, for a property, <target> = global::Kassyi.GSharp.Core.ManagedGpuContext.<helper>(<target>, <value>)
+    // global::Kassyi.Curius.Core.ManagedGpuContext.<helper>(ref <target>, <value>), which stores and returns the
+    // result, or, for a property, <target> = global::Kassyi.Curius.Core.ManagedGpuContext.<helper>(<target>, <value>)
     public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node)
     {
         var visited = base.VisitAssignmentExpression(node);
@@ -178,7 +178,7 @@ internal sealed partial class ManagedExecutionRewriter(
         }
     }
 
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.<member>(<first>, <second>)
+    // global::Kassyi.Curius.Core.ManagedGpuContext.<member>(<first>, <second>)
     private static InvocationExpressionSyntax CallContext(string member, ArgumentSyntax first, ArgumentSyntax second) =>
         SyntaxFactory.InvocationExpression(
             ManagedNames.CreateMemberAccess(member),
@@ -194,7 +194,7 @@ internal sealed partial class ManagedExecutionRewriter(
         MemberAccessExpressionSyntax property, ITypeSymbol receiverType, ITypeSymbol valueType,
         ArgumentSyntax value)
     {
-        var current = GSharpInternalNames.IntegerSemantics.DivisionCurrentPrefix +
+        var current = CuriusInternalNames.IntegerSemantics.DivisionCurrentPrefix +
                       _nextDivisionCurrentId++.ToString(CultureInfo.InvariantCulture);
         var name = property.Name.Identifier.ValueText;
         var receiverTypeSyntax = receiverType.ToCsharpTypeSyntax();
@@ -281,7 +281,7 @@ internal sealed partial class ManagedExecutionRewriter(
     // ManagedGpuContext.<store>(ref ManagedGpuContext.<reader>(ref <target>, out var <current>), <current>, <value>)
     private ExpressionSyntax ReadFirst(string store, string reader, ExpressionSyntax target, ArgumentSyntax value)
     {
-        var current = GSharpInternalNames.IntegerSemantics.DivisionCurrentPrefix +
+        var current = CuriusInternalNames.IntegerSemantics.DivisionCurrentPrefix +
                       _nextDivisionCurrentId++.ToString(CultureInfo.InvariantCulture);
         var declaration = SyntaxFactory.DeclarationExpression(
             SyntaxFactory.IdentifierName("var"),
@@ -401,7 +401,7 @@ internal sealed partial class ManagedExecutionRewriter(
     public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node)
     {
         // Math.DivRem named as a method group gives the GPU result for MinValue / -1 (ManagedDivision):
-        // global::Kassyi.GSharp.Core.ManagedGpuContext.<helper>
+        // global::Kassyi.Curius.Core.ManagedGpuContext.<helper>
         if (ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) is { } divRemGroup)
         {
             return ManagedNames.CreateMemberAccess(divRemGroup.Helper).WithTriviaFrom(node);
@@ -445,25 +445,25 @@ internal sealed partial class ManagedExecutionRewriter(
         return node.Identifier.Text switch
         {
             // The managed shuffle helpers keep the warp exchange themselves; any context will do
-            GSharpInternalNames.SuspendingCall.Root =>
+            CuriusInternalNames.SuspendingCall.Root =>
                 SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(0)).WithTriviaFrom(node),
             // A grid sync request goes to the launcher whether a kernel or a device function makes it (#665):
-            // global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested
-            GSharpInternalNames.StateMachine.YieldedForGridSync =>
+            // global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested
+            CuriusInternalNames.StateMachine.YieldedForGridSync =>
                 ManagedNames.CreateMemberAccess(ManagedNames.GridSyncRequestedName).WithTriviaFrom(node),
-            // A block barrier the same way: global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested
-            GSharpInternalNames.StateMachine.YieldedForBlockBarrier =>
+            // A block barrier the same way: global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested
+            CuriusInternalNames.StateMachine.YieldedForBlockBarrier =>
                 ManagedNames.CreateMemberAccess(ManagedNames.BlockBarrierRequestedName).WithTriviaFrom(node),
             // The reconvergence regions of a stack form that reaches Warp.ActiveMask() (ReconvergenceInserter):
-            // global::Kassyi.GSharp.Core.ManagedGpuContext.<name>
-            GSharpInternalNames.StackWarp.RegionEnter or GSharpInternalNames.StackWarp.RegionLeave
-                or GSharpInternalNames.StackWarp.Reconverge when bodyKind == ManagedBodyKind.StackBody =>
+            // global::Kassyi.Curius.Core.ManagedGpuContext.<name>
+            CuriusInternalNames.StackWarp.RegionEnter or CuriusInternalNames.StackWarp.RegionLeave
+                or CuriusInternalNames.StackWarp.Reconverge when bodyKind == ManagedBodyKind.StackBody =>
                 ManagedNames.CreateMemberAccess(node.Identifier.Text).WithTriviaFrom(node),
-            // __gsharp_ctx.<name> or __gsharp_ctx-><name>
-            GSharpInternalNames.StateMachine.State =>
+            // __curius_ctx.<name> or __curius_ctx-><name>
+            CuriusInternalNames.StateMachine.State =>
                 SyntaxFactory.MemberAccessExpression(
                     _isUnsafe ? SyntaxKind.PointerMemberAccessExpression : SyntaxKind.SimpleMemberAccessExpression,
-                    SyntaxFactory.IdentifierName(GSharpInternalNames.StateMachine.Context),
+                    SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context),
                     node
                 ).WithTriviaFrom(node),
             // Math.DivRem named by its simple name (using static System.Math), as in the member access form
@@ -474,14 +474,14 @@ internal sealed partial class ManagedExecutionRewriter(
         };
     }
 
-    // [WHY] A warp collective passes the frame it runs in (__gsharp_ctx) to the managed helpers, which read its path and
+    // [WHY] A warp collective passes the frame it runs in (__curius_ctx) to the managed helpers, which read its path and
     // visit counts through IManagedWarpFrame (#1468). A reference lets the helper update the counts of an unsafe
-    // context, a struct reached through a pointer, in place: ref __gsharp_ctx or ref *__gsharp_ctx
+    // context, a struct reached through a pointer, in place: ref __curius_ctx or ref *__curius_ctx
     public override SyntaxNode? VisitArgument(ArgumentSyntax node)
     {
         if (node.Expression is not IdentifierNameSyntax
             {
-                Identifier.ValueText: GSharpInternalNames.StateMachine.Context
+                Identifier.ValueText: CuriusInternalNames.StateMachine.Context
             } frame)
         {
             var visited = base.VisitArgument(node);
@@ -551,7 +551,7 @@ internal sealed partial class ManagedExecutionRewriter(
             : UnmatchedSwitchArm.SwitchExpression;
     }
 
-    // var __gsharp_unmatched => throw new <SwitchExpressionException>(__gsharp_unmatched)
+    // var __curius_unmatched => throw new <SwitchExpressionException>(__curius_unmatched)
     // _ => throw new <SwitchExpressionException>()
     // _ => throw new global::System.InvalidOperationException()
     // <SwitchExpressionException> is global::System.Runtime.CompilerServices.SwitchExpressionException
@@ -579,7 +579,7 @@ internal sealed partial class ManagedExecutionRewriter(
         return SyntaxFactory.SwitchExpressionArm(pattern, SyntaxFactory.ThrowExpression(exception));
     }
 
-    private const string UnmatchedValueName = "__gsharp_unmatched";
+    private const string UnmatchedValueName = "__curius_unmatched";
 
     private const string SwitchExpressionExceptionMetadataName =
         "System.Runtime.CompilerServices.SwitchExpressionException";

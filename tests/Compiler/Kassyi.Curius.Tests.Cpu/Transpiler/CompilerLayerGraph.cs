@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler;
 
 /// <summary>
 /// The references that <see cref="CompilerLayerArchitectureTests"/> checks: each edge is

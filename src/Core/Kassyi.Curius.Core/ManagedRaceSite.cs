@@ -1,10 +1,10 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// The place in the user's source of one access that the managed path reports to the race entry
-/// (<see cref="ManagedGpuContext.__gsharp_race_read"/> and its siblings), so that the report can name it. For generated
+/// (<see cref="ManagedGpuContext.__curius_race_read"/> and its siblings), so that the report can name it. For generated
 /// code and the Core implementation only.
 /// </summary>
 /// <param name="File">The source file name.</param>

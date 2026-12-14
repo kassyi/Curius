@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
-/// Which implementation <see cref="GSharpKernelFloatProvider"/> runs: the G# kernels on a GPU, or the injected
+/// Which implementation <see cref="CuriusKernelFloatProvider"/> runs: the Curius kernels on a GPU, or the injected
 /// fallback strategy in CPU fallback mode.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
-public class GSharpKernelFloatProviderDispatchTests
+public class CuriusKernelFloatProviderDispatchTests
 {
     // Every operation of IGpuBigFloatArithmetic; each dispatches as a whole (Pow included).
     private static readonly string[] s_dispatchedOperations =
@@ -31,14 +31,14 @@ public class GSharpKernelFloatProviderDispatchTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var spy = new RecordingFloatArithmetic();
-        var provider = new GSharpKernelFloatProvider(spy);
+        var provider = new CuriusKernelFloatProvider(spy);
 
         var results = RunEveryOperation(workspace, provider);
 
         // With a GPU the provider runs its own kernels: the fallback is never consulted.
-        // mutant: GSharpKernelFloatProvider.cs:Normalize `is not GSharpKernelProvider || IsCpuFallbackMode` -> `... || !IsCpuFallbackMode`
+        // mutant: CuriusKernelFloatProvider.cs:Normalize `is not CuriusKernelProvider || IsCpuFallbackMode` -> `... || !IsCpuFallbackMode`
         // (and the same negation at :Add, :Multiply, :Divide, :Reciprocal, :Sqrt, :Rsqrt, :Exp, :Log, :Pow)
         Assert.Empty(spy.Calls);
 
@@ -56,17 +56,17 @@ public class GSharpKernelFloatProviderDispatchTests
         GpuKernelLoader.ForceCpuFallback = true;
         try
         {
-            using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+            using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
             var spy = new RecordingFloatArithmetic();
-            var provider = new GSharpKernelFloatProvider(spy);
+            var provider = new CuriusKernelFloatProvider(spy);
 
             var results = RunEveryOperation(workspace, provider);
 
             // In CPU fallback mode each operation is forwarded to the fallback exactly once.
-            // mutant: GSharpKernelFloatProvider.cs:Normalize `||` -> `&&` (and :Add, :Multiply, :Divide, :Reciprocal, :Sqrt, :Rsqrt, :Exp, :Log,
+            // mutant: CuriusKernelFloatProvider.cs:Normalize `||` -> `&&` (and :Add, :Multiply, :Divide, :Reciprocal, :Sqrt, :Rsqrt, :Exp, :Log,
             // :Pow)
-            // mutant: GSharpKernelFloatProvider.cs:DivideByUInt32 `&&` -> `||`
-            // mutant: GSharpKernelFloatProvider.cs Pow `return fallbackStrategy.Pow(...)` -> `return
+            // mutant: CuriusKernelFloatProvider.cs:DivideByUInt32 `&&` -> `||`
+            // mutant: CuriusKernelFloatProvider.cs Pow `return fallbackStrategy.Pow(...)` -> `return
             // GpuBigFloatTranscendentals.Pow(...)` (Pow not forwarded)
             foreach (var operation in s_dispatchedOperations)
             {
@@ -96,7 +96,7 @@ public class GSharpKernelFloatProviderDispatchTests
         GpuFloatScalarDivResult DivideByUInt32);
 
     // Calls each dispatched operation once with a = 4, b = 2 and returns the results that are exact.
-    private static ExactResults RunEveryOperation(GpuWorkspace workspace, GSharpKernelFloatProvider provider)
+    private static ExactResults RunEveryOperation(GpuWorkspace workspace, CuriusKernelFloatProvider provider)
     {
         var context = new GpuBigIntExecutionContext(
             workspace, workspace.MemoryManager, new LegacyProviderArithmeticAdapter(), workspace.Stream);

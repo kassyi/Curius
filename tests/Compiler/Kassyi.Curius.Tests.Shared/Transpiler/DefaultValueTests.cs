@@ -1,10 +1,10 @@
 #nullable enable
 #pragma warning disable CS0649, CS0219, CS8600, IDE0059
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Literals;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Literals;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The decision how <c>default(T)</c> and the <c>default</c> literal are written (<c>DefaultValue.Plan</c>), without

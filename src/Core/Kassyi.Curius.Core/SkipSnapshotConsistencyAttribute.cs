@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Indicates that this GPU kernel should be skipped during automated snapshot consistency tests.

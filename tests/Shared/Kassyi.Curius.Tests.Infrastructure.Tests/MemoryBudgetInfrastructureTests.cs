@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace Kassyi.GSharp.Tests.Infrastructure.Tests;
+namespace Kassyi.Curius.Tests.Infrastructure.Tests;
 
 /// <summary>
 /// Pins the collection order that makes the final memory budget check run last, and the process memory reader.
@@ -122,7 +122,7 @@ public class MemoryBudgetInfrastructureTests
     public void HeapHardLimit_IsTwiceTheLargerBudgetOfTheFile()
     {
         MemoryBudgetEntry entry = MemoryBudgetFile.Parse(File.ReadAllText(MemoryBudgetFile.FullPath))
-            .Single(static e => e.Name == "Kassyi.GSharp.Tests.Infrastructure.Tests");
+            .Single(static e => e.Name == "Kassyi.Curius.Tests.Infrastructure.Tests");
         long budgetMegabytes = Math.Max(entry.Megabytes, Math.Max(entry.StressMegabytes, entry.LargeMegabytes));
 
         // TotalAvailableMemoryBytes is the heap hard limit when one is set (tests/Directory.Build.props)

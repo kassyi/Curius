@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>Why <see cref="IrSplitLowering.Apply"/> could not lower a method body.</summary>
 internal enum IrSplitLoweringFailureKind

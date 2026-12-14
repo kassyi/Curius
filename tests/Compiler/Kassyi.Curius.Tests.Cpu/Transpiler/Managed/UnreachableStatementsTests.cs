@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Managed;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Managed;
 
 /// <summary>
 /// Unit tests for <see cref="UnreachableStatements.FindKept"/> (#1561).

@@ -1,7 +1,7 @@
 #nullable enable
 using System.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Builds the IR of every GPU method of the generator snapshot inputs (<c>TestCases/</c>) and of the differential
@@ -23,7 +23,7 @@ public class IrCoverageTests(ITestOutputHelper output)
         "every run and fails on any difference; a received file goes to tmp/. The test output prints the total of each",
         "category. A pull request that adds or changes a kernel changes the entries of that method only.",
         "",
-        "  file:      the source file, relative to tests/Compiler/Kassyi.GSharp.Tests.Shared",
+        "  file:      the source file, relative to tests/Compiler/Kassyi.Curius.Tests.Shared",
         "  method:    the containing type and the method",
         "  node:      expression or statement",
         "  reason:    why the node stays opaque (IrOpaqueReason)",

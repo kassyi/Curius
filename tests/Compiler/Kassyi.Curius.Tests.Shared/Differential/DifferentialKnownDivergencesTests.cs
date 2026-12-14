@@ -2,11 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.DifferentialHarnessFakes;
+using static Kassyi.Curius.Tests.Shared.Differential.DifferentialHarnessFakes;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Tests of <see cref="KnownDivergence"/> entries in <see cref="DifferentialRunner"/>: which divergence an entry

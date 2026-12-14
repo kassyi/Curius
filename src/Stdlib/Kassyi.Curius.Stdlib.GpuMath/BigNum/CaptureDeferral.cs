@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// The state of one capture that <see cref="CapturedStreamGraph.Capture(GpuWorkspace, Action)"/> runs on a workspace:

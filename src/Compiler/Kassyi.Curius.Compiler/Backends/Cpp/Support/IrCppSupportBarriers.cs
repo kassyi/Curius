@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp.Support;
+namespace Kassyi.Curius.Compiler.Backends.Cpp.Support;
 
 /// <summary>
 /// The rows of the C++ writer for a block barrier on a route that spells it where it stands: the call alone as a

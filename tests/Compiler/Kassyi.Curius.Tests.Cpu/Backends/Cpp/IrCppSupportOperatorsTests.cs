@@ -1,15 +1,15 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Backends.Cpp.Support;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp.Support;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Marshaling;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The rows of the C++ writer for the operators, the conditional, the conversions and the variables passed by
@@ -21,7 +21,7 @@ public class IrCppSupportOperatorsTests
 {
     private static readonly CppBodyProfile s_plain = CppBodyProfile.For(new StandardCppDialect());
     private static readonly CppBodyProfile s_stack = CppBodyProfile.For(new StackCppDialect());
-    private static readonly CppBodyProfile s_cuda = CppBodyProfile.For(new GSharpCudaDialect());
+    private static readonly CppBodyProfile s_cuda = CppBodyProfile.For(new CuriusCudaDialect());
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]

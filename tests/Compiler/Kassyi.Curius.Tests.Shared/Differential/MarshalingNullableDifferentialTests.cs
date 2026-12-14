@@ -1,9 +1,9 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for <c>Nullable&lt;T&gt;</c> on every launch path, whose host and device layouts differ on CUDA

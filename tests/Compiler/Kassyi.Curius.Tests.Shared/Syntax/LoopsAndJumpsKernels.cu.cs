@@ -1,8 +1,8 @@
 using System;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 [InlineArray(4)]
 public struct FixedArray4

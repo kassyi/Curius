@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>Provides helper methods to detect phase barrier and warp shuffle invocations in lowered syntax trees.</summary>
 /// <remarks>

@@ -2,10 +2,10 @@
 using System;
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// An async kernel or device function, or one that calls one, has no stack form, native or managed: the reason is
@@ -16,7 +16,7 @@ namespace Kassyi.GSharp.Tests.Shared.Analysis;
 public class AsyncStackEligibilityTests
 {
     private static readonly Compilation s_compilation = RoslynTestUtility.CreateCompilation(
-        File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Analysis", "Cases",
+        File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Analysis", "Cases",
             "AsyncStackEligibilityCases.cs")));
 
     private static (IMethodSymbol Symbol, MethodDeclarationSyntax Declaration, SemanticModel Model) Get(string name)

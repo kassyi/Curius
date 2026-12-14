@@ -1,6 +1,6 @@
-namespace Kassyi.GSharp.Compiler.Helpers;
+namespace Kassyi.Curius.Compiler.Helpers;
 
-using Kassyi.GSharp.Hashing;
+using Kassyi.Curius.Hashing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 

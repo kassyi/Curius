@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Makes the lanes of a warp that took different ways through a thread-dependent branch or loop wait for each other
@@ -14,11 +14,11 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// stops (a reconvergence point, a split point) until no lane of its warp is still inside the same entry of it.
 /// </para>
 /// <para>
-/// A region is entered before the branch or loop (<c>__gsharp_warp_region_enter</c>) and its end is the statement
-/// after it (<c>__gsharp_warp_reconverge_arrive</c>). A loop that some lanes
+/// A region is entered before the branch or loop (<c>__curius_warp_region_enter</c>) and its end is the statement
+/// after it (<c>__curius_warp_reconverge_arrive</c>). A loop that some lanes
 /// <c>continue</c> gets a second region around its body, which ends where the body ends, so that the lanes start each
 /// iteration together. A jump out of a region (<c>break</c>, <c>continue</c>, <c>goto</c>, a <c>return</c> of a device
-/// function) leaves it (<c>__gsharp_warp_region_leave</c>): the lanes that jump meet the others where the jump lands. A
+/// function) leaves it (<c>__curius_warp_region_leave</c>): the lanes that jump meet the others where the jump lands. A
 /// <c>return</c> of a kernel needs nothing, as a lane that has exited takes part in nothing. A call to a device function
 /// that suspends is a region as well: its lanes may leave it at different times (an early return, a sub-warp
 /// shuffle inside it), and the GPU runs them together again where it returns.
@@ -99,8 +99,8 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
     /// </param>
     /// <param name="stackForm">
     /// Whether the body runs on a stack of its own (the CPU stack models) rather than as a state machine: the regions
-    /// take the warp frame of the stack (<c>__gsharp_warp_frame</c>) instead of the root and the context, and a lane
-    /// arrives at, waits at and passes the end of a region in one call (<c>__gsharp_stack_warp_reconverge</c>), which
+    /// take the warp frame of the stack (<c>__curius_warp_frame</c>) instead of the root and the context, and a lane
+    /// arrives at, waits at and passes the end of a region in one call (<c>__curius_stack_warp_reconverge</c>), which
     /// the state machine splits into an arrive, a state and a pass.
     /// </param>
     public static ReconvergenceInserter? TryCreate(SemanticModel? model, IMethodSymbol? owner, bool isDeviceFunction,
@@ -386,7 +386,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
 
         var site = _open[_open.Count - 1].Site;
         rewritten.Add(
-            LoweringSyntax.EmptyLabel($"{GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix}{site}"));
+            LoweringSyntax.EmptyLabel($"{CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix}{site}"));
         rewritten.Add(CreateArrive(site, placeNode));
         _open.RemoveAt(_open.Count - 1);
 
@@ -572,7 +572,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         }
     }
 
-    // __gsharp_ReconvergeJoin_<site>: ; (for ForwardRange) and __gsharp_warp_reconverge_arrive(...); where a jump
+    // __curius_ReconvergeJoin_<site>: ; (for ForwardRange) and __curius_warp_reconverge_arrive(...); where a jump
     // region ends
     private void CloseRange(
         ImmutableArray<StatementSyntax>.Builder statements,
@@ -593,7 +593,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         if (range.JumpRegion?.Kind == JumpRegionKind.ForwardRange)
         {
             statements.Add(
-                LoweringSyntax.EmptyLabel($"{GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix}{range.Site}"));
+                LoweringSyntax.EmptyLabel($"{CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix}{range.Site}"));
         }
 
         statements.Add(CreateArrive(range.Site, GetPlaceNode(placeStatement)));
@@ -716,8 +716,8 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
                 .Any(static node => node is InvocationExpressionSyntax inv && BarrierHelper.IsPhaseBarrier(inv)))
         {
             throw new InvalidOperationException(
-                "G#: internal error: a using or fixed header holds a split point in ReconvergenceInserter " +
-                "(please report this G# bug).");
+                "Curius: internal error: a using or fixed header holds a split point in ReconvergenceInserter " +
+                "(please report this Curius bug).");
         }
     }
 
@@ -938,7 +938,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         }
 
         var joinLabel = openDropped && region != null
-            ? $"{GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix}{region.Site}"
+            ? $"{CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix}{region.Site}"
             : null;
         var targetDropped = openDropped ? dropped : default;
 
@@ -1043,7 +1043,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
     }
 
     // A loop whose body some lanes continue gets a region around its body, which ends where the body ends; the continue
-    // statements go there: { __gsharp_warp_region_enter(...); <body> __gsharp_ReconvergeContinue_<n>: ; __gsharp_warp_reconverge_arrive(...); }
+    // statements go there: { __curius_warp_region_enter(...); <body> __curius_ReconvergeContinue_<n>: ; __curius_warp_reconverge_arrive(...); }
     private StatementSyntax RewriteLoop(
         StatementSyntax loop,
         Region? region,
@@ -1075,16 +1075,16 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         }
 
         var joinLabel = region != null && (hasNaturalLoop || useLoopCycle)
-            ? $"{GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix}{region.Site}"
+            ? $"{CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix}{region.Site}"
             : loopToken != null && CanExitByCondition(loop)
-                ? $"{GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix}{loopToken.Site}"
+                ? $"{CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix}{loopToken.Site}"
                 : null;
 
         var bodyRegion = (BarrierHelper.ContainsPhaseBarrier(body) || openDropped || useLoopCycle) && HasContinue(loop)
             ? OpenRegion(body, isLoopBody: true)
             : null;
         var continueLabel = bodyRegion != null
-            ? $"{GSharpInternalNames.Lowering.ReconvergeContinueLabelPrefix}{bodyRegion.Site}"
+            ? $"{CuriusInternalNames.Lowering.ReconvergeContinueLabelPrefix}{bodyRegion.Site}"
             : null;
         _targets.Add(new JumpTarget(
             loop,
@@ -1249,7 +1249,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
                 leaveFrom = DepthAbove(target.BodyRegion ?? target.Below);
                 if (target.ContinueLabel != null)
                 {
-                    // goto __gsharp_ReconvergeContinue_<n>;
+                    // goto __curius_ReconvergeContinue_<n>;
                     jump = LoweringSyntax.Goto(target.ContinueLabel).WithTriviaFrom(statement);
                 }
 
@@ -1290,7 +1290,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
                             IsTargetLabel(fr, targetLabel, _open[r].EnclosingStatements))
                         {
                             jump = LoweringSyntax.Goto(
-                                    $"{GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix}{_open[r].Site}")
+                                    $"{CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix}{_open[r].Site}")
                                 .WithTriviaFrom(statement)
                                 .WithOriginalSpanFrom(statement);
 
@@ -1314,7 +1314,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
                                     targetLabel))
                             {
                                 jump = LoweringSyntax.Goto(
-                                        $"{GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix}{_open[r].Site}")
+                                        $"{CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix}{_open[r].Site}")
                                     .WithTriviaFrom(statement)
                                     .WithOriginalSpanFrom(statement);
                                 break;
@@ -1350,7 +1350,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
                                 section == targetSection)
                             {
                                 jump = LoweringSyntax.Goto(
-                                        $"{GSharpInternalNames.Lowering.ReconvergeJoinLabelPrefix}{_open[r].Site}")
+                                        $"{CuriusInternalNames.Lowering.ReconvergeJoinLabelPrefix}{_open[r].Site}")
                                     .WithTriviaFrom(statement)
                                     .WithOriginalSpanFrom(statement);
                                 leaveFrom = r + 1;
@@ -1720,16 +1720,16 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         return _uniformity.IsThreadVariant(original);
     }
 
-    // __gsharp_warp_region_enter(__gsharp_root, __gsharp_ctx, <site>); or, in the stack form,
-    // __gsharp_stack_warp_region_enter(__gsharp_warp_frame, <site>); (leave alike)
+    // __curius_warp_region_enter(__curius_root, __curius_ctx, <site>); or, in the stack form,
+    // __curius_stack_warp_region_enter(__curius_warp_frame, <site>); (leave alike)
     private ExpressionStatementSyntax CreateRegionCall(RegionCall call, int site)
     {
         var function = (call, _stackForm) switch
         {
-            (RegionCall.Enter, false) => GSharpInternalNames.Prelude.WarpRegionEnter,
-            (RegionCall.Leave, false) => GSharpInternalNames.Prelude.WarpRegionLeave,
-            (RegionCall.Enter, true) => GSharpInternalNames.StackWarp.RegionEnter,
-            _ => GSharpInternalNames.StackWarp.RegionLeave
+            (RegionCall.Enter, false) => CuriusInternalNames.Prelude.WarpRegionEnter,
+            (RegionCall.Leave, false) => CuriusInternalNames.Prelude.WarpRegionLeave,
+            (RegionCall.Enter, true) => CuriusInternalNames.StackWarp.RegionEnter,
+            _ => CuriusInternalNames.StackWarp.RegionLeave
         };
         return SyntaxFactory.ExpressionStatement(
             SyntaxFactory.InvocationExpression(
@@ -1739,8 +1739,8 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         );
     }
 
-    // __gsharp_warp_reconverge_arrive(__gsharp_root, __gsharp_ctx, <site>, "<place>"); a split point, or, in the stack
-    // form, __gsharp_stack_warp_reconverge(__gsharp_warp_frame, <site>, "<place>"); which arrives, waits and passes
+    // __curius_warp_reconverge_arrive(__curius_root, __curius_ctx, <site>, "<place>"); a split point, or, in the stack
+    // form, __curius_stack_warp_reconverge(__curius_warp_frame, <site>, "<place>"); which arrives, waits and passes
     private ExpressionStatementSyntax CreateArrive(int site, SyntaxNode construct)
     {
         var place = SyntaxFactory.LiteralExpression(
@@ -1749,8 +1749,8 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         );
         var arrive = SyntaxFactory.InvocationExpression(
             SyntaxFactory.IdentifierName(_stackForm
-                ? GSharpInternalNames.StackWarp.Reconverge
-                : GSharpInternalNames.Prelude.WarpReconvergeArrive),
+                ? CuriusInternalNames.StackWarp.Reconverge
+                : CuriusInternalNames.Prelude.WarpReconvergeArrive),
             SyntaxFactory.ArgumentList(CreateRegionArguments(site).Add(SyntaxFactory.Argument(place)))
         ).WithAdditionalAnnotations(
             new SyntaxAnnotation(LoweringAnnotations.SyncIntrinsicAnnotationKind, LoweringAnnotations.ReconvergeAnnotationData)
@@ -1758,7 +1758,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         return SyntaxFactory.ExpressionStatement(arrive);
     }
 
-    // __gsharp_root, __gsharp_ctx, <site>; or, in the stack form, __gsharp_warp_frame, <site>
+    // __curius_root, __curius_ctx, <site>; or, in the stack form, __curius_warp_frame, <site>
     private SeparatedSyntaxList<ArgumentSyntax> CreateRegionArguments(int site)
     {
         var siteArgument = SyntaxFactory.Argument(
@@ -1767,13 +1767,13 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         return _stackForm
             ? SyntaxFactory.SeparatedList<ArgumentSyntax>(
             [
-                SyntaxFactory.Argument(SyntaxFactory.IdentifierName(GSharpInternalNames.StackWarp.Frame)),
+                SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.StackWarp.Frame)),
                 siteArgument
             ])
             : SyntaxFactory.SeparatedList<ArgumentSyntax>(
             [
-                SyntaxFactory.Argument(SyntaxFactory.IdentifierName(GSharpInternalNames.SuspendingCall.Root)),
-                SyntaxFactory.Argument(SyntaxFactory.IdentifierName(GSharpInternalNames.StateMachine.Context)),
+                SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.SuspendingCall.Root)),
+                SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context)),
                 siteArgument
             ]);
     }

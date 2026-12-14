@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The bounds behind the truncated wide operands of the GPU <c>Divide</c> and <c>Rsqrt</c> (#661 §4.12), checked with

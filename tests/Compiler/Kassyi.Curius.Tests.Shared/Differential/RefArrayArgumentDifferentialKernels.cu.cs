@@ -1,8 +1,8 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Kernels with a <c>ref</c> or <c>out</c> array-like parameter: one that the kernel only reads and writes through
@@ -203,7 +203,7 @@ public static partial class RefArrayArgumentDifferentialKernels
     }
 
     /// <summary>
-    /// Assigns three parameters of different types; their pointer launcher takes one <c>GSharpArrayProxy</c> type for
+    /// Assigns three parameters of different types; their pointer launcher takes one <c>CuriusArrayProxy</c> type for
     /// all three.
     /// </summary>
     [GpuKernel]
@@ -218,7 +218,7 @@ public static partial class RefArrayArgumentDifferentialKernels
 
     /// <summary>
     /// Assigns an <c>out</c> array, a <c>ReadOnlySpan</c> and two <c>Nullable</c> memories; the pointer launcher takes
-    /// <c>GSharpArrayProxy</c> for the first two and <c>GSharpArrayProxy?</c> for the last two.
+    /// <c>CuriusArrayProxy</c> for the first two and <c>CuriusArrayProxy?</c> for the last two.
     /// </summary>
     [GpuKernel]
     public static void AssignMixedKindsKernel(out int[] a, ref ReadOnlySpan<int> b, ref Memory<int>? c,

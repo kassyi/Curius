@@ -141,21 +141,21 @@ export function justPositionals(words: readonly string[]): string[] {
 }
 
 const SingleProjectJustRecipes: Readonly<Record<string, string>> = {
-  "test-differential-cpu": "Kassyi.GSharp.Tests.Cpu",
-  "test-native-stack": "Kassyi.GSharp.Tests.Cpu",
-  "test-managed-stack": "Kassyi.GSharp.Tests.Cpu",
-  "test-sanitized": "Kassyi.GSharp.Tests.Cpu",
-  "diff-barrier-models": "Kassyi.GSharp.Tests.Cpu",
-  "time-barrier-models": "Kassyi.GSharp.Tests.Cpu",
-  "test-differential-cuda": "Kassyi.GSharp.Tests.Cuda",
-  "test-checked": "Kassyi.GSharp.Tests.Cuda",
-  "test-gpu-trap": "Kassyi.GSharp.Tests.Cuda",
+  "test-differential-cpu": "Kassyi.Curius.Tests.Cpu",
+  "test-native-stack": "Kassyi.Curius.Tests.Cpu",
+  "test-managed-stack": "Kassyi.Curius.Tests.Cpu",
+  "test-sanitized": "Kassyi.Curius.Tests.Cpu",
+  "diff-barrier-models": "Kassyi.Curius.Tests.Cpu",
+  "time-barrier-models": "Kassyi.Curius.Tests.Cpu",
+  "test-differential-cuda": "Kassyi.Curius.Tests.Cuda",
+  "test-checked": "Kassyi.Curius.Tests.Cuda",
+  "test-gpu-trap": "Kassyi.Curius.Tests.Cuda",
 };
 
 const MutatePhaseProjects: Readonly<Record<string, string>> = {
-  gpumath: "Kassyi.GSharp.Stdlib.GpuMath.Tests",
-  compiler: "Kassyi.GSharp.Tests.Cpu",
-  "compiler-cuda": "Kassyi.GSharp.Tests.Cuda",
+  gpumath: "Kassyi.Curius.Stdlib.GpuMath.Tests",
+  compiler: "Kassyi.Curius.Tests.Cpu",
+  "compiler-cuda": "Kassyi.Curius.Tests.Cuda",
 };
 
 export function implicitProjectOfStep(words: readonly string[]): string | null {
@@ -183,7 +183,7 @@ export function implicitProjectOfStep(words: readonly string[]): string | null {
     }
     const base = path.basename((words[scriptIdx] as string).replace(/\\/g, "/")).toLowerCase();
     if (base === "test-sanitized.js" || base === "compare-barrier-models.js" || base === "time-barrier-models.js") {
-      return "Kassyi.GSharp.Tests.Cpu";
+      return "Kassyi.Curius.Tests.Cpu";
     }
     if (base === "mutate.js") {
       let phase = "gpumath";
@@ -232,7 +232,7 @@ function isStepTestCommand(step: ReadStep): boolean {
 
 /**
  * Resolves the implied single-assembly test projects for known `just` recipes and scripts that do not spell their
- * `.csproj` name on the command line (e.g. `just test-sanitized` -> `Kassyi.GSharp.Tests.Cpu`), or null when any
+ * `.csproj` name on the command line (e.g. `just test-sanitized` -> `Kassyi.Curius.Tests.Cpu`), or null when any
  * test step targets the whole solution or is unrecognized. Non-test steps (such as `dotnet build`) are ignored.
  */
 export function implicitTestProjects(command: string): string[] | null {
@@ -320,7 +320,7 @@ export function testMemoryMb(
 
 /**
  * The test projects (`names`: those of the budgets file) that the command names, when it names at least one and each
- * of them sets `<GSharpTargetDialect>Cpu</GSharpTargetDialect>` in `<testsDir>/<category>/<name>/<name>.csproj`; else
+ * of them sets `<CuriusTargetDialect>Cpu</CuriusTargetDialect>` in `<testsDir>/<category>/<name>/<name>.csproj`; else
  * none.
  */
 export function cpuOnlyTestProjects(
@@ -424,7 +424,7 @@ export function findTestProjectFile(projectName: string, testsDir: string, log: 
 
 /**
  * Evaluates whether a single resolved test `.csproj` can run on a headless Linux CPU worker without CUDA.
- * Checks `<GSharpRemoteOffload>local</GSharpRemoteOffload>` BEFORE `<GSharpTargetDialect>Cpu</GSharpTargetDialect>`.
+ * Checks `<CuriusRemoteOffload>local</CuriusRemoteOffload>` BEFORE `<CuriusTargetDialect>Cpu</CuriusTargetDialect>`.
  */
 export function checkProjectHeadlessCpuSafety(
   projectFile: string,
@@ -434,10 +434,10 @@ export function checkProjectHeadlessCpuSafety(
   if (remoteOffloadOf(projectFile) === "local") {
     return {
       safe: false,
-      localReason: `project ${projectName} is marked local (GSharpRemoteOffload=local)`,
+      localReason: `project ${projectName} is marked local (CuriusRemoteOffload=local)`,
     };
   }
-  if (projectName === "Kassyi.GSharp.Tests.Integration") {
+  if (projectName === "Kassyi.Curius.Tests.Integration") {
     return {
       safe: false,
       localReason: `project ${projectName} runs locally`,
@@ -450,14 +450,14 @@ export function checkProjectHeadlessCpuSafety(
   if (dialect === "cuda") {
     return { safe: false };
   }
-  if (projectName === "Henicos.Benchmarks.Tests") {
+  if (projectName === "Kassyi.Curius.Benchmarks.Tests") {
     return { safe: excludesGpuExecution };
   }
-  // No GSharpTargetDialect: safe if pure managed (no compiler targets, CudaCapability, or CUDA refs)
+  // No CuriusTargetDialect: safe if pure managed (no compiler targets, CudaCapability, or CUDA refs)
   try {
     const content = fs.readFileSync(projectFile, "utf8");
     if (
-      !content.includes("Kassyi.GSharp.Compiler.targets") &&
+      !content.includes("Kassyi.Curius.Compiler.targets") &&
       !content.includes("CudaCapability") &&
       !referencesCudaProject(projectFile, content)
     ) {

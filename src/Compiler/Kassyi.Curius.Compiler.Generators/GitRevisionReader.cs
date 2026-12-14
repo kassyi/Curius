@@ -2,7 +2,7 @@
 using System.Collections.Immutable;
 using System.Diagnostics;
 
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
 /// Reads files and changed lines of git revisions of the repository in the current folder. File contents come through

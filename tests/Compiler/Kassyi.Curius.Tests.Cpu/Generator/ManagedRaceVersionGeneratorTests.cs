@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// The copies of device functions that only report their memory accesses to the race entries compile in every dialect:
@@ -14,7 +14,7 @@ public class ManagedRaceVersionGeneratorTests
     private static readonly CSharpParseOptions s_parseOptions = new(LanguageVersion.Preview);
 
     private static string ManagedName(string function) =>
-        GSharpInternalNames.ManagedVersion.MethodPrefix + "ManagedRaceVersionCase__Functions__" + function;
+        CuriusInternalNames.ManagedVersion.MethodPrefix + "ManagedRaceVersionCase__Functions__" + function;
 
     private static (GeneratorRunResult Result, Compilation Output) Run(string dialect)
     {
@@ -69,7 +69,7 @@ public class ManagedRaceVersionGeneratorTests
         var declaration = CSharpSyntaxTree.ParseText(versions).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.ValueText == ManagedName("Get"));
         Assert.Contains(declaration.Modifiers, static m => m.IsKind(SyntaxKind.UnsafeKeyword));
-        Assert.Contains("__gsharp_race_load(in *p,", versions, StringComparison.Ordinal);
+        Assert.Contains("__curius_race_load(in *p,", versions, StringComparison.Ordinal);
     }
 
     // p.X = 1 and p.Y = 2 on an out struct, and ??= as the value of a return: the copies compile
@@ -108,7 +108,7 @@ public class ManagedRaceVersionGeneratorTests
         var fields = tree.GetRoot().DescendantNodes().OfType<FieldDeclarationSyntax>()
             .SelectMany(static f => f.Declaration.Variables)
             .Select(static v => v.Identifier.ValueText)
-            .Where(static name => name.StartsWith(GSharpInternalNames.RaceAccess.SitesPrefix, StringComparison.Ordinal))
+            .Where(static name => name.StartsWith(CuriusInternalNames.RaceAccess.SitesPrefix, StringComparison.Ordinal))
             .ToList();
         Assert.True(fields.Count >= 2, string.Join(", ", fields));
         Assert.Equal(fields.Count, fields.Distinct(StringComparer.Ordinal).Count());

@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>A call, object creation, property/indexer access, conversion, operator, or collection builder that reaches a block barrier.</summary>
 /// <param name="Target">The called method, constructor, accessor, conversion operator, or builder method.</param>

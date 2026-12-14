@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.Toolchains;
+namespace Kassyi.Curius.Compiler.Tasks.Toolchains;
 
 /// <summary>
 /// Represents the result of preparing a native C++ toolchain environment before compilation.

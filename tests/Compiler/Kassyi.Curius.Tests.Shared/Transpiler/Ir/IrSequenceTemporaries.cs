@@ -1,11 +1,11 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Sequencing;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Sequencing;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Transpiler;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>How a temporary of a sequence is declared: a reference, a deduced type or a named type.</summary>
 internal enum IrSequenceDeclarationForm
@@ -40,7 +40,7 @@ internal sealed record IrSequenceTemporaries(
     public ImmutableArray<ImmutableArray<int>> WrittenReads { get; init; } = [];
 
     private const string Lambda = "([&]()";
-    private const string Temp = "__gsharp_seq_";
+    private const string Temp = "__curius_seq_";
 
     /// <summary>
     /// The temporaries of the sequences in <paramref name="method"/>, numbered as a writer numbers them.
@@ -133,7 +133,7 @@ internal sealed record IrSequenceTemporaries(
     public bool SameAs(IrSequenceTemporaries other) =>
         Firsts.SequenceEqual(other.Firsts) && Declarations.SequenceEqual(other.Declarations);
 
-    // "<type> __gsharp_seq_<n> = " starting at <start>: the number and the form, or null for another statement
+    // "<type> __curius_seq_<n> = " starting at <start>: the number and the form, or null for another statement
     private static (int Number, IrSequenceDeclarationForm Form)? Declaration(string text, int start)
     {
         var name = text.IndexOf(Temp, start, StringComparison.Ordinal);

@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>Spells the IR statements as C++ in the dense form of the syntax route.</summary>
 internal static class IrCppStatementWriter
@@ -166,10 +166,10 @@ internal static class IrCppStatementWriter
         }
 
         var writer = context.Environment.Writer;
-        writer.Append(GSharpInternalNames.ReturnValue.Buffer);
+        writer.Append(CuriusInternalNames.ReturnValue.Buffer);
         using (writer.Brackets())
         {
-            writer.Append(GSharpInternalNames.ReturnValue.GlobalThreadIndex);
+            writer.Append(CuriusInternalNames.ReturnValue.GlobalThreadIndex);
         }
 
         writer.Append(" = ");

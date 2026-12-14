@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// The names that come from the module of an assembly: the module name itself, the file names of its native artifacts
@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class AotModuleNames
 {
     /// <summary>The prefix of the file names of the native artifacts of one assembly.</summary>
-    public const string ArtifactFilePrefix = "Kassyi.GSharp.Kernels_";
+    public const string ArtifactFilePrefix = "Kassyi.Curius.Kernels_";
 
     /// <summary>The module name of a compilation without an assembly name.</summary>
     public const string UnknownModuleName = "UnknownAssembly";
@@ -21,13 +21,13 @@ internal static class AotModuleNames
 
     /// <summary>
     /// The file name, without extension, of the native artifacts of a module (<c>.g.cu</c>, <c>.g.cpp</c>, the fatbin
-    /// and the native library): <c>Kassyi.GSharp.Kernels_</c> and the module name escaped as in
-    /// <see cref="GetModuleContextName"/> (<c>Henicos.Benchmarks</c> gives
-    /// <c>Kassyi.GSharp.Kernels_Henicos_x00002eBenchmarks</c>), so that two assemblies in one output directory never
+    /// and the native library): <c>Kassyi.Curius.Kernels_</c> and the module name escaped as in
+    /// <see cref="GetModuleContextName"/> (<c>Kassyi.Curius.Benchmarks</c> gives
+    /// <c>Kassyi.Curius.Kernels_Kassyi_x00002eCurius_x00002eBenchmarks</c>), so that two assemblies in one output directory never
     /// share a native library or fatbin. The native build names its outputs after these source files.
     /// </summary>
     public static string GetArtifactFileStem(string moduleName) =>
-        ArtifactFilePrefix + GSharpNameEncoding.EscapeName(moduleName);
+        ArtifactFilePrefix + CuriusNameEncoding.EscapeName(moduleName);
 
     /// <summary>
     /// The static field of the module context class of a CPU build that holds the path of the native library of the
@@ -37,20 +37,20 @@ internal static class AotModuleNames
     public const string NativeLibraryPathField = "NativeLibraryPath";
 
     /// <summary>
-    /// The name of the module context class of a module: <c>GSharpModuleContext_</c> and the module name escaped as the
-    /// emitted C++ names are (<see cref="GSharpNameEncoding.GetModuleContextName"/>): ASCII letters and digits stay,
+    /// The name of the module context class of a module: <c>CuriusModuleContext_</c> and the module name escaped as the
+    /// emitted C++ names are (<see cref="CuriusNameEncoding.GetModuleContextName"/>): ASCII letters and digits stay,
     /// <c>_</c> becomes <c>_u</c> and any other character <c>_x</c> and six hex digits of its code point
-    /// (<c>My.Lib</c> gives <c>GSharpModuleContext_My_x00002eLib</c>). Two names give two classes, and the demangle
+    /// (<c>My.Lib</c> gives <c>CuriusModuleContext_My_x00002eLib</c>). Two names give two classes, and the demangle
     /// tool recovers the name.
     /// </summary>
-    public static string GetModuleContextName(string moduleName) => GSharpNameEncoding.GetModuleContextName(moduleName);
+    public static string GetModuleContextName(string moduleName) => CuriusNameEncoding.GetModuleContextName(moduleName);
 
     /// <summary>
     /// The static field of a class that holds the bytes of the external module <paramref name="moduleName"/>
-    /// (<c>[CudaImport]</c>, YAML <c>moduleName</c>): <c>__gsharp_module_</c> and the module name escaped by
-    /// <see cref="GSharpNameEncoding.EscapeName"/>, which is injective, so <c>a.gfatbin</c> and <c>a_gfatbin</c> get
+    /// (<c>[CudaImport]</c>, YAML <c>moduleName</c>): <c>__curius_module_</c> and the module name escaped by
+    /// <see cref="CuriusNameEncoding.EscapeName"/>, which is injective, so <c>a.cfatbin</c> and <c>a_cfatbin</c> get
     /// fields of their own. Both generators name the field this way: the methods of one module in one class share one
     /// field, which a YAML binding of the class declares when it binds that module.
     /// </summary>
-    public static string GetModuleFieldName(string moduleName) => GSharpNameEncoding.GetModuleFieldName(moduleName);
+    public static string GetModuleFieldName(string moduleName) => CuriusNameEncoding.GetModuleFieldName(moduleName);
 }

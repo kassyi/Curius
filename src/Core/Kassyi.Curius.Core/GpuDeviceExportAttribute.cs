@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Records the transpiled device code of one <c>[GpuDeviceFunction]</c> or struct of the assembly, so that a kernel in
@@ -6,7 +6,7 @@ namespace Kassyi.GSharp.Core;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The G# source generator writes one of these per device function and struct (<c>GSharpSharedDeviceExports.g.cs</c>);
+/// The Curius source generator writes one of these per device function and struct (<c>CuriusSharedDeviceExports.g.cs</c>);
 /// user code never writes it. A consuming compilation reads the records from the referenced assembly's metadata, without
 /// file I/O, and copies only the records that its kernels reach into its own <c>.g.cu</c> / <c>.g.cpp</c>, so the
 /// native compiler sees one translation unit and inlines across the assembly boundary.
@@ -14,7 +14,7 @@ namespace Kassyi.GSharp.Core;
 /// <para>
 /// The record holds text only. <see cref="PreludeHash"/> and <see cref="FormatVersion"/> must match the consuming
 /// compiler, which reports a mismatch instead of compiling text written for another prelude.
-/// Set the MSBuild property <c>GSharpExportDeviceCode</c> to <c>false</c> to stop the generator from writing them.
+/// Set the MSBuild property <c>CuriusExportDeviceCode</c> to <c>false</c> to stop the generator from writing them.
 /// </para>
 /// </remarks>
 [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
@@ -52,7 +52,7 @@ public sealed class GpuDeviceExportAttribute : Attribute
     /// <summary>Gets the documentation comment ID of the function or struct.</summary>
     public string Id { get; }
 
-    /// <summary>Gets or sets the C++ name (<c>__gsharp_fn_…</c> / <c>__gsharp_ty_…</c>), shortened when it is long.</summary>
+    /// <summary>Gets or sets the C++ name (<c>__curius_fn_…</c> / <c>__curius_ty_…</c>), shortened when it is long.</summary>
     public string CppName { get; set; } = "";
 
     /// <summary>Gets or sets the C++ name before shortening, or an empty string when it was not shortened.</summary>
@@ -99,7 +99,7 @@ public sealed class GpuDeviceExportAttribute : Attribute
     /// <summary>
     /// Gets or sets whether a call of the device function depends on parallel execution: it reaches
     /// <c>Gpu.GridStrideLoop</c> or <c>Gpu.SyncGrid</c>, or the thread or block index, so it cannot run in a
-    /// single-thread context (GSH0035).
+    /// single-thread context (CURI0035).
     /// </summary>
     public bool IsParallelDependent { get; set; }
 
@@ -175,15 +175,15 @@ public sealed class GpuDeviceExportAttribute : Attribute
 
     /// <summary>
     /// Gets or sets whether the assembly holds the managed state machine of a suspending function (the frame struct,
-    /// or a <c>private</c> frame struct with <c>__gsharp_enter_</c> and <c>__gsharp_number_frame_</c> entries when
+    /// or a <c>private</c> frame struct with <c>__curius_enter_</c> and <c>__curius_number_frame_</c> entries when
     /// <see cref="PrivateManagedFrame"/> is set).
     /// </summary>
     public bool ManagedStateMachine { get; set; }
 
     /// <summary>
     /// Gets or sets whether the managed frame of a suspending function is <c>private</c> to its declaring type; a
-    /// consumer then holds the frame as <c>object?</c> and runs the function through its <c>__gsharp_enter_</c> and
-    /// <c>__gsharp_number_frame_</c> entries (#1991).
+    /// consumer then holds the frame as <c>object?</c> and runs the function through its <c>__curius_enter_</c> and
+    /// <c>__curius_number_frame_</c> entries (#1991).
     /// </summary>
     public bool PrivateManagedFrame { get; set; }
 
@@ -197,7 +197,7 @@ public sealed class GpuDeviceExportAttribute : Attribute
 
     /// <summary>
     /// Gets or sets the parameters, one bit per ordinal (past the 32nd sharing the last bit), whose thread-variant
-    /// argument makes only some threads reach a barrier of the device function, where uniform arguments do not (GSH0083
+    /// argument makes only some threads reach a barrier of the device function, where uniform arguments do not (CURI0083
     /// at the call site).
     /// </summary>
     public int DivergentConditionParameters { get; set; }
@@ -255,14 +255,14 @@ public sealed class GpuDeviceExportAttribute : Attribute
     public bool ReachesGridBarrier { get; set; }
 
     /// <summary>
-    /// Gets or sets whether the assembly holds the managed stack form (<c>__gsharp_stackmodel_</c>) of a suspending
+    /// Gets or sets whether the assembly holds the managed stack form (<c>__curius_stackmodel_</c>) of a suspending
     /// device function, which a consumer on the managed stack model calls instead of its state machine.
     /// </summary>
     public bool ManagedStackForm { get; set; }
 
     /// <summary>
     /// Gets or sets whether the suspending device function has a stack form only and no state-machine form; a consumer
-    /// that does not run both CPU paths on the stack models reports GSH0089 at the call.
+    /// that does not run both CPU paths on the stack models reports CURI0089 at the call.
     /// </summary>
     public bool StackOnly { get; set; }
 

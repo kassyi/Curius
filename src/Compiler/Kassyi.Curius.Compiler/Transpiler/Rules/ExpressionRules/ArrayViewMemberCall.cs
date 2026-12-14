@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Writes the callee of a call of <c>Slice</c> or <c>CopyTo</c> on an <c>ArraySegment&lt;T&gt;</c> or
 /// <c>ImmutableArray&lt;T&gt;</c> as the checked member of the array view, which reports a value without an array as C#
 /// does (<see cref="ArrayViewMethods.GetChecks"/>):
-/// <c>&lt;receiver&gt;.template CheckedSlice&lt;GSharpErrorCode::&lt;if default&gt;&gt;</c> or
-/// <c>&lt;receiver&gt;.template CheckedCopyTo&lt;GSharpErrorCode::&lt;if default&gt;, GSharpErrorCode::&lt;if
+/// <c>&lt;receiver&gt;.template CheckedSlice&lt;CuriusErrorCode::&lt;if default&gt;&gt;</c> or
+/// <c>&lt;receiver&gt;.template CheckedCopyTo&lt;CuriusErrorCode::&lt;if default&gt;, CuriusErrorCode::&lt;if
 /// null&gt;&gt;</c>. The standard call emission writes the arguments after it.
 /// </summary>
 /// <remarks>
@@ -34,8 +34,8 @@ internal static class ArrayViewMemberCall
         writer.Append(method.Name == "Slice" ? ".template CheckedSlice" : ".template CheckedCopyTo");
         using (writer.InlineScope("<", ">"))
         {
-            writer.Append($"GSharpErrorCode::{GetCodeName(checks.IfDefault)}");
-            writer.AppendIf(method.Name != "Slice", $", GSharpErrorCode::{GetCodeName(checks.IfDestinationNull)}");
+            writer.Append($"CuriusErrorCode::{GetCodeName(checks.IfDefault)}");
+            writer.AppendIf(method.Name != "Slice", $", CuriusErrorCode::{GetCodeName(checks.IfDestinationNull)}");
         }
 
         return true;

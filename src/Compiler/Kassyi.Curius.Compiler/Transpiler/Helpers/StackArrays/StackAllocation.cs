@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.StackArrays;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.StackArrays;
 
 /// <summary>
 /// A stack array that a <c>stackalloc</c> or a collection expression creates outside the declaration of a stack array

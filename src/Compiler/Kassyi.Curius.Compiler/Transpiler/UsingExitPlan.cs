@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The jumps that leave the body of a <c>using</c> on the CPU, found before the body is written (Plan / Emit): each
@@ -47,7 +47,7 @@ internal sealed class UsingExitPlan
 
     /// <summary>
     /// The return type of the function, which keeps the value of a <c>return</c> that leaves the body
-    /// (<c>__gsharp_using_return</c>); <see langword="null"/> when no such <c>return</c> leaves it or the function
+    /// (<c>__curius_using_return</c>); <see langword="null"/> when no such <c>return</c> leaves it or the function
     /// has no known symbol.
     /// </summary>
     public ITypeSymbol? ReturnType { get; }
@@ -56,7 +56,7 @@ internal sealed class UsingExitPlan
     public bool ReturnsByRef { get; }
 
     /// <summary>
-    /// Whether this <c>using</c> declares <c>__gsharp_using_return</c>: a <c>return</c> with a value leaves it, and no
+    /// Whether this <c>using</c> declares <c>__curius_using_return</c>: a <c>return</c> with a value leaves it, and no
     /// <c>using</c> of the same function encloses it (that one declares it).
     /// </summary>
     public bool DeclaresReturnValue { get; }

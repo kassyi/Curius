@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Dialects;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -16,7 +16,7 @@ public class RoslynTestUtilityTests
         var (cudaOutput, cudaDiagnostics) = TranspileTestRunner.TranspileMethod<RoslynTestUtilityTests>(
             nameof(SampleDeviceAdd),
             isDevice: true,
-            dialect: new GSharpCudaDialect());
+            dialect: new CuriusCudaDialect());
 
         var (cppOutput, cppDiagnostics) = TranspileTestRunner.TranspileMethod<RoslynTestUtilityTests>(
             nameof(SampleDeviceAdd),

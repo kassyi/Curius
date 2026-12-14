@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Threading;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Decides whether the tests that raise a real GPU fault (a CUDA <c>trap;</c> in a child process) run, and paces the
@@ -21,10 +21,10 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 public static class CudaTrapGate
 {
     /// <summary>The environment variable that enables the tests raising a real GPU fault when it is <c>1</c>.</summary>
-    public const string EnableVariable = "GSHARP_CUDA_TRAP_TESTS";
+    public const string EnableVariable = "CURIUS_CUDA_TRAP_TESTS";
 
     /// <summary>The environment variable that sets the pause between two faults, in milliseconds.</summary>
-    public const string PauseVariable = "GSHARP_CUDA_TRAP_PAUSE_MS";
+    public const string PauseVariable = "CURIUS_CUDA_TRAP_PAUSE_MS";
 
     /// <summary>The pause between two faults when <see cref="PauseVariable"/> is not set.</summary>
     public const int DefaultPauseMs = 3000;

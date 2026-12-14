@@ -1,13 +1,13 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
-using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
+using Kassyi.Curius.Compiler.Analysis;
 using Microsoft.CodeAnalysis.Text;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Over every struct creation of the GPU methods of the tests: the kind of creation and the order of its arguments
@@ -27,7 +27,7 @@ public class StructCreationKindAgreementTests(ITestOutputHelper output)
         var unordered = 0;
         IrCoverageInputs.ForEach((compilation, trees) =>
         {
-            var dialect = new GSharpCudaDialect();
+            var dialect = new CuriusCudaDialect();
             foreach (var (_, symbol, built) in IrCoverageInputs.GpuMethods(compilation, trees))
             {
                 foreach (var creation in IrNodeChildren.DescendantsAndSelf(built.Body).OfType<IrStructCreation>())

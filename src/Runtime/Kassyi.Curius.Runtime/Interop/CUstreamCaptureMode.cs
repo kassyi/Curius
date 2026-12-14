@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>Selects which API calls a stream capture forbids while it is active (<c>CUstreamCaptureMode</c>).</summary>
 public enum CUstreamCaptureMode

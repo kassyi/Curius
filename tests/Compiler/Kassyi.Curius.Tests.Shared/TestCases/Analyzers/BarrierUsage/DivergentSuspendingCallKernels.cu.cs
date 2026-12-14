@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class DivergentSuspendingCallKernels
 {
@@ -16,7 +16,7 @@ public static partial class DivergentSuspendingCallKernels
     {
         if (ThreadIndex.X == 0)
         {
-            // GSH0083: the callee reaches a block barrier that only some threads arrive at
+            // CURI0083: the callee reaches a block barrier that only some threads arrive at
             WaitForBlock();
         }
 

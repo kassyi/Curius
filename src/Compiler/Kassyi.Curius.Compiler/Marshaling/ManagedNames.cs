@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Fully qualified type and member names, and syntax builders, of the managed runtime context emitted into host
@@ -12,7 +12,7 @@ internal static class ManagedNames
 {
     /// <summary>
     /// The fully qualified name of the managed runtime context,
-    /// <c>global::Kassyi.GSharp.Core.ManagedGpuContext</c>.
+    /// <c>global::Kassyi.Curius.Core.ManagedGpuContext</c>.
     /// </summary>
     public const string Context = $"global::{TypeConstants.CoreNamespace}.ManagedGpuContext";
 
@@ -46,14 +46,14 @@ internal static class ManagedNames
     /// <summary>The Z component of the block index of the running managed thread.</summary>
     public const string BlockIdxZName = "BlockIdxZ";
 
-    // global::Kassyi.GSharp.Core.ManagedGpuContext, parsed once from the constant
+    // global::Kassyi.Curius.Core.ManagedGpuContext, parsed once from the constant
     private static readonly NameSyntax s_contextName = SyntaxFactory.ParseName(Context);
 
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.<memberName>
+    // global::Kassyi.Curius.Core.ManagedGpuContext.<memberName>
     public static MemberAccessExpressionSyntax CreateMemberAccess(string memberName) =>
         CreateMemberAccess(SyntaxFactory.IdentifierName(memberName));
 
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.<member>
+    // global::Kassyi.Curius.Core.ManagedGpuContext.<member>
     public static MemberAccessExpressionSyntax CreateMemberAccess(SimpleNameSyntax member) =>
         SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, s_contextName, member);
 }

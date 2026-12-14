@@ -1,6 +1,6 @@
 // ReSharper disable All
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 /// <summary>
 /// 32-bit NTT prime moduli (<c>k * 2^25 + 1</c>), Barrett reduction constants, Garner CRT3 constants, and modular

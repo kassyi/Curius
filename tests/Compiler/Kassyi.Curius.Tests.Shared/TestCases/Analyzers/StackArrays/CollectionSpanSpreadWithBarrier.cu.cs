@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.StackArrays;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.StackArrays;
 
-// GSH0003 for a spread element inside a collection expression initializing a span in a kernel with a barrier
+// CURI0003 for a spread element inside a collection expression initializing a span in a kernel with a barrier
 [SkipSnapshotConsistency("Analyzer test case: StackArrayDiagnosticsTests")]
 public static partial class CollectionSpanSpreadWithBarrierKernels
 {

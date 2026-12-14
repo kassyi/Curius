@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Verifies how the IR builder lays out arguments (#1561): one per parameter in parameter order, the default values
@@ -12,7 +12,7 @@ namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
 [Category(TestCategory.Compiler)]
 public class IrBuilderArgumentTests
 {
-    private const string NamedType = "Kassyi.GSharp.Tests.Shared.TestCases.DefaultAndNamedArgumentsTestCase";
+    private const string NamedType = "Kassyi.Curius.Tests.Shared.TestCases.DefaultAndNamedArgumentsTestCase";
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]

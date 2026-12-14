@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Kernels whose threads of one block wait at <c>Gpu.SyncThreads</c> and at <c>Gpu.SyncGrid</c> (#2421). On the GPU the

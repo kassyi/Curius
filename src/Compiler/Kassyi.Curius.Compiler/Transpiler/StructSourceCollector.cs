@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Receives, struct by struct, the struct definitions and <c>Dispose</c> definitions that a method transpilation writes

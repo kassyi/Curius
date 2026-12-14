@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>What kind of point splits the state machine (<see cref="SplitPoint"/>).</summary>
 internal enum SplitKind

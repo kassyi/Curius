@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// The operands of an IR expression in the C# order of evaluation, as <see cref="IrSpillPlanner"/> walks them, and

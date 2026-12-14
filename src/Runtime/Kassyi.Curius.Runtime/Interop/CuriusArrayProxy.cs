@@ -1,9 +1,9 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
-/// A managed proxy struct representing the memory layout of the native GSharpArray&lt;T&gt; struct in CUDA.
+/// A managed proxy struct representing the memory layout of the native CuriusArray&lt;T&gt; struct in CUDA.
 /// Used for marshalling span/array arguments to explicit layout AOT context structs.
 /// </summary>
 /// <remarks>
@@ -12,7 +12,7 @@ namespace Kassyi.GSharp.Runtime.Interop;
 /// apart as C# does (#706).
 /// </remarks>
 [StructLayout(LayoutKind.Explicit, Size = 16)]
-public struct GSharpArrayProxy
+public struct CuriusArrayProxy
 {
     /// <summary>
     /// The <see cref="Data"/> of an empty array on CUDA: a non-null address that is never dereferenced, aligned for any
@@ -27,7 +27,7 @@ public struct GSharpArrayProxy
     public int Length;
 
     /// <summary>
-    /// Reserved: the 4 bytes after <see cref="Length"/> (<c>GSharpArray::flags</c> on the device), which the launchers
+    /// Reserved: the 4 bytes after <see cref="Length"/> (<c>CuriusArray::flags</c> on the device), which the launchers
     /// write as 0 and the device does not read.
     /// </summary>
     [FieldOffset(12)]
@@ -43,7 +43,7 @@ public struct GSharpArrayProxy
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="proxy"/> has a negative length.</exception>
     /// <exception cref="ArgumentException"><paramref name="proxy"/> has no data and a length other than 0.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void ThrowIfInvalid(GSharpArrayProxy proxy, string parameterName)
+    public static void ThrowIfInvalid(CuriusArrayProxy proxy, string parameterName)
     {
         if (proxy.Length < 0)
         {
@@ -65,7 +65,7 @@ public struct GSharpArrayProxy
     /// <param name="length">The number of elements the kernel sees as the array's <c>Length</c>.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="length"/> is negative.</exception>
     /// <exception cref="ArgumentException"><paramref name="data"/> is null and <paramref name="length"/> is not 0.</exception>
-    public GSharpArrayProxy(IntPtr data, int length)
+    public CuriusArrayProxy(IntPtr data, int length)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(length);
         if (data == IntPtr.Zero && length != 0)

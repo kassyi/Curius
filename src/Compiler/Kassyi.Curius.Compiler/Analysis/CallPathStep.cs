@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 // One function of a walk over the call graph and the step that called it: the path from the walk's start, read back
 // through Caller

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 // Constant shuffle widths that CUDA leaves undefined (not 1, 2, 4, 8, 16 or 32), and widths that are fine or known only
 // at run time

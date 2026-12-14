@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>An element of the struct arrays of <see cref="ThrowOrderDifferentialKernels"/>.</summary>
 public struct ThrowOrderPair
@@ -34,7 +34,7 @@ public static partial class ThrowOrderDifferentialKernels
     [GpuKernel]
     public static void CallThenLengthArgumentKernel(int[] o, int[]? a) => o[0] = Add(Bump(o), a.Length);
 
-    // C# throws in AddLength, after every argument; G# checks the non-nullable argument at the call
+    // C# throws in AddLength, after every argument; Curius checks the non-nullable argument at the call
     [GpuKernel]
     public static void CallThenCheckedArgumentKernel(int[] o, int[]? a) => o[0] = AddLength(Bump(o), a);
 

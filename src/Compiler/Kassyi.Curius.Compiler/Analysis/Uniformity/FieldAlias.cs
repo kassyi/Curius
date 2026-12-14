@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// A field of a struct that a device function reaches through a <c>ref</c> or <c>out</c> parameter, made to refer to

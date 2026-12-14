@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 public static partial class GpuBigIntSqrtKernels
 {
@@ -9,7 +9,7 @@ public static partial class GpuBigIntSqrtKernels
     internal static IntPtr ResolveInverseSqrtNewtonRaphsonMegaKernel()
     {
         WarmupFunctionPointerInverseSqrtNewtonRaphsonMegaKernel();
-        return __gsharp_host.__gsharp_functions.__gsharp_hfunc_InverseSqrtNewtonRaphsonMegaKernel.Resolve();
+        return __curius_host.__curius_functions.__curius_hfunc_InverseSqrtNewtonRaphsonMegaKernel.Resolve();
     }
 
     /// <summary>
@@ -19,6 +19,6 @@ public static partial class GpuBigIntSqrtKernels
     internal static IntPtr ResolveInverseSqrtLadderMegaKernel()
     {
         WarmupFunctionPointerInverseSqrtLadderMegaKernel();
-        return __gsharp_host.__gsharp_functions.__gsharp_hfunc_InverseSqrtLadderMegaKernel.Resolve();
+        return __curius_host.__curius_functions.__curius_hfunc_InverseSqrtLadderMegaKernel.Resolve();
     }
 }

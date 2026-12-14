@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Execution of <see cref="EvaluationOrderSplitKernels"/>: the left operand of a binary expression runs before a split

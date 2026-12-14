@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 /// <summary>
 /// The Cpu dialect compiles its C++ against <c>Prelude.cpp</c> only. Library calls the transpiler emits for a kernel
@@ -22,7 +22,7 @@ public class CpuDialectPreludeTests
 
         Assert.Contains("Kassyi::ZeroAlloc::Linq::StackLinq::", text);
         var cpuPrelude = File.ReadAllText(RepositoryPaths.Combine(
-            "src", "Compiler", "Kassyi.GSharp.Compiler", "Resources", "Prelude.cpp"));
+            "src", "Compiler", "Kassyi.Curius.Compiler", "Resources", "Prelude.cpp"));
         var declared = cpuPrelude.Contains("StackLinq.cuh") || text.Contains("StackLinq.cuh");
         Assert.True(declared, "Cpu output calls Kassyi::ZeroAlloc::Linq::StackLinq::* but nothing includes StackLinq.cuh.");
     }

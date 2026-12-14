@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 // C# negates a uint as a long (C# spec §12.4.7.2) and converts the branches of a conditional to its type (§12.18); C++
 // keeps unsigned int for -u and gives c ? u : n the type unsigned int (#671)

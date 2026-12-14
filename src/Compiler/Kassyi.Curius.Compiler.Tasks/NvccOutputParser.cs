@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 public static class NvccOutputParser
 {
@@ -155,7 +155,7 @@ public static class NvccOutputParser
                 continue;
             }
 
-            // Register spill lines are handled by HasRegisterSpill (GS0001).
+            // Register spill lines are handled by HasRegisterSpill (CURI5001).
             if (HasSpill(line) ||
                 (line.IndexOf("ptxas warning", StringComparison.OrdinalIgnoreCase) >= 0 &&
                  line.IndexOf("spill", StringComparison.OrdinalIgnoreCase) >= 0))
@@ -163,7 +163,7 @@ public static class NvccOutputParser
                 continue;
             }
 
-            // Stack size indeterminate warnings on functions with GS0001 suppression (intentional recursion tests).
+            // Stack size indeterminate warnings on functions with CURI5001 suppression (intentional recursion tests).
             if (line.IndexOf("ptxas warning", StringComparison.OrdinalIgnoreCase) >= 0 &&
                 line.IndexOf("Stack size for entry function", StringComparison.OrdinalIgnoreCase) >= 0 &&
                 SpillSuppression.IsSuppressed(line, suppressedFunctions))

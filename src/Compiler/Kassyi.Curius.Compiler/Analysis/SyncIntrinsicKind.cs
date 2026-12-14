@@ -1,6 +1,6 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
-/// <summary>What a synchronization intrinsic of <c>Kassyi.GSharp.Core</c> waits for or exchanges.</summary>
+/// <summary>What a synchronization intrinsic of <c>Kassyi.Curius.Core</c> waits for or exchanges.</summary>
 internal enum SyncIntrinsicKind
 {
     /// <summary>Not a synchronization intrinsic (it may still return a thread-variant value).</summary>

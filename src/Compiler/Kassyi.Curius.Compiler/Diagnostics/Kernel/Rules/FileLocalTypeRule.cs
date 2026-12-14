@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
 /// Warns about a file-local type that a body names when the managed path has to copy that body into a generated file,
-/// where the type is not visible (GSH0119, <see cref="FileLocalNames"/>): a body that suspends or holds a construct
+/// where the type is not visible (CURI0119, <see cref="FileLocalNames"/>): a body that suspends or holds a construct
 /// that only the managed path rewrites, and a kernel or function whose copy needs such a body.
 /// </summary>
 /// <remarks>
@@ -19,7 +19,7 @@ internal sealed class FileLocalTypeRule : ISyntaxValidationRule<IdentifierNameSy
     public static readonly FileLocalTypeRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.FileLocalTypeInManagedCopy);
+        ImmutableArray.Create(CuriusDiagnostics.FileLocalTypeInManagedCopy);
 
     private FileLocalTypeRule()
     {
@@ -64,7 +64,7 @@ internal sealed class FileLocalTypeRule : ISyntaxValidationRule<IdentifierNameSy
     private static void Report(Location location, INamedTypeSymbol type, IMethodSymbol body, string reason,
         ref ValidationContext context) =>
         context.ReportDiagnostic(
-            GSharpDiagnostics.FileLocalTypeInManagedCopy,
+            CuriusDiagnostics.FileLocalTypeInManagedCopy,
             location,
             TypeLayoutCalculator.FormatTypeName(type),
             FileLocalNames.FormatMethod(body),

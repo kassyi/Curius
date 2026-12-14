@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 using Xunit;
 using System.Threading.Tasks;
 
 public class KernelReturnTypesTests : Helpers.TranspilerTestBase
 {
-    // The analyzer reports GSH0004 (KernelSignatureDiagnosticsTests); this pins what the generator emits for the kernels
+    // The analyzer reports CURI0004 (KernelSignatureDiagnosticsTests); this pins what the generator emits for the kernels
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task ManagedKernelReturns_NonVoidReturnType_GeneratesExpectedSource()

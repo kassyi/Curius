@@ -1,15 +1,15 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 
 /// <summary>
 /// Declares at the start of their C++ scope (<see cref="CppBlockScopes"/>) two kinds of locals: those that a
 /// <c>goto</c> jumps past (<see cref="GotoJumpAnalysis"/>) and whose C++ type has a default constructor (an array
-/// alias, <c>GSharpArray&lt;T&gt;</c>, a <c>Nullable&lt;T&gt;</c>, or such a struct), and those that a local function captures when the function
+/// alias, <c>CuriusArray&lt;T&gt;</c>, a <c>Nullable&lt;T&gt;</c>, or such a struct), and those that a local function captures when the function
 /// is written in front of the declaration (<see cref="LocalFunctionPlan"/>).
 /// </summary>
 /// <remarks>
 /// [WHY] A declaration that a goto jumps past is split into <c>&lt;type&gt; &lt;name&gt;;</c> and an assignment (#768). C++
 /// allows a jump past <c>&lt;type&gt; &lt;name&gt;;</c> only when that default initialization does nothing (a scalar or a
-/// trivial struct, [stmt.dcl]). A struct with an array field holds a <c>GSharpArray&lt;T&gt;</c>, and a struct with an
+/// trivial struct, [stmt.dcl]). A struct with an array field holds a <c>CuriusArray&lt;T&gt;</c>, and a struct with an
 /// implicit conversion operator gets <c>T() {}</c> (StructConversionEmitter): both have a default constructor, so g++
 /// and clang reject the jump (MSVC accepts it). Such a local is declared before the first statement of its C++ scope,
 /// where no goto of the scope jumps past it, and its declaration becomes an assignment; a local of a nested block
@@ -52,7 +52,7 @@ internal static class JumpedOverDeclarations
         SwitchSectionLocals.CanDeclareLocal(local, declarator.Initializer?.Value) &&
         LocalFunctionPlan.IsDeclaredAhead(statement, semanticModel);
 
-    // An array alias (int[] a = input, a Span<T> over an array) is a GSharpArray<T>, which has a default constructor; a
+    // An array alias (int[] a = input, a Span<T> over an array) is a CuriusArray<T>, which has a default constructor; a
     // stack array (new T[N], stackalloc) is a C++ array that keeps its own form (zero fill, VariableDeclarationTranspilerRule)
     internal static bool IsArrayOrHasCppDefaultConstructor(VariableDeclaratorSyntax declarator,
         LocalDeclarationStatementSyntax statement, SemanticModel semanticModel)
@@ -143,7 +143,7 @@ internal static class JumpedOverDeclarations
         return null;
     }
 
-    // A struct whose C++ form has a default constructor: it holds an array (GSharpArray<T>) or such a struct, or it is
+    // A struct whose C++ form has a default constructor: it holds an array (CuriusArray<T>) or such a struct, or it is
     // a Nullable<T> (System_Nullable<T>() sets HasValue). A struct already on the path holds itself (CS0523), and the
     // walk stops there
     private static bool HasCppDefaultConstructor(ITypeSymbol? type, StructPath? path = null)

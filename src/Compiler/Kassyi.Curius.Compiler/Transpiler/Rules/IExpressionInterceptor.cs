@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules;
 
 /// <summary>
 /// A special case that <see cref="RoslynToCudaVisitor.Visit"/> tries on every expression before the rule of its

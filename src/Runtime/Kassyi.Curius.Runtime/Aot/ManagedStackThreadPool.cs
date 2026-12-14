@@ -1,8 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 internal sealed class ManagedStackThreadPool
 {
@@ -282,7 +282,7 @@ internal sealed class ManagedStackThreadPool
         var thread = new Thread(() => WorkerLoop(self))
         {
             IsBackground = true,
-            Name = "G# managed GPU thread"
+            Name = "Curius managed GPU thread"
         };
         thread.UnsafeStart();
         return self;
@@ -407,9 +407,9 @@ internal sealed class ManagedStackThreadPool
             }
 
             // [WHY] Only a launch wakes a worker that is not retiring, and it sets Launch first; a wake without one
-            // means that the baton of the stack model lost step, an error of G# that must not pass unnoticed
+            // means that the baton of the stack model lost step, an error of Curius that must not pass unnoticed
             var launch = self.Launch ?? throw new InvalidOperationException(
-                "G#: internal error: a stack thread was woken without a launch (the managed stack model lost step)");
+                "Curius: internal error: a stack thread was woken without a launch (the managed stack model lost step)");
             ManagedStackThread? nextWorker = null;
             if (!launch.Cancelled)
             {
@@ -417,7 +417,7 @@ internal sealed class ManagedStackThreadPool
                 {
                     ManagedGpuContext.BindStackThread(self);
                     var body = self.Body ??
-                        throw new InvalidOperationException("G#: a stack thread was woken without a body");
+                        throw new InvalidOperationException("Curius: a stack thread was woken without a body");
                     body(self.LinearThreadId);
                     // [WHY] An interruption of this GPU thread that no wait of the kernel took (Thread.Interrupt of the
                     // running thread) belongs to the kernel: Sleep(0) throws it here, so that it fails this launch

@@ -1,9 +1,9 @@
 #nullable enable
 
-using Kassyi.GSharp.Compiler.Instantiation;
-using static Kassyi.GSharp.Tests.Shared.Instantiation.GenericCopyTestSupport;
+using Kassyi.Curius.Compiler.Instantiation;
+using static Kassyi.Curius.Tests.Shared.Instantiation.GenericCopyTestSupport;
 
-namespace Kassyi.GSharp.Tests.Shared.Instantiation;
+namespace Kassyi.Curius.Tests.Shared.Instantiation;
 
 /// <summary>
 /// The closed copy of a call that is written as its argument (<c>T.Abs(x)</c> of an unsigned type) around an argument

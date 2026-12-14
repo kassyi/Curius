@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Properties of EvaluateOnCallStack, the evaluation by plain recursion:
 // - an expression of MaxCallStackDepth levels evaluates on a thread with a 256 KB stack, with the values of Evaluate
@@ -15,7 +15,7 @@ public sealed class VectorExpressionRecursionTests
     private const int SmallStack = 256 * 1024;
     private const int MaxDepth = VectorExpressionRecursion.MaxCallStackDepth;
 
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/RecursionLevel.cs Recurses -> `Depth <=
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/RecursionLevel.cs Recurses -> `Depth <=
     // Limit` (one level more is evaluated)
     [Fact]
     [Scenario(TestScenario.Boundary)]

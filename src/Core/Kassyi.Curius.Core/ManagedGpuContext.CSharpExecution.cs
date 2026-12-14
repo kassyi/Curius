@@ -1,6 +1,6 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
-// The C# execution of a kernel (KernelExecution.CSharp of Kassyi.GSharp.Runtime): the runtime runs the kernel's own C#
+// The C# execution of a kernel (KernelExecution.CSharp of Kassyi.Curius.Runtime): the runtime runs the kernel's own C#
 // method once per GPU thread, one thread after another on one host thread, with the context of that thread set. An
 // operation that waits for the other threads of the block or grid, or reads their values, has no meaning there: it
 // throws, instead of returning at once (a barrier) or reading lanes that never run beside it.
@@ -51,11 +51,11 @@ public static partial class ManagedGpuContext
         if (IsCSharpExecution)
         {
             throw new CSharpExecutionUnsupportedException(RunsAsManagedFallback
-                ? $"G#: {construct} cannot run on the managed path of this kernel: its body names a file-local type, " +
+                ? $"Curius: {construct} cannot run on the managed path of this kernel: its body names a file-local type, " +
                   "which no generated copy can name, so the managed path runs the C# body of the kernel one GPU " +
                   "thread at a time, and no other thread of the block or grid runs beside it. Launch the kernel " +
                   "under KernelExecution.Default, or declare the type without 'file'."
-                : $"G#: {construct} cannot run in a kernel launched under KernelExecution.CSharp, which runs the " +
+                : $"Curius: {construct} cannot run in a kernel launched under KernelExecution.CSharp, which runs the " +
                   "C# body of the kernel one GPU thread at a time, so no other thread of the block or grid runs " +
                   "beside it. Launch the kernel under KernelExecution.Default or KernelExecution.Managed.");
         }

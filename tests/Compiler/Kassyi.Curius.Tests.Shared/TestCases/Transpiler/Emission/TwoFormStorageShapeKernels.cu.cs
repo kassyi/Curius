@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 public static partial class TwoFormStorageShapeKernels
 {

@@ -1,12 +1,12 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Transpiles a C# literal to the C++ literal of the same type and value.</summary>
 internal static class LiteralTranspiler
 {
     /// <summary>
-    /// Writes <c>null</c> converted to an array or span as the empty view of its C++ type (<c>GSharpArray&lt;int&gt;()</c>,
+    /// Writes <c>null</c> converted to an array or span as the empty view of its C++ type (<c>CuriusArray&lt;int&gt;()</c>,
     /// whose <c>data</c> is <c>nullptr</c>): the view has no constructor from <c>nullptr</c>, so <c>int[] x = null</c> and
     /// <c>c ? x : null</c> would not compile. False for any other literal, which <see cref="Transpile"/> writes.
     /// </summary>
@@ -63,7 +63,7 @@ internal static class LiteralTranspiler
         var typeContext = DialectTranspilerExtensions.CreateTypeContext(ref context);
         if (!CppTypeWriter.TryAppendNullDelegate(in typeContext, type))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.NullDelegateOfDelegateResult);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.NullDelegateOfDelegateResult);
             context.Visitor.AppendUnsupportedPlaceholder(node);
         }
 
@@ -71,7 +71,7 @@ internal static class LiteralTranspiler
     }
 
     /// <summary>
-    /// Writes the empty view of the array-like <paramref name="type"/>, <c>GSharpArray&lt;int&gt;()</c>: its <c>data</c>
+    /// Writes the empty view of the array-like <paramref name="type"/>, <c>CuriusArray&lt;int&gt;()</c>: its <c>data</c>
     /// is <c>nullptr</c>, which is how a null array is represented.
     /// </summary>
     public static void AppendEmptyView(ITypeSymbol type, ref TranspileContext context)

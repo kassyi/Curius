@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Max and Min return one of the operands, its sign flag included (-0 stays -0). Operands of the same host sign, or a
 // device sign, are compared on the device (SignedDeviceOps.Select); different host signs decide the operand on the host

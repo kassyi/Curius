@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 using System;
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Threading;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// Manages the pinned host-mapped error records shared between the host and device kernels (#729).
@@ -26,7 +26,7 @@ using Kassyi.GSharp.Runtime.Interop;
 public static unsafe class DeviceErrorSlot
 {
     private static readonly object s_errorSlotLock = new();
-    private static GSharpDeviceErrorSlot* s_hostErrorSlot;
+    private static CuriusDeviceErrorSlot* s_hostErrorSlot;
     private static ulong s_deviceErrorSlotPtr;
 
     // Module ID cache indexed by 256-bit signature hash for ErrorSiteTable correlation
@@ -36,7 +36,7 @@ public static unsafe class DeviceErrorSlot
     public static ulong DeviceErrorSlotPtr => s_deviceErrorSlotPtr;
 
     internal static uint GetOrAssignModuleId(AotSignatureValidator.Hash256 hash) =>
-        s_moduleIds.GetOrAdd(hash, static _ => GSharpErrorMapper.AllocateModuleId());
+        s_moduleIds.GetOrAdd(hash, static _ => CuriusErrorMapper.AllocateModuleId());
 
     /// <summary>
     /// Allocates the pinned host-mapped error records in the current CUDA context if not already allocated.
@@ -50,13 +50,13 @@ public static unsafe class DeviceErrorSlot
                 return;
             }
 
-            if (!TryAllocateMapped(sizeof(GSharpDeviceErrorSlot), out var hostPtr, out var devPtr, out var reason))
+            if (!TryAllocateMapped(sizeof(CuriusDeviceErrorSlot), out var hostPtr, out var devPtr, out var reason))
             {
                 ReportUnavailable(reason);
                 return;
             }
 
-            s_hostErrorSlot = (GSharpDeviceErrorSlot*)hostPtr;
+            s_hostErrorSlot = (CuriusDeviceErrorSlot*)hostPtr;
             s_deviceErrorSlotPtr = devPtr;
             LaunchErrorRecords.Allocate();
         }
@@ -91,7 +91,7 @@ public static unsafe class DeviceErrorSlot
     }
 
     // [WHY] Without the record a failing device check traps instead of reporting its exception (Prelude.cu,
-    // __gsharp_trap_site): the error then surfaces as a CudaException that leaves the context unusable
+    // __curius_trap_site): the error then surfaces as a CudaException that leaves the context unusable
     private static void ReportUnavailable(string reason) =>
         Logger.Warning(nameof(DeviceErrorSlot),
             $"The device error slot could not be allocated ({reason}); " +
@@ -104,12 +104,12 @@ public static unsafe class DeviceErrorSlot
     /// <param name="moduleId">The 1-based error module ID allocated for this module.</param>
     public static void ConfigureModule(IntPtr module, uint moduleId)
     {
-        SetPointerGlobal(module, "__gsharp_error_slot", s_deviceErrorSlotPtr);
-        SetPointerGlobal(module, "__gsharp_launch_errors", LaunchErrorRecords.DevicePointer);
+        SetPointerGlobal(module, "__curius_error_slot", s_deviceErrorSlotPtr);
+        SetPointerGlobal(module, "__curius_launch_errors", LaunchErrorRecords.DevicePointer);
 
         if (moduleId != 0 &&
             CudaDriverApi.cuModuleGetGlobal_v2(out var idGlobalDptr, out var idGlobalSize, module,
-                "__gsharp_error_module_id") == CUresult.CudaSuccess &&
+                "__curius_error_module_id") == CUresult.CudaSuccess &&
             idGlobalSize == sizeof(uint))
         {
             CudaDriverApi.cuMemcpyHtoD_v2(idGlobalDptr, (IntPtr)(&moduleId), sizeof(uint));
@@ -132,7 +132,7 @@ public static unsafe class DeviceErrorSlot
     /// </summary>
     /// <param name="aotFatbin">The raw byte span of the AOT Fatbin binary.</param>
     /// <param name="sites">The 1-based error site table.</param>
-    public static void RegisterErrorSites(ReadOnlySpan<byte> aotFatbin, ReadOnlySpan<GSharpErrorSite> sites)
+    public static void RegisterErrorSites(ReadOnlySpan<byte> aotFatbin, ReadOnlySpan<CuriusErrorSite> sites)
     {
         if (aotFatbin.Length < AotSignatureValidator.SignatureSize)
         {
@@ -142,7 +142,7 @@ public static unsafe class DeviceErrorSlot
         var embeddedHash = new AotSignatureValidator.Hash256(
             aotFatbin.Slice(aotFatbin.Length - AotSignatureValidator.SignatureSize, 32));
         var moduleId = GetOrAssignModuleId(embeddedHash);
-        GSharpErrorMapper.RegisterModuleErrorSites(moduleId, sites);
+        CuriusErrorMapper.RegisterModuleErrorSites(moduleId, sites);
     }
 
     /// <summary>
@@ -157,7 +157,7 @@ public static unsafe class DeviceErrorSlot
     {
         if (TryConsumeSlot(out var slot))
         {
-            throw GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException);
+            throw CuriusErrorMapper.CreateExceptionFromSlot(in slot, innerException);
         }
     }
 
@@ -176,7 +176,7 @@ public static unsafe class DeviceErrorSlot
         // Any other failure, such as a launch the device rejects, would take the record of an unrelated launch.
         if (IsKernelFault(result) && TryConsume(includeOwned: true, out var slot))
         {
-            return GSharpErrorMapper.CreateExceptionFromSlot(
+            return CuriusErrorMapper.CreateExceptionFromSlot(
                 in slot,
                 innerException: cudaEx);
         }
@@ -195,9 +195,9 @@ public static unsafe class DeviceErrorSlot
     /// </summary>
     /// <param name="slot">When this method returns <see langword="true"/>, contains the consumed error record.</param>
     /// <returns><see langword="true"/> if a device error was recorded and consumed; otherwise, <see langword="false"/>.</returns>
-    public static bool TryConsumeSlot(out GSharpDeviceErrorSlot slot) => TryConsume(includeOwned: false, out slot);
+    public static bool TryConsumeSlot(out CuriusDeviceErrorSlot slot) => TryConsume(includeOwned: false, out slot);
 
-    private static bool TryConsume(bool includeOwned, out GSharpDeviceErrorSlot slot) =>
+    private static bool TryConsume(bool includeOwned, out CuriusDeviceErrorSlot slot) =>
         TryConsumeRecord(s_hostErrorSlot, RecordFilter.Any(includeOwned), out slot) ||
         LaunchErrorRecords.TryConsumeAny(includeOwned, out slot);
 
@@ -220,11 +220,11 @@ public static unsafe class DeviceErrorSlot
     /// running (a launcher reads its own record only after the launch completed). Consuming it would take a payload
     /// that is still being written and clear the claim, and the writer would then complete a record with no epoch.
     /// </remarks>
-    internal static bool TryConsumeRecord(GSharpDeviceErrorSlot* record, RecordFilter filter,
-        out GSharpDeviceErrorSlot slot)
+    internal static bool TryConsumeRecord(CuriusDeviceErrorSlot* record, RecordFilter filter,
+        out CuriusDeviceErrorSlot slot)
     {
         slot = default;
-        if (record == null || (Volatile.Read(ref record->Code) & GSharpErrorMapper.ErrorCodeMask) == 0u)
+        if (record == null || (Volatile.Read(ref record->Code) & CuriusErrorMapper.ErrorCodeMask) == 0u)
         {
             return false;
         }
@@ -236,8 +236,8 @@ public static unsafe class DeviceErrorSlot
             var word = Volatile.Read(ref claim);
             var rawCode = (uint)word;
             var epoch = (uint)(word >> 32);
-            if ((rawCode & GSharpErrorMapper.ErrorCodeMask) == 0u ||
-                (rawCode & GSharpErrorMapper.CompletionBit) == 0u ||
+            if ((rawCode & CuriusErrorMapper.ErrorCodeMask) == 0u ||
+                (rawCode & CuriusErrorMapper.CompletionBit) == 0u ||
                 (filter.MatchEpoch && epoch != filter.Epoch) ||
                 (!filter.IncludeOwned && LaunchErrorRecords.IsOwned(epoch)))
             {
@@ -260,7 +260,7 @@ public static unsafe class DeviceErrorSlot
 
     // The shared record of the captured launches, for LaunchErrorRecords (a record that another launch held when the
     // error happened goes there, tagged with the epoch)
-    internal static GSharpDeviceErrorSlot* SharedRecord => s_hostErrorSlot;
+    internal static CuriusDeviceErrorSlot* SharedRecord => s_hostErrorSlot;
 
     /// <summary>
     /// Frees the pinned host-mapped error records during runtime shutdown.

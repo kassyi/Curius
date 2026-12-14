@@ -1,11 +1,11 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Runs the <c>Gpu.SingleThread</c> kernels of <see cref="SingleThreadKernels"/>. On the CPU dialects each test runs on
@@ -118,7 +118,7 @@ public class SingleThreadTests : TranspilerTestBase
         var threads = (int)(blockDimX * blockDimY * blockDimZ * gridDimX * gridDimY * gridDimZ);
         var runs = new int[threads];
 
-        // The managed path runs the condition in Kassyi.GSharp.Core here; the launch with every axis 2 needs all six
+        // The managed path runs the condition in Kassyi.Curius.Core here; the launch with every axis 2 needs all six
         // indices in it
         Run(forceManaged, () => SingleThreadKernels.LaunchDeviceFunctionMarkKernel(
             runs,

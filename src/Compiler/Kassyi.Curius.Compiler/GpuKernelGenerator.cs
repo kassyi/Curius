@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Compiler.Targets;
-using Kassyi.GSharp.Compiler.Transpiler.Managed;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Compiler.Targets;
+using Kassyi.Curius.Compiler.Transpiler.Managed;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>Roslyn incremental source generator that transpiles C# GPU kernels to CUDA C++ and emits host invocations.</summary>
 [Generator]
@@ -55,7 +55,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
 
     /// <summary>
     /// The tracking name of the input of the output that reports the target architectures without launch limits in
-    /// the table of the compiler (GSH0114). It reads only the build options and whether there are kernels.
+    /// the table of the compiler (CURI0114). It reads only the build options and whether there are kernels.
     /// </summary>
     public const string TargetArchitecturesTrackingName = "GpuTargetArchitecturesInput";
 
@@ -65,7 +65,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
     /// </summary>
     public const string DeviceImportTableTrackingName = "GpuDeviceImports";
 
-    private static bool CheckSuppressGs0001(MethodDeclarationSyntax methodDeclaration)
+    private static bool CheckSuppressCuri5001(MethodDeclarationSyntax methodDeclaration)
     {
         var root = methodDeclaration.SyntaxTree.GetRoot();
         if (!root.ContainsDirectives)
@@ -73,7 +73,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             return false;
         }
 
-        var suppressGs0001 = false;
+        var suppressCuri5001 = false;
         var nodes = root.DescendantNodes(TextSpan.FromBounds(0, methodDeclaration.Span.End), descendIntoTrivia: true);
 
         foreach (var node in nodes)
@@ -85,23 +85,23 @@ public class GpuKernelGenerator : IIncrementalGenerator
 
             foreach (var errorCode in pragma.ErrorCodes)
             {
-                if (errorCode is not IdentifierNameSyntax id || id.Identifier.ValueText != "GS0001")
+                if (errorCode is not IdentifierNameSyntax id || id.Identifier.ValueText != "CURI5001")
                 {
                     continue;
                 }
 
                 if (pragma.DisableOrRestoreKeyword.IsKind(SyntaxKind.DisableKeyword))
                 {
-                    suppressGs0001 = true;
+                    suppressCuri5001 = true;
                 }
                 else if (pragma.DisableOrRestoreKeyword.IsKind(SyntaxKind.RestoreKeyword))
                 {
-                    suppressGs0001 = false;
+                    suppressCuri5001 = false;
                 }
             }
         }
 
-        return suppressGs0001;
+        return suppressCuri5001;
     }
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
@@ -111,7 +111,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             {
                 var dialect = TranspilerDialects.GetName(options.GlobalOptions);
 
-                options.GlobalOptions.TryGetValue("build_property.GSharpEmitSource", out var emitSrcStr);
+                options.GlobalOptions.TryGetValue("build_property.CuriusEmitSource", out var emitSrcStr);
                 var emitSource = string.Equals(emitSrcStr, "true", StringComparison.OrdinalIgnoreCase);
 
                 options.GlobalOptions.TryGetValue("build_property.IntermediateOutputPath", out var objPath);
@@ -126,17 +126,17 @@ public class GpuKernelGenerator : IIncrementalGenerator
                     : null;
 
                 // Exported unless the project turns it off
-                options.GlobalOptions.TryGetValue("build_property.GSharpExportDeviceCode", out var exportStr);
+                options.GlobalOptions.TryGetValue("build_property.CuriusExportDeviceCode", out var exportStr);
                 var exportDeviceCode = !string.Equals(exportStr, "false", StringComparison.OrdinalIgnoreCase);
 
-                options.GlobalOptions.TryGetValue("build_property.GSharpCheckedBuild", out var checkedStr);
+                options.GlobalOptions.TryGetValue("build_property.CuriusCheckedBuild", out var checkedStr);
                 var isCheckedBuild = string.Equals(checkedStr, "true", StringComparison.OrdinalIgnoreCase);
 
                 // The launch limits of the GPUs the fatbin may run on, from the same setting nvcc compiles for
-                options.GlobalOptions.TryGetValue("build_property.GSharpTargetArchitectures", out var architectures);
+                options.GlobalOptions.TryGetValue("build_property.CuriusTargetArchitectures", out var architectures);
                 var targetLimits = GpuArchitectureLimits.Resolve(architectures);
                 var managedBarrierModel = ManagedBarrierModels.Read(options.GlobalOptions);
-                options.GlobalOptions.TryGetValue("build_property.GSharpNativeStackBytes", out var stackBytesStr);
+                options.GlobalOptions.TryGetValue("build_property.CuriusNativeStackBytes", out var stackBytesStr);
                 uint? nativeStackBytes = ParseNativeStackBytes(stackBytesStr);
 
                 return new GeneratorConfig(dialect, emitSource, intermediatePath, exportDeviceCode, isCheckedBuild,
@@ -158,12 +158,12 @@ public class GpuKernelGenerator : IIncrementalGenerator
         var aotTarget = context.CompilationProvider.Select(static (compilation, _) => AotTarget.Create(compilation));
 
         // The records of the referenced assemblies, read from metadata; equal across edits that keep the references.
-        // [WHY] GSharpDeviceImportExclude exists for the generator snapshot tests only, not for projects: a snapshot
-        // compiles one kernel file of Kassyi.GSharp.Stdlib.GpuMath against that assembly itself, whose records of the
+        // [WHY] CuriusDeviceImportExclude exists for the generator snapshot tests only, not for projects: a snapshot
+        // compiles one kernel file of Kassyi.Curius.Stdlib.GpuMath against that assembly itself, whose records of the
         // file's own functions must not be imported (a real build compiles the file with the rest of its assembly)
         var importExclusions = context.AnalyzerConfigOptionsProvider
             .Select(static (options, _) =>
-                options.GlobalOptions.TryGetValue("build_property.GSharpDeviceImportExclude", out var excluded)
+                options.GlobalOptions.TryGetValue("build_property.CuriusDeviceImportExclude", out var excluded)
                     ? excluded ?? ""
                     : "");
         var deviceImports = context.CompilationProvider
@@ -204,9 +204,9 @@ public class GpuKernelGenerator : IIncrementalGenerator
         var stackForms = ManagedStackPipeline.Forms(context.CompilationProvider, configProvider);
         var kernelsWithStackForms = ManagedStackPipeline.AttachToKernels(allKernels, stackForms);
 
-        // [WHY] A ref local that the CPU state machine would keep in its frame and GSH0039 does not report is the
+        // [WHY] A ref local that the CPU state machine would keep in its frame and CURI0039 does not report is the
         // generator's own finding, from the lowering (#1640); reported for the CPU dialect only, which lowers (#929).
-        // GSH0121 rides along, also on a CUDA build that exports device code (ReportHeldRefLocals). When both CPU
+        // CURI0121 rides along, also on a CUDA build that exports device code (ReportHeldRefLocals). When both CPU
         // paths run on stacks, the safety net also reports lifted cross-barrier locals for any fallback kernel.
         var stackSafetyNetInput = kernelsWithStackForms
             .Combine(stackForms.Select(static (forms, _) => forms.Fallbacks))
@@ -357,7 +357,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             static (spc, sites) => EmitTypeKeyedSitesRegistration(spc, sites));
     }
 
-    // GSH0114 once per project with kernels, without a location: the setting is an MSBuild property
+    // CURI0114 once per project with kernels, without a location: the setting is an MSBuild property
     private static void ReportUnknownArchitectures(
         SourceProductionContext context,
         TargetLimits limits,
@@ -366,7 +366,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
         if (hasKernels && !limits.UnknownArchitectures.IsDefaultOrEmpty)
         {
             context.ReportDiagnostic(Diagnostic.Create(
-                GSharpDiagnostics.TargetArchitectureLimitsUnknown,
+                CuriusDiagnostics.TargetArchitectureLimitsUnknown,
                 Location.None,
                 string.Join(", ", limits.UnknownArchitectures)
             ));
@@ -376,8 +376,8 @@ public class GpuKernelGenerator : IIncrementalGenerator
     private static TranspiledKernelResult? TranspileKernel(NativeStackContext context,
         CancellationToken cancellationToken)
     {
-        // A kernel that KernelDeclarationAnalyzer rejects (GSH0111, GSH0112) or whose return type cannot be the element
-        // of the result array (GSH0004) gets nothing: a launcher in a struct, an interface or a generic method would be
+        // A kernel that KernelDeclarationAnalyzer rejects (CURI0111, CURI0112) or whose return type cannot be the element
+        // of the result array (CURI0004) gets nothing: a launcher in a struct, an interface or a generic method would be
         // a declaration error, which stops the C# build before any analyzer diagnostic of the project is reported
         if (context.TargetNode is not MethodDeclarationSyntax methodDeclaration ||
             context.TargetSymbol is not IMethodSymbol methodSymbol ||
@@ -392,7 +392,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
         var host = KernelHostModel.Create(methodSymbol, StructMarshalingEmitter.RenderStructs(methodSymbol),
             context.SemanticModel);
 
-        // An async kernel has no copy in any dialect (AsyncDefinitions); the analyzer reports GSH0046 at the same places
+        // An async kernel has no copy in any dialect (AsyncDefinitions); the analyzer reports CURI0046 at the same places
         if (AsyncDefinitions.IsLeftOut(methodSymbol, context.SemanticModel.Compilation))
         {
             var errorSource = NativeModuleAssembler.FormatTranspileFailures(
@@ -407,7 +407,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
         {
             var cudaFailures = new FailureCollector();
             var cppFailures = new FailureCollector();
-            var cudaDialect = new GSharpCudaDialect();
+            var cudaDialect = new CuriusCudaDialect();
             var cppDialect = new StandardCppDialect();
 
             var (bodyDeclaration, bodyModel) = GetBodyDeclaration(
@@ -424,7 +424,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
                 out var requiredIncludesCuda, cudaStructs, errorSites));
             var cppSource = cppFailures.Apply(MethodTranspiler.GenerateCudaSource(in plan, cppFailures.Fail, cppDialect,
                 out var requiredIncludesCpp, cppStructs, errorSites));
-            // A kernel that names a file-local type has no copy: the user's method runs, or nothing (GSH0119)
+            // A kernel that names a file-local type has no copy: the user's method runs, or nothing (CURI0119)
             var managedCSharpSource = host.ManagedMode == ManagedKernelMode.Copy
                 ? MethodTranspiler.GenerateManagedCSharpSource(in plan)
                 : string.Empty;
@@ -435,7 +435,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
 
             var spill = new KernelSpillScope(
                 GlobalCppNames.GetKernelName(methodSymbol),
-                CheckSuppressGs0001(methodDeclaration),
+                CheckSuppressCuri5001(methodDeclaration),
                 DeviceFunctionReach.GetReachedFunctionNames(methodSymbol, methodDeclaration,
                     context.SemanticModel.Compilation)
             );
@@ -493,7 +493,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
         }
 
         // A generic device function that uses its type parameters is not lowered or transpiled as it is written
-        // (GenericDefinitions); the analyzer reports GSH0123 at the same name
+        // (GenericDefinitions); the analyzer reports CURI0123 at the same name
         var compilation = context.SemanticModel.Compilation;
         if (AsyncDefinitions.IsLeftOut(methodSymbol, compilation))
         {
@@ -513,7 +513,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
         catch (InsufficientExecutionStackException)
         {
             var location = methodDeclaration.Identifier.GetLocation();
-            var failure = new TranspileFailure(GSharpDiagnostics.MethodTooComplexToCompile, location,
+            var failure = new TranspileFailure(CuriusDiagnostics.MethodTooComplexToCompile, location,
                 [methodSymbol.Name]);
             return DeviceMethodResults.NotTranspiled(methodSymbol, compilation, failure, default);
         }
@@ -583,7 +583,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
         var cppFailures = new FailureCollector();
         try
         {
-            var cuda = StructTranspiler.RenderStandalone(type, context.SemanticModel, new GSharpCudaDialect(),
+            var cuda = StructTranspiler.RenderStandalone(type, context.SemanticModel, new CuriusCudaDialect(),
                 cudaFailures.Fail);
             var cpp = StructTranspiler.RenderStandalone(type, context.SemanticModel, new StandardCppDialect(),
                 cppFailures.Fail);
@@ -592,15 +592,15 @@ public class GpuKernelGenerator : IIncrementalGenerator
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             // [WHY] Not swallowed: the record is failed in both dialects and keeps the message (InternalError), which a
-            // consumer that uses the struct states in GSH0089. A struct exported on its own may be used by no device
-            // code of the library, so its failure does not stop the library's build (GSH0048)
+            // consumer that uses the struct states in CURI0089. A struct exported on its own may be used by no device
+            // code of the library, so its failure does not stop the library's build (CURI0048)
             var failed = new StructDialectText("", "", true, default, default, PartFailure.Describe(exception));
             return ImmutableArray.Create(DeviceExportEmitter.CreateStructRecord(type, compilation, failed, failed))
                 .AsEquatableArray();
         }
     }
 
-    // [assembly: GpuDeviceExport(...)] for every exported device function and struct (GSharpExportDeviceCode)
+    // [assembly: GpuDeviceExport(...)] for every exported device function and struct (CuriusExportDeviceCode)
     private static void EmitDeviceExports(SourceProductionContext context, DeviceExportSet exports, GeneratorConfig config)
     {
         if (!config.ExportDeviceCode || (exports.Functions.IsDefaultOrEmpty && exports.Structs.IsDefaultOrEmpty))
@@ -673,9 +673,9 @@ public class GpuKernelGenerator : IIncrementalGenerator
     }
 
     // The prelude and the device functions shared by every kernel, as C# constants for the JIT path
-    // [WHY] The generator's own failures (GSH0048) of the device functions are reported with the shared sources of a
+    // [WHY] The generator's own failures (CURI0048) of the device functions are reported with the shared sources of a
     // module with kernels, and also by an assembly without kernels that exports its device code: its consumers would
-    // otherwise only see GSH0088 for a function that has no record
+    // otherwise only see CURI0088 for a function that has no record
     private static void EmitSharedSources(SourceProductionContext context,
         ImmutableArray<TranspiledDeviceMethodResult> deviceMethods, ImportedDeviceCode imports, GeneratorConfig config,
         bool hasKernels, string kernelMarks)
@@ -708,7 +708,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
 
         using var preludeWriter = new SourceWriter();
         preludeWriter.AppendGeneratedFileHeader(enableNullable: false);
-        preludeWriter.AppendLine("namespace Kassyi.GSharp.Generated");
+        preludeWriter.AppendLine("namespace Kassyi.Curius.Generated");
         using (preludeWriter.Scope())
         {
             preludeWriter.AppendGeneratedCodeAttributes();
@@ -726,7 +726,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
 
         using var deviceWriter = new SourceWriter();
         deviceWriter.AppendGeneratedFileHeader(enableNullable: false);
-        deviceWriter.AppendLine("namespace Kassyi.GSharp.Generated");
+        deviceWriter.AppendLine("namespace Kassyi.Curius.Generated");
         using (deviceWriter.Scope())
         {
             deviceWriter.AppendGeneratedCodeAttributes();
@@ -743,8 +743,8 @@ public class GpuKernelGenerator : IIncrementalGenerator
             SourceText.From(deviceWriter.ToString(), Encoding.UTF8));
     }
 
-    // The wrapper of one kernel class. KernelClassAnalyzer reports the overloads and structs that it leaves out (GSH0059,
-    // GSH0058)
+    // The wrapper of one kernel class. KernelClassAnalyzer reports the overloads and structs that it leaves out (CURI0059,
+    // CURI0058)
     private static void EmitKernelClass(SourceProductionContext context, KernelClassModel model, HostEmitOptions options)
     {
         foreach (var kernel in model.Kernels)
@@ -858,14 +858,14 @@ public class GpuKernelGenerator : IIncrementalGenerator
         ImmutableArray<TranspiledDeviceMethodResult> deviceMethods) =>
         NativeModuleAssembler.GetDistinctDeviceMethods(deviceMethods);
 
-    // The generator reports its own failure (GSH0048) and the ref locals that only the lowering finds
+    // The generator reports its own failure (CURI0048) and the ref locals that only the lowering finds
     // (ReportHeldRefLocals); the analyzers report the user's errors, and a construct the transpiler could not emit is
     // stated in the output as #error
     private static void ReportInternalError(SourceProductionContext context, string internalError)
     {
         if (internalError.Length > 0)
         {
-            context.ReportDiagnostic(Diagnostic.Create(GSharpDiagnostics.InternalCompilerError, Location.None, internalError));
+            context.ReportDiagnostic(Diagnostic.Create(CuriusDiagnostics.InternalCompilerError, Location.None, internalError));
         }
     }
 
@@ -887,10 +887,10 @@ public class GpuKernelGenerator : IIncrementalGenerator
 
         using var writer = new SourceWriter();
         writer.AppendGeneratedFileHeader(enableNullable: true);
-        writer.AppendLine("namespace Kassyi.GSharp.Generated");
+        writer.AppendLine("namespace Kassyi.Curius.Generated");
         using (writer.Scope())
         {
-            writer.AppendLine("internal static class GSharpTypeKeyedSharedMemorySitesRegistration");
+            writer.AppendLine("internal static class CuriusTypeKeyedSharedMemorySitesRegistration");
             using (writer.Scope())
             {
                 writer.AppendLine("#pragma warning disable CA2255");
@@ -908,7 +908,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             }
         }
 
-        context.AddSource("GSharpSharedTypeKeyedSites.g.cs",
+        context.AddSource("CuriusSharedTypeKeyedSites.g.cs",
             SourceText.From(writer.ToString(), Encoding.UTF8));
     }
 

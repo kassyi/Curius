@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // The launch of the private kernel class, apart from the kernel file, which the snapshot tests compile alone
 public static partial class NestedKernelClassKernels

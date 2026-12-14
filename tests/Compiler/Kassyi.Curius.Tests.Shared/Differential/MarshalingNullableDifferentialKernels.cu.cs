@@ -1,8 +1,8 @@
 #nullable enable
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>A struct that lays out differently on CUDA (<c>V</c> at 4 on the host, at 8 on the device).</summary>
 public struct NullableDiffInner

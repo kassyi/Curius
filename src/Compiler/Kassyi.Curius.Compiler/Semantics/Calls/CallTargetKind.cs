@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>What a call in GPU code, or a method group it names, calls on the device.</summary>
 internal enum CallTargetKind
@@ -27,7 +27,7 @@ internal enum CallTargetKind
 
     /// <summary>
     /// A <c>[CudaIntrinsic]</c> method whose attribute says the dialect does not implement it (the <c>unsupported</c>
-    /// column of the native API YAML): reported as a warning (GSH0054) and written as a runtime failure.
+    /// column of the native API YAML): reported as a warning (CURI0054) and written as a runtime failure.
     /// </summary>
     UnsupportedIntrinsic,
 
@@ -52,24 +52,24 @@ internal enum CallTargetKind
 
     /// <summary>
     /// A <c>Gpu</c> macro written where no macro rule writes it: outside a statement of its own, or with a body that
-    /// is not a lambda (GSH0003).
+    /// is not a lambda (CURI0003).
     /// </summary>
     MisusedMacro,
 
-    /// <summary>A method of the project without a device definition (GSH0107).</summary>
+    /// <summary>A method of the project without a device definition (CURI0107).</summary>
     Unemitted,
 
-    /// <summary>A method of another assembly that the dialect does not implement (GSH0109).</summary>
+    /// <summary>A method of another assembly that the dialect does not implement (CURI0109).</summary>
     Unmapped,
 
     /// <summary>
-    /// <c>nameof</c> whose value stays a string on the device (GSH0002): a length or a comparison of constant strings
+    /// <c>nameof</c> whose value stays a string on the device (CURI0002): a length or a comparison of constant strings
     /// is written as its value before the <c>nameof</c> is reached.
     /// </summary>
     NameofString,
 
     /// <summary>
-    /// An invocation that binds to no method and that lowering did not synthesize (GSH0003): a call through a function
+    /// An invocation that binds to no method and that lowering did not synthesize (CURI0003): a call through a function
     /// pointer or a call bound at run time.
     /// </summary>
     Unbound,

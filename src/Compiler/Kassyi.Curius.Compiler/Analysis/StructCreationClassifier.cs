@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// How a struct creation <c>new T(args)</c> reaches the device, from its symbols and the dialect alone, and whether its
@@ -38,10 +38,10 @@ internal static class StructCreationClassifier
             : StructCreationKind.Unsupported;
     }
 
-    // [WHY] A constructor from metadata has no body to emit, so T{args} is right only where G# knows the meaning: the
-    // component constructors of the vector types (System.Numerics.Vector2/3/4, Kassyi.GSharp.Core.Float3 ...), whose
+    // [WHY] A constructor from metadata has no body to emit, so T{args} is right only where Curius knows the meaning: the
+    // component constructors of the vector types (System.Numerics.Vector2/3/4, Kassyi.Curius.Core.Float3 ...), whose
     // parameters are the fields in order; Nullable<T>(T), which the C++ constructor of the device type takes; and a
-    // span over a pointer and a length, or over an array, which the C++ constructors of GSharpArray take.
+    // span over a pointer and a length, or over an array, which the C++ constructors of CuriusArray take.
     private static bool IsPositionalConstructor(ITypeSymbol typeSymbol, IMethodSymbol constructor)
     {
         var parameters = constructor.Parameters;

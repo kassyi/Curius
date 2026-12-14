@@ -1,9 +1,9 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Cpu.Syntax;
+namespace Kassyi.Curius.Tests.Cpu.Syntax;
 
 /// <summary>
 /// Verifies that a conditional expression (<c>?:</c>) with an operator macro on one branch and a

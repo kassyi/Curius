@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// Rents and owns the eight per-iteration device scratch buffers for

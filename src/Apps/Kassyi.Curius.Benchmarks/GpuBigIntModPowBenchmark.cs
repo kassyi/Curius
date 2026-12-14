@@ -1,10 +1,10 @@
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Toolchains.InProcess.Emit;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Stdlib.GpuMath;
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 /// <summary>
 /// Benchmarks <c>GpuBigIntDivRem.ModPow</c> above the 1024-bit poly-algorithm threshold where

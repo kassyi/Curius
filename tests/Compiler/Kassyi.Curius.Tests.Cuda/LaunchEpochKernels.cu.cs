@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// Kernels for <see cref="LaunchEpochTests"/>. They spend a given number of clock cycles of the multiprocessor

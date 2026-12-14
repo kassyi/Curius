@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
 /// The nodes a copy writes anew from a plan (a constant, false, a name, a Math call, a narrowed operator): the form and

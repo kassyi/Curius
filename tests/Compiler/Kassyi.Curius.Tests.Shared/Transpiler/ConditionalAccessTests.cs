@@ -1,13 +1,13 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The decision how a null-conditional access (<c>a?.b</c>) is written (<c>ConditionalAccess.Plan</c>), without
 /// running the transpiler: what the receiver is, whether the result is lifted to a nullable, passed on or not used,
-/// and the GSH0003 text of a receiver that cannot be written.
+/// and the CURI0003 text of a receiver that cannot be written.
 /// </summary>
 [Category(TestCategory.Unit)]
 [TestTarget(ExecutionTarget.CpuExecution)]

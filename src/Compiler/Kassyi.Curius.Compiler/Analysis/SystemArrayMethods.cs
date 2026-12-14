@@ -1,9 +1,9 @@
 using Microsoft.CodeAnalysis;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// The <c>System.Array</c> overloads that G# maps in device code, as a table from the overload shape (name, type
+/// The <c>System.Array</c> overloads that Curius maps in device code, as a table from the overload shape (name, type
 /// parameter count, parameter types) to its <see cref="SpanMemberKind"/> (#731).
 /// </summary>
 internal static class SystemArrayMethods

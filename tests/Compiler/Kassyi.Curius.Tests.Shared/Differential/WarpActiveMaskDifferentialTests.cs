@@ -2,10 +2,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// <c>Warp.ActiveMask()</c> returns the lanes that reach the call together (#844): the lanes that took the same way

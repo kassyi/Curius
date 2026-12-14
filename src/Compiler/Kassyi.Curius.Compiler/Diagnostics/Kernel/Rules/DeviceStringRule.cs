@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Reports each string expression that device code uses as a string value and cannot make (GSH0002): the argument of a
+/// Reports each string expression that device code uses as a string value and cannot make (CURI0002): the argument of a
 /// string parameter of a device function, an operand of <c>==</c> or <c>!=</c> that compares two strings, and the string
 /// that <c>Length</c>, an element or <c>foreach</c> reads, and the string that <c>fixed (char* p = text)</c> pins (the
 /// pointer is that of the view). The device makes a constant, <c>null</c>, a string parameter,
@@ -22,7 +22,7 @@ internal sealed class DeviceStringRule :
     public static readonly DeviceStringRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.StringNotSupported);
+        ImmutableArray.Create(CuriusDiagnostics.StringNotSupported);
 
     private DeviceStringRule()
     {
@@ -116,7 +116,7 @@ internal sealed class DeviceStringRule :
         if (!DeviceStringValue.IsSupported(expression, context.SemanticModel) &&
             context.SemanticModel.GetSymbol(expression) is not ILocalSymbol)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.StringNotSupported, expression);
+            context.ReportDiagnostic(CuriusDiagnostics.StringNotSupported, expression);
         }
     }
 }

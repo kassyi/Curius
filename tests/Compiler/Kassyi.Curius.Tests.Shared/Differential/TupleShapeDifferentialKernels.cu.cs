@@ -1,9 +1,9 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Tuples of shapes that stress the shadow keys, the arities whose last <c>Rest</c> holds one element, the device layout

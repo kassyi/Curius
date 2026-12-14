@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 public class BlackScholesBenchmark : IComputeBenchmark
 {
@@ -13,8 +13,8 @@ public class BlackScholesBenchmark : IComputeBenchmark
     private float[] _callResultCpu = [];
     private float[] _putResultCpu = [];
 
-    private float[] _callResultGsharp = [];
-    private float[] _putResultGsharp = [];
+    private float[] _callResultCurius = [];
+    private float[] _putResultCurius = [];
 
     private float[] _callResultNative = [];
     private float[] _putResultNative = [];
@@ -28,8 +28,8 @@ public class BlackScholesBenchmark : IComputeBenchmark
         _t = new float[N];
         _callResultCpu = new float[N];
         _putResultCpu = new float[N];
-        _callResultGsharp = new float[N];
-        _putResultGsharp = new float[N];
+        _callResultCurius = new float[N];
+        _putResultCurius = new float[N];
         _callResultNative = new float[N];
         _putResultNative = new float[N];
 
@@ -53,7 +53,7 @@ public class BlackScholesBenchmark : IComputeBenchmark
         }
     }
 
-    public void RunGSharp()
+    public void RunCurius()
     {
         uint blockSize = 256;
         var numBlocks = (N + blockSize - 1) / blockSize;
@@ -65,8 +65,8 @@ public class BlackScholesBenchmark : IComputeBenchmark
                 T = _t,
                 R = _r,
                 V = _v,
-                CallResult = _callResultGsharp,
-                PutResult = _putResultGsharp,
+                CallResult = _callResultCurius,
+                PutResult = _putResultCurius,
                 N = N
             },
             gridDimX: numBlocks, blockDimX: blockSize);
@@ -85,13 +85,13 @@ public class BlackScholesBenchmark : IComputeBenchmark
     {
         for (var i = 0; i < N; i++)
         {
-            if (Math.Abs(_callResultCpu[i] - _callResultGsharp[i]) > 1e-4f)
+            if (Math.Abs(_callResultCpu[i] - _callResultCurius[i]) > 1e-4f)
             {
-                throw new Exception($"Call price mismatch at index {i}: CPU={_callResultCpu[i]}, G#={_callResultGsharp[i]}");
+                throw new Exception($"Call price mismatch at index {i}: CPU={_callResultCpu[i]}, Curius={_callResultCurius[i]}");
             }
-            if (Math.Abs(_putResultCpu[i] - _putResultGsharp[i]) > 1e-4f)
+            if (Math.Abs(_putResultCpu[i] - _putResultCurius[i]) > 1e-4f)
             {
-                throw new Exception($"Put price mismatch at index {i}: CPU={_putResultCpu[i]}, G#={_putResultGsharp[i]}");
+                throw new Exception($"Put price mismatch at index {i}: CPU={_putResultCpu[i]}, Curius={_putResultCurius[i]}");
             }
             if (Math.Abs(_callResultCpu[i] - _callResultNative[i]) > 1e-4f)
             {
@@ -106,5 +106,5 @@ public class BlackScholesBenchmark : IComputeBenchmark
 
     public IntPtr GetNativeFunction() => NativeKernelInvoker.FunctionBlackScholes;
     public string NativeKernelName => "BlackScholesKernel_Native";
-    public string GSharpKernelName => "__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__BlackScholesKernels__BlackScholesKernel";
+    public string CuriusKernelName => "__curius_k_Kassyi__Curius__Benchmarks__ComputeBenchmarks__BlackScholesKernels__BlackScholesKernel";
 }

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The syntax that runs when a function is called, for <see cref="DeviceFunctionEffects"/>.
@@ -52,7 +52,7 @@ internal static class DeviceFunctionBodies
         return false;
     }
 
-    // A [GpuDeviceFunction], a member of a struct that G# defines on the device, or a local function
+    // A [GpuDeviceFunction], a member of a struct that Curius defines on the device, or a local function
     private static bool IsFunctionWithBody(IMethodSymbol method, SyntaxNode syntax) =>
         (syntax is LocalFunctionStatementSyntax && method.MethodKind == MethodKind.LocalFunction) ||
         (syntax is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or ArrowExpressionClauseSyntax &&

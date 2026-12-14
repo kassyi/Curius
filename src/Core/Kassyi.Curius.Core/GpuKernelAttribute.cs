@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Marks a C# method as an entry-point GPU kernel (<c>__global__</c>) to be transpiled into CUDA C++ and compiled into GPU binaries.
@@ -25,7 +25,7 @@ public class GpuKernelAttribute : Attribute
     /// <remarks>
     /// While such a launch runs, the GPU leaves the kernel only 8 KB of L1 cache. The property changes nothing on a GPU
     /// without an oversized configuration, and nothing for a launch whose <c>sharedMemBytes</c> fits the normal limit.
-    /// On the CPU paths the limit is the smallest one among the GPUs of <c>GSharpTargetArchitectures</c>, so the
+    /// On the CPU paths the limit is the smallest one among the GPUs of <c>CuriusTargetArchitectures</c>, so the
     /// property raises it only when every one of them has an oversized configuration.
     /// </remarks>
     public bool AllowOversizedSharedMemory

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Infrastructure;
+namespace Kassyi.Curius.Tests.Infrastructure;
 
 /// <summary>
 /// Contains constants for xUnit test collections to prevent magic strings and hallucination.
@@ -24,7 +24,7 @@ public static class TestCollections
     /// <remarks>
     /// xUnit only discovers collection definitions inside the test assembly, so each assembly that uses this collection
     /// must declare a <c>[CollectionDefinition(DeviceExclusive, DisableParallelization = true)]</c> class
-    /// (see <c>DeviceExclusiveCollection</c> in <c>Kassyi.GSharp.Tests.Shared</c>).
+    /// (see <c>DeviceExclusiveCollection</c> in <c>Kassyi.Curius.Tests.Shared</c>).
     /// </remarks>
     public const string DeviceExclusive = "DeviceExclusive";
 
@@ -41,7 +41,7 @@ public static class TestCollections
     /// </summary>
     /// <remarks>
     /// Each assembly that uses this collection must declare a <c>[CollectionDefinition(CorpusScan)]</c> class
-    /// (see <c>CorpusScanCollection</c> in <c>Kassyi.GSharp.Tests.Shared</c>).
+    /// (see <c>CorpusScanCollection</c> in <c>Kassyi.Curius.Tests.Shared</c>).
     /// </remarks>
     public const string CorpusScan = "CorpusScan";
 

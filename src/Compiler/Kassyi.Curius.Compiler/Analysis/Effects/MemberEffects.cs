@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The effects of reading names, members and elements for <see cref="ExpressionEffects"/>: identifiers, properties,
@@ -117,10 +117,10 @@ internal static class MemberEffects
                (IsUserAccessorProperty(property) || property is { IsIndexer: true, RefKind: RefKind.None });
     }
 
-    // __gsharp_ctx-><local>: ContextHoister moves a local (or a lowering temporary) of a state machine into its frame,
+    // __curius_ctx-><local>: ContextHoister moves a local (or a lowering temporary) of a state machine into its frame,
     // and the member keeps the span of the local
     public static bool IsFrameAccess(MemberAccessExpressionSyntax access) =>
-        access.Expression is IdentifierNameSyntax { Identifier.ValueText: GSharpInternalNames.StateMachine.Context };
+        access.Expression is IdentifierNameSyntax { Identifier.ValueText: CuriusInternalNames.StateMachine.Context };
 
     /// <summary>
     /// Whether <paramref name="expression"/> reads a property that returns a <c>ref</c>. Its getter may pick the
@@ -132,7 +132,7 @@ internal static class MemberEffects
         expression.UnwrapParentheses() is IdentifierNameSyntax or MemberAccessExpressionSyntax &&
         model.GetSymbol(expression.UnwrapParentheses()) is IPropertySymbol { ReturnsByRef: true };
 
-    // A computed property (with accessor bodies) of a user struct that G# defines on the device
+    // A computed property (with accessor bodies) of a user struct that Curius defines on the device
     public static bool IsUserAccessorProperty(IPropertySymbol property) =>
         property.ContainingType is { } containingType &&
         EmittedUserTypes.IsEmittedUserType(containingType) &&

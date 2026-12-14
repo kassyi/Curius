@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class SuspendingCallInLocalFunctionKernels
 {
@@ -13,7 +13,7 @@ public static partial class SuspendingCallInLocalFunctionKernels
     {
         buffer[ThreadIndex.X] = BroadcastTwice(buffer[ThreadIndex.X]);
 
-        // GSH0062: a local function body is not part of the kernel state machine
+        // CURI0062: a local function body is not part of the kernel state machine
         static int BroadcastTwice(int value) => Broadcast(Broadcast(value));
     }
 }

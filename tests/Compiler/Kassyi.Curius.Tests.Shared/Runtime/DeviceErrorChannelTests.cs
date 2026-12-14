@@ -1,36 +1,36 @@
 using System.Collections.Immutable;
 using System.Text.RegularExpressions;
-using Kassyi.GSharp.Compiler.ErrorSites;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Naming;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.ErrorSites;
+using Kassyi.Curius.Compiler.Transpiler.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Naming;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Verifies the device runtime error channel and CPU/GPU exception parity (#729).
 /// </summary>
 public partial class DeviceErrorChannelTests
 {
-    public static TheoryData<GSharpErrorCode, Type> AllErrorCodesAndExceptionTypes() =>
+    public static TheoryData<CuriusErrorCode, Type> AllErrorCodesAndExceptionTypes() =>
         new()
         {
-            { GSharpErrorCode.NotSupported, typeof(NotSupportedException) },
-            { GSharpErrorCode.InvalidOperation, typeof(InvalidOperationException) },
-            { GSharpErrorCode.IndexOutOfRange, typeof(IndexOutOfRangeException) },
-            { GSharpErrorCode.ArgumentOutOfRange, typeof(ArgumentOutOfRangeException) },
-            { GSharpErrorCode.Argument, typeof(ArgumentException) },
-            { GSharpErrorCode.NullReference, typeof(NullReferenceException) },
-            { GSharpErrorCode.DivideByZero, typeof(DivideByZeroException) },
-            { GSharpErrorCode.Overflow, typeof(OverflowException) },
-            { GSharpErrorCode.DataRace, typeof(InvalidOperationException) },
-            { GSharpErrorCode.SwitchExpression, typeof(SwitchExpressionException) }
+            { CuriusErrorCode.NotSupported, typeof(NotSupportedException) },
+            { CuriusErrorCode.InvalidOperation, typeof(InvalidOperationException) },
+            { CuriusErrorCode.IndexOutOfRange, typeof(IndexOutOfRangeException) },
+            { CuriusErrorCode.ArgumentOutOfRange, typeof(ArgumentOutOfRangeException) },
+            { CuriusErrorCode.Argument, typeof(ArgumentException) },
+            { CuriusErrorCode.NullReference, typeof(NullReferenceException) },
+            { CuriusErrorCode.DivideByZero, typeof(DivideByZeroException) },
+            { CuriusErrorCode.Overflow, typeof(OverflowException) },
+            { CuriusErrorCode.DataRace, typeof(InvalidOperationException) },
+            { CuriusErrorCode.SwitchExpression, typeof(SwitchExpressionException) }
         };
 
     [Theory]
@@ -38,21 +38,21 @@ public partial class DeviceErrorChannelTests
     [Scenario(TestScenario.SadPath)]
     [MemberData(nameof(AllErrorCodesAndExceptionTypes))]
     public void ErrorMapper_AllErrorCodes_MapsToStandardExceptionsWithMetadata(
-        GSharpErrorCode code,
+        CuriusErrorCode code,
         Type expectedExceptionType)
     {
-        var moduleId = GSharpErrorMapper.RegisterErrorSites(
+        var moduleId = CuriusErrorMapper.RegisterErrorSites(
             $"test-module-{code}",
             [
-                new GSharpErrorSite(1u, "MyKernels.cu.cs", 42, 13, "MyKernel", $"Custom error for {code}")
+                new CuriusErrorSite(1u, "MyKernels.cu.cs", 42, 13, "MyKernel", $"Custom error for {code}")
             ]);
 
-        var packedThread = GSharpErrorMapper.PackThreadIndex(7, 3, 1);
+        var packedThread = CuriusErrorMapper.PackThreadIndex(7, 3, 1);
         var innerCuda = new CudaException(CUresult.CudaErrorIllegalInstruction);
 
-        var slot = new GSharpDeviceErrorSlot
+        var slot = new CuriusDeviceErrorSlot
         {
-            Code = (uint)code | GSharpErrorMapper.CompletionBit,
+            Code = (uint)code | CuriusErrorMapper.CompletionBit,
             SiteId = 1u,
             ModuleId = moduleId,
             ThreadLinear = packedThread,
@@ -60,42 +60,42 @@ public partial class DeviceErrorChannelTests
             BlockYZ = 4u | (1u << 16)
         };
 
-        var ex = GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerCuda);
+        var ex = CuriusErrorMapper.CreateExceptionFromSlot(in slot, innerCuda);
 
         Assert.IsType(expectedExceptionType, ex);
         Assert.Same(innerCuda, ex.InnerException);
         Assert.Contains($"Custom error for {code} in MyKernel at MyKernels.cu.cs(42,13) in thread (7,3,1) of block (2,4,1)", ex.Message);
-        Assert.Equal(code.ToString(), ex.Data["GSharp.ErrorCode"]);
-        Assert.Equal("MyKernel", ex.Data["GSharp.MemberName"]);
-        Assert.Equal("MyKernels.cu.cs(42,13)", ex.Data["GSharp.SourceLocation"]);
-        Assert.Equal("(7,3,1)", ex.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(2,4,1)", ex.Data["GSharp.BlockIndex"]);
-        Assert.Equal(nameof(CUresult.CudaErrorIllegalInstruction), ex.Data["GSharp.CudaError"]);
+        Assert.Equal(code.ToString(), ex.Data["Curius.ErrorCode"]);
+        Assert.Equal("MyKernel", ex.Data["Curius.MemberName"]);
+        Assert.Equal("MyKernels.cu.cs(42,13)", ex.Data["Curius.SourceLocation"]);
+        Assert.Equal("(7,3,1)", ex.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(2,4,1)", ex.Data["Curius.BlockIndex"]);
+        Assert.Equal(nameof(CUresult.CudaErrorIllegalInstruction), ex.Data["Curius.CudaError"]);
     }
 
     [Theory]
     [Category(TestCategory.Runtime)]
     [Scenario(TestScenario.SadPath)]
-    [InlineData(GSharpErrorCode.ArgumentNull, typeof(ArgumentNullException), "Value cannot be null.", "array")]
-    [InlineData(GSharpErrorCode.Argument, typeof(ArgumentException), "Destination is too short.", "destination")]
-    [InlineData(GSharpErrorCode.ArgumentOutOfRange, typeof(ArgumentOutOfRangeException), "Count is out.", "count")]
+    [InlineData(CuriusErrorCode.ArgumentNull, typeof(ArgumentNullException), "Value cannot be null.", "array")]
+    [InlineData(CuriusErrorCode.Argument, typeof(ArgumentException), "Destination is too short.", "destination")]
+    [InlineData(CuriusErrorCode.ArgumentOutOfRange, typeof(ArgumentOutOfRangeException), "Count is out.", "count")]
     public void ErrorMapper_ArgumentErrorNamingAParameter_SetsParamNameOnceInTheMessage(
-        GSharpErrorCode code,
+        CuriusErrorCode code,
         Type expectedExceptionType,
         string text,
         string parameter)
     {
-        var moduleId = GSharpErrorMapper.RegisterErrorSites(
+        var moduleId = CuriusErrorMapper.RegisterErrorSites(
             $"test-module-param-{code}",
-            [new GSharpErrorSite(2u, "MyKernels.cu.cs", 7, 3, "MyKernel", $"{text} (Parameter '{parameter}')")]);
-        var slot = new GSharpDeviceErrorSlot
+            [new CuriusErrorSite(2u, "MyKernels.cu.cs", 7, 3, "MyKernel", $"{text} (Parameter '{parameter}')")]);
+        var slot = new CuriusDeviceErrorSlot
         {
-            Code = (uint)code | GSharpErrorMapper.CompletionBit,
+            Code = (uint)code | CuriusErrorMapper.CompletionBit,
             SiteId = 2u,
             ModuleId = moduleId,
         };
 
-        var ex = Assert.IsAssignableFrom<ArgumentException>(GSharpErrorMapper.CreateExceptionFromSlot(in slot));
+        var ex = Assert.IsAssignableFrom<ArgumentException>(CuriusErrorMapper.CreateExceptionFromSlot(in slot));
 
         Assert.IsType(expectedExceptionType, ex);
         Assert.Equal(parameter, ex.ParamName);
@@ -113,13 +113,13 @@ public partial class DeviceErrorChannelTests
     {
         foreach (var message in ArgumentExceptionMessages.All)
         {
-            var slot = new GSharpDeviceErrorSlot
+            var slot = new CuriusDeviceErrorSlot
             {
-                Code = (uint)GSharpErrorCode.ArgumentOutOfRange | GSharpErrorMapper.CompletionBit,
-                SiteId = GSharpErrorMapper.ComputeBuiltinMessageId(message),
+                Code = (uint)CuriusErrorCode.ArgumentOutOfRange | CuriusErrorMapper.CompletionBit,
+                SiteId = CuriusErrorMapper.ComputeBuiltinMessageId(message),
             };
 
-            var ex = Assert.IsType<ArgumentOutOfRangeException>(GSharpErrorMapper.CreateExceptionFromSlot(in slot));
+            var ex = Assert.IsType<ArgumentOutOfRangeException>(CuriusErrorMapper.CreateExceptionFromSlot(in slot));
 
             Assert.NotNull(ex.ParamName);
             Assert.Contains(ex.ParamName, message);
@@ -136,7 +136,7 @@ public partial class DeviceErrorChannelTests
     {
         // C++ text has no syntax tree: the literals of the prelude that name a parameter are read from the file
         var text = File.ReadAllText(
-            RepositoryPaths.Combine("src", "Compiler", "Kassyi.GSharp.Compiler", preludeFile));
+            RepositoryPaths.Combine("src", "Compiler", "Kassyi.Curius.Compiler", preludeFile));
 #pragma warning disable RS0030 // C++ text of the prelude has no syntax tree
         var literals = Regex.Matches(text, @"""((?:[^""\\]|\\.)*\(Parameter '[^']*'\))""");
 #pragma warning restore RS0030
@@ -144,13 +144,13 @@ public partial class DeviceErrorChannelTests
 
         foreach (var literal in literals.Select(static m => m.Groups[1].Value))
         {
-            var slot = new GSharpDeviceErrorSlot
+            var slot = new CuriusDeviceErrorSlot
             {
-                Code = (uint)GSharpErrorCode.ArgumentOutOfRange | GSharpErrorMapper.CompletionBit,
-                SiteId = GSharpErrorMapper.ComputeBuiltinMessageId(literal),
+                Code = (uint)CuriusErrorCode.ArgumentOutOfRange | CuriusErrorMapper.CompletionBit,
+                SiteId = CuriusErrorMapper.ComputeBuiltinMessageId(literal),
             };
 
-            var ex = Assert.IsType<ArgumentOutOfRangeException>(GSharpErrorMapper.CreateExceptionFromSlot(in slot));
+            var ex = Assert.IsType<ArgumentOutOfRangeException>(CuriusErrorMapper.CreateExceptionFromSlot(in slot));
 
             Assert.True(ex.ParamName is not null, $"The mapper does not know \"{literal}\" of {preludeFile}");
         }
@@ -161,12 +161,12 @@ public partial class DeviceErrorChannelTests
     [Scenario(TestScenario.Boundary)]
     public void ErrorMapper_ArgumentErrorWithoutAParameter_HasNoParamName()
     {
-        var slot = new GSharpDeviceErrorSlot
+        var slot = new CuriusDeviceErrorSlot
         {
-            Code = (uint)GSharpErrorCode.ArgumentOutOfRange | GSharpErrorMapper.CompletionBit,
+            Code = (uint)CuriusErrorCode.ArgumentOutOfRange | CuriusErrorMapper.CompletionBit,
         };
 
-        var ex = Assert.IsType<ArgumentOutOfRangeException>(GSharpErrorMapper.CreateExceptionFromSlot(in slot));
+        var ex = Assert.IsType<ArgumentOutOfRangeException>(CuriusErrorMapper.CreateExceptionFromSlot(in slot));
 
         Assert.Null(ex.ParamName);
     }
@@ -177,17 +177,17 @@ public partial class DeviceErrorChannelTests
     public void ErrorMapper_MessageEndingInAnEmptyParameterName_KeepsItsText()
     {
         // new ArgumentException(message, "") drops the suffix, so an empty name must not be taken from the text
-        var moduleId = GSharpErrorMapper.RegisterErrorSites(
+        var moduleId = CuriusErrorMapper.RegisterErrorSites(
             "test-module-empty-param-name",
-            [new GSharpErrorSite(3u, "MyKernels.cu.cs", 9, 1, "MyKernel", "Destination is too short. (Parameter '')")]);
-        var slot = new GSharpDeviceErrorSlot
+            [new CuriusErrorSite(3u, "MyKernels.cu.cs", 9, 1, "MyKernel", "Destination is too short. (Parameter '')")]);
+        var slot = new CuriusDeviceErrorSlot
         {
-            Code = (uint)GSharpErrorCode.Argument | GSharpErrorMapper.CompletionBit,
+            Code = (uint)CuriusErrorCode.Argument | CuriusErrorMapper.CompletionBit,
             SiteId = 3u,
             ModuleId = moduleId,
         };
 
-        var ex = Assert.IsType<ArgumentException>(GSharpErrorMapper.CreateExceptionFromSlot(in slot));
+        var ex = Assert.IsType<ArgumentException>(CuriusErrorMapper.CreateExceptionFromSlot(in slot));
 
         Assert.Null(ex.ParamName);
         Assert.Contains("(Parameter '')", ex.Message);
@@ -196,26 +196,26 @@ public partial class DeviceErrorChannelTests
     [Theory]
     [Category(TestCategory.Runtime)]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(GSharpErrorCode.Argument, true)]
-    [InlineData(GSharpErrorCode.ArgumentOutOfRange, false)]
-    [InlineData(GSharpErrorCode.ArgumentNull, false)]
+    [InlineData(CuriusErrorCode.Argument, true)]
+    [InlineData(CuriusErrorCode.ArgumentOutOfRange, false)]
+    [InlineData(CuriusErrorCode.ArgumentNull, false)]
     public void ErrorMapper_ArgumentErrorWithAnInnerException_KeepsParamNameOnlyWhereTheConstructorTakesBoth(
-        GSharpErrorCode code,
+        CuriusErrorCode code,
         bool keepsParamName)
     {
         // ArgumentException(message, paramName, innerException) exists; the other two types have no such constructor
-        var moduleId = GSharpErrorMapper.RegisterErrorSites(
+        var moduleId = CuriusErrorMapper.RegisterErrorSites(
             $"test-module-param-inner-{code}",
-            [new GSharpErrorSite(4u, "MyKernels.cu.cs", 11, 5, "MyKernel", "Bad value. (Parameter 'count')")]);
-        var slot = new GSharpDeviceErrorSlot
+            [new CuriusErrorSite(4u, "MyKernels.cu.cs", 11, 5, "MyKernel", "Bad value. (Parameter 'count')")]);
+        var slot = new CuriusDeviceErrorSlot
         {
-            Code = (uint)code | GSharpErrorMapper.CompletionBit,
+            Code = (uint)code | CuriusErrorMapper.CompletionBit,
             SiteId = 4u,
             ModuleId = moduleId,
         };
         var inner = new InvalidOperationException("inner");
 
-        var ex = Assert.IsAssignableFrom<ArgumentException>(GSharpErrorMapper.CreateExceptionFromSlot(in slot, inner));
+        var ex = Assert.IsAssignableFrom<ArgumentException>(CuriusErrorMapper.CreateExceptionFromSlot(in slot, inner));
 
         Assert.Equal(keepsParamName ? "count" : null, ex.ParamName);
         Assert.Contains("(Parameter 'count')", ex.Message);
@@ -227,11 +227,11 @@ public partial class DeviceErrorChannelTests
     [Scenario(TestScenario.HappyPath)]
     public void CoordinatePacking_ThreeDimensionalCoordinates_PacksAndUnpacksCoordinates()
     {
-        var packedThread = GSharpErrorMapper.PackThreadIndex(511, 15, 3);
-        Assert.Equal((511, 15, 3), GSharpErrorMapper.UnpackThreadIndex(packedThread));
+        var packedThread = CuriusErrorMapper.PackThreadIndex(511, 15, 3);
+        Assert.Equal((511, 15, 3), CuriusErrorMapper.UnpackThreadIndex(packedThread));
 
-        Assert.Equal((4, 9, 3), GSharpErrorMapper.UnpackBlockIndex(4u, 9u | (3u << 16)));
-        Assert.Equal((int.MaxValue, 65535, 65535), GSharpErrorMapper.UnpackBlockIndex(0x7FFFFFFFu, 0xFFFFFFFFu));
+        Assert.Equal((4, 9, 3), CuriusErrorMapper.UnpackBlockIndex(4u, 9u | (3u << 16)));
+        Assert.Equal((int.MaxValue, 65535, 65535), CuriusErrorMapper.UnpackBlockIndex(0x7FFFFFFFu, 0xFFFFFFFFu));
     }
 
     [Fact]
@@ -252,12 +252,12 @@ public partial class DeviceErrorChannelTests
 
         using var writer = new SourceWriter();
         ErrorSiteTable.AppendTrapSiteCall(writer, "DivideByZero", id1);
-        Assert.Equal($"__gsharp_trap_site(GSharpErrorCode::DivideByZero, {id1}u)", writer.ToString());
+        Assert.Equal($"__curius_trap_site(CuriusErrorCode::DivideByZero, {id1}u)", writer.ToString());
 
-        var gsymRecords = new List<GSharpNameEncoding.SymbolErrorSiteRecord>();
+        var csymRecords = new List<CuriusNameEncoding.SymbolErrorSiteRecord>();
         foreach (var entry in table.Entries)
         {
-            gsymRecords.Add(new GSharpNameEncoding.SymbolErrorSiteRecord(
+            csymRecords.Add(new CuriusNameEncoding.SymbolErrorSiteRecord(
                 entry.SiteId,
                 entry.File,
                 entry.Line,
@@ -266,14 +266,14 @@ public partial class DeviceErrorChannelTests
                 entry.DefaultMessage));
         }
 
-        const string bodySource = "extern \"C\" __global__ void __gsharp_k_SampleKernel() {}\n";
-        var gsymContent = GSharpNameEncoding.BuildSymbolFileContent(bodySource, "Cuda", errorSites: gsymRecords);
-        var expectedHash = GSharpNameEncoding.ComputeSourceHash(bodySource);
-        var parsed = GSharpNameEncoding.ParseErrorSitesFromSymbolFile(gsymContent, expectedHash);
+        const string bodySource = "extern \"C\" __global__ void __curius_k_SampleKernel() {}\n";
+        var csymContent = CuriusNameEncoding.BuildSymbolFileContent(bodySource, "Cuda", errorSites: csymRecords);
+        var expectedHash = CuriusNameEncoding.ComputeSourceHash(bodySource);
+        var parsed = CuriusNameEncoding.ParseErrorSitesFromSymbolFile(csymContent, expectedHash);
 
         Assert.Equal(2, parsed.Count);
-        Assert.Equal(new GSharpNameEncoding.SymbolErrorSiteRecord(id1, "Sample.cu.cs", 10, 5, "SampleKernel", "Attempted to divide by zero."), parsed[id1]);
-        Assert.Equal(new GSharpNameEncoding.SymbolErrorSiteRecord(id2, "Sample.cu.cs", 20, 9, "HelperMethod", "Index was outside the bounds of the array."), parsed[id2]);
+        Assert.Equal(new CuriusNameEncoding.SymbolErrorSiteRecord(id1, "Sample.cu.cs", 10, 5, "SampleKernel", "Attempted to divide by zero."), parsed[id1]);
+        Assert.Equal(new CuriusNameEncoding.SymbolErrorSiteRecord(id2, "Sample.cu.cs", 20, 9, "HelperMethod", "Index was outside the bounds of the array."), parsed[id2]);
     }
 
     [Fact]
@@ -460,7 +460,7 @@ public partial class DeviceErrorChannelTests
             "Cuda",
             new Dictionary<string, string>
             {
-                ["build_property.GSharpCheckedBuild"] = isCheckedBuild ? "true" : "false"
+                ["build_property.CuriusCheckedBuild"] = isCheckedBuild ? "true" : "false"
             });
 
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
@@ -482,16 +482,16 @@ public partial class DeviceErrorChannelTests
         // The managed-array launcher reads the device error record of its own launch in every build; the Ptr launcher
         // only where it synchronizes, in the checked build. Both take an epoch for the launch and pass it last; a
         // launcher that reads its record owns the epoch until it does, and releases it in its finally block.
-        const string Records = "global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords.";
+        const string Records = "global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.";
         int readers = isCheckedBuild ? 2 : 1;
         Assert.Equal(isCheckedBuild ? 2 : 0,
-            Count(wrapperText, $"{Records}SynchronizeAndThrowIfLaunchError(hStream, __gsharp_epoch);"));
-        Assert.Equal(isCheckedBuild ? 0 : 1, Count(wrapperText, $"{Records}ThrowIfLaunchError(__gsharp_epoch);"));
-        Assert.Equal(readers, Count(wrapperText, $"{Records}ReleaseLaunchEpoch(__gsharp_epoch);"));
+            Count(wrapperText, $"{Records}SynchronizeAndThrowIfLaunchError(hStream, __curius_epoch);"));
+        Assert.Equal(isCheckedBuild ? 0 : 1, Count(wrapperText, $"{Records}ThrowIfLaunchError(__curius_epoch);"));
+        Assert.Equal(readers, Count(wrapperText, $"{Records}ReleaseLaunchEpoch(__curius_epoch);"));
         Assert.DoesNotContain("ThrowIfDeviceError", wrapperText);
-        Assert.Equal(readers, Count(wrapperText, $"uint __gsharp_epoch = {Records}NextLaunchEpoch(hStream, true);"));
+        Assert.Equal(readers, Count(wrapperText, $"uint __curius_epoch = {Records}NextLaunchEpoch(hStream, true);"));
         Assert.Equal(2 - readers,
-            Count(wrapperText, $"uint __gsharp_epoch = {Records}NextLaunchEpoch(hStream, false);"));
+            Count(wrapperText, $"uint __curius_epoch = {Records}NextLaunchEpoch(hStream, false);"));
 
         static int Count(string text, string part) => text.Split(part).Length - 1;
     }

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>One struct definition or <c>Dispose</c> definition, with the includes that writing it required.</summary>
 /// <param name="Type">The struct.</param>

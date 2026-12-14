@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// CS8500 (a pointer to, the address of or the size of a managed type), which the generated launchers and unsafe

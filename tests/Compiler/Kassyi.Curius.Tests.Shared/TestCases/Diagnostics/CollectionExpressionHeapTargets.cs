@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace CollectionExpressionHeapTargetsTest
 {
@@ -127,7 +127,7 @@ namespace CollectionExpressionHeapTargetsTest
             o[t] = s;
         }
 
-        // The targets that are not a class or an interface: no GSH0001
+        // The targets that are not a class or an interface: no CURI0001
         [GpuKernel]
         [SkipSnapshotConsistency("Diagnostics case")]
         public static void StorageAndBuilderKernel(int[] o)

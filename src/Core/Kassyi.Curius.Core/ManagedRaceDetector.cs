@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>Finds the place of a site of the race detector by its number.</summary>
 /// <param name="site">The site number.</param>
@@ -325,7 +325,7 @@ internal sealed class ManagedRaceDetector
     /// <param name="address">The address.</param>
     /// <param name="size">The size of the operand in bytes.</param>
     /// <param name="family">The kind of the operation; <see cref="ManagedRaceAtomicFamily.Load"/> is an atomic read.</param>
-    /// <param name="operand">The operand as the entry <see cref="ManagedGpuContext.__gsharp_race_atomic"/> takes it.</param>
+    /// <param name="operand">The operand as the entry <see cref="ManagedGpuContext.__curius_race_atomic"/> takes it.</param>
     /// <param name="operand2">The second operand of a compare-and-swap.</param>
     /// <param name="usesResult">Whether the code uses the value that the operation returns.</param>
     /// <param name="site">The site of the operation.</param>

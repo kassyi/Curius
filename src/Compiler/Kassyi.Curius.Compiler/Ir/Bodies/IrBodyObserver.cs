@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Bodies;
+namespace Kassyi.Curius.Compiler.Ir.Bodies;
 
 /// <summary>Receives the time of each stage of the IR body pipeline, for a benchmark.</summary>
 internal abstract class IrBodyObserver

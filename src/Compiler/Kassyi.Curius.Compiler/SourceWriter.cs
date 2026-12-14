@@ -1,7 +1,7 @@
 // StringBuilder is banned in the code that emits source so that it goes through this writer; this is the one writer that owns one.
 #pragma warning disable RS0030
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>A zero-allocation writer that builds source text using a pooled thread-static <see cref="StringBuilder"/>.</summary>
 #pragma warning disable IDE0051 // Justification: Library methods for Source Generators
@@ -292,7 +292,7 @@ public readonly struct SourceWriter : IDisposable, IEquatable<SourceWriter>
         new(this, id, reason, condition);
 
     /// <summary>Name recorded in the <c>GeneratedCodeAttribute</c> of generated types.</summary>
-    public const string GeneratorName = "Kassyi.GSharp.Compiler";
+    public const string GeneratorName = "Kassyi.Curius.Compiler";
 
     /// <summary>Version recorded in the <c>GeneratedCodeAttribute</c> of generated types.</summary>
     public const string GeneratorVersion = "1.0.0.0";

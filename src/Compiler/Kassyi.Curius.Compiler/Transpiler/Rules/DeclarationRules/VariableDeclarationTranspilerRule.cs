@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.DeclarationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.DeclarationRules;
 
 /// <summary>
 /// Transpiles C# variable declaration syntax nodes into target dialect variable definitions,
@@ -93,12 +93,12 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
     {
         if (GpuCodeConstraints.IsString(typeSymbol))
         {
-            context.Reporter.Fail(GSharpDiagnostics.StringNotSupported, typeSyntax);
+            context.Reporter.Fail(CuriusDiagnostics.StringNotSupported, typeSyntax);
         }
 
         if (GpuCodeConstraints.IsFunctionPointer(typeSymbol))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, typeSyntax, typeSyntax.Kind().ToString());
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, typeSyntax, typeSyntax.Kind().ToString());
         }
 
         StructOrdering.RegisterUsedStructIfApplicable(typeSymbol, ref context);
@@ -263,7 +263,7 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
         }
     }
 
-    // fixed (T* p = a) or fixed (T* p = &a[i]) where a holds a [GpuReadOnly] array: the device holds a as a GSharpArray
+    // fixed (T* p = a) or fixed (T* p = &a[i]) where a holds a [GpuReadOnly] array: the device holds a as a CuriusArray
     // of const elements, so the pointer points at const T (C# forbids nothing here, and a write through the pointer is
     // already a write to a read-only array)
     private static bool PinsReadOnlyArray(VariableDeclaratorSyntax variable, ref TranspileContext context)
@@ -283,7 +283,7 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
         return HoldsReadOnlyArray(pinned, ref context);
     }
 
-    // Whether the device holds the array of expression as a GSharpArray of const elements: a [GpuReadOnly] parameter,
+    // Whether the device holds the array of expression as a CuriusArray of const elements: a [GpuReadOnly] parameter,
     // field or property, or a var local initialized from one (auto keeps the const elements)
     private static bool HoldsReadOnlyArray(ExpressionSyntax expression, ref TranspileContext context)
     {
@@ -360,7 +360,7 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
                 context.Query.SemanticModel.Compilation,
                 out var iteratorDecl))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, declarator, IteratorInliner.IteratorWithoutBody);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, declarator, IteratorInliner.IteratorWithoutBody);
             return;
         }
 
@@ -500,7 +500,7 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
         if (GpuCodeConstraints.GetStackArrayShapeProblem(variable.Initializer.Value, typeSymbol,
                 context.Query.SemanticModel) is { } problem)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, variable.Initializer.Value, problem);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, variable.Initializer.Value, problem);
             return true;
         }
 
@@ -511,7 +511,7 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
         }
 
         // An empty span (stackalloc T[0], []) has no storage, as in Roslyn (LocalRewriter_StackAlloc), and C++ has no
-        // array of length zero: GSharpArray<T> name{}. An empty array is GSH0003 (GetStackArrayShapeProblem)
+        // array of length zero: CuriusArray<T> name{}. An empty array is CURI0003 (GetStackArrayShapeProblem)
         if (count == 0 ||
             (sizeExpr != null &&
              context.Query.SemanticModel.GetSafeConstantValue(sizeExpr) is { HasValue: true, Value: 0 }))
@@ -532,8 +532,8 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
         return TryWriteFixedSizeArray(variable, variable.Initializer.Value, elemType, isConst, sizeExpr, ref context);
     }
 
-    // int* p = stackalloc int[4];            ->  int __gsharp_stack_p[4]; int* p = __gsharp_stack_p;
-    // int* p = stackalloc int[] { 1, 2 };    ->  int __gsharp_stack_p[2]={1,2}; int* p = __gsharp_stack_p;
+    // int* p = stackalloc int[4];            ->  int __curius_stack_p[4]; int* p = __curius_stack_p;
+    // int* p = stackalloc int[] { 1, 2 };    ->  int __curius_stack_p[2]={1,2}; int* p = __curius_stack_p;
     // int* p = stackalloc int[0];            ->  int* p = nullptr;  (a zero-length array is ill-formed in C++)
     // [WHY] The array has a name of its own, so that the pointer can be incremented and assigned as in C#. A size that
     // is not a constant, or a stackalloc inside another expression (a cast), is a dynamic array size.
@@ -542,7 +542,7 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
     {
         if (!ResumeLocals.TryGetStackAllocLength(value, context.Query.SemanticModel, out var length, out var unsupported))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, unsupported ?? value, GpuCodeConstraints.DynamicArraySize);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, unsupported ?? value, GpuCodeConstraints.DynamicArraySize);
             return;
         }
 
@@ -593,7 +593,7 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
 
         if (!GpuCodeConstraints.IsConstantArraySize(sizeExpr, context.Query.SemanticModel))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, sizeExpr, GpuCodeConstraints.DynamicArraySize);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, sizeExpr, GpuCodeConstraints.DynamicArraySize);
             return true;
         }
 

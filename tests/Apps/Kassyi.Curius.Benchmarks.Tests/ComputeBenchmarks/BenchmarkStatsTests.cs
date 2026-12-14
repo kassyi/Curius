@@ -1,5 +1,5 @@
 
-namespace Henicos.Benchmarks.Tests.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.Tests.ComputeBenchmarks;
 
 [Category(TestCategory.Unit)]
 public class BenchmarkStatsTests

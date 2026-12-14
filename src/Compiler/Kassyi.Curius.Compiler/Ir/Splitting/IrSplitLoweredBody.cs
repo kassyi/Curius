@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// The result of <see cref="IrSplitLowering.Apply"/>: the body with every statement's split plan applied, and the

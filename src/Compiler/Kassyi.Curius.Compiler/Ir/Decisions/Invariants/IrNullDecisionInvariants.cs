@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Decisions.Invariants;
+namespace Kassyi.Curius.Compiler.Ir.Decisions.Invariants;
 
 /// <summary>
 /// Checks I30 field invariants for null-check, store, null-test, coalesce, and member decisions (#1561).

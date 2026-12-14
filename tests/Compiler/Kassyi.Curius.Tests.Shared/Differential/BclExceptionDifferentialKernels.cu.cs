@@ -1,9 +1,9 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Two-field value type used to verify <c>Nullable&lt;T&gt;.Value</c> and <c>GetValueOrDefault()</c> on user-defined

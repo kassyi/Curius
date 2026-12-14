@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 // Gotos to the inner label of chained labels whose states are split by a barrier: one that crosses the barrier or a call
-// that suspends is GSH0040's alone; one that crosses only a warp collective stays GSH0121's though the method has a
+// that suspends is CURI0040's alone; one that crosses only a warp collective stays CURI0121's though the method has a
 // barrier elsewhere
 [SkipSnapshotConsistency("Sad Path")]
 public static partial class ChainedLabelGotoBarrierKernels

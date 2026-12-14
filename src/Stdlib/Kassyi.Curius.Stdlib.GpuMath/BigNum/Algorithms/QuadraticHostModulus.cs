@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// The host stage of <see cref="FermatAlgorithm"/>, <c>E &lt;= 31</c>: <c>N = 2^(2E+1) - 2^E + 11 &lt; 2^63</c>, residues

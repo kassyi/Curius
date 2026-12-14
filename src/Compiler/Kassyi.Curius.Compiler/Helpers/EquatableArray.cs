@@ -1,6 +1,6 @@
 using System.Collections;
 
-namespace Kassyi.GSharp.Compiler.Helpers;
+namespace Kassyi.Curius.Compiler.Helpers;
 
 /// <summary>
 /// A wrapper for ImmutableArray that implements value equality.

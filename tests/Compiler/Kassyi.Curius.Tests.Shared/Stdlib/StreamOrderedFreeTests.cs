@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
 /// <summary>
 /// Validates that device memory released with a stream is freed in stream order (<c>cuMemFreeAsync</c>) instead of

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Classifies C# types for emission to target C++, determining whether a type has a direct C++ type

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>The residues a squaring chain keeps, each in its own register of an <see cref="ISquaringModulus"/>.</summary>
 internal enum SquaringRegister

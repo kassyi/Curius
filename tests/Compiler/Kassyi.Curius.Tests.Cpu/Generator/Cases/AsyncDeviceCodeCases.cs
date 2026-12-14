@@ -2,9 +2,9 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases
+namespace Kassyi.Curius.Tests.TestCases
 {
     public struct EmptyTask;
 
@@ -203,7 +203,7 @@ namespace Kassyi.GSharp.Tests.TestCases
         [GpuKernel]
         public static void AwaitKernel(int[] o) { int t = ThreadIndex.X; o[t] = AwaitFunction(t).Value; }
 
-#pragma warning disable GSH0046
+#pragma warning disable CURI0046
         [GpuDeviceFunction]
         [AsyncMethodBuilder(typeof(EmptyTaskBuilder))]
         public static async EmptyTask PragmaSuspendingFunction(int t) { Warp.ActiveMask(); }
@@ -211,7 +211,7 @@ namespace Kassyi.GSharp.Tests.TestCases
         [GpuDeviceFunction]
         [AsyncMethodBuilder(typeof(EmptyTaskBuilder))]
         public static async EmptyTask PragmaPlainFunction(int t) { }
-#pragma warning restore GSH0046
+#pragma warning restore CURI0046
 
         [GpuKernel]
         public static void PragmaKernel(int[] o) { int t = ThreadIndex.X; PragmaSuspendingFunction(t); PragmaPlainFunction(t); o[t] = t; }
@@ -242,14 +242,14 @@ namespace Kassyi.GSharp.Tests.TestCases
         [GpuKernel]
         public static void PartialMacroKernel(int[] o) { int t = ThreadIndex.X; o[t] = PartialMacroFunction(t).Started; }
 
-        // A function that suspends and awaits: one GSH0046, at its name
+        // A function that suspends and awaits: one CURI0046, at its name
         [GpuDeviceFunction]
         public static async ValTask<int> AwaitSuspendingFunction(int t) { Warp.ActiveMask(); int x = await new ReadyAwaitable(); return t + x; }
 
         [GpuKernel]
         public static void AwaitSuspendingKernel(int[] o) { int t = ThreadIndex.X; o[t] = AwaitSuspendingFunction(t).Value; }
 
-        // What the transpiler finds in the body of an async function is reported besides GSH0046: GSH0003 at the await using
+        // What the transpiler finds in the body of an async function is reported besides CURI0046: CURI0003 at the await using
         [GpuDeviceFunction]
         public static async ValTask<int> AwaitUsingFunction(int t)
         {

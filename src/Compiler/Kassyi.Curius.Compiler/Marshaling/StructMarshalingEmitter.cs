@@ -1,17 +1,17 @@
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>Entry point for discovering user structs and generating their host marshaling infrastructure.</summary>
 internal static class StructMarshalingEmitter
 {
     /// <summary>The runtime type that the CUDA launcher passes to <c>Marshal_</c> as <c>deviceArrays</c>.</summary>
-    internal const string DeviceArrayRegionsType = "global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions";
+    internal const string DeviceArrayRegionsType = "global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions";
     internal const string CudaArraysParameter = "deviceArrays";
     internal const string CpuArraysParameter = "allocatedPtrs";
     internal const string MirroredHostParameter = "hostValue";
 
     /// <summary>Emits the rendered structs of a kernel class (<see cref="RenderStructs"/>).</summary>
-    /// <remarks>A struct whose <c>AotContexts</c> name is already taken gets no helpers; GSH0058 reports it.</remarks>
+    /// <remarks>A struct whose <c>AotContexts</c> name is already taken gets no helpers; CURI0058 reports it.</remarks>
     internal static void WriteStructMarshaling(SourceWriter writer, EquatableArray<StructHostSource> structs, bool isCuda)
     {
         if (structs.Length > 0)

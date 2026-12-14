@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>Floating-point divisions by a constant zero on the managed CPU path.</summary>
 [TestTarget(ExecutionTarget.CpuExecution)]

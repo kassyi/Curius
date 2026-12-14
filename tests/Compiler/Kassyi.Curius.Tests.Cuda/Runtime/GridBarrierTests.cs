@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// The CUDA grid barrier (<c>Gpu.SyncGrid</c>): once a thread of the launch failed, every block leaves the barrier
@@ -80,7 +80,7 @@ public sealed class GridBarrierTests
                 blockDimX: BlockSize)));
         var ex = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
-        Assert.Equal("(5,0,0)", ex.Data["GSharp.ThreadIndex"]);
+        Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
         Assert.All(result, static value => Assert.Equal(Untouched, value));
     }
 
@@ -179,7 +179,7 @@ public sealed class GridBarrierTests
                 blockDimX: BlockSize)));
         var ex = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
-        Assert.Equal("(1,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal("(1,0,0)", ex.Data["Curius.BlockIndex"]);
         Assert.Null(ex.InnerException);
         // The barrier never completes, so no thread writes after it
         Assert.All(result, static value => Assert.Equal(Untouched, value));
@@ -201,7 +201,7 @@ public sealed class GridBarrierTests
                 blockDimX: BlockSize)));
         var ex = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
-        Assert.Equal("(5,0,0)", ex.Data["GSharp.ThreadIndex"]);
+        Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
         Assert.All(result, static value => Assert.Equal(Untouched, value));
     }
 

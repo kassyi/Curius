@@ -2,9 +2,9 @@
 using System;
 using System.Collections.Immutable;
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>Struct fields of array-like types other than arrays, and their nullable forms (#1267, #1115).</summary>
 public struct ArrayViewFields

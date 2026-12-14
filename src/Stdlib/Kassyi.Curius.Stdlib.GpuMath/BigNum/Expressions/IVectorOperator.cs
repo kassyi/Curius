@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// A vector node of GpuMath with vector inputs, evaluated by <see cref="VectorWalk"/>: the node says which inputs it

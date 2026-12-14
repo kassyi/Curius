@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 #if !NET8_0_OR_GREATER
 namespace System.Runtime.CompilerServices
@@ -19,7 +19,7 @@ namespace System.Runtime.CompilerServices
 }
 #endif
 
-namespace Kassyi.GSharp.Tests.Shared.Core
+namespace Kassyi.Curius.Tests.Shared.Core
 {
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]

@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
-using static Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms.FermatTestMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using static Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms.FermatTestMath;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 /// <summary>
 /// <see cref="KernelAdvancedMathHandler.Square"/> with a caller-owned <see cref="Ntt35ConvolutionLauncher.NttSquareScratch"/>,
@@ -25,7 +25,7 @@ public class KernelAdvancedMathSquareTests
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
         using var workspace = new GpuWorkspace(2 * words);
-        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
         using var scratch = Ntt35ConvolutionLauncher.NttSquareScratch.Allocate(workspace, words);
         using var result = new GpuBigUInt(workspace, 2 * words);
         var random = new Random(647 * 10_000 + words);
@@ -75,7 +75,7 @@ public class KernelAdvancedMathSquareTests
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
         using var workspace = new GpuWorkspace(2 * words);
-        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
         using var scratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * words);
         using var result = new GpuBigUInt(workspace, 2 * words);
         var random = new Random(649 * 10_000 + words);
@@ -104,7 +104,7 @@ public class KernelAdvancedMathSquareTests
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
         using var workspace = new GpuWorkspace(2 * words);
-        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
         using var scratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * words);
         using var result = new GpuBigUInt(workspace, 2 * words);
         var random = new Random(651 * 10_000 + words);
@@ -149,7 +149,7 @@ public class KernelAdvancedMathSquareTests
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
         using var workspace = new GpuWorkspace(64);
-        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
         using var scratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 32);
         using var left = new GpuBigUInt(workspace, 16);
         using var right = new GpuBigUInt(workspace, 17);
@@ -166,7 +166,7 @@ public class KernelAdvancedMathSquareTests
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
         using var workspace = new GpuWorkspace(64);
-        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
         using var scratch = Ntt35ConvolutionLauncher.NttSquareScratch.Allocate(workspace, 16);
         using var operand = new GpuBigUInt(workspace, 17);
         using var result = new GpuBigUInt(workspace, 34);

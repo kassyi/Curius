@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003: object, Delegate, MulticastDelegate and 1D arrays of them in device function parameters
+// CURI0003: object, Delegate, MulticastDelegate and 1D arrays of them in device function parameters
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class DeviceFunctionHeapObjectParameterKernels
 {
@@ -37,7 +37,7 @@ public static partial class DeviceFunctionHeapObjectParameterKernels
         output[0] = Take(5);
     }
 
-    // A kernel is reported once, as GSH0112, and not again as GSH0003
+    // A kernel is reported once, as CURI0112, and not again as CURI0003
     [GpuKernel]
     public static void ObjectParameterKernel(object o, int[] output)
     {

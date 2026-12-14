@@ -1,12 +1,12 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
+using static Kassyi.Curius.Tests.Shared.Layout.TypeLayoutTestHelper;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
 /// nvcc does not lower the alignment of a CUDA vector type (<c>__align__</c>) under <c>#pragma pack</c>, nor that of a
@@ -28,7 +28,7 @@ public class PackedVectorLayoutTests
     public void GetStructLayout_PackOneWithVector2_KeepsEightByteAlignmentOnCuda()
     {
         var compilation = RoslynTestUtility.CreateCompilation(
-            Pack1 + " public struct P { public byte A; public Kassyi.GSharp.Core.Float2 V; public int B; }");
+            Pack1 + " public struct P { public byte A; public Kassyi.Curius.Core.Float2 V; public int B; }");
         var structType = GetType(compilation, "P");
 
         var cuda = TypeLayoutCalculator.GetStructLayout(structType, s_cudaDialect);
@@ -47,7 +47,7 @@ public class PackedVectorLayoutTests
     public void GetStructLayout_PackOneHoldingVectorStruct_KeepsInnerAlignment()
     {
         var compilation = RoslynTestUtility.CreateCompilation(
-            "public struct Inner { public Kassyi.GSharp.Core.Float2 V; } " +
+            "public struct Inner { public Kassyi.Curius.Core.Float2 V; } " +
             Pack1 + " public struct P { public byte A; public Inner N; public int B; }");
 
         var cuda = TypeLayoutCalculator.GetStructLayout(GetType(compilation, "P"), s_cudaDialect);
@@ -60,7 +60,7 @@ public class PackedVectorLayoutTests
     public void GetStructLayout_PackTwoNullableFloat4_KeepsValueAlignment()
     {
         var compilation = RoslynTestUtility.CreateCompilation(
-            Pack2 + " public struct P { public byte A; public Kassyi.GSharp.Core.Float4? V; }");
+            Pack2 + " public struct P { public byte A; public Kassyi.Curius.Core.Float4? V; }");
 
         var cuda = TypeLayoutCalculator.GetStructLayout(GetType(compilation, "P"), s_cudaDialect);
 
@@ -73,7 +73,7 @@ public class PackedVectorLayoutTests
     public void GetStructLayout_PackOneWithFloat3_LowersTheAlignment()
     {
         var compilation = RoslynTestUtility.CreateCompilation(
-            Pack1 + " public struct P { public byte A; public Kassyi.GSharp.Core.Float3 V; }");
+            Pack1 + " public struct P { public byte A; public Kassyi.Curius.Core.Float3 V; }");
 
         var cuda = TypeLayoutCalculator.GetStructLayout(GetType(compilation, "P"), s_cudaDialect);
 
@@ -86,24 +86,24 @@ public class PackedVectorLayoutTests
     // that a wrong mapping cannot make the test agree with itself
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Kassyi.GSharp.Core.Float2", 8, 8)]
-    [InlineData("Kassyi.GSharp.Core.Float3", 4, 1)]
-    [InlineData("Kassyi.GSharp.Core.Float4", 16, 16)]
-    [InlineData("Kassyi.GSharp.Core.Int2", 8, 8)]
-    [InlineData("Kassyi.GSharp.Core.Int3", 4, 1)]
-    [InlineData("Kassyi.GSharp.Core.Int4", 16, 16)]
-    [InlineData("Kassyi.GSharp.Core.UInt2", 8, 8)]
-    [InlineData("Kassyi.GSharp.Core.UInt3", 4, 1)]
-    [InlineData("Kassyi.GSharp.Core.UInt4", 16, 16)]
-    [InlineData("Kassyi.GSharp.Core.Double2", 16, 16)]
-    [InlineData("Kassyi.GSharp.Core.Double3", 8, 1)]
-    [InlineData("Kassyi.GSharp.Core.Double4", 16, 16)]
-    [InlineData("Kassyi.GSharp.Core.Long2", 16, 16)]
-    [InlineData("Kassyi.GSharp.Core.Long3", 8, 1)]
-    [InlineData("Kassyi.GSharp.Core.Long4", 16, 16)]
-    [InlineData("Kassyi.GSharp.Core.ULong2", 16, 16)]
-    [InlineData("Kassyi.GSharp.Core.ULong3", 8, 1)]
-    [InlineData("Kassyi.GSharp.Core.ULong4", 16, 16)]
+    [InlineData("Kassyi.Curius.Core.Float2", 8, 8)]
+    [InlineData("Kassyi.Curius.Core.Float3", 4, 1)]
+    [InlineData("Kassyi.Curius.Core.Float4", 16, 16)]
+    [InlineData("Kassyi.Curius.Core.Int2", 8, 8)]
+    [InlineData("Kassyi.Curius.Core.Int3", 4, 1)]
+    [InlineData("Kassyi.Curius.Core.Int4", 16, 16)]
+    [InlineData("Kassyi.Curius.Core.UInt2", 8, 8)]
+    [InlineData("Kassyi.Curius.Core.UInt3", 4, 1)]
+    [InlineData("Kassyi.Curius.Core.UInt4", 16, 16)]
+    [InlineData("Kassyi.Curius.Core.Double2", 16, 16)]
+    [InlineData("Kassyi.Curius.Core.Double3", 8, 1)]
+    [InlineData("Kassyi.Curius.Core.Double4", 16, 16)]
+    [InlineData("Kassyi.Curius.Core.Long2", 16, 16)]
+    [InlineData("Kassyi.Curius.Core.Long3", 8, 1)]
+    [InlineData("Kassyi.Curius.Core.Long4", 16, 16)]
+    [InlineData("Kassyi.Curius.Core.ULong2", 16, 16)]
+    [InlineData("Kassyi.Curius.Core.ULong3", 8, 1)]
+    [InlineData("Kassyi.Curius.Core.ULong4", 16, 16)]
     [InlineData("System.Numerics.Vector2", 8, 8)]
     [InlineData("System.Numerics.Vector3", 4, 1)]
     [InlineData("System.Numerics.Vector4", 16, 16)]

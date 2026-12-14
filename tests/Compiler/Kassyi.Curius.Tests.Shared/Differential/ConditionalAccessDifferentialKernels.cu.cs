@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessExtensionMethods;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessExtensionMethods;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential
+namespace Kassyi.Curius.Tests.Shared.Differential
 {
     /// <summary>A struct read through a <c>Nullable&lt;T&gt;</c> by the null-conditional access.</summary>
     public struct ConditionalPoint
@@ -603,7 +603,7 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
 
 // Internal, so that the generator snapshot, which compiles this file next to the test assembly, sees one copy; in a
 // namespace of its own, so that the managed path has to find the extension methods of a call written in reduced form
-namespace Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessExtensionMethods
+namespace Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessExtensionMethods
 {
     internal static partial class ConditionalAccessExtensions
     {

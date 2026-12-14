@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// A type parameter of a generic intrinsic method, emitted as <c>&lt;Name&gt;</c> and

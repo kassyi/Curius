@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Removes the calls that C# removes (<see cref="RemovedCalls"/>), their arguments included, from a body that lowering

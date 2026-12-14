@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The effects of operators for <see cref="ExpressionEffects"/>: user-defined conversions, prefix and postfix

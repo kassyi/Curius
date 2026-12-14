@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Writes the comparison of a launch's arguments for overlapping memory (<see cref="LaunchAliasPlan"/>) and the
@@ -10,19 +10,19 @@ internal static class AliasGroupEmitter
 {
     private const string GroupsType = AliasRangeEmitter.GroupsType;
     private const string Aliases = AliasRangeEmitter.Aliases;
-    private const string DeviceArrays = GSharpInternalNames.Launcher.DeviceArrays;
+    private const string DeviceArrays = CuriusInternalNames.Launcher.DeviceArrays;
     private const string ImmutableCollectionsMarshalType =
         "global::System.Runtime.InteropServices.ImmutableCollectionsMarshal";
-    private const string StagingType = "global::Kassyi.GSharp.Runtime.Interop.HostAliasStaging";
-    private const string CopiesType = "global::Kassyi.GSharp.Runtime.Interop.HostAliasCopies";
-    private const string Group = GSharpInternalNames.Launcher.AliasGroup;
-    private const string Host = GSharpInternalNames.Launcher.AliasHost;
-    private const string Native = GSharpInternalNames.Launcher.AliasNative;
-    private const string Index = GSharpInternalNames.Launcher.AliasIndex;
-    private const string Handles = GSharpInternalNames.Launcher.AliasHandles;
-    private const string Held = GSharpInternalNames.Launcher.AliasHeld;
+    private const string StagingType = "global::Kassyi.Curius.Runtime.Interop.HostAliasStaging";
+    private const string CopiesType = "global::Kassyi.Curius.Runtime.Interop.HostAliasCopies";
+    private const string Group = CuriusInternalNames.Launcher.AliasGroup;
+    private const string Host = CuriusInternalNames.Launcher.AliasHost;
+    private const string Native = CuriusInternalNames.Launcher.AliasNative;
+    private const string Index = CuriusInternalNames.Launcher.AliasIndex;
+    private const string Handles = CuriusInternalNames.Launcher.AliasHandles;
+    private const string Held = CuriusInternalNames.Launcher.AliasHeld;
 
-    // HostAliasGroups? __gsharp_aliases = null;
+    // HostAliasGroups? __curius_aliases = null;
     /// <summary>Declares the groups of the launch, before the launcher's <c>try</c> block.</summary>
     public static void WriteDeclaration(SourceWriter writer, in LaunchAliasPlan plan)
     {
@@ -37,8 +37,8 @@ internal static class AliasGroupEmitter
     public static string? MemberTest(in LaunchAliasPlan plan, int parameterIndex) =>
         plan.MemberIndexOf(parameterIndex) is var index and >= 0 ? $"{Aliases}?.IsMember({index}) == true" : null;
 
-    // <pins> { __gsharp_aliases = HostAliasGroups.Find(...);
-    //   if (__gsharp_aliases != null) { __gsharp_aliases.CopyToDevice(<ranges>, hStream); [<table>] } }
+    // <pins> { __curius_aliases = HostAliasGroups.Find(...);
+    //   if (__curius_aliases != null) { __curius_aliases.CopyToDevice(<ranges>, hStream); [<table>] } }
     /// <summary>
     /// CUDA: finds the groups, allocates and fills their device regions, and records the region of each <c>T[]</c>
     /// member in the launch's <c>DeviceArrayRegions</c>, so that a struct field that holds the same array takes it.
@@ -65,8 +65,8 @@ internal static class AliasGroupEmitter
         }
     }
 
-    // __gsharp_aliases.CopyToDevice(<ranges>, hStream); [__gsharp_alias_held.AddRegions(...);]
-    // [if (__gsharp_aliases.IsMember(<k>)) __gsharp_device_arrays.AddShared(<array>, <region>);] <conversions>
+    // __curius_aliases.CopyToDevice(<ranges>, hStream); [__curius_alias_held.AddRegions(...);]
+    // [if (__curius_aliases.IsMember(<k>)) __curius_device_arrays.AddShared(<array>, <region>);] <conversions>
     private static void WriteCudaGroupRegions(SourceWriter writer, in ArraySharingPlan sharing)
     {
         var plan = sharing.Aliases;
@@ -88,7 +88,7 @@ internal static class AliasGroupEmitter
         WriteConversions(writer, plan, toDevice: true, isCuda: true);
     }
 
-    // if (__gsharp_aliases != null) { <pins> { __gsharp_aliases.CopyToHost(<ranges>, hStream); } }
+    // if (__curius_aliases != null) { <pins> { __curius_aliases.CopyToHost(<ranges>, hStream); } }
     /// <summary>CUDA: copies the groups back after the launch, pinning the arguments again.</summary>
     public static void WriteCudaCopyBack(SourceWriter writer, in ArraySharingPlan sharing)
     {
@@ -117,7 +117,7 @@ internal static class AliasGroupEmitter
         writer.AppendLineIf(plan.HasHeldArrays, $"{Held}?.Free();");
     }
 
-    // __gsharp_alias_held = new(); <the AliasHeldArrays_ call of each struct argument>; __gsharp_alias_held.Pin();
+    // __curius_alias_held = new(); <the AliasHeldArrays_ call of each struct argument>; __curius_alias_held.Pin();
     // [WHY] The arrays that the struct arguments hold are pinned for the launch and take part in the comparison as
     // whole arrays, so that a slice of one of them joins its group (#1849)
     private static void WriteHeldArrays(SourceWriter writer, in ArraySharingPlan sharing, bool isCuda)
@@ -188,13 +188,13 @@ internal static class AliasGroupEmitter
         }
     }
 
-    // List<IntPtr>? __gsharp_alias_handles = null;   (CPU, before the try block that frees them)
+    // List<IntPtr>? __curius_alias_handles = null;   (CPU, before the try block that frees them)
     // [WHY] Created only with the groups (WriteCpuConversions), so that a launch without an overlap allocates nothing
     /// <summary>CPU: declares the list of the handles that the conversion of the groups pins.</summary>
     public static void WriteCpuHandlesDeclaration(SourceWriter writer, in LaunchAliasPlan plan) =>
         writer.AppendLineIf(plan.HasConversions, $"{HostTypeNames.PointerList}? {Handles} = null;");
 
-    // if (__gsharp_alias_handles != null) foreach (IntPtr __gsharp_handle in ...) GCHandle.FromIntPtr(...).Free();
+    // if (__curius_alias_handles != null) foreach (IntPtr __curius_handle in ...) GCHandle.FromIntPtr(...).Free();
     /// <summary>CPU: frees the handles of <see cref="WriteCpuHandlesDeclaration"/>, in the finally block.</summary>
     public static void WriteCpuHandlesRelease(SourceWriter writer, in LaunchAliasPlan plan)
     {
@@ -203,12 +203,12 @@ internal static class AliasGroupEmitter
             return;
         }
 
-        const string Handle = GSharpInternalNames.Launcher.PinnedHandle;
+        const string Handle = CuriusInternalNames.Launcher.PinnedHandle;
         writer.Append($"if ({Handles} != null) foreach ({HostTypeNames.IntPtr} {Handle} in {Handles}) ");
         writer.AppendLine($"{HostTypeNames.GCHandle}.FromIntPtr({Handle}).Free();");
     }
 
-    // if (__gsharp_aliases != null) { <pins> { <conversion of the converted groups> } }
+    // if (__curius_aliases != null) { <pins> { <conversion of the converted groups> } }
     /// <summary>
     /// CPU: converts the groups of converted elements into their buffers before the native call
     /// (<paramref name="toDevice"/>), or back into the host elements after it, pinning the arguments again.
@@ -231,7 +231,7 @@ internal static class AliasGroupEmitter
         }
     }
 
-    // CPU: HostAliasStaging.GetBufferPointer(__gsharp_aliases, <k>), the member's address in its group's buffer
+    // CPU: HostAliasStaging.GetBufferPointer(__curius_aliases, <k>), the member's address in its group's buffer
     /// <summary>
     /// CPU: the condition and the address that a converted member of a group passes to the native kernel instead of
     /// its own shadow, or <see langword="null"/> when the parameter is no converted candidate.
@@ -247,13 +247,13 @@ internal static class AliasGroupEmitter
         return (member, $"{StagingType}.GetBufferPointer({Aliases}, {index})");
     }
 
-    // for (int g = 0; g < __gsharp_aliases.GroupCount; g++)
-    // { if (__gsharp_aliases.GetGroupLayout(g).ConversionKey != <key>) continue;
-    //   Span<E> __gsharp_alias_host = HostAliasStaging.GetHostElements<E>(__gsharp_aliases, g, <ranges>);
-    //   Span<S> __gsharp_alias_native = HostAliasStaging.GetBuffer<S>(__gsharp_aliases, g);
+    // for (int g = 0; g < __curius_aliases.GroupCount; g++)
+    // { if (__curius_aliases.GetGroupLayout(g).ConversionKey != <key>) continue;
+    //   Span<E> __curius_alias_host = HostAliasStaging.GetHostElements<E>(__curius_aliases, g, <ranges>);
+    //   Span<S> __curius_alias_native = HostAliasStaging.GetBuffer<S>(__curius_aliases, g);
     //   to the device: if (<copies in>) { for (...) Marshal_<E>(ref host[i], ref native[i], <allocations>, hStream);
-    //                  [HostAliasStaging.CopyToDevice(__gsharp_aliases, g, hStream);] }
-    //   back:          if (<copies back>) { [HostAliasStaging.CopyToHost(__gsharp_aliases, g, hStream);]
+    //                  [HostAliasStaging.CopyToDevice(__curius_aliases, g, hStream);] }
+    //   back:          if (<copies back>) { [HostAliasStaging.CopyToHost(__curius_aliases, g, hStream);]
     //                  for (...) Unmarshal_<E>(ref host[i], ref native[i], hStream); } }
     // [WHY] The members of a group of converted elements are one memory on the host; converting the group as a whole
     // into one buffer in the device layout lets each member address its elements in it, so a write through one member
@@ -343,7 +343,7 @@ internal static class AliasGroupEmitter
         return writer.Scope();
     }
 
-    // <pins> { __gsharp_aliases = HostAliasGroups.Find(...); <copies> }
+    // <pins> { __curius_aliases = HostAliasGroups.Find(...); <copies> }
     /// <summary>
     /// CPU: finds the groups and opens the scope that keeps the arguments pinned while the launcher makes its copies
     /// (<see cref="WriteCpuMemberCopy"/>), or returns an empty scope when the launcher compares nothing.
@@ -366,7 +366,7 @@ internal static class AliasGroupEmitter
         return scope;
     }
 
-    // __gsharp_aliases = HostAliasGroups.Find(<ranges>, <traits>, <names>, <CUDA alignments>);
+    // __curius_aliases = HostAliasGroups.Find(<ranges>, <traits>, <names>, <CUDA alignments>);
     // HostAliasGroups.ThrowIfNoDeviceAlignment(<the same arguments>);   when the launcher keeps no group
     // [WHY] The CUDA alignments make an overlap that CUDA rejects throw on the CPU paths too (#1858); the held arrays
     // add theirs at run time, as they add their ranges
@@ -406,8 +406,8 @@ internal static class AliasGroupEmitter
         writer.AppendLine(";");
     }
 
-    // if (__gsharp_aliases != null)
-    // { __gsharp_alias_held.ShareCopies(__gsharp_aliases, <n>, <ranges>, __gsharp_array_copies); }
+    // if (__curius_aliases != null)
+    // { __curius_alias_held.ShareCopies(__curius_aliases, <n>, <ranges>, __curius_array_copies); }
     // [WHY] A held array in a group of [In] arguments is copied once, with the group, and every holder of it takes that
     // copy (HostArrayCopies), so that a write through the field is seen through the slice (#1849). After the table of
     // the launch is declared, before the arguments take their copies
@@ -424,12 +424,12 @@ internal static class AliasGroupEmitter
         writer.AppendLine($"if ({Aliases} != null)");
         using (writer.Scope())
         {
-            var copies = GSharpInternalNames.Launcher.ArrayCopies;
+            var copies = CuriusInternalNames.Launcher.ArrayCopies;
             writer.AppendLine($"{Held}.ShareCopies({Aliases}, {plan.Ranges.Length}, {ranges}, {copies});");
         }
     }
 
-    // finally { __gsharp_alias_held?.Free(); }   closing WriteCpuHeldTry
+    // finally { __curius_alias_held?.Free(); }   closing WriteCpuHeldTry
     /// <summary>CPU: unpins the held arrays, after the arguments took their copies or when the launch threw.</summary>
     public static void WriteCpuHeldRelease(SourceWriter writer, in LaunchAliasPlan plan)
     {
@@ -445,7 +445,7 @@ internal static class AliasGroupEmitter
         }
     }
 
-    // if (!(__gsharp_aliases?.IsMember(<k>) == true)) <out name> = default;   for each out struct that holds arrays
+    // if (!(__curius_aliases?.IsMember(<k>) == true)) <out name> = default;   for each out struct that holds arrays
     // [WHY] An out argument that no other argument refers to is cleared, as it always was; one that does keeps the
     // caller's value, which C# reads through the ref or in parameter that refers to the same variable (#1841)
     private static void WriteClearedOutArguments(SourceWriter writer, in ArraySharingPlan sharing)
@@ -492,7 +492,7 @@ internal static class AliasGroupEmitter
         writer.AppendLine($"{local} = ref {call}in {local});");
     }
 
-    // Span: if (HostAliasCopies.TryGetHostView<T>(__gsharp_aliases, <k>, <ranges>, out Span<T> copy))
+    // Span: if (HostAliasCopies.TryGetHostView<T>(__curius_aliases, <k>, <ranges>, out Span<T> copy))
     //     { <name> = copy; }
     // Memory: if (HostAliasCopies.TryGetHostMemory<T>(..., out Memory<T> copy[, <copies>, <CopyArrays_>]))
     //     { <name> = copy; }
@@ -540,8 +540,8 @@ internal static class AliasGroupEmitter
             .AsStackEnumerable()
             .Any(sharing.Parameters, static (index, ps) => ps[index].HoldsViewFields);
 
-    // if (__gsharp_aliases != null)
-    // { HostAliasCopies.TryGetHostCopy<T>(__gsharp_aliases, <k>, <ranges>, out _, out _); ... }
+    // if (__curius_aliases != null)
+    // { HostAliasCopies.TryGetHostCopy<T>(__curius_aliases, <k>, <ranges>, out _, out _); ... }
     // with one call per member that needs a typed array (T[], ArraySegment, ImmutableArray)
     // [WHY] The copy of a group takes the element type of its first request; the members that need a typed array ask
     // first, so that a span or Memory member of another element type views their copy instead of typing it
@@ -611,7 +611,7 @@ internal static class AliasGroupEmitter
         }
     }
 
-    // HostAliasCopies.<method><<T>>(__gsharp_aliases, <k>, <ranges>,   (the out arguments follow)
+    // HostAliasCopies.<method><<T>>(__curius_aliases, <k>, <ranges>,   (the out arguments follow)
     private static string CopyCall(in ArraySharingPlan sharing, int parameterIndex, string method, string element) =>
         $"{CopiesType}.{method}<{element}>({Aliases}, {sharing.Aliases.MemberIndexOf(parameterIndex)}, " +
         $"{AliasRangeEmitter.RangesSpan(sharing.Aliases.Ranges, sharing.Aliases.HasHeldArrays)}, ";
@@ -619,5 +619,5 @@ internal static class AliasGroupEmitter
     // ", <copies>, <CopyArrays_>": an element that holds arrays gets copies of them too, through the launch's
     // HostArrayCopies; empty for other elements
     private static string ArraysArguments(string? copyArrays) =>
-        copyArrays is null ? "" : $", {GSharpInternalNames.Launcher.ArrayCopies}, {copyArrays}";
+        copyArrays is null ? "" : $", {CuriusInternalNames.Launcher.ArrayCopies}, {copyArrays}";
 }

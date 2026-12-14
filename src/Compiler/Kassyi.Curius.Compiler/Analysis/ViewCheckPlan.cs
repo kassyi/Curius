@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The checks of a call of an array view member before the member acts (<see cref="ArrayViewMethods.GetChecks"/>): the

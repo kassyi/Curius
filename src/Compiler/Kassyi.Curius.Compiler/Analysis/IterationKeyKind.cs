@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>The kind of per-iteration key emitted for a keyed loop on CUDA.</summary>
 internal enum IterationKeyKind

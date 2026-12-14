@@ -1,9 +1,9 @@
 #nullable enable
 using System.Runtime.InteropServices;
 using System.Threading;
-using Kassyi.GSharp.Tests.Shared.Tasks;
+using Kassyi.Curius.Tests.Shared.Tasks;
 
-namespace Kassyi.GSharp.Tests.Cpu.Core;
+namespace Kassyi.Curius.Tests.Cpu.Core;
 
 // The stacks that an OS thread keeps between launches (StackThreads.hpp). Process-wide: the probes go through
 // NativeLibrary.Load and run OpenMP regions
@@ -32,7 +32,7 @@ public sealed class NativeStackKeptStacksTests(ITestOutputHelper output)
         launch(8, &created2, &kept2);
         reset();
 
-        // mutant: __gsharp_stack_trim_kept sets want to 0: created2 becomes 8
+        // mutant: __curius_stack_trim_kept sets want to 0: created2 becomes 8
         Assert.Equal([8UL, 8UL, 0UL, 8UL], [created1, kept1, created2, kept2]);
     }
 
@@ -137,7 +137,7 @@ public sealed class NativeStackKeptStacksTests(ITestOutputHelper output)
             using var library = NativeStackProbeLibrary.BuildForHostX64(
                 "Tasks/NativeStack/StackKeep.cpp", "stack_keep_early");
             var launch = library.GetExport("ProbeKeepLaunch");
-            var total = library.GetExport("__gsharp_stack_get_kept_total");
+            var total = library.GetExport("__curius_stack_get_kept_total");
             ulong before = ((delegate* unmanaged[Cdecl]<ulong>)total)();
             launchAddress = launch;
             totalAddress = total;
@@ -146,7 +146,7 @@ public sealed class NativeStackKeptStacksTests(ITestOutputHelper output)
             ulong after = ((delegate* unmanaged[Cdecl]<ulong>)total)();
             Assert.Null(failure);
 
-            // mutant: the constructor of __gsharp_stack_kept_release is = default: the total does not return
+            // mutant: the constructor of __curius_stack_kept_release is = default: the total does not return
             Assert.Equal([8UL, before + 8UL, before], [results[0], results[1], after]);
         }
         finally
@@ -202,7 +202,7 @@ public sealed class NativeStackKeptStacksTests(ITestOutputHelper output)
             dropKept(AbortThreads);
         }
 
-        // mutant: ~__gsharp_stack_block_of keeps every fiber that did not overflow (if (!thread.overflowed) {): the
+        // mutant: ~__curius_stack_block_of keeps every fiber that did not overflow (if (!thread.overflowed) {): the
         // launch after the abort ends more bodies than it has threads
         Assert.Empty(wrongRounds);
     }

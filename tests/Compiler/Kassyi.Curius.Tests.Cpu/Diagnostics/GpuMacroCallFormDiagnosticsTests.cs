@@ -1,10 +1,10 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// The macro rules write a <c>Gpu</c> macro that takes a body, and <c>Gpu.Hint.Unroll</c>, only as a statement of its
-/// own and with the body written as a lambda; anywhere else the call is GSH0003 instead of a name that no dialect
+/// own and with the body written as a lambda; anywhere else the call is CURI0003 instead of a name that no dialect
 /// defines.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -18,7 +18,7 @@ public class GpuMacroCallFormDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task MacroOutsideStatement_ExpressionBodiedLocalFunction_ReportsGsh0003AtCall(string dialect)
+    public async Task MacroOutsideStatement_ExpressionBodiedLocalFunction_ReportsCuri0003AtCall(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -30,7 +30,7 @@ public class GpuMacroCallFormDiagnosticsTests
                 (Analyzer, 16, 34, 16, 51),
                 (Analyzer, 27, 32, 27, 60)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "outside a statement"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "outside a statement"));
     }
 
     // Gpu.SingleThread(Body), Gpu.ForUnroll(0, 2, Each) and Gpu.GridStrideLoop(4, Each): the body argument, as for
@@ -39,7 +39,7 @@ public class GpuMacroCallFormDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task MacroBody_MethodGroup_ReportsGsh0003AtTheBody(string dialect)
+    public async Task MacroBody_MethodGroup_ReportsCuri0003AtTheBody(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -49,8 +49,8 @@ public class GpuMacroCallFormDiagnosticsTests
                 (Analyzer, 37, 33, 37, 37),
                 (Analyzer, 38, 35, 38, 39)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "a Gpu macro body must be a lambda"));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "a Gpu macro body must be a lambda"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id));
     }
 
     // The statements with lambda bodies (from line 54) are written by the macro rules
@@ -79,6 +79,6 @@ public class GpuMacroCallFormDiagnosticsTests
         var stated = KernelDiagnostics.FindStatedFailures(run);
         Assert.NotEmpty(stated);
         Assert.All(stated, static f => Assert.True(f.IsReported, f.Failure));
-        Assert.DoesNotContain(stated, static f => f.Failure.EndsWith("GSH0109", StringComparison.Ordinal));
+        Assert.DoesNotContain(stated, static f => f.Failure.EndsWith("CURI0109", StringComparison.Ordinal));
     }
 }

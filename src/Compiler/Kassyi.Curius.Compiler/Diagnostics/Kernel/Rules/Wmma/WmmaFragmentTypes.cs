@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.Wmma;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.Wmma;
 
 /// <summary>
 /// The shape, element type and layout combinations that the WMMA fragments and <c>Wmma.MultiplyAccumulate</c> support.

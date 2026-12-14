@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Splitting;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Gives the temporaries that the passes hoisting split points out of expressions declare their names, one instance per
@@ -18,23 +18,23 @@ public sealed class LoweringTempNames
     private int _values;
 
     /// <summary>The next name of the temporary of a <c>?:</c>, <c>&amp;&amp;</c> or <c>||</c>.</summary>
-    public string NextCondition() => $"{GSharpInternalNames.Lowering.ConditionTempPrefix}{_conditions++}";
+    public string NextCondition() => $"{CuriusInternalNames.Lowering.ConditionTempPrefix}{_conditions++}";
 
     /// <summary>Whether <paramref name="name"/> is a condition temporary declared by <see cref="NextCondition"/>.</summary>
     internal static bool IsConditionTemp(string name) =>
-        name.StartsWith(GSharpInternalNames.Lowering.ConditionTempPrefix, StringComparison.Ordinal);
+        name.StartsWith(CuriusInternalNames.Lowering.ConditionTempPrefix, StringComparison.Ordinal);
 
     /// <summary>The next name of the temporary of a warp operation that splits.</summary>
-    public string NextWarp() => $"{GSharpInternalNames.Lowering.WarpTempPrefix}{_values++}";
+    public string NextWarp() => $"{CuriusInternalNames.Lowering.WarpTempPrefix}{_values++}";
 
     /// <summary>The next name of the temporary of a call that suspends.</summary>
-    public string NextCall() => $"{GSharpInternalNames.Lowering.CallTempPrefix}{_values++}";
+    public string NextCall() => $"{CuriusInternalNames.Lowering.CallTempPrefix}{_values++}";
 
     /// <summary>The next name of the temporary of an operand evaluated before a split.</summary>
-    public string NextArgument() => $"{GSharpInternalNames.Lowering.ArgumentTempPrefix}{_values++}";
+    public string NextArgument() => $"{CuriusInternalNames.Lowering.ArgumentTempPrefix}{_values++}";
 
     /// <summary>The next name of the temporary that holds a reference a stack keeps across a split.</summary>
-    public string NextReference() => $"{GSharpInternalNames.Lowering.ReferenceTempPrefix}{_values++}";
+    public string NextReference() => $"{CuriusInternalNames.Lowering.ReferenceTempPrefix}{_values++}";
 
     /// <summary>The next name of a temporary that holds <paramref name="kind"/>.</summary>
     internal string Next(IrTemporaryKind kind) => kind switch

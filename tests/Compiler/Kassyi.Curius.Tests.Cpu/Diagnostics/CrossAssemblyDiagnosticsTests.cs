@@ -1,14 +1,14 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Compiler.Transpiler;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Compiler.Transpiler;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// Device code of another assembly that the native module cannot import is reported at its use (#433, #538): an
-/// assembly that recorded nothing (GSH0088), a record of another G# or one that the library's build could not
-/// transpile (GSH0089), and two assemblies that give one C++ name (GSH0090). The libraries are built in memory.
+/// assembly that recorded nothing (CURI0088), a record of another Curius or one that the library's build could not
+/// transpile (CURI0089), and two assemblies that give one C++ name (CURI0090). The libraries are built in memory.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class CrossAssemblyDiagnosticsTests
@@ -24,23 +24,23 @@ public class CrossAssemblyDiagnosticsTests
         RoslynTestUtility.ReadTestCase(Folder + "ConversionConsumer.cs");
 
     private static readonly Dictionary<string, string> s_noExport =
-        new() { ["build_property.GSharpExportDeviceCode"] = "false" };
+        new() { ["build_property.CuriusExportDeviceCode"] = "false" };
 
     // Line 11: LibMath.Twice(...), the name of the call; line 12: new Pair(...), the new keyword of the creation
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task LibraryWithoutRecords_ForeignAssemblyReference_ReportsGsh0088AtEachUse(string dialect)
+    public async Task LibraryWithoutRecords_ForeignAssemblyReference_ReportsCuri0088AtEachUse(string dialect)
     {
         var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library);
 
         var diagnostics = await RunAsync(dialect, s_consumer, library);
 
         Assert.Equal([(Analyzer, 11, 43, 11, 48), (Analyzer, 12, 24, 12, 27)],
-            diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
+            diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
         Assert.Contains(diagnostics, static d =>
-            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id && d.Message.Contains("'LibMath.Twice' is declared in 'XasmLib'", StringComparison.Ordinal));
+            d.Id == CuriusDiagnostics.DeviceFunctionNotExported.Id && d.Message.Contains("'LibMath.Twice' is declared in 'XasmLib'", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -53,21 +53,21 @@ public class CrossAssemblyDiagnosticsTests
 
         var diagnostics = await RunAsync(dialect, s_consumer, library);
 
-        Assert.Empty(diagnostics.Where(static d => d.Id is "GSH0088" or "GSH0089" or "GSH0090"));
+        Assert.Empty(diagnostics.Where(static d => d.Id is "CURI0088" or "CURI0089" or "CURI0090"));
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task RecordOfAnotherPrelude_MismatchedPreludeHash_ReportsGsh0089(string dialect)
+    public async Task RecordOfAnotherPrelude_MismatchedPreludeHash_ReportsCuri0089(string dialect)
     {
         var library = BuildHandWritten(preludeHash: "0123456789abcdef", cudaFailed: false, cppFailed: false);
 
         var diagnostics = await RunAsync(dialect, ConsumerOfTwiceOnly(), library);
 
         Assert.Equal([(Analyzer, 11, 43, 11, 48)],
-            diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id, "written by another version of G#"));
+            diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "written by another version of Curius"));
     }
 
     // The CUDA consumer meets the CUDA failure, the CPU consumer the C++ one; the other dialect's failure is not its own
@@ -77,7 +77,7 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cuda", true, false, 1)]
     [InlineData("Cuda", false, true, 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task RecordThatFailedInTheDialect_DialectCompilationFailure_ReportsGsh0089(
+    public async Task RecordThatFailedInTheDialect_DialectCompilationFailure_ReportsCuri0089(
         string dialect,
         bool cudaFailed,
         bool cppFailed,
@@ -87,7 +87,7 @@ public class CrossAssemblyDiagnosticsTests
 
         var diagnostics = await RunAsync(dialect, ConsumerOfTwiceOnly(), library);
 
-        var ranges = diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id, "could not transpile it");
+        var ranges = diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "could not transpile it");
         Assert.Equal(expected, ranges.Count);
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 43, 11, 48), range));
     }
@@ -97,7 +97,7 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task TwoLibrariesWithOnePath_ConflictingFilePaths_ReportsGsh0090(string dialect)
+    public async Task TwoLibrariesWithOnePath_ConflictingFilePaths_ReportsCuri0090(string dialect)
     {
         var first = DeviceLibraryBuilder.Build("LibA", null, s_library).WithAliases(["LibA"]);
         var second = DeviceLibraryBuilder.Build("LibB", null, s_library).WithAliases(["LibB"]);
@@ -105,9 +105,9 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "CollisionConsumer.cs"),
             first, second);
 
-        Assert.Equal([(Analyzer, 11, 57, 11, 62)], diagnostics.Ranges(GSharpDiagnostics.DeviceExportNameCollision.Id));
-        Assert.Contains(diagnostics, static d => d.Id == GSharpDiagnostics.DeviceExportNameCollision.Id &&
-                                                 d.Message.Contains("'__gsharp_fn_XasmLib__LibMath__Twice'", StringComparison.Ordinal));
+        Assert.Equal([(Analyzer, 11, 57, 11, 62)], diagnostics.Ranges(CuriusDiagnostics.DeviceExportNameCollision.Id));
+        Assert.Contains(diagnostics, static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id &&
+                                                 d.Message.Contains("'__curius_fn_XasmLib__LibMath__Twice'", StringComparison.Ordinal));
     }
 
     // Minor 3 (2nd review): a struct used as a type only (a local of the type, default) whose path two references
@@ -116,7 +116,7 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task TypeWithPathOfTwoLibraries_PathCollision_ReportsGsh0090(string dialect)
+    public async Task TypeWithPathOfTwoLibraries_PathCollision_ReportsCuri0090(string dialect)
     {
         var first = DeviceLibraryBuilder.Build("LibA", null, s_library).WithAliases(["LibA"]);
         var second = DeviceLibraryBuilder.Build("LibB", null, s_library).WithAliases(["LibB"]);
@@ -124,7 +124,7 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "TypeUseConsumer.cs"), first,
             second);
 
-        Assert.Equal([(Analyzer, 11, 13, 11, 31)], diagnostics.Ranges(GSharpDiagnostics.DeviceExportNameCollision.Id));
+        Assert.Equal([(Analyzer, 11, 13, 11, 31)], diagnostics.Ranges(CuriusDiagnostics.DeviceExportNameCollision.Id));
     }
 
     // Minor 4 (3rd review): a generic struct of two libraries, and a field of the consumer's own struct
@@ -132,7 +132,7 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task GenericTypeAndFieldWithPathOfTwoLibraries_PathCollision_ReportsGsh0090(string dialect)
+    public async Task GenericTypeAndFieldWithPathOfTwoLibraries_PathCollision_ReportsCuri0090(string dialect)
     {
         var first = DeviceLibraryBuilder.Build("LibA", null, RoslynTestUtility.ReadTestCase(Folder + "BoxLibrary.cs"))
             .WithAliases(["LibA"]);
@@ -143,7 +143,7 @@ public class CrossAssemblyDiagnosticsTests
             first, second);
 
         Assert.Equal([(Analyzer, 16, 13, 16, 35), (Analyzer, 17, 13, 17, 17)],
-            diagnostics.Ranges(GSharpDiagnostics.DeviceExportNameCollision.Id));
+            diagnostics.Ranges(CuriusDiagnostics.DeviceExportNameCollision.Id));
     }
 
     // Minor 7 (3rd review): the message names the exception of the library's generator, at the call
@@ -151,7 +151,7 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu", 1)]
     [InlineData("Cuda", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task RecordWithAnInternalError_ExportRecordFailure_ReportsGsh0089WithErrorMessage(
+    public async Task RecordWithAnInternalError_ExportRecordFailure_ReportsCuri0089WithErrorMessage(
         string dialect,
         int expected)
     {
@@ -160,28 +160,28 @@ public class CrossAssemblyDiagnosticsTests
 
         var diagnostics = await RunAsync(dialect, ConsumerOfTwiceOnly(), library);
 
-        var ranges = diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id,
+        var ranges = diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id,
             "the generator failed with InvalidOperationException: boom");
         Assert.Equal(expected, ranges.Count);
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 43, 11, 48), range));
     }
 
-    // Nit 5 (2nd review): a using of a struct whose record failed for the dialect is GSH0089, not GSH0003
+    // Nit 5 (2nd review): a using of a struct whose record failed for the dialect is CURI0089, not CURI0003
     [Theory]
     [InlineData("Cpu", 1)]
     [InlineData("Cuda", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task UsingOfStructThatFailedInTheDialect_FailedTypeUsage_ReportsGsh0089(string dialect, int expected)
+    public async Task UsingOfStructThatFailedInTheDialect_FailedTypeUsage_ReportsCuri0089(string dialect, int expected)
     {
         var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport,
             HandWrittenExportRecords.Read(Folder + "HandWrittenLease.cs"));
 
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "LeaseConsumer.cs"), library);
 
-        Assert.Equal(expected, diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id).Count);
-        Assert.All(diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id),
+        Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id).Count);
+        Assert.All(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id),
             static range => Assert.Equal((Analyzer, 11, 13, 11, 18), range));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
     }
 
     // Nit 4 (3rd review): a device function of a consumer that exports its device code has a state machine on CUDA as
@@ -190,7 +190,7 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu", 1)]
     [InlineData("Cuda", 1)]
     [Scenario(TestScenario.SadPath)]
-    public async Task SuspendingCallFromExportedDeviceFunction_CrossAssemblyInvocation_ReportsGsh0089(
+    public async Task SuspendingCallFromExportedDeviceFunction_CrossAssemblyInvocation_ReportsCuri0089(
         string dialect,
         int expected)
     {
@@ -200,7 +200,7 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "DeviceFunctionConsumer.cs"),
             library);
 
-        var ranges = diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id, "managed state machine");
+        var ranges = diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "managed state machine");
         Assert.Equal(expected, ranges.Count);
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 28, 11, 33), range));
     }
@@ -211,7 +211,7 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu", 1)]
     [InlineData("Cuda", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task SuspendingFunctionWithoutManagedStateMachine_MissingStateMachine_ReportsGsh0089(
+    public async Task SuspendingFunctionWithoutManagedStateMachine_MissingStateMachine_ReportsCuri0089(
         string dialect,
         int expected)
     {
@@ -220,7 +220,7 @@ public class CrossAssemblyDiagnosticsTests
 
         var diagnostics = await RunAsync(dialect, ConsumerOfTwiceOnly(), library);
 
-        var ranges = diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id, "managed state machine");
+        var ranges = diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "managed state machine");
         Assert.Equal(expected, ranges.Count);
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 43, 11, 48), range));
     }
@@ -230,13 +230,13 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task TargetTypedNew_UnrecordedLibraryType_ReportsGsh0088(string dialect)
+    public async Task TargetTypedNew_UnrecordedLibraryType_ReportsCuri0088(string dialect)
     {
         var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library);
 
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "ImplicitNewConsumer.cs"), library);
 
-        Assert.Equal([(Analyzer, 11, 25, 11, 28)], diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
+        Assert.Equal([(Analyzer, 11, 25, 11, 28)], diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
     }
 
     // M2: Twice is usable, the Helper it calls failed for C++: the C++ consumer meets it at the call of Twice
@@ -244,21 +244,21 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu", 1)]
     [InlineData("Cuda", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task DependencyThatFailedInTheDialect_TransitiveUsage_ReportsGsh0089AtUse(string dialect, int expected)
+    public async Task DependencyThatFailedInTheDialect_TransitiveUsage_ReportsCuri0089AtUse(string dialect, int expected)
     {
         var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
             HandWrittenExportRecords.Read(Folder + "HandWrittenChain.cs"));
 
         var diagnostics = await RunAsync(dialect, ConsumerOfTwiceOnly(), library);
 
-        var ranges = diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id, "could not transpile it");
+        var ranges = diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "could not transpile it");
         Assert.Equal(expected, ranges.Count);
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 43, 11, 48), range));
         Assert.Equal(expected, diagnostics.Count(static d =>
-            d.Id == GSharpDiagnostics.DeviceExportUnusable.Id && d.Message.Contains("'LibMath.Helper'", StringComparison.Ordinal)));
+            d.Id == CuriusDiagnostics.DeviceExportUnusable.Id && d.Message.Contains("'LibMath.Helper'", StringComparison.Ordinal)));
     }
 
-    // M2: IncTwice calls a function of a third assembly, which exports nothing (GSH0088 naming that function) or
+    // M2: IncTwice calls a function of a third assembly, which exports nothing (CURI0088 naming that function) or
     // exports it (nothing to report)
     [Theory]
     [InlineData("Cpu", false)]
@@ -266,7 +266,7 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu", true)]
     [InlineData("Cuda", true)]
     [Scenario(TestScenario.SadPath)]
-    public async Task DependencyInThirdAssembly_UnexportedTypeReference_ReportsGsh0088(
+    public async Task DependencyInThirdAssembly_UnexportedTypeReference_ReportsCuri0088(
         string dialect,
         bool innerExports)
     {
@@ -278,7 +278,7 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "MiddleConsumer.cs"), middle,
             inner);
 
-        var ranges = diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id);
+        var ranges = diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id);
         if (innerExports)
         {
             Assert.Empty(ranges);
@@ -289,9 +289,9 @@ public class CrossAssemblyDiagnosticsTests
         }
 
         Assert.Equal(innerExports ? 0 : 1, diagnostics.Count(static d =>
-            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id &&
+            d.Id == CuriusDiagnostics.DeviceFunctionNotExported.Id &&
             d.Message.Contains("'LibInner.Inc' is declared in 'XasmInner'", StringComparison.Ordinal)));
-        Assert.Empty(diagnostics.Where(static d => d.Id is "GSH0089" or "GSH0090"));
+        Assert.Empty(diagnostics.Where(static d => d.Id is "CURI0089" or "CURI0090"));
     }
 
     // M2: Quad's internal Helper has the path of a function of another library, which gives it the same C++ name
@@ -299,7 +299,7 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DependencyWithPathOfAnotherLibrary_TransitivePathCollision_ReportsGsh0090AtUse(string dialect)
+    public async Task DependencyWithPathOfAnotherLibrary_TransitivePathCollision_ReportsCuri0090AtUse(string dialect)
     {
         var chain = DeviceLibraryBuilder.Build("LibA", null, RoslynTestUtility.ReadTestCase(Folder + "ChainLibrary.cs"))
             .WithAliases(["LibA"]);
@@ -309,8 +309,8 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "ChainConsumer.cs"), chain,
             helper);
 
-        Assert.Equal([(Analyzer, 11, 57, 11, 61)], diagnostics.Ranges(GSharpDiagnostics.DeviceExportNameCollision.Id));
-        Assert.Contains(diagnostics, static d => d.Id == GSharpDiagnostics.DeviceExportNameCollision.Id &&
+        Assert.Equal([(Analyzer, 11, 57, 11, 61)], diagnostics.Ranges(CuriusDiagnostics.DeviceExportNameCollision.Id));
+        Assert.Contains(diagnostics, static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id &&
                                                  d.Message.Contains("'LibMath.Helper' of 'LibA' and the same path in 'LibB'", StringComparison.Ordinal));
     }
 
@@ -319,21 +319,21 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DependencyWithPathOfTheConsumer_ConsumerPathCollision_ReportsGsh0090AtUse(string dialect)
+    public async Task DependencyWithPathOfTheConsumer_ConsumerPathCollision_ReportsCuri0090AtUse(string dialect)
     {
         var chain = DeviceLibraryBuilder.Build("LibA", null, RoslynTestUtility.ReadTestCase(Folder + "ChainLibrary.cs"))
             .WithAliases(["LibA"]);
 
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "SamePathConsumer.cs"), chain);
 
-        Assert.Equal([(Analyzer, 11, 57, 11, 61)], diagnostics.Ranges(GSharpDiagnostics.DeviceExportNameCollision.Id));
-        Assert.Contains(diagnostics, static d => d.Id == GSharpDiagnostics.DeviceExportNameCollision.Id &&
+        Assert.Equal([(Analyzer, 11, 57, 11, 61)], diagnostics.Ranges(CuriusDiagnostics.DeviceExportNameCollision.Id));
+        Assert.Contains(diagnostics, static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id &&
                                                  d.Message.Contains("'LibMath.Helper' of 'LibA' and the same path in 'DeviceImportConsumer'", StringComparison.Ordinal));
     }
 
-    // M4: the library records Box<int> only; Box<float>'s constructor has no record (GSH0088), Box<int>'s has.
-    // m4: an iterator of the library is GSH0003, without GSH0088. m1: a device function of the consumer that calls the
-    // library's grid-wide function is parallel-dependent (GSH0035)
+    // M4: the library records Box<int> only; Box<float>'s constructor has no record (CURI0088), Box<int>'s has.
+    // m4: an iterator of the library is CURI0003, without CURI0088. m1: a device function of the consumer that calls the
+    // library's grid-wide function is parallel-dependent (CURI0035)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -344,19 +344,19 @@ public class CrossAssemblyDiagnosticsTests
 
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "BoxConsumer.cs"), library);
 
-        Assert.Equal([(Analyzer, 12, 25, 12, 28)], diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
-        Assert.Contains(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id), static range => range.StartLine == 20);
+        Assert.Equal([(Analyzer, 12, 25, 12, 28)], diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+        Assert.Contains(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id), static range => range.StartLine == 20);
         Assert.Equal([(Analyzer, 33, 17, 33, 37)],
-            diagnostics.Ranges(GSharpDiagnostics.ParallelDependentCallFromSingleThreadContext.Id));
+            diagnostics.Ranges(CuriusDiagnostics.ParallelDependentCallFromSingleThreadContext.Id));
     }
 
     // The record of a function of another assembly carries one bit per parameter whose variance makes its barrier
-    // diverge: the call with the thread index (line 11) is GSH0083, the one with a constant (line 12) is not
+    // diverge: the call with the thread index (line 11) is CURI0083, the one with a constant (line 12) is not
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task ImportedDivergentParameter_CrossAssemblyDeviceFunction_ReportsGsh0083(string dialect)
+    public async Task ImportedDivergentParameter_CrossAssemblyDeviceFunction_ReportsCuri0083(string dialect)
     {
         var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
             HandWrittenExportRecords.Read(Folder + "HandWrittenDivergentRecord.cs"));
@@ -365,7 +365,7 @@ public class CrossAssemblyDiagnosticsTests
             library);
 
         Assert.Equal([(Analyzer, 11, 23, 11, 51)],
-            diagnostics.Ranges(GSharpDiagnostics.LaunchDependentDivergentBarrier.Id));
+            diagnostics.Ranges(CuriusDiagnostics.LaunchDependentDivergentBarrier.Id));
     }
 
     // A record written before ReachesGeneratedMeaning existed has no such key; its ManagedVersion then meant that the
@@ -418,7 +418,7 @@ public class CrossAssemblyDiagnosticsTests
     }
 
     // A record written by the #1884 format (formatVersion: 3, before PrivateManagedFrame) differs from the current
-    // format version and reports GSH0089 ("written by another version of G#"); a current record with
+    // format version and reports CURI0089 ("written by another version of Curius"); a current record with
     // ManagedStateMachine = true, PrivateManagedFrame = true reports nothing on either dialect (#1991)
     [Theory]
     [InlineData("Cpu", 3, "", 1)]
@@ -432,27 +432,27 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
     [InlineData("Cuda", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task ImportedSuspendingFunction_RecordOfThePreviousFormat_ReportsGsh0089(
+    public async Task ImportedSuspendingFunction_RecordOfThePreviousFormat_ReportsCuri0089(
         string dialect,
         int formatVersion,
         string traits,
         int expected)
     {
         // formatVersion: 3 is the record written by the #1884 version; keep it at 3 across future format bumps so that
-        // it continues to check that the previous format is rejected as another version (GSH0089)
+        // it continues to check that the previous format is rejected as another version (CURI0089)
         var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
             HandWrittenExportRecords.Read(Folder + "HandWrittenPrivateFrameRecord.cs", formatVersion: formatVersion)
                 .Replace("TRAITS", traits, StringComparison.Ordinal));
 
         var diagnostics = await RunAsync(dialect, ConsumerOfTwiceOnly(), library);
 
-        var ranges = diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id,
-            expected > 0 ? "written by another version of G#" : null);
+        var ranges = diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id,
+            expected > 0 ? "written by another version of Curius" : null);
         Assert.Equal(expected, ranges.Count);
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 43, 11, 48), range));
     }
 
-    // A stack-only library function reports GSH0089 at a call that runs a state machine (the C++ dialect) unless both
+    // A stack-only library function reports CURI0089 at a call that runs a state machine (the C++ dialect) unless both
     // CPU barrier models are Stack; a CUDA kernel calls its CUDA text
     [Theory]
     [InlineData("Cpu", null, null, 1)]
@@ -462,7 +462,7 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu", "Stack", "Stack", 0)]
     [InlineData("Cuda", "Stack", "Stack", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task StackOnlyImportedFunction_ConsumerBarrierModels_ReportsGsh0089UnlessBothAreStack(
+    public async Task StackOnlyImportedFunction_ConsumerBarrierModels_ReportsCuri0089UnlessBothAreStack(
         string dialect,
         string? nativeModel,
         string? managedModel,
@@ -473,23 +473,23 @@ public class CrossAssemblyDiagnosticsTests
         var options = new Dictionary<string, string>();
         if (nativeModel is not null)
         {
-            options["build_property.GSharpNativeBarrierModel"] = nativeModel;
+            options["build_property.CuriusNativeBarrierModel"] = nativeModel;
         }
 
         if (managedModel is not null)
         {
-            options["build_property.GSharpManagedBarrierModel"] = managedModel;
+            options["build_property.CuriusManagedBarrierModel"] = managedModel;
         }
 
         var diagnostics = await RunAsync(dialect, ConsumerOfTwiceOnly(),
             options.Count > 0 ? options : null, library);
 
-        var ranges = diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id,
+        var ranges = diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id,
             "'LibMath.Twice' of 'XasmLib' runs only on the stack models; build the consumer with " +
-            "GSharpNativeBarrierModel=Stack and GSharpManagedBarrierModel=Stack");
+            "CuriusNativeBarrierModel=Stack and CuriusManagedBarrierModel=Stack");
         Assert.Equal(expected, ranges.Count);
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 43, 11, 48), range));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id, "managed state machine"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "managed state machine"));
     }
 
     // The consumer without the struct use (the hand-written library records only Twice)
@@ -505,15 +505,15 @@ public class CrossAssemblyDiagnosticsTests
                 .Replace("CPP_FAILED", cppFailed ? "true" : "false", StringComparison.Ordinal));
 
     // #609: Counter() of a library has a body. Without a record the consumer cannot run it, so a written new Counter()
-    // is GSH0088 at its new keyword and new T() with T = Counter, which the analyzer cannot see, is GSH0003 at the
-    // creation (the written one is GSH0003 as well, as new Pair(1) is); with a record both call the imported constructor
+    // is CURI0088 at its new keyword and new T() with T = Counter, which the analyzer cannot see, is CURI0003 at the
+    // creation (the written one is CURI0003 as well, as new Pair(1) is); with a record both call the imported constructor
     [Theory]
     [InlineData("Cpu", false)]
     [InlineData("Cuda", false)]
     [InlineData("Cpu", true)]
     [InlineData("Cuda", true)]
     [Scenario(TestScenario.SadPath)]
-    public async Task ParameterlessConstructorOfLibrary_UnrecordedConstructor_ReportsGsh0088(
+    public async Task ParameterlessConstructorOfLibrary_UnrecordedConstructor_ReportsCuri0088(
         string dialect,
         bool exports)
     {
@@ -527,31 +527,31 @@ public class CrossAssemblyDiagnosticsTests
 
         if (exports)
         {
-            Assert.Empty(direct.Concat(generic).Where(static d => d.Id.StartsWith("GSH", StringComparison.Ordinal)));
+            Assert.Empty(direct.Concat(generic).Where(static d => d.Id.StartsWith("CURI", StringComparison.Ordinal)));
 
             // Both creations call the library's constructor, which sets Value = 1, instead of Counter{}
-            Assert.Contains("__gsharp_id_1_counter = __gsharp_ctor_XasmLib__Counter();", directSource,
+            Assert.Contains("__curius_id_1_counter = __curius_ctor_XasmLib__Counter();", directSource,
                 StringComparison.Ordinal);
-            Assert.Contains("__gsharp_self.__gsharp_mb_Value = __gsharp_ctor_XasmLib__Counter();", genericSource,
+            Assert.Contains("__curius_self.__curius_mb_Value = __curius_ctor_XasmLib__Counter();", genericSource,
                 StringComparison.Ordinal);
             return;
         }
 
         // Line 11: var counter = new Counter(); line 9: public T Value = new T();
-        Assert.Equal([(Analyzer, 11, 27, 11, 30)], direct.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
+        Assert.Equal([(Analyzer, 11, 27, 11, 30)], direct.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
         Assert.Equal([(Analyzer, 11, 27, 11, 40)],
-            direct.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "constructor 'XasmLib.Counter()' without a device equivalent"));
+            direct.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "constructor 'XasmLib.Counter()' without a device equivalent"));
         Assert.Equal([(Analyzer, 9, 26, 9, 33)],
-            generic.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "constructor 'XasmLib.Counter()' without a device equivalent"));
+            generic.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "constructor 'XasmLib.Counter()' without a device equivalent"));
     }
 
     // #1278: explicit and implicit conversion operators, generic struct casts, and nullable lifted casts
-    // of an imported struct without exported device records report GSH0088 at the conversion expression.
+    // of an imported struct without exported device records report CURI0088 at the conversion expression.
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task LibraryWithoutRecords_ConversionOperator_ReportsGsh0088AtEachConversion(string dialect)
+    public async Task LibraryWithoutRecords_ConversionOperator_ReportsCuri0088AtEachConversion(string dialect)
     {
         var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_conversionLibrary);
 
@@ -565,15 +565,15 @@ public class CrossAssemblyDiagnosticsTests
             (Analyzer, 16, 24, 16, 25),
             (Analyzer, 19, 23, 19, 43),
             (Analyzer, 23, 22, 23, 45)
-        ], diagnostics.Ranges(GSharpDiagnostics.DeviceFunctionNotExported.Id));
+        ], diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
         Assert.Contains(diagnostics, static d =>
-            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id &&
+            d.Id == CuriusDiagnostics.DeviceFunctionNotExported.Id &&
             d.Message.Contains("'Meters.op_Explicit' is declared in 'XasmLib'", StringComparison.Ordinal));
         Assert.Contains(diagnostics, static d =>
-            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id &&
+            d.Id == CuriusDiagnostics.DeviceFunctionNotExported.Id &&
             d.Message.Contains("'Meters.op_Implicit' is declared in 'XasmLib'", StringComparison.Ordinal));
         Assert.Contains(diagnostics, static d =>
-            d.Id == GSharpDiagnostics.DeviceFunctionNotExported.Id &&
+            d.Id == CuriusDiagnostics.DeviceFunctionNotExported.Id &&
             d.Message.Contains("'Box.op_Explicit' is declared in 'XasmLib'", StringComparison.Ordinal));
     }
 
@@ -588,17 +588,17 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, s_conversionConsumer, library);
 
         Assert.Empty(diagnostics.Where(static d =>
-            d.Id is "GSH0088" or "GSH0089" or "GSH0090" &&
+            d.Id is "CURI0088" or "CURI0089" or "CURI0090" &&
             d.Message.Contains("Meters", StringComparison.Ordinal)));
     }
 
-    // #1278: a struct whose record failed for C++ (hand-written, CUDA text present): the CPU consumer reports GSH0089
+    // #1278: a struct whose record failed for C++ (hand-written, CUDA text present): the CPU consumer reports CURI0089
     // at each conversion expression (line 11: intData[0], line 12: a), the CUDA consumer reports nothing
     [Theory]
     [InlineData("Cpu", 2)]
     [InlineData("Cuda", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task LibraryWithUnusableRecord_ConversionOperator_ReportsGsh0089AtEachConversion(
+    public async Task LibraryWithUnusableRecord_ConversionOperator_ReportsCuri0089AtEachConversion(
         string dialect,
         int expected)
     {
@@ -608,9 +608,9 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "ConversionUnusableConsumer.cs"),
             library);
 
-        var ranges = diagnostics.Ranges(GSharpDiagnostics.DeviceExportUnusable.Id, "could not transpile it");
+        var ranges = diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "could not transpile it");
         Assert.Equal(expected == 0 ? [] : [(Analyzer, 11, 24, 11, 34), (Analyzer, 12, 24, 12, 25)], ranges);
-        Assert.Empty(diagnostics.Where(static d => d.Id is "GSH0088" or "GSH0090"));
+        Assert.Empty(diagnostics.Where(static d => d.Id is "CURI0088" or "CURI0090"));
     }
 
     // Partial [GpuDeviceFunction] export divergence matches between PartialDefinitionPart and
@@ -620,7 +620,7 @@ public class CrossAssemblyDiagnosticsTests
     public void PartialDeviceFunction_GetExportedDivergence_MatchesBetweenDefinitionAndImplementation()
     {
         const string Source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace PartialLib;
 
@@ -680,7 +680,7 @@ public class CrossAssemblyDiagnosticsTests
         string dialect)
     {
         const string LibrarySource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace PartialLib;
 
@@ -716,7 +716,7 @@ public class CrossAssemblyDiagnosticsTests
             """;
 
         const string ConsumerSource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
             using PartialLib;
 
             namespace PartialConsumer;
@@ -743,8 +743,8 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, ConsumerSource, library);
 
         Assert.Equal([(Analyzer, 18, 16, 18, 79)],
-            diagnostics.Ranges(GSharpDiagnostics.LaunchDependentDivergentBarrier.Id));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.BarrierAfterDivergentExit.Id));
+            diagnostics.Ranges(CuriusDiagnostics.LaunchDependentDivergentBarrier.Id));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.BarrierAfterDivergentExit.Id));
     }
 
     // The diagnostics of a run and the text of the sources the generator added

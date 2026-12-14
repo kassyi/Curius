@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 public class PrimeSearchAlgorithmTests
 {

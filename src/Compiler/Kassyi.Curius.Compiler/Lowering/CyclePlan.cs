@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// A goto loop as <see cref="CyclePlanner"/> sees it: the statements from which a goto back to its label can be reached

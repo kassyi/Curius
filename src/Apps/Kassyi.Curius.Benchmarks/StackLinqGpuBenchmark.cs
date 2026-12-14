@@ -1,5 +1,5 @@
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 [MemoryDiagnoser]
 public class StackLinqGpuBenchmark

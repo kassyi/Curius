@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public static partial class SyncGridGapBarrierKernels
 {
     // The threads that skip the block barrier wait at the grid synchronization of the next gap while the others wait at
-    // the block barrier: a barrier that only some threads reach (GSH0083), not an exit (GSH0084)
+    // the block barrier: a barrier that only some threads reach (CURI0083), not an exit (CURI0084)
     [GpuKernel(Cooperative = true)]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void DivergentBarrierBeforeGapKernel(int[] data, int c)

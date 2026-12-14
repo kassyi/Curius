@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0002 for string in a body, outside a declaration's own type; not for the signature of a lambda or local function
+// CURI0002 for string in a body, outside a declaration's own type; not for the signature of a lambda or local function
 public static partial class StringTypeUsageKernels
 {
     [GpuKernel]

@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003 for a throw that cannot be carried: an exception that is not created in the throw, a message that is not a
+// CURI0003 for a throw that cannot be carried: an exception that is not created in the throw, a message that is not a
 // constant, an exception type the host cannot build
 public sealed class IntOnlyThrowException : Exception
 {

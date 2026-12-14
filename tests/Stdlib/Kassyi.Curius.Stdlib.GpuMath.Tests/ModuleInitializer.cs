@@ -1,6 +1,6 @@
 using DiffEngine;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests;
 
 public static class ModuleInitializer
 {

@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Kernels that call <c>Gpu.ForUnroll</c> and <c>Gpu.GridStrideLoop</c> (both overloads) without a barrier, so that the

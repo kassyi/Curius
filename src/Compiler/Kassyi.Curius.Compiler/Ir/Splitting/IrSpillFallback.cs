@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// Why the split of a statement is not planned on the IR: the statement stays on the syntax-based lowering.

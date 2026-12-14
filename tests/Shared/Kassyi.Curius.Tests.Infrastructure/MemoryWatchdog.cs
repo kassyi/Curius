@@ -1,7 +1,7 @@
 #nullable enable
 using System.Globalization;
 
-namespace Kassyi.GSharp.Tests.Infrastructure;
+namespace Kassyi.Curius.Tests.Infrastructure;
 
 /// <summary>
 /// Tracks the memory peak of a test host against its budget and decides which tests a breach fails.

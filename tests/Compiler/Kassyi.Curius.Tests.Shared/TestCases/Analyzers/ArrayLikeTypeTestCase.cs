@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers
 {
     public ref struct ArrayLikeTypeTestCase
     {

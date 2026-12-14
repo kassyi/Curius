@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 /// <summary>Queries on Roslyn operations.</summary>
 internal static class OperationExtensions

@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.GpuBigIntCoreTestHelpers;
+using static Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.GpuBigIntCoreTestHelpers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Collection(TestCollections.GlobalStateSequential)]
@@ -14,7 +14,7 @@ public class GpuBigIntCoreArithmeticTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void Add_RandomOperands_MatchesBigIntegerSum(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -30,7 +30,7 @@ public class GpuBigIntCoreArithmeticTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void Add_CarryPropagationAllOnes_MatchesBigIntegerSum(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -60,7 +60,7 @@ public class GpuBigIntCoreArithmeticTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void Subtract_RandomOperands_MatchesBigIntegerDifference(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -79,7 +79,7 @@ public class GpuBigIntCoreArithmeticTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void ScalarArithmetic_AddAndSubtract_MatchesBigIntegerReference(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -123,7 +123,7 @@ public class GpuBigIntCoreArithmeticTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void Multiply_RandomOperands_MatchesBigIntegerProduct(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -139,7 +139,7 @@ public class GpuBigIntCoreArithmeticTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void Divide_RandomOperands_MatchesBigIntegerQuotient(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -159,7 +159,7 @@ public class GpuBigIntCoreArithmeticTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void Modulo_RandomOperands_MatchesBigIntegerRemainder(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -181,7 +181,7 @@ public class GpuBigIntCoreArithmeticTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void BitwiseOperations_RandomOperands_MatchesBitwiseReference(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -211,14 +211,14 @@ public class GpuBigIntCoreArithmeticTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot, 143)]
-    [InlineData(GpuExecutionEngine.GSharpAot, 0)] // Edge case: zero shift
-    [InlineData(GpuExecutionEngine.GSharpAot,
+    [InlineData(GpuExecutionEngine.CuriusAot, 143)]
+    [InlineData(GpuExecutionEngine.CuriusAot, 0)] // Edge case: zero shift
+    [InlineData(GpuExecutionEngine.CuriusAot,
         1024)] // Edge case: shift >= total bits (TestSizeWords * 32 = 256*32 = 8192)
-    [InlineData(GpuExecutionEngine.GSharpAot, 8192)] // Edge case: shift == total bits
-    [InlineData(GpuExecutionEngine.GSharpAot, 8200)] // Edge case: shift > total bits
-    [InlineData(GpuExecutionEngine.GSharpAot, 31)] // Edge case: intra-word boundary
-    [InlineData(GpuExecutionEngine.GSharpAot, 32)] // Edge case: exact word boundary
+    [InlineData(GpuExecutionEngine.CuriusAot, 8192)] // Edge case: shift == total bits
+    [InlineData(GpuExecutionEngine.CuriusAot, 8200)] // Edge case: shift > total bits
+    [InlineData(GpuExecutionEngine.CuriusAot, 31)] // Edge case: intra-word boundary
+    [InlineData(GpuExecutionEngine.CuriusAot, 32)] // Edge case: exact word boundary
     public void ShiftLeft_VaryingShiftBits_MatchesBigIntegerShift(GpuExecutionEngine engine, int shiftBits)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -238,13 +238,13 @@ public class GpuBigIntCoreArithmeticTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot, 143)]
-    [InlineData(GpuExecutionEngine.GSharpAot, 0)] // Edge case: zero shift
-    [InlineData(GpuExecutionEngine.GSharpAot, 1024)] // Edge case: shift >= total bits
-    [InlineData(GpuExecutionEngine.GSharpAot, 8192)] // Edge case: shift == total bits
-    [InlineData(GpuExecutionEngine.GSharpAot, 8200)] // Edge case: shift > total bits
-    [InlineData(GpuExecutionEngine.GSharpAot, 31)] // Edge case: intra-word boundary
-    [InlineData(GpuExecutionEngine.GSharpAot, 32)] // Edge case: exact word boundary
+    [InlineData(GpuExecutionEngine.CuriusAot, 143)]
+    [InlineData(GpuExecutionEngine.CuriusAot, 0)] // Edge case: zero shift
+    [InlineData(GpuExecutionEngine.CuriusAot, 1024)] // Edge case: shift >= total bits
+    [InlineData(GpuExecutionEngine.CuriusAot, 8192)] // Edge case: shift == total bits
+    [InlineData(GpuExecutionEngine.CuriusAot, 8200)] // Edge case: shift > total bits
+    [InlineData(GpuExecutionEngine.CuriusAot, 31)] // Edge case: intra-word boundary
+    [InlineData(GpuExecutionEngine.CuriusAot, 32)] // Edge case: exact word boundary
     public void ShiftRight_VaryingShiftBits_MatchesBigIntegerShift(GpuExecutionEngine engine, int shiftBits)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -263,7 +263,7 @@ public class GpuBigIntCoreArithmeticTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     [Category(TestCategory.Syntax)]
     public void IncrementDecrement_PreAndPostOperators_ProducesExpectedValuesAndCarries(GpuExecutionEngine engine)
     {
@@ -327,7 +327,7 @@ public class GpuBigIntCoreArithmeticTests
     {
         CudaCapability.EnsureGpuAvailable();
         const int N = 1500;
-        using var ctx = new GpuWorkspace(4 * N, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(4 * N, GpuExecutionEngine.CuriusAot);
 
         var words = new uint[N];
         Array.Fill(words, fill);
@@ -360,7 +360,7 @@ public class GpuBigIntCoreArithmeticTests
     public void DivideByUInt32_ZeroDivisor_Throws()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         using var dividend = new GpuBigUInt(ctx, [12345u, 1u, 0u, 0u]);
         using var quotient = new GpuBigUInt(ctx, 4);
 

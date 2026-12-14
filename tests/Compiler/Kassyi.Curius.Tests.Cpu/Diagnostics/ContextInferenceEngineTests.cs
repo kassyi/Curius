@@ -4,10 +4,10 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 [Category(TestCategory.Compiler)]
 public class ContextInferenceEngineTests
@@ -59,7 +59,7 @@ public class ContextInferenceEngineTests
     public void IsParallelDependent_PartialPolymorphicRecursion_TerminatesWithExpectedResult()
     {
         const string Source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ContextInferencePartialPolyCases;
 

@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Plans the launcher of a <c>[CudaImport]</c> method from the symbols of its parameters. <c>CudaImportAnalyzer</c>
-/// reports the problems of the plan (GSH0110) and <see cref="CudaImportGenerator"/> writes the plan, so both read the
+/// reports the problems of the plan (CURI0110) and <see cref="CudaImportGenerator"/> writes the plan, so both read the
 /// same decision.
 /// </summary>
 internal static class CudaImportPlanner
@@ -31,11 +31,11 @@ internal static class CudaImportPlanner
         return builder.ToPlan();
     }
 
-    /// <summary>Gets the GSH0110 message of <paramref name="problem"/>, which the launcher also throws.</summary>
+    /// <summary>Gets the CURI0110 message of <paramref name="problem"/>, which the launcher also throws.</summary>
     public static string FormatProblem(string methodName, ModuleKernelProblem problem) =>
         string.Format(
             CultureInfo.InvariantCulture,
-            GSharpDiagnostics.CudaImportParameterNotSupported.MessageFormat.ToString(CultureInfo.InvariantCulture),
+            CuriusDiagnostics.CudaImportParameterNotSupported.MessageFormat.ToString(CultureInfo.InvariantCulture),
             problem.ParameterName,
             methodName,
             problem.TypeName,

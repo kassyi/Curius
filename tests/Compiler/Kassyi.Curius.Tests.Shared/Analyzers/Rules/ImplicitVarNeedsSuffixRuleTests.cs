@@ -1,14 +1,14 @@
-namespace Kassyi.GSharp.Tests.Shared.Analyzers.Rules;
+namespace Kassyi.Curius.Tests.Shared.Analyzers.Rules;
 
 [Category(TestCategory.Compiler)]
 public class ImplicitVarNeedsSuffixRuleTests
 :  TranspilerTestBase{
     [Fact]
-    public void Validate_GSH03_ReportsDiagnostic_OnVarWithoutSuffix()
+    public void Validate_CURI03_ReportsDiagnostic_OnVarWithoutSuffix()
     {
         // Arrange
         var rule = ImplicitVarNeedsSuffixRule.Instance;
-        var (model, method) = RoslynTestUtility.GetLocalMethodContext(nameof(Dummy_GSH03), "WithoutSuffix");
+        var (model, method) = RoslynTestUtility.GetLocalMethodContext(nameof(Dummy_CURI03), "WithoutSuffix");
         var node = method.DeclaringSyntaxReferences[0].GetSyntax().DescendantNodes().OfType<VariableDeclaratorSyntax>()
             .First();
 
@@ -20,16 +20,16 @@ public class ImplicitVarNeedsSuffixRuleTests
 
         // Assert
         var diagnostic = Assert.Single(reportedDiagnostics);
-        Assert.Equal(GSharpDiagnostics.ImplicitVarNeedsSuffix.Id, diagnostic.Id);
+        Assert.Equal(CuriusDiagnostics.ImplicitVarNeedsSuffix.Id, diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
     }
 
     [Fact]
-    public void Validate_GSH03_DoesNotReportDiagnostic_OnVarWithSuffix()
+    public void Validate_CURI03_DoesNotReportDiagnostic_OnVarWithSuffix()
     {
         // Arrange
         var rule = ImplicitVarNeedsSuffixRule.Instance;
-        var (model, method) = RoslynTestUtility.GetLocalMethodContext(nameof(Dummy_GSH03), "WithSuffix");
+        var (model, method) = RoslynTestUtility.GetLocalMethodContext(nameof(Dummy_CURI03), "WithSuffix");
         var node = method.DeclaringSyntaxReferences[0].GetSyntax().DescendantNodes().OfType<VariableDeclaratorSyntax>()
             .First();
 
@@ -44,7 +44,7 @@ public class ImplicitVarNeedsSuffixRuleTests
     }
 }
 
-class Dummy_GSH03
+class Dummy_CURI03
 {
     public void WithoutSuffix()
     {

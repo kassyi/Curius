@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Models;
+namespace Kassyi.Curius.Compiler.Models;
 
 /// <summary>The device code export records of one compilation, and the generator's own failures in building them.</summary>
 /// <param name="Functions">The records of the device functions.</param>

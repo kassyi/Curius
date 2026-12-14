@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Diagnostics;
 
-// A stackalloc whose size is not a constant is a dynamic array size (GSH0003) at its size, with or without a barrier
+// A stackalloc whose size is not a constant is a dynamic array size (CURI0003) at its size, with or without a barrier
 // after it (the CPU dialects declare a local that a barrier follows again on every resume)
 [SkipSnapshotConsistency("Sad Path")]
 public static partial class ResumeStackAllocSizeKernels

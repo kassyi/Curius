@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases
+namespace Kassyi.Curius.Tests.TestCases
 {
     public static partial class CSharp7Forms
     {

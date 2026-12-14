@@ -1,9 +1,9 @@
 using System.Threading.Tasks;
 using Xunit;
-using Kassyi.GSharp.Tests.Shared.Helpers;
-using Kassyi.GSharp.Compiler.Diagnostics;
+using Kassyi.Curius.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class ObjectLifecycleSadPathTests : TranspilerTestBase
 {
@@ -17,7 +17,7 @@ public class ObjectLifecycleSadPathTests : TranspilerTestBase
     public async Task ObjectLifecycle_MissingIDisposableOnClass_ReportsDiagnostic()
     {
         await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_ownershipAnalyzer)
-            .ReportsErrorsAsync(GSharpDiagnostics.MissingIDisposable);
+            .ReportsErrorsAsync(CuriusDiagnostics.MissingIDisposable);
     }
 
     [Fact]
@@ -25,7 +25,7 @@ public class ObjectLifecycleSadPathTests : TranspilerTestBase
     public async Task ObjectLifecycle_UndisposedFieldInDispose_ReportsDiagnostic()
     {
         await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_ownershipAnalyzer)
-            .ReportsErrorsAsync(GSharpDiagnostics.UndisposedGpuScope);
+            .ReportsErrorsAsync(CuriusDiagnostics.UndisposedGpuScope);
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public class ObjectLifecycleSadPathTests : TranspilerTestBase
     public async Task ObjectLifecycle_PropertyGetterSideEffects_ReportsDiagnostic()
     {
         await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_sideEffectAnalyzer)
-            .ReportsErrorsAsync(GSharpDiagnostics.PropertyGetterSideEffect);
+            .ReportsErrorsAsync(CuriusDiagnostics.PropertyGetterSideEffect);
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public class ObjectLifecycleSadPathTests : TranspilerTestBase
     public async Task ObjectLifecycle_ImplicitCastOperators_ReportsDiagnostic()
     {
         await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_sideEffectAnalyzer)
-            .ReportsErrorsAsync(GSharpDiagnostics.CastOperatorSideEffect);
+            .ReportsErrorsAsync(CuriusDiagnostics.CastOperatorSideEffect);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class ObjectLifecycleSadPathTests : TranspilerTestBase
     public async Task ObjectLifecycle_UnguardedMultiAllocation_ReportsDiagnostic()
     {
         await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_allocationAnalyzer)
-            .ReportsErrorsAsync(GSharpDiagnostics.UnguardedMultiAllocation);
+            .ReportsErrorsAsync(CuriusDiagnostics.UnguardedMultiAllocation);
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public class ObjectLifecycleSadPathTests : TranspilerTestBase
     public async Task ObjectLifecycle_StaticLifecycle_ReportsDiagnostic()
     {
         await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_allocationAnalyzer)
-            .ReportsErrorsAsync(GSharpDiagnostics.StaticDisposableAllocation);
+            .ReportsErrorsAsync(CuriusDiagnostics.StaticDisposableAllocation);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class ObjectLifecycleSadPathTests : TranspilerTestBase
     public async Task ObjectLifecycle_StandardInjectionBorrowing_ReportsHazardDiagnostic()
     {
         await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_ownershipAnalyzer)
-            .ReportsErrorsAsync(GSharpDiagnostics.DisposingBorrowedResource);
+            .ReportsErrorsAsync(CuriusDiagnostics.DisposingBorrowedResource);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class ObjectLifecycleSadPathTests : TranspilerTestBase
     public async Task ObjectLifecycle_DefaultInterfaceMethods_ReportsDiagnostic()
     {
         await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_ownershipAnalyzer)
-            .ReportsErrorsAsync(GSharpDiagnostics.DisposableInDim);
+            .ReportsErrorsAsync(CuriusDiagnostics.DisposableInDim);
     }
 }
 

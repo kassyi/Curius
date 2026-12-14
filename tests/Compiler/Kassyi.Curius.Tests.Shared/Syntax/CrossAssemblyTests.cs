@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Tests.DeviceLibrary;
+using Kassyi.Curius.Tests.DeviceLibrary;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// The kernels of <see cref="CrossAssemblyKernels"/> on the native target (CPU or CUDA): they call the device functions

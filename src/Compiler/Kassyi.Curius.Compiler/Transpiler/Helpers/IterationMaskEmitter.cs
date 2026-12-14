@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
 /// Writes the CUDA text of the hidden iteration mask: the last parameter of a device function or local function that
@@ -21,18 +21,18 @@ internal static class IterationMaskEmitter
         IterationMaskParameters.Takes(method, context.Emitter.Dialect, context.Query.SemanticModel.Compilation);
 
     /// <summary>
-    /// Appends <c>unsigned int __gsharp_iteration_mask</c>, the hidden last parameter, after a comma when
+    /// Appends <c>unsigned int __curius_iteration_mask</c>, the hidden last parameter, after a comma when
     /// <paramref name="hasPrecedingParameters"/>.
     /// </summary>
     public static void AppendParameter(bool hasPrecedingParameters, ref TranspileContext context)
     {
         context.Emitter.Writer.AppendIf(hasPrecedingParameters, ", ");
-        context.Emitter.Writer.Append($"unsigned int {GSharpInternalNames.Lowering.IterationMask}");
+        context.Emitter.Writer.Append($"unsigned int {CuriusInternalNames.Lowering.IterationMask}");
     }
 
     /// <summary>
     /// Appends the parameter list of a local function that takes the iteration mask: its parameters, then
-    /// <c>unsigned int __gsharp_iteration_mask</c>.
+    /// <c>unsigned int __curius_iteration_mask</c>.
     /// </summary>
     public static void AppendParameterList(ParameterListSyntax parameters, ref TranspileContext context)
     {
@@ -65,7 +65,7 @@ internal static class IterationMaskEmitter
         context.Emitter.Writer.AppendIf(hasPrecedingOperands, ",");
         if (expression.PassesOwnMaskUnchanged)
         {
-            context.Emitter.Writer.Append(expression.UsesOwnMask ? GSharpInternalNames.Lowering.IterationMask : AllLanes);
+            context.Emitter.Writer.Append(expression.UsesOwnMask ? CuriusInternalNames.Lowering.IterationMask : AllLanes);
             return;
         }
 
@@ -79,13 +79,13 @@ internal static class IterationMaskEmitter
     public static void AppendActiveMask(in IterationMaskExpression expression, ref TranspileContext context) =>
         AppendLanes(in expression, ref context);
 
-    // [(]<keys around __activemask()>[&__gsharp_iteration_mask)]
+    // [(]<keys around __activemask()>[&__curius_iteration_mask)]
     private static void AppendLanes(in IterationMaskExpression expression, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         writer.AppendIf(expression.UsesOwnMask, "(");
         AppendKeyed(expression.Keys, expression.Keys.Length - 1, ref context);
-        writer.AppendIf(expression.UsesOwnMask, $"&{GSharpInternalNames.Lowering.IterationMask})");
+        writer.AppendIf(expression.UsesOwnMask, $"&{CuriusInternalNames.Lowering.IterationMask})");
     }
 
     private static void AppendKeyed(ImmutableArray<IterationKey> keys, int index, ref TranspileContext context)
@@ -114,6 +114,6 @@ internal static class IterationMaskEmitter
             return;
         }
 
-        context.Emitter.Writer.Append($"{GSharpInternalNames.Lowering.IterationCounterPrefix}{key.CounterIndex}");
+        context.Emitter.Writer.Append($"{CuriusInternalNames.Lowering.IterationCounterPrefix}{key.CounterIndex}");
     }
 }

@@ -3,7 +3,7 @@ using System;
 using System.Runtime.InteropServices;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Which overlapping arguments the CUDA launcher still refuses: the ones that a kernel can write through. The layouts of

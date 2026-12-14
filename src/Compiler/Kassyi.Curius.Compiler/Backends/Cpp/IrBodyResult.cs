@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Bodies;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// The outcome of lowering an <see cref="IrBodyFront"/> for a C++ route: either an eligible <see cref="IrBody"/> or

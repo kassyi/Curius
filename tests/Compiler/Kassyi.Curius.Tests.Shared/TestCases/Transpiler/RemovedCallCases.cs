@@ -4,7 +4,7 @@
 #define INACTIVE_DEFINE
 #endif
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace RemovedCallCase;
 

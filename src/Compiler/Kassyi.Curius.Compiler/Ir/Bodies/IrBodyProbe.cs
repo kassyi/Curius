@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Bodies;
+namespace Kassyi.Curius.Compiler.Ir.Bodies;
 
 /// <summary>
 /// The measuring points of the IR body pipeline: the stages report their time to an observer a benchmark sets.

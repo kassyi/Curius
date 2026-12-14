@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
 /// Reports each reference to a type that only the .NET runtime can give meaning to: <c>dynamic</c>,
-/// <see cref="TypedReference"/>, <c>GCHandle</c> and <see langword="decimal"/> (GSH0003,
+/// <see cref="TypedReference"/>, <c>GCHandle</c> and <see langword="decimal"/> (CURI0003,
 /// <see cref="GpuCodeConstraints.GetRuntimeOnlyTypeName"/>).
 /// </summary>
 /// <remarks>
@@ -22,7 +22,7 @@ internal sealed class RuntimeOnlyTypeRule :
 
     public static readonly RuntimeOnlyTypeRule Instance = new();
 
-    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(GSharpDiagnostics.UnsupportedSyntax);
+    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(CuriusDiagnostics.UnsupportedSyntax);
 
     private RuntimeOnlyTypeRule()
     {
@@ -33,13 +33,13 @@ internal sealed class RuntimeOnlyTypeRule :
         var symbol = context.SemanticModel.GetSymbol(node);
         if (GpuCodeConstraints.GetRuntimeOnlyTypeName(symbol as ITypeSymbol) is { } name)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, name);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, name);
             return;
         }
 
         if (GetValueType(symbol) is { SpecialType: SpecialType.System_Decimal })
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, DecimalName);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, DecimalName);
         }
     }
 
@@ -47,7 +47,7 @@ internal sealed class RuntimeOnlyTypeRule :
     {
         if (node.Keyword.IsKind(SyntaxKind.DecimalKeyword))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, DecimalName);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, DecimalName);
         }
     }
 
@@ -55,7 +55,7 @@ internal sealed class RuntimeOnlyTypeRule :
     {
         if (node.Token.Value is decimal)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, DecimalName);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, DecimalName);
         }
     }
 
@@ -63,7 +63,7 @@ internal sealed class RuntimeOnlyTypeRule :
     {
         if (context.SemanticModel.GetTypeSymbol(node) is { SpecialType: SpecialType.System_Decimal })
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, DecimalName);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, DecimalName);
         }
     }
 

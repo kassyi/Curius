@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// What the C++ writer is given to spell a body: the environment that writes, the plan of names, the tables it adds

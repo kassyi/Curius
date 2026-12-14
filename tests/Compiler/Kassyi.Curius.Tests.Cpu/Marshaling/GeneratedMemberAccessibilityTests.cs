@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Verifies the accessibility that a generated member gets from the types it names and the class it is declared in:

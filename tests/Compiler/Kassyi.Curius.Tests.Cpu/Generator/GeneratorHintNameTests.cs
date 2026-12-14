@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// Verifies that the generated wrapper of every kernel class gets its own source hint name, derived from the class's

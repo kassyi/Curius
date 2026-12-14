@@ -1,5 +1,5 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using static SuspendingCallInStructMemberTest.SuspendingCallInStructMemberKernels;
 
 namespace SuspendingCallInStructMemberTest

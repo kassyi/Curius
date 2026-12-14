@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 internal enum JumpRegionKind
 {
@@ -66,7 +66,7 @@ internal static class JumpRegionPlanner
                     continue;
                 }
 
-                if (labelName.StartsWith(GSharpInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal))
+                if (labelName.StartsWith(CuriusInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal))
                 {
                     continue;
                 }

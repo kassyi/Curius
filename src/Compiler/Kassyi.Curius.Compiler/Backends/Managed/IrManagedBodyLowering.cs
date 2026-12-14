@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Backends.Managed.Support;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Backends.Managed.Support;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Decisions;
 
-namespace Kassyi.GSharp.Compiler.Backends.Managed;
+namespace Kassyi.Curius.Compiler.Backends.Managed;
 
 /// <summary>
 /// Lowering of an <see cref="IrBodyFront"/> for the managed route: evaluates the scan under the split policy of the

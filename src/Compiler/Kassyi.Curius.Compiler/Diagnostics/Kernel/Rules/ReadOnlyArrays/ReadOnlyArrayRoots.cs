@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
 
 /// <summary>
 /// Which expressions hold a <c>[GpuReadOnly]</c> array: the array itself (a parameter, a field or a property with the

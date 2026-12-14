@@ -1,9 +1,9 @@
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.NativeApi;
 
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -16,11 +16,11 @@ public class CudaImportAnalyzerTests
     // Each parameter the launcher cannot pass is reported over its modifiers, type and name (without its
     // attributes). Not reported: the parameters of Passable (a launch setting of a type that converts to uint and an
     // IntPtr stream included), of Gridded (dimensions that convert through a user-defined operator), of Called
-    // (function pointers), of Many (a params array, a name that starts with __gsharp_), and the 'ref', 'out', 'in' and
+    // (function pointers), of Many (a params array, a name that starts with __curius_), and the 'ref', 'out', 'in' and
     // 'ref readonly' values, multidimensional and nullable arrays of Counted, Written and Packed
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Parameters_LauncherCannotPass_ReportGSH0110OverEachParameter()
+    public async Task Parameters_LauncherCannotPass_ReportCURI0110OverEachParameter()
     {
         var diagnostics = await GeneratorTestRunner.TestAnalyzer(TestCase, s_analyzer).GetDiagnosticsAsync();
 
@@ -30,7 +30,7 @@ public class CudaImportAnalyzerTests
             .OrderBy(static d => d.StartLine)
             .ThenBy(static d => d.StartColumn)
             .ToArray();
-        const string Id = "GSH0110";
+        const string Id = "CURI0110";
         Assert.Equal(
             [
                 (Id, 13, 37, 13, 48),
@@ -90,13 +90,13 @@ public class CudaImportAnalyzerTests
             message);
     }
 
-    // Each declaration that G# cannot add a generated body to is reported over the method name: an extern method, a
+    // Each declaration that Curius cannot add a generated body to is reported over the method name: an extern method, a
     // method with a body, a generic method, a method that returns a value, a method whose implementation the user
     // wrote, and a method of a type that is not partial (also an enclosing type) or is file-local. Passable is not
     // reported.
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Declarations_GeneratorCannotImplement_ReportGSH0113OverTheMethodName()
+    public async Task Declarations_GeneratorCannotImplement_ReportCURI0113OverTheMethodName()
     {
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer(DeclarationTestCase, s_analyzer)
@@ -107,7 +107,7 @@ public class CudaImportAnalyzerTests
             .Select(static d => (d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
             .OrderBy(static d => d.StartLine)
             .ToArray();
-        const string Id = "GSH0113";
+        const string Id = "CURI0113";
         Assert.Equal(
             [
                 (Id, 9, 31, 9, 39),

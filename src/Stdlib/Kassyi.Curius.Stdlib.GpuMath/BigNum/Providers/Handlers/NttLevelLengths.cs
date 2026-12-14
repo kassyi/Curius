@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// Builds the <see cref="NttLevelLength"/> of a product that runs at a shorter length than the twiddle table it reads.

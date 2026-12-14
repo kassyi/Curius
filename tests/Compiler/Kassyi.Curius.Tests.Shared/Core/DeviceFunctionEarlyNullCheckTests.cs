@@ -1,14 +1,14 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Early null checks at device function calls explain why they differ from C# (#2044):
-/// G# checks the nullable annotation at the call boundary, earlier than C# (which throws only when read).
+/// Curius checks the nullable annotation at the call boundary, earlier than C# (which throws only when read).
 /// </summary>
 [Category(TestCategory.Syntax)]
 [TestTarget(ExecutionTarget.GpuExecution)]

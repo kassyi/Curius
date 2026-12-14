@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 /// <summary>
 /// Benchmarks raw SHA-256 single-block transformation / compression function compute throughput.
@@ -11,7 +11,7 @@ public class Sha256Benchmark : IComputeBenchmark
 
     private byte[] _input = [];
     private uint[] _outputCpu = [];
-    private uint[] _outputGsharp = [];
+    private uint[] _outputCurius = [];
     private uint[] _outputNative = [];
 
     public string Name => "SHA-256 Compression Function (100k Blocks)";
@@ -20,7 +20,7 @@ public class Sha256Benchmark : IComputeBenchmark
     {
         _input = new byte[N * 64];
         _outputCpu = new uint[N * 8];
-        _outputGsharp = new uint[N * 8];
+        _outputCurius = new uint[N * 8];
         _outputNative = new uint[N * 8];
 
         var rand = new Random(42);
@@ -35,10 +35,10 @@ public class Sha256Benchmark : IComputeBenchmark
         }
     }
 
-    public void RunGSharp()
+    public void RunCurius()
     {
         Sha256Kernels.LaunchSha256Kernel(
-            _input, _outputGsharp, N,
+            _input, _outputCurius, N,
             gridDimX: Blocks, blockDimX: ThreadsPerBlock);
     }
 
@@ -51,14 +51,14 @@ public class Sha256Benchmark : IComputeBenchmark
 
     public void Verify()
     {
-        if (!_outputCpu.AsSpan().SequenceEqual(_outputGsharp))
+        if (!_outputCpu.AsSpan().SequenceEqual(_outputCurius))
         {
             for (var i = 0; i < N * 8; i++)
             {
-                if (_outputCpu[i] != _outputGsharp[i])
+                if (_outputCpu[i] != _outputCurius[i])
                 {
                     throw new Exception(
-                        $"Mismatch at hash output index {i}: CPU={_outputCpu[i]:X8}, G#={_outputGsharp[i]:X8}");
+                        $"Mismatch at hash output index {i}: CPU={_outputCpu[i]:X8}, Curius={_outputCurius[i]:X8}");
                 }
             }
         }
@@ -78,5 +78,5 @@ public class Sha256Benchmark : IComputeBenchmark
 
     public IntPtr GetNativeFunction() => NativeKernelInvoker.FunctionSha256;
     public string NativeKernelName => "Sha256Kernel_Native";
-    public string GSharpKernelName => "__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__Sha256Kernels__Sha256Kernel";
+    public string CuriusKernelName => "__curius_k_Kassyi__Curius__Benchmarks__ComputeBenchmarks__Sha256Kernels__Sha256Kernel";
 }

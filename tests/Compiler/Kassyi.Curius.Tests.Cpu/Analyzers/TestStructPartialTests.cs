@@ -1,19 +1,19 @@
 #nullable enable
 using System.IO;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
 /// A struct that holds a device function or a kernel must be <c>partial</c>, or the managed path runs the user's operators
 /// where the GPU gives another result (#1897 (A device function of a non-partial struct gets no managed version, so the
-/// managed path differs from the GPU without GSH0036)). GSH0036 reports it, but the analyzer does not look at the test
+/// managed path differs from the GPU without CURI0036)). CURI0036 reports it, but the analyzer does not look at the test
 /// projects (generated code to it), so this test reads their sources.
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class TestStructPartialTests
 {
-    // Test cases that hold the non-partial form on purpose, for the analyzer tests of GSH0036 and GSH0111
+    // Test cases that hold the non-partial form on purpose, for the analyzer tests of CURI0036 and CURI0111
     private static readonly string[] s_deliberateFiles =
     [
         "EnclosingTypeMustBePartial_SadPath.cs",

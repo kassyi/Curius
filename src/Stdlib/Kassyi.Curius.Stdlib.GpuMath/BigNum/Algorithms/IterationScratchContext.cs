@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Encapsulates intermediate multi-precision polynomial and iteration scratch buffers for Newton-Raphson and Barrett steps.

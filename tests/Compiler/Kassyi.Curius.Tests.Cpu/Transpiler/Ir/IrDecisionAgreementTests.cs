@@ -1,18 +1,18 @@
 #nullable enable
 using System.IO;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Literals;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Helpers;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Literals;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Corpus-wide agreement checks between IR numeric decisions and syntax-based <see cref="IOperation"/> helpers (#1561).

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// A kernel whose function pointer the CUDA module context warms up, as the call the module context writes.
@@ -81,7 +81,7 @@ internal readonly record struct KernelModuleModel(
     /// <summary>Groups <paramref name="kernels"/> by class, in the order the classes first appear.</summary>
     /// <param name="kernels">The kernels of the compilation.</param>
     /// <param name="emitsSource">
-    /// Whether <c>GSharpEmitSource</c> adds a <c>{key}_Source</c> constant per kernel.
+    /// Whether <c>CuriusEmitSource</c> adds a <c>{key}_Source</c> constant per kernel.
     /// </param>
     /// <param name="deviceSites">
     /// The error sites of the <c>throw</c> statements of the device functions of the module (its own and the imported

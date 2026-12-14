@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
-/// Writes the AOT artifact (<c>Kassyi.GSharp.Kernels_{assembly}.g.cu</c> / <c>.g.cpp</c> with its source hash header,
-/// the <c>.gsym.json</c> symbol file and the manifest <see cref="ManifestFileName"/>) to <c>$(IntermediateOutputPath)</c>.
+/// Writes the AOT artifact (<c>Kassyi.Curius.Kernels_{assembly}.g.cu</c> / <c>.g.cpp</c> with its source hash header,
+/// the <c>.csym.json</c> symbol file and the manifest <see cref="ManifestFileName"/>) to <c>$(IntermediateOutputPath)</c>.
 /// The only place in the generator that does file I/O; see generator-invariants §7 for why IDE design-time compilations
 /// skip the write.
 /// </summary>
@@ -13,10 +13,10 @@ internal static class AotArtifactWriter
     /// <summary>
     /// The file in <c>$(IntermediateOutputPath)</c> that names the native sources of the last generator run, one file
     /// name (relative to <c>$(IntermediateOutputPath)</c>) per line; empty when the assembly has no kernels.
-    /// <c>Kassyi.GSharp.Compiler.targets</c> compiles only these sources and adds them to <c>FileWrites</c>, so that
+    /// <c>Kassyi.Curius.Compiler.targets</c> compiles only these sources and adds them to <c>FileWrites</c>, so that
     /// MSBuild's <c>IncrementalClean</c> deletes the sources of an earlier build (another dialect, another assembly name).
     /// </summary>
-    public const string ManifestFileName = "Kassyi.GSharp.Kernels.artifacts";
+    public const string ManifestFileName = "Kassyi.Curius.Kernels.artifacts";
 
     /// <summary>Writes the artifact for <paramref name="bodySource"/>, unless this is an IDE design-time compilation.</summary>
     /// <param name="target">Where the artifact goes.</param>
@@ -28,7 +28,7 @@ internal static class AotArtifactWriter
     /// <param name="partitionJson">The partition plan JSON string, or null.</param>
     public static void Write(in AotTarget target, GeneratorConfig config, string bodySource,
         SourceProductionContext context, Func<string, string?>? findImportedFullName = null,
-        IReadOnlyList<GSharpNameEncoding.SymbolErrorSiteRecord>? errorSites = null,
+        IReadOnlyList<CuriusNameEncoding.SymbolErrorSiteRecord>? errorSites = null,
         string? partitionJson = null)
     {
         var ext = config.IsCuda ? ".g.cu" : ".g.cpp";
@@ -38,12 +38,12 @@ internal static class AotArtifactWriter
     }
 
     /// <summary>
-    /// Writes the split or single-unit <paramref name="files"/> with sidecar <c>.gsym.json</c> files, optional
+    /// Writes the split or single-unit <paramref name="files"/> with sidecar <c>.csym.json</c> files, optional
     /// partition JSON, and the unit manifest, unless this is an IDE design-time compilation.
     /// </summary>
     public static void Write(in AotTarget target, GeneratorConfig config, NativeModuleFiles files,
         SourceProductionContext context, Func<string, string?>? findImportedFullName = null,
-        IReadOnlyList<GSharpNameEncoding.SymbolErrorSiteRecord>? errorSites = null,
+        IReadOnlyList<CuriusNameEncoding.SymbolErrorSiteRecord>? errorSites = null,
         string? partitionJson = null) =>
         WriteCore(in target, config, files, context.ReportDiagnostic, findImportedFullName, errorSites, partitionJson);
 
@@ -52,7 +52,7 @@ internal static class AotArtifactWriter
     /// </summary>
     internal static void WriteCore(in AotTarget target, GeneratorConfig config, NativeModuleFiles files,
         Action<Diagnostic> reportDiagnostic, Func<string, string?>? findImportedFullName = null,
-        IReadOnlyList<GSharpNameEncoding.SymbolErrorSiteRecord>? errorSites = null,
+        IReadOnlyList<CuriusNameEncoding.SymbolErrorSiteRecord>? errorSites = null,
         string? partitionJson = null)
     {
         if (target.IsDesignTimeCompilation || config.IntermediateOutputPath is not { Length: > 0 } directory)
@@ -111,17 +111,17 @@ internal static class AotArtifactWriter
         NativeModuleFile file,
         string dialectName,
         Func<string, string?>? findImportedFullName,
-        IReadOnlyList<GSharpNameEncoding.SymbolErrorSiteRecord>? errorSites)
+        IReadOnlyList<CuriusNameEncoding.SymbolErrorSiteRecord>? errorSites)
     {
-        var sourceHash = GSharpNameEncoding.ComputeSourceHash(file.BodySource);
-        var fullSource = GSharpNameEncoding.FormatSymbolHeaderLine(sourceHash) + "\n" + file.BodySource;
-        var gsymContent = GSharpNameEncoding.BuildSymbolFileContent(
+        var sourceHash = CuriusNameEncoding.ComputeSourceHash(file.BodySource);
+        var fullSource = CuriusNameEncoding.FormatSymbolHeaderLine(sourceHash) + "\n" + file.BodySource;
+        var csymContent = CuriusNameEncoding.BuildSymbolFileContent(
             file.BodySource,
             dialectName,
             id => GlobalCppNames.TryGetFullName(id, out var full) ? full : findImportedFullName?.Invoke(id),
             file.IncludeErrorSites ? errorSites : null);
         var filePath = Path.Combine(directory, file.FileName);
-        return ((filePath, fullSource), (filePath + ".gsym.json", gsymContent));
+        return ((filePath, fullSource), (filePath + ".csym.json", csymContent));
     }
 
     /// <summary>
@@ -189,7 +189,7 @@ internal static class AotArtifactWriter
         {
             // Ignore IO errors on best-effort basis, but report them as an info diagnostic
             var diagnostic = Diagnostic.Create(
-                GSharpDiagnostics.AotArtifactWriteFailed,
+                CuriusDiagnostics.AotArtifactWriteFailed,
                 Location.None,
                 currentPath,
                 ex.Message);
@@ -210,13 +210,13 @@ internal static class AotArtifactWriter
         {
             var staleHeaderPath = Path.Combine(directory, stem + ".g.hpp");
             DeleteIfExists(staleHeaderPath, ref currentPath);
-            DeleteIfExists(staleHeaderPath + ".gsym.json", ref currentPath);
+            DeleteIfExists(staleHeaderPath + ".csym.json", ref currentPath);
         }
 
         for (var i = Math.Max(1, splitFiles.Units.Length); ; i++)
         {
             var staleUnitPath = Path.Combine(directory, $"{stem}.{i}{ext}");
-            var staleSymbolPath = staleUnitPath + ".gsym.json";
+            var staleSymbolPath = staleUnitPath + ".csym.json";
             var unitExists = File.Exists(staleUnitPath);
             var symbolExists = File.Exists(staleSymbolPath);
             if (!unitExists && !symbolExists && i >= NativeModulePartitioner.MaxUnits)

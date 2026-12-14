@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Decisions.Invariants;
+namespace Kassyi.Curius.Compiler.Ir.Decisions.Invariants;
 
 /// <summary>Checks I30 field invariants for <see cref="IrCallDecision"/> (#1561).</summary>
 internal static class IrCallDecisionInvariants

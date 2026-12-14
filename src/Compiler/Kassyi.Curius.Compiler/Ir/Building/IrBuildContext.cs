@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Building;
+namespace Kassyi.Curius.Compiler.Ir.Building;
 
 /// <summary>The state of one build of a method body: the compilation, the variables, the tree ordinals.</summary>
 /// <remarks>Lives within one generator transform or analyzer callback, like the IR it builds.</remarks>

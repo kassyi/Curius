@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 
 /// <summary>
 /// Plans and writes device function argument null checks for the syntax transpiler (<see cref="ArgumentNullCheck"/>).
@@ -43,7 +43,7 @@ internal static class ArgumentNullCheckEmitter
     /// <summary>
     /// Writes what follows the argument in the check: <c>, &lt;site&gt;</c> for an array argument, and for a struct
     /// one check per field chain,
-    /// <c>, [](const auto&amp; s) { return __gsharp_array_ref(s.&lt;field&gt;..., &lt;site&gt;); }</c>.
+    /// <c>, [](const auto&amp; s) { return __curius_array_ref(s.&lt;field&gt;..., &lt;site&gt;); }</c>.
     /// </summary>
     public static void AppendArgumentCheckTail(ArgumentCheck check, ref TranspileContext context)
     {
@@ -58,7 +58,7 @@ internal static class ArgumentNullCheckEmitter
         foreach (var fieldCheck in check.StructChecks)
         {
             writer.Append(", [](const auto& s) { return ");
-            writer.Append(GSharpInternalNames.Prelude.ArrayRef);
+            writer.Append(CuriusInternalNames.Prelude.ArrayRef);
             writer.Append("(s");
             foreach (var field in fieldCheck.Path)
             {

@@ -1,8 +1,8 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public struct DiffNullablePairHolder
 {
@@ -302,8 +302,8 @@ public static partial class NullableDifferentialKernels
     /// Reproduces #998: Null-coalescing <c>(a ?? b) ?? fallback</c> where <c>a</c> is <c>int?</c> and
     /// <c>b</c> is a narrower nullable integer type (<c>short?</c> or <c>ushort?</c>) that implicitly widens to
     /// <c>int?</c> in C#. In C#, <c>a ?? b</c> has type <c>int?</c> and preserves the full 32-bit signed value of
-    /// <c>a</c>. In G# (<c>NullRepresentation.AppendCoalesce</c>), the raw C++ ternary
-    /// <c>__gsharp_coalesce_tmp.HasValue ? __gsharp_coalesce_tmp.Value : b</c> has true branch <c>int</c> and false
+    /// <c>a</c>. In Curius (<c>NullRepresentation.AppendCoalesce</c>), the raw C++ ternary
+    /// <c>__curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : b</c> has true branch <c>int</c> and false
     /// branch <c>System_Nullable&lt;short&gt;</c> (or <c>System_Nullable&lt;unsigned short&gt;</c>); C++ converts the
     /// <c>int</c> true branch into the narrower <c>System_Nullable&lt;...&gt;</c>, truncating <c>a.Value</c> to 16 bits!
     /// </summary>
@@ -347,7 +347,7 @@ public static partial class NullableDifferentialKernels
     // -------------------------------------------------------------------------
     // #998: Empty stack-allocated span local (stackalloc int[0] and []) compared to null
     // In C#, stackalloc int[0] and [] produce an empty Span<int> where (s == null) is true and (s != null) is false.
-    // G#'s NullRepresentation.AppendNullTest checks StackArrayLocals.IsStackArrayReference without checking
+    // Curius's NullRepresentation.AppendNullTest checks StackArrayLocals.IsStackArrayReference without checking
     // length == 0, emitting the constant 'false' for (s == null) and 'true' for (s != null).
     // -------------------------------------------------------------------------
     [GpuKernel]
@@ -375,7 +375,7 @@ public static partial class NullableDifferentialKernels
     // In C#, converting default(Memory<int>) or default(ArraySegment<int>) to Memory<int>? / ArraySegment<int>?
     // constructs a Nullable<T> with HasValue == true, so `is null` and `== null` are false, while `is not null`,
     // `!= null`, and `.HasValue` are true.
-    // G# erases Nullable<T> for array-like value types to GSharpArray<T> (UnwrapNullableArrayLike) and tests
+    // Curius erases Nullable<T> for array-like value types to CuriusArray<T> (UnwrapNullableArrayLike) and tests
     // `.data == nullptr`, which evaluates to true for default(Memory<int>) / default(ArraySegment<int>).
     // -------------------------------------------------------------------------
     [GpuKernel]

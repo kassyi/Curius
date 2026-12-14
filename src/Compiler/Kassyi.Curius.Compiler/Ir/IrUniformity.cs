@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>
 /// Whether a condition has the same value in every thread of a warp, which decides whether the threads

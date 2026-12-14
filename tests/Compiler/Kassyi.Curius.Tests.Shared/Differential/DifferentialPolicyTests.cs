@@ -3,11 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.DifferentialHarnessFakes;
+using static Kassyi.Curius.Tests.Shared.Differential.DifferentialHarnessFakes;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Tests of the comparison policies of <see cref="DiffBuffers"/>: bitwise and exact cells, deep struct aliasing in

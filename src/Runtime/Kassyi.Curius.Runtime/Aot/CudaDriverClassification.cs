@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>A <see cref="CudaDriverState"/> with the reason the driver is not usable.</summary>
 /// <param name="State">The state.</param>

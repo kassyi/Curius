@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 // A method group of a device function whose calls check a non-nullable array argument (#1409): a call through the
-// delegate could not check it, so the reference is GSH0003
+// delegate could not check it, so the reference is CURI0003
 [SkipSnapshotConsistency("The method group is rejected; checked by EmissionShapeTests")]
 public static partial class NonNullableDelegateKernels
 {

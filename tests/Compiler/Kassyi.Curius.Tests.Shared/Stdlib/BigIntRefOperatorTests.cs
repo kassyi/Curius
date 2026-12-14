@@ -2,7 +2,7 @@ using System;
 using System.Numerics;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
 /// <summary>
 /// The operators of <c>GpuBigIntRef</c> on the native target (CPU or CUDA). The managed fallback runs the same kernel in

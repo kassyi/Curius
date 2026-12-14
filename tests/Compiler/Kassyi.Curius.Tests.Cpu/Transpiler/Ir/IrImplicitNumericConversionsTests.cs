@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Classifying;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// <see cref="IrImplicitNumericConversions.Exists"/> against the table of implicit numeric conversions of the C# spec

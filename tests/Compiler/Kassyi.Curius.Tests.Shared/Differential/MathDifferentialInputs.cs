@@ -2,7 +2,7 @@
 using System;
 using System.Numerics;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 internal static class MathDifferentialInputs
 {

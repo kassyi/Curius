@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 
 /// <summary>
 /// What the receiver of a null-conditional access is, which decides how its non-null test is written.
@@ -34,7 +34,7 @@ internal enum ConditionalResultForm
 }
 
 /// <summary>
-/// The decision how a <c>a?.b</c> is written: its receiver kind, result form and result type, and the GSH0003 text
+/// The decision how a <c>a?.b</c> is written: its receiver kind, result form and result type, and the CURI0003 text
 /// (<paramref name="Problem"/>), which is set exactly when the receiver kind is
 /// <see cref="ConditionalReceiverKind.Unsupported"/>.
 /// </summary>
@@ -51,20 +51,20 @@ internal readonly record struct ConditionalAccessPlan(
 /// </summary>
 internal static class ConditionalAccess
 {
-    /// <summary>The GSH0003 text of a null-conditional access whose receiver cannot be tested for null.</summary>
+    /// <summary>The CURI0003 text of a null-conditional access whose receiver cannot be tested for null.</summary>
     public const string UnsupportedReceiver = "?. on a receiver that is neither an array nor a Nullable<T>";
 
-    /// <summary>The GSH0003 text of <c>p?[i]</c> on a <c>Nullable&lt;T&gt;</c>.</summary>
+    /// <summary>The CURI0003 text of <c>p?[i]</c> on a <c>Nullable&lt;T&gt;</c>.</summary>
     public const string NullableElementAccess = "?[] on a Nullable<T> receiver";
 
-    /// <summary>The GSH0003 text of <c>?.</c> or <c>?[]</c> on a <c>Nullable&lt;T&gt;</c> of an array view.</summary>
+    /// <summary>The CURI0003 text of <c>?.</c> or <c>?[]</c> on a <c>Nullable&lt;T&gt;</c> of an array view.</summary>
     public const string NullableArrayView = "?. on a Nullable<T> of an array view";
 
-    /// <summary>The GSH0003 text of <c>?.</c> on a <c>Nullable&lt;T&gt;</c> of a vector (<c>Vector2?</c>).</summary>
+    /// <summary>The CURI0003 text of <c>?.</c> on a <c>Nullable&lt;T&gt;</c> of a vector (<c>Vector2?</c>).</summary>
     public const string NullableVector = "?. on a Nullable<T> of a vector";
 
     /// <summary>
-    /// The GSH0003 text of a <c>?.</c> that calls an extension method returning <see langword="void"/> on a binding
+    /// The CURI0003 text of a <c>?.</c> that calls an extension method returning <see langword="void"/> on a binding
     /// where C# needs an expression, not a statement (<c>for (...; ...; i++, q?[t].M())</c>).
     /// </summary>
     public const string VoidExtensionCallOutsideStatement =
@@ -109,7 +109,7 @@ internal static class ConditionalAccess
     private static InvalidOperationException Unresolved(string part, SyntaxNode node) =>
         new($"The type of the {part} '{node}' did not resolve.");
 
-    // The receiver kind, and the GSH0003 text when the receiver cannot be tested for null or its value cannot be read
+    // The receiver kind, and the CURI0003 text when the receiver cannot be tested for null or its value cannot be read
     private static (ConditionalReceiverKind Kind, string? Problem) GetReceiverKind(
         ConditionalAccessExpressionSyntax node, ITypeSymbol receiverType, SemanticModel model)
     {
@@ -134,7 +134,7 @@ internal static class ConditionalAccess
     }
 
     // The value of a Nullable<T> receiver is written without its type, so a member that the receiver's type maps (an
-    // array view's Count or Length, a vector's X) or an indexer of the value cannot be written: the GSH0003 text, or
+    // array view's Count or Length, a vector's X) or an indexer of the value cannot be written: the CURI0003 text, or
     // null when the access can be written
     private static string? GetNullableProblem(ConditionalAccessExpressionSyntax node, ITypeSymbol valueType)
     {
@@ -182,7 +182,7 @@ internal static class ConditionalAccess
     /// The annotation of a placeholder that stands for the receiver itself (the first argument of the static call of
     /// <c>s?.M()</c> on the managed path); <see cref="ReplaceBindings{TNode}"/> replaces it with the receiver.
     /// </summary>
-    public static readonly SyntaxAnnotation ReceiverPlaceholder = new("GSharpConditionalReceiver");
+    public static readonly SyntaxAnnotation ReceiverPlaceholder = new("CuriusConditionalReceiver");
 
     /// <summary>
     /// <paramref name="node"/> (the <c>WhenNotNull</c> of a null-conditional access, or what was written for it) with

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>A field of a receiver, or a static field.</summary>
 /// <param name="receiver">The receiver; <see langword="null"/> for a static field.</param>

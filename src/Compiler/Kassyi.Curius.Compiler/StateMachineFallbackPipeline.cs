@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
-/// Emits <c>GSharp.StateMachineFallbacks.g.cs</c> when a stack switch is active and at least one kernel or suspending
+/// Emits <c>Curius.StateMachineFallbacks.g.cs</c> when a stack switch is active and at least one kernel or suspending
 /// device function stays on the CPU state machine.
 /// </summary>
 internal static class StateMachineFallbackPipeline
@@ -16,7 +16,7 @@ internal static class StateMachineFallbackPipeline
     public const string TrackingName = "GpuManagedStackFailuresInput";
 
     /// <summary>The generated file that lists the functions staying on the state machine under a stack switch.</summary>
-    public const string HintName = "GSharp.StateMachineFallbacks.g.cs";
+    public const string HintName = "Curius.StateMachineFallbacks.g.cs";
 
     private readonly record struct FallbackOutputInput(
         bool EmitSource,
@@ -119,7 +119,7 @@ internal static class StateMachineFallbackPipeline
         using var writer = new SourceWriter();
         using var listWriter = new SourceWriter();
         writer.AppendGeneratedFileHeader(enableNullable: false);
-        writer.AppendLine("// G#: these functions run as state machines under a stack switch");
+        writer.AppendLine("// Curius: these functions run as state machines under a stack switch");
         foreach (var fallback in input.Fallbacks)
         {
             writer.Append("// ");
@@ -132,11 +132,11 @@ internal static class StateMachineFallbackPipeline
 
         if (input.EmitSource)
         {
-            writer.AppendLine("namespace Kassyi.GSharp.Generated");
+            writer.AppendLine("namespace Kassyi.Curius.Generated");
             using (writer.Scope())
             {
                 writer.AppendGeneratedCodeAttributes();
-                writer.AppendLine("internal static class GSharpStateMachineFallbacks");
+                writer.AppendLine("internal static class CuriusStateMachineFallbacks");
                 using (writer.Scope())
                 {
                     writer.Append("public const string Source = @\"");

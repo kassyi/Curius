@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>The outcome of <see cref="SquaringChainDriver.RunAsync"/>.</summary>
 /// <param name="EndPoint">The last verified point, at the end of the chain.</param>

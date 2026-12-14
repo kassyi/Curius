@@ -1,22 +1,22 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
-/// GCNR0002: lowers every kernel and suspending device function in the shared test compilation and verifies that
+/// CDEV0014: lowers every kernel and suspending device function in the shared test compilation and verifies that
 /// <see cref="ContextHoister"/> and <see cref="LoweringIdentity"/> maintain declaration/reference consistency across
 /// <c>ContextFields</c> and <c>LoweredBody</c>.
 /// </summary>
 [Collection(TestCollections.CorpusScan)]
 public class HoistedSymbolConsistencyTests
 {
-    private const string ConsistencyId = "GCNR0002";
+    private const string ConsistencyId = "CDEV0014";
 
     [Fact]
     [Category(TestCategory.Compiler)]
@@ -135,7 +135,7 @@ public class HoistedSymbolConsistencyTests
             }
         }
 
-        // (c) Every IdentifierNameSyntax bound to a hoisted key (or copied parameter key) appears only as the Name of __gsharp_ctx->Name.
+        // (c) Every IdentifierNameSyntax bound to a hoisted key (or copied parameter key) appears only as the Name of __curius_ctx->Name.
         foreach (var identifier in lowered.LoweredBody.DescendantNodes().OfType<IdentifierNameSyntax>())
         {
             var key = LoweringIdentity.ForReference(identifier, model);
@@ -149,11 +149,11 @@ public class HoistedSymbolConsistencyTests
                                   memberAccess.Name == identifier;
             if (!isCtxMemberName)
             {
-                violations.Add($"{methodLabel}: (c) hoisted reference '{identifier.Identifier.ValueText}' (region {key.Region}) appears outside __gsharp_ctx-> in '{identifier.Parent}'");
+                violations.Add($"{methodLabel}: (c) hoisted reference '{identifier.Identifier.ValueText}' (region {key.Region}) appears outside __curius_ctx-> in '{identifier.Parent}'");
             }
         }
 
-        // (d) Every __gsharp_ctx->Name resolves to a key in hoistedKeys (or copiedParameterKeys).
+        // (d) Every __curius_ctx->Name resolves to a key in hoistedKeys (or copiedParameterKeys).
         foreach (var memberAccess in lowered.LoweredBody.DescendantNodes().OfType<MemberAccessExpressionSyntax>())
         {
             if (!ContextLocalRewriter.IsContextPointerAccess(memberAccess))
@@ -164,7 +164,7 @@ public class HoistedSymbolConsistencyTests
             var key = LoweringIdentity.ForReference(memberAccess.Name, model);
             if (!hoistedKeys.Contains(key) && !copiedParameterKeys.Contains(key))
             {
-                violations.Add($"{methodLabel}: (d) context access '__gsharp_ctx->{memberAccess.Name.Identifier.ValueText}' (symbol '{key.Symbol?.Kind.ToString() ?? "null"}', region {key.Region}) is not in the hoisted set");
+                violations.Add($"{methodLabel}: (d) context access '__curius_ctx->{memberAccess.Name.Identifier.ValueText}' (symbol '{key.Symbol?.Kind.ToString() ?? "null"}', region {key.Region}) is not in the hoisted set");
             }
         }
     }

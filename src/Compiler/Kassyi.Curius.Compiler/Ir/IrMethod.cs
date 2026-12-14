@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>The intermediate representation of one method body.</summary>
 /// <remarks>Lives within one generator transform or analyzer callback, like the nodes it holds.</remarks>

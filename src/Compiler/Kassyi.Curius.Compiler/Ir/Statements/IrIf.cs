@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Statements;
+namespace Kassyi.Curius.Compiler.Ir.Statements;
 
 /// <summary>An <see langword="if"/> statement.</summary>
 /// <param name="condition">The condition.</param>

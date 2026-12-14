@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Runtime;
+namespace Kassyi.Curius.Tests.Runtime;
 
 [StructLayout(LayoutKind.Sequential)]
 public struct GEN56_AlignmentTestStruct

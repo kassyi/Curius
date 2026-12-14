@@ -2,12 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Runs the shuffles of <see cref="PartialWarpShuffleKernels"/>. A shuffle that reads a lane that does not exist in the

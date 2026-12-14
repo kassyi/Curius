@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// After a thread of a cooperative launch failed, the waiters at the grid barrier leave it at once, and a block that
@@ -66,8 +66,8 @@ public sealed class GridBarrierTimingTests
                 GridBarrierTimingKernels.LaunchLateFailingBlockTwoFastBarriersKernel(keys, cycles, between, result,
                     gridDimX: Blocks, blockDimX: BlockSize));
 
-            Assert.Equal("(5,0,0)", ex.Data["GSharp.ThreadIndex"]);
-            Assert.Equal("(0,0,0)", ex.Data["GSharp.BlockIndex"]);
+            Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
+            Assert.Equal("(0,0,0)", ex.Data["Curius.BlockIndex"]);
             Assert.Null(ex.InnerException);
             // Each property is counted on its own, so a failure names every one that broke
             // The failing block runs nothing after the first barrier
@@ -102,7 +102,7 @@ public sealed class GridBarrierTimingTests
             GridBarrierTimingKernels.LaunchLateFailingBlockDeterministicKernel(keys, cycles, result, gridDimX: Blocks,
                 blockDimX: BlockSize));
 
-        Assert.Equal("(5,0,0)", ex.Data["GSharp.ThreadIndex"]);
+        Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
         Assert.All(result, static value => Assert.Equal(Untouched, value));
     }
 }

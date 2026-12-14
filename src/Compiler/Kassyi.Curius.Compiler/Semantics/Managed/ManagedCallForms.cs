@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// The keyword the managed copy writes before an argument.

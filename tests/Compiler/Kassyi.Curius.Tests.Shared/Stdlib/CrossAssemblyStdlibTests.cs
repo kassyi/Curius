@@ -1,10 +1,10 @@
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
 /// <summary>
 /// The kernels of <see cref="CrossAssemblyStdlibKernels"/> on the native target (CPU or CUDA): they call the device
-/// functions of Kassyi.GSharp.Stdlib.GpuMath, whose recorded text the native module imports (#433, #538). The managed
+/// functions of Kassyi.Curius.Stdlib.GpuMath, whose recorded text the native module imports (#433, #538). The managed
 /// fallback runs the same kernels in <c>CrossAssemblyStdlibManagedTests</c>.
 /// </summary>
 [TestTarget(ExecutionTarget.GpuExecution)]

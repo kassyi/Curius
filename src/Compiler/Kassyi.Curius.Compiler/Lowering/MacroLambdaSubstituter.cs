@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Rewrites the body of the lambda of <c>Gpu.ForUnroll</c> / <c>Gpu.GridStrideLoop</c> when the macro becomes a loop:

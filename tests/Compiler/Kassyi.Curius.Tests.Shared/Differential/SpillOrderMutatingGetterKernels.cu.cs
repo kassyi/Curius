@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public struct OperatorMacroOperands
 {

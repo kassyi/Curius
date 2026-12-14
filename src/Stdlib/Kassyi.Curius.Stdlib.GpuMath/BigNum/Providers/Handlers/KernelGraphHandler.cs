@@ -1,8 +1,8 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
-/// Provides CUDA Graph capture, compilation, instantiation, and execution management for GSharp BigNum kernel pipelines.
+/// Provides CUDA Graph capture, compilation, instantiation, and execution management for Curius BigNum kernel pipelines.
 /// </summary>
 /// <remarks>
 /// <para>

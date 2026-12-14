@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// A <see cref="BigInteger"/> model of one n-word Barrett reduction (#2132) that cuts at the same word offsets as the

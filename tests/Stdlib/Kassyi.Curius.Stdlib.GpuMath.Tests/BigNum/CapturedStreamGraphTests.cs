@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Unit tests for <see cref="CapturedStreamGraph"/> capture, steady-state launch, disposal, and failure cleanup.
@@ -19,7 +19,7 @@ public sealed partial class CapturedStreamGraphTests : IDisposable
     public CapturedStreamGraphTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(64, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(64, GpuExecutionEngine.CuriusAot);
         GpuBigUInt a = default;
         GpuBigUInt b = default;
         GpuBigUInt result = default;
@@ -196,7 +196,7 @@ public sealed partial class CapturedStreamGraphTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public async Task Dispose_OnPoolThreadWithIsolatedContext_ActivatesContextAndReleasesBuffers()
     {
-        using var isolated = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot, useIsolatedContext: true);
+        using var isolated = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true);
         GpuBigUInt src;
         GpuBigUInt dst;
         using (isolated.ActivateContext())
@@ -241,7 +241,7 @@ public sealed partial class CapturedStreamGraphTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public void Dispose_AfterWorkspaceDispose_DoesNotDoubleFree()
     {
-        var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var src = new GpuBigUInt(workspace, Words);
         var dst = new GpuBigUInt(workspace, Words);
         var graph = CaptureWithDeferredTemp(workspace, src, src, dst);

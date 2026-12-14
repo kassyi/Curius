@@ -2,13 +2,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Verifies that a <c>SharedMemory&lt;T&gt;</c> storage declared by an <c>out</c> variable that
@@ -32,13 +32,13 @@ public class SharedMemoryStorageTranspilerTests
         var failures = new List<TranspileFailure>();
 
         var source = MethodTranspiler.GenerateCudaSource(
-            methodDecl, model, failures.Add, isDevice: false, new GSharpCudaDialect(), out _);
+            methodDecl, model, failures.Add, isDevice: false, new CuriusCudaDialect(), out _);
 
         Assert.Empty(failures);
         Assert.Contains(
             source.Split('\n'),
-            static line => line.StartsWith("int* __gsharp_id_", StringComparison.Ordinal) &&
+            static line => line.StartsWith("int* __curius_id_", StringComparison.Ordinal) &&
                            line.TrimEnd().EndsWith("_o;", StringComparison.Ordinal));
-        Assert.DoesNotContain("Kassyi_GSharp_Core_SharedMemory", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("Kassyi_Curius_Core_SharedMemory", source, StringComparison.Ordinal);
     }
 }

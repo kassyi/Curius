@@ -1,6 +1,6 @@
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.TestCases.BclIntrinsicMap;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.TestCases.BclIntrinsicMap;
 
 // Maps exactly Math.Abs(double)
 [assembly: BclIntrinsicMap("System.Math", "Abs", ["System.Double"], "user_fabs")]
@@ -17,7 +17,7 @@ using Kassyi.GSharp.Tests.TestCases.BclIntrinsicMap;
 // An empty parameter list on BitOperations: no overload of IsPow2 takes no argument
 [assembly: BclIntrinsicMap("System.Numerics.BitOperations", "IsPow2", [], "user_ispow2_none")]
 
-namespace Kassyi.GSharp.Tests.TestCases.BclIntrinsicMap;
+namespace Kassyi.Curius.Tests.TestCases.BclIntrinsicMap;
 
 [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
 public sealed class FakeMapAttribute(string bclTypeFullName, string methodName, string[] parameterTypeFullNames, string cudaIntrinsicName) : Attribute

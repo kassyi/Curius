@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Aot;
+using Kassyi.Curius.Compiler.Aot;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Collects what one dialect's transpilation could not emit (<see cref="TranspileFailure"/>), each reason once, and

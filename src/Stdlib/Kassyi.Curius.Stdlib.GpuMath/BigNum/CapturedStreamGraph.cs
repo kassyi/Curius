@@ -1,6 +1,6 @@
 using System.Runtime.ExceptionServices;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// Captures a sequence of zero-sync stream operations into a CUDA Graph, replays it without host synchronization,

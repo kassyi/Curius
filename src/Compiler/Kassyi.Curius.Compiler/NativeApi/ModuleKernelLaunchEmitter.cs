@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Emits launcher bodies that load a kernel from a fatbin module next to the application and launch it
@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Compiler.NativeApi;
 /// Writes a <see cref="ModuleKernelLaunchPlan"/> and decides nothing: the planners (<see cref="CudaImportPlanner"/>,
 /// <see cref="ModuleBindingPlanner"/>) choose which parameters are kernel arguments, how each is passed and which set
 /// the launch. Managed arrays are staged through <c>GpuBuffer&lt;T&gt;</c>. When a stream is given, synchronization is
-/// scoped to that stream. Every local and member it declares is a <c>__gsharp_</c> name numbered by position, and every
+/// scoped to that stream. Every local and member it declares is a <c>__curius_</c> name numbered by position, and every
 /// type it names is written from <c>global::</c>, so neither a parameter name nor a type of the user's namespace can
 /// change the generated code.
 /// </remarks>
@@ -22,20 +22,20 @@ internal static class ModuleKernelLaunchEmitter
 
     private const string ThrowIfError = HostTypeNames.CudaException + ".ThrowIfError";
 
-    private const string CudaContextScope = GSharpInternalNames.Launcher.CudaContextScope;
+    private const string CudaContextScope = CuriusInternalNames.Launcher.CudaContextScope;
 
-    private const string FunctionHandle = GSharpInternalNames.Launcher.FunctionHandle;
+    private const string FunctionHandle = CuriusInternalNames.Launcher.FunctionHandle;
 
-    private const string KernelParams = GSharpInternalNames.Launcher.KernelParams;
+    private const string KernelParams = CuriusInternalNames.Launcher.KernelParams;
 
-    private const string NativeContext = GSharpInternalNames.Launcher.NativeContext;
+    private const string NativeContext = CuriusInternalNames.Launcher.NativeContext;
 
     /// <summary>
     /// The struct that packs the arguments of the method at <paramref name="index"/> among the methods of a class,
-    /// <c>__gsharp_native_context_{index}</c>; numbered, so that overloads get one each.
+    /// <c>__curius_native_context_{index}</c>; numbered, so that overloads get one each.
     /// </summary>
     public static string GetNativeContextTypeName(int index) =>
-        GSharpInternalNames.Launcher.NativeContextTypePrefix + index.ToString(CultureInfo.InvariantCulture);
+        CuriusInternalNames.Launcher.NativeContextTypePrefix + index.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>
     /// Emits the root class (<see cref="KernelHostNames.OpenRoot"/>) with the leaf class that holds the fields of the
@@ -46,7 +46,7 @@ internal static class ModuleKernelLaunchEmitter
     // calls a launcher would read a null field. A nested class without a static constructor is initialized when its
     // field is first read (ECMA-335 II.10.5.3.2, beforefieldinit). A [CudaImport] part and a YAML part can both
     // declare fields in the same class, so the leaf and the root are partial, with the same modifiers in every part.
-    // internal static partial class __gsharp_host { internal static partial class __gsharp_modules { <fields> } }
+    // internal static partial class __curius_host { internal static partial class __curius_modules { <fields> } }
     public static void EmitModuleHolder(SourceWriter writer,
         ImmutableArray<(string FieldName, string ModuleName)> modules)
     {
@@ -134,10 +134,10 @@ internal static class ModuleKernelLaunchEmitter
         EmitArgumentsAndLaunch(writer, contextTypeName, plan);
     }
 
-    // using CudaContextScope __gsharp_cuda_context_scope = new();
-    // IntPtr __gsharp_hfunc = GpuKernelLoader.LoadAotKernel(<class>.__gsharp_host.__gsharp_modules.<module>.Value,
+    // using CudaContextScope __curius_cuda_context_scope = new();
+    // IntPtr __curius_hfunc = GpuKernelLoader.LoadAotKernel(<class>.__curius_host.__curius_modules.<module>.Value,
     //     "<entry point>");
-    // [DynamicSharedMemoryOptIn.Prepare(__gsharp_hfunc, <sharedMemBytes>, "<launcher>");]
+    // [DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, <sharedMemBytes>, "<launcher>");]
     private static void EmitFunctionLoad(SourceWriter writer, string classQualifiedName, string moduleField,
         string entryPoint, string launcherName, ModuleLaunchConfiguration launch)
     {
@@ -154,7 +154,7 @@ internal static class ModuleKernelLaunchEmitter
         if (launch.SharedMemBytes is { } sharedMemBytes)
         {
             var launcherLiteral = Literal(launcherName);
-            writer.AppendLine("global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare" +
+            writer.AppendLine("global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare" +
                 $"({FunctionHandle}, {sharedMemBytes}, {launcherLiteral});");
         }
 
@@ -162,7 +162,7 @@ internal static class ModuleKernelLaunchEmitter
     }
 
     // <buffers> <launch> <outputs>, or, when the launcher compares its arguments for shared memory:
-    // HostAliasGroups? __gsharp_aliases = null; try { <groups> <buffers> <launch> <outputs> } finally { <free> }
+    // HostAliasGroups? __curius_aliases = null; try { <groups> <buffers> <launch> <outputs> } finally { <free> }
     private static void EmitArgumentsAndLaunch(SourceWriter writer, string? contextTypeName,
         ModuleKernelLaunchPlan plan)
     {
@@ -239,7 +239,7 @@ internal static class ModuleKernelLaunchEmitter
         }
     }
 
-    // global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(<gridDimX or 1>, ..., <blockDimZ or 1>, "<launcher>");
+    // global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(<gridDimX or 1>, ..., <blockDimZ or 1>, "<launcher>");
     // [WHY] A launch beyond the limits of every GPU is rejected with the same ArgumentOutOfRangeException as the
     // launchers of [GpuKernel] methods (LaunchLimitEmitter, #799), before the context and the device allocations. A
     // launcher without dimension parameters launches 1 x 1 x 1 blocks of 1 thread, which needs no check.
@@ -251,7 +251,7 @@ internal static class ModuleKernelLaunchEmitter
             return;
         }
 
-        writer.Append("global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch");
+        writer.Append("global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch");
         using (writer.Parentheses())
         {
             writer.Append($"{launch.GridDimX ?? "1"}, {launch.GridDimY ?? "1"}, {launch.GridDimZ ?? "1"}, ");
@@ -273,7 +273,7 @@ internal static class ModuleKernelLaunchEmitter
     //                 <d>?.CopyToDevice(<elements of name>);
     // By reference: [var <out> = default(<type>);] using var <d> = new GpuBuffer<<type>>(1);
     //               <d>.CopyToDevice(new ReadOnlySpan<<type>>(in <name> or <out>));
-    // (<d> is __gsharp_d_<ordinal>, <out> __gsharp_out_<ordinal>)
+    // (<d> is __curius_d_<ordinal>, <out> __curius_out_<ordinal>)
     // [WHY] A null nullable array is passed as a null pointer. An 'out' value sends default from a local of the
     // launcher (<out>): C# cannot read the parameter before it is assigned, the kernel starts from a known value
     // instead of what the device memory held, and the caller's variable changes only in the write-back, so a launch
@@ -327,12 +327,12 @@ internal static class ModuleKernelLaunchEmitter
     // The parameter as C# source names it (@in for 'in')
     private static string Identifier(ModuleKernelArgument argument) => argument.Name.ToCSharpIdentifier();
 
-    // The device buffer local of <argument>, __gsharp_d_<ordinal>
+    // The device buffer local of <argument>, __curius_d_<ordinal>
     private static string GetDeviceBuffer(ModuleKernelArgument argument) =>
         KernelHostNames.GetLocal(LauncherLocal.DevicePointer, argument.Ordinal);
 
     // <d>?.DevicePointer ?? IntPtr.Zero for a buffer that may be null, <d>.DevicePointer otherwise; for an alias
-    // candidate, its address in its group's region first: __gsharp_aliases?.IsMember(<k>) == true ? <group> : <buffer>
+    // candidate, its address in its group's region first: __curius_aliases?.IsMember(<k>) == true ? <group> : <buffer>
     private static string GetDevicePointer(ModuleKernelLaunchPlan plan, ModuleKernelArgument argument)
     {
         var buffer = ModuleAliasGroupEmitter.NoBufferCondition(plan, argument) is not null
@@ -348,7 +348,7 @@ internal static class ModuleKernelLaunchEmitter
         return $"{member} ? {ModuleAliasGroupEmitter.DevicePointer(index)} : {buffer}";
     }
 
-    // The host storage of a value passed by reference: the parameter, or the launcher local __gsharp_out_<ordinal> of
+    // The host storage of a value passed by reference: the parameter, or the launcher local __curius_out_<ordinal> of
     // an 'out' value
     private static string GetHostValue(ModuleKernelArgument argument) =>
         argument.CopyIn ? Identifier(argument) : KernelHostNames.GetLocal(LauncherLocal.OutValue, argument.Ordinal);
@@ -401,7 +401,7 @@ internal static class ModuleKernelLaunchEmitter
     }
 
     // var <k> = <name or the device pointer of its buffer>; ... kernelParams[<i>] = AddressOf<<type>>(ref <k>);
-    // (<k> is __gsharp_karg_<ordinal>)
+    // (<k> is __curius_karg_<ordinal>)
     // [WHY] The address of a value goes through AddressOf, which only accepts unmanaged types: a class written in a
     // YAML binding, which the reader cannot tell from a struct, fails to compile there instead of reaching the kernel
     // as the host address of the reference. A pointer cannot be a type argument and is never a reference, so its local
@@ -457,7 +457,7 @@ internal static class ModuleKernelLaunchEmitter
             : $"{ThrowIfError}({HostTypeNames.CudaDriverApi}.cuCtxSynchronize());");
     }
 
-    // [if (!(__gsharp_aliases?.IsMember(<k>) == true))]   (the group of a member copied it back)
+    // [if (!(__curius_aliases?.IsMember(<k>) == true))]   (the group of a member copied it back)
     // Array: <d>[?].CopyToHost(<elements of name>);
     // By reference: <d>.CopyToHost(new Span<<type>>(ref <name> or <out>)); [<name> = <out>;]
     private static void EmitBufferOutputs(SourceWriter writer, ModuleKernelLaunchPlan plan)

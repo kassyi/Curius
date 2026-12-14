@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public struct DiffStructCounter
 {
@@ -386,8 +386,8 @@ public static partial class StructDifferentialKernels
     /// of a <c>[GpuDeviceFunction]</c> while also passing <c>ref holder</c>.
     /// In C#, <c>holder.AutoProp</c> invokes the property getter and passes a defensive temporary copy by readonly
     /// reference, so mutating <c>holder.AutoProp</c> inside the callee does not alter the <c>in</c> parameter.
-    /// In G# (<c>RefSyntaxHelper.IsLValueSymbol</c>), non-computed struct properties are classified as C++ lvalues,
-    /// binding the <c>in</c> parameter directly to <c>&amp;holder.__gsharp_mb_AutoProp</c>.
+    /// In Curius (<c>RefSyntaxHelper.IsLValueSymbol</c>), non-computed struct properties are classified as C++ lvalues,
+    /// binding the <c>in</c> parameter directly to <c>&amp;holder.__curius_mb_AutoProp</c>.
     /// </summary>
     [GpuKernel]
     public static void AutoPropertyPassedToInParameterDefensiveCopy(int[] initialValues, int[] mutatedValues, int[] r)

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Identifies symbols declared in the zero-allocation StackLinq namespace (<c>Kassyi.ZeroAlloc.Linq</c>).

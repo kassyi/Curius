@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Checks that the split annotations of the syntax and the splits of the IR agree on a statement the split pass of the
@@ -78,9 +78,9 @@ internal static class IrSplitAnnotationCheck
             {
                 Parent.Parent: LocalDeclarationStatementSyntax
             } declarator
-        } => declarator.Identifier.ValueText.StartsWith(GSharpInternalNames.Lowering.WarpTempPrefix,
+        } => declarator.Identifier.ValueText.StartsWith(CuriusInternalNames.Lowering.WarpTempPrefix,
                  StringComparison.Ordinal) ||
-             declarator.Identifier.ValueText.StartsWith(GSharpInternalNames.Lowering.CallTempPrefix,
+             declarator.Identifier.ValueText.StartsWith(CuriusInternalNames.Lowering.CallTempPrefix,
                  StringComparison.Ordinal),
         _ => false
     };

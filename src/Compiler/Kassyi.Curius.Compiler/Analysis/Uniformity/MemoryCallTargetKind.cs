@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>How a call reaches the memory of a <see cref="MemoryCallTarget"/>.</summary>
 internal enum MemoryCallTargetKind

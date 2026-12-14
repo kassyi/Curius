@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public static class NestedInvocationKernels
 {
@@ -34,7 +34,7 @@ public static class NestedInvocationHost
 {
     public static void HostLambda()
     {
-        // SAD PATH: a lambda in host code is still host code (GSH0031).
+        // SAD PATH: a lambda in host code is still host code (CURI0031).
         Action call = () => NestedInvocationKernels.TargetKernel();
         call();
     }

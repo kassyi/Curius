@@ -3,23 +3,23 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Json;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 [Category(TestCategory.Runtime)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 public sealed unsafe class SplitUnitErrorChannelTests
 {
     private const string ModuleStem =
-        "Kassyi.GSharp.Kernels_Kassyi_x00002eGSharp_x00002eTests_x00002eCpu";
+        "Kassyi.Curius.Kernels_Kassyi_x00002eCurius_x00002eTests_x00002eCpu";
     private const string PartitionFileName = ModuleStem + ".partition.json";
     private const string PrimaryClassFullName =
-        "global::Kassyi.GSharp.Tests.Cpu.Runtime.SplitUnitErrorChannelKernels";
+        "global::Kassyi.Curius.Tests.Cpu.Runtime.SplitUnitErrorChannelKernels";
     private const string CompanionClassFullName =
-        "global::Kassyi.GSharp.Tests.Cpu.Runtime.SplitUnitCompanionKernels";
+        "global::Kassyi.Curius.Tests.Cpu.Runtime.SplitUnitCompanionKernels";
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
@@ -75,13 +75,13 @@ public sealed unsafe class SplitUnitErrorChannelTests
             ex.Message,
             StringComparison.Ordinal);
         Assert.Contains("in thread (0,0,0) of block (0,0,0)", ex.Message, StringComparison.Ordinal);
-        Assert.Equal(nameof(GSharpErrorCode.ArgumentOutOfRange), ex.Data["GSharp.ErrorCode"]);
-        Assert.Equal(expectedMember, ex.Data["GSharp.MemberName"]);
-        var sourceLocation = ex.Data["GSharp.SourceLocation"]?.ToString();
+        Assert.Equal(nameof(CuriusErrorCode.ArgumentOutOfRange), ex.Data["Curius.ErrorCode"]);
+        Assert.Equal(expectedMember, ex.Data["Curius.MemberName"]);
+        var sourceLocation = ex.Data["Curius.SourceLocation"]?.ToString();
         Assert.NotNull(sourceLocation);
         Assert.StartsWith("SplitUnitErrorChannelKernels.cu.cs(", sourceLocation, StringComparison.Ordinal);
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(0,0,0)", ex.Data["Curius.BlockIndex"]);
     }
 
     [Fact]
@@ -118,13 +118,13 @@ public sealed unsafe class SplitUnitErrorChannelTests
             "Non-exhaustive switch expression failed to match its input.",
             ex.Message,
             StringComparison.Ordinal);
-        Assert.Equal(nameof(GSharpErrorCode.SwitchExpression), ex.Data["GSharp.ErrorCode"]);
-        Assert.Equal(nameof(SplitUnitErrorChannelKernels.SwitchExpressionArmKernel), ex.Data["GSharp.MemberName"]);
-        var sourceLocation = ex.Data["GSharp.SourceLocation"]?.ToString();
+        Assert.Equal(nameof(CuriusErrorCode.SwitchExpression), ex.Data["Curius.ErrorCode"]);
+        Assert.Equal(nameof(SplitUnitErrorChannelKernels.SwitchExpressionArmKernel), ex.Data["Curius.MemberName"]);
+        var sourceLocation = ex.Data["Curius.SourceLocation"]?.ToString();
         Assert.NotNull(sourceLocation);
         Assert.StartsWith("SplitUnitErrorChannelKernels.cu.cs(", sourceLocation, StringComparison.Ordinal);
-        Assert.Equal("(1,0,0)", ex.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal("(1,0,0)", ex.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(0,0,0)", ex.Data["Curius.BlockIndex"]);
     }
 
     [Fact]
@@ -216,18 +216,18 @@ public sealed unsafe class SplitUnitErrorChannelTests
         firstHealthy();
 
         var firstEx = Assert.Throws<ArgumentOutOfRangeException>(firstTrap);
-        Assert.Equal(firstMember, firstEx.Data["GSharp.MemberName"]);
+        Assert.Equal(firstMember, firstEx.Data["Curius.MemberName"]);
 
         secondHealthy();
 
         var secondEx = Assert.Throws<ArgumentOutOfRangeException>(secondTrap);
-        Assert.Equal(secondMember, secondEx.Data["GSharp.MemberName"]);
-        var secondLocation = secondEx.Data["GSharp.SourceLocation"]?.ToString();
+        Assert.Equal(secondMember, secondEx.Data["Curius.MemberName"]);
+        var secondLocation = secondEx.Data["Curius.SourceLocation"]?.ToString();
         Assert.NotNull(secondLocation);
         Assert.StartsWith("SplitUnitErrorChannelKernels.cu.cs(", secondLocation, StringComparison.Ordinal);
     }
 
-    private static GSharpArrayProxy Proxy<T>(T* data, int length) where T : unmanaged =>
+    private static CuriusArrayProxy Proxy<T>(T* data, int length) where T : unmanaged =>
         new() { Data = (IntPtr)data, Length = length };
 
     private static void EnsureNativeLibraryPresent()
@@ -264,7 +264,7 @@ public sealed unsafe class SplitUnitErrorChannelTests
 
     private static string LocatePartitionJsonPath()
     {
-        var projectDir = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu");
+        var projectDir = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cpu");
         var relativeFromBin = Path.GetRelativePath(Path.Combine(projectDir, "bin"), AppContext.BaseDirectory);
         var candidate = Path.Combine(projectDir, "obj", relativeFromBin, PartitionFileName);
         if (File.Exists(candidate))

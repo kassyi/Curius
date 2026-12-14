@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Core.ManagedIntrinsics;
+using static Kassyi.Curius.Core.ManagedIntrinsics;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// The managed CPU path of the wide multiplication, carry chain, absolute difference and byte dot product

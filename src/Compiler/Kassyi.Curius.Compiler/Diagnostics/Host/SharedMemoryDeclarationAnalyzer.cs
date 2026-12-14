@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
-/// Reports <c>SharedMemory&lt;T&gt;</c> declarations that managed execution cannot tell apart (GSH0063).
+/// Reports <c>SharedMemory&lt;T&gt;</c> declarations that managed execution cannot tell apart (CURI0063).
 /// </summary>
 /// <remarks>
 /// [WHY] A declaration is one buffer per block, looked up by a key of the declaration. Under managed execution a device
@@ -13,7 +13,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
 public class SharedMemoryDeclarationAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.SharedMemoryDeclarationsShareLine);
+        ImmutableArray.Create(CuriusDiagnostics.SharedMemoryDeclarationsShareLine);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -41,7 +41,7 @@ public class SharedMemoryDeclarationAnalyzer : DiagnosticAnalyzer
             var line = creation.GetLocation().GetLineSpan().StartLinePosition.Line;
             if (!seen.Add((line, memberName)))
             {
-                context.ReportDiagnostic(Diagnostic.Create(GSharpDiagnostics.SharedMemoryDeclarationsShareLine,
+                context.ReportDiagnostic(Diagnostic.Create(CuriusDiagnostics.SharedMemoryDeclarationsShareLine,
                     creation.GetLocation(), memberName));
             }
         }

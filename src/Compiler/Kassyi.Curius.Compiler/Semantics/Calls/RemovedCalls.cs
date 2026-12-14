@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Decides whether C# removes a call, its arguments included: the call of a partial method without an implementing
 /// declaration, or of a <c>[Conditional]</c> method none of whose symbols is defined in the file the call was
 /// written in (<see cref="ConditionalCalls"/>). Every output asks here: the C++ transpiler, the lowering
-/// (<c>RemovedCallEraser</c>), the managed rewriter, the suspension analysis and GSH0107.
+/// (<c>RemovedCallEraser</c>), the managed rewriter, the suspension analysis and CURI0107.
 /// </summary>
 /// <remarks>
 /// [WHY] Roslyn makes the same decision in <c>MethodSymbol.CallsAreOmitted</c> and drops the call in

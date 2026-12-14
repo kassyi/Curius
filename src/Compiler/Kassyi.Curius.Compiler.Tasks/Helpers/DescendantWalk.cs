@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.Helpers;
+namespace Kassyi.Curius.Compiler.Tasks.Helpers;
 
 /// <summary>
 /// Finds the descendants of a process by the parent IDs of a process table and acts on each one top-down, table after

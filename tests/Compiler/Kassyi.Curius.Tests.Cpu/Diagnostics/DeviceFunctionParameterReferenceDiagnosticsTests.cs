@@ -1,11 +1,11 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// A device function parameter that holds a reference to a managed object has no device representation (GSH0112), as a
+/// A device function parameter that holds a reference to a managed object has no device representation (CURI0112), as a
 /// kernel parameter of the same type has: a class or an interface such as <c>IEnumerable&lt;T&gt;</c>. The cases are
-/// the device functions of existing test case files; <c>object</c> stays GSH0003 alone (see
+/// the device functions of existing test case files; <c>object</c> stays CURI0003 alone (see
 /// <see cref="KernelMethodGroupDiagnosticsTests"/>).
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -21,14 +21,14 @@ public class DeviceFunctionParameterReferenceDiagnosticsTests
     [InlineData("Cpu", ClassCase, 42, 35, 42, 57)]
     [InlineData("Cuda", ClassCase, 42, 35, 42, 57)]
     [Scenario(TestScenario.SadPath)]
-    public async Task DeviceFunctionParameter_ReferenceToManagedObject_ReportsGsh0112AtTheParameter(
+    public async Task DeviceFunctionParameter_ReferenceToManagedObject_ReportsCuri0112AtTheParameter(
         string dialect, string testCase, int startLine, int startColumn, int endLine, int endColumn)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(testCase, dialect);
 
         Assert.Equal(
             [(Analyzer, startLine, startColumn, endLine, endColumn)],
-            diagnostics.Ranges(GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
+            diagnostics.Ranges(CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
     }
 
     [Theory]
@@ -41,7 +41,7 @@ public class DeviceFunctionParameterReferenceDiagnosticsTests
 
         var message = Assert.Single(
             diagnostics,
-            static d => d.Id == GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id).Message;
+            static d => d.Id == CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation.Id).Message;
         Assert.Equal(
             "Parameter 'items' of device function 'IteratorConsumptionSadPathKernels.Sink' has the type 'IEnumerable<int>', " +
             "which holds references to managed objects and has no device representation. Pass the values the code " +
@@ -55,16 +55,16 @@ public class DeviceFunctionParameterReferenceDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DeviceFunctionParameter_ReferenceToManagedObject_GeneratedSourceStatesGsh0112(string dialect)
+    public async Task DeviceFunctionParameter_ReferenceToManagedObject_GeneratedSourceStatesCuri0112(string dialect)
     {
         var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(ClassCase));
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
         Assert.Equal(
-            ["(42,35): GSH0112"],
+            ["(42,35): CURI0112"],
             KernelDiagnostics.FindStatedFailures(run)
-                .Where(static f => f.Failure.EndsWith(GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id))
+                .Where(static f => f.Failure.EndsWith(CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation.Id))
                 .Select(static f => f.Failure[f.Failure.IndexOf('(', StringComparison.Ordinal)..])
                 .Order());
     }
@@ -72,13 +72,13 @@ public class DeviceFunctionParameterReferenceDiagnosticsTests
     private const string FullCase = "Diagnostics/DeviceFunctionManagedReferenceParameters.cu.cs";
 
     // Each parameter of a class, an interface, an array of interfaces, a tuple and a nullable class once, at the
-    // parameter; the delegate (line 47), the int array (50), the struct (53) and the object (56, GSH0003) are not
-    // reported as GSH0112
+    // parameter; the delegate (line 47), the int array (50), the struct (53) and the object (56, CURI0003) are not
+    // reported as CURI0112
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DeviceFunctionParameter_ManagedReferenceForms_ReportsGsh0112AtEachParameter(string dialect)
+    public async Task DeviceFunctionParameter_ManagedReferenceForms_ReportsCuri0112AtEachParameter(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(FullCase, dialect);
 
@@ -91,27 +91,27 @@ public class DeviceFunctionParameterReferenceDiagnosticsTests
                 (Analyzer, 41, 33, 41, 55),
                 (Analyzer, 44, 41, 44, 56)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
+            diagnostics.Ranges(CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
         Assert.Equal(
             [(Analyzer, 56, 34, 56, 40)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.HeapObjectType));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.HeapObjectType));
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DeviceFunctionParameter_ManagedReferenceForms_GeneratedSourceStatesGsh0112(string dialect)
+    public async Task DeviceFunctionParameter_ManagedReferenceForms_GeneratedSourceStatesCuri0112(string dialect)
     {
         var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(FullCase));
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
         Assert.Equal(
-            ["(29,38): GSH0112", "(32,33): GSH0112", "(35,37): GSH0112", "(38,42): GSH0112", "(41,33): GSH0112",
-                "(44,41): GSH0112"],
+            ["(29,38): CURI0112", "(32,33): CURI0112", "(35,37): CURI0112", "(38,42): CURI0112", "(41,33): CURI0112",
+                "(44,41): CURI0112"],
             KernelDiagnostics.FindStatedFailures(run)
-                .Where(static f => f.Failure.EndsWith(GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id))
+                .Where(static f => f.Failure.EndsWith(CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation.Id))
                 .Select(static f => f.Failure[f.Failure.IndexOf('(', StringComparison.Ordinal)..])
                 .Order());
     }

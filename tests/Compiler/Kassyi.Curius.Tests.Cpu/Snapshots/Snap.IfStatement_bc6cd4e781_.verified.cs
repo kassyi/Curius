@@ -3,10 +3,10 @@
     public void LoweredMethod()
 {
     if (!(condition))
-        goto __gsharp_BranchEnd_0;
+        goto __curius_BranchEnd_0;
     int a = 1;
     Gpu.SyncThreads();
-    __gsharp_BranchEnd_0:
+    __curius_BranchEnd_0:
         ;
 }
 }

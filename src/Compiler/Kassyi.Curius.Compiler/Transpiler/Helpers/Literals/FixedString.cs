@@ -1,10 +1,10 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Literals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Literals;
 
 /// <summary>A use of the pointer of a <c>fixed</c> statement over a string that the device cannot do.</summary>
 /// <param name="Node">The syntax to report.</param>
-/// <param name="Message">The GSH0003 text: a store, or a use that may store.</param>
+/// <param name="Message">The CURI0003 text: a store, or a use that may store.</param>
 internal readonly record struct FixedStringMisuse(SyntaxNode Node, string Message);
 
 /// <summary>
@@ -28,7 +28,7 @@ internal readonly record struct FixedStringPlan(ExpressionSyntax Source, FixedSt
 /// <c>&amp;p[1]</c>, a pointer cast, a conditional of these), has to be an element read (<c>p[i]</c>, <c>*p</c>,
 /// <c>*(p + n)</c>, a member of the element that is only read), a comparison, or the move of a derived local. Any other
 /// use (a store, a <c>ref</c> or <c>out</c> to an element, a call argument of a callee that is not shown to only read
-/// it, a return, a store into a field or an array, a conversion to a number) is GSH0003, since the callee or the later
+/// it, a return, a store into a field or an array, a conversion to a number) is CURI0003, since the callee or the later
 /// code may store.
 /// <para>
 /// A use is decided by an allowlist at each step: what is not listed is a store. The value of <c>q++</c>, <c>++q</c>,
@@ -74,7 +74,7 @@ internal static class FixedString
     {
         if (plan.Misuse is { } misuse)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, misuse.Node, misuse.Message);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, misuse.Node, misuse.Message);
         }
 
         var writer = context.Emitter.Writer;

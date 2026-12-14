@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>In-memory <see cref="IPietrzakLeafStore"/> used when <see cref="FermatPrpOptions.ProofLeafFile"/> is unset.</summary>
 internal sealed class MemoryPietrzakLeafStore : IPietrzakLeafStore

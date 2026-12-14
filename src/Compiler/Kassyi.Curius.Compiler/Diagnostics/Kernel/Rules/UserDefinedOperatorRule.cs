@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
 /// Rejects a user-defined operator in GPU code that has no device definition
@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
 /// <remarks>
 /// Direct support for user-defined operators in GPU code depends on #402 (emitting operators as named device functions
 /// called with the C#-resolved overload). The transpiler fails the same operators from the same decision, and
-/// <see cref="TranspilerFailureCheck"/> drops its GSH0060 in the method this rule walks.
+/// <see cref="TranspilerFailureCheck"/> drops its CURI0060 in the method this rule walks.
 /// </remarks>
 internal sealed class UserDefinedOperatorRule :
     ISyntaxValidationRule<BinaryExpressionSyntax>,
@@ -19,7 +19,7 @@ internal sealed class UserDefinedOperatorRule :
     public static readonly UserDefinedOperatorRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.UserDefinedOperatorNotSupported, GSharpDiagnostics.UnsupportedSyntax);
+        ImmutableArray.Create(CuriusDiagnostics.UserDefinedOperatorNotSupported, CuriusDiagnostics.UnsupportedSyntax);
 
     private UserDefinedOperatorRule()
     {
@@ -51,7 +51,7 @@ internal sealed class UserDefinedOperatorRule :
             // Expanded only where GpuOperatorMacroTranspiler reaches it; elsewhere it would be a C++ struct operator
             if (OperatorMacroPosition.GetPositionFailure(node, model) is { } failure)
             {
-                context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, failure);
+                context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, failure);
             }
 
             return;
@@ -60,7 +60,7 @@ internal sealed class UserDefinedOperatorRule :
         if (GpuCodeConstraints.GetOperatorProblem(method, context.Dialect) is var (name, type))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UserDefinedOperatorNotSupported,
+                CuriusDiagnostics.UserDefinedOperatorNotSupported,
                 operatorToken.GetLocation(),
                 name,
                 type);

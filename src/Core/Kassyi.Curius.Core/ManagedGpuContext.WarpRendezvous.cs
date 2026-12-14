@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 // The lanes of a warp meet at the same instance of a warp collective (#1468). Each lane publishes its value with the
 // instance (the frame, the call and how often the frame reached it) and waits; the launcher runs it again when every
@@ -154,7 +154,7 @@ public static partial class ManagedGpuContext
                     ? $"waits at {WarpRecords[GetWaitSlot(other)].Name} at {WarpRecords[GetWaitSlot(other)].Location}"
                     : "waits at a barrier or has not reached it";
             return new InvalidOperationException(
-                $"G#: {wait.Name} at {wait.Location} in lane {tid & 31} of warp {tid / 32} " +
+                $"Curius: {wait.Name} at {wait.Location} in lane {tid & 31} of warp {tid / 32} " +
                 $"waits for lanes 0x{missing:X8} of its mask 0x{wait.Mask:X8}, " +
                 $"which never reach the same call: lane {first} {where} " +
                 "(CUDA leaves the result undefined unless every lane of the mask that has not exited " +
@@ -162,7 +162,7 @@ public static partial class ManagedGpuContext
         }
 
         return new InvalidOperationException(
-            "G#: the threads of a block wait for each other at warp collectives that never complete");
+            "Curius: the threads of a block wait for each other at warp collectives that never complete");
     }
 
     /// <summary>Internal: publishes the value of the calling lane at a warp collective. Do not use directly.</summary>
@@ -176,7 +176,7 @@ public static partial class ManagedGpuContext
     /// <param name="name">The C# name of the call, for the error messages.</param>
     /// <param name="location">The place of the call in the C# source, for the error messages.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void __gsharp_warp_publish<TFrame, T>(int root, ref TFrame frame, int site, uint mask, T value,
+    public static void __curius_warp_publish<TFrame, T>(int root, ref TFrame frame, int site, uint mask, T value,
         string name, string location) where TFrame : IManagedWarpFrame where T : unmanaged
     {
         var tid = LinearThreadId;
@@ -210,7 +210,7 @@ public static partial class ManagedGpuContext
     /// The mask does not contain the caller's lane, or the lanes pass different masks.
     /// </exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void __gsharp_warp_sync_read<TFrame>(int root, ref TFrame frame, int site, uint mask, string location)
+    public static void __curius_warp_sync_read<TFrame>(int root, ref TFrame frame, int site, uint mask, string location)
         where TFrame : IManagedWarpFrame
     {
         var tid = LinearThreadId;
@@ -235,7 +235,7 @@ public static partial class ManagedGpuContext
     /// exited (a lane that has exited since it stopped at the call still counts).
     /// </returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static uint __gsharp_warp_active_mask_read<TFrame>(int root, ref TFrame frame, int site, string location)
+    public static uint __curius_warp_active_mask_read<TFrame>(int root, ref TFrame frame, int site, string location)
         where TFrame : IManagedWarpFrame
     {
         var tid = LinearThreadId;
@@ -244,8 +244,8 @@ public static partial class ManagedGpuContext
         if (own < 0)
         {
             throw new InvalidOperationException(
-                $"G#: internal error: Warp.ActiveMask() at {location} finds no record of its own call " +
-                "(please report this G# bug)");
+                $"Curius: internal error: Warp.ActiveMask() at {location} finds no record of its own call " +
+                "(please report this Curius bug)");
         }
 
         var round = WarpRecords[own].Round;
@@ -279,7 +279,7 @@ public static partial class ManagedGpuContext
     /// <param name="site">The number of the branch in the body of its function.</param>
     /// <exception cref="InvalidOperationException">The lane is inside too many branches at once.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void __gsharp_warp_region_enter<TFrame>(int root, ref TFrame frame, int site)
+    public static void __curius_warp_region_enter<TFrame>(int root, ref TFrame frame, int site)
         where TFrame : IManagedWarpFrame
     {
         var tid = LinearThreadId;
@@ -287,7 +287,7 @@ public static partial class ManagedGpuContext
         if (depth == WarpRegionCapacity)
         {
             throw new InvalidOperationException(
-                $"G#: a thread is inside more than {WarpRegionCapacity} thread-dependent branches and loops at once " +
+                $"Curius: a thread is inside more than {WarpRegionCapacity} thread-dependent branches and loops at once " +
                 "in methods that reach Warp.ActiveMask(); the CPU paths cannot follow which lanes run together");
         }
 
@@ -301,7 +301,7 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The frame the branch is in.</param>
     /// <param name="site">The number of the branch in the body of its function.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void __gsharp_warp_region_leave<TFrame>(int root, ref TFrame frame, int site)
+    public static void __curius_warp_region_leave<TFrame>(int root, ref TFrame frame, int site)
         where TFrame : IManagedWarpFrame
     {
         var tid = LinearThreadId;
@@ -310,7 +310,7 @@ public static partial class ManagedGpuContext
         if (depth == 0 || top.Site != site || top.Path != frame.WarpPath)
         {
             throw new InvalidOperationException(
-                "G#: internal error: a thread left a branch it is not inside (please report this G# bug)");
+                "Curius: internal error: a thread left a branch it is not inside (please report this Curius bug)");
         }
 
         WarpRegionDepth[tid] = depth - 1;
@@ -326,7 +326,7 @@ public static partial class ManagedGpuContext
     /// <param name="site">The number of the branch in the body of its function.</param>
     /// <param name="location">The place of the branch in the C# source, for the error message of a stall.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void __gsharp_warp_reconverge_arrive<TFrame>(int root, ref TFrame frame, int site, string location)
+    public static void __curius_warp_reconverge_arrive<TFrame>(int root, ref TFrame frame, int site, string location)
         where TFrame : IManagedWarpFrame
     {
         var tid = LinearThreadId;
@@ -345,11 +345,11 @@ public static partial class ManagedGpuContext
     /// <param name="frame">The frame the branch is in.</param>
     /// <param name="site">The number of the branch in the body of its function.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void __gsharp_warp_reconverge_pass<TFrame>(int root, ref TFrame frame, int site)
+    public static void __curius_warp_reconverge_pass<TFrame>(int root, ref TFrame frame, int site)
         where TFrame : IManagedWarpFrame
     {
         WarpReconverging[LinearThreadId] = false;
-        __gsharp_warp_region_leave(root, ref frame, site);
+        __curius_warp_region_leave(root, ref frame, site);
     }
 
     private static WarpRegion[] WarpRegions =>
@@ -496,7 +496,7 @@ public static partial class ManagedGpuContext
         if (srcTid >= threads)
         {
             throw new InvalidOperationException(
-                $"G#: {name} at {location} reads lane {srcLane} of warp {warpBase / 32}, " +
+                $"Curius: {name} at {location} reads lane {srcLane} of warp {warpBase / 32}, " +
                 $"which does not exist in a block of {threads} threads " +
                 MissingLaneHint);
         }
@@ -505,9 +505,9 @@ public static partial class ManagedGpuContext
         if (slot < 0)
         {
             throw new InvalidOperationException(WarpExited[srcTid]
-                ? $"G#: {name} at {location} in lane {linearTid & 31} reads lane {srcLane} of warp {warpBase / 32}, " +
+                ? $"Curius: {name} at {location} in lane {linearTid & 31} reads lane {srcLane} of warp {warpBase / 32}, " +
                   "which has exited (CUDA leaves the value of a lane that does not take part undefined)"
-                : $"G#: {name} at {location} in lane {linearTid & 31} reads lane {srcLane} of warp {warpBase / 32}, " +
+                : $"Curius: {name} at {location} in lane {linearTid & 31} reads lane {srcLane} of warp {warpBase / 32}, " +
                   $"which does not take part: it is not in the mask 0x{mask:X8} and has not reached the same call " +
                   "(CUDA leaves the value of a lane that does not take part undefined)");
         }
@@ -524,7 +524,7 @@ public static partial class ManagedGpuContext
 
     private static InvalidOperationException MaskMismatch(string name, string location, uint mask, int lane,
         uint otherMask, int otherLane, int warp) =>
-        new($"G#: {name} at {location} has mask 0x{mask:X8} in lane {lane} and mask 0x{otherMask:X8} " +
+        new($"Curius: {name} at {location} has mask 0x{mask:X8} in lane {lane} and mask 0x{otherMask:X8} " +
             $"in lane {otherLane} of warp {warp} " +
             "(CUDA leaves the result undefined unless the lanes call it with the same mask)");
 
@@ -537,7 +537,7 @@ public static partial class ManagedGpuContext
         if ((mask & (1u << laneId)) == 0u)
         {
             throw new InvalidOperationException(
-                $"G#: {name} at {location} has mask 0x{mask:X8} without caller lane {laneId} " +
+                $"Curius: {name} at {location} has mask 0x{mask:X8} without caller lane {laneId} " +
                 "(CUDA leaves the result undefined)");
         }
 

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.NativeUnits;
+namespace Kassyi.Curius.Compiler.Tasks.NativeUnits;
 
 /// <summary>One unit of one architecture, planned for compilation, with the record to write once it compiled.</summary>
 /// <param name="SourcePath">The full path of the C++ source file.</param>

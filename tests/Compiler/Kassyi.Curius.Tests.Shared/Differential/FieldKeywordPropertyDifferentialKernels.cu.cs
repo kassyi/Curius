@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.DeviceLibrary;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>A setter that uses the <c>field</c> keyword, with an implemented getter.</summary>
 public struct DiffFieldKeywordSetterOnly

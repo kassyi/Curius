@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>A CUDA context other than the global one, like the context of an isolated <c>GpuWorkspace</c>.</summary>
 internal sealed class IsolatedContext : IDisposable

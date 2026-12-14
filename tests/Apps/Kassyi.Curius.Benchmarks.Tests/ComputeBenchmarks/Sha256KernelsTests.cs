@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Henicos.Benchmarks.Tests.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.Tests.ComputeBenchmarks;
 
 [Category(TestCategory.Runtime)]
 public class Sha256KernelsTests
@@ -39,7 +39,7 @@ public class Sha256KernelsTests
         string[] messages = new string[numHashes];
         for (int tid = 0; tid < numHashes; tid++)
         {
-            messages[tid] = tid == 0 ? "abc" : $"GSharp-SHA256-TestVector-{tid:D4}";
+            messages[tid] = tid == 0 ? "abc" : $"Curius-SHA256-TestVector-{tid:D4}";
             byte[] msgBytes = Encoding.ASCII.GetBytes(messages[tid]);
             int blockStart = tid * 64;
             Buffer.BlockCopy(msgBytes, 0, input, blockStart, msgBytes.Length);

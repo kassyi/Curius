@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public class DelegateFormsClass
 {
@@ -18,7 +18,7 @@ public struct DelegateHolder
     public Func<int, int> Callback;
 }
 
-// GSH0003: the delegate forms that the device cannot represent and that the other case files do not hold
+// CURI0003: the delegate forms that the device cannot represent and that the other case files do not hold
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class DelegateRepresentationFormsKernels
 {
@@ -148,7 +148,7 @@ public struct DelegateInstanceHolder
 
 public delegate int DelegateOnClassGeneric<T>(DelegateFormsClass value, T x);
 
-// GSH0003 forms that a first version of the rules missed: a closure returned through a local or a cast, a class in the
+// CURI0003 forms that a first version of the rules missed: a closure returned through a local or a cast, a class in the
 // signature of a generic delegate type of the user, a span of delegates
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class DelegateRepresentationMissedFormsKernels

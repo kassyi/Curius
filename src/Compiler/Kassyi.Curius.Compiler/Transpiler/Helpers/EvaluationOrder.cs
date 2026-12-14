@@ -1,10 +1,10 @@
 using System.Buffers;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
 /// Keeps the C# order of evaluation (C# spec §12.4.1: operands from left to right; §12.6.2.3: arguments in order) in the
-/// C++ that G# emits, where the order of function arguments and of the operands of most binary operators is unspecified
+/// C++ that Curius emits, where the order of function arguments and of the operands of most binary operators is unspecified
 /// and the right side of an assignment is evaluated first (#608).
 /// </summary>
 /// <remarks>
@@ -12,7 +12,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 /// A form whose operands interfere (<see cref="ExpressionEffects.InterferesWith"/>) is emitted as an immediately invoked
 /// lambda that stores the operands in temporaries in the C# order and then evaluates the form on them, Roslyn's
 /// <c>BoundSequence</c>:
-/// <c>([&amp;]() { &lt;T0&gt; __gsharp_seq_0 = &lt;e0&gt;; &lt;T1&gt; __gsharp_seq_1 = &lt;e1&gt;; return &lt;form over the temporaries&gt;; }())</c>.
+/// <c>([&amp;]() { &lt;T0&gt; __curius_seq_0 = &lt;e0&gt;; &lt;T1&gt; __curius_seq_1 = &lt;e1&gt;; return &lt;form over the temporaries&gt;; }())</c>.
 /// Every operand up to the last one that takes part in an interference is stored, constants and other operands without
 /// effects excepted; the operands after it stay in place, since nothing they read or write is touched by another.
 /// </para>
@@ -56,7 +56,7 @@ internal static class EvaluationOrder
     private const string ReferenceReturnType = "decltype(auto)";
 
     /// <summary>
-    /// Writes <c>auto __gsharp_seq_&lt;n&gt; = &lt;expression&gt;;</c>, or <c>auto&amp;&amp;</c> for a
+    /// Writes <c>auto __curius_seq_&lt;n&gt; = &lt;expression&gt;;</c>, or <c>auto&amp;&amp;</c> for a
     /// <paramref name="reference"/> to the location (an assignment target), and returns <c>n</c>. A value is declared
     /// with <paramref name="type"/> when one is given (it is converted when it is evaluated, as in C#, and a brace
     /// initializer such as <c>{}</c> needs a type), except a type parameter or an enum, which keep <c>auto</c>. The
@@ -88,10 +88,10 @@ internal static class EvaluationOrder
 
     /// <summary>
     /// Binds the location <paramref name="target"/> (an assignment target) for the rest of a sequence:
-    /// <c>auto&amp;&amp; __gsharp_seq_&lt;n&gt; = &lt;target&gt;;</c>, as <see cref="DeclareTemp"/> with a reference. A field
+    /// <c>auto&amp;&amp; __curius_seq_&lt;n&gt; = &lt;target&gt;;</c>, as <see cref="DeclareTemp"/> with a reference. A field
     /// of a packed struct that its type's alignment does not divide is not bound itself, since a reference to it is read
     /// and written with the type's alignment (CUDA error 716); the struct that holds it is
-    /// (<c>auto&amp;&amp; __gsharp_seq_&lt;n&gt; = &lt;struct&gt;;</c>), and <see cref="AppendLocation"/> selects the field.
+    /// (<c>auto&amp;&amp; __curius_seq_&lt;n&gt; = &lt;struct&gt;;</c>), and <see cref="AppendLocation"/> selects the field.
     /// C# finds the location once and checks an element or a null before the right side (C# spec §12.21); the fields
     /// selected afterwards are neither.
     /// </summary>
@@ -111,7 +111,7 @@ internal static class EvaluationOrder
         }
         else
         {
-            // The struct that the body belongs to: __gsharp_self, (*__gsharp_this) or (*this)
+            // The struct that the body belongs to: __curius_self, (*__curius_this) or (*this)
             Rules.ExpressionRules.ThisExpressionTranspilerRule.AppendSelf(ref context);
         }
 
@@ -119,7 +119,7 @@ internal static class EvaluationOrder
         return new LocationTemp(temp, path);
     }
 
-    /// <summary>Writes the location of <paramref name="location"/>: <c>__gsharp_seq_&lt;n&gt;</c>, and its members after it.</summary>
+    /// <summary>Writes the location of <paramref name="location"/>: <c>__curius_seq_&lt;n&gt;</c>, and its members after it.</summary>
     public static void AppendLocation(ref TranspileContext context, in LocationTemp location)
     {
         AppendTempName(context.Emitter.Writer, location.Temp);
@@ -140,7 +140,7 @@ internal static class EvaluationOrder
         }
     }
 
-    /// <summary>Writes <c>auto __gsharp_seq_&lt;n&gt; = &lt;location&gt;;</c> (a read of a location) and returns <c>n</c>.</summary>
+    /// <summary>Writes <c>auto __curius_seq_&lt;n&gt; = &lt;location&gt;;</c> (a read of a location) and returns <c>n</c>.</summary>
     public static int DeclareCopy(ref TranspileContext context, in LocationTemp source)
     {
         context.Emitter.Writer.Append("auto");
@@ -151,7 +151,7 @@ internal static class EvaluationOrder
     }
 
     /// <summary>
-    /// Writes <c>auto __gsharp_seq_&lt;n&gt; = </c> and returns <c>n</c>; the caller writes the value and <c>;</c>
+    /// Writes <c>auto __curius_seq_&lt;n&gt; = </c> and returns <c>n</c>; the caller writes the value and <c>;</c>
     /// (a value that is not the translation of one expression, such as a getter call or an operation on temporaries).
     /// </summary>
     public static int BeginDeclaration(ref TranspileContext context)
@@ -161,7 +161,7 @@ internal static class EvaluationOrder
     }
 
     /// <summary>
-    /// Writes the start of the declaration of a temporary, <c>&lt;type&gt; __gsharp_seq_&lt;n&gt; = </c>, and returns
+    /// Writes the start of the declaration of a temporary, <c>&lt;type&gt; __curius_seq_&lt;n&gt; = </c>, and returns
     /// <c>n</c>; the caller writes the value and <c>;</c>. The type is written as <see cref="DeclareTemp"/> writes it:
     /// <paramref name="type"/> when it has a C++ type that is not an enum, <c>auto</c> otherwise, <c>auto&amp;&amp;</c>
     /// for a <paramref name="reference"/>.
@@ -180,7 +180,7 @@ internal static class EvaluationOrder
         return AppendDeclaredName(ref context);
     }
 
-    /// <summary>Writes <c>auto __gsharp_seq_&lt;n&gt; = __gsharp_seq_&lt;source&gt;;</c> (a read of a location) and returns <c>n</c>.</summary>
+    /// <summary>Writes <c>auto __curius_seq_&lt;n&gt; = __curius_seq_&lt;source&gt;;</c> (a read of a location) and returns <c>n</c>.</summary>
     public static int DeclareCopy(ref TranspileContext context, int source)
     {
         context.Emitter.Writer.Append("auto");
@@ -190,11 +190,11 @@ internal static class EvaluationOrder
         return temp;
     }
 
-    /// <summary>Writes <c>__gsharp_seq_&lt;temp&gt;</c>.</summary>
+    /// <summary>Writes <c>__curius_seq_&lt;temp&gt;</c>.</summary>
     public static void AppendTempName(SourceWriter writer, int temp) =>
-        writer.Append($"{GSharpInternalNames.Lowering.SequenceTempPrefix}{temp}");
+        writer.Append($"{CuriusInternalNames.Lowering.SequenceTempPrefix}{temp}");
 
-    // " __gsharp_seq_<n> = " with the next number of the method
+    // " __curius_seq_<n> = " with the next number of the method
     private static int AppendDeclaredName(ref TranspileContext context)
     {
         var temp = context.Emitter.SequenceTempCounter++;
@@ -511,9 +511,9 @@ internal static class EvaluationOrder
         }
     }
 
-    // __gsharp_temp_mutable_address(T&&) requires a C++ prvalue: MSVC without /permissive- deduces T=S& for a member
+    // __curius_temp_mutable_address(T&&) requires a C++ prvalue: MSVC without /permissive- deduces T=S& for a member
     // access on a prvalue (MakeHolder(10).Rw), and operator[] returns S& for element accesses (MakeBuf(10)[0]).
-    // Direct prvalues like Make(7) stay unwrapped so __gsharp_temp_mutable_address(Make(7)) is preserved.
+    // Direct prvalues like Make(7) stay unwrapped so __curius_temp_mutable_address(Make(7)) is preserved.
     private static bool NeedsMutableAddressCopy(ExpressionSyntax expression, SemanticModel model)
     {
         if (RefSyntaxHelper.NeedsTemporaryValueCopy(expression, model))
@@ -546,7 +546,7 @@ internal static class EvaluationOrder
         return false;
     }
 
-    // <P> __gsharp_seq_<n> = <argument>; where <P> is the parameter type (a value is converted when it is evaluated, as
+    // <P> __curius_seq_<n> = <argument>; where <P> is the parameter type (a value is converted when it is evaluated, as
     // in C#), auto for a pointer or a type parameter, auto&& for an argument passed by reference (its location; a
     // converted rvalue is copied into the parameter type instead)
     private static int DeclareArgument(ref TranspileContext context, ArgumentSyntax argument, IParameterSymbol? parameter,
@@ -731,7 +731,7 @@ internal static class EvaluationOrder
                     break;
 
                 case ReceiverForm.Copy:
-                    context.Emitter.Writer.Append(GSharpInternalNames.Prelude.TempMutableAddress);
+                    context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempMutableAddress);
                     using (context.Emitter.Writer.Parentheses())
                     {
                         if (receiver.CopyType is { } copyType)
@@ -757,7 +757,7 @@ internal static class EvaluationOrder
                         {
                             // [WHY] Non-variable [InlineArray] elements (and member chains on them) classify as
                             // CppLocation.Storage in ClassifyElementAccess so ordinary in-arguments keep their shape;
-                            // for a ReceiverForm.Temporary receiver, force __gsharp_temp_address<T>(static_cast<T>(...))
+                            // for a ReceiverForm.Temporary receiver, force __curius_temp_address<T>(static_cast<T>(...))
                             // when NeedsTemporaryValueCopy is true so the callee cannot alias underlying storage.
                             var model = context.Query.SemanticModel;
                             if (RefSyntaxHelper.NeedsAddressOf(readOnlyTempExpr, model) &&
@@ -775,7 +775,7 @@ internal static class EvaluationOrder
                         break;
                     }
 
-                    context.Emitter.Writer.Append(GSharpInternalNames.Prelude.TempMutableAddress);
+                    context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempMutableAddress);
                     using (context.Emitter.Writer.Parentheses())
                     {
                         if (receiver.Expression is { } tempExpr)
@@ -803,10 +803,10 @@ internal static class EvaluationOrder
                     switch (receiver.SelfForm)
                     {
                         case SelfForm.ReceiverParameter:
-                            context.Emitter.Writer.Append(GSharpInternalNames.Lowering.ReceiverParameter);
+                            context.Emitter.Writer.Append(CuriusInternalNames.Lowering.ReceiverParameter);
                             break;
                         case SelfForm.ConstructorSelf:
-                            context.Emitter.Writer.Append($"&{GSharpInternalNames.Lowering.ConstructorSelf}");
+                            context.Emitter.Writer.Append($"&{CuriusInternalNames.Lowering.ConstructorSelf}");
                             break;
                         default:
                             context.Emitter.Writer.Append("this");

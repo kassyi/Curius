@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
-// GSH0031 in generated code: the kernel that GeneratedCodeCaller.cs calls from a tree at a generated path
+// CURI0031 in generated code: the kernel that GeneratedCodeCaller.cs calls from a tree at a generated path
 public static partial class GeneratedCodeKernels
 {
     [GpuKernel]

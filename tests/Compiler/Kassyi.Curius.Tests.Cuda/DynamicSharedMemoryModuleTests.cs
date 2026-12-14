@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// Dynamic shared memory above the default 48 KB per block for a kernel of an external module launched through
@@ -99,7 +99,7 @@ public class DynamicSharedMemoryModuleTests : TranspilerTestBase
 
         Assert.Equal("sharedMemBytes", ex.ParamName);
         Assert.StartsWith(
-            $"G#: sharedMemBytes {bytes} plus {staticBytes} bytes of static shared memory exceeds the {limit} bytes of " +
+            $"Curius: sharedMemBytes {bytes} plus {staticBytes} bytes of static shared memory exceeds the {limit} bytes of " +
             "shared memory per block of this GPU (sm_", ex.Message);
         Assert.Contains("(DynamicSharedMemoryModuleInvoker.LaunchFillAndSum).", ex.Message);
 

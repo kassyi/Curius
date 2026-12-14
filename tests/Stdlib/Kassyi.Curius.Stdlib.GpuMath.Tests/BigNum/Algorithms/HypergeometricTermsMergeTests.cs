@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 // Properties of HypergeometricTerms.Merge, against a BigInteger oracle computed from the host inputs:
 // - P = P_L * P_R, Q = Q_L * Q_R and T = T_L * Q_R + P_L * T_R, for every combination of the signs of P_L, T_L and T_R;
@@ -17,7 +17,7 @@ public sealed class HypergeometricTermsMergeTests : IDisposable
     public HypergeometricTermsMergeTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;
@@ -32,7 +32,7 @@ public sealed class HypergeometricTermsMergeTests : IDisposable
     {
         // left (P = 0xFFFFFFFF, Q = 1, T = 0xFFFFFFFF), right (P = 1, Q = 0xFFFFFFFF, T = 0xFFFFFFFF): T needs 65 bits,
         // which the two-word result lost
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HypergeometricTerms.cs
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HypergeometricTerms.cs
         // `BigIntWidths.Add(...)` -> `Math.Max(...)` (T as wide as the wider product)
         MergeCases.Check(Workspace,
             new MergeInput(uint.MaxValue, 1, uint.MaxValue, 1, 1, 1),
@@ -125,7 +125,7 @@ internal static class MergeCases
     }
 
     // T_L * Q_R = -30 and P_L * T_R = 30: the sum is zero, and zero is not negative although the first product is
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/BigIntWideOps.cs (AddSigned)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/BigIntWideOps.cs (AddSigned)
     // `!isZero && (...)` -> `(...)` (a cancelled T keeps the sign of the first product)
     public static void Cancelling(GpuWorkspace workspace) =>
         Check(workspace,

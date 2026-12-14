@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.Analysis.MemoryOperations;
+using static Kassyi.Curius.Compiler.Analysis.MemoryOperations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Whether a function without a body to analyze cannot store memory into a variable of its caller, so that it keeps

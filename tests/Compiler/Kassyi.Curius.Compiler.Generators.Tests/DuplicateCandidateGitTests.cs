@@ -2,7 +2,7 @@
 using System.Collections.Immutable;
 using System.Linq;
 
-namespace Kassyi.GSharp.Compiler.Generators.Tests;
+namespace Kassyi.Curius.Compiler.Generators.Tests;
 
 /// <summary>The diff reader and the Markdown file of the <c>duplicate-candidates</c> mode.</summary>
 [Collection(TestCollections.GlobalStateSequential)]

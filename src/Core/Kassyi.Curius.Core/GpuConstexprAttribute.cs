@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Marks a kernel parameter as a compile-time constant with a list of candidate values.
@@ -9,7 +9,7 @@ namespace Kassyi.GSharp.Core;
 /// entry point from the argument.
 /// </remarks>
 [AttributeUsage(AttributeTargets.Parameter)]
-// ReSharper disable UnusedMember.Global -- Consumed by GSharp Transpiler via Roslyn symbol metadata
+// ReSharper disable UnusedMember.Global -- Consumed by Curius Transpiler via Roslyn symbol metadata
 // ReSharper disable UnusedParameter.Local -- Values are read from AttributeData.ConstructorArguments
 #pragma warning disable IDE0060 // Remove unused parameter
 public sealed class GpuConstexprAttribute : Attribute

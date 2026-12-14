@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis.Checks;
+namespace Kassyi.Curius.Compiler.Analysis.Checks;
 
 /// <summary>
 /// The <see cref="IntegerRange"/> of an operand bound by Roslyn: the fact of the syntax path, which the check rules
@@ -11,7 +11,7 @@ internal static class OperationRanges
     /// <summary>
     /// The values <paramref name="operand"/> can take: its constant, the range of what an integer conversion converts
     /// (when it fits the target type, the conversion keeps the value), the <c>Length</c> of an array or a span (never
-    /// negative), a launch index or dimension of G# (<see cref="OfLaunchIntrinsic"/>), or the range of its type (an
+    /// negative), a launch index or dimension of Curius (<see cref="OfLaunchIntrinsic"/>), or the range of its type (an
     /// enum by its underlying type); null for an operand that is not an integer.
     /// </summary>
     /// <remarks>
@@ -51,7 +51,7 @@ internal static class OperationRanges
     }
 
     /// <summary>
-    /// The values of <paramref name="property"/> when it is a launch index or dimension of G# (<c>ThreadIndex.X</c>
+    /// The values of <paramref name="property"/> when it is a launch index or dimension of Curius (<c>ThreadIndex.X</c>
     /// and the others of <see cref="OfLaunchIntrinsic(IOperation)"/>); null for any other property.
     /// </summary>
     public static IntegerRange? OfLaunchIntrinsic(IPropertySymbol property)
@@ -95,7 +95,7 @@ internal static class OperationRanges
         IntegerRange.OfType(UnderlyingOrSelf(type)?.SpecialType ?? SpecialType.None);
 
     /// <summary>
-    /// The values of <c>ThreadIndex</c>, <c>BlockIndex</c>, <c>BlockDimension</c> and <c>GridDimension</c> of G#: a
+    /// The values of <c>ThreadIndex</c>, <c>BlockIndex</c>, <c>BlockDimension</c> and <c>GridDimension</c> of Curius: a
     /// block holds at most 1024 threads on every path (the launch limits that the CPU paths enforce as the GPU does),
     /// so a thread index is 0 to 1023 and a block dimension 1 to 1024; a block index is not negative and a grid
     /// dimension is at least 1. Null for any other operand.
@@ -103,7 +103,7 @@ internal static class OperationRanges
     public static IntegerRange? OfLaunchIntrinsic(IOperation operand) =>
         operand is IPropertyReferenceOperation { Property: var p } ? OfLaunchIntrinsic(p) : null;
 
-    // The most threads a block holds on every GPU G# targets, and on the CPU paths
+    // The most threads a block holds on every GPU Curius targets, and on the CPU paths
     private const int MaxThreadsPerBlock = 1024;
 
     // a.Length of an array (System.Array) or of Span<T> / ReadOnlySpan<T>

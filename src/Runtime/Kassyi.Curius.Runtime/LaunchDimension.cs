@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 /// <summary>
 /// Provides utility methods for calculating GPU kernel launch grid and block dimensions.

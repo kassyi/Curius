@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// A cache that keeps its most recently used values and, beyond them, only the values that something else still holds.

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Collects the constructs that the transpilation could not emit (<see cref="TranspileFailure"/>).</summary>
 /// <param name="reportFailure">Receives each failure; the analyzer reports it, the generator states it in the output.</param>

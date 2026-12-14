@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Infrastructure.Tests;
+namespace Kassyi.Curius.Tests.Infrastructure.Tests;
 
 /// <summary>
 /// Pins when the watchdog collects garbage before it counts, and that a breach still shows memory that tests keep

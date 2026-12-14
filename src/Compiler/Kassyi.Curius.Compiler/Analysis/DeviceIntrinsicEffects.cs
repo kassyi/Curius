@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The intrinsics that <see cref="DeviceFunctionEffects"/> classifies by name: those that write memory, and the pure
@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 internal static class DeviceIntrinsicEffects
 {
     // The atomics, asynchronous copies, inline PTX, barriers, fences and warp operations
-#pragma warning disable HNT0003 // The warp type is checked with its namespace
+#pragma warning disable CDEV0003 // The warp type is checked with its namespace
     internal static bool IsMemoryIntrinsic(IMethodSymbol method) =>
         method.Name.StartsWith("Atomic", StringComparison.Ordinal) ||
         method.Name.StartsWith(TypeConstants.GpuMacros.CopyAsync, StringComparison.Ordinal) ||
@@ -15,12 +15,12 @@ internal static class DeviceIntrinsicEffects
         method.Name.StartsWith("Sync", StringComparison.Ordinal) ||
         method.Name.StartsWith("Fence", StringComparison.Ordinal) ||
         (method.ContainingType is { Name: TypeConstants.WarpType } warp && warp.ContainingNamespace.IsCoreNamespace());
-#pragma warning restore HNT0003
+#pragma warning restore CDEV0003
 
     // The math of System (Math, MathF, the methods of the primitive types), System.Numerics, FastMath, Gpu.NotNull
     // (which returns its argument or throws), and the constructors of value types that have no body (the vector types,
     // Nullable<T>, spans)
-#pragma warning disable HNT0003 // The types are checked with their namespaces
+#pragma warning disable CDEV0003 // The types are checked with their namespaces
     internal static bool IsPureIntrinsic(IMethodSymbol method)
     {
         var type = method.ContainingType;
@@ -48,7 +48,7 @@ internal static class DeviceIntrinsicEffects
                (ns.IsSystemOrNumerics() && !ns.IsSystemNamespace()) ||
                (ns.IsCoreNamespace() && type.Name == FastMathType);
     }
-#pragma warning restore HNT0003
+#pragma warning restore CDEV0003
 
     private const string FastMathType = "FastMath";
 }

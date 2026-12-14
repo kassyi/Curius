@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles C# assignment expressions into target dialect statements,
@@ -19,7 +19,7 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
     {
     }
 
-    /// <summary>The GSH0003 text for a <c>??=</c> whose target is a computed property.</summary>
+    /// <summary>The CURI0003 text for a <c>??=</c> whose target is a computed property.</summary>
     public const string CoalesceAssignmentToAccessorProperty = "??= of a computed property";
 
     /// <inheritdoc />
@@ -28,7 +28,7 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         // A string parameter is a read-only view: the device does not rewrite it
         if (context.Query.SemanticModel.GetSymbol(node.Left) is IParameterSymbol { Type.SpecialType: SpecialType.System_String })
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, DeviceStringEmitter.AssignmentToParameter);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, DeviceStringEmitter.AssignmentToParameter);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
         }
@@ -67,13 +67,13 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         TranspileCompoundAssignment(node, isAccessorProperty, ref context);
     }
 
-    // x ??= y; GSH0003 for a computed property
+    // x ??= y; CURI0003 for a computed property
     private static void TranspileCoalesceAssignment(AssignmentExpressionSyntax node, bool isAccessorProperty,
         ref TranspileContext context)
     {
         if (isAccessorProperty)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, CoalesceAssignmentToAccessorProperty);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, CoalesceAssignmentToAccessorProperty);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
         }
@@ -104,7 +104,7 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         ref TranspileContext context)
     {
         // A user-defined compound operator has no C++ operator unless it is a macro, which its own rule expands
-        // (GSH0060)
+        // (CURI0060)
         if (CallTargetEmitter.TryFailOperator(node, ref context))
         {
             return;
@@ -128,7 +128,7 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         if (node.IsKind(SyntaxKind.UnsignedRightShiftAssignmentExpression) && compoundOperator?.Helper == null &&
             (compoundOperator?.ShiftMask ?? 0) == 0)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
         }
@@ -190,7 +190,7 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         return EvaluationOrder.LastSequencedOperand([target, value]) >= 0;
     }
 
-    // ([&]() { auto&& __gsharp_seq_0 = <left>; <T> __gsharp_seq_1 = <right>; return __gsharp_seq_0 = __gsharp_seq_1; }())
+    // ([&]() { auto&& __curius_seq_0 = <left>; <T> __curius_seq_1 = <right>; return __curius_seq_0 = __curius_seq_1; }())
     // The value is converted to the type of the target when it is evaluated (C# spec §12.21.2)
     private static void TranspileSequencedAssignment(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
@@ -211,8 +211,8 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         EvaluationOrder.AppendTempName(context.Emitter.Writer, value);
     }
 
-    // ([&]() { auto __gsharp_seq_0 = <array>; auto __gsharp_seq_1 = <index>; <T> __gsharp_seq_2 = <right>;
-    //   return <element __gsharp_seq_1 of __gsharp_seq_0> = __gsharp_seq_2; }())
+    // ([&]() { auto __curius_seq_0 = <array>; auto __curius_seq_1 = <index>; <T> __curius_seq_2 = <right>;
+    //   return <element __curius_seq_1 of __curius_seq_0> = __curius_seq_2; }())
     // [WHY] C# evaluates the array and the index, then the right side, and checks the element (null, bounds) only when
     // it stores the value (C# spec §12.21.2; the CLR does so for an element of every type, a struct included), so the
     // element is not bound before the right side. A stack array is bound by reference: a copy of a C array would
@@ -238,12 +238,12 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         EvaluationOrder.AppendTempName(writer, value);
     }
 
-    // ([&]() { auto&& __gsharp_seq_0 = <left>; auto __gsharp_seq_1 = __gsharp_seq_0; auto __gsharp_seq_2 = <right>;
-    //   return __gsharp_seq_0 = (<T>)(__gsharp_seq_1 <op> __gsharp_seq_2); }())
+    // ([&]() { auto&& __curius_seq_0 = <left>; auto __curius_seq_1 = __curius_seq_0; auto __curius_seq_2 = <right>;
+    //   return __curius_seq_0 = (<T>)(__curius_seq_1 <op> __curius_seq_2); }())
     // The cast is C#'s x = (T)(x op y), which narrows the promoted result back to the type of the target. The copy of
     // the target is left out (its temporary read in place) when the right side cannot write the variable it belongs to.
-    // The operation is <helper>(__gsharp_seq_1,__gsharp_seq_2) for int and long arithmetic (#722) and a floating-point
-    // remainder (fmodf, #727), and a shift masks its count: __gsharp_seq_1>>(__gsharp_seq_2&31) (#722)
+    // The operation is <helper>(__curius_seq_1,__curius_seq_2) for int and long arithmetic (#722) and a floating-point
+    // remainder (fmodf, #727), and a shift masks its count: __curius_seq_1>>(__curius_seq_2&31) (#722)
     private static void TranspileSequencedCompoundAssignment(AssignmentExpressionSyntax node,
         CompoundOperator binaryOperator, in ExpressionEffects rightEffects, ref TranspileContext context)
     {
@@ -271,7 +271,7 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         binaryOperator.AppendOperation(writer, current, value);
     }
 
-    // The C++ type of the target (an enum is its underlying type, as G# emits enum variables); decltype of the copy of
+    // The C++ type of the target (an enum is its underlying type, as Curius emits enum variables); decltype of the copy of
     // the target for a type that the dialect cannot spell (a type parameter), which is why such a target is copied
     private static void AppendTargetType(ExpressionSyntax left, int copy, ref TranspileContext context)
     {

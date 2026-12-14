@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 // The limit of a cooperative launch on the managed stack model: every GPU thread of the grid keeps an OS thread alive
 // until the launch ends, so the launch is refused before any thread starts when the threads would not fit
 internal static partial class CooperativeStackBudget
 {
     private const long CooperativeStackBytesPerThread = 64L * 1024L;
-    private const string TestMemoryLimitEnvVar = "GSHARP_TEST_STACK_MEMORY_LIMIT_BYTES";
+    private const string TestMemoryLimitEnvVar = "CURIUS_TEST_STACK_MEMORY_LIMIT_BYTES";
 
     /// <summary>
     /// Checks whether a cooperative launch on the managed stack model, which keeps an OS thread for every GPU thread
@@ -45,7 +45,7 @@ internal static partial class CooperativeStackBudget
             var needMb = Math.Max(1UL, (ulong)((needBytes128 + (1024UL * 1024UL - 1UL)) / (1024UL * 1024UL)));
             var availMb = availableBytes / (1024UL * 1024UL);
             throw new InsufficientMemoryException(
-                $"G#: the cooperative launch of {kernelName} keeps all {gridThreads} GPU threads of its grid alive " +
+                $"Curius: the cooperative launch of {kernelName} keeps all {gridThreads} GPU threads of its grid alive " +
                 $"at once on the managed CPU path, one OS thread each; the {threadCount} new ones need about " +
                 $"{needMb} MB, but only " +
                 $"{availMb} MB are available (half of the free memory is the limit). The GPU runs the launch.");

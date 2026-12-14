@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.Diagnostics;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms.Diagnostics;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// GPU-accelerated Chudnovsky binary splitting algorithm for ultra-fast high-precision Pi computation.
-/// Utilizes G# <see cref="GpuBigUInt"/> and NTT multiplication kernels with Zero-PCIe intermediate merges.
+/// Utilizes Curius <see cref="GpuBigUInt"/> and NTT multiplication kernels with Zero-PCIe intermediate merges.
 /// </summary>
 public static partial class ChudnovskyAlgorithm
 {
@@ -129,7 +129,7 @@ public static partial class ChudnovskyAlgorithm
 
         Logger.Info("GPU-Pi",
             $"Digits: {digits}, Terms: {totalTerms}, CPU/GPU Leaf Threshold: {thresholdTerms} terms");
-        Logger.Info("GPU-Pi", $"Initializing CUDA Device & G# GPU Context (MaxWords: {maxContextWords:N0})...");
+        Logger.Info("GPU-Pi", $"Initializing CUDA Device & Curius GPU Context (MaxWords: {maxContextWords:N0})...");
 
         using var cudaScope = new GpuKernelLoader.CudaContextScope();
 

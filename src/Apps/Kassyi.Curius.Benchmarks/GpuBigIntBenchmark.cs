@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 public class GpuBigIntBenchmark : GpuBigMathBenchmarkBase
 {

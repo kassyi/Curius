@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Collects the user structs that device code uses and orders them so that each struct is defined after the structs
@@ -87,7 +87,7 @@ internal static class StructOrdering
             method => StructBodyDependencies.IsEmittedBody(method, compilation));
 
     // [WHY] A body that creates a larger construction of a definition in use, at every turn of a cycle of its type
-    // parameters (Deep<T> creating Deep<Wrap<T>>), would register one more construction for ever, and G# emits each
+    // parameters (Deep<T> creating Deep<Wrap<T>>), would register one more construction for ever, and Curius emits each
     // construction as a C++ type of its own. The creation is reported and not followed (ECMA-335 II.9.2 calls such a
     // set of instantiations infinite)
     private static bool ReportsUnboundedExpansion(
@@ -107,7 +107,7 @@ internal static class StructOrdering
         }
 
         reporter.Fail(
-            GSharpDiagnostics.GenericInstantiationDoesNotTerminate,
+            CuriusDiagnostics.GenericInstantiationDoesNotTerminate,
             origin,
             owner.OriginalDefinition,
             created.OriginalDefinition);
@@ -380,7 +380,7 @@ internal static class StructOrdering
 
     private static bool TryGetUserStruct(ITypeSymbol? typeSymbol, [NotNullWhen(true)] out INamedTypeSymbol? namedStruct)
     {
-        // [WHY] Array-like wrappers (T[], Memory<T>, ImmutableArray<T>, ...) reach the device as GSharpArray<T>; only
+        // [WHY] Array-like wrappers (T[], Memory<T>, ImmutableArray<T>, ...) reach the device as CuriusArray<T>; only
         // their element type can be a user struct.
         // [WHY] A StackLinq enumerable (StackEnumerable<...>, SelectEnumerator<...>) is a template of StackLinq.cuh on
         // the device, which the `auto` local of an unfused query holds; a definition from its C# fields (a Func as a

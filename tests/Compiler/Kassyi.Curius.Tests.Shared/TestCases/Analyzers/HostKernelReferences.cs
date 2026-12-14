@@ -5,11 +5,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
-// GSH0031: every host form that runs or references a [GpuKernel] method; nameof, the calls that C# removes and device
+// CURI0031: every host form that runs or references a [GpuKernel] method; nameof, the calls that C# removes and device
 // code are not reported
 public static partial class ReferencedKernels
 {

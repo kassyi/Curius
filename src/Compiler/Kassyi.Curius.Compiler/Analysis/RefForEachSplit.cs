@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Whether the loop of a <c>foreach (ref ...)</c> holds a point where the CPU dialects split the state machine: the
-/// one rule that the analyzer (GSH0039 at the loop variable) and the lowering (which holds the variable in the frame)
+/// one rule that the analyzer (CURI0039 at the loop variable) and the lowering (which holds the variable in the frame)
 /// share.
 /// </summary>
 /// <remarks>
@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// the variable is held whether or not it is read after the split. A split point is what <c>HasSplitPoint</c> counts:
 /// a block barrier, a warp shuffle or vote, <c>Gpu.SyncWarp</c>, a grid sync, or a call that may suspend. One in the
 /// source expression runs before the first iteration, and one in a lambda or local function of the loop belongs to
-/// that function (a barrier there is GSH0037), so neither counts.
+/// that function (a barrier there is CURI0037), so neither counts.
 /// </remarks>
 internal static class RefForEachSplit
 {

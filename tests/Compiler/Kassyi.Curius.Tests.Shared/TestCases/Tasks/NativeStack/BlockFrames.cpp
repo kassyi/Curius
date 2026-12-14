@@ -1,4 +1,4 @@
-// __gsharp_block_frames: every block gets frames that are value-initialized, as std::vector<TContext>(n) gives them
+// __curius_block_frames: every block gets frames that are value-initialized, as std::vector<TContext>(n) gives them
 struct ProbeFrame {
     int a = 5;
     int b;
@@ -9,7 +9,7 @@ static int FrameValueInitialized(const ProbeFrame& frame) {
     return frame.a == 5 && frame.b == 0 && frame.c[0] == 0 && frame.c[1] == 0 && frame.c[2] == 0 && frame.c[3] == 0;
 }
 
-static void FillFrames(__gsharp_block_frames<ProbeFrame>& frames, size_t n) {
+static void FillFrames(__curius_block_frames<ProbeFrame>& frames, size_t n) {
     for (size_t i = 0; i < n; i++) {
         frames[i].a = 9;
         frames[i].b = 9;
@@ -21,7 +21,7 @@ static void FillFrames(__gsharp_block_frames<ProbeFrame>& frames, size_t n) {
 
 // 0 when a reset to fewer and to more frames value-initializes every frame, else the number of the failed step
 extern "C" __declspec(dllexport) int ProbeBlockFramesReset() {
-    __gsharp_block_frames<ProbeFrame> frames;
+    __curius_block_frames<ProbeFrame> frames;
     frames.reset(3);
     for (size_t i = 0; i < 3; i++) {
         if (!FrameValueInitialized(frames[i])) {

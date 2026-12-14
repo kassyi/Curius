@@ -1,9 +1,9 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// GSH0122: a <c>Math.Clamp</c> whose <c>min</c> and <c>max</c> are constants with <c>min &gt; max</c> is an error at
+/// CURI0122: a <c>Math.Clamp</c> whose <c>min</c> and <c>max</c> are constants with <c>min &gt; max</c> is an error at
 /// the call, on every dialect, as .NET throws <c>ArgumentException</c> whenever it runs. Equal bounds, NaN and
 /// <c>-0.0</c> do not throw, and a bound known only at run time is checked when the call runs (#718).
 /// </summary>
@@ -18,7 +18,7 @@ public class MathClampInvertedBoundsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task InvertedConstantBounds_EveryForm_ReportsGsh0122AtTheCall(string dialect)
+    public async Task InvertedConstantBounds_EveryForm_ReportsCuri0122AtTheCall(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(SadPath, dialect);
 
@@ -35,9 +35,9 @@ public class MathClampInvertedBoundsDiagnosticsTests
                 (Analyzer, 49, 16, 49, 60),
                 (Analyzer, 50, 16, 50, 42)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.MathClampMinGreaterThanMax.Id));
+            diagnostics.Ranges(CuriusDiagnostics.MathClampMinGreaterThanMax.Id));
         var messages = diagnostics
-            .Where(static d => d.Id == GSharpDiagnostics.MathClampMinGreaterThanMax.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.MathClampMinGreaterThanMax.Id)
             .Select(static d => d.Message)
             .ToList();
         Assert.Equal(
@@ -67,7 +67,7 @@ public class MathClampInvertedBoundsDiagnosticsTests
             await KernelDiagnostics.GetDiagnosticsAsync(RoslynTestUtility.ReadTestCase(SadPath), dialect);
 
         var reported = analyzer
-            .Where(static d => d.Id == GSharpDiagnostics.MathClampMinGreaterThanMax.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.MathClampMinGreaterThanMax.Id)
             .ToList();
 
         Assert.Equal(10, reported.Count);

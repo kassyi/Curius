@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>The statements of a <c>Gpu.SyncGrid(body)</c>, the bodies of nested <c>Gpu.SyncGrid(body)</c> statements flattened in.</summary>
 /// <param name="Elements">The statements in source order.</param>

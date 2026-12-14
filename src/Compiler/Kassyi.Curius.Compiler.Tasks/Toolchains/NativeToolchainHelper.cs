@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Kassyi.GSharp.Compiler.Tasks.Toolchains;
+namespace Kassyi.Curius.Compiler.Tasks.Toolchains;
 
 /// <summary>
 /// Shared helpers for native C++ toolchains (single-unit fallback, PATH lookup, and argument joining).

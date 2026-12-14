@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Frames;
+namespace Kassyi.Curius.Compiler.Transpiler.Frames;
 
 /// <summary>Decides the frame of a CPU state machine from its lowered form.</summary>
 internal static class LoweredFrameBuilder

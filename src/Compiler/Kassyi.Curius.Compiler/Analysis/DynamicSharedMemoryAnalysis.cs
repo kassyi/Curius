@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Finds the dynamic <c>SharedMemory&lt;T&gt;</c> declarations (a count that is not a C# constant) that a kernel or a
@@ -12,12 +12,12 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// </remarks>
 internal static class DynamicSharedMemoryAnalysis
 {
-    /// <summary>The argument of <c>GSH0003</c> when a dynamic declaration is reached from code that has no table.</summary>
+    /// <summary>The argument of <c>CURI0003</c> when a dynamic declaration is reached from code that has no table.</summary>
     public const string ReachedWithoutTable =
         "dynamic SharedMemory<T> reached outside a kernel or a static device function";
 
     /// <summary>
-    /// The argument of <c>GSH0003</c> when a device function that reaches a dynamic declaration is named without being
+    /// The argument of <c>CURI0003</c> when a device function that reaches a dynamic declaration is named without being
     /// called (a method group), in a kernel as well: the delegate call cannot pass the table to the function.
     /// </summary>
     public const string PassedAsDelegate =

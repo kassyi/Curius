@@ -1,14 +1,14 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// What the decision pass decides differently for CUDA and for the native C++ with one stack per thread, over the IR
@@ -75,7 +75,7 @@ public class IrDecisionDialectTests(ITestOutputHelper output)
     {
         var scan = new DecisionScan();
         var gate = new object();
-        var cuda = new GSharpCudaDialect();
+        var cuda = new CuriusCudaDialect();
         var stack = new StackCppDialect();
         IrCoverageInputs.ForEach((compilation, trees) =>
         {

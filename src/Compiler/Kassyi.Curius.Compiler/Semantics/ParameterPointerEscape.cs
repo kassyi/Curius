@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Decides whether a kernel can reach the memory of one of its parameters in a way that no read of it explains: through
@@ -18,7 +18,7 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// memory and write through the pointer: it is an escape. So are a device function that receives the parameter, a slice
 /// of it, a <c>MemoryMarshal</c> or <c>Unsafe</c> call on it and a pattern over it, as the callee and the view that it
 /// returns are not followed. Only an auto-property, and a member of <c>System</c>, <c>Microsoft</c> or
-/// <c>Kassyi.GSharp</c> (the types that the library owns), are known to do no more than read.
+/// <c>Kassyi.Curius</c> (the types that the library owns), are known to do no more than read.
 /// </remarks>
 internal static class ParameterPointerEscape
 {
@@ -197,7 +197,7 @@ internal static class ParameterPointerEscape
         }
 
         return outermost is { Name: "System" or "Microsoft" } ||
-            (outermost is { Name: "Kassyi" } && inner is { Name: "GSharp" });
+            (outermost is { Name: "Kassyi" } && inner is { Name: "Curius" });
     }
 
     // { get; set; } without a body: the compiler writes the accessors, which only read and write the backing field

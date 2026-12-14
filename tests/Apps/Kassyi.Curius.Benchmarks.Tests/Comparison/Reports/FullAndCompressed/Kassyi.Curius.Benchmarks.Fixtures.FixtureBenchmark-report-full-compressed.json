@@ -3,12 +3,12 @@
   "Benchmarks": [
     {
       "DisplayInfo": "FixtureBenchmark.Parse: Job-ABCDEF(Toolchain=InProcessEmitToolchain)",
-      "Namespace": "Henicos.Benchmarks.Fixtures",
+      "Namespace": "Kassyi.Curius.Benchmarks.Fixtures",
       "Type": "FixtureBenchmark",
       "Method": "Parse",
       "MethodTitle": "Parse",
       "Parameters": "",
-      "FullName": "Henicos.Benchmarks.Fixtures.FixtureBenchmark.Parse",
+      "FullName": "Kassyi.Curius.Benchmarks.Fixtures.FixtureBenchmark.Parse",
       "Measurements": [
         {
           "IterationMode": "Overhead",
@@ -110,12 +110,12 @@
     },
     {
       "DisplayInfo": "FixtureBenchmark.Emit: Job-ABCDEF(Toolchain=InProcessEmitToolchain)",
-      "Namespace": "Henicos.Benchmarks.Fixtures",
+      "Namespace": "Kassyi.Curius.Benchmarks.Fixtures",
       "Type": "FixtureBenchmark",
       "Method": "Emit",
       "MethodTitle": "Emit",
       "Parameters": "",
-      "FullName": "Henicos.Benchmarks.Fixtures.FixtureBenchmark.Emit",
+      "FullName": "Kassyi.Curius.Benchmarks.Fixtures.FixtureBenchmark.Emit",
       "Measurements": [
         {
           "IterationMode": "Overhead",

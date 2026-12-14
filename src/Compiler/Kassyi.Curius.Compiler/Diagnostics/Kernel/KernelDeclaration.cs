@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
-/// Decides where <c>[GpuKernel]</c> may be declared (GSH0111) and which kernel parameters have no device representation
-/// (GSH0112). <see cref="KernelDeclarationAnalyzer"/> reports both, and the generator leaves out every kernel that
+/// Decides where <c>[GpuKernel]</c> may be declared (CURI0111) and which kernel parameters have no device representation
+/// (CURI0112). <see cref="KernelDeclarationAnalyzer"/> reports both, and the generator leaves out every kernel that
 /// <see cref="IsLaunchable"/> rejects, so that the generated C# never has a declaration error that would hide the
 /// analyzer diagnostics of the project.
 /// </summary>
@@ -58,7 +58,7 @@ internal static class KernelDeclaration
 
     /// <summary>
     /// Whether the generator emits <paramref name="kernel"/>: its placement is <see cref="KernelPlacement.Allowed"/>,
-    /// it has a body, its class and the types around it are partial (GSH0036), every parameter has a device
+    /// it has a body, its class and the types around it are partial (CURI0036), every parameter has a device
     /// representation, and its return type can be the element of the launcher's result array.
     /// </summary>
     public static bool IsLaunchable(IMethodSymbol kernel, Compilation compilation,
@@ -77,7 +77,7 @@ internal static class KernelDeclaration
     /// delegate, <see cref="object"/>, <c>dynamic</c>), or such a type inside it: the innermost element of an array or
     /// span, the value of a <see cref="Nullable{T}"/>, an element of a tuple; an array or span whose element is again
     /// an array or span (<c>int[][]</c>), whose rows the launcher would have to pass one buffer each; otherwise
-    /// <see langword="null"/>. GSH0112 reports it, except <c>dynamic</c>, which GSH0003 reports.
+    /// <see langword="null"/>. CURI0112 reports it, except <c>dynamic</c>, which CURI0003 reports.
     /// </summary>
     public static ITypeSymbol? FindManagedReference(ITypeSymbol type) =>
         FindManagedReference(type, skipDelegates: false, isLaunched: true);
@@ -218,7 +218,7 @@ internal static class KernelDeclaration
         JaggedArray
     }
 
-    /// <summary>The text of GSH0111 that names <paramref name="placement"/>.</summary>
+    /// <summary>The text of CURI0111 that names <paramref name="placement"/>.</summary>
     public static string Describe(KernelPlacement placement, IMethodSymbol kernel) => placement switch
     {
         KernelPlacement.Lambda => "a lambda",
@@ -325,11 +325,11 @@ internal static class KernelDeclaration
         methodName == kernel.Name &&
         builder.IsEqualTo(kernel.ContainingType.OriginalDefinition);
 
-    // An extern method, or a partial method without an implementing declaration, has nothing to launch (GSH0003)
+    // An extern method, or a partial method without an implementing declaration, has nothing to launch (CURI0003)
     private static bool HasBody(IMethodSymbol kernel) =>
         !kernel.IsExtern && !kernel.IsAbstract && !kernel.IsPartialWithoutImplementation();
 
-    // The generator reopens the class and every type around it with a partial declaration; GSH0036 reports the types
+    // The generator reopens the class and every type around it with a partial declaration; CURI0036 reports the types
     // that are not partial
     private static bool AreContainingTypesPartial(IMethodSymbol kernel, CancellationToken cancellationToken)
     {

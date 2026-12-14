@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir.Building;
+namespace Kassyi.Curius.Compiler.Ir.Building;
 
 /// <summary>
 /// Builds the arguments of a call, an indexer or a constructor in parameter order, with the default values C# supplies

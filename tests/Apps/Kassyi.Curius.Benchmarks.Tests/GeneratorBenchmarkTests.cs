@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.Tests;
+namespace Kassyi.Curius.Benchmarks.Tests;
 
 [Category(TestCategory.Unit)]
 [TestTarget(ExecutionTarget.CpuExecution)]

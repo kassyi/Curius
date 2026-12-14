@@ -1,12 +1,12 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Lowering;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// Unit tests for <see cref="StatementFlow"/> and <see cref="CyclePlanner"/>: natural-loop membership, gate statements

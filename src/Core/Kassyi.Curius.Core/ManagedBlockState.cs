@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 // The per-launch state shared by all GPU threads of a grid or block on the managed CPU path: extracted from
 // [ThreadStatic] fields on ManagedGpuContext so the launching thread can share one instance with worker OS threads.
@@ -15,7 +15,7 @@ internal sealed class ManagedBlockState
     internal int[]? PerBlockRegionCount;
 
     // The dynamic shared memory of each block (#544): one array of the launch's sharedMemBytes, in which the dynamic
-    // declarations get their regions with the arithmetic of the CUDA placement (__gsharp_dsmem_place in Prelude.cu) and
+    // declarations get their regions with the arithmetic of the CUDA placement (__curius_dsmem_place in Prelude.cu) and
     // of the native CPU arena. When the blocks run in grid phases (a cooperative kernel), every block keeps its array
     // for the grid, so a span stays valid across the grid syncs. Otherwise each block runs to its end before the next
     // one starts, and the blocks use one array in turn, as the native arena of an OpenMP thread does.

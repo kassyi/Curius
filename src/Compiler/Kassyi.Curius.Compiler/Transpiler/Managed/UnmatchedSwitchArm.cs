@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>The arm that the managed copy adds to a switch expression that is not exhaustive.</summary>
 internal enum UnmatchedSwitchArm

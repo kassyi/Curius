@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
-// #899: every member of Math and MathF that StandardCpp.yml maps (inherited by GSharpCuda.yml), each overload called
+// #899: every member of Math and MathF that StandardCpp.yml maps (inherited by CuriusCuda.yml), each overload called
 // once, and the constants, are not reported. A YAML signature that no longer matches the symbol shows up here.
 public static partial class MappedMathMembers
 {

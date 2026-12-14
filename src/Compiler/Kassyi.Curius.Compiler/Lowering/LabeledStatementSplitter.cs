@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>Detaches a label from a statement that holds a split point of the state machine: <c>L: s</c> becomes <c>L: ; s</c>.</summary>
 /// <remarks>

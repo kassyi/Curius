@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Compiler.Targets;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Compiler.Targets;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Emits the CPU host launch members of a kernel wrapper class: delegate, the copies of <c>[In]</c> arrays
@@ -15,13 +15,13 @@ internal static class CpuHostLaunchEmitter
     /// through the using alias that <see cref="WrapperEmitter"/> declares in the file.
     /// </summary>
     internal const string ModulePathExpression =
-        GSharpInternalNames.Launcher.ModuleContext + "." + AotModuleNames.NativeLibraryPathField;
+        CuriusInternalNames.Launcher.ModuleContext + "." + AotModuleNames.NativeLibraryPathField;
 
-    private const string FunctionHandle = GSharpInternalNames.Launcher.FunctionHandle;
-    private const string PinnedHandle = GSharpInternalNames.Launcher.PinnedHandle;
-    private const string GridBlockCount = GSharpInternalNames.Launcher.GridBlockCount;
+    private const string FunctionHandle = CuriusInternalNames.Launcher.FunctionHandle;
+    private const string PinnedHandle = CuriusInternalNames.Launcher.PinnedHandle;
+    private const string GridBlockCount = CuriusInternalNames.Launcher.GridBlockCount;
     private const string ArrayPinningType = HostTypeNames.ArrayPinning;
-    private const string AutoResult = GSharpInternalNames.ReturnValue.Buffer;
+    private const string AutoResult = CuriusInternalNames.ReturnValue.Buffer;
 
     /// <summary>
     /// Emits the managed source, the delegate declaration and the launchers of one kernel: <c>Launch{Kernel}</c>, the
@@ -34,7 +34,7 @@ internal static class CpuHostLaunchEmitter
     {
         var useStack = managedBarrierModel == ManagedBarrierModel.Stack && kernel.Host.SupportsManagedStack;
         var managedSource = useStack ? kernel.ManagedStackSource : kernel.ManagedCSharpSource;
-        // No copy for a kernel that runs as the user's method or not at all on the managed path (GSH0119)
+        // No copy for a kernel that runs as the user's method or not at all on the managed path (CURI0119)
         writer.AppendLineIf(managedSource.Length > 0, managedSource);
         WrapperEmitter.WriteLayoutCheckedField(writer, kernel.Host.CpuLayoutGuards, kernel.MemberKey);
         var arguments = CpuNativeArgumentPlan.Create(kernel.Host);
@@ -110,7 +110,7 @@ internal static class CpuHostLaunchEmitter
         writer.AppendLine();
     }
 
-    // namespace Kassyi.GSharp.Generated { internal static class GSharpModuleContext_<module>
+    // namespace Kassyi.Curius.Generated { internal static class CuriusModuleContext_<module>
     //     {
     //         public static readonly string NativeLibraryPath = CpuKernelLoader.ModulePath("<file stem>");
     //     } }
@@ -124,7 +124,7 @@ internal static class CpuHostLaunchEmitter
         var fileStem = SymbolDisplay.FormatLiteral(AotModuleNames.GetArtifactFileStem(moduleName), quote: true);
         using var writer = new SourceWriter();
         writer.AppendGeneratedFileHeader();
-        writer.AppendLine("namespace Kassyi.GSharp.Generated");
+        writer.AppendLine("namespace Kassyi.Curius.Generated");
         using (writer.Scope())
         {
             writer.AppendGeneratedCodeAttributes();
@@ -140,15 +140,15 @@ internal static class CpuHostLaunchEmitter
         return writer.ToString();
     }
 
-    // using __gsharp_module = global::Kassyi.GSharp.Generated.GSharpModuleContext_<module>;
+    // using __curius_module = global::Kassyi.Curius.Generated.CuriusModuleContext_<module>;
     internal static void WriteModuleContextAlias(SourceWriter writer, string moduleName) =>
         writer.AppendLine(
-            $"using {GSharpInternalNames.Launcher.ModuleContext} = " +
-            $"global::Kassyi.GSharp.Generated.{AotModuleNames.GetModuleContextName(moduleName)};");
+            $"using {CuriusInternalNames.Launcher.ModuleContext} = " +
+            $"global::Kassyi.Curius.Generated.{AotModuleNames.GetModuleContextName(moduleName)};");
 
-    // <delegate> __gsharp_hfunc =
+    // <delegate> __curius_hfunc =
     //     CpuKernelLoader.LoadAotKernel<<delegate>>(
-    //         "<export>", __gsharp_module.NativeLibraryPath[, <class>.__gsharp_host.__gsharp_sites.Table]);
+    //         "<export>", __curius_module.NativeLibraryPath[, <class>.__curius_host.__curius_sites.Table]);
     private static void WriteCpuDelegateGetOrCompile(SourceWriter writer, in KernelEmission kernel)
     {
         var delegateType = KernelHostNames.GetDelegateTypeName(kernel);
@@ -157,8 +157,8 @@ internal static class CpuHostLaunchEmitter
         WriteLoadArguments(writer, kernel);
     }
 
-    // ("<export>", __gsharp_module.NativeLibraryPath);                      (a kernel without error sites)
-    // ("<export>", __gsharp_module.NativeLibraryPath, <class>.__gsharp_host.__gsharp_sites.Table);
+    // ("<export>", __curius_module.NativeLibraryPath);                      (a kernel without error sites)
+    // ("<export>", __curius_module.NativeLibraryPath, <class>.__curius_host.__curius_sites.Table);
     //                                     (the load registers the table, as RegisterErrorSites does)
     // [WHY] Whether the class has error sites is known here, so no launch tests the length of the table
     internal static void WriteLoadArguments(SourceWriter writer, in KernelEmission kernel)
@@ -243,10 +243,10 @@ internal static class CpuHostLaunchEmitter
         AutoResultEmitter.WriteReturn(writer, kernel);
     }
 
-    // Converted struct: <shadow> __gsharp_native_<ord> = default; List<IntPtr> __gsharp_allocated_ptrs_<ord> = new();
-    // Converted array: byte[]? __gsharp_shadow_<ord> = null; List<IntPtr> __gsharp_allocated_ptrs_<ord> = new();
-    //   int __gsharp_size_<ord> = checked(...);
-    // byte[]? __gsharp_shared_shadow_<ord> = null;                         (a converted T[] that an earlier holder may share)
+    // Converted struct: <shadow> __curius_native_<ord> = default; List<IntPtr> __curius_allocated_ptrs_<ord> = new();
+    // Converted array: byte[]? __curius_shadow_<ord> = null; List<IntPtr> __curius_allocated_ptrs_<ord> = new();
+    //   int __curius_size_<ord> = checked(...);
+    // byte[]? __curius_shared_shadow_<ord> = null;                         (a converted T[] that an earlier holder may share)
     // Returns whether it wrote the declarations of a converted parameter. The size is computed before the try block,
     // when nothing is allocated.
     private static bool TryWriteConvertedDeclaration(SourceWriter writer, in ArraySharingPlan sharing, int index)
@@ -269,10 +269,10 @@ internal static class CpuHostLaunchEmitter
         }
     }
 
-    // Marshal_<S>(ref <name>, ref __gsharp_native_<ord>, false, __gsharp_allocated_ptrs_<ord>, hStream);                (converted struct)
-    // __gsharp_shadow_<ord> = ArrayPool<byte>.Shared.Rent(__gsharp_size_<ord>); <spans>;                                (converted array)
-    // for (...) Marshal_<E>(ref __gsharp_host_<ord>[i], ref __gsharp_native_<ord>[i], false, __gsharp_allocated_ptrs_<ord>, hStream); ([In] / in-out)
-    // __gsharp_native_<ord>.Clear();                                       ([Out] of an element without array fields)
+    // Marshal_<S>(ref <name>, ref __curius_native_<ord>, false, __curius_allocated_ptrs_<ord>, hStream);                (converted struct)
+    // __curius_shadow_<ord> = ArrayPool<byte>.Shared.Rent(__curius_size_<ord>); <spans>;                                (converted array)
+    // for (...) Marshal_<E>(ref __curius_host_<ord>[i], ref __curius_native_<ord>[i], false, __curius_allocated_ptrs_<ord>, hStream); ([In] / in-out)
+    // __curius_native_<ord>.Clear();                                       ([Out] of an element without array fields)
     // [WHY] The elements of an array differ in layout, so they are converted into a rented shadow array of the device
     // layout, which the kernel reads in place (the CUDA launcher copies the same shadow to the device). An [Out] element
     // with array fields is still marshaled: the kernel writes into its pinned arrays. A rented array holds the bytes of
@@ -330,7 +330,7 @@ internal static class CpuHostLaunchEmitter
         }
     }
 
-    // __gsharp_shared_shadow_<ord> = ReferenceEquals(<name>, <earlier>) ? __gsharp_shadow_<earlier> : ... : null;
+    // __curius_shared_shadow_<ord> = ReferenceEquals(<name>, <earlier>) ? __curius_shadow_<earlier> : ... : null;
     // [WHY] Converted arguments that hold one array share one shadow, which the native kernel reads and writes in place,
     // as the CUDA launcher gives them one device region (#721). The first holder converts the elements into it; an [Out]
     // holder comes last, so that it never clears what an earlier holder converted. Every holder that copies back reads
@@ -352,8 +352,8 @@ internal static class CpuHostLaunchEmitter
         writer.AppendLine("null;");
     }
 
-    // Unmarshal_<S>(ref <name>, ref __gsharp_native_<ord>, hStream);                                     (converted struct)
-    // for (...) Unmarshal_<E>(ref __gsharp_host_<ord>[i], ref __gsharp_native_<ord>[i], hStream);  (converted array, copied back)
+    // Unmarshal_<S>(ref <name>, ref __curius_native_<ord>, hStream);                                     (converted struct)
+    // for (...) Unmarshal_<E>(ref __curius_host_<ord>[i], ref __curius_native_<ord>[i], hStream);  (converted array, copied back)
     // The array goes through the spans that the marshaling declared in the same try block.
     // [WHY] A struct by value is unmarshaled as well: its own fields go back only to Launch's copy, but an array field
     // whose elements are converted shares the caller's array, whose elements must get the kernel's writes
@@ -388,9 +388,9 @@ internal static class CpuHostLaunchEmitter
         }
     }
 
-    // foreach (IntPtr __gsharp_handle in __gsharp_allocated_ptrs_<ord>) GCHandle.FromIntPtr(__gsharp_handle).Free();
-    // if (__gsharp_shadow_<ord> != null) ArrayPool<byte>.Shared.Return(__gsharp_shadow_<ord>);                        (converted array)
-    // A shared shadow goes back to the pool from its owner only: ... && __gsharp_shared_shadow_<ord> == null
+    // foreach (IntPtr __curius_handle in __curius_allocated_ptrs_<ord>) GCHandle.FromIntPtr(__curius_handle).Free();
+    // if (__curius_shadow_<ord> != null) ArrayPool<byte>.Shared.Return(__curius_shadow_<ord>);                        (converted array)
+    // A shared shadow goes back to the pool from its owner only: ... && __curius_shared_shadow_<ord> == null
     private static void WriteConvertedRelease(SourceWriter writer, in ArraySharingPlan sharing, int index)
     {
         var shape = sharing.Parameters[index];
@@ -409,12 +409,12 @@ internal static class CpuHostLaunchEmitter
         }
     }
 
-    // List<IntPtr> __gsharp_allocated_<ord> = new();
+    // List<IntPtr> __curius_allocated_<ord> = new();
     private static void WriteAllocatedPointerList(SourceWriter writer, in KernelParameterShape shape) =>
         writer.AppendLine(
             $"{HostTypeNames.PointerList} {KernelHostNames.GetLocal(LauncherLocal.AllocatedPointers, shape)} = new();");
 
-    // foreach (IntPtr <handle> in __gsharp_allocated_<ord>) GCHandle.FromIntPtr(<handle>).Free();
+    // foreach (IntPtr <handle> in __curius_allocated_<ord>) GCHandle.FromIntPtr(<handle>).Free();
     private static void WriteHandleRelease(SourceWriter writer, in KernelParameterShape shape)
     {
         var pointers = KernelHostNames.GetLocal(LauncherLocal.AllocatedPointers, shape);

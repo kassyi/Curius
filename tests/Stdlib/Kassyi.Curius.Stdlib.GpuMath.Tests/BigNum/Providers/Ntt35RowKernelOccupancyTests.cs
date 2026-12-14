@@ -1,6 +1,6 @@
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 // Property checked here (property-test-design §1): a row kernel of the standalone products keeps to its register
 // budget, so a kernel that grows past it loses a block per multiprocessor wherever that costs one. For the launch sizes
@@ -52,7 +52,7 @@ public class Ntt35RowKernelOccupancyTests(ITestOutputHelper output)
     public void RowKernel_LauncherBlockSize_ReachesTheCeilingWithoutRegisters(string kernel, int rowLength)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var scope = new GpuKernelLoader.CudaContextScope(workspace.IsolatedContext.Handle);
         var hfunc = kernel switch
         {

@@ -6,11 +6,11 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Generators;
+namespace Kassyi.Curius.Tests.Generators;
 
 /// <summary>
-/// Enforces test method naming conventions (HNT0009). Repository-internal: it is not part of the shipped
-/// <c>Kassyi.GSharp.Compiler</c> analyzer assembly, so it never runs in user projects.
+/// Enforces test method naming conventions (CDEV0009). Repository-internal: it is not part of the shipped
+/// <c>Kassyi.Curius.Compiler</c> analyzer assembly, so it never runs in user projects.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class TestMethodNamingAnalyzer : DiagnosticAnalyzer
@@ -23,17 +23,17 @@ public class TestMethodNamingAnalyzer : DiagnosticAnalyzer
     // Repository-internal analyzer; not shipped, so analyzer release tracking does not apply.
 #pragma warning disable RS2008
     public static readonly DiagnosticDescriptor TestMethodNamingConvention = new(
-        id: "HNT0009",
+        id: "CDEV0009",
         title: "Test method name must follow the <Unit>_<Condition>[_<Expected>] convention without 'Test' prefix",
         messageFormat: "Test method '{0}' does not follow the test naming convention. Remove the 'Test' or 'Test_' " +
-            "prefix (every test carries [Category], [TestTarget] and [Scenario] per HNT0002) and format the name as " +
+            "prefix (every test carries [Category], [TestTarget] and [Scenario] per CDEV0002) and format the name as " +
             "'<Unit>_<Condition>[_<Expected>]'.",
-        category: "GSharpTestArchitecture",
+        category: "CuriusTestArchitecture",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description: "Test methods must be named '<Unit>_<Condition>[_<Expected>]' in PascalCase parts separated by " +
             "underscores. The 'Test' or 'Test_' prefix is forbidden because [Fact]/[Theory] and the [Category], " +
-            "[TestTarget] and [Scenario] attributes (HNT0002) already declare that it is a test and classify its " +
+            "[TestTarget] and [Scenario] attributes (CDEV0002) already declare that it is a test and classify its " +
             "scenario, and the prefix obscures the unit under test in test lists.");
 #pragma warning restore RS2008
 

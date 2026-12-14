@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public static partial class OperatorMacroTargets
 {
@@ -11,7 +11,7 @@ public static partial class OperatorMacroTargets
     }
 }
 
-// GSH0003: the operator macro names a target method that does not exist
+// CURI0003: the operator macro names a target method that does not exist
 public readonly ref struct MissingTargetValue
 {
     public readonly uint[] Data;

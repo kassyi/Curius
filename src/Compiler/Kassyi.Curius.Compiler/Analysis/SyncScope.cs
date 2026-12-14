@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>The threads that must all reach a synchronization intrinsic, or that it may make differ.</summary>
 internal enum SyncScope

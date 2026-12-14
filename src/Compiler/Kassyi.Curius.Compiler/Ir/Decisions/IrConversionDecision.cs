@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>What the decision pass decided for an <see cref="Expressions.IrConversion"/>.</summary>
 /// <param name="form">The conversion form.</param>

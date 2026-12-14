@@ -2,11 +2,11 @@
 using System.Collections.Immutable;
 using System.Linq;
 using System.Text;
-using Kassyi.GSharp.Compiler.Generators;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+using Kassyi.Curius.Compiler.Generators;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler;
 
 /// <summary>
 /// The gate against copied helpers: the groups of methods of the compiler whose bodies are the same up to the names of
@@ -25,7 +25,7 @@ public class CompilerClonesTests(ITestOutputHelper output)
     {
         var yaml = CloneGroupIndex.Format(CollectGroups());
         var actual = GroupLines(ReadLines(new StringReader(yaml)));
-        var expectedPath = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Transpiler", ExpectedFile);
+        var expectedPath = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Transpiler", ExpectedFile);
         var expectedExists = File.Exists(expectedPath);
         var expected = expectedExists ? GroupLines(File.ReadLines(expectedPath)) : [];
 

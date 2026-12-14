@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Which inputs of a Where run for an element: the source and the predicate pair up as System.Linq Zip pairs them, and
 // nodes outside GpuMath or compound scalars keep their own evaluation. Every expected value or exception type comes

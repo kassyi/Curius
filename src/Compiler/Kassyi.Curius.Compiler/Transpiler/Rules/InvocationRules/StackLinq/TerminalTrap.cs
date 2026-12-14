@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Transpiler.Helpers;
-using static Kassyi.GSharp.Compiler.GSharpInternalNames.StackLinq;
+using Kassyi.Curius.Compiler.Transpiler.Helpers;
+using static Kassyi.Curius.Compiler.CuriusInternalNames.StackLinq;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
 
 internal static class TerminalTrap
 {
@@ -14,7 +14,7 @@ internal static class TerminalTrap
         context.Emitter.Writer.AppendLine($"if (!{resultVar}{flagSuffix})");
         using (context.Emitter.Writer.Braces())
         {
-            UnwindingTrap.Append(ref context, GSharpInternalNames.Prelude.Trap, "InvalidOperation",
+            UnwindingTrap.Append(ref context, CuriusInternalNames.Prelude.Trap, "InvalidOperation",
                 ErrorSiteArgument.FromMessage(message));
             context.Emitter.Writer.AppendLine(";");
         }

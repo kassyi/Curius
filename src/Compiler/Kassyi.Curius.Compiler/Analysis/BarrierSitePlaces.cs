@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The places of the <c>Gpu.SyncThreads</c> and <c>Gpu.SyncGrid</c> calls that a kernel reaches, as the CPU paths with a

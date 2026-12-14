@@ -5,10 +5,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <GSharpTargetDialect>Cuda</GSharpTargetDialect>
+    <CuriusTargetDialect>Cuda</CuriusTargetDialect>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <GSharpRemoteOffload>local</GSharpRemoteOffload>
+    <CuriusRemoteOffload>local</CuriusRemoteOffload>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
@@ -20,21 +20,21 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
-    <Using Include="Kassyi.GSharp.Tests.Shared.Helpers" />
+    <Using Include="Kassyi.Curius.Tests.Shared.Helpers" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\..\Compiler\Kassyi.GSharp.Tests.Shared\Helpers\CudaCapability.cs" Link="Helpers\CudaCapability.cs" />
-    <Compile Include="..\..\Compiler\Kassyi.GSharp.Tests.Shared\Helpers\IsolatedTestProcess.cs" Link="Helpers\IsolatedTestProcess.cs" />
-    <Compile Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler\Helpers\HashHelper.cs" Link="Helpers\CompilerHashHelper.cs" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Tests.Shared\Helpers\CudaCapability.cs" Link="Helpers\CudaCapability.cs" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Tests.Shared\Helpers\IsolatedTestProcess.cs" Link="Helpers\IsolatedTestProcess.cs" />
+    <Compile Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler\Helpers\HashHelper.cs" Link="Helpers\CompilerHashHelper.cs" />
     <Compile Include="..\..\..\src\Shared\Hashing\Fnv1A64.cs" Link="Helpers\Fnv1A64.cs" />
-    <Compile Include="..\..\Compiler\Kassyi.GSharp.Tests.Shared\Helpers\SnapshotNamingHelper.cs" Link="Helpers\SnapshotNamingHelper.cs" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Tests.Shared\Helpers\SnapshotNamingHelper.cs" Link="Helpers\SnapshotNamingHelper.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Stdlib\Kassyi.GSharp.Stdlib.GpuMath\Kassyi.GSharp.Stdlib.GpuMath.csproj" />
+    <ProjectReference Include="..\..\..\src\Stdlib\Kassyi.Curius.Stdlib.GpuMath\Kassyi.Curius.Stdlib.GpuMath.csproj" />
     <ProjectReference Include="..\..\..\src\ZeroAlloc\Kassyi.ZeroAlloc.Linq\Kassyi.ZeroAlloc.Linq.csproj" />
-    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler\Kassyi.GSharp.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
-  <Import Project="..\..\..\src\Compiler\Kassyi.GSharp.Compiler\build\Kassyi.GSharp.Compiler.targets" />
+  <Import Project="..\..\..\src\Compiler\Kassyi.Curius.Compiler\build\Kassyi.Curius.Compiler.targets" />
   <ItemGroup>
     <None Update="xunit.runner.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

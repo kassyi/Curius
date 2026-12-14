@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis;
 
-namespace Kassyi.GSharp.Compiler.Ir.Classifying;
+namespace Kassyi.Curius.Compiler.Ir.Classifying;
 
 /// <summary>Decides whether a call of a method splits the state machine of the CPU paths, and at what.</summary>
 /// <remarks>

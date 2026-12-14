@@ -1,7 +1,7 @@
-using GpuBigFloat = Kassyi.GSharp.Stdlib.GpuMath.BigNum.GpuBigFloat;
-using GpuBigUInt = Kassyi.GSharp.Stdlib.GpuMath.BigNum.GpuBigUInt;
+using GpuBigFloat = Kassyi.Curius.Stdlib.GpuMath.BigNum.GpuBigFloat;
+using GpuBigUInt = Kassyi.Curius.Stdlib.GpuMath.BigNum.GpuBigUInt;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigFloatObjTests
@@ -12,7 +12,7 @@ public class GpuBigFloatObjTests
     public void Construct_FromDoubleAndBigInteger_MatchesExpectedComponents()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         
         using var sig = new GpuBigUInt(ctx, 4);
         using var a = new GpuBigFloat(sig, 4, false);
@@ -26,7 +26,7 @@ public class GpuBigFloatObjTests
     public void Compare_UnifiedBigNumberZeroAlloc_MatchesComparisonRules()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.CuriusAot);
 
         // 1. +0 == -0
         using var zeroMag1 = new GpuBigUInt(ctx, new uint[] { 0, 0 });
@@ -86,7 +86,7 @@ public class GpuBigFloatObjTests
     public void GpuBigFloat_NamedArithmetic_And_DivideByUInt32()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var a = new GpuBigFloat(new GpuBigUInt(ctx, [12u]), 0, false);
         using var b = new GpuBigFloat(new GpuBigUInt(ctx, [3u]), 0, true);
@@ -148,7 +148,7 @@ public class GpuBigFloatObjTests
         uint[] leftWords, int leftExp, bool leftNeg, uint[] rightWords, int rightExp, bool rightNeg, int expected)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         // The constructor keeps the sign of a zero significand as given, so -0 is representable here.
         using var left = new GpuBigFloat(new GpuBigUInt(ctx, leftWords), leftExp, leftNeg);

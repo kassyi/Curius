@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
 /// What device code does with <c>x is T</c>, <c>x is T</c> as a type pattern and <c>x as T</c>. The static types decide
 /// every test that C# can decide without the run-time type of an object: a value is its own type (the constant), an
 /// array or nullable that matches its type is a null test, and <c>as</c> with the identity is the operand. A test that
 /// needs the run-time type of an object (an operand of a base or interface type, a conversion to one) needs a heap
-/// object (GSH0003).
+/// object (CURI0003).
 /// </summary>
 /// <remarks>
 /// A value type has no run-time type that differs from its static type. <c>v is T</c> holds when <c>T</c> is the type
@@ -16,7 +16,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 /// </remarks>
 internal static class TypeTests
 {
-    /// <summary>The GSH0003 text for a test or conversion that needs the run-time type of a heap object.</summary>
+    /// <summary>The CURI0003 text for a test or conversion that needs the run-time type of a heap object.</summary>
     public const string RuntimeTypeNeeded =
         "type test or 'as' conversion that needs the run-time type of a heap object (a reference of a base type or an " +
         "interface, or a conversion to one)";
@@ -118,7 +118,7 @@ internal static class TypeTests
     }
 
     /// <summary>
-    /// Writes <c>([&amp;]() { auto __gsharp_seq_n = &lt;operand&gt;; &lt;name&gt; = &lt;value&gt;; return &lt;test&gt;; }())</c>
+    /// Writes <c>([&amp;]() { auto __curius_seq_n = &lt;operand&gt;; &lt;name&gt; = &lt;value&gt;; return &lt;test&gt;; }())</c>
     /// for <c>x is T name</c> through <see cref="EvaluationOrder"/>: the operand is evaluated once, the variable
     /// (declared before the statement) gets its value when the test holds, and the sequence gives the test.
     /// </summary>

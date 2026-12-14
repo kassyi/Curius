@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public struct Point2D_ModernPattern
 {
@@ -72,7 +72,7 @@ public class ModernPatternsTests : TranspilerTestBase
             nameof(ModernPatternsTarget.ListPatterns), isDevice: false, dialect: CurrentDialect);
 
         // The analyzer reports the pattern (UnsupportedConstructDiagnosticsTests); the transpiler records the failure
-        diagnostics.AssertFails(GSharpDiagnostics.UnsupportedSyntax, GpuCodeConstraints.SwitchArmPatternNotSupported);
+        diagnostics.AssertFails(CuriusDiagnostics.UnsupportedSyntax, GpuCodeConstraints.SwitchArmPatternNotSupported);
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public class ModernPatternsTests : TranspilerTestBase
             nameof(ModernPatternsTarget.PropertyPatterns), isDevice: false, dialect: CurrentDialect);
 
         // The analyzer reports the pattern (UnsupportedConstructDiagnosticsTests); the transpiler records the failure
-        diagnostics.AssertFails(GSharpDiagnostics.UnsupportedSyntax, GpuCodeConstraints.SwitchArmPatternNotSupported);
+        diagnostics.AssertFails(CuriusDiagnostics.UnsupportedSyntax, GpuCodeConstraints.SwitchArmPatternNotSupported);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public class ModernPatternsTests : TranspilerTestBase
 
         // The analyzer reports the construct (UnsupportedSyntaxKindDiagnosticsTests); the transpiler records the failure and
         // writes a placeholder
-        diagnostics.AssertFails(GSharpDiagnostics.UnsupportedSyntax, "'TupleExpression'");
+        diagnostics.AssertFails(CuriusDiagnostics.UnsupportedSyntax, "'TupleExpression'");
         Assert.Contains("/*unsupported:TupleExpression*/", cudaSource);
     }
 
@@ -152,7 +152,7 @@ public class ModernPatternsTests : TranspilerTestBase
             nameof(ModernPatternsTarget.UnsafeNullRef), isDevice: false, dialect: CurrentDialect);
 
         // No dialect defines Unsafe.IsNullRef; its bare name would not build
-        diagnostics.AssertFails(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode, "'Unsafe.IsNullRef(");
+        diagnostics.AssertFails(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode, "'Unsafe.IsNullRef(");
 
         int[] output = [42];
         ModernPatternsTarget.UnsafeNullRef(output);

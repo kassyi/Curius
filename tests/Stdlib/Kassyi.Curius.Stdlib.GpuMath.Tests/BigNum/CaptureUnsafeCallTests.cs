@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// An allocation that misses the pool calls <c>cuMemAlloc</c>, which the driver forbids while the calling thread
@@ -72,7 +72,7 @@ public sealed class CaptureUnsafeCallTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         long allocationsBefore = workspace.GetMemoryStatistics().DriverAllocations;
 
         CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(workspace.Stream, CUstreamCaptureMode.Relaxed));
@@ -93,7 +93,7 @@ public sealed class CaptureUnsafeCallTests
 
     private static void AssertAllocationIsRefused(CUstreamCaptureMode mode, bool useIsolatedContext = false)
     {
-        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot, useIsolatedContext);
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext);
         using var scope = workspace.ActivateContext();
 
         CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(workspace.Stream, mode));

@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
 /// <summary>
 /// Writes <c>string.IsNullOrEmpty(s)</c> of a device string (a constant, <c>null</c>, a string parameter, or a
-/// <c>?:</c> or <c>??</c> of those) as <c>__gsharp_string_is_null_or_empty(&lt;value&gt;)</c>; an argument the device
-/// cannot make is GSH0002.
+/// <c>?:</c> or <c>??</c> of those) as <c>__curius_string_is_null_or_empty(&lt;value&gt;)</c>; an argument the device
+/// cannot make is CURI0002.
 /// </summary>
 internal sealed class StringIsNullOrEmptyTranspilerRule : IInvocationTranspilerRule
 {

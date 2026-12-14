@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.NativeUnits;
+namespace Kassyi.Curius.Compiler.Tasks.NativeUnits;
 
 /// <summary>Groups the C++ source items of a build into native modules by their file name.</summary>
 internal static class NativeModuleGrouper

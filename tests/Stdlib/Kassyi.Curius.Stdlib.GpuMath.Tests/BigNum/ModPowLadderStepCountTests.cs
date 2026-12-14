@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Host-only tests of the step count of the ModPow ladder (<see cref="ModPowZeroSyncController.CountLadderSteps"/>):

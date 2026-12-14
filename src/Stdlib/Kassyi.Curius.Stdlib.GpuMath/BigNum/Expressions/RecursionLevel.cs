@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// Where a node is in the recursion of <see cref="VectorWalk.EvaluateDirect"/>: its depth, the number of levels

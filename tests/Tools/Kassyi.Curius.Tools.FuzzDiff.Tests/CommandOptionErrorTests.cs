@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Pins the error text and the accepted spellings of the options that <c>gen</c>, <c>reduce</c>, <c>dedup</c>,

@@ -1,14 +1,14 @@
 #nullable enable
 using System;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.DeviceLibrary;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for cross-assembly structs, explicit/packed layouts, functions, operator macros (#711),
-/// and barrier-suspending device functions (#433) from <c>Kassyi.GSharp.Tests.DeviceLibrary</c>.
+/// and barrier-suspending device functions (#433) from <c>Kassyi.Curius.Tests.DeviceLibrary</c>.
 /// </summary>
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Category(TestCategory.Differential)]

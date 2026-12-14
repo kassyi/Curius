@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames;
+namespace Kassyi.Curius.Tests.Shared.Syntax.GlobalNames;
 
 // Each pair below used to be emitted under one C++ name (A_B_C, Outer_Inner, G), so both types of a pair are used by
 // the same kernel and carry different values.

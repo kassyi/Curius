@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 /// <summary>
-/// The functions whose register spills are not reported as GS0001: the names that the generator lists on the
+/// The functions whose register spills are not reported as CURI5001: the names that the generator lists on the
 /// <see cref="SpillSuppressionLine"/> of a CUDA module, compared whole with the function that a ptxas line names.
 /// </summary>
 /// <remarks>
-/// The generator decides the names from its own call graph (the kernels under <c>#pragma warning disable GS0001</c>
+/// The generator decides the names from its own call graph (the kernels under <c>#pragma warning disable CURI5001</c>
 /// and the device functions that only they reach), so nothing here reads the generated C++ otherwise. A ptxas line
 /// names a kernel as it is (<c>extern "C"</c>) and a device function in its Itanium-mangled form
 /// (<c>_Z&lt;length&gt;&lt;name&gt;&lt;parameters&gt;</c>), whose name is the <c>length</c> characters after the

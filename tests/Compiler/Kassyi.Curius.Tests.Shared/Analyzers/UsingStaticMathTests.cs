@@ -1,9 +1,9 @@
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class UsingStaticMathTests : TranspilerTestBase
 {
@@ -12,22 +12,22 @@ public class UsingStaticMathTests : TranspilerTestBase
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.SadPath)]
-    public async Task UsingStaticMath_DirectCall_ReportsGsh0109Once()
+    public async Task UsingStaticMath_DirectCall_ReportsCuri0109Once()
     {
         var diagnostics = await GeneratorTestRunner.TestAnalyzer("Analyzers/UsingStaticMath/UsingStaticMathDirectCallKernels.cu.cs", s_analyzer)
                                                  .GetDiagnosticsAsync();
         var diag = Assert.Single(diagnostics);
-        Assert.Equal(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, diag.Id);
+        Assert.Equal(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id, diag.Id);
     }
 
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.SadPath)]
-    public async Task ExplicitMath_MemberAccessCall_ReportsGsh0109Once()
+    public async Task ExplicitMath_MemberAccessCall_ReportsCuri0109Once()
     {
         var diagnostics = await GeneratorTestRunner.TestAnalyzer("Analyzers/UsingStaticMath/ExplicitMathMemberAccessKernels.cu.cs", s_analyzer)
                                                  .GetDiagnosticsAsync();
         var diag = Assert.Single(diagnostics);
-        Assert.Equal(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, diag.Id);
+        Assert.Equal(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id, diag.Id);
     }
 }

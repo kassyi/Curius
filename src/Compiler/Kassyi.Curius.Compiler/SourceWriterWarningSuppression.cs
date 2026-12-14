@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// A zero-allocation scope that disables a C# warning in generated code on creation and restores it on disposal.

@@ -1,12 +1,12 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Lowering;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// The function that runs each warp collective on the CPU stack models (<see cref="WarpShuffleShape.StackFunction"/>)
@@ -57,7 +57,7 @@ public class WarpShuffleShapeTests
     public void StackFunction_EachCollective_IsItsInternalNamesEntry(string kind, string entry)
     {
         var shape = WarpShuffleShape.ForKind(Enum.Parse<WarpShuffleKind>(kind));
-        var (_, value, _) = Assert.Single(GSharpInternalNames.All, e => e.Path == "StackWarp." + entry);
+        var (_, value, _) = Assert.Single(CuriusInternalNames.All, e => e.Path == "StackWarp." + entry);
 
         Assert.Equal(value, shape.StackFunction);
     }
@@ -68,7 +68,7 @@ public class WarpShuffleShapeTests
     [MemberData(nameof(CollectiveEntries))]
     public void StackFunction_NativeStackCollective_IsDeclaredByStackThreads(string kind, string entry)
     {
-        var (_, _, preludeFile) = Assert.Single(GSharpInternalNames.All, e => e.Path == "StackWarp." + entry);
+        var (_, _, preludeFile) = Assert.Single(CuriusInternalNames.All, e => e.Path == "StackWarp." + entry);
 
         Assert.Equal("StackThreads.hpp", preludeFile);
     }

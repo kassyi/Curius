@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 
 /// <summary>Writes the local functions of a statement list in an order and a form that C++ accepts.</summary>
 /// <remarks>
@@ -19,8 +19,8 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
 /// </remarks>
 internal sealed class LocalFunctionOrder
 {
-    private const string SelfPrefix = "__gsharp_lf_self_";
-    private const string ImplPrefix = "__gsharp_lf_impl_";
+    private const string SelfPrefix = "__curius_lf_self_";
+    private const string ImplPrefix = "__curius_lf_impl_";
 
     private readonly IReadOnlyList<StatementSyntax> _statements;
     private readonly LocalFunctionPlan _plan;
@@ -297,7 +297,7 @@ internal sealed class LocalFunctionOrder
         if (TakesIterationMask(function, ref context))
         {
             context.Emitter.Writer.AppendIf(parameters.Count > 0, ", ");
-            context.Emitter.Writer.Append(GSharpInternalNames.Lowering.IterationMask);
+            context.Emitter.Writer.Append(CuriusInternalNames.Lowering.IterationMask);
         }
     }
 

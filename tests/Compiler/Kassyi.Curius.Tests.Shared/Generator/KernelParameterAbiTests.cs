@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// Verifies the parts of a kernel's launch wrappers that come from single parameters: the array copy direction from
@@ -68,11 +68,11 @@ public class KernelParameterAbiTests
     {
         var wrapper = GetWrapper(s_defaultValueKernels, "Cuda", "DefaultKernels");
 
-        // The pointer wrapper takes arrays as GSharpArrayProxy and defaults one to a null array, and the typed wrapper takes
+        // The pointer wrapper takes arrays as CuriusArrayProxy and defaults one to a null array, and the typed wrapper takes
         // an optional buffer and forwards it with its length
-        Assert.Contains("global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, global::System.Boolean enabled = true, ", wrapper, StringComparison.Ordinal);
-        Assert.Contains("global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy extra = default, ", wrapper, StringComparison.Ordinal);
-        Assert.Contains("global::Kassyi.GSharp.Runtime.GpuBuffer<global::System.Int32>? extra = null, ", wrapper,
+        Assert.Contains("global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, global::System.Boolean enabled = true, ", wrapper, StringComparison.Ordinal);
+        Assert.Contains("global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy extra = default, ", wrapper, StringComparison.Ordinal);
+        Assert.Contains("global::Kassyi.Curius.Runtime.GpuBuffer<global::System.Int32>? extra = null, ", wrapper,
             StringComparison.Ordinal);
         Assert.Contains("extra?.ToProxy() ?? default, ", wrapper, StringComparison.Ordinal);
     }

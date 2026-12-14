@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 /// <summary>
 /// <see cref="BigInteger"/> references of the <see cref="FermatAlgorithm"/> tests, computed from the test's own data and

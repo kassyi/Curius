@@ -13,7 +13,7 @@ CJS-only `holderWatch` plugin for `resources.gpu`. This directory has no `plugin
 | `fault-watch.js` | Windows WMI / `typeperf` pool reader and Event 153 reader (`gpu-fault-watch.js` target) |
 
 Both `gpu-hold-log.tsv` and `gpu-pool-log.tsv` live next to seat 0 (`path.dirname(lockPath)`).
-Set `GSHARP_GPU_HOLD_WATCH=0` or `GSHARP_GPU_POOL_WATCH=0` to disable either watch.
+Set `CURIUS_GPU_HOLD_WATCH=0` or `CURIUS_GPU_POOL_WATCH=0` to disable either watch.
 
 At release, `holds.js` prints the hold's figures to the job's output. An exclusive hold of a minute or more with the GPU
 busy in fewer than 10% of the samples gets one more line: how long the GPU was held, the busy share, and the fix (run

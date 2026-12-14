@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles the null-conditional access <c>a?.b</c>, <c>a?[i]</c>, <c>a?.M()</c> and <c>a?.b = v</c> (which C#
@@ -13,9 +13,9 @@ public sealed class ConditionalAccessExpressionTranspilerRule
     : SyntaxNodeTranspilerRuleBase<ConditionalAccessExpressionSyntax>
 {
     // The names of the receiver of the access, read by the identifiers that stand for it
-    private const string ReceiverName = "__gsharp_cond_receiver";
+    private const string ReceiverName = "__curius_cond_receiver";
 
-    private const string ReceiverValueName = "__gsharp_cond_value";
+    private const string ReceiverValueName = "__curius_cond_value";
 
     /// <inheritdoc />
     public override void Transpile(ConditionalAccessExpressionSyntax node, ref TranspileContext context)
@@ -35,7 +35,7 @@ public sealed class ConditionalAccessExpressionTranspilerRule
         Emit(node, plan, receiver, access, ref context);
     }
 
-    // The plan has the GSH0003 text exactly when the receiver cannot be written
+    // The plan has the CURI0003 text exactly when the receiver cannot be written
     private static bool IsSupported(ConditionalAccessExpressionSyntax node, ConditionalAccessPlan plan,
         ref TranspileContext context)
     {
@@ -44,7 +44,7 @@ public sealed class ConditionalAccessExpressionTranspilerRule
             return true;
         }
 
-        context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, problem);
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, problem);
         context.Visitor.AppendUnsupportedPlaceholder(node);
         return false;
     }
@@ -80,7 +80,7 @@ public sealed class ConditionalAccessExpressionTranspilerRule
         var temp = EvaluationOrder.DeclareTemp(ref context, node.Expression, reference: false);
         using var names = ReceiverNames.Bind(
             context.Emitter.LocalVariableOverrides,
-            GSharpInternalNames.Lowering.SequenceTempPrefix + temp);
+            CuriusInternalNames.Lowering.SequenceTempPrefix + temp);
         if (plan.Form == ConditionalResultForm.Statement)
         {
             WriteStatement(access, receiver, ref context);

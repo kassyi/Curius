@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// Holds the one capture session that <see cref="CapturedStreamGraph"/> runs on a workspace at a time, and tells each

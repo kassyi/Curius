@@ -1,9 +1,9 @@
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class SharedMemoryDeclarationAnalyzerTests : TranspilerTestBase
 {
@@ -13,10 +13,10 @@ public class SharedMemoryDeclarationAnalyzerTests : TranspilerTestBase
     [Scenario(TestScenario.SadPath)]
     [InlineData("SharedMemorySameLineKernels.cu.cs")]
     [InlineData("SharedMemorySameLineOverloadKernels.cu.cs")]
-    public async Task SharedMemoryDeclarations_MultipleOnOneLine_ReportsGSH0063(string testCase)
+    public async Task SharedMemoryDeclarations_MultipleOnOneLine_ReportsCURI0063(string testCase)
     {
         await GeneratorTestRunner.TestAnalyzer("Analyzers/SharedMemoryDeclaration/" + testCase, s_analyzer)
-                               .ReportsDiagnosticsAsync("GSH0063");
+                               .ReportsDiagnosticsAsync("CURI0063");
     }
 
     [Fact]

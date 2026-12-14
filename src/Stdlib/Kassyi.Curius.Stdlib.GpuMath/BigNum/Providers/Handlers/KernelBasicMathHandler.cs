@@ -1,13 +1,13 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
-/// Dispatches elementary GPU BigInteger arithmetic, bitwise logic, and comparison operations to compiled GSharp device kernels.
+/// Dispatches elementary GPU BigInteger arithmetic, bitwise logic, and comparison operations to compiled Curius device kernels.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <b>[WHY]:</b> Separates basic arithmetic kernel launches (add, sub, scalar, bitwise) from memory management and graph sequencing
-/// as part of the <see cref="GSharpKernelProvider"/> facade decomposition.
+/// as part of the <see cref="CuriusKernelProvider"/> facade decomposition.
 /// </para>
 /// <para>
 /// <b>Zero-Allocation:</b> Directly invokes CUDA kernel launchers without managed allocation.
@@ -15,7 +15,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 /// </remarks>
 public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
 {
-    private unsafe T EvaluateKernelResult<T>(GpuWorkspace workspace, int resultWords, Action<GSharpArrayProxy> launchKernel)
+    private unsafe T EvaluateKernelResult<T>(GpuWorkspace workspace, int resultWords, Action<CuriusArrayProxy> launchKernel)
         where T : unmanaged
     {
         var byteSize = sizeof(T);
@@ -197,7 +197,7 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
             {
                 // The kernel writes one ulong into the two result words
                 GpuBigIntCmpKernels.LaunchCompareToKernelPtr(
-                    left, right, new GSharpArrayProxy(resultWords.Data, 1), numWords,
+                    left, right, new CuriusArrayProxy(resultWords.Data, 1), numWords,
                     gridDimX: dims.GridSize, blockDimX: dims.BlockSize, hStream: workspace.Stream);
             });
 
@@ -237,7 +237,7 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
         {
             // The kernel writes one ulong; the buffer holds two words, so the length is stated in ulong elements.
             GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
-                leftOperand.ToProxy(), new GSharpArrayProxy(resultPtr.Data, 1), leftOperand.NumWords,
+                leftOperand.ToProxy(), new CuriusArrayProxy(resultPtr.Data, 1), leftOperand.NumWords,
                 gridDimX: dims.GridSize, blockDimX: dims.BlockSize, hStream: workspace.Stream);
         });
         return (long)res;
@@ -264,11 +264,11 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
         // Result: two 64-bit lengths, the first operand's at byte 0 and the second's at byte 8.
         var res = EvaluateKernelResult<UInt128>(workspace, 4, resultPtr =>
         {
-            var firstResult = new GSharpArrayProxy(resultPtr.Data, 1);
+            var firstResult = new CuriusArrayProxy(resultPtr.Data, 1);
             GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
                 first.ToProxy(), firstResult, first.NumWords,
                 gridDimX: firstDims.GridSize, blockDimX: firstDims.BlockSize, hStream: workspace.Stream);
-            var secondResult = new GSharpArrayProxy { Data = IntPtr.Add(resultPtr.Data, sizeof(ulong)), Length = 1 };
+            var secondResult = new CuriusArrayProxy { Data = IntPtr.Add(resultPtr.Data, sizeof(ulong)), Length = 1 };
             GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
                 second.ToProxy(), secondResult, second.NumWords,
                 gridDimX: secondDims.GridSize, blockDimX: secondDims.BlockSize, hStream: workspace.Stream);
@@ -297,7 +297,7 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
         {
             // The length is one ulong of the buffer; the leading bits kernel sees the four words (uint elements).
             GpuBigIntCmpKernels.LaunchGetBitLengthKernelPtr(
-                value.ToProxy(), new GSharpArrayProxy(resultPtr.Data, 1), value.NumWords,
+                value.ToProxy(), new CuriusArrayProxy(resultPtr.Data, 1), value.NumWords,
                 gridDimX: dims.GridSize, blockDimX: dims.BlockSize, hStream: workspace.Stream);
             GpuBigIntCmpKernels.LaunchLeadingBitsKernelPtr(
                 value.ToProxy(), resultPtr, value.NumWords,

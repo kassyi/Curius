@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.Comparison;
+namespace Kassyi.Curius.Benchmarks.Comparison;
 
 /// <summary>The comparison of one benchmark and job between the base and the head run.</summary>
 /// <param name="Key">The benchmark key (<see cref="BenchmarkRun.Key"/>).</param>

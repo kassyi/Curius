@@ -1,8 +1,8 @@
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
-using static Kassyi.GSharp.Compiler.Analysis.MemoryOperations;
+using static Kassyi.Curius.Compiler.Analysis.MemoryOperations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Follows, for a <see cref="UniformityAnalysis"/>, how far the memory that the threads share may differ since it was
@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// </summary>
 /// <remarks>
 /// The design (the values, what writes and what lowers them, the call summaries) is in
-/// <c>docs/spec/en/02_architecture/05_uniformity_analysis.md</c>; what it does not follow is listed on GSH0083.md.
+/// <c>docs/spec/en/02_architecture/05_uniformity_analysis.md</c>; what it does not follow is listed on CURI0083.md.
 /// The memories are in <see cref="MemoryValues"/>, what the locals refer to in <see cref="MemoryReferences"/>; the
 /// walks that fill and read them are <see cref="MemoryRecording"/>, <see cref="MemoryResolver"/> and
 /// <see cref="MemoryCallEffects"/>.

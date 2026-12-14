@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Kernels whose <c>Gpu.SingleThread</c> bodies must run exactly once per launch on every dialect and launch shape
@@ -54,7 +54,7 @@ public static partial class SingleThreadKernels
     }
 
     // A device function that reaches no barrier: the managed path calls it as it is, so Gpu.SingleThread runs the
-    // implementation in Kassyi.GSharp.Core
+    // implementation in Kassyi.Curius.Core
     [GpuDeviceFunction]
     public static void MarkOnce(int[] runs, int id)
     {

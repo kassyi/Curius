@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>Calculates the size, alignment, and field offsets of types in host CLR memory.</summary>
 internal static class HostLayoutCalculator

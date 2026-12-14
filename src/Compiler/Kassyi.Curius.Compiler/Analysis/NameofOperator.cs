@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The <c>nameof</c> operator, told apart from a call of a method that is named <c>nameof</c> (legal C#, which binds

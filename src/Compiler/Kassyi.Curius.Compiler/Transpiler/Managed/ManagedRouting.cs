@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Decisions about routing calls and references to the managed versions of device functions
@@ -14,14 +14,14 @@ internal static class ManagedRouting
     {
         if (ManagedVersionAnalysis.HasManagedVersion(method, compilation))
         {
-            return GSharpInternalNames.ManagedVersion.MethodPrefix;
+            return CuriusInternalNames.ManagedVersion.MethodPrefix;
         }
 
         if (bodyKind == ManagedBodyKind.StackBody &&
             SuspensionAnalysis.IsSuspendingFunction(method, compilation))
         {
             return ManagedStackEligibility.IsStackFunction(method, compilation)
-                ? GSharpInternalNames.StackModel.MethodPrefix
+                ? CuriusInternalNames.StackModel.MethodPrefix
                 : throw new InvalidOperationException(
                     $"A stack-form body cannot call suspending device function '{method.Name}' without a stack form.");
         }
@@ -102,7 +102,7 @@ internal static class ManagedRouting
     /// name as a C# identifier.
     /// </summary>
     public static string GetMemberName(IMethodSymbol callee, bool routed) =>
-        GetMemberName(callee, routed ? GSharpInternalNames.ManagedVersion.MethodPrefix : null);
+        GetMemberName(callee, routed ? CuriusInternalNames.ManagedVersion.MethodPrefix : null);
 
     /// <summary>
     /// The member name of <paramref name="callee"/>: the derived name with <paramref name="prefix"/> when non-null,
@@ -117,7 +117,7 @@ internal static class ManagedRouting
     /// Spells the accessor stub name: kernel-derived managed version name if routed, otherwise raw callee name.
     /// </summary>
     public static string GetAccessorName(IMethodSymbol callee, bool routed) =>
-        GetAccessorName(callee, routed ? GSharpInternalNames.ManagedVersion.MethodPrefix : null);
+        GetAccessorName(callee, routed ? CuriusInternalNames.ManagedVersion.MethodPrefix : null);
 
     /// <summary>
     /// Spells the accessor stub name: kernel-derived name with <paramref name="prefix"/> when non-null, otherwise raw
@@ -129,7 +129,7 @@ internal static class ManagedRouting
             : callee.Name;
 
     /// <summary>
-    /// Computes the type argument list for a <c>__gsharp_bind</c> call: receiver type, parameter types, and return type
+    /// Computes the type argument list for a <c>__curius_bind</c> call: receiver type, parameter types, and return type
     /// (if non-void).
     /// </summary>
     public static ImmutableArray<ITypeSymbol> GetBindTypeArguments(IMethodSymbol reduced, IMethodSymbol extension)

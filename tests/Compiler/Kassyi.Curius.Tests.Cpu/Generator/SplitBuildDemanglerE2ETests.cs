@@ -3,17 +3,17 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using Kassyi.GSharp.Naming;
+using Kassyi.Curius.Naming;
 
-namespace Kassyi.GSharp.Tests.Cpu.Generator;
+namespace Kassyi.Curius.Tests.Cpu.Generator;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 public sealed class SplitBuildDemanglerE2ETests
 {
     private const string ModuleStem =
-        "Kassyi.GSharp.Kernels_Kassyi_x00002eGSharp_x00002eTests_x00002eCpu";
-    private const string ManifestFileName = "Kassyi.GSharp.Kernels.artifacts";
+        "Kassyi.Curius.Kernels_Kassyi_x00002eCurius_x00002eTests_x00002eCpu";
+    private const string ManifestFileName = "Kassyi.Curius.Kernels.artifacts";
     private const string PartitionFileName = ModuleStem + ".partition.json";
 
     [Fact]
@@ -40,9 +40,9 @@ public sealed class SplitBuildDemanglerE2ETests
     {
         var (objDir, _, _) = ReadSplitBuild();
 
-        var (headerGsymText, headerHash) = ReadVerifiedSymbolFile(Path.Combine(objDir, $"{ModuleStem}.g.hpp"));
+        var (headerCsymText, headerHash) = ReadVerifiedSymbolFile(Path.Combine(objDir, $"{ModuleStem}.g.hpp"));
 
-        Assert.NotEmpty(GSharpNameEncoding.ParseErrorSitesFromSymbolFile(headerGsymText, headerHash));
+        Assert.NotEmpty(CuriusNameEncoding.ParseErrorSitesFromSymbolFile(headerCsymText, headerHash));
     }
 
     [Fact]
@@ -53,9 +53,9 @@ public sealed class SplitBuildDemanglerE2ETests
 
         foreach (var unitFileName in manifestLines)
         {
-            var (unitGsymText, unitHash) = ReadVerifiedSymbolFile(Path.Combine(objDir, unitFileName));
+            var (unitCsymText, unitHash) = ReadVerifiedSymbolFile(Path.Combine(objDir, unitFileName));
 
-            Assert.Empty(GSharpNameEncoding.ParseErrorSitesFromSymbolFile(unitGsymText, unitHash));
+            Assert.Empty(CuriusNameEncoding.ParseErrorSitesFromSymbolFile(unitCsymText, unitHash));
         }
     }
 
@@ -68,13 +68,13 @@ public sealed class SplitBuildDemanglerE2ETests
             .Skip(1)
             .SelectMany(unitFileName => ReadSymbols(Path.Combine(objDir, unitFileName)))
             .FirstOrDefault(static pair =>
-                pair.Key.StartsWith(GSharpNameEncoding.KernelPrefix, StringComparison.Ordinal));
+                pair.Key.StartsWith(CuriusNameEncoding.KernelPrefix, StringComparison.Ordinal));
         Assert.NotNull(nonZeroUnitKernelCpp);
         Assert.NotNull(nonZeroUnitKernelCs);
         var (headerSymbolCpp, headerSymbolCs) = ReadSymbols(Path.Combine(objDir, $"{ModuleStem}.g.hpp"))
             .FirstOrDefault(static pair =>
-                pair.Key.StartsWith(GSharpNameEncoding.FunctionPrefix, StringComparison.Ordinal) ||
-                pair.Key.StartsWith(GSharpNameEncoding.TypePrefix, StringComparison.Ordinal));
+                pair.Key.StartsWith(CuriusNameEncoding.FunctionPrefix, StringComparison.Ordinal) ||
+                pair.Key.StartsWith(CuriusNameEncoding.TypePrefix, StringComparison.Ordinal));
 
         var syntheticLog = headerSymbolCpp is not null
             ? $"error in {nonZeroUnitKernelCpp}: call to {headerSymbolCpp} failed\n"
@@ -105,27 +105,27 @@ public sealed class SplitBuildDemanglerE2ETests
     }
 
     // The symbol file of sourcePath, after checking that the source's line-1 hash matches its content.
-    private static (string GsymText, string Hash) ReadVerifiedSymbolFile(string sourcePath)
+    private static (string CsymText, string Hash) ReadVerifiedSymbolFile(string sourcePath)
     {
-        var gsymPath = sourcePath + ".gsym.json";
+        var csymPath = sourcePath + ".csym.json";
         Assert.True(File.Exists(sourcePath), $"Missing generated source '{sourcePath}'.");
-        Assert.True(File.Exists(gsymPath), $"Missing symbol file '{gsymPath}'.");
+        Assert.True(File.Exists(csymPath), $"Missing symbol file '{csymPath}'.");
         Assert.True(
-            GSharpNameEncoding.TryReadSymbolHeaderHash(ReadFirstLine(sourcePath), out var hash),
+            CuriusNameEncoding.TryReadSymbolHeaderHash(ReadFirstLine(sourcePath), out var hash),
             $"Missing symbol header line in '{sourcePath}'.");
-        Assert.Equal(GSharpNameEncoding.ComputeSourceHash(File.ReadAllText(sourcePath, Encoding.UTF8)), hash);
-        return (File.ReadAllText(gsymPath, Encoding.UTF8), hash);
+        Assert.Equal(CuriusNameEncoding.ComputeSourceHash(File.ReadAllText(sourcePath, Encoding.UTF8)), hash);
+        return (File.ReadAllText(csymPath, Encoding.UTF8), hash);
     }
 
     private static IReadOnlyDictionary<string, string> ReadSymbols(string sourcePath)
     {
-        var (gsymText, hash) = ReadVerifiedSymbolFile(sourcePath);
-        return GSharpNameEncoding.ParseSymbolFile(gsymText, hash);
+        var (csymText, hash) = ReadVerifiedSymbolFile(sourcePath);
+        return CuriusNameEncoding.ParseSymbolFile(csymText, hash);
     }
 
     private static string LocateActiveObjDirectory()
     {
-        var projectDir = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu");
+        var projectDir = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cpu");
         var relativeFromBin = Path.GetRelativePath(Path.Combine(projectDir, "bin"), AppContext.BaseDirectory);
         var candidate = Path.Combine(projectDir, "obj", relativeFromBin);
         if (File.Exists(Path.Combine(candidate, PartitionFileName)))
@@ -155,14 +155,14 @@ public sealed class SplitBuildDemanglerE2ETests
 
     private static string LocateGeneratorsAssembly()
     {
-        var testsProjectDir = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu");
+        var testsProjectDir = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cpu");
         var relativeFromBin = Path.GetRelativePath(Path.Combine(testsProjectDir, "bin"), AppContext.BaseDirectory);
-        var genProjectDir = RepositoryPaths.Combine("src", "Compiler", "Kassyi.GSharp.Compiler.Generators");
+        var genProjectDir = RepositoryPaths.Combine("src", "Compiler", "Kassyi.Curius.Compiler.Generators");
         var candidate = Path.Combine(
             genProjectDir,
             "bin",
             relativeFromBin,
-            "Kassyi.GSharp.Compiler.Generators.dll");
+            "Kassyi.Curius.Compiler.Generators.dll");
         if (File.Exists(candidate))
         {
             return candidate;
@@ -175,7 +175,7 @@ public sealed class SplitBuildDemanglerE2ETests
         var newestTime = DateTime.MinValue;
         foreach (var file in Directory.EnumerateFiles(
             genBinRoot,
-            "Kassyi.GSharp.Compiler.Generators.dll",
+            "Kassyi.Curius.Compiler.Generators.dll",
             SearchOption.AllDirectories))
         {
             var writeTime = File.GetLastWriteTimeUtc(file);
@@ -188,7 +188,7 @@ public sealed class SplitBuildDemanglerE2ETests
 
         Assert.True(
             newestDll is not null && File.Exists(newestDll),
-            "Could not locate Kassyi.GSharp.Compiler.Generators.dll.");
+            "Could not locate Kassyi.Curius.Compiler.Generators.dll.");
         return newestDll;
     }
 

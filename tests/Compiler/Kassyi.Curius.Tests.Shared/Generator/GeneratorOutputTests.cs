@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// Verifies what the separate outputs of <see cref="GpuKernelGenerator"/> take from the whole compilation: the kernels of
@@ -74,7 +74,7 @@ public class GeneratorOutputTests
         var result = CreateDriver("Cuda").RunGenerators(compilation).GetRunResult().Results.Single();
         Assert.Null(result.Exception);
 
-        var context = GetSource(result, "GSharpModuleContext_OutputTest.g.cs");
+        var context = GetSource(result, "CuriusModuleContext_OutputTest.g.cs");
         var first = context.IndexOf("OuterKernels.WarmupFunctionPointerFirstKernel();", StringComparison.Ordinal);
         var middle = context.IndexOf("MiddleKernels.WarmupFunctionPointerMiddleKernel();", StringComparison.Ordinal);
         var last = context.IndexOf("OuterKernels.WarmupFunctionPointerLastKernel();", StringComparison.Ordinal);
@@ -105,7 +105,7 @@ public class GeneratorOutputTests
             return;
         }
 
-        var context = GetSource(result, "GSharpModuleContext_OutputTest.g.cs");
+        var context = GetSource(result, "CuriusModuleContext_OutputTest.g.cs");
         var warmups = new List<string>();
         foreach (var line in context.AsSpan().EnumerateLines())
         {
@@ -117,12 +117,12 @@ public class GeneratorOutputTests
 
         Assert.Collection(
             warmups,
-            static w => Assert.StartsWith("global::TestNamespace.Nested.PrivateHost.__gsharp_warmup_", w),
+            static w => Assert.StartsWith("global::TestNamespace.Nested.PrivateHost.__curius_warmup_", w),
             static w => Assert.Equal(
                 "global::TestNamespace.Nested.PublicKernels.WarmupFunctionPointerPublicKernel();", w),
-            static w => Assert.StartsWith("global::TestNamespace.Nested.ProtectedHost.__gsharp_warmup_", w),
-            static w => Assert.StartsWith("global::TestNamespace.Nested.TwoLevelHost.__gsharp_warmup_", w),
-            static w => Assert.StartsWith("global::TestNamespace.Nested.TwoLevelHost.__gsharp_warmup_", w));
+            static w => Assert.StartsWith("global::TestNamespace.Nested.ProtectedHost.__curius_warmup_", w),
+            static w => Assert.StartsWith("global::TestNamespace.Nested.TwoLevelHost.__curius_warmup_", w),
+            static w => Assert.StartsWith("global::TestNamespace.Nested.TwoLevelHost.__curius_warmup_", w));
         Assert.NotEqual(warmups[3], warmups[4]);
     }
 
@@ -161,7 +161,7 @@ public class GeneratorOutputTests
         if (dialect == "Cuda")
         {
             var mixed = GetSource(result, "Mixed2.g.cs");
-            Assert.Contains("private static unsafe void LaunchPubKPtr(global::Kassyi.GSharp.Runtime.GpuBuffer<", mixed,
+            Assert.Contains("private static unsafe void LaunchPubKPtr(global::Kassyi.Curius.Runtime.GpuBuffer<", mixed,
                 StringComparison.Ordinal);
         }
 
@@ -176,30 +176,30 @@ public class GeneratorOutputTests
     // native build names after the generated sources, escape it the same way
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("my-lib", "GSharpModuleContext_my_x00002dlib", "\"Kassyi.GSharp.Kernels_my_x00002dlib.gfatbin\"")]
-    [InlineData("my_lib", "GSharpModuleContext_my_ulib", "\"Kassyi.GSharp.Kernels_my_ulib.gfatbin\"")]
+    [InlineData("my-lib", "CuriusModuleContext_my_x00002dlib", "\"Kassyi.Curius.Kernels_my_x00002dlib.cfatbin\"")]
+    [InlineData("my_lib", "CuriusModuleContext_my_ulib", "\"Kassyi.Curius.Kernels_my_ulib.cfatbin\"")]
     [InlineData(
         "My.Lib-2",
-        "GSharpModuleContext_My_x00002eLib_x00002d2",
-        "\"Kassyi.GSharp.Kernels_My_x00002eLib_x00002d2.gfatbin\""
+        "CuriusModuleContext_My_x00002eLib_x00002d2",
+        "\"Kassyi.Curius.Kernels_My_x00002eLib_x00002d2.cfatbin\""
     )]
-    [InlineData(null, "GSharpModuleContext_UnknownAssembly", "\"Kassyi.GSharp.Kernels_UnknownAssembly.gfatbin\"")]
+    [InlineData(null, "CuriusModuleContext_UnknownAssembly", "\"Kassyi.Curius.Kernels_UnknownAssembly.cfatbin\"")]
     [InlineData(
         "\u65e5\u672c",
-        "GSharpModuleContext__x0065e5_x00672c",
-        "\"Kassyi.GSharp.Kernels__x0065e5_x00672c.gfatbin\""
+        "CuriusModuleContext__x0065e5_x00672c",
+        "\"Kassyi.Curius.Kernels__x0065e5_x00672c.cfatbin\""
     )]
     [InlineData(
         "\u00e9t\u00e9",
-        "GSharpModuleContext__x0000e9t_x0000e9",
-        "\"Kassyi.GSharp.Kernels__x0000e9t_x0000e9.gfatbin\""
+        "CuriusModuleContext__x0000e9t_x0000e9",
+        "\"Kassyi.Curius.Kernels__x0000e9t_x0000e9.cfatbin\""
     )]
     [InlineData(
         "a{b}",
-        "GSharpModuleContext_a_x00007bb_x00007d",
-        "\"Kassyi.GSharp.Kernels_a_x00007bb_x00007d.gfatbin\""
+        "CuriusModuleContext_a_x00007bb_x00007d",
+        "\"Kassyi.Curius.Kernels_a_x00007bb_x00007d.cfatbin\""
     )]
-    [InlineData("a\"b", "GSharpModuleContext_a_x000022b", "\"Kassyi.GSharp.Kernels_a_x000022b.gfatbin\"")]
+    [InlineData("a\"b", "CuriusModuleContext_a_x000022b", "\"Kassyi.Curius.Kernels_a_x000022b.cfatbin\"")]
     public void ModuleContext_AssemblyNameNotAnIdentifier_WrappersNameTheGeneratedContext(
         string? assemblyName,
         string contextName,
@@ -212,13 +212,13 @@ public class GeneratorOutputTests
         Assert.Contains($"public static class {contextName}", context, StringComparison.Ordinal);
         Assert.Contains($"Combine(baseDir, {fatbinLiteral});", context, StringComparison.Ordinal);
         Assert.Contains(
-            $"global::Kassyi.GSharp.Generated.{contextName}.GetFatbin);",
+            $"global::Kassyi.Curius.Generated.{contextName}.GetFatbin);",
             GetSource(result, "FirstKernels.g.cs"),
             StringComparison.Ordinal);
     }
 
     // An assembly a-b that references an assembly a_b gets a module context of its own: when both names gave
-    // GSharpModuleContext_a_b, the referencing assembly declared the class that the referenced one exports (CS0436)
+    // CuriusModuleContext_a_b, the referencing assembly declared the class that the referenced one exports (CS0436)
     // and its launchers could not tell the two modules apart
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -230,25 +230,25 @@ public class GeneratorOutputTests
         var (result, output, errors) = RunAndCompile("a-b", "Cuda", referencedOutput.ToMetadataReference());
 
         Assert.True(errors.Count == 0, string.Join(Environment.NewLine, errors));
-        Assert.Contains("public static class GSharpModuleContext_a_ub", GetSource(referencedResult,
-            "GSharpModuleContext_a_ub.g.cs"), StringComparison.Ordinal);
-        Assert.Contains("public static class GSharpModuleContext_a_x00002db", GetSource(result,
-            "GSharpModuleContext_a_x00002db.g.cs"), StringComparison.Ordinal);
-        Assert.Contains("global::Kassyi.GSharp.Generated.GSharpModuleContext_a_x00002db.GetFatbin);",
+        Assert.Contains("public static class CuriusModuleContext_a_ub", GetSource(referencedResult,
+            "CuriusModuleContext_a_ub.g.cs"), StringComparison.Ordinal);
+        Assert.Contains("public static class CuriusModuleContext_a_x00002db", GetSource(result,
+            "CuriusModuleContext_a_x00002db.g.cs"), StringComparison.Ordinal);
+        Assert.Contains("global::Kassyi.Curius.Generated.CuriusModuleContext_a_x00002db.GetFatbin);",
             GetSource(result, "FirstKernels.g.cs"), StringComparison.Ordinal);
         var contextConflicts = output.GetDiagnostics()
-            .Where(static d => d.Id == "CS0436" && d.GetMessage().Contains("GSharpModuleContext"))
+            .Where(static d => d.Id == "CS0436" && d.GetMessage().Contains("CuriusModuleContext"))
             .Select(static d => d.ToString())
             .ToList();
         Assert.True(contextConflicts.Count == 0, string.Join(Environment.NewLine, contextConflicts));
     }
 
     // Assemblies whose names differ only in punctuation load native artifacts of their own: My.Lib and My_Lib both
-    // loaded Kassyi.GSharp.Kernels_My_Lib (the native library on the CPU, the fatbin on CUDA) when only '.' was replaced
+    // loaded Kassyi.Curius.Kernels_My_Lib (the native library on the CPU, the fatbin on CUDA) when only '.' was replaced
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("Cpu", "\"")]
-    [InlineData("Cuda", ".gfatbin\"")]
+    [InlineData("Cuda", ".cfatbin\"")]
     public void ArtifactFiles_AssemblyNamesDifferingInPunctuation_LoadTheirOwnArtifacts(string dialect, string suffix)
     {
         var (dotted, _, dottedErrors) = RunAndCompile("My.Lib", dialect);
@@ -258,21 +258,21 @@ public class GeneratorOutputTests
         Assert.True(underscoredErrors.Count == 0, string.Join(Environment.NewLine, underscoredErrors));
         var dottedText = string.Concat(dotted.GeneratedSources.Select(static s => s.SourceText.ToString()));
         var underscoredText = string.Concat(underscored.GeneratedSources.Select(static s => s.SourceText.ToString()));
-        Assert.Contains("Kassyi.GSharp.Kernels_My_x00002eLib" + suffix, dottedText, StringComparison.Ordinal);
-        Assert.Contains("Kassyi.GSharp.Kernels_My_uLib" + suffix, underscoredText, StringComparison.Ordinal);
-        Assert.DoesNotContain("Kassyi.GSharp.Kernels_My_uLib", dottedText, StringComparison.Ordinal);
-        Assert.DoesNotContain("Kassyi.GSharp.Kernels_My_x00002eLib", underscoredText, StringComparison.Ordinal);
+        Assert.Contains("Kassyi.Curius.Kernels_My_x00002eLib" + suffix, dottedText, StringComparison.Ordinal);
+        Assert.Contains("Kassyi.Curius.Kernels_My_uLib" + suffix, underscoredText, StringComparison.Ordinal);
+        Assert.DoesNotContain("Kassyi.Curius.Kernels_My_uLib", dottedText, StringComparison.Ordinal);
+        Assert.DoesNotContain("Kassyi.Curius.Kernels_My_x00002eLib", underscoredText, StringComparison.Ordinal);
     }
 
     // The CPU wrappers load the native library that the artifact of the same module name is built into, named with the
     // escaped module name
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("my-lib", "Kassyi.GSharp.Kernels_my_x00002dlib")]
-    [InlineData(null, "Kassyi.GSharp.Kernels_UnknownAssembly")]
-    [InlineData("\u65e5\u672c", "Kassyi.GSharp.Kernels__x0065e5_x00672c")]
-    [InlineData("a{b}", "Kassyi.GSharp.Kernels_a_x00007bb_x00007d")]
-    [InlineData("a\"b", "Kassyi.GSharp.Kernels_a_x000022b")]
+    [InlineData("my-lib", "Kassyi.Curius.Kernels_my_x00002dlib")]
+    [InlineData(null, "Kassyi.Curius.Kernels_UnknownAssembly")]
+    [InlineData("\u65e5\u672c", "Kassyi.Curius.Kernels__x0065e5_x00672c")]
+    [InlineData("a{b}", "Kassyi.Curius.Kernels_a_x00007bb_x00007d")]
+    [InlineData("a\"b", "Kassyi.Curius.Kernels_a_x000022b")]
     public void NativeLibraryPath_AssemblyNameNotAnIdentifier_NamesTheArtifactLibrary(
         string? assemblyName,
         string artifactStem)
@@ -283,11 +283,11 @@ public class GeneratorOutputTests
         var contextName = AotModuleNames.GetModuleContextName(assemblyName ?? AotModuleNames.UnknownModuleName);
         Assert.Contains(
             $"public static readonly string {AotModuleNames.NativeLibraryPathField} = " +
-            $"global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ModulePath(\"{artifactStem}\");",
+            $"global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ModulePath(\"{artifactStem}\");",
             GetSource(result, $"{contextName}.g.cs"),
             StringComparison.Ordinal);
         Assert.Contains(
-            $"using {GSharpInternalNames.Launcher.ModuleContext} = global::Kassyi.GSharp.Generated.{contextName};",
+            $"using {CuriusInternalNames.Launcher.ModuleContext} = global::Kassyi.Curius.Generated.{contextName};",
             GetSource(result, "FirstKernels.g.cs"),
             StringComparison.Ordinal);
     }
@@ -305,23 +305,23 @@ public class GeneratorOutputTests
         var driver = CreateDriver("Cpu").RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
         var result = driver.GetRunResult().Results.Single();
         Assert.Null(result.Exception);
-        // The generator reports only its own failures (GSH0048); typeof and the pointer are the analyzer's to report
+        // The generator reports only its own failures (CURI0048); typeof and the pointer are the analyzer's to report
         Assert.DoesNotContain(result.Diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
 
         var wrapper = GetSource(result, "CaseKernels.g.cs");
         Assert.Contains("public global::ManagedQualificationCase.Types.CasePair pair;", wrapper, StringComparison.Ordinal);
         Assert.Contains("new global::ManagedQualificationCase.Types.CasePair", wrapper, StringComparison.Ordinal);
         // The element is read through the race entry: the argument is the read of the element of the context
-        Assert.Contains("global::ManagedQualificationCase.CaseMath.Triple(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx->values[", wrapper, StringComparison.Ordinal);
+        Assert.Contains("global::ManagedQualificationCase.CaseMath.Triple(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx->values[", wrapper, StringComparison.Ordinal);
         Assert.Contains("global::System.Math.Max(", wrapper, StringComparison.Ordinal);
         // The alias CaseAlias is written as the class it stands for
         Assert.Contains("global::ManagedQualificationCase.CaseMath.Triple(1)", wrapper, StringComparison.Ordinal);
         Assert.DoesNotContain("CaseAlias.", wrapper, StringComparison.Ordinal);
-        Assert.Contains("global::Kassyi.GSharp.Core.ThreadIndex.X", wrapper, StringComparison.Ordinal);
+        Assert.Contains("global::Kassyi.Curius.Core.ThreadIndex.X", wrapper, StringComparison.Ordinal);
         // An extension method found through a using directive becomes a static call; a ref this receiver keeps ref
-        Assert.Contains("global::ManagedQualificationCase.Types.CaseExtensions.Doubled(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in __gsharp_ctx->values[", wrapper,
+        Assert.Contains("global::ManagedQualificationCase.Types.CaseExtensions.Doubled(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx->values[", wrapper,
             StringComparison.Ordinal);
-        Assert.Contains("global::ManagedQualificationCase.Types.CaseExtensions.Bump(ref __gsharp_ctx->bumped)", wrapper,
+        Assert.Contains("global::ManagedQualificationCase.Types.CaseExtensions.Bump(ref __curius_ctx->bumped)", wrapper,
             StringComparison.Ordinal);
         // nameof keeps the value it has in the user's file ("CaseAlias"); an interpolation hole is qualified as any name
         Assert.Contains("\"CaseAlias\".Length", wrapper, StringComparison.Ordinal);
@@ -329,7 +329,7 @@ public class GeneratorOutputTests
         // In parentheses: {global::N.C} would read global with a format
         Assert.Contains("$\"{(global::ManagedQualificationCase.CaseMath.Triple(2))}\"", wrapper, StringComparison.Ordinal);
         // C# 12 aliases of any type: an array, a pointer and a tuple whose element names stay usable
-        Assert.Contains("int[] copy = __gsharp_ctx->values;", wrapper, StringComparison.Ordinal);
+        Assert.Contains("int[] copy = __curius_ctx->values;", wrapper, StringComparison.Ordinal);
         Assert.Contains("int* pointer = null;", wrapper, StringComparison.Ordinal);
         Assert.Contains("(int A, int B) tuple =", wrapper, StringComparison.Ordinal);
         Assert.Contains("is global::ManagedQualificationCase.Types.CasePair matched", wrapper, StringComparison.Ordinal);
@@ -381,10 +381,10 @@ public class GeneratorOutputTests
         var result = CreateDriver("Cpu").RunGenerators(compilation).GetRunResult().Results.Single();
         Assert.Null(result.Exception);
 
-        var registration = GetSource(result, "GSharpSharedTypeKeyedSites.g.cs");
+        var registration = GetSource(result, "CuriusSharedTypeKeyedSites.g.cs");
 
         // The site is at line 9 of TypeKeyedSharedMemory_PathMap.cs
-        var hash = new Kassyi.GSharp.Hashing.Fnv1A64();
+        var hash = new Kassyi.Curius.Hashing.Fnv1A64();
         hash.Append(mappedPath);
         hash.Append(9u);
         hash.Append(".ctor");
@@ -406,9 +406,9 @@ public class GeneratorOutputTests
         var result = CreateDriver("Cpu").RunGenerators(compilation).GetRunResult().Results.Single();
         Assert.Null(result.Exception);
 
-        var registration = GetSource(result, "GSharpSharedTypeKeyedSites.g.cs");
+        var registration = GetSource(result, "CuriusSharedTypeKeyedSites.g.cs");
 
-        var hash = new Kassyi.GSharp.Hashing.Fnv1A64();
+        var hash = new Kassyi.Curius.Hashing.Fnv1A64();
         hash.Append(mappedFile);
         hash.Append(mappedLine);
         hash.Append(".ctor");

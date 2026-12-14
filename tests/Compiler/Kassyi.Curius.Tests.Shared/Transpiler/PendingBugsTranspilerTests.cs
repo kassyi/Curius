@@ -3,14 +3,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Transpiler and generator tests pinning current behavior for open issues
@@ -103,11 +103,11 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
 
         Assert.Empty(failures);
         Assert.Matches(
-            @"auto __gsharp_id_\d+_query = Kassyi::ZeroAlloc::Linq::StackLinq::Take\(" +
+            @"auto __curius_id_\d+_query = Kassyi::ZeroAlloc::Linq::StackLinq::Take\(" +
             @"Kassyi::ZeroAlloc::Linq::StackLinq::Select\(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable\(",
             cppSource);
-        Assert.Matches(@"Kassyi::ZeroAlloc::Linq::StackLinq::Sum\(__gsharp_id_\d+_query\)", cppSource);
-        Assert.DoesNotContain("__gsharp_ty_Kassyi__ZeroAlloc__Linq", cppSource, StringComparison.Ordinal);
+        Assert.Matches(@"Kassyi::ZeroAlloc::Linq::StackLinq::Sum\(__curius_id_\d+_query\)", cppSource);
+        Assert.DoesNotContain("__curius_ty_Kassyi__ZeroAlloc__Linq", cppSource, StringComparison.Ordinal);
         Assert.DoesNotContain(": size\");", cppSource, StringComparison.Ordinal);
     }
 
@@ -129,8 +129,8 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
             methodDecl, model, failures.Add, isDevice: false, new StandardCppDialect(), out _);
 
         Assert.Empty(failures);
-        Assert.Contains("int* __gsharp_id_1_s", cppSource, StringComparison.Ordinal);
-        Assert.Contains("int* __gsharp_id_2_alias", cppSource, StringComparison.Ordinal);
+        Assert.Contains("int* __curius_id_1_s", cppSource, StringComparison.Ordinal);
+        Assert.Contains("int* __curius_id_2_alias", cppSource, StringComparison.Ordinal);
     }
 
     // #1085: The result of a device function that returns a SharedMemory<T> is declared as the pointer it is.
@@ -151,7 +151,7 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
             methodDecl, model, failures.Add, isDevice: false, new StandardCppDialect(), out _);
 
         Assert.Empty(failures);
-        Assert.Contains("int* __gsharp_id_2_returned =", cppSource, StringComparison.Ordinal);
+        Assert.Contains("int* __curius_id_2_returned =", cppSource, StringComparison.Ordinal);
     }
 
     // #543: Expect distinct site keys (Assert.NotEqual) for AliasInStruct<int> and AliasInStruct<float> once SharedMemorySiteKey includes constructed struct type arguments.
@@ -174,7 +174,7 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
         Assert.Empty(failures);
 
 #pragma warning disable RS0030 // Generated C++ has no syntax tree; compares the hash site keys of two allocations
-        var siteKeys = Regex.Matches(cppSource, @"__gsharp_allocate_smem_static\((0x[0-9a-fA-F]+ull)")
+        var siteKeys = Regex.Matches(cppSource, @"__curius_allocate_smem_static\((0x[0-9a-fA-F]+ull)")
             .Select(m => m.Groups[1].Value)
             .ToArray();
 #pragma warning restore RS0030
@@ -203,7 +203,7 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
         Assert.Empty(failures1);
 
 #pragma warning disable RS0030 // Generated C++ has no syntax tree; compares the hash site keys of two allocations
-        var ctorAndOpKeys = Regex.Matches(cppCtorAndOp, @"__gsharp_allocate_smem_static\((0x[0-9a-fA-F]+ull)")
+        var ctorAndOpKeys = Regex.Matches(cppCtorAndOp, @"__curius_allocate_smem_static\((0x[0-9a-fA-F]+ull)")
             .Select(m => m.Groups[1].Value)
             .ToArray();
 #pragma warning restore RS0030

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.WmmaUserMarker;
 
 // A struct of the user that implements IWmmaShape is an ordinary struct, not a WMMA shape marker: read through default
 public struct DefaultShapeTag : IWmmaShape

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Statements;
+namespace Kassyi.Curius.Compiler.Ir.Statements;
 
 /// <summary>
 /// A statement the builder does not represent with nodes yet; a leaf whose syntax goes to the syntax-based rules.

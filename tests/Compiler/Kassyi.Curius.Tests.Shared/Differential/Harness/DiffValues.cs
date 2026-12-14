@@ -1,7 +1,7 @@
 #nullable enable
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Input values of the differential tests. Seed 0 (<see cref="DiffRandom.IsBoundarySeed"/>) returns the boundary tables

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// One argument that a launcher compares by address for overlapping memory (<c>HostAliasGroups</c> of the runtime),

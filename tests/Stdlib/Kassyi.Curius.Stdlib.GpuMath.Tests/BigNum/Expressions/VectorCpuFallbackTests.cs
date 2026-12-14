@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 /// <summary>
 /// Verifies that vectorized <c>GpuMath</c> expressions reject evaluation under <see cref="GpuKernelLoader.IsCpuFallbackMode"/>
@@ -132,7 +132,7 @@ public sealed class VectorCpuFallbackTests
         }
 
         // The CUDA context on outerScope must still be healthy and able to run vector reductions on the GPU
-        using var gpuWs = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var gpuWs = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         using var gpuArray = CreateIntArray(gpuWs, [1, 2, 3, 4]);
         using var gpuSum = gpuArray.AsVectorizedEnumerable().Sum().Evaluate(gpuWs);
         Assert.Equal(new BigInteger(10), gpuSum.Value.ToBigInteger(gpuSum.IsNegative));

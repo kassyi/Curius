@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler.Rules.DeclarationRules;
+using Kassyi.Curius.Compiler.Transpiler.Rules.DeclarationRules;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Transpiles the loop statements (for, foreach, while, do-while) to CUDA C++.</summary>
 internal static class LoopStatementTranspilers
@@ -58,7 +58,7 @@ internal static class LoopStatementTranspilers
                 context.Query.SemanticModel,
                 out _))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, IteratorInliner.IteratorWithoutBody);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, IteratorInliner.IteratorWithoutBody);
             return;
         }
 
@@ -95,7 +95,7 @@ internal static class LoopStatementTranspilers
                 ? decl.Identifier.GetLocation()
                 : node.GetLocation();
             context.Reporter.Fail(
-                GSharpDiagnostics.IteratorShapeNotSupported,
+                CuriusDiagnostics.IteratorShapeNotSupported,
                 location,
                 iteratorMethod.Name,
                 "recursive iterators are not supported");
@@ -134,7 +134,7 @@ internal static class LoopStatementTranspilers
         StatementPrelude.Emit(node.Expression, ref context);
 
         // A loop variable that converts each element with a .NET conversion helper (#995) takes the raw element first:
-        // for (auto __gsharp_foreach_e_<n> : <source>) { int x = __gsharp_to_i32(__gsharp_foreach_e_<n>); <body> }
+        // for (auto __curius_foreach_e_<n> : <source>) { int x = __curius_to_i32(__curius_foreach_e_<n>); <body> }
         var model = context.Query.SemanticModel;
         var sourceElementType = model.GetTypeSymbol(node.Expression).TryGetArrayLikeElementType(out var element)
             ? element
@@ -150,11 +150,11 @@ internal static class LoopStatementTranspilers
             if (isRefElement)
             {
                 // The variable is a pointer to the element, declared in the body (RefLocals)
-                context.Emitter.Writer.Append($"auto& {GSharpInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
+                context.Emitter.Writer.Append($"auto& {CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
             }
             else if (conversionHelper != null)
             {
-                context.Emitter.Writer.Append($"auto {GSharpInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
+                context.Emitter.Writer.Append($"auto {CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
             }
             else
             {
@@ -193,7 +193,7 @@ internal static class LoopStatementTranspilers
         TranspileConvertedElementBody(node, targetType, conversionHelper, needsCast, rawElement, ref context);
     }
 
-    // { <type> x = <helper>(__gsharp_foreach_e_<n>); <body> }
+    // { <type> x = <helper>(__curius_foreach_e_<n>); <body> }
     private static void TranspileConvertedElementBody(ForEachStatementSyntax node, ITypeSymbol? targetType,
         string conversionHelper, bool needsCast, int rawElement, ref TranspileContext context)
     {
@@ -214,7 +214,7 @@ internal static class LoopStatementTranspilers
             context.Emitter.Writer.Append(conversionHelper);
             using (context.Emitter.Writer.Parentheses())
             {
-                context.Emitter.Writer.Append($"{GSharpInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
+                context.Emitter.Writer.Append($"{CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
             }
 
             context.Emitter.Writer.AppendLine(";");

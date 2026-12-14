@@ -1,8 +1,8 @@
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 public class StructLayoutRegressionTests
 {

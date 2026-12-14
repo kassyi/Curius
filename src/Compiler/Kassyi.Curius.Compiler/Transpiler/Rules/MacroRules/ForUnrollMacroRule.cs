@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
 
 /// <summary>
 /// Transpiles <c>Gpu.ForUnroll</c> macro loops by expanding them at compile-time and substituting the induction variable with constant literals.
@@ -78,7 +78,7 @@ internal sealed class ForUnrollMacroRule : IMacroTranspilerRule
     {
         if (!isConstant)
         {
-            context.Reporter.Fail(GSharpDiagnostics.MacroArgumentMustBeConstant, argument, parameterName,
+            context.Reporter.Fail(CuriusDiagnostics.MacroArgumentMustBeConstant, argument, parameterName,
                 TypeConstants.GpuMacros.ForUnroll);
         }
     }

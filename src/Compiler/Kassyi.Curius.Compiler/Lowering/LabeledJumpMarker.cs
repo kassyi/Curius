@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Marks each loop or <c>switch</c> statement that a labeled <c>break</c> or <c>continue</c> names and that holds a split

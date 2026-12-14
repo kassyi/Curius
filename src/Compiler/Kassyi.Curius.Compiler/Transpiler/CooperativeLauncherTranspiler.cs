@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
-using static GSharpInternalNames.Kernel;
-using static GSharpInternalNames.Launcher;
-using static GSharpInternalNames.StateMachine;
-using static GSharpInternalNames.Prelude;
+using static CuriusInternalNames.Kernel;
+using static CuriusInternalNames.Launcher;
+using static CuriusInternalNames.StateMachine;
+using static CuriusInternalNames.Prelude;
 
 /// <summary>
 /// Writes the grid of a cooperative kernel in the CPU launcher (<see cref="HostLauncherTranspiler"/>): the blocks run
@@ -81,7 +81,7 @@ internal static class CooperativeLauncherTranspiler
     // grid sync, are therefore marked while they run and reported here, after the phase, in block order, so that the
     // lowest block is named whatever the schedule (#2421). The report comes before the end of the phase, which then sees
     // the error and ends the launch.
-    // __gsharp_report_phase_blocks(&__gsharp_error, <status>, <blocks>, <contexts>, <threads>, <dimensions>, <kernel>, <places>);
+    // __curius_report_phase_blocks(&__curius_error, <status>, <blocks>, <contexts>, <threads>, <dimensions>, <kernel>, <places>);
     private static void WritePhaseBlocksReport(in HostLauncherTranspiler.KernelStep step,
         ref TranspileContext context)
     {
@@ -133,7 +133,7 @@ internal static class CooperativeLauncherTranspiler
                 // [WHY] A thread that reached the grid sync waits there while the other threads of the block go on to
                 // it: they may need more steps (a shuffle or a block barrier before it). The block's part of the phase
                 // ends when no thread can run. A thread that failed has finished; the phase still runs to the grid
-                // sync, where the launch then ends (__gsharp_end_grid_phase), as the GPU lets the waiters leave its
+                // sync, where the launch then ends (__curius_end_grid_phase), as the GPU lets the waiters leave its
                 // grid barrier
                 context.Emitter.Writer.AppendLine($"while ({AnyActive})");
                 using (context.Emitter.Writer.Scope())

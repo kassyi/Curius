@@ -1,13 +1,13 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public struct MacroLoopBodyState
 {
     public int Total;
 }
 
-// GSH0003: a return statement, or an assignment to the loop variable, in the body of Gpu.ForUnroll or
+// CURI0003: a return statement, or an assignment to the loop variable, in the body of Gpu.ForUnroll or
 // Gpu.GridStrideLoop. The first kernels report; the last two record what stays legal.
 public static partial class MacroLoopBodyRestrictionKernels
 {

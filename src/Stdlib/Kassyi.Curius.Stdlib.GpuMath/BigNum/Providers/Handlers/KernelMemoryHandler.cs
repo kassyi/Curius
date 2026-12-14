@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// Manages unmanaged CUDA device memory allocations, memory clearing, and host-device/device-device asynchronous copies.
@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
 /// <remarks>
 /// <para>
 /// <b>[WHY]:</b> Bridges low-level CUDA Driver API memory operations (<c>cuMemAlloc_v2</c>, <c>cuMemFree_v2</c> / <c>cuMemFreeAsync</c>, <c>cuMemcpyHtoDAsync_v2</c>)
-/// into the <see cref="IGpuMemoryProvider"/> contract for GSharp execution pipelines.
+/// into the <see cref="IGpuMemoryProvider"/> contract for Curius execution pipelines.
 /// </para>
 /// </remarks>
 public sealed class KernelMemoryHandler : IGpuMemoryProvider

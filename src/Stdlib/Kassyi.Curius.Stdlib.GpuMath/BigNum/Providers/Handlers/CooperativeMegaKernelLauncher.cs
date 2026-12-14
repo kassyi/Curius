@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using OverrideCacheKey =
     (System.IntPtr Function, long ContextId, int Device, uint DynamicSharedMemBytes, long Generation);
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// Resolves cooperative launch block sizes via <see cref="CooperativeLaunchOccupancy"/> and orchestrates the
@@ -757,7 +757,7 @@ internal static class CooperativeMegaKernelLauncher
                 },
                 NttScratch = buffers.ToSqrtScratch()
             },
-            CarryBuffer = new GSharpArrayProxy(scratch.CarryBuffer.DevicePointer, scratch.CarryBuffer.NumWords / 2)
+            CarryBuffer = new CuriusArrayProxy(scratch.CarryBuffer.DevicePointer, scratch.CarryBuffer.NumWords / 2)
         };
     }
 
@@ -804,7 +804,7 @@ internal static class CooperativeMegaKernelLauncher
                 },
                 NttScratch = buffers.ToDivRemScratch()
             },
-            CarryBuffer = new GSharpArrayProxy(carryBuffer.DevicePointer, carryBuffer.NumWords / 2)
+            CarryBuffer = new CuriusArrayProxy(carryBuffer.DevicePointer, carryBuffer.NumWords / 2)
         };
     }
 

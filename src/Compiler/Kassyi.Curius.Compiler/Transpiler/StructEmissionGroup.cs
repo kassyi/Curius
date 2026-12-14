@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Structs that C++ must define together (<see cref="StructOrdering.GetEmissionGroups(IEnumerable{INamedTypeSymbol}, Compilation)"/>).

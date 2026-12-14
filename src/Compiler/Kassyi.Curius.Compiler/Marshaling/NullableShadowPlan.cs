@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>How the value of a <see cref="NullableShadowPlan"/> is held in the shadow struct.</summary>
 internal enum NullableValueForm
@@ -17,7 +17,7 @@ internal enum NullableValueForm
     Bytes,
 
     /// <summary>
-    /// A <c>GSharpArrayProxy</c> of an array-like value (<c>Memory&lt;T&gt;?</c>), marshaled as an array-like field is
+    /// A <c>CuriusArrayProxy</c> of an array-like value (<c>Memory&lt;T&gt;?</c>), marshaled as an array-like field is
     /// (<see cref="NullableShadowPlan.ArrayValue"/>, #1115).
     /// </summary>
     ArrayView

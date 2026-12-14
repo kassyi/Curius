@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 /// <summary>Tests of the sizes of <see cref="PietrzakSchedule"/>: witnesses, storage slots and workspace slots.</summary>
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -17,8 +17,8 @@ public class PietrzakScheduleTests
     {
         // Round 0 sends two witnesses and each of the other k - 1 rounds three; the leaves take 2n slots and the three
         // folded copies of n / 2 residues follow them (n = 2^k).
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakSchedule.cs:WitnessCount `2 + Repetitions * (ProofPower - 1)` -> `Repetitions * ProofPower`
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakSchedule.cs:TotalStorageSlots `Repetitions * (SegmentLeafCount / 2)` -> `Repetitions * (SegmentLeafCount / 2 - 1)`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakSchedule.cs:WitnessCount `2 + Repetitions * (ProofPower - 1)` -> `Repetitions * ProofPower`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakSchedule.cs:TotalStorageSlots `Repetitions * (SegmentLeafCount / 2)` -> `Repetitions * (SegmentLeafCount / 2 - 1)`
         var schedule = new PietrzakSchedule(new FermatPrpProofHeader(e, 3, proofPower));
 
         Assert.Equal(witnessCount, schedule.WitnessCount);

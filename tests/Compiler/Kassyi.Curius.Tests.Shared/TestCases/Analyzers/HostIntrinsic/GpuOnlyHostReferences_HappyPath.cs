@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.HostIntrinsic;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.HostIntrinsic;
 
 // GPU-only members in device code, and host code that does not run them or uses a member that works on the host.
 public static partial class GpuOnlyHostReferencesHappyPath
@@ -28,7 +28,7 @@ public static partial class GpuOnlyHostReferencesHappyPath
     }
 
     // C# removes the call, and its argument with it
-    [Conditional("GSHARP_UNDEFINED_SYMBOL")]
+    [Conditional("CURIUS_UNDEFINED_SYMBOL")]
     private static void Log(int value)
     {
     }

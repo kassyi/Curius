@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// The generated <c>CopyArrays_</c> of an element type: replaces the arrays that <paramref name="element"/> holds with

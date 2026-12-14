@@ -1,7 +1,7 @@
 // RS2: a GpuMath view (ref struct) used across await. C# 13 allows ref struct locals in async methods, but not across an
 // await; the error is reported when the async method is lowered, so GpuMathViewEscapeTests emits this file.
 using System.Threading.Tasks;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 namespace GpuMathViewEscapeAsyncCases;
 

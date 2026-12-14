@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Dialects;
+namespace Kassyi.Curius.Compiler.Dialects;
 
 /// <summary>
-/// Defines the contract for an execution target dialect in the GSharp transpiler (e.g., NVIDIA CUDA, Unreal Engine 5 C++, WebAssembly).
+/// Defines the contract for an execution target dialect in the Curius transpiler (e.g., NVIDIA CUDA, Unreal Engine 5 C++, WebAssembly).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -79,13 +79,13 @@ public interface ITranspilerDialect
 
     /// <summary>
     /// Determines whether <paramref name="typeSymbol"/> is emitted as a dialect-defined type (for
-    /// example <c>float2</c>) rather than as a struct that G# defines itself.
+    /// example <c>float2</c>) rather than as a struct that Curius defines itself.
     /// </summary>
     /// <param name="typeSymbol">The type to check.</param>
     /// <returns><see langword="true"/> if the dialect maps the type; otherwise, <see langword="false"/>.</returns>
     bool IsMappedType(ITypeSymbol typeSymbol);
 
-    /// <summary>Gets the byte size and alignment of <c>GSharpArray&lt;T&gt;</c> on the target device.</summary>
+    /// <summary>Gets the byte size and alignment of <c>CuriusArray&lt;T&gt;</c> on the target device.</summary>
     TypeLayout ArrayViewLayout
     {
         get;

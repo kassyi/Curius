@@ -1,5 +1,5 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A using of a value of a type parameter constrained to IDisposable runs the Dispose of the type argument. The CUDA
 // module does not define that Dispose yet, so the tests read the call graph of the walk, not the module

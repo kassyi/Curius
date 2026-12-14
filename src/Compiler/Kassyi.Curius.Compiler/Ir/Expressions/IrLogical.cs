@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>A short-circuit <c>&amp;&amp;</c> or <c>||</c> of two <see langword="bool"/> operands.</summary>
 /// <param name="isAnd">Whether the operator is <c>&amp;&amp;</c> (otherwise <c>||</c>).</param>

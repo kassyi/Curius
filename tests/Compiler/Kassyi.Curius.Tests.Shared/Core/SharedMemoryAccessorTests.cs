@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Runs <see cref="SharedMemoryAccessorKernels"/> on CUDA and on both CPU paths (#564): a struct whose getter and

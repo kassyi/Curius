@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties of GpuBigIntMath.MultiplyNtt into a result buffer wider than the product, pre-filled with 0xFFFFFFFF:
 // - the low words hold the exact product (BigInteger oracle from the host inputs);
@@ -17,14 +17,14 @@ public sealed class MultiplyNttWideResultTests : IDisposable
     public MultiplyNttWideResultTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;
 
     public void Dispose() => _testWorkspace.Dispose();
 
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/Ntt35ConvolutionLauncher.cs
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/Ntt35ConvolutionLauncher.cs
     // ResolveNtt35Carries without the clear above the product (the launcher cases keep 0xFFFFFFFF there)
     [Theory]
     [MemberData(nameof(WideResultCases.Cases), MemberType = typeof(WideResultCases))]

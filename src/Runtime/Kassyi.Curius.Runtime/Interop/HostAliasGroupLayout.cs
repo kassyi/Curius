@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>One group of overlapping arguments of a launch (<see cref="HostAliasGroups"/>).</summary>
 /// <param name="Length">

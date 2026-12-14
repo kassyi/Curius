@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A library whose device functions and struct members call its device functions: a consumer's call graph sees only the
 // names it calls itself, and the struct members of the library have no record of their own. (A `using` of a library
-// ref struct is GSH0003: its Dispose has no body in the consumer, so it has no case here.)
+// ref struct is CURI0003: its Dispose has no body in the consumer, so it has no case here.)
 namespace SpillSuppressionLibrary
 {
     public struct LibHolder

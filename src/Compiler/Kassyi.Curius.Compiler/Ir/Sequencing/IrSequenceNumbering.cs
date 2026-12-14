@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
+namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>
 /// The sequence temporaries in the order a writer spells their declarations; the index of each is its number
-/// (<c>__gsharp_seq_&lt;n&gt;</c>, counted per method as the syntax path counts them).
+/// (<c>__curius_seq_&lt;n&gt;</c>, counted per method as the syntax path counts them).
 /// </summary>
 /// <remarks>
 /// A declaration takes its number before its initializer is spelled, so the temporaries of a sequence inside an

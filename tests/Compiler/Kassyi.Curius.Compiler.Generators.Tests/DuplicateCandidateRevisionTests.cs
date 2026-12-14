@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text.Json;
 
-namespace Kassyi.GSharp.Compiler.Generators.Tests;
+namespace Kassyi.Curius.Compiler.Generators.Tests;
 
 /// <summary>
 /// The <c>duplicate-candidates</c> mode on a real git history made in a temporary folder: a base, a branch, a main that
@@ -17,7 +17,7 @@ namespace Kassyi.GSharp.Compiler.Generators.Tests;
 [Category(TestCategory.Unit)]
 public class DuplicateCandidateRevisionTests
 {
-    private const string CompilerFolder = "src/Compiler/Kassyi.GSharp.Compiler/";
+    private const string CompilerFolder = "src/Compiler/Kassyi.Curius.Compiler/";
 
     private static readonly string[] s_repositoryLocationVariables =
     [
@@ -29,7 +29,7 @@ public class DuplicateCandidateRevisionTests
     private static Outcome Run(string scenario, bool inheritedGitDir = false)
     {
         var scenarioFolder = RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Compiler.Generators.Tests", "TestCases", "DuplicateRevisions", scenario);
+            "tests", "Compiler", "Kassyi.Curius.Compiler.Generators.Tests", "TestCases", "DuplicateRevisions", scenario);
         var repository = Path.Combine(Path.GetTempPath(), "duplicate-revisions-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(repository);
         try

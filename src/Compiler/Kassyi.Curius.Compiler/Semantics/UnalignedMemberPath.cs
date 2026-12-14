@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Layout;
+using Kassyi.Curius.Compiler.Layout;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// The part of a location (<c>p[i].In.I</c>) that C++ cannot refer to directly: a field that sits at an offset that its

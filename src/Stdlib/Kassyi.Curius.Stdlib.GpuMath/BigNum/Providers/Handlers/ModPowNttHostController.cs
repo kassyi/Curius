@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// Encapsulates the host-orchestrated square-and-multiply algorithm loop for modular exponentiation,
@@ -16,7 +16,7 @@ internal static class ModPowNttHostController
         // 1. Precompute Reciprocal of Modulus (D)
         // One wait for the stream gives the bit length of the modulus and of the exponent: the walk over the exponent
         // stops at its top set bit, so no second read-back (and no second wait) is added to the call.
-        GSharpKernelProvider.Instance.KernelBasicMath.GetBitLengths(
+        CuriusKernelProvider.Instance.KernelBasicMath.GetBitLengths(
             workspace, mod, exp, out var bActualBits, out var exponentBits);
         if (bActualBits == 0)
         {
@@ -56,7 +56,7 @@ internal static class ModPowNttHostController
             CooperativeMegaKernelLauncher.ModPowKernelName,
             smCount: 1);
 
-        GSharpKernelProvider.Instance.KernelAdvancedMath.ExecuteModPowNttMegaKernelPlanned(
+        CuriusKernelProvider.Instance.KernelAdvancedMath.ExecuteModPowNttMegaKernelPlanned(
             workspace,
             baseVal, resultBuffer, mod, reciprocalOfB, exp, in plan,
             n, targetBits,

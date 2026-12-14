@@ -1,15 +1,15 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 using Core;
 using Kernels;
 
 /// <summary>
-/// A <see langword="ref struct"/> representing a pointer/reference to a BigInteger limb array in GPU device or shared memory during G# kernel transpilation.
+/// A <see langword="ref struct"/> representing a pointer/reference to a BigInteger limb array in GPU device or shared memory during Curius kernel transpilation.
 /// </summary>
 /// <param name="data">The underlying 32-bit unsigned integer array buffer.</param>
 /// <remarks>
 /// <para>Overloads C# arithmetic and bitwise operators to allow intuitive syntax (<c>a = b + c</c>) inside GPU kernel code.</para>
-/// <para>During G# compilation, the Roslyn Source Generator intercepts these operator macros and emits optimized device function calls.</para>
+/// <para>During Curius compilation, the Roslyn Source Generator intercepts these operator macros and emits optimized device function calls.</para>
 /// <para><b>Execution Target:</b> GPU device functions and kernels only. Calling these operators on the host throws <see cref="GpuOnlyException"/>.</para>
 /// </remarks>
 [ExcludeFromCodeCoverage]

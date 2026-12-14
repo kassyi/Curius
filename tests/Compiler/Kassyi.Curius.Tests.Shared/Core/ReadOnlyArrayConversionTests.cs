@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 using Xunit;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// A <c>[GpuReadOnly]</c> array has const elements on the device, while C# converts it to every array and span type of

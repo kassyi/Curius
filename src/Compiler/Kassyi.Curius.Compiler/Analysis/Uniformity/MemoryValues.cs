@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The memories that <see cref="MemoryUniformity"/> follows, each a value of the analysis, and what a barrier and the

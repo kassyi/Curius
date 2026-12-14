@@ -1,8 +1,8 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>A struct argument with <c>[GpuReadOnly]</c> array fields, held with const elements on the device.</summary>
 public struct ReadOnlyArrayHolder

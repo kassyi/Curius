@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests;
 
 /// <summary>
 /// Owns a <see cref="GpuKernelLoader.CudaContextScope"/> and a <see cref="GpuWorkspace"/> for test fixtures,
@@ -19,7 +19,7 @@ public sealed class GpuTestWorkspace : IDisposable
     /// <param name="useIsolatedContext">Whether to create an isolated CUDA context for the workspace.</param>
     public GpuTestWorkspace(
         int maxWords,
-        GpuExecutionEngine engine = GpuExecutionEngine.GSharpAot,
+        GpuExecutionEngine engine = GpuExecutionEngine.CuriusAot,
         bool useIsolatedContext = false)
         : this(() => new GpuWorkspace(maxWords, engine, useIsolatedContext))
     {

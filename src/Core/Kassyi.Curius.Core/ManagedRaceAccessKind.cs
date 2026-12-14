@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>What an access site of the managed path does to the memory it names (<see cref="ManagedRaceSite"/>).</summary>
 [EditorBrowsable(EditorBrowsableState.Never)]

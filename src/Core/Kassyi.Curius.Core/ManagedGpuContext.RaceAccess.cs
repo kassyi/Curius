@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 public static partial class ManagedGpuContext
 {
@@ -24,10 +24,10 @@ public static partial class ManagedGpuContext
     /// </summary>
     /// <param name="address">The address of the element or field read.</param>
     /// <param name="size">The size in bytes of what is read.</param>
-    /// <param name="site">The site number of the access (<see cref="__gsharp_race_register_sites"/>).</param>
+    /// <param name="site">The site number of the access (<see cref="__curius_race_register_sites"/>).</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe void __gsharp_race_read(void* address, int size, int site)
+    public static unsafe void __curius_race_read(void* address, int size, int site)
     {
         if (GetActiveRace() is { } race && IsRaceSiteChecked(site))
         {
@@ -40,10 +40,10 @@ public static partial class ManagedGpuContext
     /// </summary>
     /// <param name="address">The address of the element or field written.</param>
     /// <param name="size">The size in bytes of what is written.</param>
-    /// <param name="site">The site number of the access (<see cref="__gsharp_race_register_sites"/>).</param>
+    /// <param name="site">The site number of the access (<see cref="__curius_race_register_sites"/>).</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe void __gsharp_race_write(void* address, int size, int site)
+    public static unsafe void __curius_race_write(void* address, int size, int site)
     {
         if (GetActiveRace() is { } race && IsRaceSiteChecked(site))
         {
@@ -66,10 +66,10 @@ public static partial class ManagedGpuContext
     /// </param>
     /// <param name="operand2">For a compare-and-swap the value it compares with, in the same form; 0 otherwise.</param>
     /// <param name="usesResult">Whether the code uses the value that the operation returns.</param>
-    /// <param name="site">The site number of the access (<see cref="__gsharp_race_register_sites"/>).</param>
+    /// <param name="site">The site number of the access (<see cref="__curius_race_register_sites"/>).</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe void __gsharp_race_atomic(void* address, int size, int family, ulong operand, ulong operand2,
+    public static unsafe void __curius_race_atomic(void* address, int size, int family, ulong operand, ulong operand2,
         bool usesResult, int site)
     {
         if (GetActiveRace() is { } race && IsRaceSiteChecked(site))
@@ -87,7 +87,7 @@ public static partial class ManagedGpuContext
     /// <param name="sites">The sites of the method, in source order.</param>
     /// <returns>The site number of the first entry of <paramref name="sites"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static int __gsharp_race_register_sites(ManagedRaceSite[] sites)
+    public static int __curius_race_register_sites(ManagedRaceSite[] sites)
     {
         // A copy: the caller may change its array afterwards, and the table does not change with it
         var table = (ManagedRaceSite[])sites.Clone();
@@ -142,7 +142,7 @@ public static partial class ManagedGpuContext
     /// the block there. For generated code only.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void __gsharp_race_begin_block()
+    public static void __curius_race_begin_block()
     {
         ManagedRaceTally.Current?.RecordBlockStart();
         BeginRaceBlock(BlockIdxX, BlockIdxY, BlockIdxZ, BlockDimX, BlockDimY, LinearBlockId);
@@ -153,7 +153,7 @@ public static partial class ManagedGpuContext
     /// them; the race detector starts a new epoch of the block there. For generated code only.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void __gsharp_race_barrier()
+    public static void __curius_race_barrier()
     {
         ManagedRaceTally.Current?.RecordBarrierRelease();
         GetActiveRace()?.Barrier();
@@ -161,7 +161,7 @@ public static partial class ManagedGpuContext
 
     /// <summary>
     /// Called by the stack runner each time a block starts running, in every grid phase
-    /// (<see cref="__gsharp_race_begin_block"/>), on the thread of the scheduler, which has not taken the coordinates of
+    /// (<see cref="__curius_race_begin_block"/>), on the thread of the scheduler, which has not taken the coordinates of
     /// the block.
     /// </summary>
     /// <param name="blockX">The x of the block in the grid.</param>
@@ -179,9 +179,9 @@ public static partial class ManagedGpuContext
 
     /// <summary>
     /// Called by the stack runner when a block barrier has released the threads that waited at it
-    /// (<see cref="__gsharp_race_barrier"/>).
+    /// (<see cref="__curius_race_barrier"/>).
     /// </summary>
-    internal static void RaceBarrier() => __gsharp_race_barrier();
+    internal static void RaceBarrier() => __curius_race_barrier();
 
     /// <summary>The place of the access with the site number <paramref name="site"/>, when it is registered.</summary>
     internal static bool TryGetRaceSite(int site, out ManagedRaceSite place)
@@ -212,7 +212,7 @@ public static partial class ManagedGpuContext
     /// <returns>The value of the location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static T __gsharp_race_load<T>(scoped in T location, int site)
+    public static T __curius_race_load<T>(scoped in T location, int site)
         where T : allows ref struct
     {
         ReportRead(in location, site);
@@ -229,7 +229,7 @@ public static partial class ManagedGpuContext
     /// <returns>The same location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ref readonly T __gsharp_race_read_ref<T>(in T location, int site)
+    public static ref readonly T __curius_race_read_ref<T>(in T location, int site)
         where T : allows ref struct
     {
         ReportRead(in location, site);
@@ -248,7 +248,7 @@ public static partial class ManagedGpuContext
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static T __gsharp_race_assign<T>(ref T location, T value, int site)
+    public static T __curius_race_assign<T>(ref T location, T value, int site)
         where T : allows ref struct
     {
         ReportWrite(ref location, site);
@@ -266,7 +266,7 @@ public static partial class ManagedGpuContext
     /// <returns>The same location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ref T __gsharp_race_write_ref<T>(ref T location, int site)
+    public static ref T __curius_race_write_ref<T>(ref T location, int site)
         where T : allows ref struct
     {
         ReportWrite(ref location, site);
@@ -284,7 +284,7 @@ public static partial class ManagedGpuContext
     /// <returns>The same location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ref T __gsharp_race_write_out<T>([UnscopedRef] out T location, int site)
+    public static ref T __curius_race_write_out<T>([UnscopedRef] out T location, int site)
         where T : allows ref struct
     {
         Unsafe.SkipInit(out location);
@@ -302,7 +302,7 @@ public static partial class ManagedGpuContext
     /// <returns>The same location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ref T __gsharp_race_update_ref<T>(ref T location, int site)
+    public static ref T __curius_race_update_ref<T>(ref T location, int site)
         where T : allows ref struct
     {
         ReportRead(in location, site);
@@ -312,7 +312,7 @@ public static partial class ManagedGpuContext
 
     /// <summary>
     /// Reports a read of the target of <c>??=</c>, keeps its address for the report of the write
-    /// (<see cref="__gsharp_race_coalesce_value"/>), and returns the location. For generated code only.
+    /// (<see cref="__curius_race_coalesce_value"/>), and returns the location. For generated code only.
     /// </summary>
     /// <typeparam name="T">The type of the location.</typeparam>
     /// <param name="location">The location, which the caller evaluated once.</param>
@@ -321,7 +321,7 @@ public static partial class ManagedGpuContext
     /// <returns>The same location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref T __gsharp_race_coalesce_target<T>(ref T location, out nint stage, int site)
+    public static unsafe ref T __curius_race_coalesce_target<T>(ref T location, out nint stage, int site)
     {
         ReportRead(in location, site);
         stage = (nint)Unsafe.AsPointer(ref location);
@@ -334,13 +334,13 @@ public static partial class ManagedGpuContext
     /// </summary>
     /// <typeparam name="TLocation">The type of the location, whose size the write has.</typeparam>
     /// <typeparam name="TValue">The type of the value, as the right side of <c>??=</c> has it.</typeparam>
-    /// <param name="stage">The address kept by <see cref="__gsharp_race_coalesce_target"/>.</param>
+    /// <param name="stage">The address kept by <see cref="__curius_race_coalesce_target"/>.</param>
     /// <param name="value">The value, which the caller evaluated once.</param>
     /// <param name="site">The site number of the access.</param>
     /// <returns>The value.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe TValue __gsharp_race_coalesce_value<TLocation, TValue>(nint stage, TValue value, int site)
+    public static unsafe TValue __curius_race_coalesce_value<TLocation, TValue>(nint stage, TValue value, int site)
     {
         ReportWriteAt((void*)stage, Unsafe.SizeOf<TLocation>(), site);
         return value;
@@ -358,7 +358,7 @@ public static partial class ManagedGpuContext
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static T __gsharp_race_store<T>(T[] array, int index, T value, int site)
+    public static T __curius_race_store<T>(T[] array, int index, T value, int site)
     {
         ref var element = ref array[index];
         ReportWrite(ref element, site);
@@ -367,7 +367,7 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
-    /// <see cref="__gsharp_race_store{T}(T[], int, T, int)"/> for an index of a wider type (<see cref="uint"/> or
+    /// <see cref="__curius_race_store{T}(T[], int, T, int)"/> for an index of a wider type (<see cref="uint"/> or
     /// <see cref="long"/>). For generated code only.
     /// </summary>
     /// <typeparam name="T">The element type.</typeparam>
@@ -378,7 +378,7 @@ public static partial class ManagedGpuContext
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static T __gsharp_race_store<T>(T[] array, long index, T value, int site)
+    public static T __curius_race_store<T>(T[] array, long index, T value, int site)
     {
         ref var element = ref array[index];
         ReportWrite(ref element, site);
@@ -400,7 +400,7 @@ public static partial class ManagedGpuContext
     /// <returns>The same location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref T __gsharp_race_atomic_ref<T>(ref T location, int family, ulong operand, bool usesResult,
+    public static unsafe ref T __curius_race_atomic_ref<T>(ref T location, int family, ulong operand, bool usesResult,
         int site, bool negate = false)
         where T : unmanaged
     {
@@ -410,7 +410,7 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
-    /// <see cref="__gsharp_race_atomic_ref{T}"/> for a location passed with <c>in</c> (the <c>ref readonly</c> parameter
+    /// <see cref="__curius_race_atomic_ref{T}"/> for a location passed with <c>in</c> (the <c>ref readonly</c> parameter
     /// of <c>Interlocked.Read</c>), which C# does not let overload it. For generated code only.
     /// </summary>
     /// <typeparam name="T">The type of the location.</typeparam>
@@ -423,7 +423,7 @@ public static partial class ManagedGpuContext
     /// <returns>The same location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref readonly T __gsharp_race_atomic_read<T>(in T location, int family, ulong operand,
+    public static unsafe ref readonly T __curius_race_atomic_read<T>(in T location, int family, ulong operand,
         bool usesResult, int site, bool negate = false)
         where T : unmanaged
     {
@@ -438,7 +438,7 @@ public static partial class ManagedGpuContext
     /// </summary>
     /// <typeparam name="T">The type of the location and the operand.</typeparam>
     /// <param name="location">The location, which the caller evaluated once.</param>
-    /// <param name="operand">The operand, kept by <see cref="__gsharp_race_atomic_first"/>.</param>
+    /// <param name="operand">The operand, kept by <see cref="__curius_race_atomic_first"/>.</param>
     /// <param name="family">The <see cref="ManagedRaceAtomicFamily"/> of the operation, as an integer.</param>
     /// <param name="usesResult">Whether the code uses the value the operation returns.</param>
     /// <param name="site">The site number of the access.</param>
@@ -446,7 +446,7 @@ public static partial class ManagedGpuContext
     /// <returns>The same location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref T __gsharp_race_atomic_at<T>(ref T location, T operand, int family, bool usesResult,
+    public static unsafe ref T __curius_race_atomic_at<T>(ref T location, T operand, int family, bool usesResult,
         int site, bool negate = false)
         where T : unmanaged
     {
@@ -462,15 +462,15 @@ public static partial class ManagedGpuContext
     /// </summary>
     /// <typeparam name="T">The type of the location and the operands.</typeparam>
     /// <param name="location">The location, which the caller evaluated once.</param>
-    /// <param name="first">The operand evaluated first, kept by <see cref="__gsharp_race_atomic_first"/>.</param>
-    /// <param name="second">The operand evaluated second, kept by <see cref="__gsharp_race_atomic_first"/>.</param>
+    /// <param name="first">The operand evaluated first, kept by <see cref="__curius_race_atomic_first"/>.</param>
+    /// <param name="second">The operand evaluated second, kept by <see cref="__curius_race_atomic_first"/>.</param>
     /// <param name="firstIsExpected">Whether the operand evaluated first is the one compared against the location.</param>
     /// <param name="usesResult">Whether the code uses the value the operation returns.</param>
     /// <param name="site">The site number of the access.</param>
     /// <returns>The same location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref T __gsharp_race_atomic_at_compare<T>(ref T location, T first, T second,
+    public static unsafe ref T __curius_race_atomic_at_compare<T>(ref T location, T first, T second,
         bool firstIsExpected, bool usesResult, int site)
         where T : unmanaged
     {
@@ -489,21 +489,21 @@ public static partial class ManagedGpuContext
     /// <returns>The index as a <see cref="long"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static long __gsharp_race_wide_index(ulong index) => checked((long)index);
+    public static long __curius_race_wide_index(ulong index) => checked((long)index);
 
     /// <summary>
-    /// <see cref="__gsharp_race_wide_index(ulong)"/> for an index of type <see cref="nuint"/>. For generated code only.
+    /// <see cref="__curius_race_wide_index(ulong)"/> for an index of type <see cref="nuint"/>. For generated code only.
     /// </summary>
     /// <param name="index">The index, which the caller evaluated in its own context.</param>
     /// <returns>The index as a <see cref="nint"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static nint __gsharp_race_wide_index(nuint index) => checked((nint)index);
+    public static nint __curius_race_wide_index(nuint index) => checked((nint)index);
 
     /// <summary>
     /// Keeps the address of the location of an atomic operation that has operands, which the call reports once its
-    /// operands are evaluated (<see cref="__gsharp_race_atomic_value"/>,
-    /// <see cref="__gsharp_race_atomic_compare"/>), and returns the location. For generated code only.
+    /// operands are evaluated (<see cref="__curius_race_atomic_value"/>,
+    /// <see cref="__curius_race_atomic_compare"/>), and returns the location. For generated code only.
     /// </summary>
     /// <typeparam name="T">The type of the location.</typeparam>
     /// <param name="location">The location, which the caller evaluated once.</param>
@@ -511,7 +511,7 @@ public static partial class ManagedGpuContext
     /// <returns>The same location.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref T __gsharp_race_atomic_stage<T>(ref T location, out nint stage)
+    public static unsafe ref T __curius_race_atomic_stage<T>(ref T location, out nint stage)
         where T : unmanaged
     {
         stage = (nint)Unsafe.AsPointer(ref location);
@@ -523,7 +523,7 @@ public static partial class ManagedGpuContext
     /// the operand. For generated code only.
     /// </summary>
     /// <typeparam name="T">The type of the operand.</typeparam>
-    /// <param name="stage">The address kept by <see cref="__gsharp_race_atomic_stage"/>.</param>
+    /// <param name="stage">The address kept by <see cref="__curius_race_atomic_stage"/>.</param>
     /// <param name="operand">The operand, which the caller evaluated once.</param>
     /// <param name="family">The <see cref="ManagedRaceAtomicFamily"/> of the operation, as an integer.</param>
     /// <param name="usesResult">Whether the code uses the value the operation returns.</param>
@@ -532,7 +532,7 @@ public static partial class ManagedGpuContext
     /// <returns>The operand.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe T __gsharp_race_atomic_value<T>(nint stage, T operand, int family, bool usesResult, int site,
+    public static unsafe T __curius_race_atomic_value<T>(nint stage, T operand, int family, bool usesResult, int site,
         bool negate = false)
         where T : unmanaged
     {
@@ -543,7 +543,7 @@ public static partial class ManagedGpuContext
 
     /// <summary>
     /// Keeps the first operand of a compare-and-swap, so that the call reports once it has evaluated the second one
-    /// (<see cref="__gsharp_race_atomic_compare"/>), and returns it. For generated code only.
+    /// (<see cref="__curius_race_atomic_compare"/>), and returns it. For generated code only.
     /// </summary>
     /// <typeparam name="T">The type of the operand.</typeparam>
     /// <param name="value">The operand, which the caller evaluated once.</param>
@@ -551,7 +551,7 @@ public static partial class ManagedGpuContext
     /// <returns>The operand.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static T __gsharp_race_atomic_first<T>(T value, out T first)
+    public static T __curius_race_atomic_first<T>(T value, out T first)
         where T : unmanaged
     {
         first = value;
@@ -563,8 +563,8 @@ public static partial class ManagedGpuContext
     /// evaluated, and returns the second one. For generated code only.
     /// </summary>
     /// <typeparam name="T">The type of the operands.</typeparam>
-    /// <param name="stage">The address kept by <see cref="__gsharp_race_atomic_stage"/>.</param>
-    /// <param name="first">The first operand of the call, kept by <see cref="__gsharp_race_atomic_first"/>.</param>
+    /// <param name="stage">The address kept by <see cref="__curius_race_atomic_stage"/>.</param>
+    /// <param name="first">The first operand of the call, kept by <see cref="__curius_race_atomic_first"/>.</param>
     /// <param name="second">The second operand of the call, which the caller evaluated once.</param>
     /// <param name="firstIsExpected">
     /// Whether the first operand is the one compared against the location (<c>Gpu.AtomicCAS</c>), not the one stored
@@ -575,7 +575,7 @@ public static partial class ManagedGpuContext
     /// <returns>The second operand.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe T __gsharp_race_atomic_compare<T>(nint stage, T first, T second, bool firstIsExpected,
+    public static unsafe T __curius_race_atomic_compare<T>(nint stage, T first, T second, bool firstIsExpected,
         bool usesResult, int site)
         where T : unmanaged
     {
@@ -618,7 +618,7 @@ public static partial class ManagedGpuContext
             tally.Record(new ManagedRaceReport(ManagedRaceAccessKind.Read, (nint)address, size, default, 0, 0, false, site));
         }
 
-        __gsharp_race_read(address, size, site);
+        __curius_race_read(address, size, site);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -634,7 +634,7 @@ public static partial class ManagedGpuContext
             tally.Record(new ManagedRaceReport(ManagedRaceAccessKind.Write, (nint)address, size, default, 0, 0, false, site));
         }
 
-        __gsharp_race_write(address, size, site);
+        __curius_race_write(address, size, site);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -647,6 +647,6 @@ public static partial class ManagedGpuContext
                 (ManagedRaceAtomicFamily)family, operand, operand2, usesResult, site));
         }
 
-        __gsharp_race_atomic(address, size, family, operand, operand2, usesResult, site);
+        __curius_race_atomic(address, size, family, operand, operand2, usesResult, site);
     }
 }

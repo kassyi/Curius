@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>A constant that is written as its value, in the type C# gives it where it is used.</summary>
 /// <param name="Type">The type C# gives the constant where it is used.</param>

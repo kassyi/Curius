@@ -1,11 +1,11 @@
 #nullable enable
 using System.Linq;
 using Microsoft.CodeAnalysis;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared;
 
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler.Managed;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler.Managed;
 
 [Category(TestCategory.Compiler)]
 public class ManagedCallFormsTests

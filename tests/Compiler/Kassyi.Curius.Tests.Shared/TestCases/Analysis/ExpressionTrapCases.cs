@@ -1,6 +1,6 @@
 // The body of each method of Traps is the expression that ExpressionTrapsTests classifies; the bodies of Chains are the
 // fused StackLinq chains whose range stages it counts
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
 namespace ExpressionTrapCases;

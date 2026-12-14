@@ -1,13 +1,13 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
-/// The parameters that G# appends to the native signature of a kernel after the user's parameters, in this order: the
+/// The parameters that Curius appends to the native signature of a kernel after the user's parameters, in this order: the
 /// pointer to the result buffer of a kernel that returns a value, the scratch of a grid aggregate of
 /// <c>AsParallel()</c> (CUDA), and the epoch of the launch (CUDA).
 /// </summary>
 /// <remarks>
 /// <see cref="MethodSignatureTranspiler"/> writes them from this value, and the check of the CUDA parameter space
-/// (GSH0064) counts them from it, so the two agree on what the kernel takes.
+/// (CURI0064) counts them from it, so the two agree on what the kernel takes.
 /// </remarks>
 /// <param name="ResultBuffer">Whether the kernel takes the pointer to its result buffer.</param>
 /// <param name="GridScratch">Whether the kernel takes the scratch of a grid aggregate.</param>

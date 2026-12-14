@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>A reason why a node of the declaration has no faithful closed copy.</summary>
 /// <param name="NodeIndex">The position of the node in <see cref="CopyNodeIndex.List"/> of the declaration.</param>

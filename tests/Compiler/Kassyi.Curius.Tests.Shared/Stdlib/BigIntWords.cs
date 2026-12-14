@@ -1,7 +1,7 @@
 #nullable enable
 using System.Numerics;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
 /// <summary>Converts between 32-bit words, least significant first, and <see cref="BigInteger"/>.</summary>
 internal static class BigIntWords

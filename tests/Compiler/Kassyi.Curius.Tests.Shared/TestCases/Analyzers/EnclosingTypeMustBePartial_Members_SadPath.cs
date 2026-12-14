@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
 // An operator, an accessor and a member of an extension block that are device functions are methods of their type too
 public class NonPartialOperatorClass

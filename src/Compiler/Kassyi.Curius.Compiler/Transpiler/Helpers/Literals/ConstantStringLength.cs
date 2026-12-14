@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Literals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Literals;
 
 /// <summary>
 /// Writes the <c>Length</c> of a constant string (<c>nameof(T).Length</c>, <c>"abc".Length</c>, the <c>Length</c> of a
@@ -6,17 +6,17 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Literals;
 /// </summary>
 /// <remarks>
 /// The <c>Length</c> of a constant that is <see langword="null"/> throws <see cref="NullReferenceException"/> in C#,
-/// which is known at compile time; it is a failure (GSH0003, as the semantics charter treats certain undefined
+/// which is known at compile time; it is a failure (CURI0003, as the semantics charter treats certain undefined
 /// behavior), never the length of a null pointer.
 /// </remarks>
 internal static class ConstantStringLength
 {
-    /// <summary>The GSH0003 text for the <c>Length</c> of a constant string that is <see langword="null"/>.</summary>
+    /// <summary>The CURI0003 text for the <c>Length</c> of a constant string that is <see langword="null"/>.</summary>
     public const string NullConstant = "Length of a null constant string (it throws NullReferenceException)";
 
     /// <summary>
     /// Writes <paramref name="node"/>, a member access of <paramref name="symbol"/>, when it is the <c>Length</c> of a
-    /// constant string: its value, or the placeholder with GSH0003 for a <see langword="null"/> constant.
+    /// constant string: its value, or the placeholder with CURI0003 for a <see langword="null"/> constant.
     /// </summary>
     /// <returns>Whether <paramref name="node"/> is such a <c>Length</c> and was written.</returns>
     public static bool TryAppend(MemberAccessExpressionSyntax node, ISymbol? symbol, ref TranspileContext context)
@@ -33,7 +33,7 @@ internal static class ConstantStringLength
 
         if (constant.Value is not string text)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, NullConstant);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, NullConstant);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return true;
         }

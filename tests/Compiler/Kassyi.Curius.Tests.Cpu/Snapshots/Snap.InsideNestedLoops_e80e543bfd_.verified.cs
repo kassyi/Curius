@@ -6,9 +6,9 @@
     {
         for (int offset = 1; offset < 32; offset <<= 1)
         {
-            var __gsharp_arg_temp_0 = offset + outer;
-            var __gsharp_warp_temp_1 = Warp.ShuffleSync(mask, value, __gsharp_arg_temp_0);
-            value += __gsharp_warp_temp_1;
+            var __curius_arg_temp_0 = offset + outer;
+            var __curius_warp_temp_1 = Warp.ShuffleSync(mask, value, __curius_arg_temp_0);
+            value += __curius_warp_temp_1;
         }
     }
 }

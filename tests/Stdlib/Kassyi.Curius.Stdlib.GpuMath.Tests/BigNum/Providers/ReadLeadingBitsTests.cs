@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 /// <summary>
 /// <see cref="IGpuBasicMathProvider.ReadLeadingBits"/> of the GPU and the CPU provider against <see cref="BigInteger"/>.
@@ -32,9 +32,9 @@ public class ReadLeadingBitsTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
-        AssertLeadingBits(GSharpKernelProvider.Instance, workspace, bitLength, words);
+        AssertLeadingBits(CuriusKernelProvider.Instance, workspace, bitLength, words);
     }
 
     // The CPU provider (used in CPU fallback mode) gives the same values.
@@ -49,7 +49,7 @@ public class ReadLeadingBitsTests
         GpuKernelLoader.ForceCpuFallback = true;
         try
         {
-            using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+            using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
             AssertLeadingBits(CSharpCpuBigIntProvider.Instance, workspace, bitLength, words);
         }

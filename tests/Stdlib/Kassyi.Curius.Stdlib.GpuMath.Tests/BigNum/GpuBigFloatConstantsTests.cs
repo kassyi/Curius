@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Constants;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Constants;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Tests of the host-side ln 2 constant (<see cref="GpuBigFloatConstants"/>) against the independent interval oracle.

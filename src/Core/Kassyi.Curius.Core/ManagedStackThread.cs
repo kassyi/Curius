@@ -1,6 +1,6 @@
 using System.Runtime.ExceptionServices;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 #pragma warning disable SA1402 // Internal stack-thread transport types live together for Core/Runtime visibility
 // One OS thread that runs one GPU thread of a block at a time. Only the scheduler and the thread itself touch it, and
@@ -601,5 +601,5 @@ internal sealed class ManagedWorkerSignal
 }
 
 internal sealed class ManagedLaunchCancelledException()
-    : Exception("G#: the launch ended while this GPU thread waited at a block barrier or a warp collective");
+    : Exception("Curius: the launch ended while this GPU thread waited at a block barrier or a warp collective");
 #pragma warning restore SA1402

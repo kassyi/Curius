@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Decisions;
 
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>An expression: a node with a type, a value category and possibly a constant value.</summary>
 /// <param name="type">The type of the value.</param>

@@ -2,11 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
-using K = Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels;
+using K = Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderReceiverDifferentialKernels;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// The receiver of a location or of a call that C# evaluates before a split point (#991), on the CPU paths and CUDA:

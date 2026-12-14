@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Represents an opaque warp-distributed Tensor Core accumulator fragment for matrices C and D of dimension

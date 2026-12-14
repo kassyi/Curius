@@ -1,11 +1,11 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
-using K = Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderDifferentialKernels;
+using K = Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderDifferentialKernels;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Operands that C# evaluates before a split point (#991, #1535, #1256), and the locations it checks before it, on the

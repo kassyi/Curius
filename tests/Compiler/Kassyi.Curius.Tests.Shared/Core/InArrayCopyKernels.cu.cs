@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Kernels that write to an argument whose writes the CUDA launcher never copies back: an <c>[In]</c> array and a

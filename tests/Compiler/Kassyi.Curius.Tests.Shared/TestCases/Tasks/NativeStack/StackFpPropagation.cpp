@@ -33,35 +33,35 @@ void ProbeFpInheritance(
         __asm__ __volatile__("stmxcsr %0\n\tfnstcw %1" : "=m"(mx), "=m"(fc));
         beforeMxcsr[tid] = mx;
         beforeFcw[tid] = fc;
-        __gsharp_stack_barrier();
+        __curius_stack_barrier();
         __asm__ __volatile__("stmxcsr %0\n\tfnstcw %1" : "=m"(mx), "=m"(fc));
         afterMxcsr[tid] = mx;
         afterFcw[tid] = fc;
     };
 
-    __gsharp_stack_pool stacks;
-    __gsharp_stack_block block(stacks, Threads, body);
-    __gsharp_stack_thread* contexts = block.threads.data();
+    __curius_stack_pool stacks;
+    __curius_stack_block block(stacks, Threads, body);
+    __curius_stack_thread* contexts = block.threads.data();
     bool anyActive = true;
     while (anyActive) {
         anyActive = false;
         for (uint32_t t = 0; t < Threads; ++t) {
-            if (contexts[t].__gsharp_state != -1 &&
-                !contexts[t].__gsharp_yielded_for_block_barrier &&
-                !contexts[t].__gsharp_yielded_for_grid_sync) {
-                __gsharp_set_thread_idx(t, 0, 0, 0, 0, 0, Threads, 1, 1, 1, 1, 1);
-                __gsharp_stack_resume(contexts[t]);
-                if (contexts[t].__gsharp_state != -1 &&
-                    !contexts[t].__gsharp_yielded_for_block_barrier &&
-                    !contexts[t].__gsharp_yielded_for_grid_sync) {
+            if (contexts[t].__curius_state != -1 &&
+                !contexts[t].__curius_yielded_for_block_barrier &&
+                !contexts[t].__curius_yielded_for_grid_sync) {
+                __curius_set_thread_idx(t, 0, 0, 0, 0, 0, Threads, 1, 1, 1, 1, 1);
+                __curius_stack_resume(contexts[t]);
+                if (contexts[t].__curius_state != -1 &&
+                    !contexts[t].__curius_yielded_for_block_barrier &&
+                    !contexts[t].__curius_yielded_for_grid_sync) {
                     anyActive = true;
                 }
             }
         }
         if (!anyActive) {
             for (uint32_t t = 0; t < Threads; ++t) {
-                if (contexts[t].__gsharp_yielded_for_block_barrier) {
-                    contexts[t].__gsharp_yielded_for_block_barrier = false;
+                if (contexts[t].__curius_yielded_for_block_barrier) {
+                    contexts[t].__curius_yielded_for_block_barrier = false;
                     anyActive = true;
                 }
             }

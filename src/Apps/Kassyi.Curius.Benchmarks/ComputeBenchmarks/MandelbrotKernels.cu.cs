@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 #pragma warning disable SA1402 // Parameter structs must live in the .cu.cs file for single-file snapshot compilation
 public struct MandelbrotDimensions

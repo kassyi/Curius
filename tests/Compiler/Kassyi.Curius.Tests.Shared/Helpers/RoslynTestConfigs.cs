@@ -2,7 +2,7 @@
 #pragma warning disable RS0030 // Do not use banned APIs
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>Base fluent assertion helper for Roslyn Generator and Diagnostic Analyzer testing against source files.</summary>
 public abstract class DiagnosticTestConfigBase<TSelf>
@@ -158,7 +158,7 @@ internal sealed class TestAnalyzerConfigOptions : AnalyzerConfigOptions
     public override bool TryGetValue(string key, out string? value)
 #pragma warning restore CS8765
     {
-        if (key == "build_property.GSharpTargetDialect")
+        if (key == "build_property.CuriusTargetDialect")
         {
             value = _targetDialect;
             return true;
@@ -170,7 +170,7 @@ internal sealed class TestAnalyzerConfigOptions : AnalyzerConfigOptions
         }
 
         // The snapshots read the C++ through the Source constants, which the generator emits only on request.
-        if (key == "build_property.GSharpEmitSource")
+        if (key == "build_property.CuriusEmitSource")
         {
             value = "true";
             return true;

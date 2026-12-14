@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>Memory that a call may write, as <see cref="MemoryUniformity"/> records it.</summary>
 /// <param name="Kind">How the call reaches the memory.</param>

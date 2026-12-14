@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>A thread-variant branch of a body (<see cref="UniformityAnalysis.GetDivergentBranches"/>).</summary>
 /// <param name="Condition">The syntax of its condition.</param>

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>How a cast to a delegate type is written (<see cref="DelegateCasts.Plan"/>).</summary>
 internal enum DelegateCastForm

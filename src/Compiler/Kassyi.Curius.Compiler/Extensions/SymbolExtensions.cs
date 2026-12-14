@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 /// <summary>Provides zero-allocation extension methods for Roslyn symbol inspections and namespace matching.</summary>
 internal static class SymbolExtensions
@@ -217,7 +217,7 @@ internal static class SymbolExtensions
         {
             Name: "Core",
             ContainingNamespace:
-            { Name: "GSharp", ContainingNamespace: { Name: "Kassyi", ContainingNamespace.IsGlobalNamespace: true } }
+            { Name: "Curius", ContainingNamespace: { Name: "Kassyi", ContainingNamespace.IsGlobalNamespace: true } }
         };
 
     /// <summary>
@@ -243,7 +243,7 @@ internal static class SymbolExtensions
             return true;
         }
 
-        // Kassyi.GSharp.Core Vector Types
+        // Kassyi.Curius.Core Vector Types
         if (typeSymbol.ContainingNamespace.IsCoreNamespace())
         {
             return typeSymbol.Name switch
@@ -262,7 +262,7 @@ internal static class SymbolExtensions
     }
 
     /// <summary>
-    /// Checks whether the type is Kassyi.GSharp.Core.SharedMemory&lt;T&gt;.
+    /// Checks whether the type is Kassyi.Curius.Core.SharedMemory&lt;T&gt;.
     /// </summary>
     public static bool IsSharedMemoryType(
         [NotNullWhen(true)] this ITypeSymbol? type) =>
@@ -270,7 +270,7 @@ internal static class SymbolExtensions
 
     /// <summary>
     /// Checks whether the type is one of the WMMA fragment types (<c>WmmaMatrixA&lt;...&gt;</c>,
-    /// <c>WmmaMatrixB&lt;...&gt;</c>, or <c>WmmaAccumulator&lt;...&gt;</c>) in <c>Kassyi.GSharp.Core</c>.
+    /// <c>WmmaMatrixB&lt;...&gt;</c>, or <c>WmmaAccumulator&lt;...&gt;</c>) in <c>Kassyi.Curius.Core</c>.
     /// Fragment types are opaque warp-distributed register tiles that are emitted as special WMMA fragment
     /// declarations; they can be used only as locals (of kernels and device functions) and as device function
     /// parameters.
@@ -285,7 +285,7 @@ internal static class SymbolExtensions
         } && type.ContainingNamespace.IsCoreNamespace();
 
     /// <summary>
-    /// Checks whether the type is a WMMA shape or layout marker of <c>Kassyi.GSharp.Core</c>: one of the interfaces
+    /// Checks whether the type is a WMMA shape or layout marker of <c>Kassyi.Curius.Core</c>: one of the interfaces
     /// <c>IWmmaShape</c> and <c>IWmmaLayout</c>, or a type of Core that implements one of them (<c>WmmaM16N16K16</c>,
     /// <c>WmmaRowMajor</c>, ...). Marker types carry no data and are only type arguments that choose the shape and
     /// the layout, so they are never emitted as values. A type outside Core that implements one of the interfaces is

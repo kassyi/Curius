@@ -2,9 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.NativeApi;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// The registry of <see cref="KnownDivergence"/> entries that <see cref="DifferentialRunner.Run"/> applies to every
@@ -15,7 +15,7 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 public static class KnownDivergences
 {
     /// <summary>The manifest resource name of <c>KnownDivergences.yaml</c>.</summary>
-    internal const string ResourceName = "Kassyi.GSharp.Tests.Shared.Differential.KnownDivergences.yaml";
+    internal const string ResourceName = "Kassyi.Curius.Tests.Shared.Differential.KnownDivergences.yaml";
 
     private static readonly KnownDivergenceList s_list = Load();
 

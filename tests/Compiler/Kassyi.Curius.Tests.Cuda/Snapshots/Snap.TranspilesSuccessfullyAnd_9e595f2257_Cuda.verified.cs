@@ -1,18 +1,18 @@
-﻿#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e__
-#define __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e__
-struct __gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e
+﻿#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e
 {
-int __gsharp_mb_First;
-int __gsharp_mb_Second;
+int __curius_mb_First;
+int __curius_mb_Second;
 }
 ;
-static_assert(sizeof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e)==8,"Kassyi.GSharp.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>: size");
-static_assert(alignof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e)==4,"Kassyi.GSharp.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>: alignment");
-static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e,__gsharp_mb_First)==0,"Kassyi.GSharp.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>.First: offset");
-static_assert(offsetof(__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e,__gsharp_mb_Second)==4,"Kassyi.GSharp.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>.Second: offset");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e)==8,"Kassyi.Curius.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>: size");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e)==4,"Kassyi.Curius.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>: alignment");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e,__curius_mb_First)==0,"Kassyi.Curius.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>.First: offset");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e,__curius_mb_Second)==4,"Kassyi.Curius.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>.Second: offset");
 #endif
-extern "C" __global__ void __gsharp_k_Kassyi__GSharp__Tests__Shared__Syntax__StringsAndAttributesTarget__GenericStruct(GSharpArray<__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e> __gsharp_id_0_items, GSharpArray<int> __gsharp_id_1_output, unsigned int __gsharp_epoch){
-__gsharp_launch_epoch = __gsharp_epoch;
-__gsharp_ty_Kassyi__GSharp__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e __gsharp_id_2_p = __gsharp_array_at(__gsharp_id_0_items, 0, "G#: a null array is read at StringsAndAttributesTests.cs(45,35)");
-__gsharp_array_at(__gsharp_id_1_output, 0, "G#: a null array is read at StringsAndAttributesTests.cs(46,9)")=__gsharp_add_i32(__gsharp_id_2_p.__gsharp_mb_First,__gsharp_id_2_p.__gsharp_mb_Second);
+extern "C" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__StringsAndAttributesTarget__GenericStruct(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e> __curius_id_0_items, CuriusArray<int> __curius_id_1_output, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e __curius_id_2_p = __curius_array_at(__curius_id_0_items, 0, "Curius: a null array is read at StringsAndAttributesTests.cs(45,35)");
+__curius_array_at(__curius_id_1_output, 0, "Curius: a null array is read at StringsAndAttributesTests.cs(46,9)")=__curius_add_i32(__curius_id_2_p.__curius_mb_First,__curius_id_2_p.__curius_mb_Second);
 }

@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Core.Qualification;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Core.Qualification;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Locals of a <c>Gpu.GridStrideLoop</c>, <c>Gpu.ForUnroll</c> or <c>Gpu.SingleThread</c> lambda that shadow a local

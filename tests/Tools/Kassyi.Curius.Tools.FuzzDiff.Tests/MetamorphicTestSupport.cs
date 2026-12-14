@@ -1,11 +1,11 @@
 #nullable enable
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Reads the kernel sources under <c>TestCases/Metamorphic</c> and checks that a rewritten kernel still compiles
@@ -17,7 +17,7 @@ internal static class MetamorphicTestSupport
     internal static string ReadTestCase(string fileName) => TestCaseFiles.Read("Metamorphic", fileName);
 
     /// <summary>
-    /// Asserts that <paramref name="afterSource"/> builds without G# diagnostics on both dialects and that the kernel
+    /// Asserts that <paramref name="afterSource"/> builds without Curius diagnostics on both dialects and that the kernel
     /// <paramref name="methodName"/> writes the same checksums as in <paramref name="beforeSource"/>.
     /// </summary>
     internal static void AssertCompilesAndMatchesRuntime(
@@ -34,8 +34,8 @@ internal static class MetamorphicTestSupport
         var beforeAsm = FuzzTestCompilationHelper.CompileToInMemoryAssembly($"{className}_Before_{uniqueTag}", beforeSource);
         var afterAsm = FuzzTestCompilationHelper.CompileToInMemoryAssembly($"{className}_After_{uniqueTag}", afterSource);
 
-        var beforeType = beforeAsm.GetType($"Kassyi.GSharp.Tests.Shared.Differential.{className}");
-        var afterType = afterAsm.GetType($"Kassyi.GSharp.Tests.Shared.Differential.{className}");
+        var beforeType = beforeAsm.GetType($"Kassyi.Curius.Tests.Shared.Differential.{className}");
+        var afterType = afterAsm.GetType($"Kassyi.Curius.Tests.Shared.Differential.{className}");
         Assert.NotNull(beforeType);
         Assert.NotNull(afterType);
 
@@ -91,7 +91,7 @@ internal static class MetamorphicTestSupport
     }
 
     /// <summary>
-    /// Asserts that the G# generator and the kernel analyzers report no error or warning for <paramref name="source"/>
+    /// Asserts that the Curius generator and the kernel analyzers report no error or warning for <paramref name="source"/>
     /// built for <paramref name="dialect"/> (<c>Cpu</c> or <c>Cuda</c>), and that the generated output compiles.
     /// </summary>
     internal static void VerifyZeroGeneratorAndAnalyzerDiagnostics(string source, string dialect)
@@ -128,10 +128,10 @@ internal static class MetamorphicTestSupport
         var analyzerDiags = withAnalyzers.GetAnalyzerDiagnosticsAsync().GetAwaiter().GetResult();
         foreach (var d in analyzerDiags)
         {
-            if (d.Id.StartsWith("GSH", StringComparison.Ordinal) &&
+            if (d.Id.StartsWith("CURI", StringComparison.Ordinal) &&
                 d.Severity is DiagnosticSeverity.Error or DiagnosticSeverity.Warning)
             {
-                Assert.Fail($"Unexpected G# analyzer diagnostic ({dialect}): {d}");
+                Assert.Fail($"Unexpected Curius analyzer diagnostic ({dialect}): {d}");
             }
         }
     }

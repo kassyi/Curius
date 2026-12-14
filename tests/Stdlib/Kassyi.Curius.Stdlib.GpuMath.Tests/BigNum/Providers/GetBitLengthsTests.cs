@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 /// <summary>
 /// <see cref="KernelBasicMathHandler.GetBitLengths"/>: the bit lengths of two operands from one wait for the stream.
@@ -40,11 +40,11 @@ public class GetBitLengthsTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         using var first = new GpuBigUInt(workspace, ToWords(Value(firstBits, 1), firstWords));
         using var second = new GpuBigUInt(workspace, ToWords(Value(secondBits, 2), secondWords));
 
-        GSharpKernelProvider.Instance.KernelBasicMath.GetBitLengths(
+        CuriusKernelProvider.Instance.KernelBasicMath.GetBitLengths(
             workspace, first, second, out var actualFirst, out var actualSecond);
 
         Assert.Equal(firstBits, actualFirst);
@@ -90,10 +90,10 @@ public class GetBitLengthsTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         using var operand = new GpuBigUInt(workspace, ToWords(Value(bitLength, 4), words));
 
-        var provider = GSharpKernelProvider.Instance.KernelBasicMath;
+        var provider = CuriusKernelProvider.Instance.KernelBasicMath;
 
         Assert.Equal(bitLength, provider.GetBitLength(workspace, operand));
         Assert.Equal(bitLength, provider.GetWideBitLength(workspace, operand));
@@ -118,7 +118,7 @@ public class GetBitLengthsTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var exponentWords = ToWords(Value(bitLength, 3), words);
         using var exponent = new GpuBigUInt(workspace, exponentWords);
 

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // Valid C#: G<int> holds arrays of G<M>, another construction that does not grow; M holds a multidimensional array
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

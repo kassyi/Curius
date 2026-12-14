@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// A factory builder facilitating C# 12 Collection Expression construction for <see cref="GpuBigUInt{TSize}"/>.

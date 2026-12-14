@@ -1,14 +1,14 @@
-using Kassyi.GSharp.Compiler.Transpiler.Helpers;
-using Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+using Kassyi.Curius.Compiler.Transpiler.Helpers;
+using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Derives the C++ name of every user declaration from its symbol, so that declarations and references always agree and
-/// no user name can collide with a C++ keyword, a CUDA built-in, a macro or a name that G# emits itself.
+/// no user name can collide with a C++ keyword, a CUDA built-in, a macro or a name that Curius emits itself.
 /// </summary>
 /// <remarks>
-/// GSH0055 rejects <c>__</c> in user identifiers, so names under the <c>__gsharp_</c> families cannot be produced by
+/// CURI0055 rejects <c>__</c> in user identifiers, so names under the <c>__curius_</c> families cannot be produced by
 /// user code. Function-scope names carry the declaration ordinal so that distinct symbols with the same name stay
 /// distinct even when lowering flattens their scopes.
 /// </remarks>
@@ -102,7 +102,7 @@ internal static class CppNameResolver
 
     /// <summary>
     /// Whether a reference to <paramref name="parameter"/> reads the struct member that holds a captured primary
-    /// constructor parameter (<c>__gsharp_mb_a</c>) rather than the parameter itself.
+    /// constructor parameter (<c>__curius_mb_a</c>) rather than the parameter itself.
     /// </summary>
     /// <remarks>
     /// Only the primary constructor sees the parameter; it is emitted as a factory function
@@ -119,7 +119,7 @@ internal static class CppNameResolver
 
     /// <summary>
     /// Writes <paramref name="name"/>. A name that contains a character outside ASCII is written in the escaped family
-    /// of its kind (<see cref="GSharpInternalNames.Renamed.EscapedIdentifierPrefix"/> and the others) with its body
+    /// of its kind (<see cref="CuriusInternalNames.Renamed.EscapedIdentifierPrefix"/> and the others) with its body
     /// escaped, because the code page that MSVC and nvcc read a source file in is not UTF-8 on every machine; a name of
     /// ASCII characters only is written as it always was.
     /// </summary>
@@ -133,16 +133,16 @@ internal static class CppNameResolver
                 if (name.Region > 0)
                 {
                     writer.Append(escaped
-                            ? GSharpInternalNames.Renamed.EscapedInlinedIdentifierPrefix
-                            : GSharpInternalNames.Renamed.InlinedIdentifierPrefix)
+                            ? CuriusInternalNames.Renamed.EscapedInlinedIdentifierPrefix
+                            : CuriusInternalNames.Renamed.InlinedIdentifierPrefix)
                         .Append(name.Region)
                         .Append('_');
                 }
                 else
                 {
                     writer.Append(escaped
-                        ? GSharpInternalNames.Renamed.EscapedIdentifierPrefix
-                        : GSharpInternalNames.Renamed.IdentifierPrefix);
+                        ? CuriusInternalNames.Renamed.EscapedIdentifierPrefix
+                        : CuriusInternalNames.Renamed.IdentifierPrefix);
                 }
 
                 if (name.Ordinal >= 0)
@@ -153,19 +153,19 @@ internal static class CppNameResolver
                 break;
             case CppNameKind.Member:
                 writer.Append(escaped
-                    ? GSharpInternalNames.Renamed.EscapedMemberPrefix
-                    : GSharpInternalNames.Renamed.MemberPrefix);
+                    ? CuriusInternalNames.Renamed.EscapedMemberPrefix
+                    : CuriusInternalNames.Renamed.MemberPrefix);
                 break;
             case CppNameKind.BackingField:
                 writer.Append(escaped
-                    ? GSharpInternalNames.Renamed.EscapedBackingFieldPrefix
-                    : GSharpInternalNames.Renamed.BackingFieldPrefix);
+                    ? CuriusInternalNames.Renamed.EscapedBackingFieldPrefix
+                    : CuriusInternalNames.Renamed.BackingFieldPrefix);
                 break;
         }
 
         if (escaped)
         {
-            GSharpNameEncoding.AppendEscapedName(writer, name.Name);
+            CuriusNameEncoding.AppendEscapedName(writer, name.Name);
         }
         else
         {
@@ -189,7 +189,7 @@ internal static class CppNameResolver
     }
 
     /// <summary>
-    /// Whether <paramref name="method"/> is a <c>[GpuDeviceFunction]</c> that G# emits as a global C++ function, rather
+    /// Whether <paramref name="method"/> is a <c>[GpuDeviceFunction]</c> that Curius emits as a global C++ function, rather
     /// than an intrinsic that the dialect maps to a built-in.
     /// </summary>
     public static bool IsEmittedDeviceFunction(IMethodSymbol method, ITranspilerDialect dialect) =>

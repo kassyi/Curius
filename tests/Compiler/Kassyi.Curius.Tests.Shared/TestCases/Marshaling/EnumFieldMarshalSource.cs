@@ -1,6 +1,6 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace EnumFields;
 
@@ -41,7 +41,7 @@ public struct Triple
     private int _element;
 }
 
-// A private enum cannot be named by the launcher: the launch is refused (GSH0108) and no marshal method is written
+// A private enum cannot be named by the launcher: the launch is refused (CURI0108) and no marshal method is written
 public struct HiddenJob
 {
     private enum Level { Low, High }

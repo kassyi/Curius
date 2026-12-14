@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.DeviceLibrary;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // A kernel class that derives from LibFrameBase in another assembly and calls its protected suspending device function,
 // whose managed frame is private to LibFrameBase and is run through its protected entries (#1991)

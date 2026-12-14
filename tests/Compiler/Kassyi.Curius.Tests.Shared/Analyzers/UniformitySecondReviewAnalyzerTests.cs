@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
 /// Shapes that the second review of the barrier uniformity analysis (#772) found misjudged: exit-only guards followed by
@@ -17,17 +17,17 @@ public class UniformitySecondReviewAnalyzerTests : TranspilerTestBase
         var actual = await RunAsync("Analyzers/BarrierUsage/GuardThenUniformKernels.cu.cs");
 
         // 14 / 32 / 51 / 68: guards whose threads only leave, before a uniform if, a uniform loop and a uniform if/else
-        // with barriers (GSH0084 at the guard, nothing at the barriers). 91: a barrier under a divergent if, whose
+        // with barriers (CURI0084 at the guard, nothing at the barriers). 91: a barrier under a divergent if, whose
         // skipping threads wait at the barrier of a later uniform if. 115: a barrier after a guard that continues a
         // uniform loop, whose threads wait at the barrier of the next iteration
         Assert.Equal(
             [
-                (GSharpDiagnostics.BarrierAfterDivergentExit.Id, 14, 13, 14, 35),
-                (GSharpDiagnostics.BarrierAfterDivergentExit.Id, 32, 13, 32, 35),
-                (GSharpDiagnostics.BarrierAfterDivergentExit.Id, 51, 13, 51, 35),
-                (GSharpDiagnostics.BarrierAfterDivergentExit.Id, 68, 13, 68, 35),
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 91, 13, 91, 30),
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 115, 17, 115, 34)
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 14, 13, 14, 35),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 32, 13, 32, 35),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 51, 13, 51, 35),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 68, 13, 68, 35),
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 91, 13, 91, 30),
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 115, 17, 115, 34)
             ],
             actual);
     }
@@ -42,7 +42,7 @@ public class UniformitySecondReviewAnalyzerTests : TranspilerTestBase
         // after a switch on a uniform value (39) are reached by every thread: the discard arm always matches
         Assert.Equal(
             [
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 22, 13, 22, 30)
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 22, 13, 22, 30)
             ],
             actual);
     }
@@ -57,8 +57,8 @@ public class UniformitySecondReviewAnalyzerTests : TranspilerTestBase
         // call that reaches only a block barrier under the same branch (46) does not diverge
         Assert.Equal(
             [
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 21, 13, 21, 29),
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 27, 13, 27, 27)
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 21, 13, 21, 29),
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 27, 13, 27, 27)
             ],
             actual);
     }
@@ -73,8 +73,8 @@ public class UniformitySecondReviewAnalyzerTests : TranspilerTestBase
         // parameter
         Assert.Equal(
             [
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 28, 13, 28, 30),
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 48, 13, 48, 30)
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 28, 13, 28, 30),
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 48, 13, 48, 30)
             ],
             actual);
     }

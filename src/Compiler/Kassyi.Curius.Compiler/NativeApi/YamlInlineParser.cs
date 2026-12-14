@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Parses the text of one line of the YAML subset of <see cref="YamlSubsetParser"/> after its indentation: flow

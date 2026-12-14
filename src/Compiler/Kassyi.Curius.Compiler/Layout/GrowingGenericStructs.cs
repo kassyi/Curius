@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>
 /// A generic struct whose members name a larger construction of itself: by value (<c>G&lt;T&gt; { G&lt;G&lt;T&gt;&gt;

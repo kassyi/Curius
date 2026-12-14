@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>
 /// Maps non-ref, non-const local variables in the original pre-spill <see cref="IrMethod"/> to their declaration

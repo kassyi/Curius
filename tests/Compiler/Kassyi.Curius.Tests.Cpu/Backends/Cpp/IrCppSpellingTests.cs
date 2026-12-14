@@ -1,11 +1,11 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
-using static Kassyi.GSharp.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
+using static Kassyi.Curius.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The text the IR writer gives each expression it supports, against the text of the syntax route for the same
@@ -36,7 +36,7 @@ public class IrCppSpellingTests(ITestOutputHelper output)
         "to tmp/. A pull request that adds or changes a method changes the lines of that method only. The totals per",
         "key (compared, matched, legacyFailed, unobservable) are in the test output, not here.",
         "",
-        "The file is nested: a mapping per source file (relative to tests/Compiler/Kassyi.GSharp.Tests.Shared), in it",
+        "The file is nested: a mapping per source file (relative to tests/Compiler/Kassyi.Curius.Tests.Shared), in it",
         "a mapping per method (the containing type and the method; methods of a file with the same name share one",
         "entry), in it one line per key, written Node/Form (the route is the one of the file name), with the outcomes",
         "of the expressions of that key in the method and how many each has. An outcome with no expression, and a key",
@@ -58,7 +58,7 @@ public class IrCppSpellingTests(ITestOutputHelper output)
 
     private static readonly Lazy<CorpusSpelling> s_corpus = new(static () => ScanCorpus(new StandardCppDialect()));
 
-    private static readonly Lazy<CorpusSpelling> s_cudaCorpus = new(static () => ScanCorpus(new GSharpCudaDialect()));
+    private static readonly Lazy<CorpusSpelling> s_cudaCorpus = new(static () => ScanCorpus(new CuriusCudaDialect()));
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
@@ -199,7 +199,7 @@ public class IrCppSpellingTests(ITestOutputHelper output)
         var compilation = IrTestCases.Compile(DeviceFunctionCases);
         var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, "Declarations");
 
-        var report = IrCppSpellingComparer.Compare(compilation, method, new GSharpCudaDialect());
+        var report = IrCppSpellingComparer.Compare(compilation, method, new CuriusCudaDialect());
 
         Assert.NotEmpty(report.Keys);
         Assert.All(report.Keys, static key => Assert.Equal(IrBodyRoute.Cuda, key.Route));

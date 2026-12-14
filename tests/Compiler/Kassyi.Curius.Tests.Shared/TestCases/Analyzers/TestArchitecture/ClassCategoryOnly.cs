@@ -1,5 +1,5 @@
 using Xunit;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Infrastructure;
 
 // The class-level Category covers every test method, [SkippableFact] and [Theory] included
 [Category(TestCategory.Compiler)]

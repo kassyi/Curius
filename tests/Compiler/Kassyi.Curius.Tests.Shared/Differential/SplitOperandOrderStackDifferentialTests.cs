@@ -1,12 +1,12 @@
-#if GSHARP_BOTH_STACKS
+#if CURIUS_BOTH_STACKS
 #nullable enable
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
-using K = Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderStackDifferentialKernels;
+using K = Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderStackDifferentialKernels;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// The location that a call selects and the span that a call makes, before a split point (#991), on the CPU paths with

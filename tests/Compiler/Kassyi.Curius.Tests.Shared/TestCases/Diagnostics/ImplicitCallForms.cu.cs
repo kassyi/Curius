@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003: lambdas converted to an expression tree; GSH0107, GSH0109 and GSH0003: implicit calls (a collection builder,
+// CURI0003: lambdas converted to an expression tree; CURI0107, CURI0109 and CURI0003: implicit calls (a collection builder,
 // a GetPinnableReference) that device code cannot make
 public static unsafe partial class ImplicitCallFormKernels
 {

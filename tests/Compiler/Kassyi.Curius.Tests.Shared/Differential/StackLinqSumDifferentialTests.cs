@@ -1,7 +1,7 @@
 #nullable enable
 using System.Numerics;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for <c>StackLinq</c> <see cref="float"/> and <see cref="double"/> <c>Sum</c> overloads (#730).
@@ -42,7 +42,7 @@ public class StackLinqSumDifferentialTests
         // Every form of StackLinq float Sum (direct, selector, Select, Where, Take, static call, and [GpuDeviceFunction]
         // direct and transitive) sums elements in index order from 0 to Length - 1, matching the GPU on ill-conditioned
         // inputs where SIMD vector reduction or a float accumulator rounds away small terms (8.0f vs 1.0f or 0.0f).
-        // mutant: StackLinq.cuh __gsharp_linq_sum_accumulator<float> keeps float (the native columns fail with 1 vs 8)
+        // mutant: StackLinq.cuh __curius_linq_sum_accumulator<float> keeps float (the native columns fail with 1 vs 8)
         Assert.NotEmpty(DiffPaths.Available);
         DifferentialRunner.Run(s_floatSum);
     }

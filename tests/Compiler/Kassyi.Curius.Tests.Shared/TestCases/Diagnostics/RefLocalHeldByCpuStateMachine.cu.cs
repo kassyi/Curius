@@ -1,10 +1,10 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// Ref locals that the CPU state machine would keep in its frame although GSH0039 does not report them: each one is
-// GSH0003 from the generator on the CPU dialect (#1640). A ref foreach variable is held even when it is not live across
+// Ref locals that the CPU state machine would keep in its frame although CURI0039 does not report them: each one is
+// CURI0003 from the generator on the CPU dialect (#1640). A ref foreach variable is held even when it is not live across
 // the barrier: its span source cannot cross a split on the managed path yet (#1005)
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class RefLocalHeldByCpuStateMachineKernels

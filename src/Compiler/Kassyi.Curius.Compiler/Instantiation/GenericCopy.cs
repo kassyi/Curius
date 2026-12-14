@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>The closed copy of one instance.</summary>
 /// <param name="Instance">The instance.</param>

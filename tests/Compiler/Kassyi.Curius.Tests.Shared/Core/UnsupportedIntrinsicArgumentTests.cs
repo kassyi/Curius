@@ -1,11 +1,11 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 [Category(TestCategory.Syntax)]
 [TestTarget(ExecutionTarget.GpuExecution)]

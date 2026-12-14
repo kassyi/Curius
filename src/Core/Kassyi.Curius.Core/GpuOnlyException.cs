@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// The exception that is thrown when a GPU-only intrinsic, macro, or device syntax marker is executed on the host CPU.
 /// </summary>
 /// <remarks>
-/// Members decorated with GSharp intrinsic attributes or GPU markers exist to provide C# type-safety, IntelliSense, and Roslyn syntax trees. They are replaced during source generation and cannot be invoked at CPU runtime.
+/// Members decorated with Curius intrinsic attributes or GPU markers exist to provide C# type-safety, IntelliSense, and Roslyn syntax trees. They are replaced during source generation and cannot be invoked at CPU runtime.
 /// </remarks>
 public class GpuOnlyException() : InvalidOperationException("This code can only be executed on the GPU.")
 {

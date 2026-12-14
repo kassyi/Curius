@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Writes, in front of a kernel entry point, a <c>static_assert</c> of the size, the alignment and the offset of each
@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </summary>
 /// <remarks>
 /// <c>offsetof</c> is a macro, which cannot take a template argument list with a comma, so each tuple is named once
-/// through an alias (<c>__gsharp_tuple_layout_&lt;marshal key&gt;</c>); an alias declared again for the same type, by
+/// through an alias (<c>__curius_tuple_layout_&lt;marshal key&gt;</c>); an alias declared again for the same type, by
 /// another kernel of the module, is valid C++.
 /// </remarks>
 internal static class TupleLayoutAssertEmitter
@@ -37,7 +37,7 @@ internal static class TupleLayoutAssertEmitter
     }
 
     /// <summary>Writes the asserts of <see cref="Plan"/>.</summary>
-    // using __gsharp_tuple_layout_<key> = System_ValueTuple<...>;
+    // using __curius_tuple_layout_<key> = System_ValueTuple<...>;
     // static_assert(sizeof(<alias>)==<size>,"<tuple>: size");
     // static_assert(alignof(<alias>)==<alignment>,"<tuple>: alignment");
     // static_assert(offsetof(<alias>,Item1)==<offset>,"<tuple>.Item1: offset"); ...
@@ -95,7 +95,7 @@ internal static class TupleLayoutAssertEmitter
         var keyText = key.ToString();
         if (seen.Add(keyText))
         {
-            asserts.Add(new TupleAssert(tuple, GSharpInternalNames.Launcher.TupleLayoutPrefix + keyText,
+            asserts.Add(new TupleAssert(tuple, CuriusInternalNames.Launcher.TupleLayoutPrefix + keyText,
                 TypeLayoutCalculator.GetStructLayout(tuple, dialect)));
         }
     }

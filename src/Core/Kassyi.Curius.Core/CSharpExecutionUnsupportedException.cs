@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// The exception that is thrown when a kernel launched under <c>KernelExecution.CSharp</c> cannot run one GPU thread at
 /// a time: it reaches an operation that waits for or reads the other threads of its block or grid (a barrier, a warp
-/// operation, shared memory), or code whose meaning only the code G# generates gives (an operator macro).
+/// operation, shared memory), or code whose meaning only the code Curius generates gives (an operator macro).
 /// </summary>
 /// <remarks>
 /// The launcher throws it before any thread runs when the compiler finds such an operation in the kernel; an operation

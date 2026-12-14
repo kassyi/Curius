@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Reports the constructs that the transpiler cannot emit: <c>new</c> of a class (GSH0001), <see cref="string"/>
-/// (GSH0002), and function pointer variables, stack arrays of a dynamic size, unsupported switch expression arms,
+/// Reports the constructs that the transpiler cannot emit: <c>new</c> of a class (CURI0001), <see cref="string"/>
+/// (CURI0002), and function pointer variables, stack arrays of a dynamic size, unsupported switch expression arms,
 /// operator macros without a target, <c>checked</c> / <c>unchecked</c> and calls of a <c>[GpuKernel]</c> method
-/// (GSH0003).
+/// (CURI0003).
 /// </summary>
 /// <remarks>
 /// The transpiler decides with the same <see cref="GpuCodeConstraints"/> members and emits nothing for these.
@@ -29,9 +29,9 @@ internal sealed class UnsupportedConstructRule :
     public static readonly UnsupportedConstructRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
-        GSharpDiagnostics.ObjectCreationNotSupported,
-        GSharpDiagnostics.StringNotSupported,
-        GSharpDiagnostics.UnsupportedSyntax);
+        CuriusDiagnostics.ObjectCreationNotSupported,
+        CuriusDiagnostics.StringNotSupported,
+        CuriusDiagnostics.UnsupportedSyntax);
 
     private UnsupportedConstructRule()
     {
@@ -42,12 +42,12 @@ internal sealed class UnsupportedConstructRule :
         var type = context.SemanticModel.GetTypeSymbol(node.Type);
         if (GpuCodeConstraints.IsString(type))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.StringNotSupported, node.Type);
+            context.ReportDiagnostic(CuriusDiagnostics.StringNotSupported, node.Type);
         }
 
         if (GpuCodeConstraints.IsFunctionPointer(type))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node.Type, node.Type.Kind().ToString());
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node.Type, node.Type.Kind().ToString());
         }
 
         // The transpiler declares a stack array only for a local declaration or a fixed statement
@@ -60,7 +60,7 @@ internal sealed class UnsupportedConstructRule :
         {
             if (GpuCodeConstraints.FindDynamicArraySize(variable, type, context.SemanticModel) is { } size)
             {
-                context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, size, GpuCodeConstraints.DynamicArraySize);
+                context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, size, GpuCodeConstraints.DynamicArraySize);
             }
         }
     }
@@ -76,7 +76,7 @@ internal sealed class UnsupportedConstructRule :
             return;
         }
 
-        context.ReportDiagnostic(GSharpDiagnostics.StringNotSupported, node);
+        context.ReportDiagnostic(CuriusDiagnostics.StringNotSupported, node);
     }
 
     // string.IsNullOrEmpty(s): the type name is the receiver of a call that the device writes for a device string
@@ -85,10 +85,10 @@ internal sealed class UnsupportedConstructRule :
         model.GetSymbol(access) is IMethodSymbol method && InvocationRuleClaims.ClaimsStringIsNullOrEmpty(method);
 
     public void Analyze(CheckedExpressionSyntax node, ref ValidationContext context) =>
-        context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
+        context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
 
     public void Analyze(CheckedStatementSyntax node, ref ValidationContext context) =>
-        context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
+        context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
 
     // A kernel runs only through its launcher; in device code a call of it has no C++ form (#880). A call that C#
     // removes, or one in its arguments, never runs (#1728)
@@ -98,7 +98,7 @@ internal sealed class UnsupportedConstructRule :
             method.OriginalDefinition.HasAttribute(KnownAttributes.GpuKernel) &&
             !RemovedCalls.IsInRemovedCall(node, context.SemanticModel))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node,
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node,
                 GpuCodeConstraints.FormatKernelCalledFromDeviceCode(method));
         }
     }
@@ -123,7 +123,7 @@ internal sealed class UnsupportedConstructRule :
             MethodGroupReference.Is(node, context.SemanticModel) &&
             !RemovedCalls.IsInRemovedCall(node, context.SemanticModel))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node,
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node,
                 GpuCodeConstraints.FormatKernelNamedInDeviceCode(method));
         }
     }
@@ -133,7 +133,7 @@ internal sealed class UnsupportedConstructRule :
     {
         if (GpuCodeConstraints.IsDelegateCombination(node, context.SemanticModel))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.DelegateCombination);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.DelegateCombination);
         }
     }
 
@@ -149,7 +149,7 @@ internal sealed class UnsupportedConstructRule :
 
         if (!GpuCodeConstraints.IsSupportedObjectCreation(created))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.ObjectCreationNotSupported, node,
+            context.ReportDiagnostic(CuriusDiagnostics.ObjectCreationNotSupported, node,
                 GpuCodeConstraints.ObjectCreation);
         }
     }
@@ -159,14 +159,14 @@ internal sealed class UnsupportedConstructRule :
         if (node.WhenClause != null)
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UnsupportedSyntax,
+                CuriusDiagnostics.UnsupportedSyntax,
                 node.WhenClause,
                 GpuCodeConstraints.SwitchArmWhenClauseNotSupported);
         }
         else if (!GpuCodeConstraints.IsSupportedSwitchArmPattern(node.Pattern))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UnsupportedSyntax,
+                CuriusDiagnostics.UnsupportedSyntax,
                 node.Pattern,
                 GpuCodeConstraints.SwitchArmPatternNotSupported);
         }
@@ -177,7 +177,7 @@ internal sealed class UnsupportedConstructRule :
     {
         if (GpuCodeConstraints.IsDelegateCombination(node, context.SemanticModel))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.DelegateCombination);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.DelegateCombination);
             return;
         }
 
@@ -195,7 +195,7 @@ internal sealed class UnsupportedConstructRule :
                           : null);
         if (failure is not null)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, failure);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, failure);
         }
     }
 

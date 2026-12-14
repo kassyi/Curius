@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.Diagnostics;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms.Diagnostics;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class PiAlgorithmsTests

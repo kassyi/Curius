@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// The analyzer reports the checks of a kernel or device function signature once, at the declaration; the generator
@@ -13,7 +13,7 @@ public class KernelSignatureDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task KernelReturnType_UnsupportedTypes_ReportsGsh0004AtMethodName(string dialect)
+    public async Task KernelReturnType_UnsupportedTypes_ReportsCuri0004AtMethodName(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Generator/KernelReturnTypes_SadPath.cs", dialect);
 
@@ -24,14 +24,14 @@ public class KernelSignatureDiagnosticsTests
                 (Analyzer, 30, 33, 30, 52),
                 (Analyzer, 34, 39, 34, 49)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id));
+            diagnostics.Ranges(CuriusDiagnostics.KernelReturnMustBeVoidOrBlittable.Id));
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DeviceFunctionReturnType_UnsupportedType_ReportsGsh0004WithoutGpuKernelWording(string dialect)
+    public async Task DeviceFunctionReturnType_UnsupportedType_ReportsCuri0004WithoutGpuKernelWording(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
             "Analyzers/DeviceFunctionReturnType_SadPath.cs",
@@ -42,21 +42,21 @@ public class KernelSignatureDiagnosticsTests
             [
                 (Analyzer, 9, 26, 9, 39)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id));
+            diagnostics.Ranges(CuriusDiagnostics.KernelReturnMustBeVoidOrBlittable.Id));
 
-        var gsh0004 = Assert.Single(
-            diagnostics.Where(static d => d.Id == GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id)
+        var curi0004 = Assert.Single(
+            diagnostics.Where(static d => d.Id == CuriusDiagnostics.KernelReturnMustBeVoidOrBlittable.Id)
         );
-        Assert.Equal(DiagnosticOrigin.Analyzer, gsh0004.Origin);
-        Assert.DoesNotContain("[GpuKernel]", gsh0004.Message, StringComparison.Ordinal);
-        Assert.Contains("device function", gsh0004.Message, StringComparison.Ordinal);
+        Assert.Equal(DiagnosticOrigin.Analyzer, curi0004.Origin);
+        Assert.DoesNotContain("[GpuKernel]", curi0004.Message, StringComparison.Ordinal);
+        Assert.Contains("device function", curi0004.Message, StringComparison.Ordinal);
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DeviceFunction_InstanceMethod_ReportsGsh0066AtMethodName(string dialect)
+    public async Task DeviceFunction_InstanceMethod_ReportsCuri0066AtMethodName(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/InstanceDeviceFunction_SadPath.cs", dialect);
 
@@ -64,14 +64,14 @@ public class KernelSignatureDiagnosticsTests
             [
                 (Analyzer, 16, 16, 16, 19)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.InstanceDeviceFunctionNotSupported.Id));
+            diagnostics.Ranges(CuriusDiagnostics.InstanceDeviceFunctionNotSupported.Id));
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task FunctionPointerType_KernelOrDeviceSignature_ReportsGsh0003AtType(string dialect)
+    public async Task FunctionPointerType_KernelOrDeviceSignature_ReportsCuri0003AtType(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/UnsupportedSyntaxNodes.cu.cs", dialect);
 
@@ -81,7 +81,7 @@ public class KernelSignatureDiagnosticsTests
                 (Analyzer, 20, 35, 20, 54),
                 (Analyzer, 29, 9, 29, 28)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'FunctionPointerType'"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'FunctionPointerType'"));
     }
 
     // Exactly 4096 bytes (AtLimitKernel), a small struct and a device function are not reported
@@ -89,7 +89,7 @@ public class KernelSignatureDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.Boundary)]
-    public async Task KernelParameterSpace_ExceedingLimit_ReportsGsh0064(string dialect)
+    public async Task KernelParameterSpace_ExceedingLimit_ReportsCuri0064(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/StructSizeDiagnostics.cs", dialect);
 
@@ -104,7 +104,7 @@ public class KernelSignatureDiagnosticsTests
                 (Analyzer, 221, 24, 221, 41),
                 (Analyzer, 236, 24, 236, 57)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.KernelParameterSpaceExceeded.Id));
+            diagnostics.Ranges(CuriusDiagnostics.KernelParameterSpaceExceeded.Id));
     }
 
     [Theory]
@@ -141,7 +141,7 @@ public class KernelSignatureDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task ReservedLaunchParameterNames_ReservedIdentifiers_ReportsGsh0106AndSkipsWrappers(string dialect)
+    public async Task ReservedLaunchParameterNames_ReservedIdentifiers_ReportsCuri0106AndSkipsWrappers(string dialect)
     {
         var source = RoslynTestUtility.ReadTestCase("Analyzers/KernelReservedLaunchParameter_SadPath.cs");
         var compilation = RoslynTestUtility.CreateCompilation(source);
@@ -160,7 +160,7 @@ public class KernelSignatureDiagnosticsTests
                 (Analyzer, 18, 58, 18, 65),
                 (Analyzer, 18, 71, 18, 85)
             ],
-            reported.Ranges(GSharpDiagnostics.KernelParameterConflictsWithLaunchParameter.Id));
+            reported.Ranges(CuriusDiagnostics.KernelParameterConflictsWithLaunchParameter.Id));
 
         var generatedSources = run.Output.SyntaxTrees
             .Where(t => !run.Input.SyntaxTrees.Contains(t))

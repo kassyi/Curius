@@ -1,10 +1,10 @@
 using System;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public partial class DeviceErrorChannelTests
 {
@@ -29,14 +29,14 @@ public partial class DeviceErrorChannelTests
         var firstEx = Assert.Throws<InvalidOperationException>(() =>
             DeviceErrorChannelKernels.LaunchStackLinqFirstNoMatchKernel(data, 100, result, blockDimX: 1));
         Assert.Contains("Sequence contains no matching element", firstEx.Message);
-        Assert.Equal(nameof(GSharpErrorCode.InvalidOperation), firstEx.Data["GSharp.ErrorCode"]);
-        Assert.Equal("(0,0,0)", firstEx.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(0,0,0)", firstEx.Data["GSharp.BlockIndex"]);
+        Assert.Equal(nameof(CuriusErrorCode.InvalidOperation), firstEx.Data["Curius.ErrorCode"]);
+        Assert.Equal("(0,0,0)", firstEx.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(0,0,0)", firstEx.Data["Curius.BlockIndex"]);
 
         var elemEx = Assert.Throws<ArgumentOutOfRangeException>(() =>
             DeviceErrorChannelKernels.LaunchStackLinqElementAtKernel(data, 99, result, blockDimX: 1));
         Assert.Contains("Index was out of range.", elemEx.Message);
-        Assert.Equal(nameof(GSharpErrorCode.ArgumentOutOfRange), elemEx.Data["GSharp.ErrorCode"]);
+        Assert.Equal(nameof(CuriusErrorCode.ArgumentOutOfRange), elemEx.Data["Curius.ErrorCode"]);
     }
 
     [Fact]
@@ -50,9 +50,9 @@ public partial class DeviceErrorChannelTests
         var ex = Assert.Throws<InvalidOperationException>(() =>
             DeviceErrorChannelKernels.LaunchConcurrentTrapAllThreadsKernel(data, result, gridDimX: 4, blockDimX: 64));
         Assert.Contains("Sequence contains no matching element", ex.Message);
-        Assert.Equal(nameof(GSharpErrorCode.InvalidOperation), ex.Data["GSharp.ErrorCode"]);
-        Assert.NotNull(ex.Data["GSharp.ThreadIndex"]);
-        Assert.NotNull(ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal(nameof(CuriusErrorCode.InvalidOperation), ex.Data["Curius.ErrorCode"]);
+        Assert.NotNull(ex.Data["Curius.ThreadIndex"]);
+        Assert.NotNull(ex.Data["Curius.BlockIndex"]);
     }
 
     [Fact]
@@ -83,9 +83,9 @@ public partial class DeviceErrorChannelTests
                 blockDimY: 3,
                 blockDimZ: 2));
 
-        Assert.Equal(nameof(GSharpErrorCode.ArgumentOutOfRange), ex.Data["GSharp.ErrorCode"]);
-        Assert.Equal("(2,1,1)", ex.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(1,2,1)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal(nameof(CuriusErrorCode.ArgumentOutOfRange), ex.Data["Curius.ErrorCode"]);
+        Assert.Equal("(2,1,1)", ex.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(1,2,1)", ex.Data["Curius.BlockIndex"]);
     }
 
     [Fact]
@@ -102,12 +102,12 @@ public partial class DeviceErrorChannelTests
         Assert.Contains("Index was out of range.", ex.Message);
         Assert.Contains("in StackLinqElementAtKernel at DeviceErrorChannelKernels.cu.cs", ex.Message);
         Assert.Contains("in thread (0,0,0) of block (0,0,0)", ex.Message);
-        Assert.Equal(nameof(GSharpErrorCode.ArgumentOutOfRange), ex.Data["GSharp.ErrorCode"]);
-        Assert.Equal("StackLinqElementAtKernel", ex.Data["GSharp.MemberName"]);
-        Assert.NotNull(ex.Data["GSharp.SourceLocation"]);
-        Assert.StartsWith("DeviceErrorChannelKernels.cu.cs", ex.Data["GSharp.SourceLocation"]?.ToString());
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal(nameof(CuriusErrorCode.ArgumentOutOfRange), ex.Data["Curius.ErrorCode"]);
+        Assert.Equal("StackLinqElementAtKernel", ex.Data["Curius.MemberName"]);
+        Assert.NotNull(ex.Data["Curius.SourceLocation"]);
+        Assert.StartsWith("DeviceErrorChannelKernels.cu.cs", ex.Data["Curius.SourceLocation"]?.ToString());
+        Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(0,0,0)", ex.Data["Curius.BlockIndex"]);
     }
 
     [Fact]
@@ -128,9 +128,9 @@ public partial class DeviceErrorChannelTests
             )
         );
 
-        Assert.Equal(nameof(GSharpErrorCode.ArgumentOutOfRange), ex.Data["GSharp.ErrorCode"]);
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(37,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal(nameof(CuriusErrorCode.ArgumentOutOfRange), ex.Data["Curius.ErrorCode"]);
+        Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(37,0,0)", ex.Data["Curius.BlockIndex"]);
         Assert.Contains("of block (37,0,0)", ex.Message);
     }
 
@@ -148,12 +148,12 @@ public partial class DeviceErrorChannelTests
         Assert.Contains("Sequence contains no elements", ex.Message);
         Assert.Contains("in StackLinqFirstEmptyKernel at DeviceErrorChannelKernels.cu.cs", ex.Message);
         Assert.Contains("in thread (0,0,0) of block (0,0,0)", ex.Message);
-        Assert.Equal(nameof(GSharpErrorCode.InvalidOperation), ex.Data["GSharp.ErrorCode"]);
-        Assert.Equal("StackLinqFirstEmptyKernel", ex.Data["GSharp.MemberName"]);
-        Assert.NotNull(ex.Data["GSharp.SourceLocation"]);
-        Assert.StartsWith("DeviceErrorChannelKernels.cu.cs", ex.Data["GSharp.SourceLocation"]?.ToString());
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal(nameof(CuriusErrorCode.InvalidOperation), ex.Data["Curius.ErrorCode"]);
+        Assert.Equal("StackLinqFirstEmptyKernel", ex.Data["Curius.MemberName"]);
+        Assert.NotNull(ex.Data["Curius.SourceLocation"]);
+        Assert.StartsWith("DeviceErrorChannelKernels.cu.cs", ex.Data["Curius.SourceLocation"]?.ToString());
+        Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(0,0,0)", ex.Data["Curius.BlockIndex"]);
     }
 
     [Fact]
@@ -170,12 +170,12 @@ public partial class DeviceErrorChannelTests
         Assert.Contains("Sequence contains more than one element", ex.Message);
         Assert.Contains("in StackLinqSingleMultipleKernel at DeviceErrorChannelKernels.cu.cs", ex.Message);
         Assert.Contains("in thread (0,0,0) of block (0,0,0)", ex.Message);
-        Assert.Equal(nameof(GSharpErrorCode.InvalidOperation), ex.Data["GSharp.ErrorCode"]);
-        Assert.Equal("StackLinqSingleMultipleKernel", ex.Data["GSharp.MemberName"]);
-        Assert.NotNull(ex.Data["GSharp.SourceLocation"]);
-        Assert.StartsWith("DeviceErrorChannelKernels.cu.cs", ex.Data["GSharp.SourceLocation"]?.ToString());
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal(nameof(CuriusErrorCode.InvalidOperation), ex.Data["Curius.ErrorCode"]);
+        Assert.Equal("StackLinqSingleMultipleKernel", ex.Data["Curius.MemberName"]);
+        Assert.NotNull(ex.Data["Curius.SourceLocation"]);
+        Assert.StartsWith("DeviceErrorChannelKernels.cu.cs", ex.Data["Curius.SourceLocation"]?.ToString());
+        Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(0,0,0)", ex.Data["Curius.BlockIndex"]);
     }
 
     [Fact]
@@ -192,12 +192,12 @@ public partial class DeviceErrorChannelTests
         Assert.Contains("Sequence contains no elements", ex.Message);
         Assert.Contains("in StackLinqMaxEmptyKernel at DeviceErrorChannelKernels.cu.cs", ex.Message);
         Assert.Contains("in thread (0,0,0) of block (0,0,0)", ex.Message);
-        Assert.Equal(nameof(GSharpErrorCode.InvalidOperation), ex.Data["GSharp.ErrorCode"]);
-        Assert.Equal("StackLinqMaxEmptyKernel", ex.Data["GSharp.MemberName"]);
-        Assert.NotNull(ex.Data["GSharp.SourceLocation"]);
-        Assert.StartsWith("DeviceErrorChannelKernels.cu.cs", ex.Data["GSharp.SourceLocation"]?.ToString());
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal(nameof(CuriusErrorCode.InvalidOperation), ex.Data["Curius.ErrorCode"]);
+        Assert.Equal("StackLinqMaxEmptyKernel", ex.Data["Curius.MemberName"]);
+        Assert.NotNull(ex.Data["Curius.SourceLocation"]);
+        Assert.StartsWith("DeviceErrorChannelKernels.cu.cs", ex.Data["Curius.SourceLocation"]?.ToString());
+        Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(0,0,0)", ex.Data["Curius.BlockIndex"]);
     }
 
     [Fact]
@@ -239,10 +239,10 @@ public partial class DeviceErrorChannelTests
             DeviceErrorChannelKernels.LaunchSwitchExpressionNoMatchKernel(keys, result, blockDimX: 2));
 
         Assert.Contains("Non-exhaustive switch expression failed to match its input.", ex.Message);
-        Assert.Equal(nameof(GSharpErrorCode.SwitchExpression), ex.Data["GSharp.ErrorCode"]);
-        Assert.Equal("SwitchExpressionNoMatchKernel", ex.Data["GSharp.MemberName"]);
-        Assert.Equal("DeviceErrorChannelKernels.cu.cs(97,21)", ex.Data["GSharp.SourceLocation"]);
-        Assert.Equal("(1,0,0)", ex.Data["GSharp.ThreadIndex"]);
+        Assert.Equal(nameof(CuriusErrorCode.SwitchExpression), ex.Data["Curius.ErrorCode"]);
+        Assert.Equal("SwitchExpressionNoMatchKernel", ex.Data["Curius.MemberName"]);
+        Assert.Equal("DeviceErrorChannelKernels.cu.cs(97,21)", ex.Data["Curius.SourceLocation"]);
+        Assert.Equal("(1,0,0)", ex.Data["Curius.ThreadIndex"]);
     }
 
     [Fact]
@@ -264,6 +264,6 @@ public partial class DeviceErrorChannelTests
         Assert.Contains(
             "Non-exhaustive switch expression failed to match its input at DeviceErrorChannelKernels.cu.cs(108,44)",
             ex.Message);
-        Assert.Equal(nameof(GSharpErrorCode.SwitchExpression), ex.Data["GSharp.ErrorCode"]);
+        Assert.Equal(nameof(CuriusErrorCode.SwitchExpression), ex.Data["Curius.ErrorCode"]);
     }
 }

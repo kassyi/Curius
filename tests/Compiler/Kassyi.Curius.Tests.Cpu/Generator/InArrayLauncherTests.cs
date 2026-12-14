@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// Verifies how the launchers take the array parameters of a kernel, by compiling calls that pass them the wrong way:

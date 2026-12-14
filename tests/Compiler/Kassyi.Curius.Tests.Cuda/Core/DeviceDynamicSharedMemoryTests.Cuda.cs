@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 public partial class DeviceDynamicSharedMemoryTests
 {
@@ -24,7 +24,7 @@ public partial class DeviceDynamicSharedMemoryTests
                 sharedMemBytes: 3 * DeviceDynamicSharedMemoryScenarios.Length * sizeof(int)
             )
         );
-        Assert.Contains("G#: the count of a shared memory declaration is negative", ex.Message);
+        Assert.Contains("Curius: the count of a shared memory declaration is negative", ex.Message);
         Assert.Null(ex.InnerException);
     }
 }

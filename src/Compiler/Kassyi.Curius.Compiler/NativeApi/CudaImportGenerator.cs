@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 using Extensions;
 using Helpers;
@@ -10,7 +10,7 @@ using Models;
 /// <remarks>
 /// Each class with <c>[CudaImport]</c> methods gets one generated part that repeats the declarations of the class and
 /// of the types that contain it, and implements each partial method from its symbol. A declaration that such a part
-/// cannot complete (<see cref="CudaImportDeclaration.GetProblem"/>, GSH0113) gets nothing.
+/// cannot complete (<see cref="CudaImportDeclaration.GetProblem"/>, CURI0113) gets nothing.
 /// </remarks>
 [Generator]
 public class CudaImportGenerator : IIncrementalGenerator
@@ -208,7 +208,7 @@ public class CudaImportGenerator : IIncrementalGenerator
     }
 
     // One field per module and class (named by the module, AotModuleNames.GetModuleFieldName) in the nested class
-    // __gsharp_host.__gsharp_modules, unless a YAML binding of the class declares it, then the methods
+    // __curius_host.__curius_modules, unless a YAML binding of the class declares it, then the methods
     private static void WriteMembers(SourceWriter writer, CudaImportClassModel classGroup,
         EquatableArray<YamlModuleClass> yamlModuleClasses)
     {
@@ -241,7 +241,7 @@ public class CudaImportGenerator : IIncrementalGenerator
             .Any((typeName, field), static (c, key) =>
                 c.TypeName == key.typeName && AotModuleNames.GetModuleFieldName(c.ModuleName) == key.field);
 
-    // A method whose parameters the launcher cannot pass gets a body that throws the GSH0110 message, so the partial
+    // A method whose parameters the launcher cannot pass gets a body that throws the CURI0110 message, so the partial
     // method stays implemented and the build shows the diagnostic instead of CS8795
     private static void EmitMethod(SourceWriter writer, CudaImportMethodModel method, int index)
     {

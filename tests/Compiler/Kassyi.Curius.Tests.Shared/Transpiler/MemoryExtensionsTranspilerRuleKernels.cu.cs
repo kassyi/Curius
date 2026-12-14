@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler;
 
 [SkipSnapshotConsistency]
 public partial class MemoryExtensionsTranspilerRule_HappyPath

@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
 /// Pure partition plan assigning each kernel index to a unit file before any <see cref="SourceWriter"/> runs.

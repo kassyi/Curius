@@ -1,12 +1,12 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
-/// Execution provider implementing arbitrary-precision BigInteger arithmetic via pre-compiled GSharp GPU kernels.
+/// Execution provider implementing arbitrary-precision BigInteger arithmetic via pre-compiled Curius GPU kernels.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>[WHY]:</b> Acts as a unified facade for GSharp GPU arithmetic, delegating specialized operations to dedicated sub-handlers
+/// <b>[WHY]:</b> Acts as a unified facade for Curius GPU arithmetic, delegating specialized operations to dedicated sub-handlers
 /// (<see cref="KernelMemoryHandler"/>, <see cref="KernelBasicMathHandler"/>, <see cref="KernelAdvancedMathHandler"/>, <see cref="KernelGraphHandler"/>)
 /// while automatically falling back to <see cref="CSharpCpuBigIntProvider"/> when running in CPU fallback or non-GPU testing modes.
 /// </para>
@@ -17,12 +17,12 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
 /// <b>Thread Safety:</b> Thread-safe across concurrent stream executions and kernel dispatches.
 /// </para>
 /// </remarks>
-public sealed class GSharpKernelProvider : IGpuExecutionProvider
+public sealed class CuriusKernelProvider : IGpuExecutionProvider
 {
     /// <summary>
-    /// Gets the singleton instance of the <see cref="GSharpKernelProvider"/>.
+    /// Gets the singleton instance of the <see cref="CuriusKernelProvider"/>.
     /// </summary>
-    public static readonly GSharpKernelProvider Instance = new();
+    public static readonly CuriusKernelProvider Instance = new();
 
     private readonly KernelMemoryHandler _memory = new();
     private readonly KernelBasicMathHandler _basicMath = new();

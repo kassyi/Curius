@@ -1,18 +1,18 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
-public struct GSH_58_ReservedFieldStruct
+public struct CURI_58_ReservedFieldStruct
 {
     public int register;
 }
 
-public struct GSH_58_OuterStruct
+public struct CURI_58_OuterStruct
 {
-    public GSH_58_ReservedFieldStruct Inner;
+    public CURI_58_ReservedFieldStruct Inner;
 }
 
-public static partial class GSH_58_CppKeywordIdentifier_HappyPath
+public static partial class CURI_58_CppKeywordIdentifier_HappyPath
 {
     [GpuKernel]
     public static void LocalKernel(int[] data)
@@ -89,7 +89,7 @@ public static partial class GSH_58_CppKeywordIdentifier_HappyPath
     }
 
     [GpuKernel]
-    public static void StructFieldKernel(GSH_58_ReservedFieldStruct[] items)
+    public static void StructFieldKernel(CURI_58_ReservedFieldStruct[] items)
     {
         items[ThreadIndex.X].register = 1;
     }
@@ -97,7 +97,7 @@ public static partial class GSH_58_CppKeywordIdentifier_HappyPath
     [GpuKernel]
     public static void NestedStructFieldKernel(int[] data)
     {
-        GSH_58_OuterStruct outer = default;
+        CURI_58_OuterStruct outer = default;
         data[ThreadIndex.X] = outer.Inner.register;
     }
 }

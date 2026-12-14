@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 /// <summary>A ref struct whose field a device function changes in its by-value parameter.</summary>
 public ref struct ParameterCursor
@@ -27,7 +27,7 @@ public static partial class CrossBarrierRefStructParameterKernels
 {
     // --- Reported: the parameter is changed before a split point and read after it ---
 
-    // GSH0039: the CPU dialects pass the original span again when the state machine resumes
+    // CURI0039: the CPU dialects pass the original span again when the state machine resumes
     [GpuDeviceFunction]
     public static int Tail(Span<int> s)
     {
@@ -36,7 +36,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return s[0];
     }
 
-    // GSH0039: the same in a kernel
+    // CURI0039: the same in a kernel
     [GpuKernel]
     public static void SlicedSpanKernel(Span<int> sp, int[] o)
     {
@@ -46,7 +46,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         o[tid] = sp[0];
     }
 
-    // GSH0039: the slice after the barrier reaches the barrier of the next iteration through the back edge
+    // CURI0039: the slice after the barrier reaches the barrier of the next iteration through the back edge
     [GpuDeviceFunction]
     public static int SumOfHeads(ReadOnlySpan<int> rs, int count)
     {
@@ -67,7 +67,7 @@ public static partial class CrossBarrierRefStructParameterKernels
     [GpuDeviceFunction]
     public static void Advance(ref Span<int> s) => s = s.Slice(1);
 
-    // GSH0039: a ref argument changes the parameter before a call that suspends
+    // CURI0039: a ref argument changes the parameter before a call that suspends
     [GpuDeviceFunction]
     public static int AdvanceThenBroadcast(Span<int> s)
     {
@@ -79,7 +79,7 @@ public static partial class CrossBarrierRefStructParameterKernels
     [GpuDeviceFunction]
     public static SpanPair Pair(Span<int> first, Span<int> second) => new() { First = first, Second = second };
 
-    // GSH0039: a conditional value is assigned to the parameter
+    // CURI0039: a conditional value is assigned to the parameter
     [GpuDeviceFunction]
     public static int SliceIf(Span<int> s, bool skip)
     {
@@ -88,7 +88,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return s[0];
     }
 
-    // GSH0039: a deconstruction writes the parameter
+    // CURI0039: a deconstruction writes the parameter
     [GpuDeviceFunction]
     public static int SwapThenRead(Span<int> s, Span<int> other)
     {
@@ -97,7 +97,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return s[0];
     }
 
-    // GSH0039: a field of a ref struct parameter is part of its value
+    // CURI0039: a field of a ref struct parameter is part of its value
     [GpuDeviceFunction]
     public static int MoveCursor(ParameterCursor cursor)
     {
@@ -106,7 +106,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return cursor.Position;
     }
 
-    // GSH0039: a conditional value is assigned to a field of the parameter
+    // CURI0039: a conditional value is assigned to a field of the parameter
     [GpuDeviceFunction]
     public static int PlaceCursor(ParameterCursor cursor, bool skip)
     {
@@ -166,7 +166,7 @@ public static partial class CrossBarrierRefStructParameterKernels
 
     // --- Reported: the lowering reads the receiver after the call that suspends in its argument ---
 
-    // GSH0039: Broadcast runs first, then the indexer reads the parameter, which is the original span again
+    // CURI0039: Broadcast runs first, then the indexer reads the parameter, which is the original span again
     [GpuDeviceFunction]
     public static int IndexBySuspendingCall(Span<int> s)
     {
@@ -174,7 +174,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return s[Broadcast(0)];
     }
 
-    // GSH0039: the receiver of Slice is read after Broadcast, before the assignment writes the parameter
+    // CURI0039: the receiver of Slice is read after Broadcast, before the assignment writes the parameter
     [GpuDeviceFunction]
     public static int SliceBySuspendingCall(Span<int> s)
     {
@@ -190,7 +190,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return x[0];
     }
 
-    // GSH0039: every resume runs the call again with its identifier arguments, here the original span
+    // CURI0039: every resume runs the call again with its identifier arguments, here the original span
     [GpuDeviceFunction]
     public static int PassToSuspendingCall(Span<int> s)
     {
@@ -198,7 +198,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return HeadAfterBarrier(s);
     }
 
-    // GSH0039: a local span read by the indexer after Broadcast would have to be kept in the frame
+    // CURI0039: a local span read by the indexer after Broadcast would have to be kept in the frame
     [GpuDeviceFunction]
     public static int IndexLocalBySuspendingCall(Span<int> s)
     {
@@ -208,7 +208,7 @@ public static partial class CrossBarrierRefStructParameterKernels
 
     // --- Reported: a property changes the parameter ---
 
-    // GSH0039: a property setter
+    // CURI0039: a property setter
     [GpuDeviceFunction]
     public static int SetProperty(PropertyCursor cursor)
     {
@@ -217,7 +217,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return cursor.Value;
     }
 
-    // GSH0039: an increment calls the setter
+    // CURI0039: an increment calls the setter
     [GpuDeviceFunction]
     public static int IncrementProperty(PropertyCursor cursor)
     {
@@ -226,7 +226,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return cursor.Value;
     }
 
-    // GSH0039: a conditional value is assigned through the setter
+    // CURI0039: a conditional value is assigned through the setter
     [GpuDeviceFunction]
     public static int SetPropertyIf(PropertyCursor cursor, bool skip)
     {
@@ -235,7 +235,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return cursor.Value;
     }
 
-    // GSH0039: a getter that is not readonly may change the struct
+    // CURI0039: a getter that is not readonly may change the struct
     [GpuDeviceFunction]
     public static int ReadAdvancingProperty(PropertyCursor cursor)
     {
@@ -244,7 +244,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return cursor.Value + next;
     }
 
-    // GSH0039: rebinding a ref field changes the parameter
+    // CURI0039: rebinding a ref field changes the parameter
     [GpuDeviceFunction]
     public static int RebindRefField(RefFieldHolder holder)
     {
@@ -313,7 +313,7 @@ public static partial class CrossBarrierRefStructParameterKernels
 
     // --- Reported: conditional flow captures, suspending ref/receiver mutations, conditional ref field rebinding (#1004) ---
 
-    // GSH0039: the receiver s is captured before the conditional split and read by the indexer after it (#1004)
+    // CURI0039: the receiver s is captured before the conditional split and read by the indexer after it (#1004)
     [GpuDeviceFunction]
     public static int IndexByConditionalSuspendingCall(Span<int> s, bool c)
     {
@@ -321,7 +321,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return s[c ? 0 : Broadcast(0)];
     }
 
-    // GSH0039: the receiver s of Slice is captured before the conditional split and read after it, before s is written (#1004)
+    // CURI0039: the receiver s of Slice is captured before the conditional split and read after it, before s is written (#1004)
     [GpuDeviceFunction]
     public static int SliceByConditionalSuspendingCall(Span<int> s, bool c)
     {
@@ -330,7 +330,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return s[0];
     }
 
-    // GSH0039: the element location s[0] is evaluated after the conditional split (#1004)
+    // CURI0039: the element location s[0] is evaluated after the conditional split (#1004)
     [GpuDeviceFunction]
     public static void WriteElementByConditionalSuspendingCall(Span<int> s, bool c)
     {
@@ -338,7 +338,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         s[0] = c ? 1 : Broadcast(99);
     }
 
-    // GSH0039: a local span captured before a conditional split is read after it (#1004)
+    // CURI0039: a local span captured before a conditional split is read after it (#1004)
     [GpuDeviceFunction]
     public static int IndexLocalByConditionalSuspendingCall(Span<int> s, bool c)
     {
@@ -353,7 +353,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         Gpu.SyncThreads();
     }
 
-    // GSH0039: a suspending callee that takes ref s may change s before its barrier and receives the reset parameter on resume (#1004)
+    // CURI0039: a suspending callee that takes ref s may change s before its barrier and receives the reset parameter on resume (#1004)
     [GpuDeviceFunction]
     public static int PassRefToSuspendingCallee(Span<int> s)
     {
@@ -361,7 +361,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return s[0];
     }
 
-    // GSH0039: a mutating suspending instance method changes the struct before its barrier and is called again on resume (#1004)
+    // CURI0039: a mutating suspending instance method changes the struct before its barrier and is called again on resume (#1004)
     [GpuDeviceFunction]
     public static int CallMutatingSuspendingMethod(SuspendingCursor cursor)
     {
@@ -369,7 +369,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return cursor.Position;
     }
 
-    // GSH0039: conditional rebinding of a ref field changes the parameter (#1004)
+    // CURI0039: conditional rebinding of a ref field changes the parameter (#1004)
     [GpuDeviceFunction]
     public static int RebindRefFieldIf(RefFieldHolder holder, bool skip)
     {
@@ -394,7 +394,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return (c ? tail[0] : 0) + Broadcast(0);
     }
 
-    // GSH0039: ternary element ref assignment where one branch mutates sliced span across Broadcast (#1004)
+    // CURI0039: ternary element ref assignment where one branch mutates sliced span across Broadcast (#1004)
     [GpuDeviceFunction]
     public static void ConditionalRefAssignSpanAcrossBroadcast(Span<int> s, Span<int> other, bool c)
     {
@@ -402,7 +402,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         (c ? ref s[0] : ref other[0]) = Broadcast(99);
     }
 
-    // GSH0039: multi-branch ref ternary mutation marks all captured parameter targets as changed (#1004)
+    // CURI0039: multi-branch ref ternary mutation marks all captured parameter targets as changed (#1004)
     [GpuDeviceFunction]
     public static int MultiBranchRefCapturePropertyMutation(PropertyCursor a, PropertyCursor b, bool c)
     {

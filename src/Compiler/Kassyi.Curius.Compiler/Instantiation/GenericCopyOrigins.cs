@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
 /// Where the nodes of the closed copies are in the user's source: a copy lives in a tree of the derived compilation

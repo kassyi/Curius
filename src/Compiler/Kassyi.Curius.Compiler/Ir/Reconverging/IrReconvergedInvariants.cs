@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir.Reconverging;
+namespace Kassyi.Curius.Compiler.Ir.Reconverging;
 
 /// <summary>Checks the invariants of a reconverged IR body (<c>RC1</c>–<c>RC7</c>).</summary>
 /// <remarks>

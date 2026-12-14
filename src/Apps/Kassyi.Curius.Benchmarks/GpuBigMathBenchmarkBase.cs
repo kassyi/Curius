@@ -1,10 +1,10 @@
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Toolchains.InProcess.Emit;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Stdlib.GpuMath;
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 [Config(typeof(GpuBenchmarkConfig))]
 [MemoryDiagnoser]
@@ -29,7 +29,7 @@ public abstract class GpuBigMathBenchmarkBase : IDisposable
     protected GpuKernelLoader.CudaContextScope Scope { get; private set; }
 
     // Initialized during [GlobalSetup] by BenchmarkDotNet lifecycle; non-null during benchmark execution.
-    // Kept as a non-null property to satisfy GSharp ownership analyzer GSH0022 on Dispose().
+    // Kept as a non-null property to satisfy Curius ownership analyzer CURI0022 on Dispose().
     protected GpuWorkspace Ctx { get; private set; } = null!;
 
     protected IntPtr Stream { get; private set; }
@@ -85,7 +85,7 @@ public abstract class GpuBigMathBenchmarkBase : IDisposable
         ExecuteBatchMultiply();
         CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(Stream));
 
-        global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.ThrowIfDeviceError();
+        global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.ThrowIfDeviceError();
     }
 
     [Benchmark]
@@ -94,7 +94,7 @@ public abstract class GpuBigMathBenchmarkBase : IDisposable
         ExecuteBatchDivide();
         CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(Stream));
 
-        global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.ThrowIfDeviceError();
+        global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.ThrowIfDeviceError();
     }
 
     [Benchmark]
@@ -103,7 +103,7 @@ public abstract class GpuBigMathBenchmarkBase : IDisposable
         ExecuteBatchSqrt();
         CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(Stream));
 
-        global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.ThrowIfDeviceError();
+        global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.ThrowIfDeviceError();
     }
 
     protected abstract void ExecuteBatchMultiply();

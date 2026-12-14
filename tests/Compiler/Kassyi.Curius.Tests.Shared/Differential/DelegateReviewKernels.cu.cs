@@ -1,8 +1,8 @@
 #nullable disable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>Kernels of delegate forms whose value on a device path has to equal what C# computes.</summary>
 public static partial class DelegateEmissionDifferentialKernels

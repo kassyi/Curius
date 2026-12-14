@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis;
 
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// What decides whether an operand evaluated before a split is spilled, and how the spill is recorded.

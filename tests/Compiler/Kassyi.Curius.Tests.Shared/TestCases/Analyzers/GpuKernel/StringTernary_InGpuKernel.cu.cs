@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.GpuKernel;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.GpuKernel;
 
-public static class GSH_01_StringTernary_InGpuKernel
+public static class CURI_01_StringTernary_InGpuKernel
 {
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void StringTernaryKernel(int[] condition)
     {
         int tid = ThreadIndex.X;

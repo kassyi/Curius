@@ -1,16 +1,16 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Verifies <c>Gpu.CopyAsync</c> destination and source arguments (GSH0075) and that the argument to
-/// <c>Gpu.CopyAsyncWaitGroup</c> is a compile-time constant in <c>0..7</c> (GSH0074).
+/// Verifies <c>Gpu.CopyAsync</c> destination and source arguments (CURI0075) and that the argument to
+/// <c>Gpu.CopyAsyncWaitGroup</c> is a compile-time constant in <c>0..7</c> (CURI0074).
 /// </summary>
 internal sealed class CopyAsyncRule : ISyntaxValidationRule<InvocationExpressionSyntax>
 {
     public static readonly CopyAsyncRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
-        GSharpDiagnostics.CopyAsyncWaitGroupCountOutOfRange,
-        GSharpDiagnostics.InvalidCopyAsyncArgument);
+        CuriusDiagnostics.CopyAsyncWaitGroupCountOutOfRange,
+        CuriusDiagnostics.InvalidCopyAsyncArgument);
 
     private CopyAsyncRule()
     {
@@ -35,7 +35,7 @@ internal sealed class CopyAsyncRule : ISyntaxValidationRule<InvocationExpression
                 if (!GpuCodeConstraints.TryGetMacroConstantInt(countExpr, context.SemanticModel, out var count) ||
                     count is < 0 or > 7)
                 {
-                    context.ReportDiagnostic(GSharpDiagnostics.CopyAsyncWaitGroupCountOutOfRange, countExpr);
+                    context.ReportDiagnostic(CuriusDiagnostics.CopyAsyncWaitGroupCountOutOfRange, countExpr);
                 }
 
                 break;
@@ -63,7 +63,7 @@ internal sealed class CopyAsyncRule : ISyntaxValidationRule<InvocationExpression
         if (!IsSharedMemoryLocation(dstExpr, context.SemanticModel))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.InvalidCopyAsyncArgument,
+                CuriusDiagnostics.InvalidCopyAsyncArgument,
                 dstExpr,
                 "sharedDst",
                 "the destination must be an element of SharedMemory<T>");
@@ -74,7 +74,7 @@ internal sealed class CopyAsyncRule : ISyntaxValidationRule<InvocationExpression
             !IsGlobalMemorySourceLocation(srcExpr, context.SemanticModel))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.InvalidCopyAsyncArgument,
+                CuriusDiagnostics.InvalidCopyAsyncArgument,
                 srcExpr,
                 "globalSrc",
                 "the source must refer to global memory (an array/Span parameter element or a ref/in parameter) without implicit conversion");

@@ -1,6 +1,6 @@
 ---
-title: "CudaDriverApi and Driver Interop Types (G#)"
-site: "G# Documentation"
+title: "CudaDriverApi and Driver Interop Types (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "P/Invoke bindings, status enums, exception types, and descriptors for the NVIDIA CUDA Driver API."
@@ -10,8 +10,8 @@ description: "P/Invoke bindings, status enums, exception types, and descriptors 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime.Interop`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime.Interop`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Provides P/Invoke bindings, status enumerations, `CudaException`, and resource descriptor structures for the NVIDIA CUDA Driver API (`nvcuda.dll` / `libcuda.so`).
 
@@ -249,11 +249,11 @@ public struct CudaResourceViewDescriptor
 ### Checking CUDA Driver Status Codes
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
 // Execution Context: Host (CPU)
 CudaException.ThrowIfError(CUresult.CudaSuccess);

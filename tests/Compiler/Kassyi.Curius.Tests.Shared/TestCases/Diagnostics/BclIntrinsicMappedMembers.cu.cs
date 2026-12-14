@@ -2,9 +2,9 @@ using System;
 using System.Numerics;
 using System.Threading;
 using static System.Numerics.BitOperations;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public static partial class BclIntrinsicMappedKernels
 {
@@ -23,7 +23,7 @@ public static partial class BclIntrinsicMappedKernels
         output[ThreadIndex.X] = BitOperations.PopCount(data[ThreadIndex.X]);
     }
 
-    // Not mapped: GSH0109
+    // Not mapped: CURI0109
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void UnmappedBitOperationsKernel(uint[] data)
@@ -31,7 +31,7 @@ public static partial class BclIntrinsicMappedKernels
         data[0] = BitOperations.Crc32C(data[0], 1u);
     }
 
-    // Not mapped for long and ulong operands of Or: GSH0109
+    // Not mapped for long and ulong operands of Or: CURI0109
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void UnmappedInterlockedOverloadKernel(long[] counter)
@@ -39,7 +39,7 @@ public static partial class BclIntrinsicMappedKernels
         Interlocked.Or(ref counter[0], 1L);
     }
 
-    // A mapped method used as a method group: GSH0003
+    // A mapped method used as a method group: CURI0003
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void MappedMethodGroupKernel(uint[] data, int[] output)
@@ -48,7 +48,7 @@ public static partial class BclIntrinsicMappedKernels
         output[0] = popCount(data[0]);
     }
 
-    // A mapped method named without its type (using static) and used as a method group: GSH0003
+    // A mapped method named without its type (using static) and used as a method group: CURI0003
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void UsingStaticMethodGroupKernel(uint[] data, int[] output)

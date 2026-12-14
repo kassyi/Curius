@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>
 /// Whether the invocation rule chain claims an <see cref="Expressions.IrCall"/> before standard emission.

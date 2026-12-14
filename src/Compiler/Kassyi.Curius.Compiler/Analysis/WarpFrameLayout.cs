@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Where the visit counts of the warp collectives of a kernel or device function, and of the device functions it
@@ -88,7 +88,7 @@ internal sealed class WarpFrameLayout
     /// The layout of the frame of <paramref name="method"/>; <see langword="false"/> when a collective or a call cannot
     /// be placed: the method or a device function it calls that reaches a collective has no body in
     /// <paramref name="compilation"/> (another assembly), a call of a kernel reaches one, a call reaches a function
-    /// again (recursion, GSH0061), or the counts would not fit in an <see cref="int"/>.
+    /// again (recursion, CURI0061), or the counts would not fit in an <see cref="int"/>.
     /// </summary>
     /// <remarks>
     /// The size doubles with every level of a function that calls the next one twice, as the nested frames of the

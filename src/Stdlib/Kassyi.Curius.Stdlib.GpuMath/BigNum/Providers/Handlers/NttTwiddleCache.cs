@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// The twiddle factors of the cooperative NTT, uploaded once per CUDA context, transform length and number of residue
@@ -21,8 +21,8 @@ internal sealed class NttTwiddleCache
     // length), back to back in prime order, forward and inverse.
     internal sealed class Entry
     {
-        public GSharpArrayProxy Forward { get; init; }
-        public GSharpArrayProxy Inverse { get; init; }
+        public CuriusArrayProxy Forward { get; init; }
+        public CuriusArrayProxy Inverse { get; init; }
     }
 
     /// <summary>
@@ -50,8 +50,8 @@ internal sealed class NttTwiddleCache
             var words = k.ResidueCount * k.Length;
             return new Entry
             {
-                Forward = new GSharpArrayProxy(dForward, words),
-                Inverse = new GSharpArrayProxy(dInverse, words)
+                Forward = new CuriusArrayProxy(dForward, words),
+                Inverse = new CuriusArrayProxy(dInverse, words)
             };
         }));
 

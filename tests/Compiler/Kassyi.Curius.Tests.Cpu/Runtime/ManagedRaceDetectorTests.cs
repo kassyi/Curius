@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>
 /// The race detector of the managed path (<see cref="ManagedRaceProbe"/>): chosen accesses, <c>Gpu.SyncWarp</c> arrivals
@@ -648,7 +648,7 @@ public class ManagedRaceDetectorTests
     {
         var expected = string.Join(
             "\n",
-            "G#: data race on element 7 of a (4 bytes) in block (2, 3, 4):",
+            "Curius: data race on element 7 of a (4 bytes) in block (2, 3, 4):",
             "  write at Kernels.cs(12,9) in Kernels.Fill by thread (0, 0, 0) (warp 0, lane 0)",
             "  write at Kernels.cs(14,5) in Kernels.Fill by thread (1, 0, 1) (warp 1, lane 1)",
             "No barrier and no Gpu.SyncWarp orders these accesses, so the GPU leaves the result undefined.",

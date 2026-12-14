@@ -1,9 +1,9 @@
 #nullable enable
 using System.Collections.Immutable;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
+using Kassyi.Curius.Compiler;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Verifies the statements of a <c>Gpu.SyncGrid(body)</c> and the gaps that get a grid sync (<see cref="SyncGridBody"/>),

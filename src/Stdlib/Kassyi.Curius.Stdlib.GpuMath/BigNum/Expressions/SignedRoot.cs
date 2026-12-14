@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // The result buffer of a signed root: the first NumWords words of the caller's target, through a temporary when the
 // target overlaps an operand, with the target's words above the result cleared

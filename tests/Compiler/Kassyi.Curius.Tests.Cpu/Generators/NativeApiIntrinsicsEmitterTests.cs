@@ -1,11 +1,11 @@
 using System.IO;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.NativeApi;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Compiler.NativeApi;
+using Kassyi.Curius.Tests.Infrastructure;
 using VerifyXunit;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 [Category(TestCategory.Compiler)]
 public class NativeApiIntrinsicsEmitterTests
@@ -28,7 +28,7 @@ public class NativeApiIntrinsicsEmitterTests
         var source = EmitPtxIntrinsics();
 
         Assert.Contains(
-            "[Kassyi.GSharp.Core.CudaIntrinsic(\"atomicAdd\")]\npublic static int AtomicAdd(ref int address, int val)",
+            "[Kassyi.Curius.Core.CudaIntrinsic(\"atomicAdd\")]\npublic static int AtomicAdd(ref int address, int val)",
             source.ReplaceLineEndings("\n"));
     }
 
@@ -40,20 +40,20 @@ public class NativeApiIntrinsicsEmitterTests
         var source = EmitPtxIntrinsics().ReplaceLineEndings("\n");
 
         Assert.Contains(
-            "public static int AtomicAdd(ref int address, int val) => Kassyi.GSharp.Core.ManagedAtomics.Add(ref address, val);",
+            "public static int AtomicAdd(ref int address, int val) => Kassyi.Curius.Core.ManagedAtomics.Add(ref address, val);",
             source);
         Assert.Contains(
             "public static ulong AtomicCAS(ref ulong address, ulong compare, ulong val) => " +
-            "Kassyi.GSharp.Core.ManagedAtomics.Cas(ref address, compare, val);",
+            "Kassyi.Curius.Core.ManagedAtomics.Cas(ref address, compare, val);",
             source);
         Assert.Contains(
             "public static void ReductionAdd(ref float address, float val) => " +
-            "Kassyi.GSharp.Core.ManagedAtomics.Add(ref address, val);",
+            "Kassyi.Curius.Core.ManagedAtomics.Add(ref address, val);",
             source);
         // An intrinsic without a managed member (one the CPU dialect does not implement) still throws
         Assert.Contains(
             "public static void MBarrierInit(ref ulong barrier, uint expectedCount) => " +
-            "Kassyi.GSharp.Core.GpuOnlyException.Throw();",
+            "Kassyi.Curius.Core.GpuOnlyException.Throw();",
             source);
     }
 
@@ -69,7 +69,7 @@ public class NativeApiIntrinsicsEmitterTests
 
         Assert.Contains(
             "public static int F(ref int a, in int b, ref readonly int c, out int d, int e) => " +
-            "Kassyi.GSharp.Core.Managed.F(ref a, in b, in c, out d, e);",
+            "Kassyi.Curius.Core.Managed.F(ref a, in b, in c, out d, e);",
             source);
     }
 
@@ -91,16 +91,16 @@ public class NativeApiIntrinsicsEmitterTests
         var source = Emit(ReadBuiltIn("device_heap_intrinsics.yml")).ReplaceLineEndings("\n");
 
         Assert.Contains(
-            "[Kassyi.GSharp.Core.CudaIntrinsic(\"malloc\")]\n" +
-            "public static unsafe void* Malloc(int size) => Kassyi.GSharp.Core.ManagedIntrinsics.Malloc(size);",
+            "[Kassyi.Curius.Core.CudaIntrinsic(\"malloc\")]\n" +
+            "public static unsafe void* Malloc(int size) => Kassyi.Curius.Core.ManagedIntrinsics.Malloc(size);",
             source);
         Assert.Contains(
-            "[Kassyi.GSharp.Core.CudaIntrinsic(\"free\")]\n" +
-            "public static unsafe void Free(void* ptr) => Kassyi.GSharp.Core.ManagedIntrinsics.Free(ptr);",
+            "[Kassyi.Curius.Core.CudaIntrinsic(\"free\")]\n" +
+            "public static unsafe void Free(void* ptr) => Kassyi.Curius.Core.ManagedIntrinsics.Free(ptr);",
             source);
         Assert.Contains(
             "/// <exception cref=\"GpuOnlyException\">Thrown when evaluated on the host CPU.</exception>\n" +
-            "[Kassyi.GSharp.Core.CudaIntrinsic(\"free\")]",
+            "[Kassyi.Curius.Core.CudaIntrinsic(\"free\")]",
             source);
     }
 

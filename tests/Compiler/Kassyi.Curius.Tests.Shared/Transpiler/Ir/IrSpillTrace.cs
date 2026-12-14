@@ -1,16 +1,16 @@
 #nullable enable
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Lowering;
 using System.Text;
 using Microsoft.CodeAnalysis.Text;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// What a statement evaluates before its split points, as a list of tokens in the order the lowered code runs them:
@@ -25,10 +25,10 @@ internal static class IrSpillTrace
     // The names of the temporaries the lowering evaluates an operand into before a split
     private static readonly string[] s_tempPrefixes =
     [
-        GSharpInternalNames.Lowering.ArgumentTempPrefix,
-        GSharpInternalNames.Lowering.WarpTempPrefix,
-        GSharpInternalNames.Lowering.CallTempPrefix,
-        GSharpInternalNames.Lowering.ConditionTempPrefix
+        CuriusInternalNames.Lowering.ArgumentTempPrefix,
+        CuriusInternalNames.Lowering.WarpTempPrefix,
+        CuriusInternalNames.Lowering.CallTempPrefix,
+        CuriusInternalNames.Lowering.ConditionTempPrefix
     ];
 
     /// <summary>
@@ -309,7 +309,7 @@ internal static class IrSpillTrace
             // { var t = <location>; }: the check of a location, which only the split pass of the IR writes
             if (statement is BlockSyntax { Statements: [var only] } check && !HasOriginalSpan(check) &&
                 TempDeclaration(only) is ({ } checkName, { } location) &&
-                checkName.StartsWith(GSharpInternalNames.Lowering.ArgumentTempPrefix, StringComparison.Ordinal))
+                checkName.StartsWith(CuriusInternalNames.Lowering.ArgumentTempPrefix, StringComparison.Ordinal))
             {
                 tokens.Add(Leaf("check", OriginalSpan(location.UnwrapParentheses()), text));
                 continue;
@@ -317,14 +317,14 @@ internal static class IrSpillTrace
 
             if (TempDeclaration(statement) is ({ } name, { } initializer))
             {
-                if (name.StartsWith(GSharpInternalNames.Lowering.ArgumentTempPrefix, StringComparison.Ordinal))
+                if (name.StartsWith(CuriusInternalNames.Lowering.ArgumentTempPrefix, StringComparison.Ordinal))
                 {
                     tokens.Add(Leaf("spill", OriginalSpan(initializer.UnwrapParentheses()), text));
                 }
                 else
                 {
                     tokens.AddRange(Splits(initializer, text));
-                    conditionPending |= name.StartsWith(GSharpInternalNames.Lowering.ConditionTempPrefix,
+                    conditionPending |= name.StartsWith(CuriusInternalNames.Lowering.ConditionTempPrefix,
                         StringComparison.Ordinal);
                 }
 

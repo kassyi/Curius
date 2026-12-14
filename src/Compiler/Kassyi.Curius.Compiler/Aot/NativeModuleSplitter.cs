@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
 /// Splits a native module into a shared header and B unit files when building CPU with B &gt; 1, while keeping

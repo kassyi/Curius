@@ -6,9 +6,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Generators.NativeApiGeneratorTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Generators.NativeApiGeneratorTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 /// <summary>
 /// The names and strings of a native API definition reach the generated C# as C# spells them: names that are C#
@@ -61,7 +61,7 @@ public class NativeApiEscapingTests
         const string Yaml = """
             namespace: My.event
             className: fixed
-            moduleName: k.gfatbin
+            moduleName: k.cfatbin
             methods:
               - name: checked
                 parameters:
@@ -91,7 +91,7 @@ public class NativeApiEscapingTests
         const string Yaml = """
             namespace: My.Native
             className: PointerKernels
-            moduleName: k.gfatbin
+            moduleName: k.cfatbin
             methods:
               - name: Fill
                 parameters:
@@ -133,7 +133,7 @@ public class NativeApiEscapingTests
         Assert.Equal(LibraryName, method.GetDllImportData()?.ModuleName);
         Assert.Equal(EntryPoint, method.GetDllImportData()?.EntryPointName);
         var resolver = Assert.Single(output.SyntaxTrees,
-            static t => t.FilePath.EndsWith("GSharpNativeLibraryResolver.g.cs", StringComparison.Ordinal));
+            static t => t.FilePath.EndsWith("CuriusNativeLibraryResolver.g.cs", StringComparison.Ordinal));
         var strings = StringValues(output, resolver);
         Assert.Contains(LibraryName, strings);
         Assert.Contains(Candidate, strings);
@@ -144,7 +144,7 @@ public class NativeApiEscapingTests
     [Scenario(TestScenario.Boundary)]
     public void ModuleDefinition_LineSeparatorsInStrings_EscapedInLiterals()
     {
-        const string ModuleName = "m" + LineSeparator + ".gfatbin";
+        const string ModuleName = "m" + LineSeparator + ".cfatbin";
         const string EntryPoint = "k" + ParagraphSeparator + NextLine;
         var yaml = $$"""
             namespace: My.Native
@@ -184,7 +184,7 @@ public class NativeApiEscapingTests
         var tree = Assert.Single(output.SyntaxTrees,
             static t => t.FilePath.EndsWith(".CudaImport.g.cs", StringComparison.Ordinal));
         var strings = StringValues(output, tree);
-        Assert.Contains("m" + LineSeparator + "odule.gfatbin", strings);
+        Assert.Contains("m" + LineSeparator + "odule.cfatbin", strings);
         Assert.Contains("k" + ParagraphSeparator + "er" + NextLine + "nel", strings);
     }
 
@@ -225,9 +225,9 @@ public class NativeApiEscapingTests
             """;
 
         var inOrder = FindSource(RunGenerator(Api("a.yml", First), Api("b.yml", Second)),
-            "GSharpNativeLibraryResolver");
+            "CuriusNativeLibraryResolver");
         var reversed = FindSource(RunGenerator(Api("b.yml", Second), Api("a.yml", First)),
-            "GSharpNativeLibraryResolver");
+            "CuriusNativeLibraryResolver");
 
         Assert.Equal(inOrder, reversed);
         const string Fields = "private static readonly string[] s_candidates0";
@@ -259,7 +259,7 @@ public class NativeApiEscapingTests
         var module = $"""
             namespace: My.Module
             className: {className}
-            moduleName: k.gfatbin
+            moduleName: k.cfatbin
             methods:
               - name: Run
                 parameters:
@@ -298,7 +298,7 @@ public class NativeApiEscapingTests
         var module = $$"""
             namespace: My.Module
             className: DocumentedKernels
-            moduleName: k.gfatbin
+            moduleName: k.cfatbin
             methods:
               - name: Run
                 summary: "first{{lineBreak}}second line"
@@ -332,9 +332,9 @@ public class NativeApiEscapingTests
             """;
 
         var backslash = FindSource(RunGenerator(Api(@"dir\a.yml", Definition("A", "first.dll")),
-            Api("dir0.yml", Definition("B", "second.dll"))), "GSharpNativeLibraryResolver");
+            Api("dir0.yml", Definition("B", "second.dll"))), "CuriusNativeLibraryResolver");
         var slash = FindSource(RunGenerator(Api("dir/a.yml", Definition("A", "first.dll")),
-            Api("dir0.yml", Definition("B", "second.dll"))), "GSharpNativeLibraryResolver");
+            Api("dir0.yml", Definition("B", "second.dll"))), "CuriusNativeLibraryResolver");
 
         Assert.Contains("s_candidates0Windows = [\"first.dll\", \"second.dll\", \"cufft\"];", backslash);
         Assert.Equal(slash, backslash);

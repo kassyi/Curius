@@ -1,14 +1,14 @@
-namespace Kassyi.GSharp.Compiler.Models;
+namespace Kassyi.Curius.Compiler.Models;
 
 /// <summary>
-/// Where a <c>ref</c> local is declared that the CPU state machine would keep in its frame and GSH0039 does not report
-/// (<see cref="HeldRefLocal"/> without <see cref="HeldRefLocal.IsReportedLive"/>): the generator reports GSH0003 there
+/// Where a <c>ref</c> local is declared that the CPU state machine would keep in its frame and CURI0039 does not report
+/// (<see cref="HeldRefLocal"/> without <see cref="HeldRefLocal.IsReportedLive"/>): the generator reports CURI0003 there
 /// on a CPU dialect build (#1640). Also where a span local carries a value from one state into another
-/// (<see cref="LoweredStateMachine.SpansAcrossStates"/>), which the generator reports as GSH0039
+/// (<see cref="LoweredStateMachine.SpansAcrossStates"/>), which the generator reports as CURI0039
 /// (<see cref="SpanName"/>). Also where a goto jumps to the inner label of chained labels from another state
-/// (<see cref="ChainedLabelJumpChecks.FindReported"/>), which the generator reports as GSH0121 (<see cref="Label"/>),
+/// (<see cref="ChainedLabelJumpChecks.FindReported"/>), which the generator reports as CURI0121 (<see cref="Label"/>),
 /// from the generator alone: the analyzer does not report it, as an IDE would show the same diagnostic of both twice.
-/// A goto across a barrier is not a site: GSH0040 is the analyzer's alone.
+/// A goto across a barrier is not a site: CURI0040 is the analyzer's alone.
 /// </summary>
 /// <remarks>
 /// Values only (the path and the spans of the declaration), so a result taken from the cache never refers to an earlier
@@ -23,18 +23,18 @@ namespace Kassyi.GSharp.Compiler.Models;
 /// </param>
 /// <param name="Span">The span of the declared identifier.</param>
 /// <param name="LineSpan">Its lines and columns.</param>
-/// <param name="SpanName">The name of the span local for GSH0039, or empty for a ref local (GSH0003).</param>
-/// <param name="Label">The inner label that the goto names, for GSH0121; empty otherwise.</param>
-/// <param name="OuterLabel">The first label of the chain, for GSH0121; empty otherwise.</param>
+/// <param name="SpanName">The name of the span local for CURI0039, or empty for a ref local (CURI0003).</param>
+/// <param name="Label">The inner label that the goto names, for CURI0121; empty otherwise.</param>
+/// <param name="OuterLabel">The first label of the chain, for CURI0121; empty otherwise.</param>
 internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, TextSpan Span, LinePositionSpan LineSpan,
     string SpanName = "", string Label = "", string OuterLabel = "")
 {
-    /// <summary>Whether this is a goto of GSH0121, which the managed state machines of exported device code need too.</summary>
+    /// <summary>Whether this is a goto of CURI0121, which the managed state machines of exported device code need too.</summary>
     public bool IsChainedLabelGoto => Label.Length > 0;
 
     /// <summary>
-    /// The sites of the held ref locals of <paramref name="lowered"/> that GSH0039 does not report, in the order of the
-    /// frame, then the span locals across states and the gotos of GSH0121; empty for a body without a state machine.
+    /// The sites of the held ref locals of <paramref name="lowered"/> that CURI0039 does not report, in the order of the
+    /// frame, then the span locals across states and the gotos of CURI0121; empty for a body without a state machine.
     /// </summary>
     public static EquatableArray<HeldRefLocalSite> Collect(LoweredStateMachine? lowered, SemanticModel semanticModel,
         MethodDeclarationSyntax declaration)
@@ -77,8 +77,8 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
     }
 
     /// <summary>
-    /// Reports GSH0003 (<see cref="GpuCodeConstraints.RefLocalHeldByCpuStateMachine"/>), GSH0039 for a span local, or
-    /// GSH0121 for a goto, at this site: in the syntax tree of <paramref name="compilation"/> that holds it, so that the
+    /// Reports CURI0003 (<see cref="GpuCodeConstraints.RefLocalHeldByCpuStateMachine"/>), CURI0039 for a span local, or
+    /// CURI0121 for a goto, at this site: in the syntax tree of <paramref name="compilation"/> that holds it, so that the
     /// editor marks it.
     /// </summary>
     public void Report(SourceProductionContext context, Compilation compilation,
@@ -86,8 +86,8 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
         context.ReportDiagnostic(CreateDiagnostic(compilation, refStructReasonTail));
 
     /// <summary>
-    /// Creates GSH0003 (<see cref="GpuCodeConstraints.RefLocalHeldByCpuStateMachine"/>), GSH0039 for a span local, or
-    /// GSH0121 for a goto, at this site: in the syntax tree of <paramref name="compilation"/> that holds it.
+    /// Creates CURI0003 (<see cref="GpuCodeConstraints.RefLocalHeldByCpuStateMachine"/>), CURI0039 for a span local, or
+    /// CURI0121 for a goto, at this site: in the syntax tree of <paramref name="compilation"/> that holds it.
     /// </summary>
     public Diagnostic CreateDiagnostic(Compilation compilation,
         string refStructReasonTail = StackOnlyExecution.DefaultRefStructReason)
@@ -98,11 +98,11 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
                 ? Location.Create(Path, Span, LineSpan)
                 : Location.None;
         return IsChainedLabelGoto
-            ? Diagnostic.Create(GSharpDiagnostics.GotoToChainedLabelAcrossStates, location, Label, OuterLabel)
+            ? Diagnostic.Create(CuriusDiagnostics.GotoToChainedLabelAcrossStates, location, Label, OuterLabel)
             : SpanName.Length > 0
-                ? Diagnostic.Create(GSharpDiagnostics.CrossBarrierRefStructProhibited, location, SpanName,
+                ? Diagnostic.Create(CuriusDiagnostics.CrossBarrierRefStructProhibited, location, SpanName,
                     refStructReasonTail)
-                : Diagnostic.Create(GSharpDiagnostics.UnsupportedSyntax, location,
+                : Diagnostic.Create(CuriusDiagnostics.UnsupportedSyntax, location,
                     GpuCodeConstraints.RefLocalHeldByCpuStateMachine);
     }
 
@@ -161,7 +161,7 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
             : site;
     }
 
-    // The site of the declared identifier, as GSH0039 reports it: location is a declarator (<name> = <initializer>), or
+    // The site of the declared identifier, as CURI0039 reports it: location is a declarator (<name> = <initializer>), or
     // the foreach statement whose iteration variable ForEachRewriter declared; otherwise the whole location
     private static HeldRefLocalSite Create(Location location, Compilation compilation)
     {

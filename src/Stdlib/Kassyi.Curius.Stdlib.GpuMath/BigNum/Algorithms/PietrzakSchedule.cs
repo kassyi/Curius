@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Encapsulates the proof header, leaf positions, step lengths and domain-separated Fiat-Shamir challenge derivation
@@ -17,7 +17,7 @@ internal readonly struct PietrzakSchedule
     /// </summary>
     public const int Repetitions = 3;
 
-    private static ReadOnlySpan<byte> RoundDomainTag => "gsharp-prp-round-v3"u8;
+    private static ReadOnlySpan<byte> RoundDomainTag => "curius-prp-round-v3"u8;
 
     public PietrzakSchedule(FermatPrpProofHeader header)
     {

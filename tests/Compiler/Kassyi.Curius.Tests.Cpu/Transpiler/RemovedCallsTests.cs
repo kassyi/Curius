@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Whether C# removes a call (<c>RemovedCalls</c>): partial methods without an implementation and
@@ -97,8 +97,8 @@ public class RemovedCallsTests
             static name => name.Contains("BumpAfterBarrier", StringComparison.Ordinal) ||
                            name.Contains("Shuffle", StringComparison.Ordinal) ||
                            name.Contains("Trace", StringComparison.Ordinal) ||
-                           name.StartsWith("__gsharp_seq", StringComparison.Ordinal) ||
-                           name.StartsWith("__gsharp_spill", StringComparison.Ordinal)
+                           name.StartsWith("__curius_seq", StringComparison.Ordinal) ||
+                           name.StartsWith("__curius_spill", StringComparison.Ordinal)
         );
         var loop = Assert.Single(lowered.LoweredBody.DescendantNodes().OfType<ForStatementSyntax>());
         SyntaxAssert.Equivalent(["k++"], loop.Incrementors);

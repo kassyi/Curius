@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>Emits explicit layout shadow structs representing C# structs in native device memory.</summary>
 internal static class NativeStructEmitter
@@ -50,7 +50,7 @@ internal static class NativeStructEmitter
     {
         foreach (var (field, offset, fieldLayout) in structLayout.DeviceFields)
         {
-            // [WHY] A reference type other than an array has no device layout: GSH0078 reports it, and the shadow
+            // [WHY] A reference type other than an array has no device layout: CURI0078 reports it, and the shadow
             // leaves it out so that the generated code still compiles.
             if (IsOmittedFromShadow(field))
             {
@@ -67,7 +67,7 @@ internal static class NativeStructEmitter
     }
 
     /// <summary>The name of the host mirror nested in the shadow struct (<see cref="NeedsHostMirror"/>).</summary>
-    internal const string HostMirrorName = "__gsharp_host_mirror";
+    internal const string HostMirrorName = "__curius_host_mirror";
 
     /// <summary>
     /// Whether the launcher reads and writes <paramref name="s"/> through a host mirror: a struct that it converts
@@ -103,7 +103,7 @@ internal static class NativeStructEmitter
     }
 
     // [StructLayout(LayoutKind.<Sequential | Explicit | Auto>[, Pack = <n>][, Size = <n>])]
-    // public unsafe struct __gsharp_host_mirror {
+    // public unsafe struct __curius_host_mirror {
     // [[FieldOffset(<n>)]] public <type> <name>; ... [[FieldOffset(<n>)]] public fixed <element> <name>[<n>];
     // public static readonly bool FieldOffsetsMatch = CheckFieldOffsets();
     // private static bool CheckFieldOffsets() { <S> s = default; ref <mirror> m = ref Unsafe.As<S, <mirror>>(ref s);
@@ -245,7 +245,7 @@ internal static class NativeStructEmitter
 
     /// <summary>
     /// Whether <paramref name="member"/> is a reference type other than an array-like one, or a compiler-generated field
-    /// that G# does not know, which the shadow struct and its marshaling leave out (GSH0078).
+    /// that Curius does not know, which the shadow struct and its marshaling leave out (CURI0078).
     /// </summary>
     internal static bool IsOmittedFromShadow(StructAbiMember member) =>
         member.Kind == StructAbiMemberKind.UnknownHiddenField ||
@@ -290,7 +290,7 @@ internal static class NativeStructEmitter
         switch (ClassifyField(field, dialect))
         {
             case NativeFieldKind.ArrayProxy:
-                writer.AppendLine($"public global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy {name};");
+                writer.AppendLine($"public global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy {name};");
                 break;
             case NativeFieldKind.UserStruct:
                 writer.Append("public ");

@@ -1,10 +1,10 @@
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
-using static Kassyi.GSharp.Compiler.Analysis.AttachedCallees;
-using static Kassyi.GSharp.Compiler.Analysis.MemoryHoldingTypes;
-using static Kassyi.GSharp.Compiler.Analysis.MemoryOperations;
+using static Kassyi.Curius.Compiler.Analysis.AttachedCallees;
+using static Kassyi.Curius.Compiler.Analysis.MemoryHoldingTypes;
+using static Kassyi.Curius.Compiler.Analysis.MemoryOperations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Whether every field of a struct a method uses keeps referring to the memory the summary keys it by, so that its

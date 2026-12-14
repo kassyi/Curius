@@ -1,8 +1,8 @@
 #nullable enable
 
-using Kassyi.GSharp.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Instantiation;
 
-namespace Kassyi.GSharp.Tests.Shared.Instantiation;
+namespace Kassyi.Curius.Tests.Shared.Instantiation;
 
 /// <summary>
 /// Substituting a nested generic type whose containing type has arguments of its own (<c>Outer&lt;int&gt;.Inner&lt;V&gt;</c>):

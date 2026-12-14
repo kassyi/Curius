@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
 public struct StructWithoutPack
 {

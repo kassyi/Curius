@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Reports, in GPU code (GSH0003): a member of <c>System.Math</c> or <c>System.MathF</c> that the project's dialect
+/// Reports, in GPU code (CURI0003): a member of <c>System.Math</c> or <c>System.MathF</c> that the project's dialect
 /// maps to a native function, used as a method group (its native function is an overload set, which converts to no
 /// delegate); a member of <c>System.Threading.Interlocked</c> or <c>System.Numerics.BitOperations</c> that
 /// <c>[BclIntrinsicMap]</c> maps and that is used as a method group (#570); and
@@ -11,7 +11,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
 /// </summary>
 /// <remarks>
 /// A member that neither the dialect nor <c>[BclIntrinsicMap]</c> maps is reported by <see cref="CallTargetRule"/>
-/// (GSH0109), with every other method that GPU code cannot call.
+/// (CURI0109), with every other method that GPU code cannot call.
 /// </remarks>
 internal sealed class ProhibitedApiRule :
     ISyntaxValidationRule<MemberAccessExpressionSyntax>,
@@ -19,7 +19,7 @@ internal sealed class ProhibitedApiRule :
     ISyntaxValidationRule<IdentifierNameSyntax>
 {
     public static readonly ProhibitedApiRule Instance = new();
-    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(GSharpDiagnostics.UnsupportedSyntax);
+    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(CuriusDiagnostics.UnsupportedSyntax);
 
     private ProhibitedApiRule()
     {
@@ -28,7 +28,7 @@ internal sealed class ProhibitedApiRule :
     public void Analyze(MemberAccessExpressionSyntax node, ref ValidationContext context)
     {
         // [WHY] Span and array members classified by SpanWriteClassifier (including Unsupported) are skipped here
-        // because the transpiler rules (SpanMemberTranspilerRule, MemberAccessExpressionTranspilerRule) report GSH0003
+        // because the transpiler rules (SpanMemberTranspilerRule, MemberAccessExpressionTranspilerRule) report CURI0003
         // via TranspilerFailureCheck with exact member details (#731).
         var symbol = context.SemanticModel.GetSymbol(node);
         if (symbol is IMethodSymbol spanMethod && SpanWriteClassifier.ClassifyMethod(spanMethod) != SpanMemberKind.None)
@@ -52,7 +52,7 @@ internal sealed class ProhibitedApiRule :
         }
 
         // [WHY] Span and array members classified by SpanWriteClassifier (including Unsupported) are skipped here
-        // because the transpiler rules (SpanMemberTranspilerRule, MemberAccessExpressionTranspilerRule) report GSH0003
+        // because the transpiler rules (SpanMemberTranspilerRule, MemberAccessExpressionTranspilerRule) report CURI0003
         // via TranspilerFailureCheck with exact member details (#731).
         var symbol = context.SemanticModel.GetSymbol(node);
         if (symbol is IMethodSymbol spanMethod && SpanWriteClassifier.ClassifyMethod(spanMethod) != SpanMemberKind.None)
@@ -95,13 +95,13 @@ internal sealed class ProhibitedApiRule :
         else if (StackLinqHelper.IsHostOnly(method))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UnsupportedSyntax,
+                CuriusDiagnostics.UnsupportedSyntax,
                 locationNode,
                 $"{method.Name} (host-only StackLinq operator)");
         }
     }
 
-    // A mapped member (the dialect YAML decides per overload) named without a call; an unmapped one is GSH0109. The
+    // A mapped member (the dialect YAML decides per overload) named without a call; an unmapped one is CURI0109. The
     // members that MathMethodGroupEmitter writes as a lambda (Math.DivRem, Sign of a float or double) are allowed
     private static void AnalyzeMathMember(IMethodSymbol method, SyntaxNode locationNode, ref ValidationContext context)
     {
@@ -137,7 +137,7 @@ internal sealed class ProhibitedApiRule :
     private static void ReportMethodGroup(IMethodSymbol method, SyntaxNode locationNode,
         ref ValidationContext context) =>
         context.ReportDiagnostic(
-            GSharpDiagnostics.UnsupportedSyntax,
+            CuriusDiagnostics.UnsupportedSyntax,
             locationNode,
             $"{method.ContainingType.Name}.{method.FormatSignature()} (used as a method group)");
 

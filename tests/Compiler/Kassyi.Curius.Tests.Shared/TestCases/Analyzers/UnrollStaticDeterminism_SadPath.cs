@@ -1,20 +1,20 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
-public class GSH_32_33_UnrollStaticDeterminism
+public class CURI_32_33_UnrollStaticDeterminism
 {
     [GpuKernel]
-    public static unsafe void SadPath_GSH0032_DynamicBounds(int* data, int dynamicLength, [GpuReadOnly] int gpuConstLength)
+    public static unsafe void SadPath_CURI0032_DynamicBounds(int* data, int dynamicLength, [GpuReadOnly] int gpuConstLength)
     {
-        // Error GSH0032: Normal dynamic parameter
+        // Error CURI0032: Normal dynamic parameter
         Gpu.Hint.Unroll();
         for (int i = 0; i < dynamicLength; i++)
         {
             data[i] = 1;
         }
 
-        // Error GSH0032: [GpuReadOnly] is an execution-time constant, not compile-time
+        // Error CURI0032: [GpuReadOnly] is an execution-time constant, not compile-time
         Gpu.Hint.Unroll();
         for (int j = 0; j < gpuConstLength; j++)
         {
@@ -22,7 +22,7 @@ public class GSH_32_33_UnrollStaticDeterminism
         }
 
         int localDynamic = data[0];
-        // Error GSH0032: Local variable assigned dynamically
+        // Error CURI0032: Local variable assigned dynamically
         Gpu.Hint.Unroll();
         for (int k = 0; k < localDynamic; k++)
         {
@@ -31,9 +31,9 @@ public class GSH_32_33_UnrollStaticDeterminism
     }
 
     [GpuKernel]
-    public static unsafe void SadPath_GSH0033_DynamicControlFlow(int* data)
+    public static unsafe void SadPath_CURI0033_DynamicControlFlow(int* data)
     {
-        // Warning GSH0033: While loop with break
+        // Warning CURI0033: While loop with break
         int i = 0;
         Gpu.Hint.Unroll();
         while (i < 10)
@@ -46,7 +46,7 @@ public class GSH_32_33_UnrollStaticDeterminism
             i++;
         }
 
-        // Warning GSH0033: For loop with return
+        // Warning CURI0033: For loop with return
         Gpu.Hint.Unroll();
         for (int j = 0; j < 10; j++)
         {

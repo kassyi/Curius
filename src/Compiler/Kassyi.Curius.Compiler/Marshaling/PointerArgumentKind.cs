@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>How the <c>Launch{Kernel}Ptr</c> launcher takes one kernel parameter.</summary>
 internal enum PointerArgumentKind
@@ -10,7 +10,7 @@ internal enum PointerArgumentKind
     ShadowStruct,
 
     /// <summary>
-    /// An array-like parameter (<c>T[]</c>, <c>T[]?</c>, <c>Memory&lt;T&gt;</c>), taken as a <c>GSharpArrayProxy</c>
+    /// An array-like parameter (<c>T[]</c>, <c>T[]?</c>, <c>Memory&lt;T&gt;</c>), taken as a <c>CuriusArrayProxy</c>
     /// that carries the length the kernel sees; a null or empty proxy is passed as a null or empty array, as the array
     /// launcher passes one.
     /// </summary>
@@ -18,13 +18,13 @@ internal enum PointerArgumentKind
 
     /// <summary>
     /// A nullable array-like value (<c>Memory&lt;T&gt;?</c>, <c>ArraySegment&lt;T&gt;?</c>), taken as a
-    /// <c>GSharpArrayProxy?</c>: <see langword="null"/> has no value, and a proxy has one, also a null proxy.
+    /// <c>CuriusArrayProxy?</c>: <see langword="null"/> has no value, and a proxy has one, also a null proxy.
     /// </summary>
     NullableArray,
 
     /// <summary>
     /// A <c>ref</c> / <c>out</c> array-like parameter that the kernel may assign, taken as a
-    /// <c>ref GSharpArrayProxy</c> (<c>ref GSharpArrayProxy?</c> for a <c>Nullable</c>) that gets the array the kernel
+    /// <c>ref CuriusArrayProxy</c> (<c>ref CuriusArrayProxy?</c> for a <c>Nullable</c>) that gets the array the kernel
     /// left in it.
     /// </summary>
     ArrayReference,

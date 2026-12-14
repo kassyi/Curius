@@ -729,7 +729,7 @@ export function parseSharedCommand(command: string, shell: ShellName): SharedCom
 }
 
 export const DefaultExample =
-  'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --no-build --filter "Category!=Stress&Category!=Benchmark&Category!=GpuTrap"';
+  'dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --no-build --filter "Category!=Stress&Category!=Benchmark&Category!=GpuTrap"';
 
 export interface RefusalOptions {
   /** Present when `planBuildStep` split the original command into a CPU build job and a GPU test step. */

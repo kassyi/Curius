@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A span local that the CPU state machine declares again on every resume cannot carry a value from one state into
-/// another. The generator finds it on the lowered state machine and reports GSH0039 at the declaration, also for the
+/// another. The generator finds it on the lowered state machine and reports CURI0039 at the declaration, also for the
 /// splits that the analyzer's flow graph does not have: a loop around a barrier, a span written through <c>out</c> by a
 /// call that suspends, and the reconvergence point that <c>Warp.ActiveMask()</c> adds.
 /// </summary>
@@ -11,11 +11,11 @@ public class SpanAcrossStatesDiagnosticsTests
 {
     private const string TestCase = "Diagnostics/SpanAcrossStates.cu.cs";
 
-    private static string Gsh0039 => GSharpDiagnostics.CrossBarrierRefStructProhibited.Id;
+    private static string Curi0039 => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task SpanLocal_CarriedIntoAnotherState_ReportsGsh0039FromTheGeneratorAtTheDeclaration()
+    public async Task SpanLocal_CarriedIntoAnotherState_ReportsCuri0039FromTheGeneratorAtTheDeclaration()
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, "Cpu");
 
@@ -43,7 +43,7 @@ public class SpanAcrossStatesDiagnosticsTests
                 (DiagnosticOrigin.Generator, 173, 54, 173, 55),
                 (DiagnosticOrigin.Generator, 197, 63, 197, 64)
             ],
-            diagnostics.Ranges(Gsh0039));
+            diagnostics.Ranges(Curi0039));
     }
 
     [Fact]
@@ -53,6 +53,6 @@ public class SpanAcrossStatesDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, "Cuda");
 
         // The CUDA dialect keeps every thread on the GPU and splits nothing (#929): only the analyzer reports
-        Assert.Equal([(DiagnosticOrigin.Analyzer, 18, 19, 18, 22)], diagnostics.Ranges(Gsh0039));
+        Assert.Equal([(DiagnosticOrigin.Analyzer, 18, 19, 18, 22)], diagnostics.Ranges(Curi0039));
     }
 }

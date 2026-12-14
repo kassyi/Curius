@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// What a temporary of <see cref="IrSpillRewriter"/> holds, which decides the prefix of its C++ name.

@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
 /// Analyzer tests for <c>Span&lt;T&gt;</c>, <c>ReadOnlySpan&lt;T&gt;</c>, <c>MemoryExtensions</c>, and <c>System.Array</c>
-/// write / slice members (#731): supported members produce no diagnostics, while unmapped members report <c>GSH0003</c>.
+/// write / slice members (#731): supported members produce no diagnostics, while unmapped members report <c>CURI0003</c>.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class SpanWriteAnalyzerTests : TranspilerTestBase
@@ -11,7 +11,7 @@ public class SpanWriteAnalyzerTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task SpanWrite_UnsupportedForms_ReportGSH0003AndSupportedFormsProduceNone()
+    public async Task SpanWrite_UnsupportedForms_ReportCURI0003AndSupportedFormsProduceNone()
     {
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/SpanWrite/SpanWriteUnsupported.cs", s_analyzer)
@@ -45,7 +45,7 @@ public class SpanWriteAnalyzerTests : TranspilerTestBase
         ];
 
         var actual = diagnostics
-            .Where(static d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id)
             .OrderBy(static d => d.Location.GetLineSpan().StartLinePosition.Line)
             .Select(static d =>
             {

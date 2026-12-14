@@ -1,7 +1,7 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Launches <see cref="LocalConstCaseLabelKernels"/> and checks the values that C# defines, for the native CPU, the

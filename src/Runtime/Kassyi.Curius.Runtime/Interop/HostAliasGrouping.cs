@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// The grouping of <see cref="HostAliasGroups.Find"/>: the extent, copy directions, conversion and device alignment of

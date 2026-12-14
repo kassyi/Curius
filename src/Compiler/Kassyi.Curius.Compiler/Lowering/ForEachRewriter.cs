@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Lowers <c>foreach</c> statements that contain a phase barrier into <c>for</c> loops (for arrays and spans) prior to
@@ -47,12 +47,12 @@ public class ForEachRewriter(SemanticModel? semanticModel = null) : SplitPointBl
             : null;
 
     // {
-    //     var __gsharp_foreach_src_<id> = <expr>;
-    //     for (int __gsharp_foreach_i_<id> = 0;
-    //          __gsharp_foreach_i_<id> < __gsharp_foreach_src_<id>.Length;  (.Count for an ArraySegment<T>)
-    //          __gsharp_foreach_i_<id>++)
+    //     var __curius_foreach_src_<id> = <expr>;
+    //     for (int __curius_foreach_i_<id> = 0;
+    //          __curius_foreach_i_<id> < __curius_foreach_src_<id>.Length;  (.Count for an ArraySegment<T>)
+    //          __curius_foreach_i_<id>++)
     //     {
-    //         <T> <x> = __gsharp_foreach_src_<id>[__gsharp_foreach_i_<id>];
+    //         <T> <x> = __curius_foreach_src_<id>[__curius_foreach_i_<id>];
     //         <body>
     //     }
     // }
@@ -68,8 +68,8 @@ public class ForEachRewriter(SemanticModel? semanticModel = null) : SplitPointBl
         var annotations = ImmutableArray.CreateRange(
             node.GetAnnotations(LoweringAnnotations.OriginalSpanAnnotationKind)
         );
-        var srcName = $"{GSharpInternalNames.Lowering.ForEachSourcePrefix}{id}";
-        var indexName = $"{GSharpInternalNames.Lowering.ForEachIndexPrefix}{id}";
+        var srcName = $"{CuriusInternalNames.Lowering.ForEachSourcePrefix}{id}";
+        var indexName = $"{CuriusInternalNames.Lowering.ForEachIndexPrefix}{id}";
 
         var srcStatement = DeclareSource(srcName, expr, nullCheckPlace, isSegment, annotations);
         var itemStatement = DeclareItem(node, srcName, indexName, castElement, annotations);
@@ -84,7 +84,7 @@ public class ForEachRewriter(SemanticModel? semanticModel = null) : SplitPointBl
         return SyntaxFactory.Block(srcStatement, forStatement).WithAdditionalAnnotations(annotations);
     }
 
-    // var __gsharp_foreach_src_<id> = <expr>;
+    // var __curius_foreach_src_<id> = <expr>;
     // The source carries the null check decision when one is needed (GetNullCheckPlace)
     private static LocalDeclarationStatementSyntax DeclareSource(
         string srcName,
@@ -102,7 +102,7 @@ public class ForEachRewriter(SemanticModel? semanticModel = null) : SplitPointBl
         return LoweringSyntax.DeclareLocal(srcName, source).WithAdditionalAnnotations(annotations);
     }
 
-    // int __gsharp_foreach_i_<id> = 0
+    // int __curius_foreach_i_<id> = 0
     private static VariableDeclarationSyntax DeclareIndex(
         string indexName,
         ImmutableArray<SyntaxAnnotation> annotations)
@@ -120,7 +120,7 @@ public class ForEachRewriter(SemanticModel? semanticModel = null) : SplitPointBl
         ).WithAdditionalAnnotations(annotations);
     }
 
-    // __gsharp_foreach_i_<id> < __gsharp_foreach_src_<id>.Length (.Count for an ArraySegment<T>, which has no Length)
+    // __curius_foreach_i_<id> < __curius_foreach_src_<id>.Length (.Count for an ArraySegment<T>, which has no Length)
     private static BinaryExpressionSyntax IndexInRange(
         string indexName,
         string srcName,
@@ -138,7 +138,7 @@ public class ForEachRewriter(SemanticModel? semanticModel = null) : SplitPointBl
             )
         ).WithAdditionalAnnotations(annotations);
 
-    // __gsharp_foreach_i_<id>++
+    // __curius_foreach_i_<id>++
     private static PostfixUnaryExpressionSyntax IncrementIndex(
         string indexName,
         ImmutableArray<SyntaxAnnotation> annotations) =>
@@ -147,8 +147,8 @@ public class ForEachRewriter(SemanticModel? semanticModel = null) : SplitPointBl
             SyntaxFactory.IdentifierName(indexName)
         ).WithAdditionalAnnotations(annotations);
 
-    // <T> <x> = __gsharp_foreach_src_<id>[__gsharp_foreach_i_<id>];
-    // <T> <x> = (<T>)__gsharp_foreach_src_<id>[__gsharp_foreach_i_<id>]; when the element converts (castElement)
+    // <T> <x> = __curius_foreach_src_<id>[__curius_foreach_i_<id>];
+    // <T> <x> = (<T>)__curius_foreach_src_<id>[__curius_foreach_i_<id>]; when the element converts (castElement)
     private static LocalDeclarationStatementSyntax DeclareItem(
         ForEachStatementSyntax node,
         string srcName,

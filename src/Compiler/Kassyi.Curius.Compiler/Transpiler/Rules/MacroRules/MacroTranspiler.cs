@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
 
 // ReSharper disable once UnusedType.Global -- Used implicitly by Roslyn compiler infra
 // ReSharper disable once UnusedMember.Global -- Used implicitly by Roslyn compiler infra
 /// <summary>
-/// Intercepts and expands high-level GSharp GPU macros (such as unrolled loops, grid-stride iterations, and operator macros) into target dialect constructs.
+/// Intercepts and expands high-level Curius GPU macros (such as unrolled loops, grid-stride iterations, and operator macros) into target dialect constructs.
 /// </summary>
 internal static class MacroTranspiler
 {

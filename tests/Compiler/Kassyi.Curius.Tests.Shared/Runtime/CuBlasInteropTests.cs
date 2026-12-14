@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 // cuBLAS / cuRAND lazily initialize the process-wide CUDA runtime; concurrent first use races.
 // Each test runs in a child process: loading cuBLAS adds about 430 MB to the private memory of the process for the rest of

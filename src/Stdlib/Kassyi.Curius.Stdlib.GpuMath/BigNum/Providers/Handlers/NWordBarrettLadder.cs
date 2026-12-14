@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// The state and the buffers of a modular exponentiation ladder that reduces each product by an n-word Barrett
@@ -95,7 +95,7 @@ internal sealed class NWordBarrettLadder : IDisposable
         }
         catch
         {
-            // Written out (not '?.') so that the ownership analyzer (GSH0022) sees the calls.
+            // Written out (not '?.') so that the ownership analyzer (CURI0022) sees the calls.
             if (highProductScratch != null)
             {
                 highProductScratch.Dispose();
@@ -230,7 +230,7 @@ internal sealed class NWordBarrettLadder : IDisposable
     /// <summary>Frees every buffer and the constants.</summary>
     public void Dispose()
     {
-        // The views free nothing: the ownership analyzer (GSH0022) cannot tell a view from a buffer, so they are
+        // The views free nothing: the ownership analyzer (CURI0022) cannot tell a view from a buffer, so they are
         // disposed like one.
         _remainderLow.Dispose();
         _quotientProductLow.Dispose();

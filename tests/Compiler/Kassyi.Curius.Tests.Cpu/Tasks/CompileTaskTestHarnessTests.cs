@@ -3,7 +3,7 @@ using System.Diagnostics;
 using Microsoft.Build.Framework;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 [Category(TestCategory.Compiler)]
 public class CompileTaskTestHarnessTests

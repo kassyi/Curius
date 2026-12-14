@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// A call of a delegate on the device costs nothing for a delegate that is not null: it is the call itself, with no compare
@@ -48,7 +48,7 @@ public class DelegateCallEmissionTests
     private static ReadOnlySpan<char> UserCode()
     {
         var module = s_cudaModule.Value.AsSpan();
-        var start = module.IndexOf("__gsharp_fn_DelegateCallEmissionTest", StringComparison.Ordinal);
+        var start = module.IndexOf("__curius_fn_DelegateCallEmissionTest", StringComparison.Ordinal);
         Assert.True(start >= 0, "the function of the test case is in the module");
         return module[start..];
     }
@@ -59,8 +59,8 @@ public class DelegateCallEmissionTests
     {
         var code = UserCode();
 
-        Assert.True(code.Contains("return __gsharp_delegate_call(__gsharp_id_0_f)(", StringComparison.Ordinal));
-        Assert.False(code.Contains("__gsharp_delegate_is_null(", StringComparison.Ordinal));
+        Assert.True(code.Contains("return __curius_delegate_call(__curius_id_0_f)(", StringComparison.Ordinal));
+        Assert.False(code.Contains("__curius_delegate_is_null(", StringComparison.Ordinal));
         Assert.False(code.Contains("==nullptr", StringComparison.Ordinal));
         Assert.False(code.Contains("!=nullptr", StringComparison.Ordinal));
     }
@@ -70,7 +70,7 @@ public class DelegateCallEmissionTests
     private static string KernelCode(string kernel)
     {
         var module = s_cudaModule.Value;
-        var marker = "__global__ void __gsharp_k_DelegateCallEmissionTest__Kernels__" + kernel;
+        var marker = "__global__ void __curius_k_DelegateCallEmissionTest__Kernels__" + kernel;
         var start = module.IndexOf(marker, StringComparison.Ordinal);
         Assert.True(start >= 0, "the kernel of the test case is in the module");
         var next = module.IndexOf("__global__ void", start + marker.Length, StringComparison.Ordinal);
@@ -84,10 +84,10 @@ public class DelegateCallEmissionTests
     {
         var code = KernelCode("CallsKernel");
 
-        Assert.Matches(@"__gsharp_id_\d+_closure\(", code);
-        Assert.Matches(@"__gsharp_id_\d+_group\(", code);
-        Assert.DoesNotContain("__gsharp_delegate_call(", code, StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_delegate_is_null", code, StringComparison.Ordinal);
+        Assert.Matches(@"__curius_id_\d+_closure\(", code);
+        Assert.Matches(@"__curius_id_\d+_group\(", code);
+        Assert.DoesNotContain("__curius_delegate_call(", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_delegate_is_null", code, StringComparison.Ordinal);
         Assert.DoesNotContain("nullptr", code, StringComparison.Ordinal);
     }
 
@@ -99,7 +99,7 @@ public class DelegateCallEmissionTests
     {
         var code = KernelCode("ParameterTypeKernel");
 
-        Assert.Matches(@"\[&\]\(float __gsharp_id_\d+_x\)", code);
+        Assert.Matches(@"\[&\]\(float __curius_id_\d+_x\)", code);
         Assert.DoesNotContain("(auto", code, StringComparison.Ordinal);
     }
 
@@ -111,6 +111,6 @@ public class DelegateCallEmissionTests
     {
         var code = KernelCode("InArgumentKernel");
 
-        Assert.Matches(@"__gsharp_delegate_copy\([^;]*__gsharp_id_\d+_f=", code);
+        Assert.Matches(@"__curius_delegate_copy\([^;]*__curius_id_\d+_f=", code);
     }
 }

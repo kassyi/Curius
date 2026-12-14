@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // A<T> holds a Nullable of A<A<T>> (CS0523): the cycle runs through Nullable<T>
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

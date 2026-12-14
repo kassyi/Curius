@@ -24,7 +24,7 @@ import {
 } from "./command-language.ts";
 
 /** Env variable passed by `job-queue.js --self-test --language-fuzz <n>` (caps or extends pairwise count). */
-export const LanguageFuzzEnvVariable = "GSHARP_JOB_QUEUE_LANGUAGE_FUZZ";
+export const LanguageFuzzEnvVariable = "CURIUS_JOB_QUEUE_LANGUAGE_FUZZ";
 
 interface StubRecord {
   args: string[];
@@ -145,7 +145,7 @@ function buildStubEnv(baseEnv: NodeJS.ProcessEnv, stubDir: string, logPath: stri
   }
   const pathKey = Object.keys(env).find((k) => k.toLowerCase() === "path") ?? "PATH";
   env[pathKey] = `${stubDir}${path.delimiter}${env[pathKey] ?? ""}`;
-  env.GSHARP_LANG_LOG = logPath;
+  env.CURIUS_LANG_LOG = logPath;
   return env;
 }
 
@@ -279,7 +279,7 @@ function buildPairwiseCases(shell: ShellName, absRedirectPrefix: string): { regu
 
 /**
  * Selects up to `limit` pairwise cases while always keeping the 4,000-char `boundary` case(s) even when
- * `GSHARP_JOB_QUEUE_LANGUAGE_FUZZ` caps the case count.
+ * `CURIUS_JOB_QUEUE_LANGUAGE_FUZZ` caps the case count.
  */
 export function selectPairwiseCases(
   regular: readonly string[],
@@ -624,7 +624,7 @@ export async function checkCommandLanguage(assert: AssertModule, maxPerShell?: n
     }
     const testScriptBody = [
       'const fs = require("node:fs");',
-      "const log = process.env.GSHARP_LANG_LOG;",
+      "const log = process.env.CURIUS_LANG_LOG;",
       "const record = {",
       "  args: process.argv.slice(2),",
       "  env: {",

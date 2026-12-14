@@ -1,7 +1,7 @@
 using System.Linq;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 public class FiniteGrowthTests
 {

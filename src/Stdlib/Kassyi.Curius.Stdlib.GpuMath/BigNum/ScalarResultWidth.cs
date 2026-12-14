@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// The result buffer rules of the scalar operations <c>GpuBigIntMath.Add/Sub/Mul(a, uint, r)</c>, shared by the GPU

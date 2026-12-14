@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 public struct OverloadTestInputs
 {
@@ -56,18 +56,18 @@ public static partial class TranspilerInfrastructureKernels
     }
 
     // GEN-20 Kernel: Mutual Call Test
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
-#pragma warning disable GS0001
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
+#pragma warning disable CURI5001
     [GpuKernel]
     public static void MutualCallKernel(int[] countArray, int[] valArray, int[] resultArray)
     {
         int tid = ThreadIndex.X;
         resultArray[tid] = MutualFuncA(countArray[tid], valArray[tid]);
     }
-#pragma warning restore GS0001
+#pragma warning restore CURI5001
 
     // GEN-20 Kernel: Overload Test
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     [GpuKernel]
     public static void OverloadTestKernel(OverloadTestInputs inputs, OverloadTestOutputs outputs)
     {
@@ -82,7 +82,7 @@ public static partial class TranspilerInfrastructureKernels
     }
 
     // GEN-34 Kernel: Synchronized Array Transfer Test (Empty / Huge Array)
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     [GpuKernel]
     public static void ArrayTransferKernel(int[] data, int length)
     {

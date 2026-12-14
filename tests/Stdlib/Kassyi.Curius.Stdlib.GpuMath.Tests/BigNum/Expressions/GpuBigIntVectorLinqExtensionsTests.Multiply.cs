@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 /// <summary>
 /// Full-width products of <c>SelectMultiply</c> and <c>ZipMultiply</c> against <see cref="BigInteger"/> (#883).

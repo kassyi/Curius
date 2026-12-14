@@ -1,9 +1,9 @@
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
-/// Decides the parameters of the native launcher export <c>__gsharp_launch_*</c> as a CPU launcher calls it: the type
+/// Decides the parameters of the native launcher export <c>__curius_launch_*</c> as a CPU launcher calls it: the type
 /// of each kernel parameter and the form of its argument, and the pointer type of the auto result.
 /// </summary>
 /// <remarks>

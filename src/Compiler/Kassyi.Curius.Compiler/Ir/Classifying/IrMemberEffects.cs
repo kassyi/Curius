@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Classifying;
+namespace Kassyi.Curius.Compiler.Ir.Classifying;
 
 /// <summary>
 /// The effects of fields, properties, calls and struct creations for <see cref="IrEffectWalker"/>, with the predicates

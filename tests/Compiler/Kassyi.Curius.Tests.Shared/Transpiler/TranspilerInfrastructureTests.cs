@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 public class TranspilerInfrastructureTests
 :  TranspilerTestBase{

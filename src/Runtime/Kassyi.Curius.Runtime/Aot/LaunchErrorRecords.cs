@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 using System;
 using System.ComponentModel;
 using System.Threading;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// The device error records of the launches through generated CUDA launchers, one per launch epoch.
@@ -45,25 +45,25 @@ using Kassyi.GSharp.Runtime.Interop;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static unsafe class LaunchErrorRecords
 {
-    /// <summary>The number of records (<c>__GSHARP_LAUNCH_RECORDS</c> of the CUDA prelude).</summary>
+    /// <summary>The number of records (<c>__CURIUS_LAUNCH_RECORDS</c> of the CUDA prelude).</summary>
     internal const uint Records = 256u;
 
-    // The records (Prelude.cu, GSharpLaunchErrorRing)
-    private static readonly int s_bytes = (int)Records * sizeof(GSharpDeviceErrorSlot);
+    // The records (Prelude.cu, CuriusLaunchErrorRing)
+    private static readonly int s_bytes = (int)Records * sizeof(CuriusDeviceErrorSlot);
 
-    // The bit of the capture epochs (__GSHARP_CAPTURE_EPOCH of the CUDA prelude)
+    // The bit of the capture epochs (__CURIUS_CAPTURE_EPOCH of the CUDA prelude)
     private const uint CaptureEpochBit = 0x80000000u;
 
     // The kernel of each module that clears the abort word of a captured launch (Prelude.cu)
-    private const string ClearCaptureAbortName = "__gsharp_clear_capture_abort";
+    private const string ClearCaptureAbortName = "__curius_clear_capture_abort";
 
-    // The abort words of the epochs with bit 31 set (Prelude.cu, __gsharp_capture_abort), indexed by
+    // The abort words of the epochs with bit 31 set (Prelude.cu, __curius_capture_abort), indexed by
     // epoch % (the number of words), which the host reads from the size of the global
-    private const string CaptureAbortName = "__gsharp_capture_abort";
+    private const string CaptureAbortName = "__curius_capture_abort";
 
     // The message of ThrowIfLaunchError when the abort word says the launch failed and its record is gone
     internal static string FailedLaunchRecordTakenMessage(string kernel) =>
-        $"G#: a thread of kernel '{kernel}' failed on the device, and its error record was taken by another " +
+        $"Curius: a thread of kernel '{kernel}' failed on the device, and its error record was taken by another " +
         "synchronization before the launcher read it (no per-launch record was free, so the launch recorded into " +
         "the shared one, where the error of another launch may also have kept it out). The launcher does not hand " +
         "back the array reference the failed launch assigned.";
@@ -178,7 +178,7 @@ public static unsafe class LaunchErrorRecords
                 : 0u;
         }
 
-        var ring = (GSharpDeviceErrorSlot*)Volatile.Read(ref s_host);
+        var ring = (CuriusDeviceErrorSlot*)Volatile.Read(ref s_host);
         if (ring == null)
         {
             // [WHY] Without records the device writes into the shared record, but the launch still needs its own
@@ -202,7 +202,7 @@ public static unsafe class LaunchErrorRecords
                     out var stale))
             {
                 ReleaseLaunchEpoch(epoch);
-                throw GSharpErrorMapper.CreateExceptionFromSlot(in stale, innerException: null);
+                throw CuriusErrorMapper.CreateExceptionFromSlot(in stale, innerException: null);
             }
 
             return epoch;
@@ -229,11 +229,11 @@ public static unsafe class LaunchErrorRecords
         return TakeEpoch();
     }
 
-    // Takes an epoch with bit 31 set: the launch records into the shared record (Prelude.cu, __gsharp_launch_record),
+    // Takes an epoch with bit 31 set: the launch records into the shared record (Prelude.cu, __curius_launch_record),
     // where a failing thread keeps the error of another such launch that is already there, and has its abort word in
-    // __gsharp_capture_abort. A captured launch takes one, and a launch that is not captured takes one when it cannot
+    // __curius_capture_abort. A captured launch takes one, and a launch that is not captured takes one when it cannot
     // take a record of the ring. For a kernel that waits for arrivals (function is not zero) it first launches
-    // __gsharp_clear_capture_abort of the function's module on the stream, which clears the epoch's word; in a capture
+    // __curius_clear_capture_abort of the function's module on the stream, which clears the epoch's word; in a capture
     // that launch becomes a node in front of the kernel. [WHY] These epochs are never released: a graph lives until its
     // owner destroys it, which the runtime does not see, and the counter wraps after 2^31 epochs, so a word can still
     // hold the same value from an earlier failed launch; the clear in front of every launch that reads the word makes
@@ -257,7 +257,7 @@ public static unsafe class LaunchErrorRecords
         {
             // [WHY] Epoch 0 would leave the waiters of a failed launch waiting until the driver resets the GPU
             throw new InvalidOperationException(
-                $"The CUDA module of the kernel has no {ClearCaptureAbortName} kernel; it was built by an older G# " +
+                $"The CUDA module of the kernel has no {ClearCaptureAbortName} kernel; it was built by an older Curius " +
                 "compiler and cannot be captured into a CUDA graph.");
         }
 
@@ -368,9 +368,9 @@ public static unsafe class LaunchErrorRecords
     /// </param>
     public static void ThrowIfLaunchError(uint launchEpoch)
     {
-        var ring = (GSharpDeviceErrorSlot*)Volatile.Read(ref s_host);
+        var ring = (CuriusDeviceErrorSlot*)Volatile.Read(ref s_host);
         // [WHY] Such a launch records into the shared record, where the error of another launch may already be: the
-        // device keeps the first error (Prelude.cu, __gsharp_record_error), and the launcher throws it rather than
+        // device keeps the first error (Prelude.cu, __curius_record_error), and the launcher throws it rather than
         // return partial results with no exception
         if (ring == null || !IsOwned(launchEpoch))
         {
@@ -381,12 +381,12 @@ public static unsafe class LaunchErrorRecords
         try
         {
             // A record that another launch still held when the error happened sends it to the shared record, tagged
-            // with the epoch (Prelude.cu, __gsharp_record_error)
+            // with the epoch (Prelude.cu, __curius_record_error)
             var filter = DeviceErrorSlot.RecordFilter.Of(launchEpoch);
             if (DeviceErrorSlot.TryConsumeRecord(ring + launchEpoch % Records, filter, out var slot) ||
                 DeviceErrorSlot.TryConsumeRecord(DeviceErrorSlot.SharedRecord, filter, out slot))
             {
-                throw GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException: null);
+                throw CuriusErrorMapper.CreateExceptionFromSlot(in slot, innerException: null);
             }
         }
         finally
@@ -427,11 +427,11 @@ public static unsafe class LaunchErrorRecords
         // [WHY] Only the record of this epoch: the abort word below tells whether this launch failed, so the error of
         // another launch of the shared range stays for its own launcher or synchronization. ThrowIfLaunchError(uint)
         // throws any record instead, because without the word it is the only sign that the launch failed when the
-        // device kept another launch's error there (Prelude.cu, __gsharp_record_error)
+        // device kept another launch's error there (Prelude.cu, __curius_record_error)
         if (DeviceErrorSlot.TryConsumeRecord(DeviceErrorSlot.SharedRecord, DeviceErrorSlot.RecordFilter.Of(launchEpoch),
                 out var slot))
         {
-            throw GSharpErrorMapper.CreateExceptionFromSlot(in slot, innerException: null);
+            throw CuriusErrorMapper.CreateExceptionFromSlot(in slot, innerException: null);
         }
 
         if (ReadAbortWord(launchEpoch, stream, function) == launchEpoch)
@@ -443,10 +443,10 @@ public static unsafe class LaunchErrorRecords
     // [WHY] An epoch with bit 31 records into the shared record, which the synchronization of any launch consumes
     // (DeviceErrorSlot.ThrowIfDeviceError), also before this launcher reads it; a device thread that finds the shared
     // record held by another such launch keeps that error and records none. Every failing thread writes the epoch
-    // into the launch's abort word (Prelude.cu, __gsharp_signal_abort), and no synchronization clears it:
+    // into the launch's abort word (Prelude.cu, __curius_signal_abort), and no synchronization clears it:
     // NextLaunchEpoch cleared it on the stream before the launch (TakeSharedEpoch with the function), so it holds the
     // epoch only when this launch failed. The number of words is the size of the module's global, so the index is the
-    // device's (__gsharp_launch_abort_word).
+    // device's (__curius_launch_abort_word).
     private static uint ReadAbortWord(uint epoch, IntPtr stream, IntPtr function)
     {
         CudaException.ThrowIfError(CudaDriverApi.cuFuncGetModule(out var module, function));
@@ -541,10 +541,10 @@ public static unsafe class LaunchErrorRecords
     internal static bool IsOwned(uint epoch) => epoch != 0u && Volatile.Read(ref s_owners[epoch % Records]) == epoch;
 
     // Consumes a record of any epoch (with includeOwned, also one a launcher waits for)
-    internal static bool TryConsumeAny(bool includeOwned, out GSharpDeviceErrorSlot slot)
+    internal static bool TryConsumeAny(bool includeOwned, out CuriusDeviceErrorSlot slot)
     {
         slot = default;
-        var ring = (GSharpDeviceErrorSlot*)Volatile.Read(ref s_host);
+        var ring = (CuriusDeviceErrorSlot*)Volatile.Read(ref s_host);
         if (ring == null)
         {
             return false;
@@ -563,6 +563,6 @@ public static unsafe class LaunchErrorRecords
     }
 
     // Tests: the record of an index, to plant a record that a device thread is still writing
-    internal static GSharpDeviceErrorSlot* RecordForTest(uint index) =>
-        (GSharpDeviceErrorSlot*)Volatile.Read(ref s_host) + index % Records;
+    internal static CuriusDeviceErrorSlot* RecordForTest(uint index) =>
+        (CuriusDeviceErrorSlot*)Volatile.Read(ref s_host) + index % Records;
 }

@@ -1,5 +1,5 @@
-using Kassyi.GSharp.Compiler.Lowering;
-namespace Kassyi.GSharp.Compiler;
+using Kassyi.Curius.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Finds the context variable that an operator macro's target takes (#477), and a reference to it in a lowered body.
@@ -10,7 +10,7 @@ internal static class OperatorMacroContext
     /// Finds the variable that a call of <paramref name="targetMethod"/> passes as its context: the one parameter or local
     /// of the type of the first parameter that is in scope at <paramref name="site"/> (the assignment or the
     /// declarator whose value calls the operator macro). Without a single one, <paramref name="failure"/> is the message
-    /// argument of GSH0003.
+    /// argument of CURI0003.
     /// </summary>
     /// <remarks>
     /// [WHY] The operator has no place for the context, so it is found by type, as Scala resolves a <c>using</c> parameter
@@ -79,7 +79,7 @@ internal static class OperatorMacroContext
         return names.ToString();
     }
 
-    // A reference to variable in the lowered body that holds site (__gsharp_sm_ctx-><name> when hoisted), or null
+    // A reference to variable in the lowered body that holds site (__curius_sm_ctx-><name> when hoisted), or null
     // when the body is the user's own tree or does not refer to it
     internal static ExpressionSyntax? FindLoweredReference(SyntaxNode site, ISymbol variable,
         SemanticModel semanticModel)
@@ -107,7 +107,7 @@ internal static class OperatorMacroContext
                 : reference;
         }
 
-        // A non-ref-struct by-value parameter of a split state machine lives in __gsharp_ctx even when the body only
+        // A non-ref-struct by-value parameter of a split state machine lives in __curius_ctx even when the body only
         // passes it implicitly to operator macros and never spells its name (#944).
         if (variable is IParameterSymbol { RefKind: RefKind.None, Type.IsRefLikeType: false } parameter &&
             parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var paramSyntax) &&

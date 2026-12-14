@@ -1,12 +1,12 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Compiler.Tasks;
-using Kassyi.GSharp.Compiler.Tasks.Helpers;
-using Kassyi.GSharp.Compiler.Tasks.Toolchains;
-using Kassyi.GSharp.Tests.Shared.Tasks;
+using Kassyi.Curius.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks.Helpers;
+using Kassyi.Curius.Compiler.Tasks.Toolchains;
+using Kassyi.Curius.Tests.Shared.Tasks;
 using Microsoft.Build.Utilities;
 
-namespace Kassyi.GSharp.Tests.Cpu.Core;
+namespace Kassyi.Curius.Tests.Cpu.Core;
 
 /// <summary>
 /// The generated C++ relies on the C++17 order of evaluation, so its prelude stops a compile below C++17 with a message
@@ -28,7 +28,7 @@ public sealed class GeneratedCodeStandardTests
     public void NativePrelude_CompiledAsCpp14_FailsWithTheStandardMessage()
     {
         var host = CreateHostToolchain();
-        var directory = NativeStackProbeLibrary.CreateTempDirectory("gsharp-std-cpp14-");
+        var directory = NativeStackProbeLibrary.CreateTempDirectory("curius-std-cpp14-");
         try
         {
             var result = CompileObject(host, directory, host.Cpp17ToCpp14);
@@ -48,7 +48,7 @@ public sealed class GeneratedCodeStandardTests
     public void NativePrelude_CompiledAsCpp17_Compiles()
     {
         var host = CreateHostToolchain();
-        var directory = NativeStackProbeLibrary.CreateTempDirectory("gsharp-std-cpp17-");
+        var directory = NativeStackProbeLibrary.CreateTempDirectory("curius-std-cpp17-");
         try
         {
             var result = CompileObject(host, directory, static arguments => arguments);
@@ -84,7 +84,7 @@ public sealed class GeneratedCodeStandardTests
     private static ProcessResult CompileObject(HostToolchain host, string directory, Func<string, string> adjust)
     {
         var sourcePath = Path.Combine(directory, "standard_check.cpp");
-        File.WriteAllText(sourcePath, GSharpPreludeResources.Cpp);
+        File.WriteAllText(sourcePath, CuriusPreludeResources.Cpp);
         var objPath = Path.Combine(directory, OperatingSystem.IsWindows() ? "standard_check.obj" : "standard_check.o");
         var arguments = adjust(host.Toolchain.BuildCompileObjectArguments(sourcePath, objPath, "x64"));
         return ProcessRunner.Default.Run(CreateStartInfo(host, arguments));

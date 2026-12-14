@@ -1,9 +1,9 @@
 #nullable enable
 using System.Diagnostics;
-using Kassyi.GSharp.Compiler.Tasks.Helpers;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Tasks.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 [Category(TestCategory.Compiler)]
 public class DescendantWalkTests

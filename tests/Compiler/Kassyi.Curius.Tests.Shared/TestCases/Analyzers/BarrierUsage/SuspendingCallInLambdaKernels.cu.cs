@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class SuspendingCallInLambdaKernels
 {
@@ -12,7 +12,7 @@ public static partial class SuspendingCallInLambdaKernels
     [SkipSnapshotConsistency("Sad Path")]
     public static void LambdaKernel(int[] buffer)
     {
-        // GSH0062: a lambda body is not part of the kernel state machine
+        // CURI0062: a lambda body is not part of the kernel state machine
         Func<int, int> broadcast = value => Broadcast(value);
         buffer[ThreadIndex.X] = broadcast(buffer[ThreadIndex.X]);
     }

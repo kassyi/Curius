@@ -1,8 +1,8 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>A resource that appends its <see cref="Id"/> to <see cref="Log"/> when it is disposed.</summary>
 /// <remarks><c>Log[0]</c> counts the entries; entry <c>n</c> is at <c>Log[n]</c>.</remarks>

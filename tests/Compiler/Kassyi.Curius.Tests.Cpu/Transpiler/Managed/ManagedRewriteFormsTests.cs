@@ -3,15 +3,15 @@ using System;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
-using Kassyi.GSharp.Tests.Shared;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
+using Kassyi.Curius.Tests.Shared;
 
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler.Managed;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler.Managed;
 
 [Category(TestCategory.Compiler)]
 public class ManagedRewriteFormsTests

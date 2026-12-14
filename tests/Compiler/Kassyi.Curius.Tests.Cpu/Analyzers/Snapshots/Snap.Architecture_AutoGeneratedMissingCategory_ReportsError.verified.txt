@@ -1,1 +1,1 @@
-﻿HNT0002 at (7,16)-(7,35): Test method 'SkippableTestMethod' has no category. Add [Category(TestCategory.X)], [TestTarget(ExecutionTarget.X)] or [Scenario(TestScenario.X)] to the method or its class.
+﻿CDEV0002 at (7,16)-(7,35): Test method 'SkippableTestMethod' has no category. Add [Category(TestCategory.X)], [TestTarget(ExecutionTarget.X)] or [Scenario(TestScenario.X)] to the method or its class.

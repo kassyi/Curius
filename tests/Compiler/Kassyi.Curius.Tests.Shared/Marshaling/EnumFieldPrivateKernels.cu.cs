@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 // Private enums of every underlying width behind an array field (the struct is converted member by member through the
 // host mirror)

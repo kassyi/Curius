@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Generator;
+namespace Kassyi.Curius.Tests.TestCases.Generator;
 
-// Calls of the base class library and of G# types with an omitted caller-info string parameter: only a device function
+// Calls of the base class library and of Curius types with an omitted caller-info string parameter: only a device function
 // of the user takes the call site's string, so these calls and the module around them have no string view
 [SkipSnapshotConsistency("Generator case")]
 public static partial class CallerInfoBclCallKernels

@@ -1,9 +1,9 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>The context of <see cref="RouteValue"/>'s operator macro, which counts its calls.</summary>
 public struct RouteCtx
@@ -114,7 +114,7 @@ public static partial class OperatorMacroRoutingKernels
     }
 
     // The recursion of SumTo spills on purpose
-#pragma warning disable GS0001
+#pragma warning disable CURI5001
     [GpuKernel]
     public static void RecursionKernel(int[] result)
     {
@@ -122,7 +122,7 @@ public static partial class OperatorMacroRoutingKernels
         result[0] = SumTo(ref ctx, 4);
         result[1] = ctx.Calls;
     }
-#pragma warning restore GS0001
+#pragma warning restore CURI5001
 
     [GpuKernel]
     public static void ExtensionKernel(int[] values, int[] result)

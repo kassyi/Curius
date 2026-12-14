@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public class LoopUnrollTests : TranspilerTestBase
 {
@@ -18,7 +18,7 @@ public class LoopUnrollTests : TranspilerTestBase
     }
 
     private static bool IsUnrollDiagnostic(string id) =>
-        id == GSharpDiagnostics.UnrollHintMustPrecedeLoop.Id || id == GSharpDiagnostics.UnrollFactorMustBeNonNegativeConstant.Id;
+        id == CuriusDiagnostics.UnrollHintMustPrecedeLoop.Id || id == CuriusDiagnostics.UnrollFactorMustBeNonNegativeConstant.Id;
 
     private static (string CudaSource, List<TranspileFailure> Failures) TranspileTestCaseMethod(string methodName)
     {
@@ -30,7 +30,7 @@ public class LoopUnrollTests : TranspilerTestBase
 
         var diagnostics = new List<TranspileFailure>();
         var cudaSource = MethodTranspiler.GenerateCudaSource(methodDecl, semanticModel, d => diagnostics.Add(d), false,
-            new GSharpCudaDialect(), out var _);
+            new CuriusCudaDialect(), out var _);
         return (cudaSource, diagnostics);
     }
 

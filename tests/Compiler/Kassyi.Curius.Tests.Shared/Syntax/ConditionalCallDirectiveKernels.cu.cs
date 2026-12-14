@@ -1,11 +1,11 @@
 #define CONDITIONAL_CALL_FILE_DEFINED
 #undef NETCOREAPP
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
-// The #define and #undef of this file decide the [Conditional] calls written in it, also where G# copies them: into the
+// The #define and #undef of this file decide the [Conditional] calls written in it, also where Curius copies them: into the
 // state machine of a kernel and the generated managed code, which has none of these directives
 public static partial class ConditionalCallDirectiveKernels
 {

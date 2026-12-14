@@ -1,14 +1,14 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.StackArrays;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.StackArrays;
 
 public struct EscapeHolder
 {
     public int[] Field;
 }
 
-// GSH0091: a stack array (a local array, the stack array of a span, the storage of a stackalloc) used where it would
+// CURI0091: a stack array (a local array, the stack array of a span, the storage of a stackalloc) used where it would
 // outlive the C++ scope that holds it
 [SkipSnapshotConsistency("Analyzer test case: StackArrayDiagnosticsTests")]
 public static unsafe partial class StackArrayEscapeKernels

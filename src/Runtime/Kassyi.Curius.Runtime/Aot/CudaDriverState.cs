@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>What the runtime found when it initialized the CUDA driver.</summary>
 internal enum CudaDriverState

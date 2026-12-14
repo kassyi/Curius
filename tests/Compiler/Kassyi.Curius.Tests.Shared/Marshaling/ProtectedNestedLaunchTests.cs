@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 public class ProtectedNestedLaunchTests
 {

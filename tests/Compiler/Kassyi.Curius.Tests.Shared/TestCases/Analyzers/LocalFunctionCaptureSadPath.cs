@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
-public static class GSH03_LocalFunctionCaptureSadPathCase
+public static class CURI03_LocalFunctionCaptureSadPathCase
 {
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void LocalFunctionCapturesHeapObjectKernel(int[] data)
     {
         int outerValue = 100;

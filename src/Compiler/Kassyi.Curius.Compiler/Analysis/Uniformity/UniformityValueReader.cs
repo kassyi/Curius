@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Reads the variance of values for a <see cref="UniformityAnalysis"/>: of an operation in a given state, of the result
@@ -111,7 +111,7 @@ internal sealed class UniformityValueReader(UniformityState state)
 
     /// <summary>
     /// A function with a body in this compilation whose calls are summarized: a <c>[GpuDeviceFunction]</c>, or a
-    /// method, property getter, operator, conversion or constructor of a struct that G# defines on the device
+    /// method, property getter, operator, conversion or constructor of a struct that Curius defines on the device
     /// (<paramref name="declaration"/> is then its declaration, or the expression body of the property).
     /// </summary>
     public bool TryGetSummarizedCallee(IMethodSymbol method, [NotNullWhen(true)] out IMethodSymbol? callee,

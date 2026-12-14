@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 internal struct ImmutableArrayEnumerator<T>(ImmutableArray<T> source) : IStackEnumerator<T>
 {

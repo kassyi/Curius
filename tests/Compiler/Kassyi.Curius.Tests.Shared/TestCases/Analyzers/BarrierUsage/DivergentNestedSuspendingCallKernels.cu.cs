@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class DivergentNestedSuspendingCallKernels
 {
@@ -22,7 +22,7 @@ public static partial class DivergentNestedSuspendingCallKernels
     {
         if (ThreadIndex.X < 16)
         {
-            // GSH0037: the barrier is two calls deep
+            // CURI0037: the barrier is two calls deep
             WaitThroughHelper();
         }
 

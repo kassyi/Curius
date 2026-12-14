@@ -7,19 +7,19 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Generators;
+namespace Kassyi.Curius.Tests.Generators;
 
 /// <summary>
-/// Enforces that Tests.Shared does not contain GSHARP_CPU or GSHARP_CUDA preprocessor directives (HNT0010).
+/// Enforces that Tests.Shared does not contain CURIUS_CPU or CURIUS_CUDA preprocessor directives (CDEV0010).
 /// Dialect-specific tests must be placed in Tests.Cpu or Tests.Cuda, or separated into partial classes.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class SharedTestDialectIfBanAnalyzer : DiagnosticAnalyzer
 {
-    public const string DiagnosticId = "HNT0010";
-    private const string TargetDirectoryName = "Kassyi.GSharp.Tests.Shared";
-    private const string SymbolGsharpCpu = "GSHARP_CPU";
-    private const string SymbolGsharpCuda = "GSHARP_CUDA";
+    public const string DiagnosticId = "CDEV0010";
+    private const string TargetDirectoryName = "Kassyi.Curius.Tests.Shared";
+    private const string SymbolCuriusCpu = "CURIUS_CPU";
+    private const string SymbolCuriusCuda = "CURIUS_CUDA";
 
 #pragma warning disable RS2008 // Repository-internal analyzer; not shipped, so no release tracking
     public static readonly DiagnosticDescriptor DialectIfInSharedTestNotAllowed = new(
@@ -27,7 +27,7 @@ public class SharedTestDialectIfBanAnalyzer : DiagnosticAnalyzer
         title: "Dialect preprocessor symbol not allowed in Tests.Shared",
         messageFormat: "Dialect preprocessor symbol '{0}' is not allowed in Tests.Shared. "
             + "Move dialect-specific tests to Tests.Cpu or Tests.Cuda.",
-        category: "GSharpTestArchitecture",
+        category: "CuriusTestArchitecture",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description: "Tests.Shared must only contain tests and helpers shared across both Tests.Cpu and Tests.Cuda "
@@ -71,7 +71,7 @@ public class SharedTestDialectIfBanAnalyzer : DiagnosticAnalyzer
             foreach (var identifier in conditional.Condition.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
             {
                 var symbolName = identifier.Identifier.ValueText;
-                if (symbolName is SymbolGsharpCpu or SymbolGsharpCuda)
+                if (symbolName is SymbolCuriusCpu or SymbolCuriusCuda)
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
                         DialectIfInSharedTestNotAllowed,

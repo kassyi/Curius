@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>The plan of a call in the native stack form of a method that reaches a warp collective.</summary>
 /// <param name="Kind">What the call gets.</param>

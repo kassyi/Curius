@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace DialectDiagnosticsTest
 {
     public static partial class Kernels
     {
-        // Gpu.InlinePtx is CUDA only: the C++ dialect replaces it with a runtime failure and reports GSH0054
+        // Gpu.InlinePtx is CUDA only: the C++ dialect replaces it with a runtime failure and reports CURI0054
         [GpuDeviceFunction]
         public static void PtxInDevice()
         {

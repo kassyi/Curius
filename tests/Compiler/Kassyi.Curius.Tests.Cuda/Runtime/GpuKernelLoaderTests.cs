@@ -1,13 +1,13 @@
 using System;
 using System.Text;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Cryptography;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Fatbin;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Cryptography;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Interop;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public class GpuKernelLoaderAotTests
 {
@@ -111,7 +111,7 @@ public class GpuKernelLoaderAotTests
         Assert.Contains("does not contain any PTX or cuBIN compatible with the current GPU (sm_75)", invalid.Message);
         Assert.Contains("cuBIN sm_86", invalid.Message);
         Assert.Contains("PTX compute_86", invalid.Message);
-        Assert.Contains("GSharpTargetArchitectures", invalid.Message);
+        Assert.Contains("CuriusTargetArchitectures", invalid.Message);
         Assert.Contains("keep the default entries (for example compute_86,sm_86;compute_86,compute_86;compute_75,sm_75)",
             invalid.Message);
         var inner = Assert.IsType<CudaException>(invalid.InnerException);

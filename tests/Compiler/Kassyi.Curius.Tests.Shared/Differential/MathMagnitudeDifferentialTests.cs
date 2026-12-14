@@ -2,7 +2,7 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for <c>MaxMagnitude</c>, <c>MinMagnitude</c>, <c>CopySign</c> and <c>ILogB</c> (#2124 (Math.DivRem,
@@ -63,7 +63,7 @@ public sealed class MathMagnitudeDifferentialTests
         firstInputName: "d",
         secondInputName: "f");
 
-    // mutant: signbit(x) ? y : x replaced by x in __gsharp_max_magnitude_f64
+    // mutant: signbit(x) ? y : x replaced by x in __curius_max_magnitude_f64
     // input: the pair (-2, 2) and (-0, +0) of the corner values
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
@@ -79,7 +79,7 @@ public sealed class MathMagnitudeDifferentialTests
     public void Magnitude_SinglePairs_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_singleMagnitude);
 
-    // mutant: -1011 replaced by -1010 in __gsharp_ilogb_f64
+    // mutant: -1011 replaced by -1010 in __curius_ilogb_f64
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]

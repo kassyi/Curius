@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class CrossBarrierGotoKernels
 {
@@ -9,7 +9,7 @@ public static partial class CrossBarrierGotoKernels
     public static void ForwardGotoAcrossBarrierKernel(int[] buffer)
     {
         buffer[0] = 1;
-        // GSH0040: goto jumps over a barrier
+        // CURI0040: goto jumps over a barrier
         goto Skip;
 
         Gpu.SyncThreads();
@@ -28,7 +28,7 @@ public static partial class CrossBarrierGotoKernels
 
         if (buffer[0] < 10)
         {
-            // GSH0040: goto jumps backward across a barrier
+            // CURI0040: goto jumps backward across a barrier
             goto LoopStart;
         }
     }

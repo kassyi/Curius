@@ -1,4 +1,4 @@
-// Henicos offload source scan: whether a test project can hold Windows-only tests (`TestPlatform.Windows` in its
+// Curius offload source scan: whether a test project can hold Windows-only tests (`TestPlatform.Windows` in its
 // sources) and whether its built assembly is newer than those sources, read without building and fail-closed.
 
 import { createRequire } from "node:module";

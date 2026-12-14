@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public struct ReadOnlyWriteHolder
 {
@@ -14,7 +14,7 @@ public struct ReadOnlyAliasHolder
     public uint[] Data;
 }
 
-// GSH0118: a write to a [GpuReadOnly] array that the compiler can see
+// CURI0118: a write to a [GpuReadOnly] array that the compiler can see
 public static partial class ReadOnlyArrayWriteKernels
 {
     [GpuKernel]

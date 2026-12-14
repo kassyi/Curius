@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Decisions;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>A unary operator (<c>-x</c>, <c>~x</c>, <c>!x</c>, <c>+x</c>).</summary>
 /// <param name="operator">The operator.</param>

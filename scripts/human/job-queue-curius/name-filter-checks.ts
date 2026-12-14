@@ -19,7 +19,7 @@ import { nameFilterCheck, type DirectoryEntries } from "./share-rules.ts";
 
 const Options = {
   exclusiveCategories: ["Stress", "Benchmark", "GpuTrap"],
-  exclusiveEnv: ["GSHARP_CUDA_TRAP_TESTS"],
+  exclusiveEnv: ["CURIUS_CUDA_TRAP_TESTS"],
   sharedRecipes: ["test"],
 };
 
@@ -109,8 +109,8 @@ const NotRead: readonly string[] = [
   'dotnet test tests/{X,Two} --no-build --filter "Name~Foo"',
   'dotnet test tests/* --no-build --filter "Name~Foo"',
   'dotnet test bin/Tests.dll --filter "Name~Foo"',
-  'dotnet test Henicos.slnx --filter "Name~Foo"',
-  'dotnet test Henicos.sln --filter "Name~Foo"',
+  'dotnet test Curius.slnx --filter "Name~Foo"',
+  'dotnet test Curius.sln --filter "Name~Foo"',
   'dotnet test tests/X tests/Y --filter "Name~Foo"',
   `${Plain} "Name~Foo" | tee log`,
   `${Plain} "Name~Foo" || echo failed`,
@@ -125,8 +125,8 @@ const NotRead: readonly string[] = [
   'dotnet build tests/X && dotnet test tests/X --no-build --filter "Name~Foo" && dotnet test tests/Y --filter "Name~Foo"',
   'dotnet build tests/X --filter "Name~Foo"',
   'just test --filter "Name~Foo"',
-  `GSHARP_CUDA_TRAP_TESTS=1 ${Plain} "Name~Foo"`,
-  `${Plain} "Name~Foo" -e GSHARP_CUDA_TRAP_TESTS=1`,
+  `CURIUS_CUDA_TRAP_TESTS=1 ${Plain} "Name~Foo"`,
+  `${Plain} "Name~Foo" -e CURIUS_CUDA_TRAP_TESTS=1`,
 ];
 
 /** Output samples of the test runner for the list command, as `dotnet test --list-tests` prints them. */
@@ -211,11 +211,11 @@ export async function checkNameFilter(assert: AssertModule): Promise<void> {
     "-c is carried to the list",
   );
   assert.strictEqual(
-    nameFilterCheck(`${Plain} "Name~Foo"`, contextWith({ GSHARP_CUDA_TRAP_TESTS: "1" }), Entries),
+    nameFilterCheck(`${Plain} "Name~Foo"`, contextWith({ CURIUS_CUDA_TRAP_TESTS: "1" }), Entries),
     null,
   );
   assert.notStrictEqual(
-    nameFilterCheck(`${Plain} "Name~Foo"`, contextWith({ GSHARP_CUDA_TRAP_TESTS: "0" }), Entries),
+    nameFilterCheck(`${Plain} "Name~Foo"`, contextWith({ CURIUS_CUDA_TRAP_TESTS: "0" }), Entries),
     null,
     "0 leaves the trap tests off",
   );
@@ -407,7 +407,7 @@ export async function checkNameFilter(assert: AssertModule): Promise<void> {
     "the same assembly of two lines counts once",
   );
 
-  // The real runner runs the command itself: a queued job carries GSHARP_JOB_QUEUE_JOB, so a command that finds it
+  // The real runner runs the command itself: a queued job carries CURIUS_JOB_QUEUE_JOB, so a command that finds it
   // absent was not run through `job-queue.js run`. The markers of a job in the environment passed in are removed, and
   // the language is English although the environment says French.
   const shell = CommandShell.resolve("").name;
@@ -419,7 +419,7 @@ export async function checkNameFilter(assert: AssertModule): Promise<void> {
   };
   delete insideJob[JobVariable];
   const direct = await runListJob(
-    "node -p \"[process.env.GSHARP_JOB_QUEUE_JOB,process.env.GSHARP_JOB_QUEUE_MARK,process.env.GSHARP_JOB_QUEUE_OUTER_MARKS,process.env.DOTNET_CLI_UI_LANGUAGE].join('|')\"",
+    "node -p \"[process.env.CURIUS_JOB_QUEUE_JOB,process.env.CURIUS_JOB_QUEUE_MARK,process.env.CURIUS_JOB_QUEUE_OUTER_MARKS,process.env.DOTNET_CLI_UI_LANGUAGE].join('|')\"",
     { ...contextWith(insideJob), shell },
   );
   assert.deepStrictEqual(

@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
-/// Transpiles <c>this</c> into <c>(*this)</c> in a struct member function, <c>__gsharp_self</c> in a lowered struct
-/// constructor function, or <c>(*__gsharp_this)</c> in a struct instance device function, so that <c>this.A</c> keeps
+/// Transpiles <c>this</c> into <c>(*this)</c> in a struct member function, <c>__curius_self</c> in a lowered struct
+/// constructor function, or <c>(*__curius_this)</c> in a struct instance device function, so that <c>this.A</c> keeps
 /// the C# member access <c>.</c>.
 /// </summary>
 public sealed class ThisExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<ThisExpressionSyntax>
@@ -20,11 +20,11 @@ public sealed class ThisExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
         switch (context.Emitter.StructSelf.Form)
         {
             case SelfForm.ConstructorSelf:
-                context.Emitter.Writer.Append(GSharpInternalNames.Lowering.ConstructorSelf);
+                context.Emitter.Writer.Append(CuriusInternalNames.Lowering.ConstructorSelf);
                 break;
             case SelfForm.ReceiverParameter:
                 context.Emitter.Writer.Append("(*")
-                    .Append(GSharpInternalNames.Lowering.ReceiverParameter)
+                    .Append(CuriusInternalNames.Lowering.ReceiverParameter)
                     .Append(')');
                 break;
             default:

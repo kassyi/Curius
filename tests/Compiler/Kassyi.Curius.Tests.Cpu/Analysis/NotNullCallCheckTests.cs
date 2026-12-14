@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.ErrorSites;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
+using Kassyi.Curius.Compiler.ErrorSites;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// The plan of a <c>Gpu.NotNull</c> call (<see cref="NotNullCallCheck.Plan(InvocationExpressionSyntax, ExpressionSyntax,

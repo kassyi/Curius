@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 /// <summary>
 /// Lifetime of the result buffers of vector expressions: a node caches its result and lends it until the
@@ -17,7 +17,7 @@ public sealed class ExpressionLifetimeTests : IDisposable
     public ExpressionLifetimeTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(64, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(64, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;

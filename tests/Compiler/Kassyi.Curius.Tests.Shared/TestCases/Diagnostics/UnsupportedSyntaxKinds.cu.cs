@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003: syntax kinds that no transpiler rule handles. The analyzer finds them by running the transpiler, so a kind
+// CURI0003: syntax kinds that no transpiler rule handles. The analyzer finds them by running the transpiler, so a kind
 // that a newer C# adds (the spread element of a collection expression, C# 12) is reported without a list of kinds.
 public static partial class UnsupportedSyntaxKindKernels
 {

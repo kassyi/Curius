@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 public sealed class MandelbrotBenchmark(int size = 1024, int maxIter = 1000) : IComputeBenchmark
 {
@@ -14,7 +14,7 @@ public sealed class MandelbrotBenchmark(int size = 1024, int maxIter = 1000) : I
     private const double MaxNativeMismatchRatio = 0.001;
 
     private int[] _outputCpu = [];
-    private int[] _outputGsharp = [];
+    private int[] _outputCurius = [];
     private int[] _outputNative = [];
 
     public string Name => $"Mandelbrot ({size}x{size}, {maxIter} iter)";
@@ -22,7 +22,7 @@ public sealed class MandelbrotBenchmark(int size = 1024, int maxIter = 1000) : I
     public void Initialize()
     {
         _outputCpu = new int[size * size];
-        _outputGsharp = new int[size * size];
+        _outputCurius = new int[size * size];
         _outputNative = new int[size * size];
     }
 
@@ -51,9 +51,9 @@ public sealed class MandelbrotBenchmark(int size = 1024, int maxIter = 1000) : I
         }
     }
 
-    public void RunGSharp() =>
+    public void RunCurius() =>
         MandelbrotKernels.LaunchMandelbrotKernel(
-            output: _outputGsharp,
+            output: _outputCurius,
             dimensions: new MandelbrotDimensions { Width = size, Height = size, MaxIterations = maxIter },
             viewport: new MandelbrotViewport { XMin = XMin, XMax = XMax, YMin = YMin, YMax = YMax },
             gridDimX: GridDim, gridDimY: GridDim, blockDimX: TileSize, blockDimY: TileSize);
@@ -65,28 +65,28 @@ public sealed class MandelbrotBenchmark(int size = 1024, int maxIter = 1000) : I
 
     public void Verify()
     {
-        VerifyCloseToCpu("G#", _outputGsharp);
+        VerifyCloseToCpu("Curius", _outputCurius);
         VerifyCloseToCpu("Native", _outputNative);
 
         var mismatches = 0;
-        for (var i = 0; i < _outputGsharp.Length; i++)
+        for (var i = 0; i < _outputCurius.Length; i++)
         {
-            if (_outputGsharp[i] != _outputNative[i])
+            if (_outputCurius[i] != _outputNative[i])
             {
                 mismatches++;
             }
         }
 
-        if (mismatches > _outputGsharp.Length * MaxNativeMismatchRatio)
+        if (mismatches > _outputCurius.Length * MaxNativeMismatchRatio)
         {
             throw new InvalidOperationException(
-                $"G# and Native Mandelbrot differ in {mismatches} of {_outputGsharp.Length} pixels");
+                $"Curius and Native Mandelbrot differ in {mismatches} of {_outputCurius.Length} pixels");
         }
     }
 
     public IntPtr GetNativeFunction() => NativeKernelInvoker.FunctionMandelbrot;
     public string NativeKernelName => "MandelbrotKernel_Native";
-    public string GSharpKernelName => "__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__MandelbrotKernels__MandelbrotKernel";
+    public string CuriusKernelName => "__curius_k_Kassyi__Curius__Benchmarks__ComputeBenchmarks__MandelbrotKernels__MandelbrotKernel";
 
     private uint GridDim => (uint)((size + TileSize - 1) / TileSize);
 

@@ -1,10 +1,10 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
 /// Roslyn analyzer that infers the execution context (parallel vs single-thread) of method calls
-/// and reports GSH0035 if parallel-dependent logic is invoked from a single-thread context.
+/// and reports CURI0035 if parallel-dependent logic is invoked from a single-thread context.
 /// </summary>
 /// <remarks>
 /// A single-thread context is the body of <c>Gpu.SingleThread</c> and an <c>if</c> whose condition compares a thread or
@@ -15,7 +15,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 public class ParallelDependentCallAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.ParallelDependentCallFromSingleThreadContext);
+        ImmutableArray.Create(CuriusDiagnostics.ParallelDependentCallFromSingleThreadContext);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -80,7 +80,7 @@ public class ParallelDependentCallAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    // GSH0035 at operation for each parallel-dependent method it calls
+    // CURI0035 at operation for each parallel-dependent method it calls
     private static void ReportCalls(
         SyntaxNodeAnalysisContext context,
         ConcurrentDictionary<IMethodSymbol, bool> inferenceCache,
@@ -94,7 +94,7 @@ public class ParallelDependentCallAnalyzer : DiagnosticAnalyzer
             if (ContextInferenceEngine.IsParallelDependent(method, inferenceCache, context.Compilation))
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.ParallelDependentCallFromSingleThreadContext,
+                    CuriusDiagnostics.ParallelDependentCallFromSingleThreadContext,
                     operation.Syntax,
                     method.Name);
             }

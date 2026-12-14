@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Constants;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Constants;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
 /// Host (<see cref="BigInteger"/>) implementation of the big-float transcendental functions of the CPU provider

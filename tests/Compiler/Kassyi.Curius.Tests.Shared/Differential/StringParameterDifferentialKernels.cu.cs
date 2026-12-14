@@ -1,10 +1,10 @@
 #nullable enable
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 #pragma warning disable CS8602 // C#: NullReferenceException on a null string, which the tests check
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential kernels for a string parameter of a device function: the device holds a string as a view of UTF-16

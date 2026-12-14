@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Finds what keeps a kernel from running as C# one GPU thread at a time (<c>KernelExecution.CSharp</c> of the

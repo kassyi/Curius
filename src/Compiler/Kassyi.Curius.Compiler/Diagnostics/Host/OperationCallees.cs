@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
 /// Finds the methods that one operation runs or references: the target of a call, a method group or the operand of

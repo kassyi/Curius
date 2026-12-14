@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Emits the managed fallback body for a kernel running under the managed stack model
-/// (<c>GSharpManagedBarrierModel=Stack</c>).
+/// (<c>CuriusManagedBarrierModel=Stack</c>).
 /// </summary>
 internal static class ManagedStackLaunchEmitter
 {

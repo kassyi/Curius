@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// Represents a contiguous array of arbitrary-precision unsigned integers stored in NVIDIA GPU global device memory.
@@ -83,7 +83,7 @@ public readonly struct GpuBigUIntArray : IDisposable, IEquatable<GpuBigUIntArray
     /// </summary>
     /// <returns>The pointer and the word count of the device words.</returns>
     /// <exception cref="ObjectDisposedException">The buffer has been freed.</exception>
-    public GSharpArrayProxy ToProxy() => new() { Data = DevicePointer, Length = TotalWords };
+    public CuriusArrayProxy ToProxy() => new() { Data = DevicePointer, Length = TotalWords };
 
     /// <summary>
     /// Returns the element at <paramref name="index"/> as a <see cref="GpuBigUInt"/> that does not own the buffer, for

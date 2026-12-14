@@ -1,5 +1,5 @@
 // ReSharper disable All
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler;
 
 public enum ByteEnum : byte { A = 0, B = 1 }
 public enum SByteEnum : sbyte { A = 0, B = 1 }

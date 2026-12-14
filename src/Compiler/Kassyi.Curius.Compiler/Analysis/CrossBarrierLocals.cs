@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Finds ref structs, <c>ref</c> locals, changed by-value ref struct parameters, <c>foreach (ref ...)</c> variables,
-/// stack pointers (GSH0039 / GSH0041), and iterator locals (GSH0072) that cross a state-machine split point.
+/// stack pointers (CURI0039 / CURI0041), and iterator locals (CURI0072) that cross a state-machine split point.
 /// </summary>
 internal static class CrossBarrierLocals
 {
@@ -97,7 +97,7 @@ internal static class CrossBarrierLocals
             {
                 results.Add(new CrossBarrierLocal(
                     variables[i].Locations[0],
-                    GSharpDiagnostics.CrossBarrierRefStructProhibited,
+                    CuriusDiagnostics.CrossBarrierRefStructProhibited,
                     variables[i].Name));
             }
         }
@@ -114,21 +114,21 @@ internal static class CrossBarrierLocals
             {
                 results.Add(new CrossBarrierLocal(
                     tracked.Declarator.Identifier.GetLocation(),
-                    GSharpDiagnostics.CrossBarrierRefStructProhibited,
+                    CuriusDiagnostics.CrossBarrierRefStructProhibited,
                     tracked.IdentifierText));
             }
             else if (tracked.IsLocalPointer)
             {
                 results.Add(new CrossBarrierLocal(
                     tracked.Declarator.Identifier.GetLocation(),
-                    GSharpDiagnostics.CrossBarrierLocalPointerProhibited,
+                    CuriusDiagnostics.CrossBarrierLocalPointerProhibited,
                     tracked.IdentifierText));
             }
             else if (tracked.IsIteratorLocal)
             {
                 results.Add(new CrossBarrierLocal(
                     tracked.Declarator.Identifier.GetLocation(),
-                    GSharpDiagnostics.IteratorBodyConstructNotSupported,
+                    CuriusDiagnostics.IteratorBodyConstructNotSupported,
                     tracked.IdentifierText));
             }
         }
@@ -136,7 +136,7 @@ internal static class CrossBarrierLocals
         return results.ToImmutable();
     }
 
-    // GSH0039 at the variable of a foreach (ref ...) whose loop has a barrier or a call that suspends in it: the loop
+    // CURI0039 at the variable of a foreach (ref ...) whose loop has a barrier or a call that suspends in it: the loop
     // walks its source, a span or a temporary of one, across the split, which the state machine cannot keep in its
     // frame, so the variable is held across the split like a ref local that is live there (#1657)
     private static void AddRefForEachAroundSplit(
@@ -153,7 +153,7 @@ internal static class CrossBarrierLocals
             {
                 results.Add(new CrossBarrierLocal(
                     loop.Identifier.GetLocation(),
-                    GSharpDiagnostics.CrossBarrierRefStructProhibited,
+                    CuriusDiagnostics.CrossBarrierRefStructProhibited,
                     loop.Identifier.ValueText));
             }
         }

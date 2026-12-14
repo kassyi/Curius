@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
-/// Answers whether a member of <c>Kassyi.GSharp.Core</c> runs only on the device: on the host, outside a managed
-/// launch, it throws <c>GpuOnlyException</c>, so host code that calls or reads it fails (GSH0018).
+/// Answers whether a member of <c>Kassyi.Curius.Core</c> runs only on the device: on the host, outside a managed
+/// launch, it throws <c>GpuOnlyException</c>, so host code that calls or reads it fails (CURI0018).
 /// </summary>
 /// <remarks>
 /// <para>

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class FixedBlockBarrierKernels
 {
@@ -10,7 +10,7 @@ public static partial class FixedBlockBarrierKernels
     {
         fixed (int* ptr = &managedArray[0])
         {
-            // GSH0043: Barrier inside fixed block
+            // CURI0043: Barrier inside fixed block
             Gpu.SyncThreads();
             ptr[0] = 1;
         }

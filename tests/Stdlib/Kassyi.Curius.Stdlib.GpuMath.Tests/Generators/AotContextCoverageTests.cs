@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.Generators;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.Generators;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class AotContextCoverageTests
@@ -50,7 +50,7 @@ public class AotContextCoverageTests
                             field.SetValue(hostObj, Array.CreateInstance(elemType, 0));
                         }
                     }
-                    else if (field.FieldType.Name == "GSharpArrayProxy")
+                    else if (field.FieldType.Name == "CuriusArrayProxy")
                     {
                         var proxyInstance = RuntimeHelpers.GetUninitializedObject(field.FieldType);
                         var arrProp = field.FieldType.GetProperty("Array");

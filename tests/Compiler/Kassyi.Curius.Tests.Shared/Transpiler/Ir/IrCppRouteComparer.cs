@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.ErrorSites;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.ErrorSites;
+using Kassyi.Curius.Compiler.Ir.Bodies;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Generates the C++ of one method twice, with the syntax route and with the IR route asked for, and gives both texts

@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Reads an operator macro expression: the operator call inside parentheses and transparent casts, the user-defined
@@ -75,7 +75,7 @@ internal static class OperatorMacroSyntax
         };
     }
 
-    // The operator false or true that the lowering marker __gsharp_truth_test (carrying the original span of the
+    // The operator false or true that the lowering marker __curius_truth_test (carrying the original span of the
     // && or ||) stands for
     internal static IMethodSymbol? GetTruthTest(SyntaxNode marker, SemanticModel semanticModel)
     {
@@ -114,7 +114,7 @@ internal static class OperatorMacroSyntax
             );
     }
 
-    // The [GpuOperatorMacro] of G# on <operatorMethod>, with its two arguments, or null
+    // The [GpuOperatorMacro] of Curius on <operatorMethod>, with its two arguments, or null
     internal static AttributeData? GetMacroAttribute(IMethodSymbol? operatorMethod) =>
         operatorMethod?.GetAttribute(KnownAttributes.GpuOperatorMacro) is { } attribute &&
         attribute.AttributeClass?.ContainingNamespace.IsCoreNamespace() == true &&

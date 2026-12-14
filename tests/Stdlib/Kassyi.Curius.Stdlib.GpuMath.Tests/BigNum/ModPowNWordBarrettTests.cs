@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1), all through the public GpuBigIntDivRem.ModPow:
 // - For every width n and leading zero count lz of the modulus, the ladder returns BigInteger.ModPow for the modulus
@@ -132,7 +132,7 @@ public class ModPowNWordBarrettTests
         // Witness: the power is 9 by the BigInteger reference as well, so the form is what the comment says.
         Assert.Equal(new BigInteger(9), BigInteger.ModPow(baseValue, 2, modValue));
 
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
         workspace.PolyAlgorithmThreshold = 0;
 
         Assert.Equal(new BigInteger(9), Run(workspace, numWords, baseValue, 2, 1, modValue));
@@ -144,7 +144,7 @@ public class ModPowNWordBarrettTests
         CudaCapability.EnsureGpuAvailable();
         var totalBits = numWords * 32;
         var bits = totalBits - leadingZeroBits;
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
         workspace.PolyAlgorithmThreshold = 0;
 
         var moduli = Moduli(bits, allShapes, new Random(numWords * 100_000 + leadingZeroBits));

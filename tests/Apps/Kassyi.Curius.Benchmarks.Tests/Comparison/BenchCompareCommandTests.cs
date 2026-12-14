@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Henicos.Benchmarks.Comparison;
+using Kassyi.Curius.Benchmarks.Comparison;
 
-namespace Henicos.Benchmarks.Tests.Comparison;
+namespace Kassyi.Curius.Benchmarks.Tests.Comparison;
 
 // The reports under Comparison/Reports hold two benchmarks of FixtureBenchmark with ten actual workload iterations
 // each, plus an overhead and a pilot iteration that the comparison must skip. Parse runs two operations per iteration
@@ -12,13 +12,13 @@ namespace Henicos.Benchmarks.Tests.Comparison;
 public class BenchCompareCommandTests
 {
     private const string ParseKey =
-        "Henicos.Benchmarks.Fixtures.FixtureBenchmark.Parse @ Job(Toolchain=InProcessEmitToolchain)";
+        "Kassyi.Curius.Benchmarks.Fixtures.FixtureBenchmark.Parse @ Job(Toolchain=InProcessEmitToolchain)";
 
     private const string EmitKey =
-        "Henicos.Benchmarks.Fixtures.FixtureBenchmark.Emit @ Job(Toolchain=InProcessEmitToolchain)";
+        "Kassyi.Curius.Benchmarks.Fixtures.FixtureBenchmark.Emit @ Job(Toolchain=InProcessEmitToolchain)";
 
     private const string LowerKey =
-        "Henicos.Benchmarks.Fixtures.FixtureBenchmark.Lower @ Job(Toolchain=InProcessEmitToolchain)";
+        "Kassyi.Curius.Benchmarks.Fixtures.FixtureBenchmark.Lower @ Job(Toolchain=InProcessEmitToolchain)";
 
     [Fact]
     [Scenario(TestScenario.SadPath)]

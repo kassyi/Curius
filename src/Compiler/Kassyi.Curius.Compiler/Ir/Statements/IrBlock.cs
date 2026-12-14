@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Statements;
+namespace Kassyi.Curius.Compiler.Ir.Statements;
 
 /// <summary>A block of statements and the locals declared in its scope.</summary>
 /// <param name="statements">The statements.</param>

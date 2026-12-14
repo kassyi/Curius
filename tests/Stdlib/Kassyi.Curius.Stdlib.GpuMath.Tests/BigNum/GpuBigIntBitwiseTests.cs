@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Collection(TestCollections.GlobalStateSequential)]
@@ -26,7 +26,7 @@ public class GpuBigIntBitwiseTests
     public void BitwiseAnd_MultiWordOperands_MatchesBitwiseAndReference(uint[] aWords, uint[] bWords)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
 
         using var a = new GpuBigUInt(ctx, aWords);
         using var b = new GpuBigUInt(ctx, bWords);
@@ -49,7 +49,7 @@ public class GpuBigIntBitwiseTests
     public void BitwiseOr_MultiWordOperands_MatchesBitwiseOrReference(uint[] aWords, uint[] bWords)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
 
         using var a = new GpuBigUInt(ctx, aWords);
         using var b = new GpuBigUInt(ctx, bWords);
@@ -72,7 +72,7 @@ public class GpuBigIntBitwiseTests
     public void BitwiseXor_MultiWordOperands_MatchesBitwiseXorReference(uint[] aWords, uint[] bWords)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
 
         using var a = new GpuBigUInt(ctx, aWords);
         using var b = new GpuBigUInt(ctx, bWords);
@@ -95,7 +95,7 @@ public class GpuBigIntBitwiseTests
     public void BitwiseNot_MultiWordOperands_MatchesBitwiseNotReference(uint[] aWords, uint[] _)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
 
         using var a = new GpuBigUInt(ctx, aWords);
         using var r = new GpuBigUInt(ctx, aWords.Length);

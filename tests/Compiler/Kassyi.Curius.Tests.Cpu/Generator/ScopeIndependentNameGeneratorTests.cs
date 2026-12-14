@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.NativeApi;
-using Kassyi.GSharp.Tests.Shared.Generators;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.NativeApi;
+using Kassyi.Curius.Tests.Shared.Generators;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// Generated C# does not depend on the names that the user's scope declares: the generated parts reopen the namespace
@@ -58,7 +58,7 @@ public class ScopeIndependentNameGeneratorTests
         if (dialect == "Cuda")
         {
             Assert.Contains(
-                "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(nameof, \"nameof\");",
+                "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(nameof, \"nameof\");",
                 text,
                 StringComparison.Ordinal);
         }
@@ -131,7 +131,7 @@ public class ScopeIndependentNameGeneratorTests
         GeneratorTestRunner.RunGenerator(
             RoslynTestUtility.CreateCompilation(testCases.Select(RoslynTestUtility.ReadTestCase).ToArray()),
             dialect,
-            isCheckedBuild ? new Dictionary<string, string> { ["build_property.GSharpCheckedBuild"] = "true" } : null
+            isCheckedBuild ? new Dictionary<string, string> { ["build_property.CuriusCheckedBuild"] = "true" } : null
         );
 
     // CS8795 (a partial method without an implementation) is the [CudaImport] declarations of the shared test case,
@@ -150,7 +150,7 @@ public class ScopeIndependentNameGeneratorTests
     }
 
     // Every name of the generated trees that C# looks up in the enclosing scopes: a nameof call, a var that declares a
-    // local the compiler made (__gsharp_), and a type or namespace of a referenced assembly (the runtime, the BCL)
+    // local the compiler made (__curius_), and a type or namespace of a referenced assembly (the runtime, the BCL)
     // written without global::. A var of the user's own locals, which the managed bodies copy, binds as it does in the
     // user's source
     private static void AssertNoScopeDependentNames(Compilation output, ImmutableArray<SyntaxTree> generatedTrees)
@@ -208,7 +208,7 @@ public class ScopeIndependentNameGeneratorTests
             : null;
     }
 
-    // A declaration whose type is the given var and that declares a __gsharp_ local
+    // A declaration whose type is the given var and that declares a __curius_ local
     private static bool DeclaresGeneratedLocal(SyntaxNode? declaration) => declaration switch
     {
         VariableDeclarationSyntax variables => variables.Variables.Any(static v => IsGenerated(v.Identifier)),
@@ -219,7 +219,7 @@ public class ScopeIndependentNameGeneratorTests
     };
 
     private static bool IsGenerated(SyntaxToken identifier) =>
-        identifier.ValueText.StartsWith("__gsharp_", StringComparison.Ordinal);
+        identifier.ValueText.StartsWith("__curius_", StringComparison.Ordinal);
 
     private static string GetText(ImmutableArray<SyntaxTree> trees) =>
         string.Concat(trees.Select(static tree => tree.GetText().ToString()));

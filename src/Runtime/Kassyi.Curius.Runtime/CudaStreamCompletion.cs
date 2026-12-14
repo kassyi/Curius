@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 /// <summary>
 /// Provides non-blocking completion notification for work enqueued on CUDA streams.

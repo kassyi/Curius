@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Represents a replacement substitution value (literal string snippet or Roslyn syntax node) used during macro expansion.

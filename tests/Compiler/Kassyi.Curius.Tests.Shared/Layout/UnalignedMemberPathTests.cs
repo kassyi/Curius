@@ -1,15 +1,15 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
+using static Kassyi.Curius.Tests.Shared.Layout.TypeLayoutTestHelper;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
 /// <see cref="UnalignedMemberPath"/>: the field of a packed struct that a reference must not be bound to, and the

@@ -1,14 +1,14 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
 /// The messages of the argument exceptions that device code raises for a failed check of a BCL call, worded as
 /// .NET 10 words them (without the actual value that its argument-out-of-range messages append). The text after the
-/// last <c>" (Parameter '"</c> names the parameter: <c>GSharpErrorMapper</c> reads it into
+/// last <c>" (Parameter '"</c> names the parameter: <c>CuriusErrorMapper</c> reads it into
 /// <see cref="ArgumentException.ParamName"/>, since the device error record has no field for it.
 /// </summary>
 /// <remarks>
 /// A kernel registers each message as a site of its error site table, which adds the place. A device function has no
-/// table, so its check passes the text itself, and <c>GSharpErrorMapper</c> knows it as a builtin message (the list
+/// table, so its check passes the text itself, and <c>CuriusErrorMapper</c> knows it as a builtin message (the list
 /// there repeats these texts; a test keeps the two equal).
 /// </remarks>
 internal static class ArgumentExceptionMessages

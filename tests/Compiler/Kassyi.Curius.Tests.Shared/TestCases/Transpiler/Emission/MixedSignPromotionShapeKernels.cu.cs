@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 // C# computes uint mixed with int, short or sbyte in long (C# spec §12.4.7.3); C++ would pick unsigned int (#671)
 public static partial class MixedSignPromotionShapeKernels

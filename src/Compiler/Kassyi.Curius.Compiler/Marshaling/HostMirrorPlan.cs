@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// The host mirror of a converted struct (<see cref="NativeStructEmitter.NeedsHostMirror"/>): its layout attribute and

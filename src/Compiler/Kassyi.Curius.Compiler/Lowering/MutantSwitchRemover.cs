@@ -1,13 +1,13 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Removes the mutant switches that Stryker.NET writes into the code it mutates and keeps the original branch of each, so
-/// that the device code G# copies out of the compilation is the code the user wrote.
+/// that the device code Curius copies out of the compilation is the code the user wrote.
 /// </summary>
 /// <remarks>
 /// <para>
 /// [WHY] Stryker instruments every file of the project it mutates, the files its <c>mutate</c> filter excludes included
-/// (it only never activates their mutants). G# copies device code into code of its own: the state machines that lowering
+/// (it only never activates their mutants). Curius copies device code into code of its own: the state machines that lowering
 /// builds, the managed versions of device functions and the bodies of inlined iterators. A mutant that does not compile
 /// fails twice then, in the file and in the copy; Stryker removes it from the file but cannot match the error in the copy
 /// to a mutant, and stops (#1191). Kernel code is never a mutation target, so the copies are made from the original code.

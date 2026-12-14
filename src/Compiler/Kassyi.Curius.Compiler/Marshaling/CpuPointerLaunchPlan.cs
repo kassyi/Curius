@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Decides the CPU <c>Launch{Kernel}Ptr</c> launcher of a kernel: the native arguments that it passes to the native

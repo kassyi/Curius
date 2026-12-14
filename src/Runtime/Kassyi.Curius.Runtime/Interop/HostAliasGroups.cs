@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// The arguments of one launch that share host memory: overlapping slices of one array, a <c>ref</c> to an element

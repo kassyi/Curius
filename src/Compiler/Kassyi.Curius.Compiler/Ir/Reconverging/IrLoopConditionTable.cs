@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir.Reconverging;
+namespace Kassyi.Curius.Compiler.Ir.Reconverging;
 
 /// <summary>
 /// The lowered conditions of the <see langword="while"/> loops of a body, kept keyed by the loops as they are

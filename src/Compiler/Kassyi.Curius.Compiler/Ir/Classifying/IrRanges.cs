@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Analysis.Checks;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Classifying;
+namespace Kassyi.Curius.Compiler.Ir.Classifying;
 
 /// <summary>
 /// The values an IR expression can take: <see cref="OperationRanges.Of"/> over the IR (the same rules, in the same

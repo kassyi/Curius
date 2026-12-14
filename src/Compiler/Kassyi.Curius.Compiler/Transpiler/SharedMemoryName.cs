@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The name that a <c>SharedMemory&lt;T&gt;</c> declaration is written with: the name of the local it declares, or the

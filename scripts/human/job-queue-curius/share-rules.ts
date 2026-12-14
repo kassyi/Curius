@@ -16,9 +16,9 @@ import {
 
 /** Relative directory of each mutation testing phase's `stryker-config.json`. */
 const MutatePhaseDirs: Readonly<Record<MutatePhase, string>> = {
-  gpumath: "tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests",
-  compiler: "tests/Compiler/Kassyi.GSharp.Tests.Cpu",
-  "compiler-cuda": "tests/Compiler/Kassyi.GSharp.Tests.Cuda",
+  gpumath: "tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests",
+  compiler: "tests/Compiler/Kassyi.Curius.Tests.Cpu",
+  "compiler-cuda": "tests/Compiler/Kassyi.Curius.Tests.Cuda",
 };
 
 /** Allow-listed keys inside `stryker-config` (unknown keys such as `test-runner` fail closed to exclusive). */
@@ -33,7 +33,7 @@ const AllowedStrykerConfigKeys = new Set([
   "verbosity",
 ]);
 
-/** The options of the henicos plugin entry that the share rules read (job-queue.config.json). */
+/** The options of the curius plugin entry that the share rules read (job-queue.config.json). */
 export interface ShareOptions {
   /** Test categories a shared run must not select (a word outside a negative filter term). */
   exclusiveCategories: string[];

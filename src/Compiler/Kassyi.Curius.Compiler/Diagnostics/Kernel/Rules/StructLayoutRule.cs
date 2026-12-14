@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
 /// Checks the user structs of kernel parameters, kernel return types and device locals against the layout model of the
-/// project's dialect: a struct the device cannot lay out (GSH0078) or a member type the device has no type for (GSH0079);
-/// an array or a returned struct whose elements the launcher converts one by one (GSH0080), and on CUDA an array whose
-/// elements each allocate their array fields (GSH0081; the CPU launcher pins them instead); a field, at any depth,
-/// whose type the generated launcher cannot name (GSH0108). Each is reported at the type of the parameter, return
+/// project's dialect: a struct the device cannot lay out (CURI0078) or a member type the device has no type for (CURI0079);
+/// an array or a returned struct whose elements the launcher converts one by one (CURI0080), and on CUDA an array whose
+/// elements each allocate their array fields (CURI0081; the CPU launcher pins them instead); a field, at any depth,
+/// whose type the generated launcher cannot name (CURI0108). Each is reported at the type of the parameter, return
 /// value or local.
 /// </summary>
 /// <remarks>
@@ -19,12 +19,12 @@ internal sealed class StructLayoutRule :
     public static readonly StructLayoutRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
-        GSharpDiagnostics.UnsupportedSyntax,
-        GSharpDiagnostics.StructLayoutNotRepresentable,
-        GSharpDiagnostics.FieldTypeHasNoDeviceRepresentation,
-        GSharpDiagnostics.StructArrayConvertedPerElement,
-        GSharpDiagnostics.StructArrayFieldAllocatedPerElement,
-        GSharpDiagnostics.StructFieldTypeInaccessibleToLauncher);
+        CuriusDiagnostics.UnsupportedSyntax,
+        CuriusDiagnostics.StructLayoutNotRepresentable,
+        CuriusDiagnostics.FieldTypeHasNoDeviceRepresentation,
+        CuriusDiagnostics.StructArrayConvertedPerElement,
+        CuriusDiagnostics.StructArrayFieldAllocatedPerElement,
+        CuriusDiagnostics.StructFieldTypeInaccessibleToLauncher);
 
     private StructLayoutRule()
     {
@@ -48,7 +48,7 @@ internal sealed class StructLayoutRule :
         }
 
         // The returned values come back as an array with one element per thread, converted like an array parameter's
-        // (#704, #961). A managed return type is GSH0004 (KernelSignatureRule).
+        // (#704, #961). A managed return type is CURI0004 (KernelSignatureRule).
         if (method.ReturnType.IsUnmanagedType && node.ReturnType is { } returnSyntax)
         {
             AnalyzeReturnValue(method.ReturnType, returnSyntax, ref context);
@@ -80,7 +80,7 @@ internal sealed class StructLayoutRule :
                 TransferClassifier.TryFindArrayField(structType, out var arrayField))
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.StructArrayFieldAllocatedPerElement,
+                    CuriusDiagnostics.StructArrayFieldAllocatedPerElement,
                     typeSyntax,
                     TypeLayoutCalculator.FormatTypeName(structType),
                     arrayField);
@@ -135,7 +135,7 @@ internal sealed class StructLayoutRule :
 
     // The user struct of a marshaled type or of its Nullable. A StackLinq enumerable is a StackLinq.cuh template on the
     // device, not a struct laid out from its C# fields (#1086). A tuple that holds a managed reference ((int, string))
-    // (or holds one in a nested tuple) is GSH0112 at the parameter (KernelDeclaration.FindManagedReference), reported
+    // (or holds one in a nested tuple) is CURI0112 at the parameter (KernelDeclaration.FindManagedReference), reported
     // once there
     private static INamedTypeSymbol? AsUserStruct(ITypeSymbol marshaledType) =>
         marshaledType.UnwrapNullable() is INamedTypeSymbol structType &&
@@ -145,11 +145,11 @@ internal sealed class StructLayoutRule :
             ? structType
             : null;
 
-    // At any depth, as GSH0112 looks for it: ((int, string), int) holds the string in its nested tuple
+    // At any depth, as CURI0112 looks for it: ((int, string), int) holds the string in its nested tuple
     private static bool HoldsManagedTupleElement(INamedTypeSymbol structType) =>
         structType.IsTupleType && KernelDeclaration.FindManagedReference(structType) is not null;
 
-    // GSH0079 when a member type has no device representation, GSH0078 for any other reason. Returns whether it
+    // CURI0079 when a member type has no device representation, CURI0078 for any other reason. Returns whether it
     // reported.
     private static bool ReportIfUnsupported(INamedTypeSymbol structType, SyntaxNode typeSyntax,
         ref ValidationContext context)
@@ -157,7 +157,7 @@ internal sealed class StructLayoutRule :
         if (GpuCodeConstraints.ContainsMultidimensionalArray(structType))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UnsupportedSyntax,
+                CuriusDiagnostics.UnsupportedSyntax,
                 typeSyntax,
                 GpuCodeConstraints.MultidimensionalArray);
             return true;
@@ -171,7 +171,7 @@ internal sealed class StructLayoutRule :
         if (unsupported is { IsMissingDeviceType: true, FieldType: { } fieldType })
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.FieldTypeHasNoDeviceRepresentation,
+                CuriusDiagnostics.FieldTypeHasNoDeviceRepresentation,
                 typeSyntax,
                 TypeLayoutCalculator.FormatTypeName(fieldType),
                 unsupported.FieldPath);
@@ -179,7 +179,7 @@ internal sealed class StructLayoutRule :
         else
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.StructLayoutNotRepresentable,
+                CuriusDiagnostics.StructLayoutNotRepresentable,
                 typeSyntax,
                 TypeLayoutCalculator.FormatTypeName(structType),
                 unsupported.Reason);
@@ -188,7 +188,7 @@ internal sealed class StructLayoutRule :
         return true;
     }
 
-    // GSH0108: a field whose type the kernel's class, where the launcher is generated, cannot name (LauncherTypeAccess)
+    // CURI0108: a field whose type the kernel's class, where the launcher is generated, cannot name (LauncherTypeAccess)
     private static bool ReportInaccessibleFieldType(INamedTypeSymbol structType, SyntaxNode typeSyntax,
         ref ValidationContext context)
     {
@@ -199,7 +199,7 @@ internal sealed class StructLayoutRule :
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.StructFieldTypeInaccessibleToLauncher,
+            CuriusDiagnostics.StructFieldTypeInaccessibleToLauncher,
             typeSyntax,
             TypeLayoutCalculator.FormatTypeName(found.FieldType),
             found.FieldPath,
@@ -213,7 +213,7 @@ internal sealed class StructLayoutRule :
     {
         var difference = TransferClassifier.DescribeLayoutDifference(type, context.Dialect, out var holdsItself);
         context.ReportDiagnostic(
-            GSharpDiagnostics.StructArrayConvertedPerElement,
+            CuriusDiagnostics.StructArrayConvertedPerElement,
             typeSyntax,
             TypeLayoutCalculator.FormatTypeName(type),
             difference,

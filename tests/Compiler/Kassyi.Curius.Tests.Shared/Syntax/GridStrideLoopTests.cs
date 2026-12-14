@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// <c>Gpu.GridStrideLoop</c> on the native dialects (#712): the CUDA build and the native CPU build visit each index

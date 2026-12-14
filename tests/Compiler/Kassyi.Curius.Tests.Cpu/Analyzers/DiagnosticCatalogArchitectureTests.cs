@@ -1,24 +1,24 @@
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Compiler.NativeApi;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.NativeApi;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>Guards that every diagnostic is defined in <c>diagnostics.yml</c> and nowhere else.</summary>
 [Category(TestCategory.Compiler)]
 public class DiagnosticCatalogArchitectureTests
 {
-    // The build-time generator executable cannot link the generated GSharpDiagnostics, so this file mirrors
+    // The build-time generator executable cannot link the generated CuriusDiagnostics, so this file mirrors
     // the NativeApi YAML IDs (see NativeApiReadError.DiagnosticId); NativeApiReadErrorIds_MatchCatalog pins them.
     private const string MirroredIdFile = "NativeApiReadError.cs";
 
     // The catalog generator itself cites an example ID in its schema-error message.
     private const string CatalogGeneratorFile = "DiagnosticGenerator.cs";
 
-    // Every ID that diagnostics.yml defines, obsolete ones included: GSharpDiagnostics.Reported leaves those out, and
+    // Every ID that diagnostics.yml defines, obsolete ones included: CuriusDiagnostics.Reported leaves those out, and
     // a literal that names an obsolete ID is still a literal ID
     private static readonly string[] s_catalogIds = ReadCatalogIds();
 
@@ -51,7 +51,7 @@ public class DiagnosticCatalogArchitectureTests
         }
 
         Assert.True(violations.Count == 0,
-            "Diagnostic IDs must come from diagnostics.yml (GSharpDiagnostics), not string literals:" +
+            "Diagnostic IDs must come from diagnostics.yml (CuriusDiagnostics), not string literals:" +
             Environment.NewLine + string.Join(Environment.NewLine, violations));
     }
 
@@ -92,17 +92,17 @@ public class DiagnosticCatalogArchitectureTests
     public void NativeApiReadErrorIds_MatchCatalog()
     {
         Assert.Equal(
-            GSharpDiagnostics.NativeApiYamlSyntaxError.Id,
+            CuriusDiagnostics.NativeApiYamlSyntaxError.Id,
             new NativeApiReadError(NativeApiReadErrorKind.Syntax, 1, "x").DiagnosticId);
         Assert.Equal(
-            GSharpDiagnostics.NativeApiSchemaViolation.Id,
+            CuriusDiagnostics.NativeApiSchemaViolation.Id,
             new NativeApiReadError(NativeApiReadErrorKind.Schema, 1, "x").DiagnosticId);
     }
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void StackLinqChainAnalyzer_DiagnosticId_ComesFromCatalog() =>
-        Assert.Equal(GSharpDiagnostics.StackLinqChainTooDeep.Id, StackLinqChainAnalyzer.DiagnosticId);
+        Assert.Equal(CuriusDiagnostics.StackLinqChainTooDeep.Id, StackLinqChainAnalyzer.DiagnosticId);
 
     private static bool IsDiagnosticDescriptorType(TypeSyntax type) =>
         type switch

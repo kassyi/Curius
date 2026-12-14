@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>The launchers that the generator writes for a kernel.</summary>
 internal enum LauncherKind
@@ -8,7 +8,7 @@ internal enum LauncherKind
 
     /// <summary>
     /// The untyped <c>Launch{Name}Ptr</c> (<c>Launch{MemberKey}Ptr</c>, private, for an overloaded kernel): arrays as
-    /// <c>GSharpArrayProxy</c>, <c>ref</c> / <c>out</c> as <c>IntPtr</c>.
+    /// <c>CuriusArrayProxy</c>, <c>ref</c> / <c>out</c> as <c>IntPtr</c>.
     /// </summary>
     Pointer,
 
@@ -41,11 +41,11 @@ internal readonly record struct LauncherParameter(
 }
 
 /// <summary>
-/// A member that one kernel declares or makes G# generate and that the class already has (GSH0059), which C# would
+/// A member that one kernel declares or makes Curius generate and that the class already has (CURI0059), which C# would
 /// reject as a duplicate (<see cref="LauncherSignatures.FindConflicts"/>).
 /// </summary>
 /// <param name="Earlier">
-/// The index of the kernel that keeps the member, <see cref="ClassMember"/> for a member that G# generates in every
+/// The index of the kernel that keeps the member, <see cref="ClassMember"/> for a member that Curius generates in every
 /// kernel class, or -1 when there is no conflict.
 /// </param>
 /// <param name="Member">
@@ -54,7 +54,7 @@ internal readonly record struct LauncherParameter(
 internal readonly record struct LauncherConflict(int Earlier, string Member)
 {
     /// <summary>
-    /// <see cref="Earlier"/> of a member that G# generates in every kernel class
+    /// <see cref="Earlier"/> of a member that Curius generates in every kernel class
     /// (<see cref="LauncherSignatures.ClassMemberNames"/>).
     /// </summary>
     public const int ClassMember = -2;
@@ -64,14 +64,14 @@ internal readonly record struct LauncherConflict(int Earlier, string Member)
     public bool IsConflict => Earlier != None.Earlier;
 
     /// <summary>
-    /// Whether the member is one that G# generates in every kernel class, which leaving the kernel out does not remove.
+    /// Whether the member is one that Curius generates in every kernel class, which leaving the kernel out does not remove.
     /// </summary>
     public bool IsClassMember => Earlier == ClassMember;
 }
 
 /// <summary>
 /// Decides the parameter types of the launchers of a kernel, which the launchers are written with and which the check
-/// for duplicate launchers (GSH0059) compares, so that the two cannot disagree.
+/// for duplicate launchers (CURI0059) compares, so that the two cannot disagree.
 /// </summary>
 internal static class LauncherSignatures
 {
@@ -95,7 +95,7 @@ internal static class LauncherSignatures
             case PointerArgumentKind.Array:
                 return Plain(HostTypeNames.ArrayProxy, explicitDefault);
             case PointerArgumentKind.NullableArray:
-                // Compared as GetFullyQualifiedCsharpName spells a kernel's own Nullable<GSharpArrayProxy> parameter
+                // Compared as GetFullyQualifiedCsharpName spells a kernel's own Nullable<CuriusArrayProxy> parameter
                 return new LauncherParameter(
                     string.Empty,
                     HostTypeNames.ArrayProxy + "?",
@@ -181,10 +181,10 @@ internal static class LauncherSignatures
     }
 
     /// <summary>
-    /// Finds, for each kernel of one class, a member that the kernel declares or makes G# generate and that the class
-    /// already has (GSH0059). The table holds the methods by name and C# parameter types (the launchers, the warmup
+    /// Finds, for each kernel of one class, a member that the kernel declares or makes Curius generate and that the class
+    /// already has (CURI0059). The table holds the methods by name and C# parameter types (the launchers, the warmup
     /// method, whose key also names every per-kernel field, and each kernel's own method), and the members that collide
-    /// with anything of their name (<c>{key}_Source</c> with <paramref name="emitsSource"/>, and the members that G#
+    /// with anything of their name (<c>{key}_Source</c> with <paramref name="emitsSource"/>, and the members that Curius
     /// generates in every kernel class, <see cref="ClassMemberNames"/>). The kernels' own methods and the class members
     /// are always there. The generated members of the kernels are taken by name, then by overload ordinal, so the
     /// result does not depend on the order in which the kernels are given, and a kernel with a conflict claims nothing.
@@ -208,7 +208,7 @@ internal static class LauncherSignatures
             nameCounts.TryGetValue(kernel.Name, out var count);
             nameCounts[kernel.Name] = count + 1;
             order[i] = (kernel.Name, kernel.OverloadOrdinal, i);
-            // A kernel named like a member of every kernel class collides with it, whatever G# leaves out
+            // A kernel named like a member of every kernel class collides with it, whatever Curius leaves out
             var own = LauncherMember.Method(kernel.Name, kernel.OwnParameterTypes);
             conflicts[i] = table.TryFind(own, i, out var found) ? found : LauncherConflict.None;
             table.Add(own, i);
@@ -244,9 +244,9 @@ internal static class LauncherSignatures
     }
 
     /// <summary>
-    /// The members that G# generates in every class with kernels: the class <c>AotContexts</c> and the root class
-    /// <c>__gsharp_host</c> (<see cref="KernelHostNames.GeneratedRootClassName"/>), which holds the leaf classes of the
-    /// error site table, the CUDA function fields and the module fields. A kernel of either name is GSH0059; the names
+    /// The members that Curius generates in every class with kernels: the class <c>AotContexts</c> and the root class
+    /// <c>__curius_host</c> (<see cref="KernelHostNames.GeneratedRootClassName"/>), which holds the leaf classes of the
+    /// error site table, the CUDA function fields and the module fields. A kernel of either name is CURI0059; the names
     /// of the leaves are inside the root and reserve nothing.
     /// </summary>
     public static readonly ImmutableArray<string> ClassMemberNames = ImmutableArray.Create(

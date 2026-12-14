@@ -2,7 +2,7 @@
 // Checks that every `Type.Member` and `.Method` in references/helpers.md and references/helpers/*.md still exists in the
 // compiler, and that a method called on a receiver (extension or instance) is written `.Method` rather than `Type.Method`.
 // A type that the compiler does not declare (a Roslyn type, for example) is skipped.
-// Usage: node .agents/skills/gsharp-transpiler-guidelines/scripts/check-helpers.js
+// Usage: node .agents/skills/curius-transpiler-guidelines/scripts/check-helpers.js
 'use strict';
 
 const fs = require('fs');
@@ -12,7 +12,7 @@ const skillDir = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(skillDir, '..', '..', '..');
 const catalogIndex = path.join(skillDir, 'references', 'helpers.md');
 const catalogDir = path.join(skillDir, 'references', 'helpers');
-const compiler = path.join(repoRoot, 'src', 'Compiler', 'Kassyi.GSharp.Compiler');
+const compiler = path.join(repoRoot, 'src', 'Compiler', 'Kassyi.Curius.Compiler');
 
 function listSources(dir, out = []) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

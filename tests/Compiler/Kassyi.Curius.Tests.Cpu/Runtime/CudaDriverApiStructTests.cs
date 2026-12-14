@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Unit tests validating the memory layout and existence of CUDA Driver API structures.

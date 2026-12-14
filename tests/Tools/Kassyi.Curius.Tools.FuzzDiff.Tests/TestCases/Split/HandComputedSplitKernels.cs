@@ -1,8 +1,8 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 // Split kernels whose results are worked out by hand in FuzzSplitOracleTests. Launched on two blocks of 64 threads,
 // each writes one value per thread, so the expected column is a formula of gid.

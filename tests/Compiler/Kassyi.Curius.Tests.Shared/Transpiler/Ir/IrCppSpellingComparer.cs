@@ -1,17 +1,17 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Naming;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Backends.Cpp.Support;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Sequencing;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Naming;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp.Support;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Sequencing;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Spells every expression of a method that the C++ writer supports twice, once from the IR and once with the syntax
@@ -210,7 +210,7 @@ internal static class IrCppSpellingComparer
         }
     }
 
-    // <type>() for an array or a span, __gsharp_type<type>() for any other type, in as many parentheses as the node has
+    // <type>() for an array or a span, __curius_type<type>() for any other type, in as many parentheses as the node has
     private static string SpellNullByType(IrConstant constant, Spelling spelling)
     {
         using var writer = new SourceWriter();
@@ -223,7 +223,7 @@ internal static class IrCppSpellingComparer
 
         if (!isView)
         {
-            writer.Append(GSharpInternalNames.Prelude.TypedValue).Append('<');
+            writer.Append(CuriusInternalNames.Prelude.TypedValue).Append('<');
         }
 
         spelling.Profile.Dialect.AppendType(ref spelling.Visitor.Context, constant.Type);

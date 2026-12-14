@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // The getter of a computed property is transpiled with the struct (#471); a construct it cannot emit there is a failure of
 // the kernel's transpilation, reported by the analyzer at the getter

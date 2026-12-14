@@ -1,9 +1,9 @@
 #nullable enable
 
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Naming;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Naming;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Verifies the names of the instances of generic kernels and device functions: each set of type arguments gets its
@@ -25,8 +25,8 @@ public class GenericInstanceNamesTests
 
         var name = GenericInstanceNames.GetFunctionName(instance);
 
-        Assert.Equal("__gsharp_fn_Functions__G__Scale_g1_bSystem__Int32_e", name);
-        Assert.True(GSharpNameEncoding.TryDecode(name, out var display));
+        Assert.Equal("__curius_fn_Functions__G__Scale_g1_bSystem__Int32_e", name);
+        Assert.True(CuriusNameEncoding.TryDecode(name, out var display));
         Assert.Equal("Functions.G.Scale<System.Int32>", display);
     }
 
@@ -54,7 +54,7 @@ public class GenericInstanceNamesTests
             .ToArray();
 
         Assert.Equal(names.Length, names.Distinct(StringComparer.Ordinal).Count());
-        Assert.Equal("__gsharp_fn_Functions__G__Scale_a1", names[^1]);
+        Assert.Equal("__curius_fn_Functions__G__Scale_a1", names[^1]);
     }
 
     [Fact]
@@ -71,8 +71,8 @@ public class GenericInstanceNamesTests
         var floatToInt = GenericInstanceNames.GetFunctionName(
             GenericInstance.Of(convert.Construct(floatType, intType)));
 
-        Assert.Equal("__gsharp_fn_Functions__G__Convert_g2_bSystem__Int32_bSystem__Single_e", intToFloat);
-        Assert.Equal("__gsharp_fn_Functions__G__Convert_g2_bSystem__Single_bSystem__Int32_e", floatToInt);
+        Assert.Equal("__curius_fn_Functions__G__Convert_g2_bSystem__Int32_bSystem__Single_e", intToFloat);
+        Assert.Equal("__curius_fn_Functions__G__Convert_g2_bSystem__Single_bSystem__Int32_e", floatToInt);
     }
 
     [Fact]
@@ -84,8 +84,8 @@ public class GenericInstanceNamesTests
 
         var name = GenericInstanceNames.GetFunctionName(GenericInstance.Of(pickTwo.Construct(Int(compilation))));
 
-        Assert.Equal("__gsharp_fn_Functions__G__Pick_g1_bSystem__Int32_e_o1", name);
-        Assert.True(GSharpNameEncoding.TryDecode(name, out var display));
+        Assert.Equal("__curius_fn_Functions__G__Pick_g1_bSystem__Int32_e_o1", name);
+        Assert.True(CuriusNameEncoding.TryDecode(name, out var display));
         Assert.Equal("Functions.G.Pick<System.Int32>#1", display);
     }
 
@@ -103,11 +103,11 @@ public class GenericInstanceNamesTests
         var runName = GenericInstanceNames.GetKernelName(GenericInstance.Of(run));
         var mapName = GenericInstanceNames.GetKernelName(mapInstance);
 
-        Assert.Equal("__gsharp_k_Functions__Outer_g1_bSystem__Int32_e__Kernels__Run", runName);
-        Assert.Equal("__gsharp_k_Functions__Outer_g1_bSystem__Int32_e__Kernels__Map_g1_bSystem__Single_e", mapName);
+        Assert.Equal("__curius_k_Functions__Outer_g1_bSystem__Int32_e__Kernels__Run", runName);
+        Assert.Equal("__curius_k_Functions__Outer_g1_bSystem__Int32_e__Kernels__Map_g1_bSystem__Single_e", mapName);
         Assert.Equal(new[] { SpecialType.System_Int32, SpecialType.System_Single },
             mapInstance.TypeArguments.Select(t => t.SpecialType));
-        Assert.True(GSharpNameEncoding.TryDecode(mapName, out var display));
+        Assert.True(CuriusNameEncoding.TryDecode(mapName, out var display));
         Assert.Equal("Functions.Outer<System.Int32>.Kernels.Map<System.Single>", display);
     }
 
@@ -124,7 +124,7 @@ public class GenericInstanceNamesTests
 
         Assert.Equal(GenericInstanceNames.GetFunctionName(instance), GlobalCppNames.GetFunctionName(copy));
         Assert.Equal(GenericInstanceNames.GetInstancePath(instance), GlobalCppNames.GetFunctionPath(copy));
-        Assert.Equal("__gsharp_fn_Functions__G__Pick_g1_bSystem__Int32_e_o1", GlobalCppNames.GetFunctionName(copy));
+        Assert.Equal("__curius_fn_Functions__G__Pick_g1_bSystem__Int32_e_o1", GlobalCppNames.GetFunctionName(copy));
     }
 
     [Fact]
@@ -138,8 +138,8 @@ public class GenericInstanceNamesTests
         GenericInstanceTable.Register(copy, instance);
 
         Assert.Equal(GenericInstanceNames.GetKernelName(instance), GlobalCppNames.GetKernelName(copy));
-        Assert.Equal("__gsharp_launch_Functions__G__Scale_g1_bSystem__Int32_e",
-            GlobalCppNames.GetKernelDerivedName("__gsharp_launch_", copy));
+        Assert.Equal("__curius_launch_Functions__G__Scale_g1_bSystem__Int32_e",
+            GlobalCppNames.GetKernelDerivedName("__curius_launch_", copy));
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public class GenericInstanceNamesTests
     {
         var compilation = CreateCompilation();
 
-        Assert.Equal("__gsharp_fn_Functions__G__PickCopy",
+        Assert.Equal("__curius_fn_Functions__G__PickCopy",
             GlobalCppNames.GetFunctionName(Method(compilation, "Functions.G", "PickCopy")));
     }
 
@@ -198,9 +198,9 @@ public class GenericInstanceNamesTests
         var globalName = GenericInstanceNames.GetCopyName(
             GenericInstance.Of(scale.Construct(Type(compilation, "GlobalType"))));
 
-        Assert.Equal("__gsharp_gi_Pick_g1_bSystem__Int32_e_o1", pickName);
-        Assert.Equal("__gsharp_gi_Scale_g1_bGlobalType_e", globalName);
-        Assert.True(GSharpNameEncoding.TryDecode(globalName, out var display));
+        Assert.Equal("__curius_gi_Pick_g1_bSystem__Int32_e_o1", pickName);
+        Assert.Equal("__curius_gi_Scale_g1_bGlobalType_e", globalName);
+        Assert.True(CuriusNameEncoding.TryDecode(globalName, out var display));
         Assert.Equal("Scale<GlobalType>", display);
     }
 
@@ -216,8 +216,8 @@ public class GenericInstanceNamesTests
             outer.Construct(compilation.GetSpecialType(type)).GetTypeMembers("Kernels")[0].GetMembers("Run")
                 .OfType<IMethodSymbol>().Single()));
 
-        Assert.Equal("__gsharp_gi_Run_g1_bSystem__Int32_e", CopyName(SpecialType.System_Int32));
-        Assert.Equal("__gsharp_gi_Run_g1_bSystem__Single_e", CopyName(SpecialType.System_Single));
+        Assert.Equal("__curius_gi_Run_g1_bSystem__Int32_e", CopyName(SpecialType.System_Int32));
+        Assert.Equal("__curius_gi_Run_g1_bSystem__Single_e", CopyName(SpecialType.System_Single));
     }
 
     // Shapes that a change to the encoder could make collide: array ranks in either order, an array inside or outside
@@ -279,8 +279,8 @@ public class GenericInstanceNamesTests
 
     private static GlobalNamePath? DecodeFunctionName(string name)
     {
-        var body = name.AsSpan(GSharpNameEncoding.FunctionPrefix.Length).ToString();
-        Assert.True(GSharpNameEncoding.TryDecodePath(body, out var path), name);
+        var body = name.AsSpan(CuriusNameEncoding.FunctionPrefix.Length).ToString();
+        Assert.True(CuriusNameEncoding.TryDecodePath(body, out var path), name);
         return path;
     }
 

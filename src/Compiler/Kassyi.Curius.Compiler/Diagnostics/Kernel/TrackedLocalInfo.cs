@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>A local that must not be live across a split point (<see cref="KernelBarrierValidator"/>) and why.</summary>
 internal readonly struct TrackedLocalInfo(

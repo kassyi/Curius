@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 // Properties checked here (property-test-design §1), for the residue columns of the cooperative mega-kernels:
 // - A mega-kernel context that does not ask for exactly the residue columns of its kernel (three for the inverse square
@@ -16,7 +16,7 @@ public class MegaKernelResidueCountTests
 {
     // The check names the supported count of the kernel; every other count is refused, 0 (an unset field) first, and
     // the count of the other kernel too.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/NttWorkspaceBuffers.cs:ThrowIfUnsupportedResidueCount
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/NttWorkspaceBuffers.cs:ThrowIfUnsupportedResidueCount
     //         `residueCount != expectedResidueCount` -> `residueCount > expectedResidueCount` (inputs 0, 1 and -1 are accepted)
     // input: expected 2 with 0, 1, 3, -1 and expected 3 with 0, 1, 2, 4, -1 (the matching count is accepted below)
     [Theory]
@@ -64,19 +64,19 @@ public class MegaKernelResidueCountTests
     // Ntt.ResidueCount = 0 and is refused before the shape is recorded and before anything is launched, and so is a
     // context that asks for the other kernel's count (two for the inverse square root and the reciprocal, three for the
     // modular exponentiation).
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:LaunchInverseSqrtMegaKernel
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:LaunchInverseSqrtMegaKernel
     //         `NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(... NttWorkspaceBuffers.MegaKernelResidueCount32);` -> removed
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:LaunchInverseSqrtMegaKernel
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:LaunchInverseSqrtMegaKernel
     //         `ctx.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount32` -> `ctx.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount16`
     //         (the context of two columns is accepted)
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:LaunchReciprocalMegaKernel
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:LaunchReciprocalMegaKernel
     //         `NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(... NttWorkspaceBuffers.MegaKernelResidueCount32);` -> removed
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:LaunchReciprocalMegaKernel
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:LaunchReciprocalMegaKernel
     //         `ctx.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount32` -> `ctx.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount16`
     //         (the context of two columns is accepted)
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:LaunchModPowChunks
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:LaunchModPowChunks
     //         `NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(... NttWorkspaceBuffers.MegaKernelResidueCount16);` -> removed
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:LaunchModPowChunks
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:LaunchModPowChunks
     //         `ctx.Core.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount16` -> `ctx.Core.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount32`
     //         (the context of three columns is accepted)
     // input: a default context of each of the three mega-kernels, and a context of the other kernel's count
@@ -86,7 +86,7 @@ public class MegaKernelResidueCountTests
     public void LaunchMegaKernels_ContextWithoutResidueCount_AreRefused()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
 
         var sqrtContext = new GpuBigIntSqrtKernels.AotContexts.NewtonRaphson();
         Assert.Throws<InvalidOperationException>(() =>
@@ -114,7 +114,7 @@ public class MegaKernelResidueCountTests
 
     // The columns of the mega-kernels are prime 1, prime 2 and prime 3 of the device (ModMul1, ModMul2 and ModMul3 in
     // the CRT and the pointwise product via PrimeModulusAt), so the host must give the same primes, roots and 1 / M.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/Ntt35ConvolutionLauncher.cs:All
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/Ntt35ConvolutionLauncher.cs:All
     //         `new(NttPrimeArithmetic.Prime2, NttPrimeArithmetic.NttG2, NttPrimeArithmetic.BarrettMagic2),`
     //         -> `new(NttPrimeArithmetic.Prime3, NttPrimeArithmetic.NttG3, NttPrimeArithmetic.BarrettMagic3),`
     // input: this test (entry 1 is prime 3)
@@ -138,7 +138,7 @@ public class MegaKernelResidueCountTests
     }
 
     // 1 / M modulo each prime, from the host, is the modular inverse: M * (1 / M) = 1 (mod p), checked with BigInteger.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/Ntt35ConvolutionLauncher.cs:InverseOfLength
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/Ntt35ConvolutionLauncher.cs:InverseOfLength
     //         `Prime - 2u` -> `Prime - 1u`
     // input: M = 2, 512, 131072, 2^25 (the longest transform) on prime 1, prime 2 and prime 3
     [Theory]

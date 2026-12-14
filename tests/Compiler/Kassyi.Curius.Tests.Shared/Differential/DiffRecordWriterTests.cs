@@ -11,9 +11,9 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.DifferentialHarnessFakes;
+using static Kassyi.Curius.Tests.Shared.Differential.DifferentialHarnessFakes;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public sealed class DiffRecordWriterTests
 {
@@ -1117,7 +1117,7 @@ public sealed class DiffRecordWriterTests
     [Scenario(TestScenario.Boundary)]
     public void Write_ParallelCalls_AssignsUniqueOrdinalsAndValidJsonlSchema()
     {
-        string tempDir = Path.Combine(Path.GetTempPath(), $"gsharp-diff-writer-{Guid.NewGuid():N}");
+        string tempDir = Path.Combine(Path.GetTempPath(), $"curius-diff-writer-{Guid.NewGuid():N}");
         try
         {
             using (DiffRecordWriter.UseScopeForTests(tempDir))
@@ -1192,7 +1192,7 @@ public sealed class DiffRecordWriterTests
     [Scenario(TestScenario.HappyPath)]
     public void Evaluate_RecordingFlagControlsOutput_RecordsNormalAndExceptionPaths()
     {
-        string tempDir = Path.Combine(Path.GetTempPath(), $"gsharp-diff-runner-{Guid.NewGuid():N}");
+        string tempDir = Path.Combine(Path.GetTempPath(), $"curius-diff-runner-{Guid.NewGuid():N}");
         try
         {
             using (DiffRecordWriter.UseScopeForTests(tempDir))

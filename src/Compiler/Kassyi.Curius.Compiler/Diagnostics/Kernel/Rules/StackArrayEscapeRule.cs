@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Reports a use that lets a stack array outlive the C++ scope that holds it (GSH0091). G# keeps a local array
+/// Reports a use that lets a stack array outlive the C++ scope that holds it (CURI0091). Curius keeps a local array
 /// (<c>int[] a = new int[4]</c>, an array initializer, a collection expression), the stack array of a span
 /// (<c>Span&lt;int&gt; s = stackalloc int[4]</c>) and the storage of a <c>stackalloc</c> in a C++ array of the innermost
 /// scope around it, where C# keeps the array on the heap or until the method returns.
@@ -47,7 +47,7 @@ internal sealed class StackArrayEscapeRule : ISyntaxValidationRule<MethodDeclara
     public const string PassedWithLongerLivedReference = "passed to a call with a ref or out argument that outlives it";
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.StackArrayEscapes);
+        ImmutableArray.Create(CuriusDiagnostics.StackArrayEscapes);
 
     private StackArrayEscapeRule()
     {
@@ -62,7 +62,7 @@ internal sealed class StackArrayEscapeRule : ISyntaxValidationRule<MethodDeclara
 
         foreach (var finding in new StackArrayEscapeAnalysis(context.SemanticModel).Run(body))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.StackArrayEscapes, finding.Node, finding.Name, finding.Reason);
+            context.ReportDiagnostic(CuriusDiagnostics.StackArrayEscapes, finding.Node, finding.Name, finding.Reason);
         }
     }
 }

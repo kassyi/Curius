@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 /// <summary>
 /// Provides device-to-host transfers that do not block the calling thread.

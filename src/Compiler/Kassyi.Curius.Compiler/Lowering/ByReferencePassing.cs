@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// How the CPU lowering passes an argument of a call that may suspend
@@ -16,7 +16,7 @@ internal enum ByReferencePassing
     Location,
 
     /// <summary>
-    /// By reference, through a call, a property or a ref conditional that every resume would evaluate again (GSH0062).
+    /// By reference, through a call, a property or a ref conditional that every resume would evaluate again (CURI0062).
     /// </summary>
     ReselectedLocation
 }

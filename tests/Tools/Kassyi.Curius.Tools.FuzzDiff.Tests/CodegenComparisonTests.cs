@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Tests for the parts of <c>fuzz-diff compare</c> that need no build: header stripping, splitting a launcher file by
@@ -16,7 +16,7 @@ public class CodegenComparisonTests
     [Scenario(TestScenario.HappyPath)]
     public void StripSymbolHeader_ModuleWithHashLine_DropsHashLineBomAndCarriageReturns()
     {
-        string body = CodegenComparison.StripSymbolHeader("﻿// gsharp-symbols: 0123\r\n#include <x>\r\nint a;\r\n", out bool hadHeader);
+        string body = CodegenComparison.StripSymbolHeader("﻿// curius-symbols: 0123\r\n#include <x>\r\nint a;\r\n", out bool hadHeader);
 
         // mutant: StripSymbolHeader keeps the first line
         // input: a module with a byte order mark, the hash line and CRLF line endings
@@ -51,7 +51,7 @@ public class CodegenComparisonTests
         Assert.Equal(2, segments.NativeSources.Count);
         Assert.True(segments.NativeSources.ContainsKey("Kernel_00"));
         Assert.Equal("__global__ void Kernel_01(int* a)\n{\na[0]=2;\n}", segments.NativeSources["Kernel_01"]);
-        Assert.Contains("__gsharp_context_FuzzBatchKernels__Kernel_u00", segments.ManagedMembers["Kernel_00"], StringComparison.Ordinal);
+        Assert.Contains("__curius_context_FuzzBatchKernels__Kernel_u00", segments.ManagedMembers["Kernel_00"], StringComparison.Ordinal);
         Assert.DoesNotContain("Kernel_u01", segments.ManagedMembers["Kernel_00"], StringComparison.Ordinal);
         Assert.DoesNotContain("AotContexts", segments.ManagedMembers["Kernel_00"], StringComparison.Ordinal);
         Assert.DoesNotContain("__global__", segments.ManagedMembers["Kernel_01"], StringComparison.Ordinal);
@@ -97,7 +97,7 @@ public class CodegenComparisonTests
         var baseOutputs = Outputs(s_nativeModule, s_launcherFile);
         var headOutputs = Outputs(s_nativeModule.Replace("0123456789abcdef", "fedcba9876543210", StringComparison.Ordinal), s_launcherFile);
 
-        // mutant: Compare does not strip the `// gsharp-symbols:` line
+        // mutant: Compare does not strip the `// curius-symbols:` line
         // input: two modules that differ only in the symbol hash
         Assert.Empty(CodegenComparison.Compare("Cpu", baseOutputs, headOutputs));
     }
@@ -172,15 +172,15 @@ public class CodegenComparisonTests
     [Scenario(TestScenario.HappyPath)]
     public void Compare_GeneratedFileWithoutKernelsChanged_ReportsFileScope()
     {
-        var baseOutputs = Outputs(s_nativeModule, s_launcherFile, ("GSharpSharedCpuPrelude.g.cs", "class P\n{\nint a;\n}\n"));
-        var headOutputs = Outputs(s_nativeModule, s_launcherFile, ("GSharpSharedCpuPrelude.g.cs", "class P\n{\nlong a;\n}\n"));
+        var baseOutputs = Outputs(s_nativeModule, s_launcherFile, ("CuriusSharedCpuPrelude.g.cs", "class P\n{\nint a;\n}\n"));
+        var headOutputs = Outputs(s_nativeModule, s_launcherFile, ("CuriusSharedCpuPrelude.g.cs", "class P\n{\nlong a;\n}\n"));
 
         var difference = Assert.Single(CodegenComparison.Compare("Cpu", baseOutputs, headOutputs));
 
         // mutant: CompareManaged skips files that have no `_Source` constant
         // input: a generated prelude file that changed
         Assert.Equal(
-            new CodegenDifference(null, "Cpu", "GSharpSharedCpuPrelude.g.cs", "file", 3, 3, "int a;", "long a;"),
+            new CodegenDifference(null, "Cpu", "CuriusSharedCpuPrelude.g.cs", "file", 3, 3, "int a;", "long a;"),
             difference);
     }
 

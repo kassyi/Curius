@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Writes an element of a collection initializer (<c>new T { a, { b, c } }</c>, also <c>Member = { a }</c> in an
@@ -141,7 +141,7 @@ internal static class CollectionInitializerElements
             ? method
             : null;
 
-    // The diagnostic of a written call of the same Add, or GSH0003 with the reason, and the placeholder
+    // The diagnostic of a written call of the same Add, or CURI0003 with the reason, and the placeholder
     private static void AppendFailure(ExpressionSyntax element, CollectionAddPlan plan, bool lineBreaks,
         ref TranspileContext context)
     {
@@ -156,7 +156,7 @@ internal static class CollectionInitializerElements
         else
         {
             // At the element of the source, where the analyzer reports it
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, plan.Target.ReportAt ?? element,
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, plan.Target.ReportAt ?? element,
                 GetUnsupportedSyntax(plan.Failure));
             context.Visitor.AppendUnsupportedPlaceholder(element);
         }
@@ -168,7 +168,7 @@ internal static class CollectionInitializerElements
     {
         CollectionAddFailure.Generic => "a collection initializer element whose Add is a generic method",
         CollectionAddFailure.NotEmitted =>
-            "a collection initializer element whose Add is not a device function that G# emits",
+            "a collection initializer element whose Add is not a device function that Curius emits",
         CollectionAddFailure.Params => "a collection initializer element whose Add takes params",
         CollectionAddFailure.OmittedArguments =>
             "a collection initializer element that omits optional parameters of its Add",
@@ -176,7 +176,7 @@ internal static class CollectionInitializerElements
         _ => throw new ArgumentOutOfRangeException(nameof(failure), failure, "Not a failure of an unsupported Add.")
     };
 
-    // <type> __gsharp_seq_<n> = <argument>; or auto __gsharp_seq_<n> = <conversion>(<argument>); per argument,
+    // <type> __curius_seq_<n> = <argument>; or auto __curius_seq_<n> = <conversion>(<argument>); per argument,
     // converted to the parameter type as C# converts it
     private static int[] AppendArgumentTemps(CollectionAddPlan plan, bool lineBreaks, ref TranspileContext context)
     {
@@ -200,7 +200,7 @@ internal static class CollectionInitializerElements
         return temps;
     }
 
-    // <Add>(&<target> | <target>, [&]__gsharp_seq_<n>, ...);
+    // <Add>(&<target> | <target>, [&]__curius_seq_<n>, ...);
     private static void AppendCall(InitializerExpressionSyntax collection, CollectionAddPlan plan, int[] temps,
         bool lineBreaks, ref TranspileContext context)
     {

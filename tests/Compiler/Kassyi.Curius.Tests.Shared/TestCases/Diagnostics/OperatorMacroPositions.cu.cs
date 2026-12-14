@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public static partial class PositionOps
 {
@@ -36,7 +36,7 @@ public readonly ref struct BufferRef
 
 public static partial class OperatorMacroPositionKernels
 {
-    // GSH0003: a + b inside c + (...) has no storage of its own for its result
+    // CURI0003: a + b inside c + (...) has no storage of its own for its result
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void NestedBufferKernel(uint[] left, uint[] right, uint[] output)
@@ -47,7 +47,7 @@ public static partial class OperatorMacroPositionKernels
         c = c + (a + b);
     }
 
-    // GSH0003: an operator macro is expanded only in an assignment statement
+    // CURI0003: an operator macro is expanded only in an assignment statement
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void OutsideAssignmentKernel(uint[] left, uint[] right)
@@ -94,7 +94,7 @@ public static partial class WidthOps
 
 public static partial class OperatorMacroPositionKernels
 {
-    // GSH0003: a - b is a NarrowValue, but the operand of the outer - takes a WideValue
+    // CURI0003: a - b is a NarrowValue, but the operand of the outer - takes a WideValue
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void ConvertedNestedKernel(long[] output)
@@ -135,7 +135,7 @@ public static partial class CastOps
 
 public static partial class OperatorMacroPositionKernels
 {
-    // GSH0003: a - b is under user-defined conversions, nested and at the top level
+    // CURI0003: a - b is under user-defined conversions, nested and at the top level
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void UserDefinedCastKernel(int[] output)

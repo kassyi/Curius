@@ -1,10 +1,10 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A generic struct whose body creates a larger construction of a generic struct at every turn of a cycle of type
-/// parameters (<c>Deep&lt;T&gt;</c> creating <c>Deep&lt;Wrap&lt;T&gt;&gt;</c>) makes an unbounded set of C++ types: GSH0126
+/// parameters (<c>Deep&lt;T&gt;</c> creating <c>Deep&lt;Wrap&lt;T&gt;&gt;</c>) makes an unbounded set of C++ types: CURI0126
 /// at the creation, and the compiler no longer overflows its stack on it.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -18,13 +18,13 @@ public class GenericInstantiationExpansionTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task Analyze_PolymorphicStructRecursion_ReportsGSH0126AtTheCreation(string dialect)
+    public async Task Analyze_PolymorphicStructRecursion_ReportsCURI0126AtTheCreation(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Direct, dialect);
 
         Assert.Equal(
             [(Analyzer, 19, 18, 19, 42)],
-            diagnostics.Ranges(GSharpDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+            diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
     // new G<W<W<U>>>(0) in the constructor of W on line 23
@@ -32,13 +32,13 @@ public class GenericInstantiationExpansionTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task Analyze_ExpansionThroughNewT_ReportsGSH0126InTheOtherStruct(string dialect)
+    public async Task Analyze_ExpansionThroughNewT_ReportsCURI0126InTheOtherStruct(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(ThroughNew, dialect);
 
         Assert.Equal(
             [(Analyzer, 23, 13, 23, 30)],
-            diagnostics.Ranges(GSharpDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+            diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
     // Two kernels that use the same expansion walk the same struct; its creation is reported once
@@ -48,7 +48,7 @@ public class GenericInstantiationExpansionTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Direct, "Cuda");
 
-        Assert.Single(diagnostics.Ranges(GSharpDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
     // A finite device constructor next to a method that only host code runs and that recurses with a larger type
@@ -63,7 +63,7 @@ public class GenericInstantiationExpansionTests
             "Diagnostics/GenericInstantiationFiniteWithHostRecursion.cu.cs",
             dialect);
 
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
     // A method that only host code runs closes a cycle of type parameters through the finite constructors that the device
@@ -78,7 +78,7 @@ public class GenericInstantiationExpansionTests
             "Diagnostics/GenericInstantiationHostClosedCycle.cu.cs",
             dialect);
 
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
     // The generator alone, without the analyzers, also returns

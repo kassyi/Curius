@@ -1,13 +1,13 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// In-memory generator and transpiler verification for language-feature cases that currently produce
@@ -39,7 +39,7 @@ public class LanguageFeaturesPendingBugsTests
 
         Assert.DoesNotContain("unsubstituted type parameter", code, StringComparison.Ordinal);
         Assert.Contains("template <typename", code, StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_fn_GenericDeviceFunctionCase__Pick_a1(", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_fn_GenericDeviceFunctionCase__Pick_a1(", code, StringComparison.Ordinal);
     }
 
     // #464: the indexed overloads are left unfused and call the ...At functions of the device header
@@ -50,7 +50,7 @@ public class LanguageFeaturesPendingBugsTests
         var (driver, _, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
         string code = GetGeneratedDeviceCode(driver, "IndexedStackLinqCase");
 
-        Assert.DoesNotContain(")(__gsharp_val_0))", code, StringComparison.Ordinal);
+        Assert.DoesNotContain(")(__curius_val_0))", code, StringComparison.Ordinal);
         Assert.Contains("StackLinq::TakeWhileAt(", code, StringComparison.Ordinal);
         Assert.Contains("StackLinq::SkipWhileAt(", code, StringComparison.Ordinal);
     }
@@ -95,7 +95,7 @@ public class LanguageFeaturesPendingBugsTests
         var (driver, _, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
         string code = GetGeneratedDeviceCode(driver, "MacroKernelHolder");
 
-        Assert.Contains("__gsharp_managed_Dispose", code, StringComparison.Ordinal);
+        Assert.Contains("__curius_managed_Dispose", code, StringComparison.Ordinal);
     }
 
     // #610: a getter that writes its struct is not a const member function
@@ -106,8 +106,8 @@ public class LanguageFeaturesPendingBugsTests
         var (driver, _, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
         string code = GetGeneratedDeviceCode(driver);
 
-        Assert.DoesNotContain("__device__ inline int __gsharp_mb_StepState() const", code, StringComparison.Ordinal);
-        Assert.Contains("__device__ inline int __gsharp_mb_StepState()", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("__device__ inline int __curius_mb_StepState() const", code, StringComparison.Ordinal);
+        Assert.Contains("__device__ inline int __curius_mb_StepState()", code, StringComparison.Ordinal);
     }
 
     [Fact(Skip = "Pending #1145: Nested struct inside generic outer class leaves outer type parameter unsubstituted")]
@@ -117,18 +117,18 @@ public class LanguageFeaturesPendingBugsTests
         var (driver, _, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
         string code = GetGeneratedDeviceCode(driver, "GenericOuterKernelHolder");
 
-        Assert.DoesNotContain("GSH0003:", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("CURI0003:", code, StringComparison.Ordinal);
         Assert.DoesNotContain("unsubstituted type parameter", code, StringComparison.Ordinal);
     }
 
-    [Fact(Skip = "Pending #1075: MemoryExtensions.Sort with generic method group reports GSH0003")]
-    public void SpanSort_GenericMethodGroupComparison_CompilesWithoutGSH0003()
+    [Fact(Skip = "Pending #1075: MemoryExtensions.Sort with generic method group reports CURI0003")]
+    public void SpanSort_GenericMethodGroupComparison_CompilesWithoutCURI0003()
     {
         string source = RoslynTestUtility.ReadTestCase("Transpiler/LanguageFeaturesPending/GenericSortMethodGroupCase.cs");
         var (driver, _, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
         string code = GetGeneratedDeviceCode(driver, "GenericSortComparisonCase");
 
-        Assert.DoesNotContain("GSH0003:", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("CURI0003:", code, StringComparison.Ordinal);
     }
 
     [Fact(Skip = "Pending #1148, #1033: User-defined explicit operator and custom struct indexer omitted from emitted C++ struct")]
@@ -138,7 +138,7 @@ public class LanguageFeaturesPendingBugsTests
         var (driver, _, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
         string code = GetGeneratedDeviceCode(driver, "ExplicitAndIndexedKernelHolder");
 
-        Assert.DoesNotContain("(__gsharp_ty_ExplicitAndIndexedStruct)__gsharp_id_2_x", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("(__curius_ty_ExplicitAndIndexedStruct)__curius_id_2_x", code, StringComparison.Ordinal);
         Assert.Contains("operator[](", code, StringComparison.Ordinal);
     }
 }

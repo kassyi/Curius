@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Rejects identifiers declared in GPU code that contain <c>__</c> (GSH0055), including members of custom structs
+/// Rejects identifiers declared in GPU code that contain <c>__</c> (CURI0055), including members of custom structs
 /// reachable from a declaration's type.
 /// </summary>
 /// <remarks>
-/// The prefix <c>__gsharp</c> and the <c>__</c> separator of global names belong to G#, and the C++ implementation
+/// The prefix <c>__curius</c> and the <c>__</c> separator of global names belong to Curius, and the C++ implementation
 /// reserves <c>__</c>. Every other name, C++ keywords included, is derived from its symbol by
 /// <see cref="CppNameResolver"/>, so it needs no check.
 /// </remarks>
@@ -20,7 +20,7 @@ internal sealed class CppReservedIdentifierRule :
     public static readonly CppReservedIdentifierRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.DoubleUnderscoreIdentifier);
+        ImmutableArray.Create(CuriusDiagnostics.DoubleUnderscoreIdentifier);
 
     private CppReservedIdentifierRule()
     {
@@ -66,7 +66,7 @@ internal sealed class CppReservedIdentifierRule :
     {
         if (IsReserved(identifier.ValueText))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.DoubleUnderscoreIdentifier, identifier.GetLocation(),
+            context.ReportDiagnostic(CuriusDiagnostics.DoubleUnderscoreIdentifier, identifier.GetLocation(),
                 identifier.ValueText);
         }
     }
@@ -82,7 +82,7 @@ internal sealed class CppReservedIdentifierRule :
         using var visits = StructVisits.Start();
         if (TryFindReservedMember(structType, visits, out var memberPath))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.DoubleUnderscoreIdentifier, declaration.GetLocation(),
+            context.ReportDiagnostic(CuriusDiagnostics.DoubleUnderscoreIdentifier, declaration.GetLocation(),
                 $"{structType.Name}.{memberPath}");
         }
     }

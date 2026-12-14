@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The walk of <see cref="SplicedFlowBuilder"/> over calls: the receiver and arguments, the local function body, the
@@ -74,7 +74,7 @@ internal static class SplicedCallWalker
         };
 
     // Where a call splits the state machine; a barrier, or a call that reaches a block barrier (with the grid scope
-    // when it reaches a grid barrier), is also a site of GSH0083
+    // when it reaches a grid barrier), is also a site of CURI0083
     private static SplitPoint? GetSplit(Compilation compilation, IInvocationOperation invocation,
         ControlFlowGraph graph)
     {

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Represents an opaque warp-distributed Tensor Core fragment for multiplicand matrix A of dimension <c>M x K</c>

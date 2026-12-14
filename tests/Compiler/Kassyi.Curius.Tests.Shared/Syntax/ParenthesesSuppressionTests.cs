@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public class TestClass_SYN91_92
 {

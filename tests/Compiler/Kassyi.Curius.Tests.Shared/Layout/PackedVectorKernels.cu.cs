@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public struct PackedVector

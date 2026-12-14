@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
-using Kassyi.GSharp.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics;
 using System.Threading.Tasks;
 using Xunit;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
 public class HostLoopAnalyzerTests : TranspilerTestBase
 {
@@ -11,8 +11,8 @@ public class HostLoopAnalyzerTests : TranspilerTestBase
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("GSH-10", "Analyzers/HostLoop/AutoAllocateReturnInLoop_HostSide.cs", "GSH0015")]
-    [InlineData("GSH-10", "Analyzers/HostLoop/DeconstructionLoop_SadPath.cs", "GSH0015")]
+    [InlineData("CURI-10", "Analyzers/HostLoop/AutoAllocateReturnInLoop_HostSide.cs", "CURI0015")]
+    [InlineData("CURI-10", "Analyzers/HostLoop/DeconstructionLoop_SadPath.cs", "CURI0015")]
     public async Task HostLoopAnalyzer_HostLoopConstruct_ReportsExpectedWarning(
         string featureId,
         string testCasePath,
@@ -24,7 +24,7 @@ public class HostLoopAnalyzerTests : TranspilerTestBase
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("GSH-10", "Analyzers/HostLoop/AutoAllocateReturn_SafePath.cs")]
+    [InlineData("CURI-10", "Analyzers/HostLoop/AutoAllocateReturn_SafePath.cs")]
     public async Task HostLoopAnalyzer_ValidLoop_ReportsNoWarnings(string featureId, string testCasePath)
     {
         await GeneratorTestRunner.TestAnalyzer(testCasePath, s_analyzer)

@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// A <c>SharedMemory&lt;T&gt;</c> with a constant count of 0 is empty shared memory, like <c>new int[0]</c> (#1790): it

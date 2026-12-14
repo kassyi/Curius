@@ -2,7 +2,7 @@
 {
     public void LoweredMethod()
 {
-    var __gsharp_warp_temp_0 = Warp.ShuffleSync(mask, y, 0);
-    int a = x + __gsharp_warp_temp_0 * z;
+    var __curius_warp_temp_0 = Warp.ShuffleSync(mask, y, 0);
+    int a = x + __curius_warp_temp_0 * z;
 }
 }

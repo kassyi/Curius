@@ -4,7 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>A delegate is a parameter of a device function. The oracle is the kernel's own C# body.</summary>
 public class DelegateParameterDifferentialTests

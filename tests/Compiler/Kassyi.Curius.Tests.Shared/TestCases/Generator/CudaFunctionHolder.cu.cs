@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 namespace HolderTest
 {
     // A plain kernel and a kernel with an in parameter, which also gets the by-address form of its function

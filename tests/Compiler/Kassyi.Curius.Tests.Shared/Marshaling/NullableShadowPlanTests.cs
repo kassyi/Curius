@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Verifies the plan of the shadow struct of a <c>Nullable&lt;T&gt;</c> (#961): its device layout, how it holds the
@@ -27,8 +27,8 @@ public class NullableShadowPlanTests
         Assert.Equal(offset, plan.ValueOffset);
         Assert.Equal(8, plan.ValueSize);
         Assert.Equal(NullableValueForm.Bytes, plan.ValueForm);
-        Assert.Equal("__gsharp_nullable_of_Vector2", plan.ShadowName);
-        Assert.Equal("Marshal___gsharp_nullable_of_Vector2", plan.MarshalMethodName);
+        Assert.Equal("__curius_nullable_of_Vector2", plan.ShadowName);
+        Assert.Equal("Marshal___curius_nullable_of_Vector2", plan.MarshalMethodName);
         Assert.Null(plan.ValueMarshalMethodName);
         Assert.Null(plan.ArrayHelpers);
     }
@@ -84,13 +84,13 @@ public class NullableShadowPlanTests
 
         var outerMemOfMem = Assert.IsType<NullableHeldView>(memOfMemPlan.HeldArrays?.Value);
         Assert.IsType<NullableHeldView>(outerMemOfMem.Element);
-        Assert.Equal("__gsharp_nullable_of_Memory_Memory_Int32", memOfMemPlan.ShadowName);
+        Assert.Equal("__curius_nullable_of_Memory_Memory_Int32", memOfMemPlan.ShadowName);
 
         var longType = s_compilation.GetSpecialType(SpecialType.System_Int64);
         var memOfMemLongPlan = NullableShadowPlan.Create(
             nullableType.Construct(memoryDef.Construct(memoryDef.Construct(longType))),
             HostDialects.Cuda);
-        Assert.Equal("__gsharp_nullable_of_Memory_Memory_Int64", memOfMemLongPlan.ShadowName);
+        Assert.Equal("__curius_nullable_of_Memory_Memory_Int64", memOfMemLongPlan.ShadowName);
 
         var outerMemOfArr = Assert.IsType<NullableHeldView>(memOfArrPlan.HeldArrays?.Value);
         Assert.IsType<NullableHeldArray>(outerMemOfArr.Element);
@@ -104,7 +104,7 @@ public class NullableShadowPlanTests
         var outerDeepOpt = Assert.IsType<NullableHeldView>(deepOptPlan.HeldArrays?.Value);
         var midDeepOpt = Assert.IsType<NullableHeldView>(outerDeepOpt.Element);
         var leafDeepOpt = Assert.IsType<NullableHeldMethod>(midDeepOpt.Element);
-        Assert.Equal("AliasHeldArrays___gsharp_nullable_of_Memory_Int32", leafDeepOpt.MethodName);
+        Assert.Equal("AliasHeldArrays___curius_nullable_of_Memory_Int32", leafDeepOpt.MethodName);
 
         var holder = s_compilation.GetTypeByMetadataName("Native.Holder");
         Assert.NotNull(holder);

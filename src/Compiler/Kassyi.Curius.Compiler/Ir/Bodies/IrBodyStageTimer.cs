@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Kassyi.GSharp.Compiler.Ir.Bodies;
+namespace Kassyi.Curius.Compiler.Ir.Bodies;
 
 /// <summary>
 /// Measures one stage of the IR body pipeline for the observer that was current when it started; does nothing without

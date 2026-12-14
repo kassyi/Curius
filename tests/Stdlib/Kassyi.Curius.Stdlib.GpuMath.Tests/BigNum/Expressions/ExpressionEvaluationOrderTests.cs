@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // The order in which an evaluation reads its leaves, leases and returns its buffers and runs its operations, recorded on
 // random expression trees (fixed seeds) under the CPU fallback and compared with a snapshot. The snapshots were taken
@@ -19,7 +19,7 @@ public sealed class ExpressionEvaluationOrderTests
     private const int Trees = 24;
     private const int MaxDepth = 5;
 
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/BigIntExpressionVisitor.cs Apply -> release
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/BigIntExpressionVisitor.cs Apply -> release
     // `first` before `second` (the walked trace differs from the recursive one)
     // mutant: BigIntExpressionVisitor.cs Apply -> `GetResultBuffer(op.NumWords, false, ...)` (the walked root leases a
     // temporary instead of writing into the target)
@@ -35,7 +35,7 @@ public sealed class ExpressionEvaluationOrderTests
             return recursive;
         });
 
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/ExpressionWalk.cs Evaluate ->
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/ExpressionWalk.cs Evaluate ->
     // `GetOperand(frame.Node, frame.OperandCount - 1 - frame.Next)`: the operands right to left (the leaves are read in
     // another order)
     [Fact]

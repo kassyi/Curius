@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Turns a short-circuit operator (<c>&amp;&amp;</c>, <c>||</c>) or a conditional operator (<c>?:</c>) whose
@@ -9,7 +9,7 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// unconditionally. After this pass the call sits in a branch that <see cref="BranchRewriter"/> lowers like any other.
 /// <code>
 /// bool ok = a &amp;&amp; S();   →   var t = a; if (t) { t = S(); } bool ok = t;
-/// T c = a &amp;&amp; S();     →   var l = default; l = a; var r = default; if (__gsharp_truth_test(l)) { r = l; } else { r = l &amp; S(); } T c = r;
+/// T c = a &amp;&amp; S();     →   var l = default; l = a; var r = default; if (__curius_truth_test(l)) { r = l; } else { r = l &amp; S(); } T c = r;
 /// int v = c ? S() : x;   →   var t = default; if (c) { t = S(); } else { t = x; } int v = t;
 /// </code>
 /// The temporary of a conditional operator or a user-defined short-circuit operator is initialized with <c>default</c>
@@ -57,7 +57,7 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
         return base.Visit(node);
     }
 
-    // Lambdas and local functions are not part of the state machine (GSH0062)
+    // Lambdas and local functions are not part of the state machine (CURI0062)
     public override SyntaxNode? VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node) => node;
 
     public override SyntaxNode? VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) => node;
@@ -210,7 +210,7 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
     }
 
     // var <left> = default; <left> = <x>; var <result> = default;
-    // if (__gsharp_truth_test(<left>)) { <result> = <left>; } else { <result> = <left> & <y>; }
+    // if (__curius_truth_test(<left>)) { <result> = <left>; } else { <result> = <left> & <y>; }
     private (ImmutableArray<StatementSyntax> Prefix, IdentifierNameSyntax Temp) LowerUserDefined(
         BinaryExpressionSyntax binary)
     {
@@ -223,7 +223,7 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
             SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(left))
         );
         var test = SyntaxFactory.InvocationExpression(
-            SyntaxFactory.IdentifierName(GSharpInternalNames.Lowering.TruthTest),
+            SyntaxFactory.IdentifierName(CuriusInternalNames.Lowering.TruthTest),
             testArguments
         ).WithOriginalSpanFrom(binary);
         var operatorKind = binary.IsKind(SyntaxKind.LogicalAndExpression)

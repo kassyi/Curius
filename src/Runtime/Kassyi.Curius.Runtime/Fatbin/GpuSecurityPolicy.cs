@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Fatbin;
+namespace Kassyi.Curius.Runtime.Fatbin;
 
 /// <summary>
 /// Manages trusted Ed25519 public keys and signature verification policies for GPU binaries.
@@ -116,7 +116,7 @@ public static partial class GpuSecurityPolicy
     public static bool VerifyImage(FatbinImage image)
     {
         ArgumentNullException.ThrowIfNull(image);
-        return image.HasGSharpSignature && VerifySignature(image.Payload.Span, image.Signature.Span);
+        return image.HasCuriusSignature && VerifySignature(image.Payload.Span, image.Signature.Span);
     }
 
     private static bool ContainsKey(ReadOnlySpan<byte> keyBuffer, ReadOnlySpan<byte> publicKey)

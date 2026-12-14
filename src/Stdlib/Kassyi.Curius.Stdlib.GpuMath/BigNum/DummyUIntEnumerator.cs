@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// A shared dummy enumerator struct to satisfy the C# 12 <see cref="CollectionBuilderAttribute"/> element type requirement (CS9188).

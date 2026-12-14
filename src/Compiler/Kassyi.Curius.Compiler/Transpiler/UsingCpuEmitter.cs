@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler.Rules.DeclarationRules;
+using Kassyi.Curius.Compiler.Transpiler.Rules.DeclarationRules;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Writes a <c>using</c> of the CPU dialect as C# lowers it, a <c>try</c> with a <c>finally</c> that disposes the
@@ -10,11 +10,11 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <para>
 /// <code>
 /// T r = &lt;init&gt;;
-/// try { &lt;body&gt; [goto __gsharp_using_done_&lt;n&gt;;] }
-/// catch (...) { int __gsharp_using_outer = __gsharp_using_enter(); try { r.__gsharp_dispose(); }
-///   catch (...) { __gsharp_using_dispose_failed(); } __gsharp_using_leave(__gsharp_using_outer); throw; }
-/// [__gsharp_using_exit_&lt;n&gt;_&lt;j&gt;: r.__gsharp_dispose(); &lt;the jump&gt;] ...
-/// [__gsharp_using_done_&lt;n&gt;:] r.__gsharp_dispose();
+/// try { &lt;body&gt; [goto __curius_using_done_&lt;n&gt;;] }
+/// catch (...) { int __curius_using_outer = __curius_using_enter(); try { r.__curius_dispose(); }
+///   catch (...) { __curius_using_dispose_failed(); } __curius_using_leave(__curius_using_outer); throw; }
+/// [__curius_using_exit_&lt;n&gt;_&lt;j&gt;: r.__curius_dispose(); &lt;the jump&gt;] ...
+/// [__curius_using_done_&lt;n&gt;:] r.__curius_dispose();
 /// </code>
 /// </para>
 /// <para>
@@ -24,14 +24,14 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <c>catch</c> disposes on a failure, and the normal path is the body followed by the call of <c>Dispose</c>. A jump
 /// out of the body (<see cref="UsingExitPlan"/>) goes to an exit label after the <c>catch</c>, which disposes and then
 /// jumps on, through the exit labels of the outer <c>using</c>s it leaves too; a <c>return</c> with a value keeps it in
-/// <c>__gsharp_using_return</c> meanwhile, as C# evaluates it before the <c>finally</c>. Several declarators are nested
+/// <c>__curius_using_return</c> meanwhile, as C# evaluates it before the <c>finally</c>. Several declarators are nested
 /// <c>using</c>s, so that a failure of a later initializer disposes the earlier resources, as C# does.
 /// </para>
 /// </remarks>
 internal static class UsingCpuEmitter
 {
     /// <summary>
-    /// The GSH0003 text for a value returned out of a using whose function has no return type to keep it in.
+    /// The CURI0003 text for a value returned out of a using whose function has no return type to keep it in.
     /// </summary>
     public const string ReturnTypeUnknown =
         "return of a value out of a using in a function without a known return type";
@@ -118,9 +118,9 @@ internal static class UsingCpuEmitter
         var writer = context.Emitter.Writer;
         if (jump is ReturnStatementSyntax { Expression: { } value } && context.Emitter.UsingReturnValue == null)
         {
-            // __gsharp_using_return = <value>; or = &(<value>); for a function that returns by reference
+            // __curius_using_return = <value>; or = &(<value>); for a function that returns by reference
             StatementPrelude.Emit(value, ref context);
-            writer.Append($"{GSharpInternalNames.Using.ReturnValue} = ");
+            writer.Append($"{CuriusInternalNames.Using.ReturnValue} = ");
             if (scope.Plan.ReturnsByRef)
             {
                 writer.Append('&');
@@ -137,7 +137,7 @@ internal static class UsingCpuEmitter
             writer.AppendLine(";");
         }
 
-        writer.Append($"goto {GSharpInternalNames.Using.ExitPrefix}{scope.Number}_{exit};");
+        writer.Append($"goto {CuriusInternalNames.Using.ExitPrefix}{scope.Number}_{exit};");
         return true;
     }
 
@@ -159,7 +159,7 @@ internal static class UsingCpuEmitter
         WriteLevel(new UsingLevel(declaration, 0, body), plan, ref context);
     }
 
-    // T __gsharp_using_resource_<n> = <expression>; protected
+    // T __curius_using_resource_<n> = <expression>; protected
     // [WHY] C# disposes a copy of the expression's value, which a later assignment to its source does not change.
     private static void WriteExpressionUsing(ExpressionSyntax expression, UsingExitPlan plan, UsingBody body,
         ref TranspileContext context)
@@ -174,7 +174,7 @@ internal static class UsingCpuEmitter
         }
 
         WriteReturnValue(expression, plan, ref context);
-        var resource = GSharpInternalNames.Using.ResourcePrefix + context.Emitter.UsingCounter++;
+        var resource = CuriusInternalNames.Using.ResourcePrefix + context.Emitter.UsingCounter++;
         context.Emitter.Dialect.AppendType(ref context, resourceType);
         context.Emitter.Writer.Append($" {resource} = ");
         context.Visitor.Visit(expression);
@@ -201,7 +201,7 @@ internal static class UsingCpuEmitter
         WriteProtected(resource, new UsingLevel(declaration, level.Index + 1, level.Body), plan, ref context);
     }
 
-    // try { <inner> } catch (...) { <dispose on a failure> } <exit labels> <done label> <resource>.__gsharp_dispose();
+    // try { <inner> } catch (...) { <dispose on a failure> } <exit labels> <done label> <resource>.__curius_dispose();
     private static void WriteProtected(string resource, UsingLevel inner, UsingExitPlan plan,
         ref TranspileContext context)
     {
@@ -215,7 +215,7 @@ internal static class UsingCpuEmitter
             using (writer.Scope())
             {
                 WriteLevel(inner, plan, ref context);
-                writer.AppendLineIf(hasExits, $"goto {GSharpInternalNames.Using.DonePrefix}{number};");
+                writer.AppendLineIf(hasExits, $"goto {CuriusInternalNames.Using.DonePrefix}{number};");
             }
         }
         finally
@@ -226,17 +226,17 @@ internal static class UsingCpuEmitter
         WriteCatch(resource, ref context);
         for (var i = 0; i < plan.Exits.Length; i++)
         {
-            writer.AppendLine($"{GSharpInternalNames.Using.ExitPrefix}{number}_{i}:");
+            writer.AppendLine($"{CuriusInternalNames.Using.ExitPrefix}{number}_{i}:");
             WriteDispose(resource, ref context);
             WriteExitJump(plan.Exits[i], plan.ReturnsByRef, ref context);
         }
 
-        writer.AppendLineIf(hasExits, $"{GSharpInternalNames.Using.DonePrefix}{number}:");
+        writer.AppendLineIf(hasExits, $"{CuriusInternalNames.Using.DonePrefix}{number}:");
         WriteDispose(resource, ref context);
     }
 
-    // catch (...) { int __gsharp_using_outer = __gsharp_using_enter(); try { <resource>.__gsharp_dispose(); }
-    // catch (...) { __gsharp_using_dispose_failed(); } __gsharp_using_leave(__gsharp_using_outer); throw; }
+    // catch (...) { int __curius_using_outer = __curius_using_enter(); try { <resource>.__curius_dispose(); }
+    // catch (...) { __curius_using_dispose_failed(); } __curius_using_leave(__curius_using_outer); throw; }
     // [WHY] The helpers take no address of the resource: GCC would keep it in memory on the normal path as well.
     private static void WriteCatch(string resource, ref TranspileContext context)
     {
@@ -244,7 +244,7 @@ internal static class UsingCpuEmitter
         writer.AppendLine("catch (...)");
         using (writer.Scope())
         {
-            writer.AppendLine($"int {GSharpInternalNames.Using.Outer} = {GSharpInternalNames.Using.Enter}();");
+            writer.AppendLine($"int {CuriusInternalNames.Using.Outer} = {CuriusInternalNames.Using.Enter}();");
             writer.AppendLine("try");
             using (writer.Scope())
             {
@@ -254,17 +254,17 @@ internal static class UsingCpuEmitter
             writer.AppendLine("catch (...)");
             using (writer.Scope())
             {
-                writer.AppendLine($"{GSharpInternalNames.Using.DisposeFailed}();");
+                writer.AppendLine($"{CuriusInternalNames.Using.DisposeFailed}();");
             }
 
-            writer.AppendLine($"{GSharpInternalNames.Using.Leave}({GSharpInternalNames.Using.Outer});");
+            writer.AppendLine($"{CuriusInternalNames.Using.Leave}({CuriusInternalNames.Using.Outer});");
             writer.AppendLine("throw;");
         }
     }
 
-    // <resource>.__gsharp_dispose();
+    // <resource>.__curius_dispose();
     private static void WriteDispose(string resource, ref TranspileContext context) =>
-        context.Emitter.Writer.AppendLine($"{resource}.{GSharpInternalNames.Using.Dispose}();");
+        context.Emitter.Writer.AppendLine($"{resource}.{CuriusInternalNames.Using.Dispose}();");
 
     // The jump of the exit, written again after the Dispose: it goes on through the exit label of the next using it
     // leaves, or jumps as it does without a using; a return reads the value it kept
@@ -274,8 +274,8 @@ internal static class UsingCpuEmitter
         if (exit.Jump is ReturnStatementSyntax { Expression: not null })
         {
             context.Emitter.UsingReturnValue = returnsByRef
-                ? "*" + GSharpInternalNames.Using.ReturnValue
-                : GSharpInternalNames.Using.ReturnValue;
+                ? "*" + CuriusInternalNames.Using.ReturnValue
+                : CuriusInternalNames.Using.ReturnValue;
         }
 
         try
@@ -290,7 +290,7 @@ internal static class UsingCpuEmitter
         context.Emitter.Writer.AppendLine();
     }
 
-    // <return type> __gsharp_using_return{}; (a pointer for a function that returns by reference) before the outermost
+    // <return type> __curius_using_return{}; (a pointer for a function that returns by reference) before the outermost
     // using of the function that a return with a value leaves (UsingExitPlan.DeclaresReturnValue)
     private static void WriteReturnValue(SyntaxNode node, UsingExitPlan plan, ref TranspileContext context)
     {
@@ -301,7 +301,7 @@ internal static class UsingCpuEmitter
 
         if (plan.ReturnType is not { } returnType)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, ReturnTypeUnknown);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, ReturnTypeUnknown);
             return;
         }
 
@@ -312,7 +312,7 @@ internal static class UsingCpuEmitter
 
         context.Emitter.Dialect.AppendType(ref context, returnType);
         context.Emitter.Writer.AppendIf(plan.ReturnsByRef, "*");
-        context.Emitter.Writer.AppendLine($" {GSharpInternalNames.Using.ReturnValue}{{}};");
+        context.Emitter.Writer.AppendLine($" {CuriusInternalNames.Using.ReturnValue}{{}};");
     }
 
     /// <summary>

@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Warns about a static <c>SharedMemory&lt;T&gt;</c> declaration over the recommended size (GSH0013) and reports a
-/// <c>SharedMemory&lt;T&gt;</c> whose count is a negative constant (GSH0117).
+/// Warns about a static <c>SharedMemory&lt;T&gt;</c> declaration over the recommended size (CURI0013) and reports a
+/// <c>SharedMemory&lt;T&gt;</c> whose count is a negative constant (CURI0117).
 /// </summary>
 internal sealed class SharedMemorySizeRule :
     ISyntaxValidationRule<LocalDeclarationStatementSyntax>,
@@ -14,8 +14,8 @@ internal sealed class SharedMemorySizeRule :
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(
-            GSharpDiagnostics.ExcessiveSharedMemoryWarning,
-            GSharpDiagnostics.SharedMemorySizeNegative
+            CuriusDiagnostics.ExcessiveSharedMemoryWarning,
+            CuriusDiagnostics.SharedMemorySizeNegative
         );
 
     private SharedMemorySizeRule()
@@ -46,7 +46,7 @@ internal sealed class SharedMemorySizeRule :
             var bytes = Convert.ToInt64(count.Value ?? 0) * elementSize;
             if (bytes > MaxSharedMemoryWarningBytes)
             {
-                context.ReportDiagnostic(GSharpDiagnostics.ExcessiveSharedMemoryWarning, size, bytes,
+                context.ReportDiagnostic(CuriusDiagnostics.ExcessiveSharedMemoryWarning, size, bytes,
                     MaxSharedMemoryWarningBytes);
             }
         }
@@ -68,7 +68,7 @@ internal sealed class SharedMemorySizeRule :
             ) &&
             constantCount is int negative && negative < 0)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.SharedMemorySizeNegative, count, negative);
+            context.ReportDiagnostic(CuriusDiagnostics.SharedMemorySizeNegative, count, negative);
         }
     }
 }

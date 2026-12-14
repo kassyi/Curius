@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Encapsulates code generation writers, symbol caches, semantic models, and diagnostic reporters during AST transpilation.
@@ -30,8 +30,8 @@ public struct Emitter(
     public HashSet<string> RequiredIncludes { get; set; } = new();
 
     /// <summary>
-    /// The qualifier of <c>Slot&lt;Key&gt;</c> in the table of dynamic shared memory regions that <c>__gsharp_dsmem</c>
-    /// points to (CUDA): <c>__gsharp_dsmem_&lt;kernel&gt;::</c> in a kernel, <c>TDsmem::template </c> in a device
+    /// The qualifier of <c>Slot&lt;Key&gt;</c> in the table of dynamic shared memory regions that <c>__curius_dsmem</c>
+    /// points to (CUDA): <c>__curius_dsmem_&lt;kernel&gt;::</c> in a kernel, <c>TDsmem::template </c> in a device
     /// function that receives the table. <see langword="null"/> when the code being emitted has no table
     /// (<see cref="DynamicSharedMemoryEmitter"/>).
     /// </summary>
@@ -138,7 +138,7 @@ public struct Emitter(
 
     /// <summary>
     /// Numbers each <c>Gpu.SyncGrid(body)</c> body as it is emitted, for its done flag and labels
-    /// (<c>__gsharp_sg_done_&lt;n&gt;</c>, <c>__gsharp_sg_next_&lt;n&gt;_&lt;statement&gt;</c>); a body emitted again (an
+    /// (<c>__curius_sg_done_&lt;n&gt;</c>, <c>__curius_sg_next_&lt;n&gt;_&lt;statement&gt;</c>); a body emitted again (an
     /// unrolled loop) gets a new number, so the names stay unique in the C++ function.
     /// </summary>
     public int SyncGridBodyCounter
@@ -149,7 +149,7 @@ public struct Emitter(
 
     /// <summary>
     /// Numbers each <c>Gpu.SingleThread</c> body with a <c>return</c> as it is emitted, for the label after it
-    /// (<c>__gsharp_st_end_&lt;n&gt;</c>); a body emitted again (an unrolled loop) gets a new number.
+    /// (<c>__curius_st_end_&lt;n&gt;</c>); a body emitted again (an unrolled loop) gets a new number.
     /// </summary>
     public int SingleThreadBodyCounter
     {
@@ -159,7 +159,7 @@ public struct Emitter(
 
     /// <summary>
     /// Numbers each <c>Gpu.GridStrideLoop</c> as it is emitted, for its index and count locals
-    /// (<c>__gsharp_gsl_&lt;n&gt;</c>, <c>__gsharp_gsl_n_&lt;n&gt;</c>); a loop emitted again (an unrolled loop) gets a new
+    /// (<c>__curius_gsl_&lt;n&gt;</c>, <c>__curius_gsl_n_&lt;n&gt;</c>); a loop emitted again (an unrolled loop) gets a new
     /// number.
     /// </summary>
     public int GridStrideLoopCounter
@@ -185,7 +185,7 @@ public struct Emitter(
     internal ActiveMaskIterationPlan? ActiveMaskIterations;
 
     /// <summary>
-    /// Whether the code being emitted can name <c>__gsharp_iteration_mask</c>: it is in a CUDA device function or local
+    /// Whether the code being emitted can name <c>__curius_iteration_mask</c>: it is in a CUDA device function or local
     /// function that takes the hidden iteration mask (<see cref="IterationMaskParameters"/>), or in a lambda inside one.
     /// A kernel and a struct member have no such mask: every lane is theirs.
     /// </summary>
@@ -228,7 +228,7 @@ public struct Emitter(
         set => Counters.IteratorExpansion = value;
     }
 
-    /// <summary>Monotonically increasing ordinal for <c>__gsharp_arg_temp_&lt;n&gt;</c> temporaries synthesized for out-of-order named arguments.</summary>
+    /// <summary>Monotonically increasing ordinal for <c>__curius_arg_temp_&lt;n&gt;</c> temporaries synthesized for out-of-order named arguments.</summary>
     public int ArgumentTempCounter
     {
         readonly get => Counters.ArgumentTemp;
@@ -236,7 +236,7 @@ public struct Emitter(
     }
 
     /// <summary>
-    /// Numbers the <c>__gsharp_seq_&lt;n&gt;</c> temporaries that keep the C# order of evaluation in the method
+    /// Numbers the <c>__curius_seq_&lt;n&gt;</c> temporaries that keep the C# order of evaluation in the method
     /// (<see cref="EvaluationOrder"/>).
     /// </summary>
     public int SequenceTempCounter
@@ -245,7 +245,7 @@ public struct Emitter(
         set => Counters.SequenceTemp = value;
     }
 
-    /// <summary>Numbers the <c>__gsharp_foreach_e_&lt;n&gt;</c> raw elements of converting range-for loops in the method.</summary>
+    /// <summary>Numbers the <c>__curius_foreach_e_&lt;n&gt;</c> raw elements of converting range-for loops in the method.</summary>
     public int ForEachElementCounter
     {
         readonly get => Counters.ForEachElement;
@@ -284,12 +284,12 @@ public struct Emitter(
 
     /// <summary>
     /// While the exit label of a <c>using</c> writes its <c>return</c> again: the text that reads the value the
-    /// <c>return</c> kept (<c>__gsharp_using_return</c>), which takes the place of its expression.
+    /// <c>return</c> kept (<c>__curius_using_return</c>), which takes the place of its expression.
     /// </summary>
     public string? UsingReturnValue;
 
     /// <summary>
-    /// Numbers the storages <c>__gsharp_stackalloc_&lt;n&gt;</c> that the statement prelude declares for the stack arrays
+    /// Numbers the storages <c>__curius_stackalloc_&lt;n&gt;</c> that the statement prelude declares for the stack arrays
     /// outside a declaration (StackAllocEmitter).
     /// </summary>
     public int StackAllocCounter
@@ -302,26 +302,26 @@ public struct Emitter(
     public Dictionary<SyntaxNode, int> StackAllocStorages { get; } = new();
 
     /// <summary>
-    /// The storage number (<c>__gsharp_discard_&lt;n&gt;</c>) of each discard <c>out</c> argument that the statement
+    /// The storage number (<c>__curius_discard_&lt;n&gt;</c>) of each discard <c>out</c> argument that the statement
     /// prelude declared a variable for (DiscardOutArgument); the count is the next number.
     /// </summary>
     public Dictionary<SyntaxNode, int> DiscardStorages { get; } = new();
 
     /// <summary>
-    /// The number (<c>__gsharp_receiver_copy_&lt;n&gt;</c>) of each access of a <c>ref</c> getter on the copy of a readonly
+    /// The number (<c>__curius_receiver_copy_&lt;n&gt;</c>) of each access of a <c>ref</c> getter on the copy of a readonly
     /// receiver that the statement prelude declared the copy for (ReceiverCopyStorage), numbered by
     /// <see cref="MethodCounters.ReceiverCopy"/>.
     /// </summary>
     public Dictionary<SyntaxNode, int> ReceiverCopies { get; } = new();
 
     /// <summary>
-    /// The number (<c>__gsharp_smem_&lt;n&gt;</c>) of each <c>SharedMemory&lt;T&gt;</c> creation that the statement
+    /// The number (<c>__curius_smem_&lt;n&gt;</c>) of each <c>SharedMemory&lt;T&gt;</c> creation that the statement
     /// prelude declared the memory for (SharedMemoryCreationLift); the count is the next number.
     /// </summary>
     public Dictionary<SyntaxNode, int> SharedMemoryLifts { get; } = new();
 
     /// <summary>
-    /// The temporary (<c>__gsharp_seq_&lt;n&gt;</c>) that a part of the target of a step or compound assignment was
+    /// The temporary (<c>__curius_seq_&lt;n&gt;</c>) that a part of the target of a step or compound assignment was
     /// evaluated into, written in place of the part while the target is written (IntegerSemanticsEmitter).
     /// </summary>
     public Dictionary<SyntaxNode, int> SpilledExpressions { get; } = new();

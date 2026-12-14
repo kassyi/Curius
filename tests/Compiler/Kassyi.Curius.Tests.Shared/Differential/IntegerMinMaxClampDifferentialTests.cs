@@ -3,10 +3,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for integer <see cref="Math.Max(sbyte, sbyte)"/>, <see cref="Math.Min(sbyte, sbyte)"/> and
@@ -451,8 +451,8 @@ public class IntegerMinMaxClampDifferentialTests
     }
 
     // Math.Max and Math.Min of one integer type other than int match .NET on every pair of its boundaries.
-    // mutant: Prelude/IntegerSemantics.hpp `__gsharp_max_int` `b > a ? b : a` -> `a > b ? b : a`
-    // mutant: Prelude/IntegerSemantics.hpp `__gsharp_min_int` `b < a ? b : a` -> `a < b ? b : a`
+    // mutant: Prelude/IntegerSemantics.hpp `__curius_max_int` `b > a ? b : a` -> `a > b ? b : a`
+    // mutant: Prelude/IntegerSemantics.hpp `__curius_min_int` `b < a ? b : a` -> `a < b ? b : a`
     // input: seed 0 cross product of the boundary table of the type (MinValue against MaxValue among them)
     [SkippableTheory]
     [MemberData(nameof(MaxMinCaseNames))]
@@ -463,7 +463,7 @@ public class IntegerMinMaxClampDifferentialTests
     }
 
     // Math.Clamp of one integer type other than int with lo <= hi matches .NET on all three branches.
-    // mutant: Prelude.cu `__gsharp_clamp` template `value < min_val ? min_val` -> `value < min_val ? max_val`
+    // mutant: Prelude.cu `__curius_clamp` template `value < min_val ? min_val` -> `value < min_val ? max_val`
     // input: rows 0..6 (value below, above, inside, lo == hi on both sides, value == lo, value == hi)
     [SkippableTheory]
     [MemberData(nameof(ClampCaseNames))]
@@ -479,14 +479,14 @@ public class IntegerMinMaxClampDifferentialTests
         DifferentialRunner.Run(s_clampReversedCases.Single(c => c.Name == caseName));
 
     // Math.Sign for signed integer types (sbyte, short, int, long, nint) returns -1, 0, or 1 matching .NET.
-    // mutant: Prelude/IntegerSemantics.hpp `__gsharp_sign_int` remove `- (int)(a < 0)`
+    // mutant: Prelude/IntegerSemantics.hpp `__curius_sign_int` remove `- (int)(a < 0)`
     // input: negative boundary values (-1, -2, MinValue) across all five signed types
     [SkippableFact]
     public void IntegerMath_Sign_MatchesTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_integerSign);
 
     // Mixed operands are converted to the parameter type C# chose, so the templates deduce one type.
-    // mutant: Prelude/IntegerSemantics.hpp `__gsharp_min_int` `b < a ? b : a` -> `a < b ? b : a` (minNintLit)
+    // mutant: Prelude/IntegerSemantics.hpp `__curius_min_int` `b < a ? b : a` -> `a < b ? b : a` (minNintLit)
     // input: the cycled tables above, 128 rows
     [SkippableFact]
     public void IntegerMath_MixedOperands_MatchTheOracleOnEveryPath() =>
@@ -501,7 +501,7 @@ public class IntegerMinMaxClampDifferentialTests
         DifferentialRunner.Run(s_narrowResult);
 
     // A narrow argument of BitOperations, Math.Sign and Math.Abs binds to the wider overload C# picks.
-    // mutant: Prelude.cu `__gsharp_round_up_pow2_32` `value - 1u` -> `value` (roundUpUshort)
+    // mutant: Prelude.cu `__curius_round_up_pow2_32` `value - 1u` -> `value` (roundUpUshort)
     // input: the cycled tables above, 128 rows
     [SkippableFact]
     public void IntegerMath_NarrowArguments_MatchTheOracleOnEveryPath() =>

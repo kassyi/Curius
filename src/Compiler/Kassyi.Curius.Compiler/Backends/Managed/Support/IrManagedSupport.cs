@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir;
 
-namespace Kassyi.GSharp.Compiler.Backends.Managed.Support;
+namespace Kassyi.Curius.Compiler.Backends.Managed.Support;
 
 /// <summary>
 /// The table of the forms the managed writer spells: one group of rows per family of node kinds, asked in order. A

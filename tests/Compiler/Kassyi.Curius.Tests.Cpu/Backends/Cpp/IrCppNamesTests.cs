@@ -1,18 +1,18 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Sequencing;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Naming;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
-using static Kassyi.GSharp.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Sequencing;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Naming;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
+using static Kassyi.Curius.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The plan of the C++ names of the variables of an IR body (<see cref="IrCppNames"/>): user variables take the name
@@ -63,8 +63,8 @@ public class IrCppNamesTests
         var temporaries = IrSequenceNumbering.Of(body.Sequenced.Body);
 
         Assert.Equal(2, temporaries.Length);
-        Assert.Equal(GSharpInternalNames.Lowering.SequenceTempPrefix + "0", names[temporaries[0]]);
-        Assert.Equal(GSharpInternalNames.Lowering.SequenceTempPrefix + "1", names[temporaries[1]]);
+        Assert.Equal(CuriusInternalNames.Lowering.SequenceTempPrefix + "0", names[temporaries[0]]);
+        Assert.Equal(CuriusInternalNames.Lowering.SequenceTempPrefix + "1", names[temporaries[1]]);
     }
 
     [Fact]

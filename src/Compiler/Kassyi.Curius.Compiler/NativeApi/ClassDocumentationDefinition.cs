@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>The XML documentation of a class that methods are declared in.</summary>
 internal sealed class ClassDocumentationDefinition

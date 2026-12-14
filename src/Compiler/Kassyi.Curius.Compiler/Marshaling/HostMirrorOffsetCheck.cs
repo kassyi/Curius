@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>How the host mirror checks the offset of one of its fields.</summary>
 internal enum HostMirrorOffsetCheck

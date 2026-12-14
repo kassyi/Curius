@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// What a call of a function without a body in the compilation may write, for <see cref="DeviceFunctionEffects"/>:

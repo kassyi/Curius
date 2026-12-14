@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigIntModInverseTests
@@ -10,7 +10,7 @@ public class GpuBigIntModInverseTests
     public void ModInverse_RandomOperands_MatchesBigIntegerInverse()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         
         using var a = new GpuBigUInt(ctx, new uint[] { 3, 0, 0, 0 });
         using var m = new GpuBigUInt(ctx, new uint[] { 11, 0, 0, 0 });
@@ -42,7 +42,7 @@ public class GpuBigIntModInverseTests
         var n = BigInteger.Parse(nText);
         Assert.Equal(BigInteger.One, BigInteger.GreatestCommonDivisor(a, n));
 
-        using var ctx = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         using var gpuA = GpuBigUInt.FromBigInteger(ctx, a, 4);
         using var gpuN = GpuBigUInt.FromBigInteger(ctx, n, 4);
         using var result = new GpuBigUInt(ctx, 4);
@@ -66,7 +66,7 @@ public class GpuBigIntModInverseTests
         CudaCapability.EnsureGpuAvailable();
         const uint N = 4294967291u;
         const uint A = N - 1;
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         using var gpuA = new GpuBigUInt(ctx, [A]);
         using var gpuN = new GpuBigUInt(ctx, [N]);
         using var result = new GpuBigUInt(ctx, 1);

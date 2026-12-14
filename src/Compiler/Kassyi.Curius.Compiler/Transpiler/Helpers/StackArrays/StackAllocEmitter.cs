@@ -1,18 +1,18 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.StackArrays;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.StackArrays;
 
 /// <summary>
 /// Writes a <c>stackalloc</c> or collection expression outside the declaration of a stack array local
 /// (<see cref="StackArrayClassifier"/>). C++ cannot declare a named array inside an expression, so the statement prelude
-/// declares an uninitialized storage <c>__gsharp_stackalloc_&lt;n&gt;</c> before the statement, and the expression fills it
+/// declares an uninitialized storage <c>__curius_stackalloc_&lt;n&gt;</c> before the statement, and the expression fills it
 /// where C# evaluates it: every evaluation zeroes or initializes it again, and the elements are evaluated in their C# order
 /// among the other operands.
 /// </summary>
 internal static class StackAllocEmitter
 {
     // Only this emitter spells the storage names
-    private const string StoragePrefix = "__gsharp_stackalloc_";
+    private const string StoragePrefix = "__curius_stackalloc_";
 
-    // <element type> __gsharp_stackalloc_<n>[<length>];
+    // <element type> __curius_stackalloc_<n>[<length>];
     public static void DeclareStorage(SyntaxNode node, ref TranspileContext context)
     {
         var model = context.Query.SemanticModel;
@@ -36,16 +36,16 @@ internal static class StackAllocEmitter
     /// </summary>
     /// <remarks>
     /// <code>
-    /// Len(stackalloc int[4])            ->  Len(__gsharp_stackalloc_zero(__gsharp_stackalloc_0))
-    /// Sum(stackalloc int[] { A(), B() })  ->  Sum((__gsharp_stackalloc_1[0]=A(),__gsharp_stackalloc_1[1]=B(),__gsharp_stackalloc_span(__gsharp_stackalloc_1)))
-    /// Len(stackalloc int[0])            ->  Len(GSharpArray&lt;int&gt;())     (nullptr for a pointer)
+    /// Len(stackalloc int[4])            ->  Len(__curius_stackalloc_zero(__curius_stackalloc_0))
+    /// Sum(stackalloc int[] { A(), B() })  ->  Sum((__curius_stackalloc_1[0]=A(),__curius_stackalloc_1[1]=B(),__curius_stackalloc_span(__curius_stackalloc_1)))
+    /// Len(stackalloc int[0])            ->  Len(CuriusArray&lt;int&gt;())     (nullptr for a pointer)
     /// </code>
     /// Under <c>[SkipLocalsInit]</c> a <c>stackalloc</c> without an initializer is not zeroed:
-    /// <c>__gsharp_stackalloc_span(storage)</c>. A collection expression of a <c>[CollectionBuilder]</c> type passes
+    /// <c>__curius_stackalloc_span(storage)</c>. A collection expression of a <c>[CollectionBuilder]</c> type passes
     /// the span to its builder, as C# does:
     /// <code>
-    /// Coll c = [A(), B()]  ->  Coll c = Create((__gsharp_stackalloc_2[0]=A(),__gsharp_stackalloc_2[1]=B(),
-    ///                                           __gsharp_stackalloc_span(__gsharp_stackalloc_2)))
+    /// Coll c = [A(), B()]  ->  Coll c = Create((__curius_stackalloc_2[0]=A(),__curius_stackalloc_2[1]=B(),
+    ///                                           __curius_stackalloc_span(__curius_stackalloc_2)))
     /// </code>
     /// </remarks>
     public static bool TryEmit(SyntaxNode node, ref TranspileContext context)
@@ -103,12 +103,12 @@ internal static class StackAllocEmitter
         }
 
         var view = context.Query.SemanticModel.AreLocalsZeroedAt(node)
-            ? GSharpInternalNames.Prelude.StackAllocZero
-            : GSharpInternalNames.Prelude.StackAllocSpan;
+            ? CuriusInternalNames.Prelude.StackAllocZero
+            : CuriusInternalNames.Prelude.StackAllocSpan;
         context.Emitter.Writer.Append($"{view}({StoragePrefix}{number})");
     }
 
-    // nullptr for a pointer, GSharpArray<T>() for a span: no storage
+    // nullptr for a pointer, CuriusArray<T>() for a span: no storage
     private static void AppendEmptySpan(StackAllocation allocation, ref TranspileContext context)
     {
         if (allocation.IsPointer)
@@ -117,19 +117,19 @@ internal static class StackAllocEmitter
             return;
         }
 
-        context.Emitter.Writer.Append("GSharpArray<");
+        context.Emitter.Writer.Append("CuriusArray<");
         context.Emitter.Dialect.AppendType(ref context, allocation.ElementType);
         context.Emitter.Writer.Append(">()");
     }
 
-    // (<storage>[0]=<e0>,...,__gsharp_stackalloc_span(<storage>)): a comma sequences the elements in C# order, and an
+    // (<storage>[0]=<e0>,...,__curius_stackalloc_span(<storage>)): a comma sequences the elements in C# order, and an
     // assignment converts each element as C# does (a braced list would reject a narrowing conversion)
     private static void AppendFilledSpan(int number, SyntaxNode elements, ref TranspileContext context)
     {
         using (context.Emitter.Writer.Parentheses())
         {
             AppendElements(number, elements, ref context);
-            context.Emitter.Writer.Append($"{GSharpInternalNames.Prelude.StackAllocSpan}({StoragePrefix}{number})");
+            context.Emitter.Writer.Append($"{CuriusInternalNames.Prelude.StackAllocSpan}({StoragePrefix}{number})");
         }
     }
 
@@ -166,7 +166,7 @@ internal static class StackAllocEmitter
 
     private static void Fail(SyntaxNode node, SyntaxNode problemNode, string problem, ref TranspileContext context)
     {
-        context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, problemNode, problem);
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, problemNode, problem);
         context.Visitor.AppendUnsupportedPlaceholder(node);
     }
 }

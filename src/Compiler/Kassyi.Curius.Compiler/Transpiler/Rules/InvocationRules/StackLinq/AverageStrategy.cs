@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Transpiler.Helpers;
-using static Kassyi.GSharp.Compiler.GSharpInternalNames.StackLinq;
+using Kassyi.Curius.Compiler.Transpiler.Helpers;
+using static Kassyi.Curius.Compiler.CuriusInternalNames.StackLinq;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
 
 internal sealed class AverageStrategy : IStackLinqTerminalStrategy
 {
@@ -22,7 +22,7 @@ internal sealed class AverageStrategy : IStackLinqTerminalStrategy
         context.Emitter.Writer.AppendLine($"if ({resultVar}{CountSuffix} == 0)");
         using (context.Emitter.Writer.Braces())
         {
-            UnwindingTrap.Append(ref context, GSharpInternalNames.Prelude.Trap, "InvalidOperation",
+            UnwindingTrap.Append(ref context, CuriusInternalNames.Prelude.Trap, "InvalidOperation",
                 ErrorSiteArgument.FromMessage("Sequence contains no elements"));
             context.Emitter.Writer.AppendLine(";");
         }

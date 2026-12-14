@@ -8,8 +8,8 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.NativeApi;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.NativeApi;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -17,7 +17,7 @@ using Microsoft.CodeAnalysis.Text;
 using VerifyXunit;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 internal static class NativeApiGeneratorTestHelpers
 {
@@ -66,9 +66,9 @@ internal static class NativeApiGeneratorTestHelpers
               - { name: value, type: int }
         """;
 
-    internal sealed record TestFile(string Path, string Text, bool IsGSharpApi);
+    internal sealed record TestFile(string Path, string Text, bool IsCuriusApi);
 
-    internal static TestFile Api(string path, string text) => new(path, text, IsGSharpApi: true);
+    internal static TestFile Api(string path, string text) => new(path, text, IsCuriusApi: true);
 
     internal static GeneratorDriverRunResult RunGenerator(params TestFile[] files)
     {
@@ -85,7 +85,7 @@ internal static class NativeApiGeneratorTestHelpers
         var additionalTexts = files
             .Select(static f => (AdditionalText)new InMemoryAdditionalText(f.Path, f.Text))
             .ToImmutableArray();
-        var apiPaths = files.Where(static f => f.IsGSharpApi).Select(static f => f.Path).ToHashSet();
+        var apiPaths = files.Where(static f => f.IsCuriusApi).Select(static f => f.Path).ToHashSet();
         return new AnalyzerOptions(additionalTexts, new PerFileOptionsProvider(apiPaths));
     }
 
@@ -108,7 +108,7 @@ internal static class NativeApiGeneratorTestHelpers
         TestFile[] files)
     {
         var additionalTexts = files.Select(f => (AdditionalText)new InMemoryAdditionalText(f.Path, f.Text)).ToArray();
-        var apiPaths = files.Where(f => f.IsGSharpApi).Select(f => f.Path).ToHashSet();
+        var apiPaths = files.Where(f => f.IsCuriusApi).Select(f => f.Path).ToHashSet();
 
         return CSharpGeneratorDriver.Create(
             generators: generators,
@@ -123,7 +123,7 @@ internal static class NativeApiGeneratorTestHelpers
     /// <summary>The assembly name of <see cref="CreateCompilation"/>, for a compilation built another way.</summary>
     internal const string AssemblyName = "NativeApiGeneratorTestAssembly";
 
-    // The shared references hold the trusted platform assemblies (Kassyi.GSharp.Runtime with GpuKernelLoader among
+    // The shared references hold the trusted platform assemblies (Kassyi.Curius.Runtime with GpuKernelLoader among
     // them) once per process; creating them per test read every image into memory again.
     internal static CSharpCompilation CreateCompilation() =>
         CSharpCompilation.Create(
@@ -154,7 +154,7 @@ internal static class NativeApiGeneratorTestHelpers
         var snapshotsDir = RepositoryPaths.Combine(
             "tests",
             "Compiler",
-            "Kassyi.GSharp.Tests.Cpu",
+            "Kassyi.Curius.Tests.Cpu",
             "Generators",
             "Snapshots"
         );
@@ -192,11 +192,11 @@ internal static class NativeApiGeneratorTestHelpers
 
     private sealed class DictionaryOptions(bool isApi) : AnalyzerConfigOptions
     {
-#pragma warning disable CS8765 // NotNullWhen is ambiguous with the PolySharp copy inside Kassyi.GSharp.Compiler
+#pragma warning disable CS8765 // NotNullWhen is ambiguous with the PolySharp copy inside Kassyi.Curius.Compiler
         public override bool TryGetValue(string key, out string? value)
 #pragma warning restore CS8765
         {
-            if (isApi && key == NativeApiGenerator.GSharpApiMetadataKey)
+            if (isApi && key == NativeApiGenerator.CuriusApiMetadataKey)
             {
                 value = "true";
                 return true;

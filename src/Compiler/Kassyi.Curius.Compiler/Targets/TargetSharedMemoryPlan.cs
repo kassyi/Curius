@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Targets;
+namespace Kassyi.Curius.Compiler.Targets;
 
 /// <summary>
 /// The planned target GPU shared memory check to emit in launcher code (#799).

@@ -1,8 +1,8 @@
 [assembly:
     SuppressMessage("ReSharper", "UnusedMember.Global", Scope = "namespaceanddescendants",
-        Target = "Kassyi.GSharp.Runtime.Interop", Justification = "Public API exposed for runtime consumers")]
+        Target = "Kassyi.Curius.Runtime.Interop", Justification = "Public API exposed for runtime consumers")]
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>P/Invoke bindings for NVIDIA CUDA Driver API functions (<c>nvcuda.dll</c> / <c>libcuda.so</c>).</summary>
 // ReSharper disable once InconsistentNaming -- P/Invoke matches native CUDA API naming

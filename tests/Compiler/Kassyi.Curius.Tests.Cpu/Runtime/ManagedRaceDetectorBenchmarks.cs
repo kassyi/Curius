@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.Diagnostics;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>
 /// The cost of one access that the race detector of the managed path handles, for each shape of access, written to the

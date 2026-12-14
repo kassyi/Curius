@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties of the addition and subtraction that run as two passes over the whole grid (BigIntWideOps.AddSubtract
 // above GridWideAddSubtract.MinWordsOverride words, in tiles of TileWordsOverride words), against a BigInteger oracle.
@@ -222,7 +222,7 @@ public sealed class BigIntWideOpsGridWideTests : IDisposable
     public BigIntWideOpsGridWideTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;

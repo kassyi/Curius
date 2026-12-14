@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Properties of deep unsigned expressions, built in a loop, against a BigInteger oracle computed from the host inputs:
 // - evaluating such an expression does not take stack space per level: 100000 levels run on a thread with a 256 KB
@@ -20,7 +20,7 @@ public sealed class UnsignedDeepChainTests
     private const int SmallStack = 256 * 1024;
 
     // e = (e + x_i).Truncate(2): every level is the left operand of the next, and the width stays at two words
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/BigIntExpressionVisitor.cs Walk -> recurse
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/BigIntExpressionVisitor.cs Walk -> recurse
     // at every level (`_depth < RecursionLimit` -> `true`; the process ends with a stack overflow)
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -43,7 +43,7 @@ public sealed class UnsignedDeepChainTests
             UnsignedChains.ShiftsAndFits(workspace, Depth));
 
     // The sum of 1000 leaves as a left-deep chain and as a balanced tree: the same value, the oracle's
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/ExpressionWalk.cs Evaluate ->
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/ExpressionWalk.cs Evaluate ->
     // `GetOperand(frame.Node, frame.OperandCount - 1)`: the right operand for both
     [Fact]
     [Scenario(TestScenario.HappyPath)]
@@ -52,7 +52,7 @@ public sealed class UnsignedDeepChainTests
             UnsignedChains.DeepAndBalancedSums(workspace, 1000));
 
     // e = e * 3 - x_i: the operands of the difference cannot be swapped
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/ExpressionWalk.cs Evaluate -> a binary
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/ExpressionWalk.cs Evaluate -> a binary
     // node applied to `(second, first)`
     [Fact]
     [Scenario(TestScenario.HappyPath)]
@@ -61,7 +61,7 @@ public sealed class UnsignedDeepChainTests
             UnsignedChains.ProductsAndDifferences(workspace, 1000));
 
     // A failing root: the buffer Evaluate rented for the result goes back
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/GpuBigUIntExpressionExtensions.cs Evaluate ->
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/GpuBigUIntExpressionExtensions.cs Evaluate ->
     // without the release of the rented result when the evaluation throws
     [Theory]
     [InlineData(false)]
@@ -72,7 +72,7 @@ public sealed class UnsignedDeepChainTests
             UnsignedChains.FailureReturnsEveryBuffer(workspace, failAtRoot: true, intoTarget));
 
     // A failing node below the root: its result buffer and the operands evaluated before it go back
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/BigIntExpressionVisitor.cs Recurse -> without
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/BigIntExpressionVisitor.cs Recurse -> without
     // the release of the result buffer when the operation throws
     [Theory]
     [InlineData(false)]
@@ -83,7 +83,7 @@ public sealed class UnsignedDeepChainTests
             UnsignedChains.FailureReturnsEveryBuffer(workspace, failAtRoot: false, intoTarget));
 
     // A Fit that does not fit, halfway down a chain of 100000 levels: every buffer leased so far goes back
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/ExpressionWalk.cs Evaluate -> without the
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/ExpressionWalk.cs Evaluate -> without the
     // release of the evaluated operands on a failure
     // mutant: BigIntExpressionVisitor.cs Apply (the walked levels) -> without the release of the result buffer when the
     // operation throws

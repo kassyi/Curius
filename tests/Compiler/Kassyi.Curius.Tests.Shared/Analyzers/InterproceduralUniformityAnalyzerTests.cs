@@ -1,10 +1,10 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
 /// A device function whose barrier depends on an argument is reported where it is called (#446-1); a barrier in a body
-/// that the CPU dialects do not split is GSH0037; a divergent barrier is an error (GSH0037) only when thread 0 and
-/// thread 1 of a block (block 0 and block 1 for a grid barrier) certainly take different sides, a warning (GSH0083)
+/// that the CPU dialects do not split is CURI0037; a divergent barrier is an error (CURI0037) only when thread 0 and
+/// thread 1 of a block (block 0 and block 1 for a grid barrier) certainly take different sides, a warning (CURI0083)
 /// otherwise.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -18,8 +18,8 @@ public class InterproceduralUniformityAnalyzerTests : TranspilerTestBase
     {
         var actual = await RunAsync("Analyzers/BarrierUsage/InterproceduralUniformityKernels.cu.cs");
 
-        var error = GSharpDiagnostics.DivergentBarrierProhibited.Id;
-        var warning = GSharpDiagnostics.LaunchDependentDivergentBarrier.Id;
+        var error = CuriusDiagnostics.DivergentBarrierProhibited.Id;
+        var warning = CuriusDiagnostics.LaunchDependentDivergentBarrier.Id;
 
         // 35-37: calls whose callee diverges on the argument (37 two calls deep). 68 / 69: a callee that leaves early,
         // followed by a barrier. 82 / 86 / 91: GridStrideLoop, SingleThread and local function bodies, the only errors.
@@ -32,7 +32,7 @@ public class InterproceduralUniformityAnalyzerTests : TranspilerTestBase
                 (warning, 37, 9, 37, 35),
                 (warning, 68, 9, 68, 20),
                 (warning, 69, 9, 69, 28),
-                (GSharpDiagnostics.BarrierAfterDivergentExit.Id, 71, 9, 71, 20),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 71, 9, 71, 20),
                 (error, 82, 13, 82, 30),
                 (error, 86, 13, 86, 30),
                 (error, 91, 13, 91, 30),
@@ -59,7 +59,7 @@ public class InterproceduralUniformityAnalyzerTests : TranspilerTestBase
             .GetDiagnosticsAsync();
 
         var warnings = diagnostics
-            .Where(static d => d.Id == GSharpDiagnostics.LaunchDependentDivergentBarrier.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.LaunchDependentDivergentBarrier.Id)
             .ToList();
         Assert.Equal(15, warnings.Count);
         Assert.All(warnings, static d => Assert.Equal(DiagnosticSeverity.Warning, d.Severity));
@@ -71,7 +71,7 @@ public class InterproceduralUniformityAnalyzerTests : TranspilerTestBase
     {
         var actual = await RunAsync("Analyzers/BarrierUsage/LocalFunctionVarianceKernels.cu.cs");
 
-        var exit = GSharpDiagnostics.BarrierAfterDivergentExit.Id;
+        var exit = CuriusDiagnostics.BarrierAfterDivergentExit.Id;
 
         // 15 / 33 / 52: a lane that a local function returns, or leaves in an out or ref argument. 75: a constant that
         // it returns under a thread-variant branch. 90: a thread-variant local it reads. 104: a thread-variant argument
@@ -84,7 +84,7 @@ public class InterproceduralUniformityAnalyzerTests : TranspilerTestBase
                 (exit, 52, 13, 52, 22),
                 (exit, 75, 13, 75, 24),
                 (exit, 90, 13, 90, 24),
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 106, 13, 106, 30),
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 106, 13, 106, 30),
                 (exit, 134, 13, 134, 22)
             ],
             actual);
@@ -96,7 +96,7 @@ public class InterproceduralUniformityAnalyzerTests : TranspilerTestBase
     {
         var actual = await RunAsync("Analyzers/BarrierUsage/DelegateVarianceKernels.cu.cs");
 
-        var warning = GSharpDiagnostics.LaunchDependentDivergentBarrier.Id;
+        var warning = CuriusDiagnostics.LaunchDependentDivergentBarrier.Id;
 
         // 19: a lambda that returns the lane. 31: the same lambda deciding an early exit. 49: a local function
         // converted to a delegate, called through Invoke. 64: a lambda that leaves the lane in an out argument. 81: a
@@ -104,7 +104,7 @@ public class InterproceduralUniformityAnalyzerTests : TranspilerTestBase
         Assert.Equal(
             [
                 (warning, 19, 13, 19, 30),
-                (GSharpDiagnostics.BarrierAfterDivergentExit.Id, 31, 13, 31, 25),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 31, 13, 31, 25),
                 (warning, 49, 13, 49, 30),
                 (warning, 64, 13, 64, 30),
                 (warning, 81, 13, 81, 30),
@@ -113,7 +113,7 @@ public class InterproceduralUniformityAnalyzerTests : TranspilerTestBase
             actual);
     }
 
-    // The line of the barrier GSH0083 is reported at, 0 when nothing is reported
+    // The line of the barrier CURI0083 is reported at, 0 when nothing is reported
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("ExpressionGetterKernel", 37)]
@@ -150,7 +150,7 @@ public class InterproceduralUniformityAnalyzerTests : TranspilerTestBase
 
         (string, int, int, int, int)[] expected = barrierLine == 0
             ? []
-            : [(GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, barrierLine, 13, barrierLine, 30)];
+            : [(CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, barrierLine, 13, barrierLine, 30)];
         Assert.Equal(expected, actual);
     }
 
@@ -160,7 +160,7 @@ public class InterproceduralUniformityAnalyzerTests : TranspilerTestBase
             .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>()
             .Any(m => m.Identifier.ValueText == method && m.Span.Contains(diagnostic.Location.SourceSpan)) == true;
 
-    // The line of the barrier GSH0083 is reported at in each kernel of LambdaOperandKernels, 0 when nothing is reported
+    // The line of the barrier CURI0083 is reported at in each kernel of LambdaOperandKernels, 0 when nothing is reported
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("LaneInLambdaKernel", 18)]
@@ -181,13 +181,13 @@ public class InterproceduralUniformityAnalyzerTests : TranspilerTestBase
         var actual = diagnostics
             .Where(d => IsInMethod(d, kernel))
             .Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Analyzer, d))
-            .Where(static d => d.Id == GSharpDiagnostics.LaunchDependentDivergentBarrier.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.LaunchDependentDivergentBarrier.Id)
             .Select(static d => (d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
             .ToList();
 
         (string, int, int, int, int)[] expected = barrierLine == 0
             ? []
-            : [(GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, barrierLine, 13, barrierLine, 30)];
+            : [(CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, barrierLine, 13, barrierLine, 30)];
         Assert.Equal(expected, actual);
     }
 

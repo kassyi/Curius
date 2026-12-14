@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.Macros;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.Macros;
 
 /// <summary>
 /// Checks the unroll macros: the factor of <c>Gpu.HintUnroll</c> and the loop it precedes, and the constant bounds of
@@ -40,7 +40,7 @@ internal static class UnrollChecks
             var factorExpr = args[0].Expression;
             if (!GpuCodeConstraints.TryGetUnrollFactor(factorExpr, context.SemanticModel, out _))
             {
-                context.ReportDiagnostic(GSharpDiagnostics.UnrollFactorMustBeNonNegativeConstant, factorExpr);
+                context.ReportDiagnostic(CuriusDiagnostics.UnrollFactorMustBeNonNegativeConstant, factorExpr);
             }
         }
 
@@ -52,18 +52,18 @@ internal static class UnrollChecks
         var loopStmt = GpuCodeConstraints.GetUnrolledLoop(exprStmt);
         if (loopStmt == null)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnrollHintMustPrecedeLoop, invocation);
+            context.ReportDiagnostic(CuriusDiagnostics.UnrollHintMustPrecedeLoop, invocation);
             return;
         }
 
         if (isFullUnroll && !HasStaticCondition(loopStmt, context.SemanticModel))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnrolledLoopMustBeStatic, loopStmt);
+            context.ReportDiagnostic(CuriusDiagnostics.UnrolledLoopMustBeStatic, loopStmt);
         }
 
         if (HasDynamicControlFlow(loopStmt))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnrolledLoopMayBeIgnored, loopStmt);
+            context.ReportDiagnostic(CuriusDiagnostics.UnrolledLoopMayBeIgnored, loopStmt);
         }
     }
 
@@ -186,7 +186,7 @@ internal static class UnrollChecks
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.MacroArgumentMustBeConstant,
+            CuriusDiagnostics.MacroArgumentMustBeConstant,
             expr,
             paramName,
             macroName);

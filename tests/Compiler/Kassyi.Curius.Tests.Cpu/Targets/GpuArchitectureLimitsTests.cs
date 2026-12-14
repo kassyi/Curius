@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Targets;
+using Kassyi.Curius.Compiler.Targets;
 
-namespace Kassyi.GSharp.Tests.Shared.Targets;
+namespace Kassyi.Curius.Tests.Shared.Targets;
 
 /// <summary>
-/// The launch limits of the GPUs a <c>GSharpTargetArchitectures</c> setting may run on: which compute capabilities each
+/// The launch limits of the GPUs a <c>CuriusTargetArchitectures</c> setting may run on: which compute capabilities each
 /// code reaches, and the strictest value of each limit over them.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -118,7 +118,7 @@ public class GpuArchitectureLimitsTests
     [Scenario(TestScenario.SadPath)]
     public void Resolve_MalformedEntry_IsSkipped()
     {
-        // The build reports the malformed entry as GS0004; the limits come from the valid ones
+        // The build reports the malformed entry as CURI5004; the limits come from the valid ones
         var limits = GpuArchitectureLimits.Resolve("foo;compute_90,sm_90;sm_8");
 
         Assert.Equal(new[] { "9.0" }, Versions(limits));

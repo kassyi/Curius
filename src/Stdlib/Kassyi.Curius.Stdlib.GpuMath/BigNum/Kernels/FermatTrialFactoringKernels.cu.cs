@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 [SkipSnapshotConsistency("New Feature WIP")]
 [ExcludeFromCodeCoverage]

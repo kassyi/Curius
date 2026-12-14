@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Expands a <c>Gpu.ForUnroll</c> whose body holds a phase barrier into a standard <c>for</c> loop
@@ -33,13 +33,13 @@ internal static class ForUnrollExpansion
         }
 
         var id = expansionCounter++;
-        var indexName = $"{GSharpInternalNames.Lowering.UnrollIndexPrefix}{id}";
+        var indexName = $"{CuriusInternalNames.Lowering.UnrollIndexPrefix}{id}";
         var annotations = MacroExpansionSyntax.GetOriginalSpans(node);
         var bodyBlock = MacroExpansionSyntax.SubstituteBody(loop, semanticModel, indexName, annotations);
         return CreateLoop(indexName, startExpr, boundExpr, bodyBlock, annotations);
     }
 
-    // for (int __gsharp_unroll_<id> = <startExpr>; __gsharp_unroll_<id> < <boundExpr>; __gsharp_unroll_<id>++)
+    // for (int __curius_unroll_<id> = <startExpr>; __curius_unroll_<id> < <boundExpr>; __curius_unroll_<id>++)
     //     <bodyBlock>
     private static ForStatementSyntax CreateLoop(
         string indexName,

@@ -1,8 +1,8 @@
 
 using System.ComponentModel;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 /// <summary>
 /// Utility to inspect GPU kernel hardware resources such as register allocation,
@@ -67,7 +67,7 @@ public static class KernelResourceInspector
                 return;
             }
 
-            var fatbins = Directory.GetFiles(baseDir, "*.gfatbin");
+            var fatbins = Directory.GetFiles(baseDir, "*.cfatbin");
             foreach (var fatbin in fatbins)
             {
                 InspectFatbin(fatbin);
@@ -89,7 +89,7 @@ public static class KernelResourceInspector
             var payload = new byte[bytes.Length - 32];
             Array.Copy(bytes, payload, payload.Length);
 
-            var tempPath = Path.Combine(Path.GetTempPath(), $"henicos_inspect_{Guid.NewGuid():N}.gfatbin");
+            var tempPath = Path.Combine(Path.GetTempPath(), $"curius_inspect_{Guid.NewGuid():N}.cfatbin");
             string output;
             try
             {

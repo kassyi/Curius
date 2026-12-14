@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
-#if GSHARP_BOTH_STACKS
+using Kassyi.Curius.Core;
+#if CURIUS_BOTH_STACKS
 using System;
 #endif
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
-#if GSHARP_BOTH_STACKS
+#if CURIUS_BOTH_STACKS
 /// <summary>A struct with one field, the location that a returned reference selects.</summary>
 public struct StackOrderPlain
 {
@@ -55,7 +55,7 @@ public struct StackOrderInlineHolder
 [SkipSnapshotConsistency("Built only with both CPU paths on stacks, where the state machine would reject it")]
 public static partial class SplitOperandOrderStackDifferentialKernels
 {
-#if GSHARP_BOTH_STACKS
+#if CURIUS_BOTH_STACKS
     public const uint Full = 0xFFFFFFFFu;
 
     [GpuDeviceFunction]

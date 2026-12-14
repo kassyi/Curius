@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Naming;
+using Kassyi.Curius.Naming;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>Verifies that global C++ names encode C# paths injectively and decode back to the same path.</summary>
 [Category(TestCategory.Unit)]
@@ -18,7 +18,7 @@ public class GlobalNameEncodingTests
     [InlineData(new[] { "_Value" }, "_uValue")]
     public void Encode_SegmentsWithUnderscores_JoinsSegmentsAndEscapesUnderscores(string[] segments, string expected)
     {
-        Assert.Equal(expected, GSharpNameEncoding.Encode(Path(segments)));
+        Assert.Equal(expected, CuriusNameEncoding.Encode(Path(segments)));
     }
 
     // The #402 report: these pairs used to share one C++ name and one include guard.
@@ -30,7 +30,7 @@ public class GlobalNameEncodingTests
     [InlineData(new[] { "Foo" }, new[] { "FooContext" })]
     public void Encode_PreviouslyCollidingPaths_GeneratesDistinctNames(string[] first, string[] second)
     {
-        Assert.NotEqual(GSharpNameEncoding.Encode(Path(first)), GSharpNameEncoding.Encode(Path(second)));
+        Assert.NotEqual(CuriusNameEncoding.Encode(Path(first)), CuriusNameEncoding.Encode(Path(second)));
     }
 
     [Fact]
@@ -41,8 +41,8 @@ public class GlobalNameEncodingTests
         var first = Generic("G", Path("A", "B"), Path("C"));
         var second = Generic("G", Path("A"), Path("B", "C"));
 
-        Assert.NotEqual(GSharpNameEncoding.Encode(first), GSharpNameEncoding.Encode(second));
-        Assert.Equal("G_g2_bA__B_bC_e", GSharpNameEncoding.Encode(first));
+        Assert.NotEqual(CuriusNameEncoding.Encode(first), CuriusNameEncoding.Encode(second));
+        Assert.Equal("G_g2_bA__B_bC_e", CuriusNameEncoding.Encode(first));
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class GlobalNameEncodingTests
             new GlobalNameSegment("G", arity: 2, fileId: "0a1b", overloadOrdinal: 3)
         ]);
 
-        Assert.Equal("N__G_a2_f0a1b_o3", GSharpNameEncoding.Encode(path));
+        Assert.Equal("N__G_a2_f0a1b_o3", CuriusNameEncoding.Encode(path));
     }
 
     [Theory]
@@ -64,7 +64,7 @@ public class GlobalNameEncodingTests
     [InlineData("é", "_x0000e9")]
     public void EscapeName_SpecialCharacters_EscapesOnlyWhenNeeded(string name, string expected)
     {
-        var escaped = GSharpNameEncoding.EscapeName(name);
+        var escaped = CuriusNameEncoding.EscapeName(name);
 
         Assert.Equal(expected, escaped);
         if (name == expected)
@@ -80,7 +80,7 @@ public class GlobalNameEncodingTests
     [InlineData("a\U0001D6D1b", "a_x01d6d1b")]
     public void Encode_NonAsciiCharacters_EscapesByCodePoint(string name, string expected)
     {
-        Assert.Equal(expected, GSharpNameEncoding.Encode(Path(name)));
+        Assert.Equal(expected, CuriusNameEncoding.Encode(Path(name)));
     }
 
     [Fact]
@@ -91,9 +91,9 @@ public class GlobalNameEncodingTests
         for (var i = 0; i < PropertyCaseCount; i++)
         {
             var path = RandomPath(random, depth: 0);
-            var encoded = GSharpNameEncoding.Encode(path);
+            var encoded = CuriusNameEncoding.Encode(path);
 
-            Assert.True(GSharpNameEncoding.TryDecodePath(encoded, out var decoded), $"Failed to decode '{encoded}'");
+            Assert.True(CuriusNameEncoding.TryDecodePath(encoded, out var decoded), $"Failed to decode '{encoded}'");
             Assert.Equal(path, decoded);
             Assert.True(IsCppIdentifierBody(encoded), $"'{encoded}' is not a valid identifier body");
         }
@@ -108,7 +108,7 @@ public class GlobalNameEncodingTests
         for (var i = 0; i < PropertyCaseCount; i++)
         {
             var path = RandomPath(random, depth: 0);
-            var encoded = GSharpNameEncoding.Encode(path);
+            var encoded = CuriusNameEncoding.Encode(path);
             if (byName.TryGetValue(encoded, out var existing))
             {
                 Assert.Equal(existing, path);
@@ -131,20 +131,20 @@ public class GlobalNameEncodingTests
     [InlineData("A_h0123456789")]
     public void TryDecodePath_MalformedName_ReturnsFalse(string encoded)
     {
-        Assert.False(GSharpNameEncoding.TryDecodePath(encoded, out _));
+        Assert.False(CuriusNameEncoding.TryDecodePath(encoded, out _));
     }
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("__gsharp_ty_Repro__A__B_uC", "Repro.A.B_C")]
-    [InlineData("__gsharp_fn_Lib__Math__Clamp_o1", "Lib.Math.Clamp#1")]
-    [InlineData("__gsharp_k_App__Kernels__Run", "App.Kernels.Run")]
-    [InlineData("__gsharp_ty_N__G_a2", "N.G`2")]
-    [InlineData("__gsharp_ty_N__G_g2_bSystem__Int32_bSystem__Single_r1_e", "N.G<System.Int32, System.Single[]>")]
-    [InlineData("__gsharp_tp_T_uKey", "T_Key")]
+    [InlineData("__curius_ty_Repro__A__B_uC", "Repro.A.B_C")]
+    [InlineData("__curius_fn_Lib__Math__Clamp_o1", "Lib.Math.Clamp#1")]
+    [InlineData("__curius_k_App__Kernels__Run", "App.Kernels.Run")]
+    [InlineData("__curius_ty_N__G_a2", "N.G`2")]
+    [InlineData("__curius_ty_N__G_g2_bSystem__Int32_bSystem__Single_r1_e", "N.G<System.Int32, System.Single[]>")]
+    [InlineData("__curius_tp_T_uKey", "T_Key")]
     public void TryDecode_GlobalName_ReturnsCSharpDisplayName(string identifier, string expected)
     {
-        Assert.True(GSharpNameEncoding.TryDecode(identifier, out var name));
+        Assert.True(CuriusNameEncoding.TryDecode(identifier, out var name));
         Assert.Equal(expected, name);
     }
 
@@ -209,7 +209,7 @@ public class GlobalNameEncodingTests
             chars[i] = Alphabet[random.Next(Alphabet.Length)];
         }
 
-        // C# identifiers never start with a digit and never contain "__" (GSH0055).
+        // C# identifiers never start with a digit and never contain "__" (CURI0055).
         for (var i = 1; i < chars.Length; i++)
         {
             if (chars[i] == '_' && chars[i - 1] == '_')

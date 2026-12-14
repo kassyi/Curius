@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>The copies of one set of instances and the derived compilation that holds them.</summary>
 /// <param name="Compilation">The compilation with every copy added next to its declaration.</param>

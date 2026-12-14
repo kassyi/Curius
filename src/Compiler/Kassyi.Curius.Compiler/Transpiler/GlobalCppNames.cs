@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Derives the names that share the global C++ scope (types, template parameters, device functions) from their symbols with
-/// <see cref="GSharpNameEncoding.Encode"/>, so that distinct C# paths never share one C++ name.
+/// <see cref="CuriusNameEncoding.Encode"/>, so that distinct C# paths never share one C++ name.
 /// </summary>
 internal static class GlobalCppNames
 {
@@ -39,17 +39,17 @@ internal static class GlobalCppNames
     public static bool IsEncodedUserType(INamedTypeSymbol type, ITranspilerDialect dialect) =>
         EmittedUserTypes.IsEncodedUserType(type, dialect);
 
-    /// <summary>Returns <c>__gsharp_ty_{path}</c> for <paramref name="type"/>.</summary>
+    /// <summary>Returns <c>__curius_ty_{path}</c> for <paramref name="type"/>.</summary>
     /// <remarks>
     /// A constructed generic type encodes its type arguments so each specialization is emitted as a distinct
     /// monomorphized struct; an unconstructed generic definition carries its arity (<c>_a{n}</c>).
     /// </remarks>
     public static string GetTypeName(INamedTypeSymbol type) =>
         s_typeNames.GetValue(type, static symbol =>
-            Shorten(GSharpNameEncoding.TypePrefix, GSharpNameEncoding.Encode(GetTypePath((INamedTypeSymbol)symbol))));
+            Shorten(CuriusNameEncoding.TypePrefix, CuriusNameEncoding.Encode(GetTypePath((INamedTypeSymbol)symbol))));
 
     /// <summary>
-    /// Returns <c>__gsharp_ctor_{type path}</c> for a user-defined struct constructor, with <c>_o{n}</c> when the
+    /// Returns <c>__curius_ctor_{type path}</c> for a user-defined struct constructor, with <c>_o{n}</c> when the
     /// struct declares more than one constructor.
     /// </summary>
     public static string GetConstructorName(IMethodSymbol constructor) =>
@@ -62,18 +62,18 @@ internal static class GlobalCppNames
                 return recorded;
             }
 
-            var body = GSharpNameEncoding.Encode(GetTypePath(ctor.ContainingType));
+            var body = CuriusNameEncoding.Encode(GetTypePath(ctor.ContainingType));
             var ordinal = GetConstructorOverloadOrdinal(ctor);
             if (ordinal >= 0)
             {
                 body += "_o" + ordinal.ToString(CultureInfo.InvariantCulture);
             }
 
-            return Shorten(GSharpInternalNames.Lowering.ConstructorPrefix, body);
+            return Shorten(CuriusInternalNames.Lowering.ConstructorPrefix, body);
         });
 
     /// <summary>
-    /// Returns <c>__gsharp_fn_{type path}__{name}</c> for a device function, with <c>_o{n}</c> when its containing type
+    /// Returns <c>__curius_fn_{type path}__{name}</c> for a device function, with <c>_o{n}</c> when its containing type
     /// declares more than one method with that name.
     /// </summary>
     /// <remarks>
@@ -92,11 +92,11 @@ internal static class GlobalCppNames
                     return recorded;
                 }
 
-                return Shorten(GSharpNameEncoding.FunctionPrefix, GetFunctionPathBody(m));
+                return Shorten(CuriusNameEncoding.FunctionPrefix, GetFunctionPathBody(m));
             });
 
     /// <summary>
-    /// Returns <c>__gsharp_k_{type path}__{name}</c>, the exported entry point of a kernel, with <c>_o{n}</c> when its
+    /// Returns <c>__curius_k_{type path}__{name}</c>, the exported entry point of a kernel, with <c>_o{n}</c> when its
     /// containing type declares more than one method with that name.
     /// </summary>
     /// <remarks>
@@ -105,7 +105,7 @@ internal static class GlobalCppNames
     /// that needs these names; it never builds a fallback name from the syntax.
     /// </remarks>
     public static string GetKernelName(IMethodSymbol kernel) =>
-        GetKernelDerivedName(GSharpNameEncoding.KernelPrefix, kernel);
+        GetKernelDerivedName(CuriusNameEncoding.KernelPrefix, kernel);
 
     /// <summary>
     /// Returns <paramref name="prefix"/> followed by the body of the entry point name, for the names that belong to one
@@ -125,14 +125,14 @@ internal static class GlobalCppNames
                 return m.DeclaringSyntaxReferences.IsEmpty && DeviceExportTable.TryFind(m, out var imported) &&
                        imported.Record.Kind == DeviceExportRecord.FunctionKind
                     ? GetRecordedBody(imported.Record)
-                    : GSharpNameEncoding.Encode(GetFunctionPath(m));
+                    : CuriusNameEncoding.Encode(GetFunctionPath(m));
             });
 
     private static string GetRecordedBody(DeviceExportRecord record)
     {
         var full = record.Names.CppFullName.Length > 0 ? record.Names.CppFullName : record.Names.CppName;
-        return full.StartsWith(GSharpNameEncoding.FunctionPrefix, StringComparison.Ordinal)
-            ? full[GSharpNameEncoding.FunctionPrefix.Length..]
+        return full.StartsWith(CuriusNameEncoding.FunctionPrefix, StringComparison.Ordinal)
+            ? full[CuriusNameEncoding.FunctionPrefix.Length..]
             : full;
     }
 
@@ -239,11 +239,11 @@ internal static class GlobalCppNames
     /// <paramref name="extension"/>.
     /// </summary>
     public static string GetHintName(INamedTypeSymbol kernelClass, string extension = ".g.cs") =>
-        Shorten(string.Empty, GSharpNameEncoding.Encode(GetTypePath(kernelClass))) + extension;
+        Shorten(string.Empty, CuriusNameEncoding.Encode(GetTypePath(kernelClass))) + extension;
 
-    /// <summary>Returns <c>__gsharp_tp_{name}</c>.</summary>
+    /// <summary>Returns <c>__curius_tp_{name}</c>.</summary>
     public static string GetTypeParameterName(ITypeParameterSymbol parameter) =>
-        GSharpNameEncoding.TypeParameterPrefix + GSharpNameEncoding.EscapeName(parameter.Name);
+        CuriusNameEncoding.TypeParameterPrefix + CuriusNameEncoding.EscapeName(parameter.Name);
 
     /// <summary>
     /// The C# path of <paramref name="type"/>: namespaces, containing types and the type, including concrete type

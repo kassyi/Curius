@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The managed form of the source of a lowered <c>foreach</c> over an <c>ArraySegment&lt;T&gt;</c> (#1828): the

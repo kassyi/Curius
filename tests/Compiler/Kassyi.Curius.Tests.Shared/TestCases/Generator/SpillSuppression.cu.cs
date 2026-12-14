@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace SpillSuppressionTest
 {
@@ -387,7 +387,7 @@ namespace SpillSuppressionTest
             return ref window.Data[ViaPinnable(window.Offset)];
         }
 
-#pragma warning disable GS0001
+#pragma warning disable CURI5001
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]
         public static void MarkedKernel(int[] d)
@@ -402,7 +402,7 @@ namespace SpillSuppressionTest
                 ViaConstrainedGetter(d[1]) + ViaConstrainedSetter(d[1]) + ViaConstrainedIndexer(d[1]) +
                 ViaConstrainedRef(d[1]);
         }
-#pragma warning restore GS0001
+#pragma warning restore CURI5001
 
         // Its name starts with the name of the marked kernel
         [GpuKernel]

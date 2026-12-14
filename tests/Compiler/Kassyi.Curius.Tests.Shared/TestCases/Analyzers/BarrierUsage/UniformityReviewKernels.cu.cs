@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public struct ReviewPair
 {
@@ -144,7 +144,7 @@ public static partial class UniformityReviewKernels
         Gpu.SyncThreads();
     }
 
-    // ||: a thread with flag true reaches the barrier through the second test; the others skip it and only leave (GSH0084)
+    // ||: a thread with flag true reaches the barrier through the second test; the others skip it and only leave (CURI0084)
     [GpuKernel]
     [SkipSnapshotConsistency("Analyzer case")]
     public static void OrWithFlagKernel(int[] buffer, bool flag)
@@ -157,7 +157,7 @@ public static partial class UniformityReviewKernels
         buffer[ThreadIndex.X] = 1;
     }
 
-    // The same with a barrier after the if: the threads that skip it reach that one (GSH0083)
+    // The same with a barrier after the if: the threads that skip it reach that one (CURI0083)
     [GpuKernel]
     [SkipSnapshotConsistency("Analyzer case")]
     public static void OrWithFlagThenBarrierKernel(int[] buffer, bool flag)

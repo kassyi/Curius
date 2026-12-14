@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// The two dialects whose launchers the host model describes, one instance each for the host model, the parameter
@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class HostDialects
 {
     /// <summary>The CUDA dialect.</summary>
-    public static readonly ITranspilerDialect Cuda = new GSharpCudaDialect();
+    public static readonly ITranspilerDialect Cuda = new CuriusCudaDialect();
 
     /// <summary>The CPU (standard C++) dialect.</summary>
     public static readonly ITranspilerDialect Cpu = new StandardCppDialect();

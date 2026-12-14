@@ -1,5 +1,5 @@
 
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 public static class ComputeBenchmarkRunner
 {
@@ -129,47 +129,47 @@ public static class ComputeBenchmarkRunner
         var errorMessage = "";
         var nativeSuccess = TryExecuteNativeCuda(
             benchmark, iterations, logOut, ref errorMessage, out var nativeStats);
-        var gsharpSuccess = TryExecuteGSharp(benchmark, iterations, logOut, ref errorMessage, out var gsharpStats);
+        var curiusSuccess = TryExecuteCurius(benchmark, iterations, logOut, ref errorMessage, out var curiusStats);
 
-        var verified = TryVerifyResults(benchmark, nativeSuccess, gsharpSuccess, logOut, ref errorMessage);
-        var isSuccess = nativeSuccess && gsharpSuccess && verified && string.IsNullOrEmpty(errorMessage);
+        var verified = TryVerifyResults(benchmark, nativeSuccess, curiusSuccess, logOut, ref errorMessage);
+        var isSuccess = nativeSuccess && curiusSuccess && verified && string.IsNullOrEmpty(errorMessage);
 
         var nativeFunc = benchmark.GetNativeFunction();
-        var gsharpFunc = benchmark.GetGSharpFunction();
+        var curiusFunc = benchmark.GetCuriusFunction();
 
         var nativeAttrs = KernelResourceInspector.TryGetAttributes(nativeFunc);
-        var gsharpAttrs = KernelResourceInspector.TryGetAttributes(gsharpFunc);
+        var curiusAttrs = KernelResourceInspector.TryGetAttributes(curiusFunc);
 
         var nativeInstCount = KernelResourceInspector.GetInstructionCount(benchmark.NativeKernelName);
-        var gsharpInstCount = KernelResourceInspector.GetInstructionCount(benchmark.GSharpKernelName);
+        var curiusInstCount = KernelResourceInspector.GetInstructionCount(benchmark.CuriusKernelName);
 
         if (nativeAttrs.HasValue)
         {
             logOut.WriteLine($"  Native Kernel Resources: Regs={nativeAttrs.Value.NumRegs}, Spill={nativeAttrs.Value.LocalSizeBytes} B, SASS Insts={nativeInstCount}");
         }
-        if (gsharpAttrs.HasValue)
+        if (curiusAttrs.HasValue)
         {
-            logOut.WriteLine($"  G# CUDA Resources:       Regs={gsharpAttrs.Value.NumRegs}, Spill={gsharpAttrs.Value.LocalSizeBytes} B, SASS Insts={gsharpInstCount}");
+            logOut.WriteLine($"  Curius CUDA Resources:       Regs={curiusAttrs.Value.NumRegs}, Spill={curiusAttrs.Value.LocalSizeBytes} B, SASS Insts={curiusInstCount}");
         }
 
         return new BenchmarkResult(
             benchmark.Name,
             cpuTime,
             nativeStats,
-            gsharpStats,
+            curiusStats,
             isSuccess,
             errorMessage,
             nativeAttrs,
-            gsharpAttrs,
+            curiusAttrs,
             nativeInstCount,
-            gsharpInstCount);
+            curiusInstCount);
     }
 
     private static void PrintSuiteHeader(TextWriter logOut, int benchmarkCount, int iterations)
     {
         logOut.WriteLine("========================================");
         logOut.WriteLine(
-            $" Henicos / G# Compute Benchmark Suite ({benchmarkCount} benchmarks, {iterations} iterations/sample)");
+            $" Curius Compute Benchmark Suite ({benchmarkCount} benchmarks, {iterations} iterations/sample)");
         logOut.WriteLine("========================================");
     }
 
@@ -208,37 +208,37 @@ public static class ComputeBenchmarkRunner
         }
     }
 
-    private static bool TryExecuteGSharp(
+    private static bool TryExecuteCurius(
         IComputeBenchmark benchmark, int iterations, TextWriter logOut, ref string errorMessage,
         out BenchmarkStats stats)
     {
-        logOut.WriteLine($"  Running G# CUDA Transpiled (Warmup + {iterations} iterations)...");
+        logOut.WriteLine($"  Running Curius CUDA Transpiled (Warmup + {iterations} iterations)...");
         try
         {
-            stats = RunBenchmarkSamples(benchmark.RunGSharp, iterations);
+            stats = RunBenchmarkSamples(benchmark.RunCurius, iterations);
             logOut.WriteLine(
-                $"  G# CUDA Time:     Min={stats.Min:F2} ms | Med={stats.Median:F2} ms | Mean={stats.Mean:F2} ms");
+                $"  Curius CUDA Time:     Min={stats.Min:F2} ms | Med={stats.Median:F2} ms | Mean={stats.Mean:F2} ms");
             return true;
         }
         catch (Exception ex)
         {
-            logOut.WriteLine($"  G# CUDA Execution Failed: {ex.Message}");
-            errorMessage = string.IsNullOrEmpty(errorMessage) ? ex.Message : $"{errorMessage} | G#: {ex.Message}";
+            logOut.WriteLine($"  Curius CUDA Execution Failed: {ex.Message}");
+            errorMessage = string.IsNullOrEmpty(errorMessage) ? ex.Message : $"{errorMessage} | Curius: {ex.Message}";
             stats = default;
             return false;
         }
     }
 
-    private static bool TryVerifyResults(IComputeBenchmark benchmark, bool nativeSuccess, bool gsharpSuccess,
+    private static bool TryVerifyResults(IComputeBenchmark benchmark, bool nativeSuccess, bool curiusSuccess,
         TextWriter logOut, ref string errorMessage)
     {
-        if (!nativeSuccess || !gsharpSuccess)
+        if (!nativeSuccess || !curiusSuccess)
         {
             logOut.WriteLine("  Verification: SKIPPED (due to execution failure)");
             return false;
         }
 
-        logOut.Write("  Verifying Correctness (CPU == G# == Native)... ");
+        logOut.Write("  Verifying Correctness (CPU == Curius == Native)... ");
         try
         {
             benchmark.Verify();

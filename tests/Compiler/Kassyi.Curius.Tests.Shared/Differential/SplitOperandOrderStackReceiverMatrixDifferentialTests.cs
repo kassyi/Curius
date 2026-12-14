@@ -1,12 +1,12 @@
-#if GSHARP_BOTH_STACKS
+#if CURIUS_BOTH_STACKS
 #nullable enable
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
-using K = Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderStackReceiverMatrixKernels;
+using K = Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderStackReceiverMatrixKernels;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A span variable that is the receiver of <c>Slice</c> or the target of an indexer, whose argument assigns the span and

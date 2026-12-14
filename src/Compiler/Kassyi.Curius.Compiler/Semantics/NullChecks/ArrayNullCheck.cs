@@ -1,12 +1,12 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// The null check of a C# array read (#706): <c>Length</c> and the other <c>System.Array</c> members, an element and
 /// <c>foreach</c> throw <see cref="NullReferenceException"/> on a null array in C#, and so do <c>Length</c>,
 /// <c>IsEmpty</c>, an element and <c>foreach</c> of a default <c>ImmutableArray&lt;T&gt;</c>, whose array is null. The
-/// receiver goes through the Prelude helper <c>__gsharp_array_ref(&lt;receiver&gt;, &lt;site&gt;)</c>, which fails on
+/// receiver goes through the Prelude helper <c>__curius_array_ref(&lt;receiver&gt;, &lt;site&gt;)</c>, which fails on
 /// every build (#1409). In a kernel body the place is a site of the kernel's error site table, so the host exception
 /// carries it on CUDA as well (<see cref="NullCheckSite"/>).
 /// </summary>
@@ -25,7 +25,7 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 internal static class ArrayNullCheck
 {
     /// <summary>The text of the error of a registered site, whose place the error site table holds.</summary>
-    public const string SiteMessage = "G#: a null array is read";
+    public const string SiteMessage = "Curius: a null array is read";
 
     /// <summary>The text of the error, followed by the place of the receiver (<see cref="SourcePlace"/>).</summary>
     public const string MessagePrefix = SiteMessage + NullCheckSiteWriter.PlaceSeparator;
@@ -61,12 +61,12 @@ internal static class ArrayNullCheck
             return false;
         }
 
-        // A host static member, which GSH0065 reports
+        // A host static member, which CURI0065 reports
         return !IsHostStaticField(semanticModel.GetSymbol(expression));
     }
 
     /// <summary>
-    /// Whether <paramref name="symbol"/> is a static field (a host static member, which GSH0065 reports).
+    /// Whether <paramref name="symbol"/> is a static field (a host static member, which CURI0065 reports).
     /// </summary>
     internal static bool IsHostStaticField(ISymbol? symbol) => symbol is IFieldSymbol { IsStatic: true };
 

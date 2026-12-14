@@ -1,5 +1,5 @@
 # ==============================================================================
-# Banned APIs in G# Compiler & Transpiler (Mentalism & Safety Guardrails)
+# Banned APIs in Curius Compiler & Transpiler (Mentalism & Safety Guardrails)
 # ==============================================================================
 # Format: {Prefix}:{DocumentationCommentId}[;Description]
 #

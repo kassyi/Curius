@@ -1,11 +1,11 @@
 #nullable enable
 using System.Threading;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Tests.Shared.Core;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.Shared.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Verifies the C# execution of the generated launchers (<see cref="KernelExecution.CSharp"/>): the kernel's own method
@@ -36,7 +36,7 @@ public class CSharpExecutionTests
     }
 
     // The exception comes from the kernel's own C# method, as C# throws it: the managed path and the native and CUDA
-    // launches report an out-of-range index through G# messages instead
+    // launches report an out-of-range index through Curius messages instead
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Launch_CSharpScopeIndexPastTheEnd_ThrowsTheExceptionOfTheKernelMethod()
@@ -63,7 +63,7 @@ public class CSharpExecutionTests
             lines.Current,
             StringComparison.Ordinal
         );
-        Assert.DoesNotContain("__gsharp_statemachine", ex.StackTrace);
+        Assert.DoesNotContain("__curius_statemachine", ex.StackTrace);
     }
 
     // A failing thread ends there and the others run to their end, as on the GPU; the launch throws the first exception
@@ -226,7 +226,7 @@ public class CSharpExecutionTests
         });
 
         Assert.Equal(
-            $"G#: CSharpExecutionKernels.{kernel} cannot run under KernelExecution.CSharp: it reaches {construct}, " +
+            $"Curius: CSharpExecutionKernels.{kernel} cannot run under KernelExecution.CSharp: it reaches {construct}, " +
             "and the C# execution runs one GPU thread at a time. Launch it under KernelExecution.Default or " +
             "KernelExecution.Managed.",
             ex.Message);
@@ -245,9 +245,9 @@ public class CSharpExecutionTests
 
         Assert.False(ManagedGpuContext.IsActive);
         Assert.False(ManagedThreadContext.IsCSharpExecution);
-#pragma warning disable GSH0018 // Verifies that KernelExecution.CSharp leaves no active GPU thread context on the caller
+#pragma warning disable CURI0018 // Verifies that KernelExecution.CSharp leaves no active GPU thread context on the caller
         Assert.Throws<GpuOnlyException>(static () => ThreadIndex.X);
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends;
+namespace Kassyi.Curius.Compiler.Backends;
 
 /// <summary>The backend route a lowered IR body belongs to.</summary>
 internal enum IrBodyRoute

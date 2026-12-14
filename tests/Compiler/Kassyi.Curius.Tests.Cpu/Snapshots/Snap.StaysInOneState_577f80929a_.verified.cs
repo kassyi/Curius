@@ -3,7 +3,7 @@
 
     public void LoweredMethod()
 {
-    switch (__gsharp_state)
+    switch (__curius_state)
     {
         case 0:
         {
@@ -19,7 +19,7 @@
                 }
 
             data[tid] = acc;
-            __gsharp_state = -1;
+            __curius_state = -1;
             return;
         }
     }

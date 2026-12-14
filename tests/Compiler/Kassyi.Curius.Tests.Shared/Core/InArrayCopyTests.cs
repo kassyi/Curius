@@ -1,10 +1,10 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 using Xunit;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// A kernel write to an <c>[In]</c> array, or through a read-only container to the arrays its elements hold, never

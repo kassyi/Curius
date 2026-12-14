@@ -1,5 +1,5 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A library whose structs depend on its device functions and on each other, for the order of the imported text
 namespace DeviceImportStructsCase

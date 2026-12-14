@@ -1,14 +1,14 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class DisposableOwnershipAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(
-            GSharpDiagnostics.MissingIDisposable,
-            GSharpDiagnostics.UndisposedGpuScope,
-            GSharpDiagnostics.DisposingBorrowedResource,
-            GSharpDiagnostics.DisposableInDim
+            CuriusDiagnostics.MissingIDisposable,
+            CuriusDiagnostics.UndisposedGpuScope,
+            CuriusDiagnostics.DisposingBorrowedResource,
+            CuriusDiagnostics.DisposableInDim
         );
 
     public override void Initialize(AnalysisContext context)
@@ -184,7 +184,7 @@ public class DisposableOwnershipAnalyzer : DiagnosticAnalyzer
         }
 
         var location = ctx.NamedType.Locations.Length > 0 ? ctx.NamedType.Locations[0] : null;
-        ctx.AnalysisContext.ReportDiagnostic(GSharpDiagnostics.MissingIDisposable, location);
+        ctx.AnalysisContext.ReportDiagnostic(CuriusDiagnostics.MissingIDisposable, location);
     }
 
     private static void ValidateDisposeImplementation(in OwnershipValidationContext ctx)
@@ -200,15 +200,15 @@ public class DisposableOwnershipAnalyzer : DiagnosticAnalyzer
             var release = GetRelease(disposeBodies, ctx.NamedType, ctx.AnalysisContext.Compilation, member.Name);
             var isBorrowed = ctx.BorrowedFields.Contains(member.Name);
 
-            // [WHY] GSH0027 needs a certain release (an escaped field may only be logged); GSH0022 reports only a field
+            // [WHY] CURI0027 needs a certain release (an escaped field may only be logged); CURI0022 reports only a field
             // that no path can release, so that a suspicion never rejects correct code (semantics charter §3)
             if (isBorrowed && release == FieldRelease.Disposed)
             {
-                ctx.AnalysisContext.ReportDiagnostic(GSharpDiagnostics.DisposingBorrowedResource, locationForDispose);
+                ctx.AnalysisContext.ReportDiagnostic(CuriusDiagnostics.DisposingBorrowedResource, locationForDispose);
             }
             else if (!isBorrowed && release == FieldRelease.None && parameterlessDispose != null)
             {
-                ctx.AnalysisContext.ReportDiagnostic(GSharpDiagnostics.UndisposedGpuScope, locationForDispose,
+                ctx.AnalysisContext.ReportDiagnostic(CuriusDiagnostics.UndisposedGpuScope, locationForDispose,
                     member.Name);
             }
         }
@@ -540,7 +540,7 @@ public class DisposableOwnershipAnalyzer : DiagnosticAnalyzer
 
         if (disposes)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.DisposableInDim, method.Identifier.GetLocation());
+            context.ReportDiagnostic(CuriusDiagnostics.DisposableInDim, method.Identifier.GetLocation());
         }
     }
 }

@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.GSharpInternalNames.StackLinq;
+using static Kassyi.Curius.Compiler.CuriusInternalNames.StackLinq;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
 
 internal static class StackLinqHelper
 {
@@ -36,7 +36,7 @@ internal static class StackLinqHelper
     /// <summary>
     /// The failure of an operator that needs an operation of a struct element type that GPU code does not call: a
     /// <c>Sum</c> of elements that are not of a built-in arithmetic type (the generic <c>Sum</c> of an <c>AsParallel()</c>
-    /// sequence adds with the user-defined <c>+</c> of the type, GSH0060, from its <c>AdditiveIdentity</c>), and a
+    /// sequence adds with the user-defined <c>+</c> of the type, CURI0060, from its <c>AdditiveIdentity</c>), and a
     /// <c>Contains</c> of a struct (C# compares with <c>EqualityComparer&lt;T&gt;.Default</c>, an <c>Equals</c> that the
     /// device does not reproduce).
     /// </summary>

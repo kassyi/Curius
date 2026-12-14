@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>What a call of a device function gives its caller (<see cref="UniformityValueReader"/>).</summary>
 /// <param name="Return">

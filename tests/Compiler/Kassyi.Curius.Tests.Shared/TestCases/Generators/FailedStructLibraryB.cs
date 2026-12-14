@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A library whose function uses the fields of a struct of HandWrittenLease.cs (whose record failed for C++)
 namespace XasmB

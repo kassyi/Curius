@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles C# 8+ switch expressions (<c>expr switch { ... }</c>) into immediately invoked C++ lambdas containing a
@@ -48,7 +48,7 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         // A string is a view of code units: no C++ switch or comparison chain reads it
         if (GpuCodeConstraints.IsString(context.Query.SemanticModel.GetTypeSymbol(node.GoverningExpression)))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, DeviceStringEmitter.SwitchOnString);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, DeviceStringEmitter.SwitchOnString);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
         }
@@ -75,20 +75,20 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         }
     }
 
-    // Records a when clause or a pattern that is not a constant or a discard (GSH0003)
+    // Records a when clause or a pattern that is not a constant or a discard (CURI0003)
     private static void ReportUnsupportedArms(SwitchExpressionSyntax node, ref TranspileContext context)
     {
         foreach (var arm in node.Arms)
         {
             if (arm.WhenClause != null)
             {
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax,
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax,
                     arm.WhenClause,
                     GpuCodeConstraints.SwitchArmWhenClauseNotSupported);
             }
             else if (!GpuCodeConstraints.IsSupportedSwitchArmPattern(arm.Pattern))
             {
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax,
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax,
                     arm.Pattern,
                     GpuCodeConstraints.SwitchArmPatternNotSupported);
             }
@@ -198,7 +198,7 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         }
     }
 
-    // <input type> __gsharp_seq_<n> = <input>;
+    // <input type> __curius_seq_<n> = <input>;
     // if (<test of the constant>) return <arm>;
     // return <arm>;    (the discard arm)
     private static void AppendComparisonChain(SwitchExpressionSyntax node, in SwitchExpressionPlan plan,
@@ -273,7 +273,7 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         writer.Append(ConstexprLiteral.FormatCppConstant(valueType, value));
     }
 
-    // __gsharp_seq_<n>, or __gsharp_seq_<n>.Value for a Nullable<T> input
+    // __curius_seq_<n>, or __curius_seq_<n>.Value for a Nullable<T> input
     private static void AppendValue(SourceWriter writer, int input, bool isNullableInput)
     {
         EvaluationOrder.AppendTempName(writer, input);
@@ -349,11 +349,11 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     }
 
     // ([&]() { switch (<input>) { case <value>: return <arm>; } <trap> })(), the trap being
-    // __gsharp_trap_abort(GSharpErrorCode::SwitchExpression, <site>u); or
-    // __gsharp_trap_abort(GSharpErrorCode::SwitchExpression, "<message>");
+    // __curius_trap_abort(CuriusErrorCode::SwitchExpression, <site>u); or
+    // __curius_trap_abort(CuriusErrorCode::SwitchExpression, "<message>");
     private static void AppendNoMatchTrap(ErrorSiteArgument trap, ref TranspileContext context)
     {
-        UnwindingTrap.Append(ref context, GSharpInternalNames.Prelude.TrapAbort, "SwitchExpression", trap);
+        UnwindingTrap.Append(ref context, CuriusInternalNames.Prelude.TrapAbort, "SwitchExpression", trap);
         context.Emitter.Writer.AppendLine(";");
     }
 

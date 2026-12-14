@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 /// <summary>
 /// Selects the NTT-backed big-integer operation timed by <see cref="GpuBigIntNttProductBenchmark"/>.

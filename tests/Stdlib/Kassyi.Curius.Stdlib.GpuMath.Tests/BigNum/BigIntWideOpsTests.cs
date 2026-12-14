@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties of the operations with independent operand and result widths (BigIntWideOps), against a BigInteger
 // oracle, at operand widths 1, 2, 33, 64 and 1025 words and the unequal pairs between them:
@@ -22,7 +22,7 @@ public sealed class BigIntWideOpsTests : IDisposable
     public BigIntWideOpsTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;

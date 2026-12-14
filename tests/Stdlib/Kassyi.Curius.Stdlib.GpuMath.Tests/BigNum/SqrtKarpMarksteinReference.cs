@@ -1,7 +1,7 @@
 #nullable enable
 using System.Text.Json;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The model of the Karp-Markstein wide integer square root in <see cref="BigInteger"/>, and the golden values of the

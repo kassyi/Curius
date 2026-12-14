@@ -1,12 +1,12 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// The device holds a string as a view of constant UTF-16 code units, so a string argument that is a concatenation, a
-/// call result or an interpolation of a variable has no value there (GSH0002, at the argument), while a constant, a
+/// call result or an interpolation of a variable has no value there (CURI0002, at the argument), while a constant, a
 /// constant interpolation, <c>nameof</c> and a <c>?:</c> of constants are fine. A string parameter of a device function
-/// is no longer GSH0112.
+/// is no longer CURI0112.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class DeviceStringValueDiagnosticsTests
@@ -19,7 +19,7 @@ public class DeviceStringValueDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task StringArgument_ValueTheDeviceCannotMake_ReportsGsh0002AtTheArgument(string dialect)
+    public async Task StringArgument_ValueTheDeviceCannotMake_ReportsCuri0002AtTheArgument(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -30,8 +30,8 @@ public class DeviceStringValueDiagnosticsTests
                 (Analyzer, 20, 21, 20, 27),
                 (Analyzer, 24, 21, 24, 42)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.StringNotSupported.Id));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
+            diagnostics.Ranges(CuriusDiagnostics.StringNotSupported.Id));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
     }
 
     // Without the analyzers, as in the projects under tests/ (#463), the generator states each argument in the native
@@ -40,16 +40,16 @@ public class DeviceStringValueDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task StringArgument_ValueTheDeviceCannotMake_GeneratedSourceStatesGsh0002(string dialect)
+    public async Task StringArgument_ValueTheDeviceCannotMake_GeneratedSourceStatesCuri0002(string dialect)
     {
         var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(TestCase));
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
         Assert.Equal(
-            ["(18,21): GSH0002", "(19,21): GSH0002", "(20,21): GSH0002", "(24,21): GSH0002"],
+            ["(18,21): CURI0002", "(19,21): CURI0002", "(20,21): CURI0002", "(24,21): CURI0002"],
             KernelDiagnostics.FindStatedFailures(run)
-                .Where(static f => f.Failure.EndsWith(GSharpDiagnostics.StringNotSupported.Id))
+                .Where(static f => f.Failure.EndsWith(CuriusDiagnostics.StringNotSupported.Id))
                 .Select(static f => f.Failure[f.Failure.IndexOf('(', StringComparison.Ordinal)..])
                 .Order());
     }

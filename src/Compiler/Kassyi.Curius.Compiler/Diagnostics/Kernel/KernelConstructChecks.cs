@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>The constructs that the scan of a kernel or suspending device function checks node by node (<see cref="KernelBarrierValidator"/>).</summary>
 internal static class KernelConstructChecks
 {
     /// <summary>
-    /// Validates the method header: for a device function, the iterator shape. The async modifier (GSH0046) is not
+    /// Validates the method header: for a device function, the iterator shape. The async modifier (CURI0046) is not
     /// checked here: <c>AsyncDefinitions</c> finds every async declaration, including those that never reach
     /// this scan.
     /// </summary>
@@ -16,21 +16,21 @@ internal static class KernelConstructChecks
         }
     }
 
-    /// <summary>A local function or lambda that is an iterator (GSH0070): only methods can be device iterators.</summary>
+    /// <summary>A local function or lambda that is an iterator (CURI0070): only methods can be device iterators.</summary>
     internal static void CheckIteratorFunction(KernelBarrierScan scan, SyntaxNode function)
     {
         switch (function)
         {
             case LocalFunctionStatementSyntax localFunction when IteratorTypeResolver.ContainsDirectYield(localFunction.Body):
                 scan.Context.ReportDiagnostic(
-                    GSharpDiagnostics.IteratorShapeNotSupported,
+                    CuriusDiagnostics.IteratorShapeNotSupported,
                     localFunction.Identifier.GetLocation(),
                     localFunction.Identifier.ValueText,
                     "local function iterators are not supported");
                 break;
             case AnonymousFunctionExpressionSyntax lambda when IteratorTypeResolver.ContainsDirectYield(lambda.Body):
                 scan.Context.ReportDiagnostic(
-                    GSharpDiagnostics.IteratorShapeNotSupported,
+                    CuriusDiagnostics.IteratorShapeNotSupported,
                     lambda.GetLocation(),
                     "<lambda>",
                     "anonymous function iterators are not supported");
@@ -39,7 +39,7 @@ internal static class KernelConstructChecks
     }
 
     /// <summary>
-    /// <c>await</c> and, in a kernel, <c>yield</c> (GSH0046), <c>lock</c> (GSH0047) and <c>try</c> (GSH0038). A
+    /// <c>await</c> and, in a kernel, <c>yield</c> (CURI0046), <c>lock</c> (CURI0047) and <c>try</c> (CURI0038). A
     /// <c>yield</c> inside a lambda or local function is that function's (<see cref="CheckIteratorFunction"/>); in a
     /// device function it makes the function an iterator.
     /// </summary>
@@ -47,13 +47,13 @@ internal static class KernelConstructChecks
     {
         var (descriptor, location) = node switch
         {
-            AwaitExpressionSyntax => (GSharpDiagnostics.AsyncYieldInKernelProhibited, node.GetLocation()),
+            AwaitExpressionSyntax => (CuriusDiagnostics.AsyncYieldInKernelProhibited, node.GetLocation()),
             YieldStatementSyntax when scan.IsKernel && !DeviceIteratorChecks.IsInsideLocalOrAnonymousFunction(scan, node) =>
-                (GSharpDiagnostics.AsyncYieldInKernelProhibited, node.GetLocation()),
+                (CuriusDiagnostics.AsyncYieldInKernelProhibited, node.GetLocation()),
             LockStatementSyntax lockStatement =>
-                (GSharpDiagnostics.LockStatementInKernelProhibited, lockStatement.LockKeyword.GetLocation()),
+                (CuriusDiagnostics.LockStatementInKernelProhibited, lockStatement.LockKeyword.GetLocation()),
             TryStatementSyntax tryStatement =>
-                (GSharpDiagnostics.ExceptionHandlingInKernelProhibited, tryStatement.TryKeyword.GetLocation()),
+                (CuriusDiagnostics.ExceptionHandlingInKernelProhibited, tryStatement.TryKeyword.GetLocation()),
             _ => ((DiagnosticDescriptor?)null, (Location?)null)
         };
 
@@ -63,7 +63,7 @@ internal static class KernelConstructChecks
         }
     }
 
-    /// <summary>A <c>SharedMemory&lt;T&gt;</c> declared in the body of a device iterator (GSH0072).</summary>
+    /// <summary>A <c>SharedMemory&lt;T&gt;</c> declared in the body of a device iterator (CURI0072).</summary>
     internal static void CheckIteratorSharedMemory(KernelBarrierScan scan, LocalDeclarationStatementSyntax declaration)
     {
         if (scan.IsDeviceIterator &&
@@ -71,7 +71,7 @@ internal static class KernelConstructChecks
             scan.SemanticModel.GetTypeSymbol(declaration.Declaration.Type).IsSharedMemoryType())
         {
             scan.Context.ReportDiagnostic(
-                GSharpDiagnostics.IteratorBodyConstructNotSupported,
+                CuriusDiagnostics.IteratorBodyConstructNotSupported,
                 declaration.Declaration.Type.GetLocation(),
                 "SharedMemory<T>");
         }
@@ -79,7 +79,7 @@ internal static class KernelConstructChecks
 
     /// <summary>
     /// Classifies a call: a point that splits the state machine (a barrier, a warp shuffle, a grid sync, a call that
-    /// suspends) is not allowed in a device iterator or the body of a <c>foreach</c> over one (GSH0072); a block barrier
+    /// suspends) is not allowed in a device iterator or the body of a <c>foreach</c> over one (CURI0072); a block barrier
     /// and a call that suspends are collected as barriers and their ancestors checked.
     /// </summary>
     internal static void InspectInvocation(KernelBarrierScan scan, InvocationExpressionSyntax invocation)
@@ -98,7 +98,7 @@ internal static class KernelConstructChecks
         if (splits && (scan.IsDeviceIterator || DeviceIteratorChecks.IsInsideIteratorForEachBody(scan, invocation)))
         {
             scan.Context.ReportDiagnostic(
-                GSharpDiagnostics.IteratorBodyConstructNotSupported,
+                CuriusDiagnostics.IteratorBodyConstructNotSupported,
                 invocation.GetLocation(),
                 IteratorTypeResolver.FormatSyntax(invocation));
             return;
@@ -131,7 +131,7 @@ internal static class KernelConstructChecks
     }
 
     /// <summary>
-    /// Whether a call to <paramref name="callee"/> is one of the barriers of GSH0040 (<see cref="KernelBarrierScan.Barriers"/>):
+    /// Whether a call to <paramref name="callee"/> is one of the barriers of CURI0040 (<see cref="KernelBarrierScan.Barriers"/>):
     /// a block barrier or a call that suspends. A warp collective and a grid sync split the state machine too, but a
     /// goto may cross them.
     /// </summary>

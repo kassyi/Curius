@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // The device side of the sign plans (SignPlanner): each operation launches one kernel that reads the operands' signs
 // (host flags or device words) and writes the result's sign into a word it rents, so nothing is read on the host. In
@@ -142,7 +142,7 @@ internal static class SignedDeviceOps
 
     // The kernel arguments of a sign: the device word and -1, or the host sign with a placeholder word (the result's
     // word, which the kernel does not read for a host sign; a launch takes no null array)
-    private static (GSharpArrayProxy Word, int HostSign) Arguments(SignSource sign, GpuBigUInt placeholder) =>
+    private static (CuriusArrayProxy Word, int HostSign) Arguments(SignSource sign, GpuBigUInt placeholder) =>
         sign.IsDevice ? (sign.Word.ToProxy(), -1) : (placeholder.ToProxy(), sign.HostNegative ? 1 : 0);
 
     // CPU fallback: the value of an operand, whose sign is a host sign there

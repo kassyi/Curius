@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules;
 
 /// <summary>
 /// Provides an abstract base class for strongly-typed syntax node transpiler rules,

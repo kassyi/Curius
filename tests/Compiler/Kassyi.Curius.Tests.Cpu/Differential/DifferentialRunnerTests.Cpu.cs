@@ -1,7 +1,7 @@
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.DifferentialHarnessFakes;
+using static Kassyi.Curius.Tests.Shared.Differential.DifferentialHarnessFakes;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public partial class DifferentialRunnerTests
 {

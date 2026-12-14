@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
 // - Every cut of a step matches NWordBarrettReference: the product a, h·r (its word 2n + 1 is 0), the quotient view q,
@@ -313,7 +313,7 @@ public class NWordBarrettLadderTests
     // `highProductScratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * n + 2);` -> the same
     // line followed by a third `Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * n)` (10 more
     // live buffers)
-    // Removing one Dispose call of Dispose does not build: the ownership analyzer (GSH0022) reports the field.
+    // Removing one Dispose call of Dispose does not build: the ownership analyzer (CURI0022) reports the field.
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void Dispose_LadderOfSixtyFourWords_ReturnsEveryBuffer()
@@ -394,7 +394,7 @@ public class NWordBarrettLadderTests
     }
 
     private static GpuWorkspace NewWorkspace(int words) =>
-        new(Math.Max(4096, words * 16), GpuExecutionEngine.GSharpAot);
+        new(Math.Max(4096, words * 16), GpuExecutionEngine.CuriusAot);
 
     private static int CountBuffers(Ntt35ConvolutionLauncher.NttProductScratch scratch) =>
         scratch.OperandA.Length + scratch.OperandB.Length + scratch.TmpBufs.Length + 1;

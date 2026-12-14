@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 using Kassyi.ZeroAlloc.Linq;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 [Category(TestCategory.Compiler)]
 public class DialectTests
@@ -28,13 +28,13 @@ public class DialectTests
         }
 
         [Fact]
-        public void CanLoad_GSharpCudaDialect_ReturnsTrueAndLoadsDialect()
+        public void CanLoad_CuriusCudaDialect_ReturnsTrueAndLoadsDialect()
         {
-            var dialect = new GSharpCudaDialect();
+            var dialect = new CuriusCudaDialect();
             Assert.NotNull(dialect);
 
-            // Backend and capabilities come from GSharpCuda.yml
-            Assert.Equal("GSharpCudaDialect", dialect.Name);
+            // Backend and capabilities come from CuriusCuda.yml
+            Assert.Equal("CuriusCudaDialect", dialect.Name);
             Assert.True(dialect.IsCuda);
             Assert.False(dialect.EmulatesThreadsWithStateMachine());
             Assert.True(DialectCallSupport.SupportsInlinePtx(dialect));
@@ -70,7 +70,7 @@ public class DialectTests
             Assert.False(DialectCallSupport.IsInlinePtxCall(userCall, model));
 
             // Dialect-specific support check
-            var cuda = new GSharpCudaDialect();
+            var cuda = new CuriusCudaDialect();
             var cpu = HostDialects.Cpu;
 
             // CUDA supports inline PTX

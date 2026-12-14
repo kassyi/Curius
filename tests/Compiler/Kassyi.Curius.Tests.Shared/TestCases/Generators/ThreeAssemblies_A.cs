@@ -1,5 +1,5 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // The first library: structs that its records hold, a computed property and a Dispose
 namespace XasmA

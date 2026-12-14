@@ -1,8 +1,8 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>What the by-address kernel saw through its <c>in</c> parameter and what it left in its <c>ref</c> one.</summary>
 /// <param name="Observed">The value of the <c>in</c> parameter after the kernel wrote the <c>ref</c> one.</param>

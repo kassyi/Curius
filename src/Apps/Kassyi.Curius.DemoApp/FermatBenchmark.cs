@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
-namespace Henicos.Cli;
+namespace Kassyi.Curius.DemoApp;
 
 /// <summary>BenchmarkDotNet performance comparisons for Fermat PRP algorithms on CPU vs GPU.</summary>
 [MemoryDiagnoser]
@@ -53,9 +53,9 @@ public class FermatBenchmark
     public BigInteger StandardBigInteger() => BigInteger.ModPow(_baseA, _exponentValue, _modulusN);
 
     [Benchmark]
-    public FermatPrpResult GSharpKernelPrp() => Runner.Run();
+    public FermatPrpResult CuriusKernelPrp() => Runner.Run();
 
     [Benchmark]
-    public void GSharpKernelChunk100() => Runner.RunBenchmarkChunk();
+    public void CuriusKernelChunk100() => Runner.RunBenchmarkChunk();
 }
 

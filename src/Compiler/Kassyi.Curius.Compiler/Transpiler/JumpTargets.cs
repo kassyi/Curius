@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Where a jump statement goes, read from the syntax tree.</summary>
 internal static class JumpTargets

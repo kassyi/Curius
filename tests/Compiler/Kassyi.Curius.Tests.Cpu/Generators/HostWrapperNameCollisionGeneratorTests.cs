@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 /// <summary>
 /// Kernel parameters and sibling types named after host-wrapper locals, helper members, or unqualified BCL/runtime

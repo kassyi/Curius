@@ -1,8 +1,8 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 // Dummy GpuWorkspace for Roslyn AST & SemanticModel analysis
 public class GpuWorkspace : IGpuResourceScope
@@ -22,7 +22,7 @@ public class MyWrapper
 // 11.3.1 Missing IDisposable on Class
 public class ClassMissingIDisposable
 {
-    private GpuWorkspace _c = new GpuWorkspace(); // Error: GSH0020
+    private GpuWorkspace _c = new GpuWorkspace(); // Error: CURI0020
 }
 
 // 11.3.1 Undisposed Field in Dispose()
@@ -32,7 +32,7 @@ public class ClassUndisposedField : IDisposable
 
     public void Dispose()
     {
-        // Error: GSH0021 - AST missing _c.Dispose()
+        // Error: CURI0021 - AST missing _c.Dispose()
     }
 }
 
@@ -54,7 +54,7 @@ public class ClassUnsafeFieldOverwrite : IDisposable
 
     public void Update()
     {
-        _c = new GpuWorkspace(); // Error: GSH0022
+        _c = new GpuWorkspace(); // Error: CURI0022
     }
 
     public void Dispose()
@@ -66,7 +66,7 @@ public class ClassUnsafeFieldOverwrite : IDisposable
 // 11.3.2 Property Getter Side-Effects
 public class ClassPropertyGetterSideEffect
 {
-    public GpuWorkspace Context => new GpuWorkspace(); // Error: GSH0023
+    public GpuWorkspace Context => new GpuWorkspace(); // Error: CURI0023
 
     public void Execute()
     {
@@ -79,7 +79,7 @@ public class ClassImplicitCastInvocation
 {
     public void TestImplicitCast(MyWrapper wrapper)
     {
-        GpuWorkspace ctx = wrapper; // Error: GSH0024
+        GpuWorkspace ctx = wrapper; // Error: CURI0024
     }
 }
 
@@ -92,7 +92,7 @@ public class ClassUnguardedMultiAllocation
     public ClassUnguardedMultiAllocation()
     {
         _c1 = new GpuWorkspace();
-        _c2 = new GpuWorkspace(); // Error: GSH0025
+        _c2 = new GpuWorkspace(); // Error: CURI0025
     }
 }
 
@@ -133,7 +133,7 @@ public class ClassFactoryPattern : IDisposable
 // 11.3.3 Static Lifecycle
 public static class GpuCache
 {
-    public static readonly GpuWorkspace GlobalCtx = new GpuWorkspace(); // Error: GSH0026
+    public static readonly GpuWorkspace GlobalCtx = new GpuWorkspace(); // Error: CURI0026
 }
 
 // 11.3.4 Standard Injection (Borrowing)
@@ -148,7 +148,7 @@ public class BorrowedResourceClass : IDisposable
 
     public void Dispose()
     {
-        _c.Dispose(); // Error: GSH0027
+        _c.Dispose(); // Error: CURI0027
     }
 }
 
@@ -173,7 +173,7 @@ public interface IResourceBlackbox
 {
     void Process(GpuWorkspace ctx)
     {
-        ctx.Dispose(); // Error: GSH0028
+        ctx.Dispose(); // Error: CURI0028
     }
 }
 
@@ -183,13 +183,13 @@ public readonly struct DeviceResource : IDisposable
     public void Dispose() { }
 }
 
-// Expected: GSH0020 (Missing IDisposable implementation)
+// Expected: CURI0020 (Missing IDisposable implementation)
 public readonly struct ResourceWrapperPrimary([TakesOwnership] DeviceResource resource)
 {
     private readonly DeviceResource _resource = resource;
 }
 
-// Expected: GSH0020 (Missing IDisposable implementation)
+// Expected: CURI0020 (Missing IDisposable implementation)
 public class ResourceWrapperStandard
 {
     private readonly DeviceResource _resource;

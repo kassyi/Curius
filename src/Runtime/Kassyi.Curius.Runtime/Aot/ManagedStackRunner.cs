@@ -1,9 +1,9 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.ExceptionServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 #pragma warning disable SA1402 // ManagedStackRunner and its round record live together as the stack scheduler API
 /// <summary>
@@ -15,7 +15,7 @@ public static class ManagedStackRunner
 {
     private const int DefaultWakeAheadCount = 8;
     private const int DefaultWorkerSpinCount = 200;
-    private const string WakeAheadEnvVar = "GSHARP_TEST_STACK_WAKE_AHEAD";
+    private const string WakeAheadEnvVar = "CURIUS_TEST_STACK_WAKE_AHEAD";
 
     [ThreadStatic]
     private static ManagedStackLaunch? t_launch;
@@ -267,7 +267,7 @@ public static class ManagedStackRunner
                     out var rentFailure))
             {
                 throw new InsufficientMemoryException(
-                    $"G#: the cooperative launch of {kernelName} needs {totalThreads} OS threads on the managed " +
+                    $"Curius: the cooperative launch of {kernelName} needs {totalThreads} OS threads on the managed " +
                     $"CPU path, one per GPU thread, but could start only {startedCount} of {totalThreads}. " +
                     "The GPU runs the launch.",
                     rentFailure);
@@ -706,7 +706,7 @@ public static class ManagedStackRunner
             if (!w.Done && !w.AtBlockBarrier && !w.AtWarp && !(launch.Cooperative && w.AtGridSync))
             {
                 throw new InvalidOperationException(
-                    "G#: a stack thread returned to the scheduler without finishing or reaching a block " +
+                    "Curius: a stack thread returned to the scheduler without finishing or reaching a block " +
                     "barrier, a grid sync or a warp collective");
             }
         }

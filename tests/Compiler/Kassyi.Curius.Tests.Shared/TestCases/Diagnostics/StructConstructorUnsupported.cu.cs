@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003: a constructor that is neither emitted as a factory function nor mapped to the device (#499)
+// CURI0003: a constructor that is neither emitted as a factory function nor mapped to the device (#499)
 public static partial class StructConstructorUnsupportedKernels
 {
     [GpuKernel]

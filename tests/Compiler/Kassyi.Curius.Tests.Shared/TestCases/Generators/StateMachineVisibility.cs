@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A library without kernels and without unsafe code, built for CUDA, whose suspending device functions use types of
 // every visibility and live in nested classes: its managed state machines must compile, or be left out

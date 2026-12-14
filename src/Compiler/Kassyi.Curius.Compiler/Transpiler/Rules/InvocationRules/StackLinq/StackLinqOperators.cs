@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
 
 /// <summary>Reads and classifies <see cref="StackLinqOperator"/> values.</summary>
 internal static class StackLinqOperators

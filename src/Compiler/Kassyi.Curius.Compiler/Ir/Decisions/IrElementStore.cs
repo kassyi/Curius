@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>Plan for a simple assignment to a one-dimensional array element (#1561).</summary>
 /// <param name="BindsArrayByReference">Whether the receiver is a stack array bound by reference.</param>

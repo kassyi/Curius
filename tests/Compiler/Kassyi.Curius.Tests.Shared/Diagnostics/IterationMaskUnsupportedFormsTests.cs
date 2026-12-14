@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// The forms that read <c>Warp.ActiveMask()</c> where the CUDA dialect cannot pass the hidden iteration mask of the
@@ -28,14 +28,14 @@ public class IterationMaskUnsupportedFormsTests
 
         Assert.Equal(
             [
-                "(101,66): GSH0062",
-                "(20,27): GSH0062",
-                "(37,33): GSH0003",
-                "(45,27): GSH0003",
-                "(74,24): GSH0123",
-                "(80,33): GSH0003",
-                "(86,25): GSH0062",
-                "(95,16): GSH0062"
+                "(101,66): CURI0062",
+                "(20,27): CURI0062",
+                "(37,33): CURI0003",
+                "(45,27): CURI0003",
+                "(74,24): CURI0123",
+                "(80,33): CURI0003",
+                "(86,25): CURI0062",
+                "(95,16): CURI0062"
             ],
             KernelDiagnostics.FindStatedFailures(run).Select(static f => f.Failure).OrderBy(static f => f, StringComparer.Ordinal).ToArray());
     }
@@ -53,7 +53,7 @@ public class IterationMaskUnsupportedFormsTests
 
         Assert.Contains(
             run.Analyzer,
-            d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id &&
+            d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id &&
                  d.Location.GetLineSpan().StartLinePosition.Line + 1 == 29);
     }
 }

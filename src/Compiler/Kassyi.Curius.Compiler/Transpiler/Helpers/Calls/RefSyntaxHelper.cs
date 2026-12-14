@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
 /// <summary>
 /// Provides shared logic for handling 'ref', 'out', and pointer semantics in the AST.
@@ -22,7 +22,7 @@ internal static class RefSyntaxHelper
 
     /// <summary>
     /// Transpiles the given expression as a reference/pointer argument, automatically appending the address-of operator if needed,
-    /// or wrapping a temporary rvalue in <c>__gsharp_temp_address</c>.
+    /// or wrapping a temporary rvalue in <c>__curius_temp_address</c>.
     /// </summary>
     public static void TranspileAsByRefArgument(ref TranspileContext context, ExpressionSyntax expression)
     {
@@ -54,14 +54,14 @@ internal static class RefSyntaxHelper
     }
 
     /// <summary>
-    /// Emits <c>__gsharp_temp_address&lt;T&gt;(...)</c> for <paramref name="expression"/>, copying through
+    /// Emits <c>__curius_temp_address&lt;T&gt;(...)</c> for <paramref name="expression"/>, copying through
     /// <c>static_cast&lt;T&gt;(...)</c> when <paramref name="forceValueCopy"/> is <see langword="true"/> so a C++
     /// lvalue does not alias underlying storage.
     /// </summary>
     public static void AppendTempAddress(ref TranspileContext context, ExpressionSyntax expression,
         SemanticModel semanticModel, bool forceValueCopy)
     {
-        context.Emitter.Writer.Append(GSharpInternalNames.Prelude.TempAddress);
+        context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempAddress);
         AppendTempAddressTypeArgument(ref context, expression, semanticModel);
         using (context.Emitter.Writer.Parentheses())
         {
@@ -69,7 +69,7 @@ internal static class RefSyntaxHelper
             {
                 // A closure has no type to name, so the helper copies it by deduction; the callee reads the delegate that
                 // the argument held, not the variable that a later write of the call changes
-                context.Emitter.Writer.Append(GSharpInternalNames.Prelude.DelegateCopy);
+                context.Emitter.Writer.Append(CuriusInternalNames.Prelude.DelegateCopy);
                 using (context.Emitter.Writer.Parentheses())
                 {
                     context.Visitor.Visit(expression);
@@ -112,7 +112,7 @@ internal static class RefSyntaxHelper
             return;
         }
 
-        context.Emitter.Writer.Append(GSharpInternalNames.Prelude.TempAddress);
+        context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempAddress);
         AppendTempAddressTypeArgument(ref context, expression, semanticModel);
         using (context.Emitter.Writer.Parentheses())
         {
@@ -289,7 +289,7 @@ internal static class RefSyntaxHelper
         ClassifyLocation(expression, semanticModel) is CppLocation.Storage;
 
     /// <summary>
-    /// Whether <paramref name="expression"/> is an auto-property (or a field/property chain on an auto-property) that G#
+    /// Whether <paramref name="expression"/> is an auto-property (or a field/property chain on an auto-property) that Curius
     /// emits as a C++ lvalue backing field, even though in C# it is a value returned by the property getter (#999).
     /// </summary>
     public static bool IsAutoPropertyOrMemberOfAutoProperty(ExpressionSyntax expression, SemanticModel semanticModel) =>
@@ -322,7 +322,7 @@ internal static class RefSyntaxHelper
                 }
 
                 // [WHY] An element of a non-variable [InlineArray] (such as MakeBuf(10)[0]) calls C++ operator[]
-                // returning S&, which would dangle under auto&& and fail T&& deduction in __gsharp_temp_mutable_address.
+                // returning S&, which would dangle under auto&& and fail T&& deduction in __curius_temp_mutable_address.
                 if (semanticModel.GetTypeSymbol(element.Expression) is { } receiverType &&
                     receiverType.HasAttribute(KnownAttributes.InlineArray))
                 {

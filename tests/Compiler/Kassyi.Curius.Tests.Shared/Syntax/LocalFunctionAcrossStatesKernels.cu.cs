@@ -1,9 +1,9 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Core;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Kernels whose local functions are declared in one state of the CPU state machine and called from another: the

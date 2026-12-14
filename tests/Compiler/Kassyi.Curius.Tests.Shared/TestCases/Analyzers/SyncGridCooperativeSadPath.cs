@@ -1,22 +1,22 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
-public class GSH_30_SyncGridCooperativeSadPath
+public class CURI_30_SyncGridCooperativeSadPath
 {
     [GpuKernel] // Sad Path: Default (Cooperative = false implicit)
     public static void NonCooperativeKernelWithSyncGrid()
     {
         int sum = 0;
 
-        // Error GSH0030: Block lambda requires Cooperative = true
+        // Error CURI0030: Block lambda requires Cooperative = true
         Gpu.SyncGrid(() =>
         {
             sum += 1;
             sum += 2;
         });
 
-        // Error GSH0030: Parameterless SyncGrid requires Cooperative = true
+        // Error CURI0030: Parameterless SyncGrid requires Cooperative = true
         Gpu.SyncGrid();
     }
 
@@ -25,13 +25,13 @@ public class GSH_30_SyncGridCooperativeSadPath
     {
         int sum = 0;
 
-        // Error GSH0030: Block lambda with explicit Cooperative = false
+        // Error CURI0030: Block lambda with explicit Cooperative = false
         Gpu.SyncGrid(() =>
         {
             sum += 1;
         });
 
-        // Error GSH0030: Parameterless SyncGrid with explicit Cooperative = false
+        // Error CURI0030: Parameterless SyncGrid with explicit Cooperative = false
         Gpu.SyncGrid();
     }
 
@@ -40,10 +40,10 @@ public class GSH_30_SyncGridCooperativeSadPath
     {
         int sum = 0;
 
-        // Error GSH0030: Empty lambda block still requires Cooperative = true
+        // Error CURI0030: Empty lambda block still requires Cooperative = true
         Gpu.SyncGrid(() => { });
 
-        // Error GSH0030: Expression-bodied lambda requires Cooperative = true
+        // Error CURI0030: Expression-bodied lambda requires Cooperative = true
         Gpu.SyncGrid(() => sum += 1);
     }
 
@@ -52,8 +52,8 @@ public class GSH_30_SyncGridCooperativeSadPath
     {
         int sum = 0;
 
-        // Error GSH0030: Outer SyncGrid requires Cooperative = true
-        // Error GSH0030: Inner SyncGrid also requires Cooperative = true
+        // Error CURI0030: Outer SyncGrid requires Cooperative = true
+        // Error CURI0030: Inner SyncGrid also requires Cooperative = true
         Gpu.SyncGrid(() =>
         {
             Gpu.SyncGrid(() =>

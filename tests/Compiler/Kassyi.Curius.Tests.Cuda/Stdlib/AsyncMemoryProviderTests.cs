@@ -1,14 +1,14 @@
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
 /// <summary>
 /// Validates the asynchronous members of <see cref="IGpuMemoryProvider"/> and the synchronous readback contract.
@@ -47,7 +47,7 @@ public class AsyncMemoryProviderTests
     {
         CudaCapability.EnsureGpuAvailable();
 
-        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot, useIsolatedContext: true);
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true);
         GpuBigUInt number;
         uint[] expected;
         using (workspace.ActivateContext())

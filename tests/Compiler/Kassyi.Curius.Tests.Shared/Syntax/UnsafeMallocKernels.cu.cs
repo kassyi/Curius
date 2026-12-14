@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public static partial class UnsafeMallocKernels
 {
@@ -9,9 +9,9 @@ public static partial class UnsafeMallocKernels
     public static unsafe void MallocRoundTripKernel(int[] output)
     {
         int tid = ThreadIndex.X;
-#pragma warning disable GSH0029 // The block is freed below
+#pragma warning disable CURI0029 // The block is freed below
         int* block = (int*)Gpu.Unsafe.Malloc(16);
-#pragma warning restore GSH0029
+#pragma warning restore CURI0029
         for (int i = 0; i < 4; i++)
         {
             block[i] = tid * 10 + i;

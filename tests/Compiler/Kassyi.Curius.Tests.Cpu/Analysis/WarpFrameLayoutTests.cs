@@ -1,8 +1,8 @@
 #nullable enable
 
-using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Lowering;
 
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Compiler)]
@@ -238,7 +238,7 @@ public class WarpFrameLayoutTests
     private static string DoublingChainSource(int depth)
     {
         var source = new System.Text.StringBuilder();
-        source.AppendLine("using Kassyi.GSharp.Core;");
+        source.AppendLine("using Kassyi.Curius.Core;");
         source.AppendLine("namespace WarpFrameLayoutChain;");
         source.AppendLine("public static partial class Kernels");
         source.AppendLine("{");
@@ -315,7 +315,7 @@ public class WarpFrameLayoutTests
 
     private static string ReadCase(string fileName) =>
         File.ReadAllText(RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Analysis", "Cases", fileName));
+            "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Analysis", "Cases", fileName));
 
     private static (IMethodSymbol Symbol, MethodDeclarationSyntax Declaration, SemanticModel Model) GetMethod(
         string methodName)

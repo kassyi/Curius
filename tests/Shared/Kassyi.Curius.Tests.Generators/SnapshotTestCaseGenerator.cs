@@ -5,20 +5,20 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tests.Generators;
+namespace Kassyi.Curius.Tests.Generators;
 
 [Generator]
 public class SnapshotTestCaseGenerator : IIncrementalGenerator
 {
-    private const string RepositoryRootMarker = "Henicos.slnx";
-    private const string OptInProperty = "GSharpGenerateSnapshotTestCases";
+    private const string RepositoryRootMarker = "Curius.slnx";
+    private const string OptInProperty = "CuriusGenerateSnapshotTestCases";
 
 #pragma warning disable RS2008 // Test-only generator; not shipped, so analyzer release tracking does not apply.
     private static readonly DiagnosticDescriptor s_rootNotFoundDescriptor = new(
-        id: "GSHT0001",
+        id: "CDEV0012",
         title: "Repository root not found",
-        messageFormat: "Could not find 'Henicos.slnx' in '{0}' or any parent directory; snapshot test cases were not generated",
-        category: "GSharpTests",
+        messageFormat: "Could not find 'Curius.slnx' in '{0}' or any parent directory; snapshot test cases were not generated",
+        category: "CuriusTests",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 #pragma warning restore RS2008
@@ -26,13 +26,13 @@ public class SnapshotTestCaseGenerator : IIncrementalGenerator
     private const string SkipAttributeName = "SkipSnapshotConsistency";
     private const string SkipAttributeTypeName = SkipAttributeName + "Attribute";
 
-    // The namespace a qualified [Kassyi.GSharp.Core.SkipSnapshotConsistency] names
-    private static readonly NameSyntax s_coreNamespace = SyntaxFactory.ParseName("Kassyi.GSharp.Core");
+    // The namespace a qualified [Kassyi.Curius.Core.SkipSnapshotConsistency] names
+    private static readonly NameSyntax s_coreNamespace = SyntaxFactory.ParseName("Kassyi.Curius.Core");
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        // The compiler and every test project load this assembly for its HNT analyzers; only the projects that compile
-        // GeneratorSnapshotTests (Kassyi.GSharp.Tests.Cpu / .Cuda) opt in to the test case list
+        // The compiler and every test project load this assembly for its CDEV analyzers; only the projects that compile
+        // GeneratorSnapshotTests (Kassyi.Curius.Tests.Cpu / .Cuda) opt in to the test case list
         var inputProvider = context.AnalyzerConfigOptionsProvider.Select(static (options, _) =>
         {
             options.GlobalOptions.TryGetValue("build_property.MSBuildProjectDirectory", out var projDir);
@@ -187,7 +187,7 @@ public class SnapshotTestCaseGenerator : IIncrementalGenerator
         return string.Join(".", parts);
     }
 
-    // [SkipSnapshotConsistency] or [SkipSnapshotConsistencyAttribute], bare or qualified with Kassyi.GSharp.Core
+    // [SkipSnapshotConsistency] or [SkipSnapshotConsistencyAttribute], bare or qualified with Kassyi.Curius.Core
     private static bool IsSkipSnapshotConsistency(AttributeSyntax attribute)
     {
         (string? Name, NameSyntax? Qualifier) parts = attribute.Name switch
@@ -216,7 +216,7 @@ public class SnapshotTestCaseGenerator : IIncrementalGenerator
             using System.Collections.Generic;
             using Xunit;
 
-            namespace Kassyi.GSharp.Tests
+            namespace Kassyi.Curius.Tests
             {
                 public static class SnapshotTestCaseSource
                 {
@@ -231,13 +231,13 @@ public class SnapshotTestCaseGenerator : IIncrementalGenerator
         """;
     }
 
-    // A kernel source file parsed once per dialect, so that the code under either branch of #if GSHARP_CPU is seen
+    // A kernel source file parsed once per dialect, so that the code under either branch of #if CURIUS_CPU is seen
     private sealed class KernelSourceFile(string path, string text, SyntaxNode[] roots)
     {
         private static readonly CSharpParseOptions[] s_dialectOptions =
         [
-            new(LanguageVersion.Preview, preprocessorSymbols: ["GSHARP_CPU"]),
-            new(LanguageVersion.Preview, preprocessorSymbols: ["GSHARP_CUDA"])
+            new(LanguageVersion.Preview, preprocessorSymbols: ["CURIUS_CPU"]),
+            new(LanguageVersion.Preview, preprocessorSymbols: ["CURIUS_CUDA"])
         ];
 
         public string Path { get; } = path;

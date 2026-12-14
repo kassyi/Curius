@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
 /// Layer 1 of the ownership model (memory safety guide, 11.2): a disposable resource that a method creates must be
@@ -9,7 +9,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
 /// <remarks>
 /// A resource is disposable under the same test the field checks of <see cref="DisposableOwnershipAnalyzer"/> use
 /// (<see cref="DisposableAnalyzerHelper.IsDisposable"/>). Only a resource that is created in place is tracked: a
-/// <c>new</c> expression that is discarded (GSH0067) or the initializer of a local (GSH0068). A local is accepted when
+/// <c>new</c> expression that is discarded (CURI0067) or the initializer of a local (CURI0068). A local is accepted when
 /// the method disposes it (<c>Dispose()</c>, <c>?.Dispose()</c>, <c>using</c>) or when any reference to it can move
 /// the ownership: an argument of a constructor (<c>new T(..., x, ...)</c>, structs included), a
 /// <c>[TakesOwnership]</c> or <c>ref</c>/<c>out</c> argument, a <c>return</c>, an assignment, a capture by a lambda or
@@ -24,8 +24,8 @@ public class LocalDisposableOwnershipAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(
-            GSharpDiagnostics.DiscardedDisposableAllocation,
-            GSharpDiagnostics.UndisposedDisposableLocal
+            CuriusDiagnostics.DiscardedDisposableAllocation,
+            CuriusDiagnostics.UndisposedDisposableLocal
         );
 
     public override void Initialize(AnalysisContext context)
@@ -65,7 +65,7 @@ public class LocalDisposableOwnershipAnalyzer : DiagnosticAnalyzer
         if (GetOwnedCreation(expression) is { } creation)
         {
             context.ReportDiagnostic(Diagnostic.Create(
-                GSharpDiagnostics.DiscardedDisposableAllocation,
+                CuriusDiagnostics.DiscardedDisposableAllocation,
                 statement.Syntax.GetLocation(),
                 creation.Type?.Name));
         }
@@ -100,7 +100,7 @@ public class LocalDisposableOwnershipAnalyzer : DiagnosticAnalyzer
         }
 
         context.ReportDiagnostic(Diagnostic.Create(
-            GSharpDiagnostics.UndisposedDisposableLocal,
+            CuriusDiagnostics.UndisposedDisposableLocal,
             declarator.Syntax.GetLocation(),
             local.Name));
     }

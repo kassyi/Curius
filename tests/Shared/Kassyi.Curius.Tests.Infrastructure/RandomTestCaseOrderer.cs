@@ -1,7 +1,7 @@
 using System.Linq;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Tests.Infrastructure;
+namespace Kassyi.Curius.Tests.Infrastructure;
 
 /// <summary>
 /// Shuffles test cases execution order when TEST_SEED environment variable is provided.

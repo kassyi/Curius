@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>
 /// Statements evaluated before a value, with the temporaries they declare: what the compiler makes of an expression

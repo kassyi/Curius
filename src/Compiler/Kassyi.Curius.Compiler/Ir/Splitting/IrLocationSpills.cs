@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// The parts of a location that <see cref="IrSpillPlanner"/> evaluates before a split: a location is not copied, so
@@ -122,8 +122,8 @@ internal static class IrLocationSpills
     /// index of the indexer. It does not cover a split on the value side of an element store whose value assigns the
     /// span variable (<c>v[0] = (v = other).Length * Split()</c>): C# binds the element reference before the value, and
     /// the planner still writes through the new span there, as the syntax passes on <c>main</c> do. A receiver that a
-    /// call returns by reference is not a variable here; G# does not build a device function that returns a span by
-    /// reference (GSH0004).
+    /// call returns by reference is not a variable here; Curius does not build a device function that returns a span by
+    /// reference (CURI0004).
     /// </remarks>
     /// <param name="expression">The receiver, without built-in implicit conversions.</param>
     public static IrVariableTarget ClassifyVariableTarget(IrExpression expression) => expression switch

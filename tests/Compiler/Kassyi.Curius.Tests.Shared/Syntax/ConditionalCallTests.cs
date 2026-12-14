@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// A call that C# removes for <c>[Conditional]</c> does not run on any path, its arguments included, and a call that C#

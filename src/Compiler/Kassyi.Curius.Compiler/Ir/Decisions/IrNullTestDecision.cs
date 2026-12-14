@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>Decisions for an <see cref="Expressions.IrNullTest"/> node (#1561).</summary>
 /// <param name="form">How <see langword="null"/> is represented for the tested operand.</param>

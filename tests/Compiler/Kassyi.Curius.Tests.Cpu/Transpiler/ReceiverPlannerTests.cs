@@ -1,17 +1,17 @@
 #nullable enable
 #pragma warning disable CS0649, CS8656
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Unit tests for <see cref="ReceiverParameter"/>, <see cref="ReceiverPlanner"/>, <see cref="ReadOnlyReceivers"/>,
 /// <c>EvaluationOrder.BeginReceiverCall</c>, <c>readonly struct</c> receiver signatures, and generic struct
-/// <c>GSH0066</c> handling.
+/// <c>CURI0066</c> handling.
 /// </summary>
 [Category(TestCategory.Unit)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -20,7 +20,7 @@ public class ReceiverPlannerTests
     private const string FixtureSource = """
         #pragma warning disable CS0649, CS8656
         using System.Runtime.CompilerServices;
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
 
         namespace ReceiverPlannerFixture;
 
@@ -616,7 +616,7 @@ public class ReceiverPlannerTests
         }
     }
 
-    // T3: every [GpuDeviceFunction] on a readonly struct emits const T* __gsharp_this in C++.
+    // T3: every [GpuDeviceFunction] on a readonly struct emits const T* __curius_this in C++.
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("UnmarkedMethod")]
@@ -627,20 +627,20 @@ public class ReceiverPlannerTests
         var (method, _, model) = FindMethod(compilation, "PlannerReadOnlyStruct", methodName);
         var emissionPlan = MethodEmissionPlan.Create(method, model, isKernel: false);
 
-        var signature = MethodTranspiler.GenerateCudaSignature(emissionPlan, reportFailure: null, new GSharpCudaDialect());
+        var signature = MethodTranspiler.GenerateCudaSignature(emissionPlan, reportFailure: null, new CuriusCudaDialect());
         Assert.NotNull(emissionPlan.Symbol);
         var typeName = GlobalCppNames.GetTypeName(emissionPlan.Symbol.ContainingType);
 
-        Assert.Contains($"(const {typeName}* __gsharp_this", signature, StringComparison.Ordinal);
+        Assert.Contains($"(const {typeName}* __curius_this", signature, StringComparison.Ordinal);
     }
 
-    // T8: generic struct instance device functions keep GSH0066 because GenericCopies is not wired into GpuKernelGenerator.
+    // T8: generic struct instance device functions keep CURI0066 because GenericCopies is not wired into GpuKernelGenerator.
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task GenericStructInstanceMethod_GeneratorCompilation_ReportsGsh0066()
+    public async Task GenericStructInstanceMethod_GeneratorCompilation_ReportsCuri0066()
     {
         var compilation = RoslynTestUtility.CreateCompilation("""
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             public struct Box<T> where T : unmanaged
             {
@@ -669,7 +669,7 @@ public class ReceiverPlannerTests
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cuda");
         var failures = KernelDiagnostics.FindStatedFailures(run);
 
-        Assert.Contains(failures, static f => f.Failure.Contains("GSH0066", StringComparison.Ordinal));
+        Assert.Contains(failures, static f => f.Failure.Contains("CURI0066", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -818,7 +818,7 @@ public class ReceiverPlannerTests
         Assert.True(plan.IsExtensionReceiver);
     }
 
-    // T5: Address passes &s without spilling when arg mutates s; Copy spills auto __gsharp_seq_0 before the arg.
+    // T5: Address passes &s without spilling when arg mutates s; Copy spills auto __curius_seq_0 before the arg.
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void BeginReceiverCall_AddressVsCopyInterference_SpillsOnlyWhenCopied()
@@ -839,12 +839,12 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.DoesNotContain("__gsharp_seq_", addrText, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_seq_0 = ", copyText, StringComparison.Ordinal);
-        Assert.Contains("(&__gsharp_seq_0,__gsharp_seq_1)", copyText, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_seq_", addrText, StringComparison.Ordinal);
+        Assert.Contains("__curius_seq_0 = ", copyText, StringComparison.Ordinal);
+        Assert.Contains("(&__curius_seq_0,__curius_seq_1)", copyText, StringComparison.Ordinal);
     }
 
-    // T5 (Temporary): rvalue receiver reading s spills auto __gsharp_seq_0 before argument Bump(ref s).
+    // T5 (Temporary): rvalue receiver reading s spills auto __curius_seq_0 before argument Bump(ref s).
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void BeginReceiverCall_TemporaryInterference_SpillsValueBeforeArgument()
@@ -858,8 +858,8 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.Contains("auto __gsharp_seq_0 = ", tempText, StringComparison.Ordinal);
-        Assert.Contains("(&__gsharp_seq_0,__gsharp_seq_1)", tempText, StringComparison.Ordinal);
+        Assert.Contains("auto __curius_seq_0 = ", tempText, StringComparison.Ordinal);
+        Assert.Contains("(&__curius_seq_0,__curius_seq_1)", tempText, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -867,16 +867,16 @@ public class ReceiverPlannerTests
     [InlineData("CallAssignReadOnly", "static_cast<")]
     [InlineData("CallCondReadOnly", "static_cast<")]
     [InlineData("CallAssignExtReadAfter", "static_cast<")]
-    [InlineData("CallCondChainMutating", "__gsharp_temp_mutable_address(__gsharp_ty_")]
-    [InlineData("CallAssignChainMutating", "__gsharp_temp_mutable_address(__gsharp_ty_")]
-    [InlineData("CallMutatingOnRvalueInlineArrayElement", "__gsharp_temp_mutable_address(__gsharp_ty_")]
-    [InlineData("CallMutatingOnCondInlineArrayElement", "__gsharp_temp_mutable_address(__gsharp_ty_")]
-    [InlineData("CallMutatingOnAssignInlineArrayElement", "__gsharp_temp_mutable_address(__gsharp_ty_")]
-    [InlineData("CallMutatingOnAutoPropertyInlineArrayElement", "__gsharp_temp_mutable_address(__gsharp_ty_")]
-    [InlineData("CallMutatingOnRvalueHolderField", "__gsharp_temp_mutable_address(__gsharp_ty_")]
-    [InlineData("CallMutatingOnRvalueHolderAuto", "__gsharp_temp_mutable_address(__gsharp_ty_")]
-    [InlineData("CallMutatingOnNewHolderField", "__gsharp_temp_mutable_address(__gsharp_ty_")]
-    [InlineData("CallMutatingOnSwitchHolderField", "__gsharp_temp_mutable_address(__gsharp_ty_")]
+    [InlineData("CallCondChainMutating", "__curius_temp_mutable_address(__curius_ty_")]
+    [InlineData("CallAssignChainMutating", "__curius_temp_mutable_address(__curius_ty_")]
+    [InlineData("CallMutatingOnRvalueInlineArrayElement", "__curius_temp_mutable_address(__curius_ty_")]
+    [InlineData("CallMutatingOnCondInlineArrayElement", "__curius_temp_mutable_address(__curius_ty_")]
+    [InlineData("CallMutatingOnAssignInlineArrayElement", "__curius_temp_mutable_address(__curius_ty_")]
+    [InlineData("CallMutatingOnAutoPropertyInlineArrayElement", "__curius_temp_mutable_address(__curius_ty_")]
+    [InlineData("CallMutatingOnRvalueHolderField", "__curius_temp_mutable_address(__curius_ty_")]
+    [InlineData("CallMutatingOnRvalueHolderAuto", "__curius_temp_mutable_address(__curius_ty_")]
+    [InlineData("CallMutatingOnNewHolderField", "__curius_temp_mutable_address(__curius_ty_")]
+    [InlineData("CallMutatingOnSwitchHolderField", "__curius_temp_mutable_address(__curius_ty_")]
     public void AppendReceiver_LvalueTemporaryReceivers_MaterializeValueCopy(string methodName, string expectedSnippet)
     {
         var compilation = CompileCaller();
@@ -904,7 +904,7 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.Contains("__gsharp_temp_mutable_address(__gsharp_fn_", text, StringComparison.Ordinal);
+        Assert.Contains("__curius_temp_mutable_address(__curius_fn_", text, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -922,9 +922,9 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.Contains("auto __gsharp_seq_0 = ", text, StringComparison.Ordinal);
-        Assert.Contains("(&__gsharp_seq_0,__gsharp_seq_1)", text, StringComparison.Ordinal);
-        Assert.Contains("return __gsharp_fn_ReceiverPlannerFixture__PlannerStruct__Mutate(&__gsharp_seq_0,__gsharp_seq_1);",
+        Assert.Contains("auto __curius_seq_0 = ", text, StringComparison.Ordinal);
+        Assert.Contains("(&__curius_seq_0,__curius_seq_1)", text, StringComparison.Ordinal);
+        Assert.Contains("return __curius_fn_ReceiverPlannerFixture__PlannerStruct__Mutate(&__curius_seq_0,__curius_seq_1);",
             text, StringComparison.Ordinal);
     }
 
@@ -944,7 +944,7 @@ public class ReceiverPlannerTests
         var receiverExpr = Assert.IsType<MemberAccessExpressionSyntax>(call.Expression).Expression;
 
         Assert.Equal(expectedNeedsCopy,
-            Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls.RefSyntaxHelper.NeedsTemporaryValueCopy(receiverExpr, model));
+            Kassyi.Curius.Compiler.Transpiler.Helpers.Calls.RefSyntaxHelper.NeedsTemporaryValueCopy(receiverExpr, model));
     }
 
     [Fact]
@@ -966,7 +966,7 @@ public class ReceiverPlannerTests
     {
         var compilation = RoslynTestUtility.CreateCompilation("""
             #nullable enable
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             public struct ArrWorker
             {
@@ -998,7 +998,7 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.DoesNotContain("__gsharp_array_at", emitted, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_array_at", emitted, StringComparison.Ordinal);
         Assert.Contains("[0]", emitted, StringComparison.Ordinal);
     }
 
@@ -1015,7 +1015,7 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.Contains("__gsharp_fn_ReceiverPlannerFixture__PlannerStruct__Mutate(&((*&(*", emitted, StringComparison.Ordinal);
+        Assert.Contains("__curius_fn_ReceiverPlannerFixture__PlannerStruct__Mutate(&((*&(*", emitted, StringComparison.Ordinal);
         Assert.DoesNotContain("?", emitted, StringComparison.Ordinal);
     }
 
@@ -1033,11 +1033,11 @@ public class ReceiverPlannerTests
             out _);
 
         Assert.Contains("&((", rwEmitted, StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_temp_address", rwEmitted, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_temp_address", rwEmitted, StringComparison.Ordinal);
 
         var (call, _, model) = FindCallInMember("PlannerParenThisHolder", ".ctor", "Mutate");
         var receiverExpr = Assert.IsType<MemberAccessExpressionSyntax>(call.Expression).Expression;
-        Assert.True(Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls.RefSyntaxHelper.IsCppLValue(receiverExpr, model));
+        Assert.True(Kassyi.Curius.Compiler.Transpiler.Helpers.Calls.RefSyntaxHelper.IsCppLValue(receiverExpr, model));
     }
 
     [Fact]
@@ -1053,7 +1053,7 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.Contains("__gsharp_temp_mutable_address(", emitted, StringComparison.Ordinal);
+        Assert.Contains("__curius_temp_mutable_address(", emitted, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -1074,7 +1074,7 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.Contains("__gsharp_temp_address<", emitted, StringComparison.Ordinal);
+        Assert.Contains("__curius_temp_address<", emitted, StringComparison.Ordinal);
         Assert.Contains("static_cast<", emitted, StringComparison.Ordinal);
         Assert.DoesNotContain("&(", emitted, StringComparison.Ordinal);
     }
@@ -1092,9 +1092,9 @@ public class ReceiverPlannerTests
             new StandardCppDialect(),
             out _);
 
-        Assert.Contains("auto __gsharp_seq_0 = ", emitted, StringComparison.Ordinal);
-        Assert.DoesNotContain("auto&& __gsharp_seq_0", emitted, StringComparison.Ordinal);
-        Assert.Contains("(&__gsharp_seq_0,", emitted, StringComparison.Ordinal);
+        Assert.Contains("auto __curius_seq_0 = ", emitted, StringComparison.Ordinal);
+        Assert.DoesNotContain("auto&& __curius_seq_0", emitted, StringComparison.Ordinal);
+        Assert.Contains("(&__curius_seq_0,", emitted, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1117,41 +1117,41 @@ public class ReceiverPlannerTests
         var primaryPart = Assert.Single(primaryCollector.Discovered, static p => p.Type.Name == "PlannerPrimaryBufConstGetterHolder");
         Assert.False(primaryPart.Failed);
 
-        Assert.Contains("__gsharp_mb_ConstGetterConstFalseInlineLocalFirst() const", holderPart.Text, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_mb_ConstGetterConstFalseInlineMemberFirst() const", holderPart.Text, StringComparison.Ordinal);
+        Assert.Contains("__curius_mb_ConstGetterConstFalseInlineLocalFirst() const", holderPart.Text, StringComparison.Ordinal);
+        Assert.Contains("__curius_mb_ConstGetterConstFalseInlineMemberFirst() const", holderPart.Text, StringComparison.Ordinal);
         Assert.Contains(
-            "__gsharp_temp_mutable_address(__gsharp_ty_ReceiverPlannerFixture__PlannerStruct(__gsharp_mb_RwBuf[0]))",
+            "__curius_temp_mutable_address(__curius_ty_ReceiverPlannerFixture__PlannerStruct(__curius_mb_RwBuf[0]))",
             holderPart.Text,
             StringComparison.Ordinal);
         Assert.Contains(
-            "__gsharp_temp_mutable_address(__gsharp_ty_ReceiverPlannerFixture__PlannerStruct(__gsharp_mb_Mb[0].__gsharp_mb_Rw))",
+            "__curius_temp_mutable_address(__curius_ty_ReceiverPlannerFixture__PlannerStruct(__curius_mb_Mb[0].__curius_mb_Rw))",
             holderPart.Text,
             StringComparison.Ordinal);
         Assert.Contains(
-            "__gsharp_temp_mutable_address(__gsharp_ty_ReceiverPlannerFixture__PlannerStruct(((*(__gsharp_mb_Flag?&__gsharp_mb_Rw1:&__gsharp_mb_Rw2)))))",
+            "__curius_temp_mutable_address(__curius_ty_ReceiverPlannerFixture__PlannerStruct(((*(__curius_mb_Flag?&__curius_mb_Rw1:&__curius_mb_Rw2)))))",
             holderPart.Text,
             StringComparison.Ordinal);
         Assert.Contains(
-            "__gsharp_temp_mutable_address(__gsharp_ty_ReceiverPlannerFixture__PlannerStruct(((__gsharp_mb_RwBuf[0]))))",
+            "__curius_temp_mutable_address(__curius_ty_ReceiverPlannerFixture__PlannerStruct(((__curius_mb_RwBuf[0]))))",
             holderPart.Text,
             StringComparison.Ordinal);
         Assert.Contains(
-            "__gsharp_temp_mutable_address(__gsharp_ty_ReceiverPlannerFixture__PlannerStruct(((*&__gsharp_mb_Rw1))))",
+            "__curius_temp_mutable_address(__curius_ty_ReceiverPlannerFixture__PlannerStruct(((*&__curius_mb_Rw1))))",
             holderPart.Text,
             StringComparison.Ordinal);
         Assert.Contains(
-            "__gsharp_temp_mutable_address(__gsharp_ty_ReceiverPlannerFixture__PlannerStruct(((*&__gsharp_mb_RwBuf))[0]))",
+            "__curius_temp_mutable_address(__curius_ty_ReceiverPlannerFixture__PlannerStruct(((*&__curius_mb_RwBuf))[0]))",
             holderPart.Text,
             StringComparison.Ordinal);
         Assert.Contains(
-            "__gsharp_temp_mutable_address(__gsharp_ty_ReceiverPlannerFixture__PlannerStruct(__gsharp_mb_buf[0]))",
+            "__curius_temp_mutable_address(__curius_ty_ReceiverPlannerFixture__PlannerStruct(__curius_mb_buf[0]))",
             primaryPart.Text,
             StringComparison.Ordinal);
-        Assert.DoesNotContain("&__gsharp_mb_RwBuf[0]", holderPart.Text, StringComparison.Ordinal);
-        Assert.DoesNotContain("&__gsharp_mb_Mb[0].__gsharp_mb_Rw", holderPart.Text, StringComparison.Ordinal);
-        Assert.DoesNotContain("&__gsharp_mb_buf[0]", primaryPart.Text, StringComparison.Ordinal);
-        Assert.Contains("&((*&__gsharp_id_0_local))", holderPart.Text, StringComparison.Ordinal);
-        Assert.Contains("&((*&__gsharp_id_0_localBuf))[0]", holderPart.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("&__curius_mb_RwBuf[0]", holderPart.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("&__curius_mb_Mb[0].__curius_mb_Rw", holderPart.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("&__curius_mb_buf[0]", primaryPart.Text, StringComparison.Ordinal);
+        Assert.Contains("&((*&__curius_id_0_local))", holderPart.Text, StringComparison.Ordinal);
+        Assert.Contains("&((*&__curius_id_0_localBuf))[0]", holderPart.Text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1180,9 +1180,9 @@ public class ReceiverPlannerTests
             var bodyIndex = text.IndexOf($"{methodName}(", StringComparison.Ordinal);
             Assert.True(bodyIndex >= 0, $"Method '{methodName}' definition missing from emitted C++.");
             Assert.True(
-                text.IndexOf("__gsharp_fn_ReceiverPlannerFixture__PlannerStruct__Mutate(", bodyIndex, StringComparison.Ordinal) >= 0,
+                text.IndexOf("__curius_fn_ReceiverPlannerFixture__PlannerStruct__Mutate(", bodyIndex, StringComparison.Ordinal) >= 0,
                 $"Expected PlannerStruct.Mutate call in '{methodName}'.");
-            Assert.Equal(-1, text.IndexOf("__gsharp_temp_mutable_address", bodyIndex, StringComparison.Ordinal));
+            Assert.Equal(-1, text.IndexOf("__curius_temp_mutable_address", bodyIndex, StringComparison.Ordinal));
         }
 
         var (prvalueOrder, _, prvalueModel) = FindMethod(compilation, "PlannerCases", "OrderPrvaluePointerArrow");
@@ -1191,12 +1191,12 @@ public class ReceiverPlannerTests
             reportFailure: null,
             new StandardCppDialect(),
             out _);
-        var prvalueBodyIndex = prvalueText.IndexOf("__gsharp_fn_ReceiverPlannerFixture__PlannerCases__OrderPrvaluePointerArrow(",
+        var prvalueBodyIndex = prvalueText.IndexOf("__curius_fn_ReceiverPlannerFixture__PlannerCases__OrderPrvaluePointerArrow(",
             StringComparison.Ordinal);
         Assert.True(prvalueBodyIndex >= 0);
-        Assert.Equal(-1, prvalueText.IndexOf("__gsharp_temp_mutable_address", prvalueBodyIndex, StringComparison.Ordinal));
-        Assert.Contains("auto __gsharp_seq_0 = __gsharp_fn_", prvalueText, StringComparison.Ordinal);
-        Assert.Contains("(__gsharp_seq_0,__gsharp_seq_1)", prvalueText, StringComparison.Ordinal);
+        Assert.Equal(-1, prvalueText.IndexOf("__curius_temp_mutable_address", prvalueBodyIndex, StringComparison.Ordinal));
+        Assert.Contains("auto __curius_seq_0 = __curius_fn_", prvalueText, StringComparison.Ordinal);
+        Assert.Contains("(__curius_seq_0,__curius_seq_1)", prvalueText, StringComparison.Ordinal);
 
         var (reassignOrder, _, reassignModel) = FindMethod(compilation, "PlannerCases", "OrderPointerReassignArrow");
         var reassignText = MethodTranspiler.GenerateCudaSource(
@@ -1204,13 +1204,13 @@ public class ReceiverPlannerTests
             reportFailure: null,
             new StandardCppDialect(),
             out _);
-        var reassignBodyIndex = reassignText.IndexOf("__gsharp_fn_ReceiverPlannerFixture__PlannerCases__OrderPointerReassignArrow(",
+        var reassignBodyIndex = reassignText.IndexOf("__curius_fn_ReceiverPlannerFixture__PlannerCases__OrderPointerReassignArrow(",
             StringComparison.Ordinal);
         Assert.True(reassignBodyIndex >= 0);
-        Assert.Equal(-1, reassignText.IndexOf("__gsharp_temp_mutable_address", reassignBodyIndex, StringComparison.Ordinal));
-        Assert.Contains("auto __gsharp_seq_0 = ", reassignText, StringComparison.Ordinal);
-        Assert.DoesNotContain("auto&& __gsharp_seq_0", reassignText, StringComparison.Ordinal);
-        Assert.Contains("(__gsharp_seq_0,__gsharp_seq_1)", reassignText, StringComparison.Ordinal);
+        Assert.Equal(-1, reassignText.IndexOf("__curius_temp_mutable_address", reassignBodyIndex, StringComparison.Ordinal));
+        Assert.Contains("auto __curius_seq_0 = ", reassignText, StringComparison.Ordinal);
+        Assert.DoesNotContain("auto&& __curius_seq_0", reassignText, StringComparison.Ordinal);
+        Assert.Contains("(__curius_seq_0,__curius_seq_1)", reassignText, StringComparison.Ordinal);
 
         var ptrHolderType = compilation.GetTypeByMetadataName("ReceiverPlannerFixture.PlannerPtrHolder")
                             ?? throw new InvalidOperationException("PlannerPtrHolder not found.");
@@ -1219,24 +1219,24 @@ public class ReceiverPlannerTests
             ptrHolderType, compilation.GetSemanticModel(ptrTree), new StandardCppDialect(), _ => { });
         var ptrPart = Assert.Single(ptrCollector.Discovered, static p => p.Type.Name == "PlannerPtrHolder");
         Assert.False(ptrPart.Failed);
-        Assert.Contains("__gsharp_mb_ConstGetterPtrNonReadOnly() const", ptrPart.Text, StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_temp_mutable_address", ptrPart.Text, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_fn_ReceiverPlannerFixture__PlannerStruct__NonReadonlyPure(__gsharp_mb_Ptr)",
+        Assert.Contains("__curius_mb_ConstGetterPtrNonReadOnly() const", ptrPart.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_temp_mutable_address", ptrPart.Text, StringComparison.Ordinal);
+        Assert.Contains("__curius_fn_ReceiverPlannerFixture__PlannerStruct__NonReadonlyPure(__curius_mb_Ptr)",
             ptrPart.Text, StringComparison.Ordinal);
 
         var (_, helperSym, _) = FindMethod(compilation, "PlannerCases", "WriteThroughPointerHelper");
-        Assert.Equal(Kassyi.GSharp.Compiler.Analysis.DeviceFunctionEffect.Memory,
-            Kassyi.GSharp.Compiler.Analysis.DeviceFunctionEffects.Classify(helperSym, compilation));
+        Assert.Equal(Kassyi.Curius.Compiler.Analysis.DeviceFunctionEffect.Memory,
+            Kassyi.Curius.Compiler.Analysis.DeviceFunctionEffects.Classify(helperSym, compilation));
 
         var (aliasOrder, _, aliasModel) = FindMethod(compilation, "PlannerCases", "OrderPointerWriteBeforeDereference");
         var aliasBinary = Assert.IsType<BinaryExpressionSyntax>(aliasOrder.ExpressionBody?.Expression);
-        Assert.True(Kassyi.GSharp.Compiler.Analysis.ExpressionEffects.Of(aliasBinary.Left, aliasModel).Writes.Memory);
+        Assert.True(Kassyi.Curius.Compiler.Analysis.ExpressionEffects.Of(aliasBinary.Left, aliasModel).Writes.Memory);
         var aliasText = MethodTranspiler.GenerateCudaSource(
             MethodEmissionPlan.Create(aliasOrder, aliasModel, isKernel: false),
             reportFailure: null,
             new StandardCppDialect(),
             out _);
-        Assert.Contains("__gsharp_seq_0 = __gsharp_fn_ReceiverPlannerFixture__PlannerStruct__Mutate(",
+        Assert.Contains("__curius_seq_0 = __curius_fn_ReceiverPlannerFixture__PlannerStruct__Mutate(",
             aliasText, StringComparison.Ordinal);
     }
 
@@ -1253,7 +1253,7 @@ public class ReceiverPlannerTests
 
         var spilledExpression = SyntaxFactory.MemberAccessExpression(
             SyntaxKind.SimpleMemberAccessExpression,
-            SyntaxFactory.IdentifierName("__gsharp_arg_temp_0"),
+            SyntaxFactory.IdentifierName("__curius_arg_temp_0"),
             SyntaxFactory.IdentifierName("Mutate"));
         var rewrittenCall = call
             .WithExpression(spilledExpression)
@@ -1271,6 +1271,6 @@ public class ReceiverPlannerTests
         Assert.Equal(ReceiverForm.Copy, plan.Form);
         Assert.False(plan.IsSelf);
         var receiverIdentifier = Assert.IsType<IdentifierNameSyntax>(plan.Expression);
-        Assert.Equal("__gsharp_arg_temp_0", receiverIdentifier.Identifier.ValueText);
+        Assert.Equal("__curius_arg_temp_0", receiverIdentifier.Identifier.ValueText);
     }
 }

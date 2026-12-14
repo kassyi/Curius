@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Prevents inlining (<c>__noinline__</c>) of the annotated device function in the transpiled CUDA C++ code.

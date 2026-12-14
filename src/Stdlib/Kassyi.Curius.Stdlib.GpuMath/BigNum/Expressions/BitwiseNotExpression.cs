@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // ~a: every bit of the words of a is inverted; the width of a defines the value
 internal class BitwiseNotExpression(IGpuBigUIntExpression left)

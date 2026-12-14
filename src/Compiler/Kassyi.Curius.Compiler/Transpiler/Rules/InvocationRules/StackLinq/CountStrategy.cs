@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.GSharpInternalNames.StackLinq;
+using static Kassyi.Curius.Compiler.CuriusInternalNames.StackLinq;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
 
 internal sealed class CountStrategy : IStackLinqTerminalStrategy
 {

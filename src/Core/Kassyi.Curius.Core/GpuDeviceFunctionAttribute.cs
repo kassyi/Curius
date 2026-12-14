@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Marks a C# method as a callable GPU device function (<c>__device__</c>) accessible from within GPU kernels.

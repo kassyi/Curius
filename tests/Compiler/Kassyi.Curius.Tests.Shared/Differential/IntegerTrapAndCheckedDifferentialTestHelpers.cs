@@ -1,7 +1,7 @@
 #nullable enable
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Shared test constants, boundary value arrays, and naming utilities for integer trap and checked differential tests.

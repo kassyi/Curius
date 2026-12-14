@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles <c>sizeof(T)</c> of a built-in type, which C# defines as a constant, into the literal of its value
 /// (<c>sizeof(int)</c> is <c>4</c>). Any other <c>sizeof</c> (a struct, <c>nint</c>) needs a layout that C# decides at
-/// run time and is GSH0003.
+/// run time and is CURI0003.
 /// </summary>
 public sealed class SizeOfExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<SizeOfExpressionSyntax>
 {
@@ -19,7 +19,7 @@ public sealed class SizeOfExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
-        context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
         context.Visitor.AppendUnsupportedPlaceholder(node);
     }
 }

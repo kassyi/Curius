@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// The device stage of <see cref="FermatAlgorithm"/>, <c>E &gt;= 32</c>: residues of <c>L</c> words in buffers this
@@ -231,7 +231,7 @@ internal sealed class QuadraticDeviceModulus : ISquaringModulus
 
         try
         {
-            // Written out (not '?.') so that the ownership analyzer (GSH0022) sees the calls.
+            // Written out (not '?.') so that the ownership analyzer (CURI0022) sees the calls.
             if (_multiplyScratch != null)
             {
                 _multiplyScratch.Dispose();

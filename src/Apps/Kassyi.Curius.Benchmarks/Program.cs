@@ -1,18 +1,18 @@
 using System.Globalization;
 using BenchmarkDotNet.Running;
-using Henicos.Benchmarks.Comparison;
-using Henicos.Benchmarks.ComputeBenchmarks;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Benchmarks.Comparison;
+using Kassyi.Curius.Benchmarks.ComputeBenchmarks;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 /// <summary>
-/// Console application entry point and command-line dispatcher for the Henicos Pi benchmark suite.
+/// Console application entry point and command-line dispatcher for the Curius Pi benchmark suite.
 /// </summary>
 internal class Program
 {
     private const string UsageText = """
-        Henicos.Benchmarks - High-Performance GPU & CPU Number Theory Suite
+        Kassyi.Curius.Benchmarks - High-Performance GPU & CPU Number Theory Suite
 
         Usage: dotnet run -c Release -- <command> [options]
 
@@ -394,7 +394,7 @@ internal class Program
 
     private static int RunCpuPi(string[] args)
     {
-        Logger<Program>.Info("Henicos.Benchmarks - Chudnovsky Binary Splitting (CPU Baseline)");
+        Logger<Program>.Info("Kassyi.Curius.Benchmarks - Chudnovsky Binary Splitting (CPU Baseline)");
 
         var digits = args.Length > 0 ? ParseDigits(args[0]) : 10000;
 

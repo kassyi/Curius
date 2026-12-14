@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// Runs a test that raises a real GPU fault in a child process, only when <see cref="CudaTrapGate.IsEnabled"/>, paced

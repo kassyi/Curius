@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Resolves declaration and reference identities (<see cref="DeclarationKey"/>) and reads the copy (region) ordinal
@@ -11,7 +11,7 @@ public static class LoweringIdentity
     /// <see cref="LabeledStatementSyntax"/>, <see cref="ParameterSyntax"/>, <see cref="SingleVariableDesignationSyntax"/>,
     /// <see cref="ForEachStatementSyntax"/>, <see cref="LocalFunctionStatementSyntax"/>, or
     /// <see cref="CatchDeclarationSyntax"/>), or for a <see cref="SimpleNameSyntax"/> that lowering synthesized with a
-    /// declarator's span (the member name of a hoisted local's initialization, <c>__gsharp_ctx-&gt;x = …</c>).
+    /// declarator's span (the member name of a hoisted local's initialization, <c>__curius_ctx-&gt;x = …</c>).
     /// </summary>
     public static DeclarationKey ForDeclaration(SyntaxNode declaration, SemanticModel? model)
     {
@@ -58,11 +58,11 @@ public static class LoweringIdentity
     }
 
     /// <summary>
-    /// Whether <paramref name="labeled"/> is a label that lowering added (<c>__gsharp_</c>): GSH0055 rejects <c>__</c> in
+    /// Whether <paramref name="labeled"/> is a label that lowering added (<c>__curius_</c>): CURI0055 rejects <c>__</c> in
     /// user identifiers, so the prefix tells the two kinds apart.
     /// </summary>
     internal static bool IsLoweringLabel(LabeledStatementSyntax labeled) =>
-        labeled.Identifier.ValueText.StartsWith(GSharpInternalNames.Lowering.LabelPrefix, StringComparison.Ordinal);
+        labeled.Identifier.ValueText.StartsWith(CuriusInternalNames.Lowering.LabelPrefix, StringComparison.Ordinal);
 
     /// <summary>
     /// Counts the labels of each name that <paramref name="body"/> declares, nested ones included, and lowering's own

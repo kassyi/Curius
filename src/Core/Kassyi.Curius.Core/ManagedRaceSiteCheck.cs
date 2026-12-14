@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Whether the race detector of the managed path checks an access site (<see cref="ManagedRaceSite.Check"/>). For

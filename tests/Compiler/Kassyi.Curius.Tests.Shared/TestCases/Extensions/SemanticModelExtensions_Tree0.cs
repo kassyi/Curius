@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Extensions;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Extensions;
 
 public static class TreeZeroConsumer
 {

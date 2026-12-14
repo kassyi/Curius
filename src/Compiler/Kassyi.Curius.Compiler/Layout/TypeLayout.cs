@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>Byte size and alignment of a type.</summary>
 /// <param name="Size">The size in bytes.</param>

@@ -1,7 +1,7 @@
 #nullable enable
 using System.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Plans the split of every GPU method and emitted struct member of the generator snapshot inputs and of every kernel

@@ -1,11 +1,11 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Lowering;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 [Category(TestCategory.Compiler)]
 public class SwitchJoinPlannerTests

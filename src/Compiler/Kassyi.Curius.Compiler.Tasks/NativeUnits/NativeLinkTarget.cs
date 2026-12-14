@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.NativeUnits;
+namespace Kassyi.Curius.Compiler.Tasks.NativeUnits;
 
 /// <summary>One native module of one architecture, linked from the objects of its planned units.</summary>
 /// <param name="Arch">The target architecture.</param>

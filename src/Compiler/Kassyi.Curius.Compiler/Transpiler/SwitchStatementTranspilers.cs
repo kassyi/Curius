@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Transpiles the switch statement and its sections to CUDA C++.</summary>
 internal static class SwitchStatementTranspilers

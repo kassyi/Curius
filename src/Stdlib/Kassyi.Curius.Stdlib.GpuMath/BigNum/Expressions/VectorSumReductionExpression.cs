@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // The sum of up to Capacity elements of b bits has at most b + ceil(log2 Capacity) bits (.NET Enumerable.Sum of
 // BigInteger cannot overflow either); the result has the words of that bound, which the accumulator (one word more

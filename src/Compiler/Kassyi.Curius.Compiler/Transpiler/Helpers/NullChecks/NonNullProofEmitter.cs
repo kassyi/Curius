@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 
 /// <summary>
 /// Reports transpiler diagnostics for <see cref="NonNullProof"/> boundaries (#1409).
@@ -6,7 +6,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
 internal static class NonNullProofEmitter
 {
     /// <summary>
-    /// Records a failure (GSH0003) when <paramref name="reference"/> names <paramref name="method"/> without calling it
+    /// Records a failure (CURI0003) when <paramref name="reference"/> names <paramref name="method"/> without calling it
     /// (a method group) and a call of the method checks its arguments: a call through a delegate cannot check them, and
     /// the method reads them without a check.
     /// </summary>
@@ -18,7 +18,7 @@ internal static class NonNullProofEmitter
             CppNameResolver.IsEmittedDeviceFunction(method, context.Emitter.Dialect) &&
             NonNullProof.ChecksArguments(method))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, reference, NonNullProof.PassedAsDelegate);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, reference, NonNullProof.PassedAsDelegate);
         }
     }
 }

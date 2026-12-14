@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// The expected files of the IR corpus tests (<c>&lt;name&gt;.expected.txt</c> or <c>&lt;name&gt;.expected.yml</c>
@@ -32,7 +32,7 @@ internal static class IrExpectedFiles
     /// </summary>
     public static void AssertMatches(string expectedFile, string actual, ITestOutputHelper output)
     {
-        var expectedPath = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "Transpiler",
+        var expectedPath = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Transpiler",
             "Ir", expectedFile);
         var expected = File.Exists(expectedPath) ? string.Join("\n", File.ReadAllLines(expectedPath)) + "\n" : "";
         if (expected != actual)

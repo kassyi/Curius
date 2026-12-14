@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public struct OverloadCtx
 {
@@ -98,7 +98,7 @@ public readonly ref struct OneWayRef
 
 public static partial class OperatorMacroOverloadKernels
 {
-    // GSH0003: no overload of NoOverloadOps.Shift takes (OverloadValue, OverloadValue, int)
+    // CURI0003: no overload of NoOverloadOps.Shift takes (OverloadValue, OverloadValue, int)
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void NoOverloadKernel(uint[] input, uint[] output)
@@ -109,7 +109,7 @@ public static partial class OperatorMacroOverloadKernels
         r = x << 3;
     }
 
-    // GSH0003: AmbiguousOps.Add is ambiguous; a context in scope does not decide it
+    // CURI0003: AmbiguousOps.Add is ambiguous; a context in scope does not decide it
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void AmbiguousKernel(uint[] left, uint[] right, uint[] output)
@@ -121,7 +121,7 @@ public static partial class OperatorMacroOverloadKernels
         c = a + b;
     }
 
-    // GSH0003: the ref result parameter of RefResultOps.Add needs a uint[], not an OverloadRef
+    // CURI0003: the ref result parameter of RefResultOps.Add needs a uint[], not an OverloadRef
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void RefResultKernel(uint[] left, uint[] right, uint[] output)
@@ -132,7 +132,7 @@ public static partial class OperatorMacroOverloadKernels
         c = a - b;
     }
 
-    // GSH0003: TargetOps.Add takes the operator's own types, but raw is a uint[], which does not convert to OneWayRef
+    // CURI0003: TargetOps.Add takes the operator's own types, but raw is a uint[], which does not convert to OneWayRef
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void TargetKernel(uint[] left, uint[] right, uint[] output)
@@ -235,7 +235,7 @@ public readonly ref struct ConversionValue
 
 public static partial class OperatorMacroOverloadKernels
 {
-    // GSH0003: ShlOps.Shl is ambiguous between the long and the ShiftCount overloads
+    // CURI0003: ShlOps.Shl is ambiguous between the long and the ShiftCount overloads
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void BuiltInAgainstUserDefinedKernel(uint[] input, uint[] output)
@@ -245,7 +245,7 @@ public static partial class OperatorMacroOverloadKernels
         r = x << 3;
     }
 
-    // GSH0003: MutualOps.Add is ambiguous; uint[] and MutualRef convert to each other
+    // CURI0003: MutualOps.Add is ambiguous; uint[] and MutualRef convert to each other
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void MutualConversionKernel(uint[] left, uint[] right, uint[] output)
@@ -256,7 +256,7 @@ public static partial class OperatorMacroOverloadKernels
         c = a + b;
     }
 
-    // GSH0003: the 'in' and the 'ref readonly' parameter need a uint[], not a ConversionValue
+    // CURI0003: the 'in' and the 'ref readonly' parameter need a uint[], not a ConversionValue
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void ReadOnlyReferenceKernel(uint[] left, uint[] right, uint[] output)

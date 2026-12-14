@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Bodies;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// The route shape of a C++ dialect: the only place in the C++ backend folder that inspects dialect capability flags

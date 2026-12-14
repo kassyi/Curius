@@ -2,23 +2,23 @@
 {
     public void LoweredMethod()
 {
-    switch (__gsharp_state)
+    switch (__curius_state)
     {
         case 0:
         {
-            __gsharp_ctx->sum = 0;
+            __curius_ctx->sum = 0;
             Gpu.ForUnroll(0, 3, iter =>
             {
-                __gsharp_ctx->sum += iter;
+                __curius_ctx->sum += iter;
             });
-            __gsharp_yielded_for_block_barrier = true;
-            __gsharp_state = 1;
+            __curius_yielded_for_block_barrier = true;
+            __curius_state = 1;
             return;
         }
 
         case 1:
         {
-            __gsharp_state = -1;
+            __curius_state = -1;
             return;
         }
     }

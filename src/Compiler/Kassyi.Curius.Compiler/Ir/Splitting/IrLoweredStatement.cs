@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// One statement with its split plan applied (<see cref="IrSpillRewriter"/>): the statements that evaluate what C#

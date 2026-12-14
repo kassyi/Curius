@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// The host launch ABI of one <c>[GpuKernel]</c>: everything the launch wrappers need from the kernel's symbol, as
@@ -85,14 +85,14 @@ internal readonly record struct KernelHostModel
     /// <summary>The <c>global::</c>-qualified name of the class that declares the kernel, for qualifying sibling members.</summary>
     public string ClassQualifiedName { get; init; }
 
-    /// <summary>Whether any parameter uses a reserved launch option parameter name (GSH0106), so the wrapper is left out.</summary>
+    /// <summary>Whether any parameter uses a reserved launch option parameter name (CURI0106), so the wrapper is left out.</summary>
     public bool HasReservedLaunchParameterName { get; init; }
 
     /// <summary>
-    /// Why the launcher cannot be generated (GSH0108: a field type that the kernel's class cannot name), as the message
+    /// Why the launcher cannot be generated (CURI0108: a field type that the kernel's class cannot name), as the message
     /// of the exception that the <c>Launch</c> method written in its place throws; <see langword="null"/> otherwise.
     /// No struct marshaling or layout guard is written for the kernel, so that the generated C# compiles and the build
-    /// shows the analyzer's GSH0108.
+    /// shows the analyzer's CURI0108.
     /// </summary>
     public string? LauncherUnavailableReason { get; init; }
 
@@ -104,13 +104,13 @@ internal readonly record struct KernelHostModel
 
     /// <summary>
     /// For <see cref="ManagedKernelMode.Unavailable"/>, the message of the exception that the managed launch throws
-    /// (GSH0119); <see langword="null"/> otherwise.
+    /// (CURI0119); <see langword="null"/> otherwise.
     /// </summary>
     public string? ManagedUnavailableReason { get; init; }
 
     /// <summary>
     /// Whether the kernel can run on one OS stack per GPU thread under the managed stack model; set only under
-    /// <c>GSharpManagedBarrierModel=Stack</c>, when its stack form is attached
+    /// <c>CuriusManagedBarrierModel=Stack</c>, when its stack form is attached
     /// (<see cref="ManagedStackFormCollector"/>).
     /// </summary>
     public bool SupportsManagedStack { get; init; }
@@ -154,7 +154,7 @@ internal readonly record struct KernelHostModel
     /// <summary>The parameter types of the kernel's own method as C# compares overloads.</summary>
     public string OwnParameterTypes { get; init; }
 
-    /// <summary><c>Name(type, type)</c>, for the GSH0059 message.</summary>
+    /// <summary><c>Name(type, type)</c>, for the CURI0059 message.</summary>
     public string DisplaySignature { get; init; }
 
     public EquatableArray<KernelParameterShape> Parameters { get; init; }
@@ -214,13 +214,13 @@ internal readonly record struct KernelHostModel
             Name = kernel.Name,
             OverloadOrdinal = GlobalCppNames.GetOverloadOrdinal(kernel),
             KernelName = GlobalCppNames.GetKernelName(kernel),
-            ContextName = GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.Kernel.ContextPrefix, kernel),
-            StateMachineName = GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.Kernel.StateMachinePrefix, kernel),
-            StackFormName = GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.StackModel.MethodPrefix, kernel),
-            LaunchExportName = GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.Kernel.LaunchExportPrefix, kernel),
+            ContextName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.Kernel.ContextPrefix, kernel),
+            StateMachineName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.Kernel.StateMachinePrefix, kernel),
+            StackFormName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.StackModel.MethodPrefix, kernel),
+            LaunchExportName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.Kernel.LaunchExportPrefix, kernel),
             LauncherAccessibility = GeneratedMemberAccessibility.OfSignature(kernel).ChooseIn(kernel.ContainingType),
             WarmupRelayName =
-                GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.Launcher.WarmupRelayPrefix, kernel),
+                GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.Launcher.WarmupRelayPrefix, kernel),
             ReturnTypeName = kernel.ReturnType.SpecialType == SpecialType.System_Void
                 ? null
                 : kernel.ReturnType.GetFullyQualifiedCsharpName(),
@@ -266,15 +266,15 @@ internal readonly record struct KernelHostModel
         };
     }
 
-    // <kernel> cannot be launched: the type '<T>' of field '<path>' is not accessible from '<class>' (GSH0108).
+    // <kernel> cannot be launched: the type '<T>' of field '<path>' is not accessible from '<class>' (CURI0108).
     private static string FormatUnavailableReason(IMethodSymbol kernel, InaccessibleFieldType found) =>
         $"{kernel.Name} cannot be launched: the type '{TypeLayoutCalculator.FormatTypeName(found.FieldType)}' " +
         "of field " +
         $"'{found.FieldPath}' is not accessible from '{TypeLayoutCalculator.FormatTypeName(kernel.ContainingType)}' " +
-        $"({GSharpDiagnostics.StructFieldTypeInaccessibleToLauncher.Id}).";
+        $"({CuriusDiagnostics.StructFieldTypeInaccessibleToLauncher.Id}).";
 
     // The copy of a kernel that names a file-local type, or whose copy needs a body that does, cannot be written: the
-    // user's method runs when no copy is needed, and the managed launch throws otherwise (GSH0119)
+    // user's method runs when no copy is needed, and the managed launch throws otherwise (CURI0119)
     private static (ManagedKernelMode Mode, string? Reason) PlanManagedMode(IMethodSymbol kernel,
         SemanticModel? model)
     {
@@ -283,22 +283,22 @@ internal readonly record struct KernelHostModel
             return (ManagedKernelMode.Copy, null);
         }
 
-        // An async kernel has no copy (GSH0046, AsyncDefinitions)
+        // An async kernel has no copy (CURI0046, AsyncDefinitions)
         if (AsyncDefinitions.IsLeftOut(kernel, model.Compilation))
         {
             return (ManagedKernelMode.Unavailable,
                 $"{kernel.Name} cannot run on the managed path of the CPU dialect: an async kernel is not supported " +
-                $"({GSharpDiagnostics.AsyncYieldInKernelProhibited.Id}).");
+                $"({CuriusDiagnostics.AsyncYieldInKernelProhibited.Id}).");
         }
 
         if (FileLocalNames.FindBlock(kernel, model.Compilation) is { } block)
         {
             // <kernel> cannot run on the managed path of the CPU dialect: it needs a copy of '<method>', which names
-            // the file-local type '<T>' (GSH0119).
+            // the file-local type '<T>' (CURI0119).
             return (ManagedKernelMode.Unavailable,
                 $"{kernel.Name} cannot run on the managed path of the CPU dialect: it needs a copy of " +
                 $"'{FileLocalNames.FormatMethod(block.Body)}' ({block.Reason}), which names the file-local type " +
-                $"'{TypeLayoutCalculator.FormatTypeName(block.Type)}' ({GSharpDiagnostics.FileLocalTypeInManagedCopy.Id}).");
+                $"'{TypeLayoutCalculator.FormatTypeName(block.Type)}' ({CuriusDiagnostics.FileLocalTypeInManagedCopy.Id}).");
         }
 
         return FileLocalNames.FindOwnName(kernel, model.Compilation) is null

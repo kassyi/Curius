@@ -1,12 +1,12 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public partial class DeviceErrorExitTests
 {
@@ -26,7 +26,7 @@ public partial class DeviceErrorExitTests
             DeviceErrorExitKernels.LaunchMBarrierFailKernel(keys, result, blockDimX: (uint)keys.Length)));
         var ex = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
-        Assert.Equal("(5,0,0)", ex.Data["GSharp.ThreadIndex"]);
+        Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
         Assert.Null(ex.InnerException);
         // Every thread waits at the mbarrier before it writes, so none writes
         Assert.All(result, static value => Assert.Equal(Untouched, value));
@@ -48,11 +48,11 @@ public partial class DeviceErrorExitTests
         }
 
         // The module's pointers to the records, as a failed allocation leaves them
-        var module = Kassyi.GSharp.Generated.GSharpModuleContext_Kassyi_x00002eGSharp_x00002eTests_x00002eCuda
+        var module = Kassyi.Curius.Generated.CuriusModuleContext_Kassyi_x00002eCurius_x00002eTests_x00002eCuda
             .GetOrLoadModule();
         using (new GpuKernelLoader.CudaContextScope())
         {
-            foreach (var name in (ReadOnlySpan<string>)["__gsharp_error_slot", "__gsharp_launch_errors"])
+            foreach (var name in (ReadOnlySpan<string>)["__curius_error_slot", "__curius_launch_errors"])
             {
                 CudaException.ThrowIfError(CudaDriverApi.cuModuleGetGlobal_v2(out var global, out _, module, name));
                 ulong none = 0;

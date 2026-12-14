@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 /// <summary>
 /// Parses one nvcc, ptxas, MSVC or GCC / Clang warning line into its file, location, code and message.

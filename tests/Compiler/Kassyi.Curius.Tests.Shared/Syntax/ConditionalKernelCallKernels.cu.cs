@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // A [GpuKernel] method can carry [Conditional] too: C# removes a call of it from a kernel when the symbol is not
 // defined, as it does for a device function. CONDITIONAL_CALL_NEVER_DEFINED is defined nowhere

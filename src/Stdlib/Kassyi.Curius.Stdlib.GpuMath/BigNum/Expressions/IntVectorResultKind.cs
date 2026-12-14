@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>An integer result: the target holds the values, the signs stay in the node's cache.</summary>
 internal readonly struct IntVectorResultKind
@@ -56,8 +56,8 @@ internal readonly struct IntVectorResultKind
             output.Signs.ToProxy(),
             input.Values.ToProxy(),
             input.Signs.ToProxy(),
-            new GSharpArrayProxy(predicates, input.Length),
-            new GSharpArrayProxy(scan, input.Length),
+            new CuriusArrayProxy(predicates, input.Length),
+            new CuriusArrayProxy(scan, input.Length),
             input.Length,
             input.WordsPerElement,
             count.ToScanContext(),

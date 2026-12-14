@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// The syntax of one statement of the prepared body by the span of the source it stands for, so that a node of the IR

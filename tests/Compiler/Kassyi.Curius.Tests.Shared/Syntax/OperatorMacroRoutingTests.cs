@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// The kernels of <see cref="OperatorMacroRoutingKernels"/> on the native target (CPU or CUDA), whose values the managed

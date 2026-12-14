@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
+using Kassyi.Curius.Compiler.NativeApi;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public partial class DiagnosticParityTests : TranspilerTestBase
@@ -96,12 +96,12 @@ public partial class DiagnosticParityTests : TranspilerTestBase
             byId[diag.Id] = diag;
         }
 
-        // Bidirectional check between GSharpDiagnostics descriptor fields (via Roslyn symbols) and diagnostics.yml
-        var gsharpDiagnosticsSymbol = RoslynTestUtility.BaseCompilation
-            .GetTypeByMetadataName("Kassyi.GSharp.Compiler.Diagnostics.GSharpDiagnostics");
-        Assert.NotNull(gsharpDiagnosticsSymbol);
+        // Bidirectional check between CuriusDiagnostics descriptor fields (via Roslyn symbols) and diagnostics.yml
+        var curiusDiagnosticsSymbol = RoslynTestUtility.BaseCompilation
+            .GetTypeByMetadataName("Kassyi.Curius.Compiler.Diagnostics.CuriusDiagnostics");
+        Assert.NotNull(curiusDiagnosticsSymbol);
 
-        var descriptorFieldNames = gsharpDiagnosticsSymbol.GetMembers()
+        var descriptorFieldNames = curiusDiagnosticsSymbol.GetMembers()
             .OfType<IFieldSymbol>()
             .Where(f => f.IsStatic && f.Type.Name == nameof(DiagnosticDescriptor))
             .Select(f => f.Name)
@@ -135,11 +135,11 @@ public partial class DiagnosticParityTests : TranspilerTestBase
     [InlineData("Analyzers/UnrollHintSadPath.cs")]
     public async Task AnalyzerAndTranspiler_ReportMatchingDiagnosticIdsSeveritiesAndSpans(string relativeTestCasePath)
     {
-        string fullPath = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "TestCases", relativeTestCasePath);
+        string fullPath = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases", relativeTestCasePath);
         string source = await File.ReadAllTextAsync(fullPath);
 
         var analyzerDiagnostics = (await GeneratorTestRunner.GetAnalyzerDiagnosticsAsync(source, new GpuKernelAnalyzer()))
-            .Where(d => d.Id.StartsWith("GSH", StringComparison.Ordinal) && d.Id != GSharpDiagnostics.KernelClassMustBePartial.Id)
+            .Where(d => d.Id.StartsWith("CURI", StringComparison.Ordinal) && d.Id != CuriusDiagnostics.KernelClassMustBePartial.Id)
             .OrderBy(d => d.Location.SourceSpan.Start)
             .ThenBy(d => d.Id)
             .ToList();
@@ -165,13 +165,13 @@ public partial class DiagnosticParityTests : TranspilerTestBase
             }
 
             // GetAnalyzerDiagnosticsAsync gives the analyzer the CUDA dialect
-            var validationContext = new ValidationContext(model, methodSymbol, walkerDiagnostics.Add, new GSharpCudaDialect());
+            var validationContext = new ValidationContext(model, methodSymbol, walkerDiagnostics.Add, new CuriusCudaDialect());
             using var walker = GpuKernelValidationWalker.Rent(validationContext);
             walker.Visit(methodDecl);
         }
 
         var transpilerValidationDiagnostics = walkerDiagnostics
-            .Where(d => d.Id.StartsWith("GSH", StringComparison.Ordinal))
+            .Where(d => d.Id.StartsWith("CURI", StringComparison.Ordinal))
             .OrderBy(d => d.Location.SourceSpan.Start)
             .ThenBy(d => d.Id)
             .ToList();
@@ -198,10 +198,10 @@ public partial class DiagnosticParityTests : TranspilerTestBase
     {
         const string Yaml = """
             - name: A
-              id: GSH0001
+              id: CURI0001
               title: First
             - name: KernelParameterSpaceExceeded
-              id: GSH0064
+              id: CURI0064
               title: B
               name: UserDefinedOperatorNotSupported
             """;
@@ -228,9 +228,9 @@ public partial class DiagnosticParityTests : TranspilerTestBase
     [Scenario(TestScenario.Boundary)]
     public void FindOutOfOrderIds_AllowsGapsAndReportsDescendingPair()
     {
-        var violations = FindOutOfOrderIds(["GSH0001", "GSH0003", "GSH0064", "GSH0060", "SLQ0001"]);
+        var violations = FindOutOfOrderIds(["CURI0001", "CURI0003", "CURI0064", "CURI0060", "SLQ0001"]);
 
-        Assert.Equal(["GSH0064 is followed by GSH0060"], violations);
+        Assert.Equal(["CURI0064 is followed by CURI0060"], violations);
     }
 
     private static List<string> FindOutOfOrderIds(IEnumerable<string> ids)
@@ -252,7 +252,7 @@ public partial class DiagnosticParityTests : TranspilerTestBase
         return violations;
     }
 
-    [GeneratedRegex(@"^[A-Z]{3}\d{4}$")]
+    [GeneratedRegex(@"^[A-Z]{3,4}\d{4}$")]
     private static partial Regex DiagnosticIdRegex();
 }
 

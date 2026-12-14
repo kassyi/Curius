@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>The token sequence of a body after <see cref="BodyNormalizer"/>, and how many tokens it has.</summary>
 /// <param name="Shape">The key of the token sequence (a SHA-256 hash, see <see cref="ShapeHasher"/>): parameter and local names replaced by <c>$0</c>, <c>$1</c>, ... before hashing.</param>

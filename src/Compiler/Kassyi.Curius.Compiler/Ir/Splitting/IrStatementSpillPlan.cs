@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>What the split pass does before one statement that holds a split.</summary>
 /// <param name="statement">The statement.</param>

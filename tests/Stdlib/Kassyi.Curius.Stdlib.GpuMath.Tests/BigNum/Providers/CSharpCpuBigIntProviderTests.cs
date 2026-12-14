@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class CSharpCpuBigIntProviderTests : IDisposable
@@ -10,7 +10,7 @@ public class CSharpCpuBigIntProviderTests : IDisposable
     public CSharpCpuBigIntProviderTests()
     {
         GpuKernelLoader.ForceCpuFallback = true;
-        _workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        _workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         _provider = CSharpCpuBigIntProvider.Instance;
     }
 

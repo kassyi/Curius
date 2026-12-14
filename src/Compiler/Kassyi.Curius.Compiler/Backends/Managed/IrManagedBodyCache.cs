@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Bodies;
 
-namespace Kassyi.GSharp.Compiler.Backends.Managed;
+namespace Kassyi.Curius.Compiler.Backends.Managed;
 
 /// <summary>Caches the <see cref="IrManagedBodyResult"/> of a method, lowered on the first request.</summary>
 internal sealed class IrManagedBodyCache

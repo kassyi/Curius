@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Cpu.Generator;
+namespace Kassyi.Curius.Tests.Cpu.Generator;
 
 /// <summary>
 /// Suspending instance <c>[GpuDeviceFunction]</c> methods of a partial struct must not emit invalid <c>static</c>
-/// managed state machines (<c>CS0120</c>) in any configuration, and must still report <c>GSH0066</c> once per
+/// managed state machines (<c>CS0120</c>) in any configuration, and must still report <c>CURI0066</c> once per
 /// suspending method at the method identifier even when the analyzer is disabled.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -19,7 +19,7 @@ namespace Kassyi.GSharp.Tests.Cpu.Generator;
 public class InstanceDeviceFunctionStateMachineTests
 {
     private const string Source = """
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
 
         namespace InstanceBarrierShape;
 
@@ -86,15 +86,15 @@ public class InstanceDeviceFunctionStateMachineTests
     public static TheoryData<string, string?, string?> Configurations() => new()
     {
         { "Cpu", null, null },
-        { "Cpu", "build_property.GSharpManagedBarrierModel", "Stack" },
-        { "Cpu", "build_property.GSharpNativeBarrierModel", "Stack" },
+        { "Cpu", "build_property.CuriusManagedBarrierModel", "Stack" },
+        { "Cpu", "build_property.CuriusNativeBarrierModel", "Stack" },
         { "Cuda", null, null },
     };
 
     [Theory]
     [MemberData(nameof(Configurations))]
     [Scenario(TestScenario.SadPath)]
-    public void SuspendingInstanceMethodsOnPartialStruct_GeneratorRun_EmitsNoStateMachineOrCSharpErrorsAndReportsGsh0066OncePerMethod(
+    public void SuspendingInstanceMethodsOnPartialStruct_GeneratorRun_EmitsNoStateMachineOrCSharpErrorsAndReportsCuri0066OncePerMethod(
         string dialect,
         string? optionKey,
         string? optionValue)
@@ -124,11 +124,11 @@ public class InstanceDeviceFunctionStateMachineTests
             var root = tree.GetRoot();
             Assert.DoesNotContain(
                 root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>(),
-                static type => type.Identifier.ValueText.StartsWith("__gsharp_frame_", StringComparison.Ordinal));
+                static type => type.Identifier.ValueText.StartsWith("__curius_frame_", StringComparison.Ordinal));
             Assert.DoesNotContain(
                 root.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 static method =>
-                    method.Identifier.ValueText.StartsWith("__gsharp_statemachine_", StringComparison.Ordinal) &&
+                    method.Identifier.ValueText.StartsWith("__curius_statemachine_", StringComparison.Ordinal) &&
                     method.Identifier.ValueText.Contains("PartialStructInstanceBarrier__", StringComparison.Ordinal));
         }
 
@@ -141,11 +141,11 @@ public class InstanceDeviceFunctionStateMachineTests
 
         Assert.Equal(
             [
-                ("(10,17): GSH0066", false),
-                ("(13,25): GSH0066", false),
-                ("(16,17): GSH0066", false),
-                ("(22,17): GSH0066", false),
-                ("(28,25): GSH0066", false),
+                ("(10,17): CURI0066", false),
+                ("(13,25): CURI0066", false),
+                ("(16,17): CURI0066", false),
+                ("(22,17): CURI0066", false),
+                ("(28,25): CURI0066", false),
             ],
             stated);
 
@@ -153,20 +153,20 @@ public class InstanceDeviceFunctionStateMachineTests
             "\n",
             output.SyntaxTrees.Skip(compilation.SyntaxTrees.Length).Select(static t => t.GetText().ToString()));
         Assert.Contains(GpuCodeConstraints.InstanceSuspendingReason, generatedText, StringComparison.Ordinal);
-        Assert.DoesNotContain(GSharpDiagnostics.UnsupportedSyntax.Id, generatedText, StringComparison.Ordinal);
+        Assert.DoesNotContain(CuriusDiagnostics.UnsupportedSyntax.Id, generatedText, StringComparison.Ordinal);
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task SuspendingInstanceMethodsOnPartialStruct_WithAnalyzer_ReportsOnlyGsh0066WithFullParity(
+    public async Task SuspendingInstanceMethodsOnPartialStruct_WithAnalyzer_ReportsOnlyCuri0066WithFullParity(
         string dialect)
     {
         var run = await KernelDiagnostics.RunCompilationAsync(RoslynTestUtility.CreateCompilation(Source), dialect);
 
         Assert.Empty(run.Generator);
-        Assert.Empty(run.Analyzer.Where(static d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id));
+        Assert.Empty(run.Analyzer.Where(static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id));
 
         var statedWithAnalyzer = KernelDiagnostics.FindStatedFailures(run)
             .OrderBy(static f => f.Failure, StringComparer.Ordinal)
@@ -174,7 +174,7 @@ public class InstanceDeviceFunctionStateMachineTests
         Assert.Equal(5, statedWithAnalyzer.Length);
         Assert.All(statedWithAnalyzer, static f =>
         {
-            Assert.Contains(GSharpDiagnostics.InstanceDeviceFunctionNotSupported.Id, f.Failure, StringComparison.Ordinal);
+            Assert.Contains(CuriusDiagnostics.InstanceDeviceFunctionNotSupported.Id, f.Failure, StringComparison.Ordinal);
             Assert.True(f.IsReported);
         });
     }

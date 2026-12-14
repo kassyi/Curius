@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The public statics of <see cref="GpuBigIntMath"/> called with the result buffer as one of the operands (#701): the
@@ -34,7 +34,7 @@ public sealed class GpuBigIntMathInPlaceTests : IDisposable
     public GpuBigIntMathInPlaceTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(4 * LargeWords, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(4 * LargeWords, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;

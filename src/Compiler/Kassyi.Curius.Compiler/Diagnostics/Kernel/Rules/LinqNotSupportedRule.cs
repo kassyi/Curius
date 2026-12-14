@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>Diagnostic rule that disallows LINQ query expressions in GPU kernels.</summary>
 internal sealed class LinqNotSupportedRule : ISyntaxValidationRule<QueryExpressionSyntax>, ISyntaxValidationRule<InvocationExpressionSyntax>
 {
     public static readonly LinqNotSupportedRule Instance = new();
-    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(GSharpDiagnostics.LinqNotSupported);
+    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(CuriusDiagnostics.LinqNotSupported);
 
     private LinqNotSupportedRule()
     {
@@ -13,7 +13,7 @@ internal sealed class LinqNotSupportedRule : ISyntaxValidationRule<QueryExpressi
     public void Analyze(QueryExpressionSyntax node, ref ValidationContext context)
     {
         context.ReportDiagnostic(
-            GSharpDiagnostics.LinqNotSupported,
+            CuriusDiagnostics.LinqNotSupported,
             node,
             context.MethodSymbol.Name);
     }
@@ -28,7 +28,7 @@ internal sealed class LinqNotSupportedRule : ISyntaxValidationRule<QueryExpressi
             if (isLinqMethod)
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.LinqNotSupported,
+                    CuriusDiagnostics.LinqNotSupported,
                     node,
                     context.MethodSymbol.Name);
             }

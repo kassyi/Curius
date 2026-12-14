@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
 /// C9 (noclobber): an element of shared memory read with a uniform index is uniform only when no path from the last
@@ -53,7 +53,7 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
         // property whose getter returns its own backing field: FieldGetterOtherFieldKernel), and an input read after a
         // callee that writes through a pointer and then waits at a grid barrier (PointerGridBarrierThenInputKernel) are
         // not reported
-        var warning = GSharpDiagnostics.LaunchDependentDivergentBarrier.Id;
+        var warning = CuriusDiagnostics.LaunchDependentDivergentBarrier.Id;
         Assert.Equal(
             [
                 (warning, 45, 13, 45, 30),
@@ -155,7 +155,7 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
 
     private static List<(string Id, int StartLine, int StartColumn, int EndLine, int EndColumn)> ExpectedBarriers(
         int[] lines) =>
-        lines.Select(static line => (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, line, 13, line, 30))
+        lines.Select(static line => (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, line, 13, line, 30))
             .ToList();
 
     private static async Task<List<(string Id, int StartLine, int StartColumn, int EndLine, int EndColumn)>>
@@ -172,7 +172,7 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
             .ToList();
     }
 
-    // The line of the barrier GSH0083 is reported at in each kernel, 0 when nothing is reported
+    // The line of the barrier CURI0083 is reported at in each kernel, 0 when nothing is reported
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("ConditionalValueKernel", 28)]
@@ -207,7 +207,7 @@ public class MemoryUniformityAnalyzerTests : TranspilerTestBase
 
         (string, int, int, int, int)[] expected = barrierLine == 0
             ? []
-            : [(GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, barrierLine, 13, barrierLine, 30)];
+            : [(CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, barrierLine, 13, barrierLine, 30)];
         Assert.Equal(expected, actual);
     }
 

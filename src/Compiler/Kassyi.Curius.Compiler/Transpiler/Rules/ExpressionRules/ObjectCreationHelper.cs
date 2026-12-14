@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Internal helper facilitating shared struct instantiation and brace-enclosed initialization logic.
@@ -12,7 +12,7 @@ internal static class ObjectCreationHelper
             context.Query.SemanticModel.Compilation);
         if (!GpuCodeConstraints.IsSupportedObjectCreation(typeSymbol))
         {
-            context.Reporter.Fail(GSharpDiagnostics.ObjectCreationNotSupported, node,
+            context.Reporter.Fail(CuriusDiagnostics.ObjectCreationNotSupported, node,
                 GpuCodeConstraints.ObjectCreation);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
@@ -111,7 +111,7 @@ internal static class ObjectCreationHelper
                "without a device equivalent";
     }
 
-    // __gsharp_ctor_<T>(args) | <mapped>(args) | T{args} (named arguments reordered by AppendBraces)
+    // __curius_ctor_<T>(args) | <mapped>(args) | T{args} (named arguments reordered by AppendBraces)
     private static void AppendStructCreation(BaseObjectCreationExpressionSyntax node, ITypeSymbol typeSymbol,
         IMethodSymbol? constructor, ArgumentListSyntax? argumentList, ref TranspileContext context)
     {
@@ -125,7 +125,7 @@ internal static class ObjectCreationHelper
                 TranspileCall(mappedFunction, constructor, argumentList, ref context);
                 break;
             case StructCreationKind.Unsupported when constructor != null:
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node,
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node,
                     DescribeUnsupportedConstructor(typeSymbol, constructor));
                 context.Visitor.AppendUnsupportedPlaceholder(node);
                 break;
@@ -135,7 +135,7 @@ internal static class ObjectCreationHelper
         }
     }
 
-    // ([&]() { T __gsharp_tmp<{args} | = <creation>>; __gsharp_tmp.<member> = <value>; ... return __gsharp_tmp; }())
+    // ([&]() { T __curius_tmp<{args} | = <creation>>; __curius_tmp.<member> = <value>; ... return __curius_tmp; }())
     private static void TranspileStructCreationWithInitializer(BaseObjectCreationExpressionSyntax node,
         ITypeSymbol typeSymbol, IMethodSymbol? constructor, InitializerExpressionSyntax initializer,
         ArgumentListSyntax? argumentList, ref TranspileContext context)
@@ -146,7 +146,7 @@ internal static class ObjectCreationHelper
             using (context.Emitter.Writer.Scope())
             {
                 context.Emitter.Dialect.AppendType(ref context, typeSymbol);
-                context.Emitter.Writer.Append(' ').Append(GSharpInternalNames.Lowering.AggregateTemp);
+                context.Emitter.Writer.Append(' ').Append(CuriusInternalNames.Lowering.AggregateTemp);
                 if (Classify(typeSymbol, constructor, ref context, out _) == StructCreationKind.Braces &&
                     (constructor == null || IsInParameterOrder(constructor, argumentList)))
                 {
@@ -163,7 +163,7 @@ internal static class ObjectCreationHelper
 
                 ObjectInitializerAssignments.Append(initializer, lineBreaks: false, ref context);
 
-                context.Emitter.Writer.Append($"return {GSharpInternalNames.Lowering.AggregateTemp}; ");
+                context.Emitter.Writer.Append($"return {CuriusInternalNames.Lowering.AggregateTemp}; ");
             }
 
             context.Emitter.Writer.Append("()");
@@ -220,7 +220,7 @@ internal static class ObjectCreationHelper
 
     // T{args}; arguments in another order than the parameters (named arguments) or omitted ones are evaluated into
     // temporaries in the written order first, so that each lands in its parameter's member:
-    // ([&]() { <P0> __gsharp_seq_0 = <first written argument>; ...; return T{<temporary or default of each parameter>}; }())
+    // ([&]() { <P0> __curius_seq_0 = <first written argument>; ...; return T{<temporary or default of each parameter>}; }())
     private static void AppendBraces(ITypeSymbol typeSymbol, IMethodSymbol? constructor, ArgumentListSyntax? argumentList,
         ref TranspileContext context)
     {

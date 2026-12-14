@@ -1,6 +1,6 @@
 using System.Buffers;
 
-namespace Henicos.Cli;
+namespace Kassyi.Curius.DemoApp;
 
 /// <summary>
 /// CPU/GPU Hybrid Parallel Reduction Engine for multi-threaded modular reduction of NTT squaring output arrays.

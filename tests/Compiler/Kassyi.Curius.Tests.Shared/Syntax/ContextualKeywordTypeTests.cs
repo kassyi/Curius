@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Structs named <c>@union</c> and <c>@closed</c> hoisted into the suspension context across <c>Gpu.SyncThreads()</c>
@@ -31,10 +31,10 @@ public class ContextualKeywordTypeTests : SpanKernelPathTestBase
             Assert.Contains(
                 outputCompilation.SyntaxTrees,
                 static tree => tree.ToString().Contains(
-                                   "public global::Kassyi.GSharp.Tests.Shared.Syntax.@union u;",
+                                   "public global::Kassyi.Curius.Tests.Shared.Syntax.@union u;",
                                    StringComparison.Ordinal) &&
                                tree.ToString().Contains(
-                                   "public global::Kassyi.GSharp.Tests.Shared.Syntax.@closed c;",
+                                   "public global::Kassyi.Curius.Tests.Shared.Syntax.@closed c;",
                                    StringComparison.Ordinal));
         }
     }

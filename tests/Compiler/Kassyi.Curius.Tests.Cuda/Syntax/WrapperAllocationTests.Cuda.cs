@@ -1,10 +1,10 @@
 using System;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public partial class WrapperAllocationTests
 {
@@ -35,7 +35,7 @@ public partial class WrapperAllocationTests
             // and all callees complete Tier-0 -> OSR -> Tier-1 PGO promotion before measurement.
             for (int warmup = 0; warmup < 5; warmup++)
             {
-                RunHotPathBatch(d_ioVal, d_outVal, new GSharpArrayProxy(d_arrayVal, arrayVal.Length), constantVal);
+                RunHotPathBatch(d_ioVal, d_outVal, new CuriusArrayProxy(d_arrayVal, arrayVal.Length), constantVal);
             }
 
             // Measure allocations on hot path across up to 3 batches and take the minimum.
@@ -45,7 +45,7 @@ public partial class WrapperAllocationTests
             for (int attempt = 0; attempt < 3; attempt++)
             {
                 long bytesBefore = GC.GetAllocatedBytesForCurrentThread();
-                RunHotPathBatch(d_ioVal, d_outVal, new GSharpArrayProxy(d_arrayVal, arrayVal.Length), constantVal: 10);
+                RunHotPathBatch(d_ioVal, d_outVal, new CuriusArrayProxy(d_arrayVal, arrayVal.Length), constantVal: 10);
                 long bytesAfter = GC.GetAllocatedBytesForCurrentThread();
                 allocated = Math.Min(allocated, bytesAfter - bytesBefore);
                 if (allocated == 0)
@@ -192,7 +192,7 @@ public partial class WrapperAllocationTests
         Assert.True(allocated <= 5648 + 48, $"Allocated {allocated} bytes, expected <= 5696 bytes");
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void RunHotPathBatch(IntPtr d_ioVal, IntPtr d_outVal, GSharpArrayProxy d_arrayVal, uint constantVal)
+    private static void RunHotPathBatch(IntPtr d_ioVal, IntPtr d_outVal, CuriusArrayProxy d_arrayVal, uint constantVal)
     {
         for (int i = 0; i < 100; i++)
         {
@@ -210,7 +210,7 @@ public partial class WrapperAllocationTests
     [SkippableFact]
     public void Launch_EmptyArrayArgumentThatIsNotRead_RunsTheKernel()
     {
-        using var _ctx = new global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope();
+        using var _ctx = new global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope();
 
         // ioVal is not above constantVal, so the kernel never reads the empty array (its first element is out of
         // range, which #718 is about)
@@ -230,7 +230,7 @@ public partial class WrapperAllocationTests
     public void Launch_ConcurrentWorkerThreads_ExecutesSafelyWithoutInterference()
     {
         // Warm up and JIT compile on primary thread
-        using (var _initCtx = new global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope())
+        using (var _initCtx = new global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope())
         {
             int io = 5;
             WrapperAllocationKernels.LaunchAllocationTestKernel(ref io, out _, [42], 10);
@@ -239,7 +239,7 @@ public partial class WrapperAllocationTests
         // Stress test concurrent invocation across multiple worker threads, each binding CUDA context
         System.Threading.Tasks.Parallel.For(0, 10, i =>
         {
-            using var _ctx = new global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope();
+            using var _ctx = new global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope();
 
             int ioVal = 5;
             float outVal;

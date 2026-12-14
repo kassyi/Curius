@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>A negative value of a 16-bit enum, so a widening of the parameter shows.</summary>
 public enum PointerLaunchLevel : short
@@ -29,7 +29,7 @@ public struct PointerLaunchShuffled
     public short Small;
 }
 
-/// <summary>A struct that holds an array, which crosses as a <c>GSharpArrayProxy</c> member of its shadow.</summary>
+/// <summary>A struct that holds an array, which crosses as a <c>CuriusArrayProxy</c> member of its shadow.</summary>
 public struct PointerLaunchHolder
 {
     public int[] Data;

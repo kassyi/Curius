@@ -6,13 +6,13 @@ using System.Linq;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Tests.Infrastructure;
 using Microsoft.CodeAnalysis;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
+using static Kassyi.Curius.Tests.Shared.Layout.TypeLayoutTestHelper;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 public class StructLayoutMetadataTests
 {
@@ -214,7 +214,7 @@ public class StructLayoutMetadataTests
 
     private static INamespaceSymbol GetLayoutNamespace(INamespaceSymbol global) =>
         global.GetNamespaceMembers().Single(static n => n.Name == "Kassyi")
-            .GetNamespaceMembers().Single(static n => n.Name == "GSharp")
+            .GetNamespaceMembers().Single(static n => n.Name == "Curius")
             .GetNamespaceMembers().Single(static n => n.Name == "Tests")
             .GetNamespaceMembers().Single(static n => n.Name == "Shared")
             .GetNamespaceMembers().Single(static n => n.Name == "TestCases")

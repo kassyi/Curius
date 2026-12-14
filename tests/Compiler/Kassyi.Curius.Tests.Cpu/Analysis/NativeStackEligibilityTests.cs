@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler;
 
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Compiler)]
@@ -146,10 +146,10 @@ public class NativeStackEligibilityTests
     [Scenario(TestScenario.Boundary)]
     public void StackBodyFailureComment_ReasonWithLineBreaksAndBackslash_IsOneCommentLine()
     {
-        var comment = Kassyi.GSharp.Compiler.NativeStackTranslator.StackBodyFailureComment(
+        var comment = Kassyi.Curius.Compiler.NativeStackTranslator.StackBodyFailureComment(
             "Kernels.K: InvalidOperationException: a\r\nb\\");
 
-        Assert.StartsWith("// G#: runs on the state machine", comment, StringComparison.Ordinal);
+        Assert.StartsWith("// Curius: runs on the state machine", comment, StringComparison.Ordinal);
         Assert.EndsWith("Kernels.K: InvalidOperationException: a  b " + Environment.NewLine, comment,
             StringComparison.Ordinal);
         Assert.Equal(comment.Length - Environment.NewLine.Length,
@@ -166,7 +166,7 @@ public class NativeStackEligibilityTests
         var shuffles = string.Concat(Enumerable.Repeat(Shuffle, size - 1));
         // Kept as interpolated template: repeats the shuffle statement (size - 1) times up to MaxSize + 1.
         var source = $$"""
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace WarpFrameSizeCases;
 
@@ -257,7 +257,7 @@ public class NativeStackEligibilityTests
     {
         var library = DeviceLibraryBuilder.Build(
             "XasmLib",
-            new Dictionary<string, string> { ["build_property.GSharpExportDeviceCode"] = "false" },
+            new Dictionary<string, string> { ["build_property.CuriusExportDeviceCode"] = "false" },
             RoslynTestUtility.ReadTestCase("Diagnostics/CrossAssembly/Library.cs"),
             HandWrittenExportRecords.Read("Diagnostics/CrossAssembly/HandWrittenSuspendingRecord.cs"));
         var consumer = DeviceLibraryBuilder.CreateConsumer(
@@ -302,11 +302,11 @@ public class NativeStackEligibilityTests
         var record = HandWrittenExportRecords.Read("Diagnostics/CrossAssembly/HandWrittenSuspendingRecord.cs")
             .Replace(
                 "Effect = \"None\")]",
-                "ReachesGridBarrier = true, CppStackSignature = \"inline int __gsharp_fn_XasmLib__LibMath__Twice(int x);\", CppStackBody = \"inline int __gsharp_fn_XasmLib__LibMath__Twice(int x){return x;}\", Effect = \"None\")]",
+                "ReachesGridBarrier = true, CppStackSignature = \"inline int __curius_fn_XasmLib__LibMath__Twice(int x);\", CppStackBody = \"inline int __curius_fn_XasmLib__LibMath__Twice(int x){return x;}\", Effect = \"None\")]",
                 StringComparison.Ordinal);
         var library = DeviceLibraryBuilder.Build(
             "XasmLib",
-            new Dictionary<string, string> { ["build_property.GSharpExportDeviceCode"] = "false" },
+            new Dictionary<string, string> { ["build_property.CuriusExportDeviceCode"] = "false" },
             RoslynTestUtility.ReadTestCase("Diagnostics/CrossAssembly/Library.cs"),
             record);
         var consumer = DeviceLibraryBuilder.CreateConsumer(
@@ -339,7 +339,7 @@ public class NativeStackEligibilityTests
     {
         const string Source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace NativeLocalFuncCases;
 
@@ -584,7 +584,7 @@ public class NativeStackEligibilityTests
 
     private static string ReadCase(string fileName) =>
         File.ReadAllText(RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Analysis", "Cases", fileName));
+            "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Analysis", "Cases", fileName));
 
     private static (IMethodSymbol Symbol, MethodDeclarationSyntax Declaration, SemanticModel Model) GetKernel(
         Compilation compilation,

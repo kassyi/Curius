@@ -1,5 +1,5 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace IrReceiverOrderCases;
 
@@ -212,7 +212,7 @@ public static class Cases
         p.SuspendingAdd(SuspendValue(SetXAndReturn(ref alias, 500)));
 
     // The method that is called on the copy splits itself, and no argument holds a split: the argument that writes the
-    // variable is still evaluated after the copy. G# reports the method itself (GSH0066 and GSH0107), so no kernel
+    // variable is still evaluated after the copy. Curius reports the method itself (CURI0066 and CURI0107), so no kernel
     // runs this form; the case pins the plan, which stays right when such a method is accepted
     [GpuDeviceFunction]
     public static int InReceiverOfASuspendingMethodWithAPlainArgument(in Counter p, ref Counter alias) =>

@@ -1,7 +1,7 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 internal static partial class SwitchSuspensionScenarios
 {

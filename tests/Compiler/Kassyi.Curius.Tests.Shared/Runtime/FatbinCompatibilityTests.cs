@@ -1,10 +1,10 @@
 #nullable enable
 
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Runtime.FatbinParserTests;
+using static Kassyi.Curius.Tests.Shared.Runtime.FatbinParserTests;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public class FatbinCompatibilityTests
 {

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// The types that the launchers carry through a native shadow struct in <c>AotContexts</c> with <c>Marshal_</c> and
@@ -17,7 +17,7 @@ internal static class HostShadowStructs
     /// <summary>
     /// The value type of a <c>Nullable&lt;T&gt;</c> that has a native shadow struct: <c>T</c> has a device
     /// representation under both dialects, an array-like value (<c>Memory&lt;T&gt;?</c>, #1115) included. A
-    /// <c>Nullable&lt;T&gt;</c> of a type without one (<c>decimal?</c>) has no shadow; GSH0078 / GSH0079 report it. A
+    /// <c>Nullable&lt;T&gt;</c> of a type without one (<c>decimal?</c>) has no shadow; CURI0078 / CURI0079 report it. A
     /// kernel parameter of a nullable array-like type keeps its own path (the nullable proxy of the launchers), since
     /// <see cref="KernelParameterShape.Classify"/> unwraps it first.
     /// </summary>

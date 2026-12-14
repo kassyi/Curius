@@ -1,6 +1,6 @@
 #pragma warning disable IDE0051, IDE0022
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 public static partial class GpuBigIntVectorKernels
 {

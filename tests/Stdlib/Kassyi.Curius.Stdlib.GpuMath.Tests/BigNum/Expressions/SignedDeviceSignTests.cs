@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Properties of the device-side signs of the signed nodes, against a BigInteger oracle computed from the host inputs:
 // - +, -, Max, Min, ~, *, -x and Fit on values whose signs depend on the values (differences that borrow or cancel,
@@ -21,7 +21,7 @@ public sealed class SignedDeviceSignTests : IDisposable
     public SignedDeviceSignTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;
@@ -31,7 +31,7 @@ public sealed class SignedDeviceSignTests : IDisposable
     public static TheoryData<int> Widths() => new() { 1, 2, 33, 64 };
 
     // Every operator over a device sign: (a - b) has a sign that depends on the values; the nodes above it read it
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSignedKernels.cu.cs SignedAddSubKernel
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSignedKernels.cu.cs SignedAddSubKernel
     // `borrowed ? signB : signA` -> `signA` (a borrowed difference keeps the first sign)
     [Theory]
     [MemberData(nameof(Widths))]

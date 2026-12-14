@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Splitting;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>Connects all AST lowering passes into a pipeline that transforms standard C# kernel bodies into a flat state machine.</summary>
 public static class AstLoweringPipeline
@@ -218,7 +218,7 @@ public static class AstLoweringPipeline
         return passes.ToImmutable();
     }
 
-    // The hoisted ref locals, each with whether GSH0039 reports it (RefLocalLiveness.ReportedLive)
+    // The hoisted ref locals, each with whether CURI0039 reports it (RefLocalLiveness.ReportedLive)
     private static ImmutableArray<HeldRefLocal> FindHeldRefLocals(IReadOnlyList<VariableDeclaratorSyntax> contextFields,
         SemanticModel? bodyModel, RefLocalLiveness? refLocals)
     {
@@ -235,7 +235,7 @@ public static class AstLoweringPipeline
             var isReportedLive = symbol != null && refLocals != null && refLocals.ReportedLive.Contains(symbol);
 
             // The variable of a foreach (ref ...) whose loop has a split point is the one that the analyzer reports as
-            // GSH0039 (RefForEachSplit, the same rule); any other held variable stays GSH0003 (#1657)
+            // CURI0039 (RefForEachSplit, the same rule); any other held variable stays CURI0003 (#1657)
             var isForEachVariable = bodyModel != null &&
                                     symbol is { DeclaringSyntaxReferences: [var reference] } &&
                                     reference.GetSyntax() is ForEachStatementSyntax loop &&
@@ -359,7 +359,7 @@ public static class AstLoweringPipeline
     // decided by symbol however the call is spelled (#503). Lambda bodies that the lowering inlines are included
     // (Gpu.ForUnroll, Gpu.SyncGrid(body), and a Gpu.GridStrideLoop body for a warp shuffle); a call to a suspending
     // device function where the state machine cannot split (SplitPointPlacement) is left without an annotation, so the
-    // output builds and the analyzer reports it (GSH0062). Without a semantic model nothing is annotated.
+    // output builds and the analyzer reports it (CURI0062). Without a semantic model nothing is annotated.
     private static Dictionary<TextSpan, SyntaxAnnotation> CollectSplitPoints(SyntaxNode body, SemanticModel? bodyModel)
     {
         var splitPoints = new Dictionary<TextSpan, SyntaxAnnotation>();

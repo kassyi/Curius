@@ -1,6 +1,6 @@
 using System.Linq;
 
-namespace Kassyi.GSharp.Compiler.Generators.Tests;
+namespace Kassyi.Curius.Compiler.Generators.Tests;
 
 /// <summary>
 /// The <c>dialects</c> mode: a dialect YAML file that cannot be read fails the run with its file and line, the generated
@@ -25,7 +25,7 @@ public class DialectGeneratorTests
           System.Math.Abs(int): "abs"
         """.ReplaceLineEndings("\n");
 
-    private static readonly string s_dialectSources = RepositoryPaths.Combine("src", "Compiler", "Kassyi.GSharp.Compiler", "Dialects");
+    private static readonly string s_dialectSources = RepositoryPaths.Combine("src", "Compiler", "Kassyi.Curius.Compiler", "Dialects");
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
@@ -39,7 +39,7 @@ public class DialectGeneratorTests
         Assert.Equal(0, result.ExitCode);
         Assert.Equal("", result.StandardError);
         var files = Directory.GetFiles(output).Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["GSharpCudaDialect.g.cs", "StandardCppDialect.g.cs"], files);
+        Assert.Equal(["CuriusCudaDialect.g.cs", "StandardCppDialect.g.cs"], files);
         foreach (var file in Directory.GetFiles(output))
         {
             GeneratorRun.ParseWithoutErrors(File.ReadAllText(file));

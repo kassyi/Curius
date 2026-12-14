@@ -2,9 +2,9 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases
+namespace Kassyi.Curius.Tests.TestCases
 {
     public struct PatternPoint
     {

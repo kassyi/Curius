@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.Kernels;
 
 /// <summary>
-/// Runs <see cref="Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels.NttPrimeArithmetic.ReduceWord"/> and
-/// <see cref="Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels.NttPrimeArithmetic.ReconstructCrt3"/> on the GPU, since the
+/// Runs <see cref="Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.NttPrimeArithmetic.ReduceWord"/> and
+/// <see cref="Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.NttPrimeArithmetic.ReconstructCrt3"/> on the GPU, since the
 /// CPU tests run the C# body and not the transpiled device function (and the 64-bit high multiply of the Garner step is
 /// inline PTX).
 /// </summary>

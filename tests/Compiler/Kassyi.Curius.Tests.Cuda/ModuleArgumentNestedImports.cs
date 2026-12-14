@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// A kernel of <c>Native/module_arguments.cu</c> imported with <c>[CudaImport]</c> into a class nested in a generic
@@ -12,7 +12,7 @@ public partial struct ModuleArgumentNestedImports<T>
 {
     public static partial class Keywords
     {
-        [CudaImport("module_arguments.gfatbin", EntryPoint = "UpdateByReference")]
+        [CudaImport("module_arguments.cfatbin", EntryPoint = "UpdateByReference")]
         public static partial void Update(ref int @ref, in int @in, out int @out);
     }
 }

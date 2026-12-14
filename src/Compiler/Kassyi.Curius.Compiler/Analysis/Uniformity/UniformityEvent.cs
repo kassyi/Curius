@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.FlowAnalysis;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>What an operation of a node does for <see cref="UniformityAnalysis"/>.</summary>
 /// <param name="Kind">What happens.</param>

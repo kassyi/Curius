@@ -1,6 +1,6 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Interop;
 
 namespace InArrayLaunchers;
 
@@ -30,7 +30,7 @@ public static partial class Kernels
 public static class Callers
 {
     // Each call below is one error: the line numbers are those InArrayLauncherTests expects
-    public static void Call(int[] x, int[] source, int[] o, GSharpArrayProxy p, GSharpArrayProxy q)
+    public static void Call(int[] x, int[] source, int[] o, CuriusArrayProxy p, CuriusArrayProxy q)
     {
         // CS1615: the launchers take an in / ref readonly array by value
         Kernels.LaunchInKernel(ref x, in x, source, o);

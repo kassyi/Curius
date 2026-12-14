@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using Xunit;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Differential;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Differential;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 [Collection(TestCollections.GlobalStateSequential)]
 public class AutoAllocateReturnArraysTests : TranspilerTestBase

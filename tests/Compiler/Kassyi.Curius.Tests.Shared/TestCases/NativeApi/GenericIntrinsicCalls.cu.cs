@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.NativeApi;
+namespace Kassyi.Curius.Tests.NativeApi;
 
 // Compiled together with the stubs emitted from GenericIntrinsics.yml.
 public interface ITestShape

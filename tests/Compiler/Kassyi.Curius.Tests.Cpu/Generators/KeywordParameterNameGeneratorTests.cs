@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 /// <summary>Kernel parameters named after C# keywords must still give a host wrapper that compiles.</summary>
 [Category(TestCategory.Compiler)]

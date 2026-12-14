@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>A kernel of a private struct parameter builds, and its private launcher marshals the struct.</summary>
 [Category(TestCategory.Syntax)]

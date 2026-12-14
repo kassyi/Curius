@@ -1,7 +1,7 @@
 #nullable enable
 using System.Text.Json.Nodes;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Tests for the decisions of <c>fuzz-diff run</c> that change what is recorded: which known issue a failure is

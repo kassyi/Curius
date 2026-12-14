@@ -4,14 +4,14 @@ using System.Linq;
 using System.Reflection;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Tests of <see cref="DiffPaths"/> that depend on how the test assembly was built.
 /// </summary>
 public class DiffPathsTests
 {
-    private const string CheckedBuildKey = "GSharpCheckedBuild";
+    private const string CheckedBuildKey = "CuriusCheckedBuild";
 
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
@@ -20,9 +20,9 @@ public class DiffPathsTests
     public void IsCudaCheckedBuild_AssemblyMetadata_IsTrueOrFalseAndAgrees()
     {
         // Without the metadata every build reads as release, and the checked CUDA cells never run. This test cannot
-        // see the build property itself: that the metadata follows -p:GSharpCheckedBuild=true is shown by the checked
+        // see the build property itself: that the metadata follows -p:CuriusCheckedBuild=true is shown by the checked
         // run (`just test-checked`, where it reads true)
-        // mutant: remove the AssemblyMetadata item of Kassyi.GSharp.Tests.Shared.projitems
+        // mutant: remove the AssemblyMetadata item of Kassyi.Curius.Tests.Shared.projitems
         var values = typeof(DiffPaths).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
             .Where(static a => string.Equals(a.Key, CheckedBuildKey, StringComparison.OrdinalIgnoreCase))

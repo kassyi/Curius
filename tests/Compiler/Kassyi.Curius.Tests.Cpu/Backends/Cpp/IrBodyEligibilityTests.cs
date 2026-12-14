@@ -1,16 +1,16 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Backends.Managed;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Managed;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// Which device functions of the IR corpus take the IR route of <see cref="IrBodyRoute.NativePlain"/>, and why the
@@ -32,7 +32,7 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
 
     private static readonly string[] s_managedPopulation =
     [
-        "  population:   the device functions of DeviceFunction with a managed version, the only managed bodies G#",
+        "  population:   the device functions of DeviceFunction with a managed version, the only managed bodies Curius",
         "                rewrites; the others keep their declarations"
     ];
 
@@ -70,7 +70,7 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         },
         "  Only methods of the population have reason, detail and unsupported lines.",
         "",
-        "  file:         the source file, relative to tests/Compiler/Kassyi.GSharp.Tests.Shared",
+        "  file:         the source file, relative to tests/Compiler/Kassyi.Curius.Tests.Shared",
         "  method:       the containing type and the method",
         .. route == IrBodyRoute.NativePlain ? s_kindLines : [],
         "  reason:       why the method of the population takes no IR route (IrBodyIneligibility); None is eligible",
@@ -89,7 +89,7 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         new(() => Scan(CppBodyProfile.For(new StandardCppDialect())));
 
     private static readonly Lazy<IReadOnlyList<Entry>> s_cudaEntries =
-        new(() => Scan(CppBodyProfile.For(new GSharpCudaDialect())));
+        new(() => Scan(CppBodyProfile.For(new CuriusCudaDialect())));
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]

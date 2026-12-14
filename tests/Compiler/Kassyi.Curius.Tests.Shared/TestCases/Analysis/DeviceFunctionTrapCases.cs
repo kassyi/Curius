@@ -1,5 +1,5 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace TrapCases;
 
@@ -295,7 +295,7 @@ public static class Traps
     [GpuDeviceFunction]
     public static int ReadsConstantStatic() => StaticValues.Constant;
 
-    // The function cannot throw: a call checks the array it is given (G# checks it earlier than C#)
+    // The function cannot throw: a call checks the array it is given (Curius checks it earlier than C#)
     [GpuDeviceFunction]
     public static int IgnoresArray(int[] data) => 0;
 }

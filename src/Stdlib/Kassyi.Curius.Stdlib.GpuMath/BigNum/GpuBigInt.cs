@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// A lightweight value type wrapping an arbitrary-precision <see cref="GpuBigUInt"/> with a sign bit,

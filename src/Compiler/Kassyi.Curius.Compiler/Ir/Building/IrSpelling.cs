@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir.Building;
+namespace Kassyi.Curius.Compiler.Ir.Building;
 
 /// <summary>
 /// Reads the spelling of nodes (parentheses around expressions, literal text of constants, comments before statements,

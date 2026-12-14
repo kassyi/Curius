@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using VerifyXunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 public class SourceWriterTests
 {

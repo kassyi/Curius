@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Bodies;
+namespace Kassyi.Curius.Compiler.Ir.Bodies;
 
 /// <summary>
 /// What the scan of a body found, independent of any dialect or split policy: Stryker switches, split calls in

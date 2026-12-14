@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Analysis.Checks;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>What IntegerSemantics decides a binary operator from.</summary>
 /// <param name="Kind">The operator.</param>

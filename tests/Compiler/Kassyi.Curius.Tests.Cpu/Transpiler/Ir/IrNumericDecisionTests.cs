@@ -1,14 +1,14 @@
 #nullable enable
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Helpers;
 using Microsoft.CodeAnalysis;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Verifies numeric decisions (<see cref="IrDecisions"/>, <see cref="IrDecisionInvariants"/>) and temporary
@@ -44,7 +44,7 @@ public class IrNumericDecisionTests
         var binary = Assert.IsType<IrBinary>(AssignedValue(decided));
 
         var decision = binary.Decided;
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.DivideInt32, decision.Helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.DivideInt32, decision.Helper);
         Assert.NotNull(decision.Site);
         Assert.Equal(DivisorCheck.TrapKind, decision.Site.Value.TrapKind);
         Assert.Equal(DivisorCheck.Message, decision.Site.Value.Message);
@@ -60,7 +60,7 @@ public class IrNumericDecisionTests
 
         var plan = divide.Decided.ManagedDivision;
         Assert.NotNull(plan);
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.DivideInt32, plan.Value.Helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.DivideInt32, plan.Value.Helper);
         Assert.Equal(ManagedDivisionForm.Call, plan.Value.Form);
         Assert.Null(shift.Decided.ManagedDivision);
     }
@@ -146,8 +146,8 @@ public class IrNumericDecisionTests
         var step = Assert.IsType<IrIncrement>(AssignedValue(decided));
 
         var decision = step.Decided;
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.AddInt32, decision.Helper);
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.SubtractInt32, decision.UndoHelper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.AddInt32, decision.Helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.SubtractInt32, decision.UndoHelper);
         Assert.NotNull(decision.Narrowing);
         Assert.Equal(SpecialType.System_Int16, decision.Narrowing.SpecialType);
     }
@@ -161,7 +161,7 @@ public class IrNumericDecisionTests
         var compound = Assert.IsType<IrCompoundAssignment>(statement.Expression);
 
         var decision = compound.Decided;
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.DivideInt32, decision.Helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.DivideInt32, decision.Helper);
         Assert.NotNull(decision.Site);
         Assert.Equal(DivisorCheck.TrapKind, decision.Site.Value.TrapKind);
         Assert.Equal(SpecialType.System_Int32, decision.OperatorType);
@@ -189,7 +189,7 @@ public class IrNumericDecisionTests
 
         var decision = conversion.Decided;
         Assert.Equal(IrConversionForm.FloatToInteger, decision.Form);
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.ConvertToInt32, decision.Helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.ConvertToInt32, decision.Helper);
         Assert.False(decision.NeedsCast);
     }
 
@@ -202,7 +202,7 @@ public class IrNumericDecisionTests
 
         var decision = conversion.Decided;
         Assert.Equal(IrConversionForm.FloatToInteger, decision.Form);
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.ConvertToInt32, decision.Helper);
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.ConvertToInt32, decision.Helper);
         Assert.True(decision.NeedsCast);
     }
 
@@ -387,7 +387,7 @@ public class IrNumericDecisionTests
         var broken = binary.WithDecision(new IrBinaryDecision(
             new IrFoldedConstant(compilation.GetSpecialType(SpecialType.System_Int32), 6),
             null,
-            GSharpInternalNames.IntegerSemantics.AddInt32,
+            CuriusInternalNames.IntegerSemantics.AddInt32,
             null,
             0,
             null,

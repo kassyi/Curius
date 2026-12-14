@@ -1,7 +1,7 @@
 #nullable enable
 using System.Reflection;
 
-namespace Kassyi.GSharp.Tests.Infrastructure;
+namespace Kassyi.Curius.Tests.Infrastructure;
 
 /// <summary>
 /// Reports each test to the memory budget watchdog (<see cref="MemoryBudget"/>) and fails the tests that were running

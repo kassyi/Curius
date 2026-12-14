@@ -1,33 +1,33 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A method group of a struct instance <c>[GpuDeviceFunction]</c> (delegate assignment, StackLinq stage, bare or
-/// parenthesized) is reported with <c>GSH0003</c> at the group span by both analyzer and generator, while invoked
+/// parenthesized) is reported with <c>CURI0003</c> at the group span by both analyzer and generator, while invoked
 /// parenthesized calls, a method group of an extension method on an array, and <c>nameof</c> are not. A method group of
 /// an extension method on a struct is not valid C# (CS1113, CS0123), so it has no control.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class InstanceMethodGroupDiagnosticsTests
 {
-    private const string ExpectedGsh0003Message =
-        "The syntax 'method group of an instance method of a struct (the delegate would hold a boxed copy of the receiver)' is not supported in GSharp GPU kernels";
+    private const string ExpectedCuri0003Message =
+        "The syntax 'method group of an instance method of a struct (the delegate would hold a boxed copy of the receiver)' is not supported in Curius GPU kernels";
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task InstanceDeviceFunction_MethodGroup_ReportsGsh0003AtGroupInAnalyzerAndGenerator(string dialect)
+    public async Task InstanceDeviceFunction_MethodGroup_ReportsCuri0003AtGroupInAnalyzerAndGenerator(string dialect)
     {
         const string source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
             using Kassyi.ZeroAlloc.Linq;
 
             namespace InstanceMethodGroups;
@@ -68,15 +68,15 @@ public class InstanceMethodGroupDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(RoslynTestUtility.CreateCompilation(source), dialect);
 
-        var analyzerGsh0003 = run.Analyzer
-            .Where(static d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id)
+        var analyzerCuri0003 = run.Analyzer
+            .Where(static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id)
             .Select(static d => ReportedDiagnostic.From(Analyzer, d))
-            .Where(static d => d.Message == ExpectedGsh0003Message)
+            .Where(static d => d.Message == ExpectedCuri0003Message)
             .OrderBy(static d => d.StartLine)
             .ThenBy(static d => d.StartColumn)
             .ToArray();
 
-        Assert.Equal(4, analyzerGsh0003.Length);
+        Assert.Equal(4, analyzerCuri0003.Length);
         Assert.Equal(
             [
                 (Analyzer, 20, 23, 20, 26),
@@ -84,10 +84,10 @@ public class InstanceMethodGroupDiagnosticsTests
                 (Analyzer, 32, 25, 32, 30),
                 (Analyzer, 35, 58, 35, 63),
             ],
-            analyzerGsh0003.Select(static d => (d.Origin, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
+            analyzerCuri0003.Select(static d => (d.Origin, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
 
         var stated = KernelDiagnostics.FindStatedFailures(run)
-            .Where(static f => f.Failure.Contains(GSharpDiagnostics.UnsupportedSyntax.Id, StringComparison.Ordinal))
+            .Where(static f => f.Failure.Contains(CuriusDiagnostics.UnsupportedSyntax.Id, StringComparison.Ordinal))
             .OrderBy(static f => f.Failure, StringComparer.Ordinal)
             .ToArray();
         Assert.Equal(4, stated.Length);
@@ -98,11 +98,11 @@ public class InstanceMethodGroupDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.HappyPath)]
-    public async Task InstanceDeviceFunction_ParenthesizedCallArrayExtensionGroupAndNameof_ReportNoGsh0003(string dialect)
+    public async Task InstanceDeviceFunction_ParenthesizedCallArrayExtensionGroupAndNameof_ReportNoCuri0003(string dialect)
     {
         const string source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace InstanceMethodGroupControls;
 
@@ -141,7 +141,7 @@ public class InstanceMethodGroupDiagnosticsTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
-        Assert.DoesNotContain(run.Analyzer, static d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id);
-        Assert.DoesNotContain(run.Generator, static d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id);
+        Assert.DoesNotContain(run.Analyzer, static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id);
+        Assert.DoesNotContain(run.Generator, static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id);
     }
 }

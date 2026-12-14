@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>
 /// Writes the expressions of an <see cref="IrExpressionPrinter"/> that are neither references nor operators: struct

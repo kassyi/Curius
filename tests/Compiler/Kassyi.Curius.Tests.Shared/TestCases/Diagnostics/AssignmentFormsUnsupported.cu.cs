@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public struct DeconstructedPoint
 {
@@ -25,7 +25,7 @@ public struct NullableComputed
     }
 }
 
-// GSH0003 at the assignment forms that the device cannot write: each is reported at the construct, not as a C++ error
+// CURI0003 at the assignment forms that the device cannot write: each is reported at the construct, not as a C++ error
 public static partial class AssignmentFormsUnsupportedKernels
 {
     [GpuKernel]

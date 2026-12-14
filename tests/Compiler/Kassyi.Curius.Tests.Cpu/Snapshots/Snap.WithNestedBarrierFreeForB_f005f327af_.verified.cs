@@ -3,10 +3,10 @@
     public void LoweredMethod()
 {
     int i = 0;
-    __gsharp_ForStart_0:
+    __curius_ForStart_0:
         ;
     if (!(i < 4))
-        goto __gsharp_ForEnd_0;
+        goto __curius_ForEnd_0;
     for (int j = 0; j < 4; j++)
     {
         if (j == 1)
@@ -16,11 +16,11 @@
     }
 
     Gpu.SyncThreads();
-    __gsharp_ForContinue_0:
+    __curius_ForContinue_0:
         ;
     i++;
-    goto __gsharp_ForStart_0;
-    __gsharp_ForEnd_0:
+    goto __curius_ForStart_0;
+    __curius_ForEnd_0:
         ;
 }
 }

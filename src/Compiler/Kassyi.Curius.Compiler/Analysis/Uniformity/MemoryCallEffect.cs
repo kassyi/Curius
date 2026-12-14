@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>What a call recorded by <see cref="MemoryUniformity"/> may write, read once per call.</summary>
 /// <param name="Summary">The callee's own analysis, when it is a device function of this compilation.</param>

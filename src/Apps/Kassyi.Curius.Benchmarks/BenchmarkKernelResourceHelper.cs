@@ -1,6 +1,6 @@
-using Henicos.Benchmarks.ComputeBenchmarks;
+using Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 internal static class BenchmarkKernelResourceHelper
 {
@@ -33,16 +33,16 @@ internal static class BenchmarkKernelResourceHelper
             {
                 var benchmark = factory();
                 benchmark.Initialize();
-                var gsharpAttrs = KernelResourceInspector.TryGetAttributes(benchmark.GetGSharpFunction());
+                var curiusAttrs = KernelResourceInspector.TryGetAttributes(benchmark.GetCuriusFunction());
                 var nativeAttrs = KernelResourceInspector.TryGetAttributes(benchmark.GetNativeFunction());
 
-                var gsharpRegs = gsharpAttrs?.NumRegs.ToString() ?? "-";
+                var curiusRegs = curiusAttrs?.NumRegs.ToString() ?? "-";
                 var nativeRegs = nativeAttrs?.NumRegs.ToString() ?? "-";
-                var regs = $"{gsharpRegs} / {nativeRegs}";
+                var regs = $"{curiusRegs} / {nativeRegs}";
 
-                var gsharpSpill = gsharpAttrs?.LocalSizeBytes.ToString() ?? "-";
+                var curiusSpill = curiusAttrs?.LocalSizeBytes.ToString() ?? "-";
                 var nativeSpill = nativeAttrs?.LocalSizeBytes.ToString() ?? "-";
-                var spill = $"{gsharpSpill} / {nativeSpill}";
+                var spill = $"{curiusSpill} / {nativeSpill}";
 
                 var result = (regs, spill);
                 s_cache[targetType] = result;

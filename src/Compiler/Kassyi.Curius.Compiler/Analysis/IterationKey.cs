@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>One enclosing loop iteration key attached to a <c>Warp.ActiveMask()</c> call.</summary>
 internal readonly record struct IterationKey(

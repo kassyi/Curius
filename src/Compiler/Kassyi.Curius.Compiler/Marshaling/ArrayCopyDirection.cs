@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Which way the host copies an array argument, from <c>[In]</c> / <c>[Out]</c> on the parameter: both ways without

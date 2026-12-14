@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
 public sealed class KernelParameterBag
 {
@@ -48,7 +48,7 @@ public static partial class KernelParameterTypeCases
     [GpuKernel]
     public static void NullableMemoryOfReferences(Memory<string>? texts, int[] o) { o[0] = 42; }
 
-    // Arrays, spans, values, structs and tuples of values have a device representation: no GSH0112
+    // Arrays, spans, values, structs and tuples of values have a device representation: no CURI0112
     [GpuKernel]
     public static void DeviceParameters(int[] o, Span<float> s, KernelParameterPoint p, KernelParameterPoint[] ps,
         ref int r)
@@ -92,7 +92,7 @@ public static partial class KernelParameterTypeCases
     [GpuKernel]
     public static void RefStructWithTuple(KernelParameterTupleHolder holder, int[] o) { o[0] = holder.Pair.Item2; }
 
-    // A reference type inside the rows is reported as it is for one row: a string is GSH0112, dynamic is GSH0003
+    // A reference type inside the rows is reported as it is for one row: a string is CURI0112, dynamic is CURI0003
     [GpuKernel]
     public static void StringJaggedArray(string[][] rows, int[] o) { o[0] = 1; }
 

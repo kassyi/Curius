@@ -1,10 +1,10 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 /// <summary>
 /// Base of the GpuBigFloat expression tests: one CUDA context scope and one <see cref="GpuWorkspace"/> per test
@@ -17,7 +17,7 @@ public abstract class GpuBigFloatWorkspaceTestBase : IDisposable
     protected GpuBigFloatWorkspaceTestBase()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1024 * 1024, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1024 * 1024, GpuExecutionEngine.CuriusAot);
     }
 
     protected GpuWorkspace Context => _testWorkspace.Workspace;

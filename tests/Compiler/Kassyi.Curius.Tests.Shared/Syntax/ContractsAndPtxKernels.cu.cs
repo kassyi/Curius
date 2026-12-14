@@ -1,10 +1,10 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // On the C++ dialects these kernels test the runtime failure that replaces Gpu.InlinePtx, so its warning is expected
-#pragma warning disable GSH0054
+#pragma warning disable CURI0054
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public static partial class ContractsAndPtxKernels
 {

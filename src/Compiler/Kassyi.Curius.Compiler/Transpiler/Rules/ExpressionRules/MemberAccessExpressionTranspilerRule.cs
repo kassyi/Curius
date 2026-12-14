@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<MemberAccessExpressionSyntax>
 {
@@ -61,7 +61,7 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
         TranspileMemberAccess(node, symbol, ref context);
     }
 
-    // Span<T>.Empty, the IsEmpty / IsDefault members of the array views, and the Span / ReadOnlySpan properties that G#
+    // Span<T>.Empty, the IsEmpty / IsDefault members of the array views, and the Span / ReadOnlySpan properties that Curius
     // does not support.
     private static bool TryTranspileSpanProperty(
         MemberAccessExpressionSyntax node,
@@ -90,7 +90,7 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
                 return true;
             case SpanPropertyKind.Unsupported:
                 context.Reporter.Fail(
-                    GSharpDiagnostics.UnsupportedSyntax,
+                    CuriusDiagnostics.UnsupportedSyntax,
                     node,
                     SpanWriteClassifier.FormatUnsupportedProperty(property)
                 );
@@ -142,7 +142,7 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
             ))
         {
             context.Reporter.Fail(
-                GSharpDiagnostics.StaticMemberAccessNotSupported,
+                CuriusDiagnostics.StaticMemberAccessNotSupported,
                 node,
                 ExtensionBlocks.GetHostTypeName(symbol),
                 symbol.Name
@@ -172,7 +172,7 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
         return true;
     }
 
-    // An uninvoked x.M whose M is an extension method that G# emits as a device function.
+    // An uninvoked x.M whose M is an extension method that Curius emits as a device function.
     private static bool TryGetReducedExtensionMethodGroup(
         MemberAccessExpressionSyntax node,
         ISymbol? symbol,
@@ -355,7 +355,7 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
         if (member.CopyType is { } copyType)
         {
             // <struct type>(<receiver>): the copy of a readonly receiver that C# calls the getter on (#610); a ref
-            // getter into the receiver is called on a named copy: (__gsharp_copy_<n> = <struct type>(<receiver>))
+            // getter into the receiver is called on a named copy: (__curius_copy_<n> = <struct type>(<receiver>))
             var named = ReceiverCopyStorage.Begin(node, member.Symbol, ref context);
             context.Emitter.Dialect.AppendType(ref context, copyType);
             using (context.Emitter.Writer.Parentheses())
@@ -447,7 +447,7 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
     private static MemberNamePlan PlanMemberName(MemberAccessExpressionSyntax node, ISymbol? memberSymbol,
         SemanticModel semanticModel, ITranspilerDialect dialect, INamedTypeSymbol? currentStruct)
     {
-        // [WHY] Members of structs that G# emits are resolved before the dialect mapping, which would otherwise rewrite
+        // [WHY] Members of structs that Curius emits are resolved before the dialect mapping, which would otherwise rewrite
         // a user field named Length or Count as if it were an array length.
         // The name is resolved first because the access symbol of an invoked delegate is its Invoke method, and
         // lowering synthesizes context accesses (ctx->local) whose member carries the hoisted local's original span.

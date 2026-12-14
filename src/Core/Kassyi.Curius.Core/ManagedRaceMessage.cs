@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// The text of a <see cref="GpuDataRaceException"/>: the memory, the two accesses in the order of their threads (so that
@@ -27,7 +27,7 @@ internal static class ManagedRaceMessage
         var (first, second) = mine.Tid <= other.Tid ? (mine, other) : (other, mine);
 
         var text = new StringBuilder();
-        text.Append("G#: data race on ").Append(Describe(location)).Append(" in block (")
+        text.Append("Curius: data race on ").Append(Describe(location)).Append(" in block (")
             .Append(detector.BlockIndexX.ToString(CultureInfo.InvariantCulture)).Append(", ")
             .Append(detector.BlockIndexY.ToString(CultureInfo.InvariantCulture)).Append(", ")
             .Append(detector.BlockIndexZ.ToString(CultureInfo.InvariantCulture)).Append("):\n");

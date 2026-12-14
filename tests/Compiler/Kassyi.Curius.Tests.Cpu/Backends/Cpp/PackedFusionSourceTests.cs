@@ -1,10 +1,10 @@
 using System.Linq;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Transpiler;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The source of a fused StackLinq chain that is an array proxy at an odd offset of a packed struct is copied out through
@@ -16,7 +16,7 @@ public class PackedFusionSourceTests
 {
     private const string Source = """
         using System.Runtime.InteropServices;
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
         using Kassyi.ZeroAlloc.Linq;
 
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
@@ -44,18 +44,18 @@ public class PackedFusionSourceTests
         var text = MethodTranspiler.GenerateCudaSource(
             MethodEmissionPlan.Create(declaration, model, isKernel: true),
             null,
-            new GSharpCudaDialect(),
+            new CuriusCudaDialect(),
             out _,
             new StructSourceCollector());
 
         // The copy is read from the aligned struct that holds the proxy: auto raw = seq.<member>
-        Assert.Matches(@"auto __gsharp_fusion_srcRaw = __gsharp_seq_\d+\.__gsharp_mb_Items;", text);
-        Assert.DoesNotContain("auto&& __gsharp_fusion_src =", text, System.StringComparison.Ordinal);
+        Assert.Matches(@"auto __curius_fusion_srcRaw = __curius_seq_\d+\.__curius_mb_Items;", text);
+        Assert.DoesNotContain("auto&& __curius_fusion_src =", text, System.StringComparison.Ordinal);
     }
 
     private const string ComputedSource = """
         using System.Runtime.InteropServices;
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
         using Kassyi.ZeroAlloc.Linq;
 
         public struct ComputedHolder
@@ -90,11 +90,11 @@ public class PackedFusionSourceTests
         var text = MethodTranspiler.GenerateCudaSource(
             MethodEmissionPlan.Create(declaration, model, isKernel: true),
             null,
-            new GSharpCudaDialect(),
+            new CuriusCudaDialect(),
             out _,
             new StructSourceCollector());
 
-        Assert.Contains(".__gsharp_mb_Items()", text, System.StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_fusion_srcRaw = __gsharp_seq_", text, System.StringComparison.Ordinal);
+        Assert.Contains(".__curius_mb_Items()", text, System.StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_fusion_srcRaw = __curius_seq_", text, System.StringComparison.Ordinal);
     }
 }

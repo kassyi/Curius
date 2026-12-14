@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Defines a composite scope that tracks and collectively manages the lifetime of GPU resources.

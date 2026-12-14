@@ -1,10 +1,10 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler.PendingBugs;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler.PendingBugs;
 
 // #1086: An unfused StackLinq query held in a local, whose stage lambda captures a local, emits its C# enumerator
 // type (StackEnumerable<TakeEnumerator<SelectEnumerator<...>>>) as a user struct with a static_assert size check

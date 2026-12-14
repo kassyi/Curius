@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// The statements where lanes leave a loop: a lane leaves at the first statement it reaches that cannot come back to the

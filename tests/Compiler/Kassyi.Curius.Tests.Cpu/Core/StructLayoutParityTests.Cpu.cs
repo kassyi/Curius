@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Tests.Shared.TestCases.Layout;
+using Kassyi.Curius.Tests.Shared.TestCases.Layout;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 public partial class StructLayoutParityTests
 {

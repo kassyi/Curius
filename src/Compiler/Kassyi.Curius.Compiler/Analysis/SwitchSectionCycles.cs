@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 // The cycles that switch sections form with goto case and goto default, as loops of Warp.ActiveMask() keys
 internal static class SwitchSectionCycles
@@ -50,7 +50,7 @@ internal static class SwitchSectionCycles
                 else if (gotoStmt.IsKind(SyntaxKind.GotoStatement) &&
                          gotoStmt.Expression is IdentifierNameSyntax { Identifier.ValueText: var labelName } &&
                          !labelName.StartsWith(
-                             GSharpInternalNames.Lowering.SyncGridNextLabelPrefix,
+                             CuriusInternalNames.Lowering.SyncGridNextLabelPrefix,
                              StringComparison.Ordinal) &&
                          ReconvergenceSyntax.FindLabel(gotoStmt, labelName) is { } targetLabel)
                 {

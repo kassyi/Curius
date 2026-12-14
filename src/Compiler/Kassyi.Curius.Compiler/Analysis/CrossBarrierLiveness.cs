@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Finds the locals that are live right after a point where the CPU dialects split the state machine of a kernel or
-/// device function, on the spliced flow graph of its body (GSH0039, GSH0041, GSH0072;
+/// device function, on the spliced flow graph of its body (CURI0039, CURI0041, CURI0072;
 /// #668 (A ref struct local that crosses a Gpu.SyncGrid gap is not diagnosed)).
 /// </summary>
 /// <remarks>
@@ -22,10 +22,10 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// </para>
 /// <para>
 /// The blocks of a <c>finally</c> region have no successor edges in the Roslyn graph. That is harmless today: a barrier
-/// in the scope of a <c>using</c> is GSH0003 and <c>try</c> is GSH0038, so no split point lies in such a region.
+/// in the scope of a <c>using</c> is CURI0003 and <c>try</c> is CURI0038, so no split point lies in such a region.
 /// </para>
 /// <para>
-/// GSH0072 (an iterator local) follows the same liveness: compared with the text order it reports a local used again
+/// CURI0072 (an iterator local) follows the same liveness: compared with the text order it reports a local used again
 /// on the back edge of a loop, and no longer reports one whose later use is on a branch that the barrier does not reach.
 /// </para>
 /// <para>
@@ -34,7 +34,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// and where it is live. Assigning it, passing it as an <c>out</c> or <c>ref</c> argument, naming it as an element of a
 /// deconstruction, taking a reference to it or its address, writing one of its fields, calling a method or property
 /// accessor that may change it (not <c>readonly</c>) or rebinding one of its <c>ref</c> fields changes it; a write through
-/// a <c>ref</c> field does not (<see cref="ParameterChanges"/>, GSH0039, #965).
+/// a <c>ref</c> field does not (<see cref="ParameterChanges"/>, CURI0039, #965).
 /// </para>
 /// </remarks>
 internal static class CrossBarrierLiveness

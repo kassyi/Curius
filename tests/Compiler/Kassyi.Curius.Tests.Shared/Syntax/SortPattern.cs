@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>The value patterns of <see cref="SortInputs.Int"/>.</summary>
 public enum SortPattern

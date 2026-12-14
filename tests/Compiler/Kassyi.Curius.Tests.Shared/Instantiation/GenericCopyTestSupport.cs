@@ -1,9 +1,9 @@
 #nullable enable
 
-using Kassyi.GSharp.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Instantiation;
 using Microsoft.CodeAnalysis.Text;
 
-namespace Kassyi.GSharp.Tests.Shared.Instantiation;
+namespace Kassyi.Curius.Tests.Shared.Instantiation;
 
 /// <summary>The compilation, the copies and the mutated copies that the closed copy tests share.</summary>
 internal static class GenericCopyTestSupport

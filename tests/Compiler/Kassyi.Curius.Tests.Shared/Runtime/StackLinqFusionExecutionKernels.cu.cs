@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 [SkipSnapshotConsistency]
 public partial class StackLinqFusionExecutionKernels

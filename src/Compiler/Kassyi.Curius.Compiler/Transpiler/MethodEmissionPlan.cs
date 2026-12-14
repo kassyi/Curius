@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Backends.Managed;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Managed;
+using Kassyi.Curius.Compiler.Ir.Bodies;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The classification and the lowered state machine of one method, shared by the CUDA, CPU C++ and managed C# outputs.
@@ -13,7 +13,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// to lower a method, so every output sees the same decision and the method is lowered at most once. The lowering runs
 /// when an output first needs the state machine, so a caller that emits only for hardware threads
 /// (<see cref="TranspilerFailureCheck"/>) never lowers. The generator reads <see cref="Lowered"/> of every kernel and
-/// device function, for GSH0003 and GSH0039 and for GSH0121 (<see cref="ChainedLabelJumpChecks"/>). A plan lives within
+/// device function, for CURI0003 and CURI0039 and for CURI0121 (<see cref="ChainedLabelJumpChecks"/>). A plan lives within
 /// one generator transform or analyzer callback; it is not part of the incremental pipeline models.
 /// </remarks>
 internal readonly struct MethodEmissionPlan
@@ -99,7 +99,7 @@ internal readonly struct MethodEmissionPlan
     public bool HasAutoResult { get; }
 
     /// <summary>
-    /// The method is a device function that does not suspend and gets a managed version, which the managed bodies G#
+    /// The method is a device function that does not suspend and gets a managed version, which the managed bodies Curius
     /// emits call instead of it (<see cref="ManagedVersionAnalysis.HasManagedVersion"/>, #711). The C++ outputs do not
     /// read it.
     /// </summary>

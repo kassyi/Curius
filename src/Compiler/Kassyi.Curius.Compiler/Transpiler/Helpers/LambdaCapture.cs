@@ -1,14 +1,14 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
 /// The plan of what a C++ lambda expression must capture: default reference capture <c>[&amp;]</c>,
 /// plus state machine context or suspending call root by value when referenced in the body.
 /// </summary>
 /// <param name="CapturesContext">
-/// Whether the lambda body references <see cref="GSharpInternalNames.StateMachine.Context"/>.
+/// Whether the lambda body references <see cref="CuriusInternalNames.StateMachine.Context"/>.
 /// </param>
 /// <param name="CapturesRoot">
-/// Whether the lambda body references <see cref="GSharpInternalNames.SuspendingCall.Root"/>.
+/// Whether the lambda body references <see cref="CuriusInternalNames.SuspendingCall.Root"/>.
 /// </param>
 public readonly record struct LambdaCapturePlan(bool CapturesContext, bool CapturesRoot);
 
@@ -17,21 +17,21 @@ public readonly record struct LambdaCapturePlan(bool CapturesContext, bool Captu
 /// </summary>
 /// <remarks>
 /// <para>
-/// On the native CPU state machine path, <c>__gsharp_ctx</c> is passed as a pointer parameter to state functions.
+/// On the native CPU state machine path, <c>__curius_ctx</c> is passed as a pointer parameter to state functions.
 /// When a lambda or local function is stored in a delegate variable that is live across a barrier, default reference
 /// capture <c>[&amp;]</c> would capture the state function's stack parameter by reference, leading to undefined
 /// behavior (dangling stack reference) when invoked in a subsequent state. Capturing the pointer by value
-/// (<c>[&amp;, __gsharp_ctx]</c> and/or <c>[&amp;, __gsharp_root]</c>) preserves valid pointer semantics across resumes
+/// (<c>[&amp;, __curius_ctx]</c> and/or <c>[&amp;, __curius_root]</c>) preserves valid pointer semantics across resumes
 /// while capturing all other locals by reference.
 /// </para>
 /// </remarks>
 public static class LambdaCapture
 {
     private const string DefaultCapture = "[&]";
-    private const string ContextCapture = "[&, " + GSharpInternalNames.StateMachine.Context + "]";
-    private const string RootCapture = "[&, " + GSharpInternalNames.SuspendingCall.Root + "]";
+    private const string ContextCapture = "[&, " + CuriusInternalNames.StateMachine.Context + "]";
+    private const string RootCapture = "[&, " + CuriusInternalNames.SuspendingCall.Root + "]";
     private const string BothCapture =
-        "[&, " + GSharpInternalNames.StateMachine.Context + ", " + GSharpInternalNames.SuspendingCall.Root + "]";
+        "[&, " + CuriusInternalNames.StateMachine.Context + ", " + CuriusInternalNames.SuspendingCall.Root + "]";
 
     /// <summary>
     /// Creates a capture plan by inspecting identifiers in the lambda or local function body.
@@ -56,7 +56,7 @@ public static class LambdaCapture
         while (enumerator.TryGetNext(out var id))
         {
             var text = id.Identifier.ValueText;
-            if (text == GSharpInternalNames.StateMachine.Context)
+            if (text == CuriusInternalNames.StateMachine.Context)
             {
                 capturesContext = true;
                 if (capturesRoot)
@@ -64,7 +64,7 @@ public static class LambdaCapture
                     break;
                 }
             }
-            else if (text == GSharpInternalNames.SuspendingCall.Root)
+            else if (text == CuriusInternalNames.SuspendingCall.Root)
             {
                 capturesRoot = true;
                 if (capturesContext)
@@ -87,9 +87,9 @@ public static class LambdaCapture
         Create(block ?? (SyntaxNode?)expressionBody);
 
     // [&]
-    // [&, __gsharp_ctx]
-    // [&, __gsharp_root]
-    // [&, __gsharp_ctx, __gsharp_root]
+    // [&, __curius_ctx]
+    // [&, __curius_root]
+    // [&, __curius_ctx, __curius_root]
     /// <summary>
     /// Emits the C++ lambda capture clause to the specified writer.
     /// </summary>

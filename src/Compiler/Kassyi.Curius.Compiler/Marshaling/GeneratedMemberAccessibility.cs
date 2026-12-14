@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// The accessibility of a generated member: the widest declared accessibility under which the member, declared in a
@@ -47,7 +47,7 @@ internal static class GeneratedMemberAccessibility
         var named = default(NamedTypes).With(structType);
         foreach (var member in StructAbiMembers.Get(structType))
         {
-            // GSH0078 reports a member the shadow struct leaves out; nothing generated names its type
+            // CURI0078 reports a member the shadow struct leaves out; nothing generated names its type
             if (!NativeStructEmitter.IsOmittedFromShadow(member))
             {
                 named = named.With(member.Type);
@@ -135,7 +135,7 @@ internal static class GeneratedMemberAccessibility
             new(new Node(type, null, Accessibility.NotApplicable, true, _head));
 
         /// <summary>
-        /// These types and a type that G# generates into <paramref name="container"/> with
+        /// These types and a type that Curius generates into <paramref name="container"/> with
         /// <paramref name="accessibility"/>, such as the frame of a device function, named by an <c>internal</c> member
         /// (<see cref="WithInternalMember"/>).
         /// </summary>

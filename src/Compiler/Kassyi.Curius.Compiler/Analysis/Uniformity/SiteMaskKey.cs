@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 internal readonly struct SiteMaskKey(SyntaxNode syntax, IMethodSymbol target) : IEquatable<SiteMaskKey>
 {

@@ -2,7 +2,7 @@
 using System.Collections.Immutable;
 using System.Linq;
 
-namespace Kassyi.GSharp.Compiler.Generators.Tests;
+namespace Kassyi.Curius.Compiler.Generators.Tests;
 
 /// <summary>
 /// The normalization of <see cref="CloneGroupFinder"/>: bodies that differ only in the names of their parameters and
@@ -19,7 +19,7 @@ public class CloneGroupFinderTests
     private static string[][] Find(string fileName, string path) =>
         CloneGroupFinder
             .Find([new CloneSource(path, File.ReadAllText(RepositoryPaths.Combine(
-                "tests", "Compiler", "Kassyi.GSharp.Compiler.Generators.Tests", "TestCases", "Clones", fileName)))])
+                "tests", "Compiler", "Kassyi.Curius.Compiler.Generators.Tests", "TestCases", "Clones", fileName)))])
             .Select(static group => group.ToArray())
             .ToArray();
 
@@ -128,11 +128,11 @@ public class CloneGroupFinderTests
         var sources = new[]
         {
             new CloneSource("B.cs", File.ReadAllText(RepositoryPaths.Combine(
-                "tests", "Compiler", "Kassyi.GSharp.Compiler.Generators.Tests", "TestCases", "Clones", "SmallBodies.cs"))),
+                "tests", "Compiler", "Kassyi.Curius.Compiler.Generators.Tests", "TestCases", "Clones", "SmallBodies.cs"))),
             new CloneSource("Z.cs", File.ReadAllText(RepositoryPaths.Combine(
-                "tests", "Compiler", "Kassyi.GSharp.Compiler.Generators.Tests", "TestCases", "Clones", "RenamedLocals.cs"))),
+                "tests", "Compiler", "Kassyi.Curius.Compiler.Generators.Tests", "TestCases", "Clones", "RenamedLocals.cs"))),
             new CloneSource("A.cs", File.ReadAllText(RepositoryPaths.Combine(
-                "tests", "Compiler", "Kassyi.GSharp.Compiler.Generators.Tests", "TestCases", "Clones", "RenamedLocals.cs"))),
+                "tests", "Compiler", "Kassyi.Curius.Compiler.Generators.Tests", "TestCases", "Clones", "RenamedLocals.cs"))),
         };
 
         var groups = CloneGroupFinder.Find(sources);
@@ -147,7 +147,7 @@ public class CloneGroupFinderTests
     {
         using var scratch = new ScratchDirectory();
         var text = File.ReadAllText(RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Compiler.Generators.Tests", "TestCases", "Clones", "RenamedLocals.cs"));
+            "tests", "Compiler", "Kassyi.Curius.Compiler.Generators.Tests", "TestCases", "Clones", "RenamedLocals.cs"));
         scratch.Write("Kept/A.cs", text);
         scratch.Write("obj/B.cs", text);
         scratch.Write("bin/C.cs", text);

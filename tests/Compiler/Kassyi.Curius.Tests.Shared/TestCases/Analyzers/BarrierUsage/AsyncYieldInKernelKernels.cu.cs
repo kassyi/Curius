@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class AsyncYieldInKernelKernels
 {
-    // GSH0046: async kernel is prohibited
+    // CURI0046: async kernel is prohibited
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static async Task AsyncKernel()
@@ -14,7 +14,7 @@ public static partial class AsyncYieldInKernelKernels
         await Task.Delay(1);
     }
 
-    // GSH0046: yield return kernel is prohibited
+    // CURI0046: yield return kernel is prohibited
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static IEnumerable<int> YieldKernel()

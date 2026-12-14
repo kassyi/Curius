@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases;
+namespace Kassyi.Curius.Tests.Shared.TestCases;
 
 public partial class StackLinqFusionTestCases
 {

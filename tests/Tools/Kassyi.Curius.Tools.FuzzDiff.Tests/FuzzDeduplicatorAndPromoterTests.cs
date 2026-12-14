@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Property and soundness tests for <see cref="FuzzDeduplicator"/>, <see cref="FuzzAstNormalizer"/>,
@@ -19,9 +19,9 @@ public class FuzzDeduplicatorAndPromoterTests
             """
             #nullable enable
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
-            namespace Kassyi.GSharp.Tests.Shared.Differential;
+            namespace Kassyi.Curius.Tests.Shared.Differential;
 
             public enum CustomModeA : byte { Zero = 0, One = 1, Mask = 0x55 }
 
@@ -59,9 +59,9 @@ public class FuzzDeduplicatorAndPromoterTests
             """
             #nullable enable
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
-            namespace Kassyi.GSharp.Tests.Shared.Differential;
+            namespace Kassyi.Curius.Tests.Shared.Differential;
 
             public enum RenamedModeB : byte { Zero = 0, One = 1, Mask = 0x55 }
 
@@ -95,9 +95,9 @@ public class FuzzDeduplicatorAndPromoterTests
             """
             #nullable enable
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
-            namespace Kassyi.GSharp.Tests.Shared.Differential;
+            namespace Kassyi.Curius.Tests.Shared.Differential;
 
             public enum CustomModeA : byte { Zero = 0, One = 1, Mask = 0x55 }
 

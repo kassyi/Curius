@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 public class HashHelperTests
 {

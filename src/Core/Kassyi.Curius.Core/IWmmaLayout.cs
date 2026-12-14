@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Marker interface representing the in-memory storage layout of a <see cref="WmmaMatrixA{TShape, T, TLayout}"/> or

@@ -1,7 +1,7 @@
 #nullable enable
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for a caller-info parameter that a call in GPU code omits: it receives the line of the call site,

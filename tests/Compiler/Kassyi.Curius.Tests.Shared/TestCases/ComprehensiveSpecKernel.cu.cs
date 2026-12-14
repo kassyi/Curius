@@ -1,9 +1,9 @@
 // ReSharper disable All
 
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Stdlib.GpuMath;
 
 namespace DebugReduc;
 
@@ -76,7 +76,7 @@ public static partial class ComprehensiveSpecKernel
         PhysicsVector[] particles,
         ref float totalMagnitude,
         out bool successFlag,
-        SpecTypes largeStructVal, // 48 bytes by value; within the GSH0064 parameter limit.
+        SpecTypes largeStructVal, // 48 bytes by value; within the CURI0064 parameter limit.
         int particleCount,
         [GpuConstexpr(4)] int unrollFactor)
     {
@@ -104,7 +104,7 @@ public static partial class ComprehensiveSpecKernel
         int tid = tx + bx * bdimX;
 
         // 2. Shared Memory (Static & Dynamic)
-        SharedMemory<int> staticCache = new SharedMemory<int>(10000); // Triggers GSH0013 (>32768 bytes)
+        SharedMemory<int> staticCache = new SharedMemory<int>(10000); // Triggers CURI0013 (>32768 bytes)
         SharedMemory<float> dynamicCache = new SharedMemory<float>(particleCount);
         SharedMemory<int> targetTypedCache = new(256); // Target-typed new support
 
@@ -212,7 +212,7 @@ public static partial class ComprehensiveSpecKernel
                 int bitwise = (tx << 2) | (ty >> 1) ^ 0xFF;
                 bitwise &= ~1; // Bitwise assignment and NOT
 
-                // mag = (bitwise > 0) ? mag * 2.0f : mag / 2.0f; // Ternary conditional - GSH0003
+                // mag = (bitwise > 0) ? mag * 2.0f : mag / 2.0f; // Ternary conditional - CURI0003
             }
             else if (condition1 || !condition2)
             {
@@ -232,11 +232,11 @@ public static partial class ComprehensiveSpecKernel
 
     /// <summary>
     /// Demonstrates the host-side AST construction for GpuBigInt.
-    /// This method is ignored by the GSharp Transpiler because it lacks [GpuKernel] or [GpuDeviceFunction].
+    /// This method is ignored by the Curius Transpiler because it lacks [GpuKernel] or [GpuDeviceFunction].
     /// </summary>
     public static void HostSideGpuBigIntDemo()
     {
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var a = new GpuBigUInt(context, 1024);
         using var b = new GpuBigUInt(context, 1024);

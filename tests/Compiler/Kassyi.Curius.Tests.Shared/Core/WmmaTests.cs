@@ -1,7 +1,7 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public partial class WmmaTests : TranspilerTestBase
@@ -15,9 +15,9 @@ public partial class WmmaTests : TranspilerTestBase
             nameof(WmmaKernels.WmmaInt8RowMajorKernel), dialect: CurrentDialect);
 
         Assert.Empty(diagnostics);
-        Assert.Contains("__gsharp_wmma_fragment<__gsharp_wmma_matrix_a, 16, 16, 16, signed char, __gsharp_wmma_row_major>", source);
-        Assert.Contains("__gsharp_wmma_fragment<__gsharp_wmma_matrix_b, 16, 16, 16, signed char, __gsharp_wmma_row_major>", source);
-        Assert.Contains("__gsharp_wmma_fragment<__gsharp_wmma_accumulator, 16, 16, 16, int, void>", source);
+        Assert.Contains("__curius_wmma_fragment<__curius_wmma_matrix_a, 16, 16, 16, signed char, __curius_wmma_row_major>", source);
+        Assert.Contains("__curius_wmma_fragment<__curius_wmma_matrix_b, 16, 16, 16, signed char, __curius_wmma_row_major>", source);
+        Assert.Contains("__curius_wmma_fragment<__curius_wmma_accumulator, 16, 16, 16, int, void>", source);
         AssertWmmaDialectSource(source);
     }
 

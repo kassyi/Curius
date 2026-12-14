@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// A set of variables that an expression reads or writes: locals and by-value parameters by symbol (or by name, for an

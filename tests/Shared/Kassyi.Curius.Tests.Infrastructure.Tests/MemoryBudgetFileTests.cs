@@ -1,7 +1,7 @@
 #nullable enable
 using System.Linq;
 
-namespace Kassyi.GSharp.Tests.Infrastructure.Tests;
+namespace Kassyi.Curius.Tests.Infrastructure.Tests;
 
 /// <summary>
 /// Pins the format of <c>tests/memory-budgets.yml</c> and keeps its entries in step with the test projects.

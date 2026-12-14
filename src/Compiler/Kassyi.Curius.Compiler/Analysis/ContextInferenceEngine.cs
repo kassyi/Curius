@@ -1,10 +1,10 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Decides whether a method depends on parallel execution: it reaches <c>Gpu.GridStrideLoop</c> or <c>Gpu.SyncGrid</c>,
-/// or reads <c>ThreadIndex</c> / <c>BlockIndex</c>, itself or through any method it calls (GSH0035).
+/// or reads <c>ThreadIndex</c> / <c>BlockIndex</c>, itself or through any method it calls (CURI0035).
 /// </summary>
 /// <remarks>
 /// The calls are read from the operations of the body (<see cref="OperationCalls"/>), so every form that calls a method
@@ -26,7 +26,7 @@ public static class ContextInferenceEngine
         // answered by its record (EvaluateParallelDependency)
         if (methodSymbol.ContainingAssembly?.Name != compilation.AssemblyName &&
             methodSymbol.ContainingAssembly?.Name != TypeConstants.CoreNamespace &&
-            methodSymbol.ContainingAssembly?.Name != "Kassyi.GSharp.Stdlib.GpuMath" &&
+            methodSymbol.ContainingAssembly?.Name != "Kassyi.Curius.Stdlib.GpuMath" &&
             !DeviceExportTable.TryFindFunction(methodSymbol, compilation, out _))
         {
             return false;

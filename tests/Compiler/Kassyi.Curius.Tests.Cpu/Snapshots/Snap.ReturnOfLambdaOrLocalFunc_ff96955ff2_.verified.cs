@@ -7,14 +7,14 @@
         return;
     }
 
-    switch (__gsharp_state)
+    switch (__curius_state)
     {
         case 0:
         {
-            __gsharp_ctx->x = 0;
-            __gsharp_ctx->x += 1;
-            __gsharp_yielded_for_grid_sync = true;
-            __gsharp_state = 1;
+            __curius_ctx->x = 0;
+            __curius_ctx->x += 1;
+            __curius_yielded_for_grid_sync = true;
+            __curius_state = 1;
             return;
         }
 
@@ -24,17 +24,17 @@
             {
                 if (i == 1)
                     return;
-                __gsharp_ctx->x += i;
+                __curius_ctx->x += i;
             });
-            __gsharp_yielded_for_grid_sync = true;
-            __gsharp_state = 2;
+            __curius_yielded_for_grid_sync = true;
+            __curius_state = 2;
             return;
         }
 
         case 2:
         {
             Step();
-            __gsharp_state = -1;
+            __curius_state = -1;
             return;
         }
     }

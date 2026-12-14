@@ -1,7 +1,7 @@
-using static Kassyi.GSharp.Compiler.OperatorMacroContext;
-using static Kassyi.GSharp.Compiler.OperatorMacroResolver;
+using static Kassyi.Curius.Compiler.OperatorMacroContext;
+using static Kassyi.Curius.Compiler.OperatorMacroResolver;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Whether the target and the context variables of a resolved operator macro assignment

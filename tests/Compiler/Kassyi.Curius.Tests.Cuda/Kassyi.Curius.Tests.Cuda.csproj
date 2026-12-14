@@ -8,25 +8,25 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     
-    <GSharpTargetDialect>Cuda</GSharpTargetDialect>
+    <CuriusTargetDialect>Cuda</CuriusTargetDialect>
     <!-- No assembly imports device code from a test assembly; its records would only reach the generator snapshot
          tests, which compile one of its files against the assembly itself -->
-    <GSharpExportDeviceCode>false</GSharpExportDeviceCode>
-    <GSharpEmitSource>true</GSharpEmitSource>
-    <DefineConstants>GSHARP_CUDA</DefineConstants>
-    <RootNamespace>Kassyi.GSharp.Tests</RootNamespace>
-    <!-- Suppress register spill warnings (GS0001) caused by mutual recursion test kernels, etc. -->
+    <CuriusExportDeviceCode>false</CuriusExportDeviceCode>
+    <CuriusEmitSource>true</CuriusEmitSource>
+    <DefineConstants>CURIUS_CUDA</DefineConstants>
+    <RootNamespace>Kassyi.Curius.Tests</RootNamespace>
+    <!-- Suppress register spill warnings (CURI5001) caused by mutual recursion test kernels, etc. -->
   </PropertyGroup>
 
   <!-- Both CPU paths on stacks: the tests of the locals that only the stacks keep across a barrier -->
-  <PropertyGroup Condition="'$(GSharpNativeBarrierModel)' == 'Stack' and '$(GSharpManagedBarrierModel)' == 'Stack'">
-    <DefineConstants>$(DefineConstants);GSHARP_BOTH_STACKS</DefineConstants>
+  <PropertyGroup Condition="'$(CuriusNativeBarrierModel)' == 'Stack' and '$(CuriusManagedBarrierModel)' == 'Stack'">
+    <DefineConstants>$(DefineConstants);CURIUS_BOTH_STACKS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
-    <CompilerVisibleProperty Include="GSharpTargetDialect" />
-    <Compile Remove="..\Kassyi.GSharp.Tests.Shared\TestCases\**\*.cs" />
-    <Compile Include="..\Kassyi.GSharp.Tests.Shared\TestCases\Layout\HostLayoutCases.cs" />
+    <CompilerVisibleProperty Include="CuriusTargetDialect" />
+    <Compile Remove="..\Kassyi.Curius.Tests.Shared\TestCases\**\*.cs" />
+    <Compile Include="..\Kassyi.Curius.Tests.Shared\TestCases\Layout\HostLayoutCases.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -48,37 +48,37 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <Import Project="..\Kassyi.GSharp.Tests.Shared\Kassyi.GSharp.Tests.Shared.projitems" Label="Shared" />
+  <Import Project="..\Kassyi.Curius.Tests.Shared\Kassyi.Curius.Tests.Shared.projitems" Label="Shared" />
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Runtime\Kassyi.GSharp.Runtime\Kassyi.GSharp.Runtime.csproj" />
-    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler\Kassyi.GSharp.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
-    <ProjectReference Include="..\..\..\src\Stdlib\Kassyi.GSharp.Stdlib.GpuMath\Kassyi.GSharp.Stdlib.GpuMath.csproj" />
-    <ProjectReference Include="..\Kassyi.GSharp.Tests.DeviceLibrary\Kassyi.GSharp.Tests.DeviceLibrary.csproj" />
+    <ProjectReference Include="..\..\..\src\Runtime\Kassyi.Curius.Runtime\Kassyi.Curius.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+    <ProjectReference Include="..\..\..\src\Stdlib\Kassyi.Curius.Stdlib.GpuMath\Kassyi.Curius.Stdlib.GpuMath.csproj" />
+    <ProjectReference Include="..\Kassyi.Curius.Tests.DeviceLibrary\Kassyi.Curius.Tests.DeviceLibrary.csproj" />
     <ProjectReference Include="..\..\..\src\ZeroAlloc\Kassyi.ZeroAlloc.Linq\Kassyi.ZeroAlloc.Linq.csproj" />
     <!-- tests/Directory.Build.props adds the test convention analyzer; the analyzer tests also use its types -->
-    <ProjectReference Update="..\..\Shared\Kassyi.GSharp.Tests.Generators\Kassyi.GSharp.Tests.Generators.csproj" ReferenceOutputAssembly="true" />
-    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Tasks\Kassyi.GSharp.Compiler.Tasks.csproj" />
-    <ProjectReference Include="..\..\..\src\Apps\Henicos.Benchmarks\Henicos.Benchmarks.csproj" />
-    <_GSharpCudaSources Include="..\..\..\src\Apps\Henicos.Benchmarks\ComputeBenchmarks\Native\*.cu" />
+    <ProjectReference Update="..\..\Shared\Kassyi.Curius.Tests.Generators\Kassyi.Curius.Tests.Generators.csproj" ReferenceOutputAssembly="true" />
+    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler.Tasks\Kassyi.Curius.Compiler.Tasks.csproj" />
+    <ProjectReference Include="..\..\..\src\Apps\Kassyi.Curius.Benchmarks\Kassyi.Curius.Benchmarks.csproj" />
+    <_CuriusCudaSources Include="..\..\..\src\Apps\Kassyi.Curius.Benchmarks\ComputeBenchmarks\Native\*.cu" />
     <!-- Hand-written external-module kernels for the [CudaImport] tests (DynamicSharedMemoryModuleTests) -->
-    <_GSharpCudaSources Include="Native\*.cu" />
+    <_CuriusCudaSources Include="Native\*.cu" />
     <!-- The YAML module binding of Native/module_arguments.cu (ModuleArgumentTests) -->
-    <AdditionalFiles Include="Native\module_arguments.yml" GSharpApi="true" />
+    <AdditionalFiles Include="Native\module_arguments.yml" CuriusApi="true" />
     <!-- A YAML binding into the [CudaImport] class ModuleArgumentImports (ModuleArgumentTests) -->
-    <AdditionalFiles Include="Native\module_argument_imports.yml" GSharpApi="true" />
+    <AdditionalFiles Include="Native\module_argument_imports.yml" CuriusApi="true" />
   </ItemGroup>
 
   <PropertyGroup>
     <!-- SnapshotTestCaseGenerator emits SnapshotTestCaseSource for GeneratorSnapshotTests -->
-    <GSharpGenerateSnapshotTestCases>true</GSharpGenerateSnapshotTestCases>
+    <CuriusGenerateSnapshotTestCases>true</CuriusGenerateSnapshotTestCases>
   </PropertyGroup>
 
   <ItemGroup>
     <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
-    <CompilerVisibleProperty Include="GSharpGenerateSnapshotTestCases" />
+    <CompilerVisibleProperty Include="CuriusGenerateSnapshotTestCases" />
   </ItemGroup>
 
 
-  <Import Project="..\..\..\src\Compiler\Kassyi.GSharp.Compiler\build\Kassyi.GSharp.Compiler.targets" />
+  <Import Project="..\..\..\src\Compiler\Kassyi.Curius.Compiler\build\Kassyi.Curius.Compiler.targets" />
 </Project>
 

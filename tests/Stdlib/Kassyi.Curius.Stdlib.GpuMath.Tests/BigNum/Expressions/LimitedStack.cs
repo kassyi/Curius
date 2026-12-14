@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 /// <summary>
 /// Runs a test body on a thread with a small stack: a walk that recursed once per level of a deep expression ends the
@@ -42,7 +42,7 @@ internal static class LimitedStack
                 scope = new GpuKernelLoader.CudaContextScope();
             }
 
-            using var workspace = new GpuWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+            using var workspace = new GpuWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
             body(workspace);
             return null;
         }

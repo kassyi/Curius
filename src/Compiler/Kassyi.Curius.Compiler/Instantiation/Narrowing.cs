@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>How a value that C# computed in <c>int</c> is brought back to a smaller type.</summary>
 internal abstract record Narrowing

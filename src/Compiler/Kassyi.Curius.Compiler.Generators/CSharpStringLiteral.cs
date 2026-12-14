@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
 /// Writes input text (YAML values, JSON strings, prelude sources) into generated C# as a string literal that holds the

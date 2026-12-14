@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>How a statement takes part in the removal of the unreachable statements of a list.</summary>
 /// <param name="EndsUnconditionally">

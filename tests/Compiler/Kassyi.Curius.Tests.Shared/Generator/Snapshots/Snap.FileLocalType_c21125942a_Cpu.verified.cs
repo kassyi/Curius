@@ -7,201 +7,201 @@ using System;
 #pragma warning disable RS1034
 using System.Text;
 using System.Runtime.InteropServices;
-using global::Kassyi.GSharp.Core;
-using global::Kassyi.GSharp.Runtime.Interop;
-using static global::Kassyi.GSharp.Core.ManagedGpuContext;
+using global::Kassyi.Curius.Core;
+using global::Kassyi.Curius.Runtime.Interop;
+using static global::Kassyi.Curius.Core.ManagedGpuContext;
 using global::Kassyi.ZeroAlloc.Linq;
-using __gsharp_module = global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest;
+using __curius_module = global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest;
 #pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
 namespace FileLocalRepro
 {
 public partial class BarrierKernels
 {
-internal static partial class __gsharp_host
+internal static partial class __curius_host
 {
-internal static class __gsharp_sites
+internal static class __curius_sites
 {
-internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(587057719u, "FileLocalType_ManagedBody.cs", 111, 13, "Sync", "G#: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(587057719u, "FileLocalType_ManagedBody.cs", 111, 13, "Sync", "Curius: a null array is read"),
 };
 }
 }
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
 {
 }
-public const string Sync_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-struct __gsharp_ty_FileLocalRepro__LocalValue_f0
+public const string Sync_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+struct __curius_ty_FileLocalRepro__LocalValue_f0
 {
-int __gsharp_mb_A;
+int __curius_mb_A;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__LocalValue_f0,__gsharp_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__LocalValue_f0,__curius_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
 #endif
-struct __gsharp_context_FileLocalRepro__BarrierKernels__Sync {
-int __gsharp_state = 0;
-__gsharp_context_FileLocalRepro__BarrierKernels__Sync* __gsharp_all_contexts = nullptr;
-bool __gsharp_yielded_for_grid_sync = false;
-bool __gsharp_yielded_for_block_barrier = false;
-GSharpArray<int> __gsharp_id_0_data;
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_id_1_v;
+struct __curius_context_FileLocalRepro__BarrierKernels__Sync {
+int __curius_state = 0;
+__curius_context_FileLocalRepro__BarrierKernels__Sync* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
+CuriusArray<int> __curius_id_0_data;
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_id_1_v;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__BarrierKernels__Sync(const GSharpArray<int>& __gsharp_in___gsharp_id_0_data, __gsharp_context_FileLocalRepro__BarrierKernels__Sync* __gsharp_ctx){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
-auto* __gsharp_root = __gsharp_ctx;
-if(__gsharp_state==0){
-__gsharp_ctx->__gsharp_id_0_data=__gsharp_in___gsharp_id_0_data;
+extern ""C"" __declspec(dllexport) void __curius_k_FileLocalRepro__BarrierKernels__Sync(const CuriusArray<int>& __curius_in___curius_id_0_data, __curius_context_FileLocalRepro__BarrierKernels__Sync* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+if(__curius_state==0){
+__curius_ctx->__curius_id_0_data=__curius_in___curius_id_0_data;
 }
-switch(__gsharp_state)
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_ctx->__gsharp_id_1_v=([&]() {
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = 1; return __gsharp_tmp; }
+__curius_ctx->__curius_id_1_v=([&]() {
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_tmp{}; __curius_tmp.__curius_mb_A = 1; return __curius_tmp; }
 ());
-__gsharp_yielded_for_block_barrier=true;
-__gsharp_state=1;
+__curius_yielded_for_block_barrier=true;
+__curius_state=1;
 return;
 }
 case 1:
-__gsharp_switch_1_state_1:
+__curius_switch_1_state_1:
 {
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_data, (int)threadIdx.x, 587057719u)=__gsharp_ctx->__gsharp_id_1_v.__gsharp_mb_A;
-__gsharp_state=-1;
+__curius_array_at(__curius_ctx->__curius_id_0_data, (int)threadIdx.x, 587057719u)=__curius_ctx->__curius_id_1_v.__curius_mb_A;
+__curius_state=-1;
 return;
 }
 }
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __gsharp_launch_FileLocalRepro__BarrierKernels__Sync(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_data)
+extern ""C"" __declspec(dllexport) void __curius_launch_FileLocalRepro__BarrierKernels__Sync(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_data)
 {
-__gsharp_host_last_error.Reset();
-GSharpErrorSlot __gsharp_launch_error;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
 #pragma omp parallel
 {
-__gsharp_block_frames<__gsharp_context_FileLocalRepro__BarrierKernels__Sync> __gsharp_contexts;
+__curius_block_frames<__curius_context_FileLocalRepro__BarrierKernels__Sync> __curius_contexts;
 #pragma omp for schedule(dynamic)
-for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
 {
-int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
-int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
-int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
-__gsharp_reset_smem(__gsharp_shared_mem_bytes);
-__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_active_error_slot = &__gsharp_launch_error;
-__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
-__gsharp_launch_ctx.__gsharp_state = 0;
-__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-bool __gsharp_any_active = true;
-while (__gsharp_any_active)
+bool __curius_any_active = true;
+while (__curius_any_active)
 {
-__gsharp_any_active = false;
-int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-uint32_t __gsharp_ctx_tid = 0;
-for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
 {
-for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
 {
-auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
-__gsharp_k_FileLocalRepro__BarrierKernels__Sync(__gsharp_id_0_data, &__gsharp_thread_ctx);
-if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_FileLocalRepro__BarrierKernels__Sync(__curius_id_0_data, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in BarrierKernels.Sync, which is not [GpuKernel(Cooperative = true)]"");
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in BarrierKernels.Sync, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
-catch (const __gsharp_step_abort&)
+catch (const __curius_step_abort&)
 {
-__gsharp_thread_ctx.__gsharp_state = -1;
-__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
-__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_any_active = true;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-if (!__gsharp_any_active)
+if (!__curius_any_active)
 {
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
 {
-__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
-__gsharp_any_active = true;
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-catch (const __gsharp_step_abort&) {}
+catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
-__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
 }
 }
 }
-if (__gsharp_launch_error.HasError()) {
-__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
 }
 }
 ";
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_Sync(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
+private unsafe delegate void __curius_delegate_Sync(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchSync(global::System.Int32[] data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierKernels.Sync", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BarrierKernels.Sync", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierKernels.Sync", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BarrierKernels.Sync", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("Sync cannot run on the managed path of the CPU dialect: it needs a copy of 'FileLocalRepro.BarrierKernels.Sync(int[])' (it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time), which names the file-local type 'FileLocalRepro.LocalValue' (GSH0119).");
+throw new global::System.NotSupportedException("Sync cannot run on the managed path of the CPU dialect: it needs a copy of 'FileLocalRepro.BarrierKernels.Sync(int[])' (it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time), which names the file-local type 'FileLocalRepro.LocalValue' (CURI0119).");
 }
-__gsharp_delegate_Sync __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_Sync>("__gsharp_launch_FileLocalRepro__BarrierKernels__Sync", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.BarrierKernels.__gsharp_host.__gsharp_sites.Table);
-fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
+__curius_delegate_Sync __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Sync>("__curius_launch_FileLocalRepro__BarrierKernels__Sync", __curius_module.NativeLibraryPath, global::FileLocalRepro.BarrierKernels.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (data?.Length ?? 0) });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchSyncPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchSyncPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "data");
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierKernels.Sync", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BarrierKernels.Sync", "LaunchSyncPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSync");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchSyncPtr", "LaunchSync");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_FileLocalRepro__BarrierKernels__Sync", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.BarrierKernels.__gsharp_host.__gsharp_sites.Table);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierKernels.Sync", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("BarrierKernels.Sync", "LaunchSyncPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSync");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchSyncPtr", "LaunchSync");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_FileLocalRepro__BarrierKernels__Sync", __curius_module.NativeLibraryPath, global::FileLocalRepro.BarrierKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
 }
@@ -217,182 +217,182 @@ using System;
 #pragma warning disable RS1034
 using System.Text;
 using System.Runtime.InteropServices;
-using global::Kassyi.GSharp.Core;
-using global::Kassyi.GSharp.Runtime.Interop;
-using static global::Kassyi.GSharp.Core.ManagedGpuContext;
+using global::Kassyi.Curius.Core;
+using global::Kassyi.Curius.Runtime.Interop;
+using static global::Kassyi.Curius.Core.ManagedGpuContext;
 using global::Kassyi.ZeroAlloc.Linq;
-using __gsharp_module = global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest;
+using __curius_module = global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest;
 #pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
 namespace FileLocalRepro
 {
 public partial class DivisionFunctions
 {
-internal static partial class __gsharp_host
+internal static partial class __curius_host
 {
-internal static class __gsharp_sites
+internal static class __curius_sites
 {
-internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(795653697u, "FileLocalType_ManagedBody.cs", 215, 13, "Run", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(388553813u, "FileLocalType_ManagedBody.cs", 215, 42, "Run", "G#: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(795653697u, "FileLocalType_ManagedBody.cs", 215, 13, "Run", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(388553813u, "FileLocalType_ManagedBody.cs", 215, 42, "Run", "Curius: a null array is read"),
 };
 }
 }
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
 {
 }
-public const string Run_Source = @"struct __gsharp_context_FileLocalRepro__DivisionFunctions__Run {
-int __gsharp_state = 0;
-__gsharp_context_FileLocalRepro__DivisionFunctions__Run* __gsharp_all_contexts = nullptr;
-bool __gsharp_yielded_for_grid_sync = false;
-bool __gsharp_yielded_for_block_barrier = false;
+public const string Run_Source = @"struct __curius_context_FileLocalRepro__DivisionFunctions__Run {
+int __curius_state = 0;
+__curius_context_FileLocalRepro__DivisionFunctions__Run* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__DivisionFunctions__Run(GSharpArray<int> __gsharp_id_0_data, int __gsharp_id_1_divisor, __gsharp_context_FileLocalRepro__DivisionFunctions__Run* __gsharp_ctx){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
-auto* __gsharp_root = __gsharp_ctx;
-switch(__gsharp_state)
+extern ""C"" __declspec(dllexport) void __curius_k_FileLocalRepro__DivisionFunctions__Run(CuriusArray<int> __curius_id_0_data, int __curius_id_1_divisor, __curius_context_FileLocalRepro__DivisionFunctions__Run* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 795653697u)=__gsharp_fn_FileLocalRepro__DivisionFunctions__Divide(__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 388553813u),__gsharp_id_1_divisor);
-__gsharp_state=-1;
+__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 795653697u)=__curius_fn_FileLocalRepro__DivisionFunctions__Divide(__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 388553813u),__curius_id_1_divisor);
+__curius_state=-1;
 return;
 }
 }
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __gsharp_launch_FileLocalRepro__DivisionFunctions__Run(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_data, int __gsharp_id_1_divisor)
+extern ""C"" __declspec(dllexport) void __curius_launch_FileLocalRepro__DivisionFunctions__Run(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_data, int __curius_id_1_divisor)
 {
-__gsharp_host_last_error.Reset();
-GSharpErrorSlot __gsharp_launch_error;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
 #pragma omp parallel
 {
-__gsharp_block_frames<__gsharp_context_FileLocalRepro__DivisionFunctions__Run> __gsharp_contexts;
+__curius_block_frames<__curius_context_FileLocalRepro__DivisionFunctions__Run> __curius_contexts;
 #pragma omp for schedule(dynamic)
-for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
 {
-int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
-int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
-int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
-__gsharp_reset_smem(__gsharp_shared_mem_bytes);
-__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_active_error_slot = &__gsharp_launch_error;
-__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
-__gsharp_launch_ctx.__gsharp_state = 0;
-__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-bool __gsharp_any_active = true;
-while (__gsharp_any_active)
+bool __curius_any_active = true;
+while (__curius_any_active)
 {
-__gsharp_any_active = false;
-int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-uint32_t __gsharp_ctx_tid = 0;
-for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
 {
-for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
 {
-auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
-__gsharp_k_FileLocalRepro__DivisionFunctions__Run(__gsharp_id_0_data, __gsharp_id_1_divisor, &__gsharp_thread_ctx);
-if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_FileLocalRepro__DivisionFunctions__Run(__curius_id_0_data, __curius_id_1_divisor, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in DivisionFunctions.Run, which is not [GpuKernel(Cooperative = true)]"");
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in DivisionFunctions.Run, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
-catch (const __gsharp_step_abort&)
+catch (const __curius_step_abort&)
 {
-__gsharp_thread_ctx.__gsharp_state = -1;
-__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
-__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_any_active = true;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-if (!__gsharp_any_active)
+if (!__curius_any_active)
 {
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
 {
-__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
-__gsharp_any_active = true;
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-catch (const __gsharp_step_abort&) {}
+catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
-__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
 }
 }
 }
-if (__gsharp_launch_error.HasError()) {
-__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
 }
 }
 ";
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, global::System.Int32 divisor);
+private unsafe delegate void __curius_delegate_Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, global::System.Int32 divisor);
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchRun(global::System.Int32[] data, global::System.Int32 divisor, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "DivisionFunctions.Run", 101376, "sm_86");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "DivisionFunctions.Run", 101376, "sm_86");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::System.Int32 __gsharp_csharp_arg_1 = divisor;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.DivisionFunctions.Run(__gsharp_csharp_arg_0, __gsharp_csharp_arg_1));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::System.Int32 __curius_csharp_arg_1 = divisor;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.DivisionFunctions.Run(__curius_csharp_arg_0, __curius_csharp_arg_1));
 return;
 }
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("Run cannot run on the managed path of the CPU dialect: it needs a copy of 'FileLocalRepro.DivisionFunctions.Divide(int, int)' (its body holds an integer division or remainder, or Math.DivRem (int.MinValue / -1 is int.MinValue on the GPU and throws in C#), which only the managed path rewrites), which names the file-local type 'FileLocalRepro.LocalValue' (GSH0119).");
+throw new global::System.NotSupportedException("Run cannot run on the managed path of the CPU dialect: it needs a copy of 'FileLocalRepro.DivisionFunctions.Divide(int, int)' (its body holds an integer division or remainder, or Math.DivRem (int.MinValue / -1 is int.MinValue on the GPU and throws in C#), which only the managed path rewrites), which names the file-local type 'FileLocalRepro.LocalValue' (CURI0119).");
 }
-__gsharp_delegate_Run __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_Run>("__gsharp_launch_FileLocalRepro__DivisionFunctions__Run", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.DivisionFunctions.__gsharp_host.__gsharp_sites.Table);
-fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
+__curius_delegate_Run __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Run>("__curius_launch_FileLocalRepro__DivisionFunctions__Run", __curius_module.NativeLibraryPath, global::FileLocalRepro.DivisionFunctions.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) }, divisor);
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (data?.Length ?? 0) }, divisor);
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchRunPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, global::System.Int32 divisor, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchRunPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, global::System.Int32 divisor, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "data");
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "DivisionFunctions.Run", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("DivisionFunctions.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchRunPtr", "LaunchRun");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::System.Int32, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, global::System.Int32, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_FileLocalRepro__DivisionFunctions__Run", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.DivisionFunctions.__gsharp_host.__gsharp_sites.Table);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length }, divisor);
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "DivisionFunctions.Run", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("DivisionFunctions.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchRunPtr", "LaunchRun");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_FileLocalRepro__DivisionFunctions__Run", __curius_module.NativeLibraryPath, global::FileLocalRepro.DivisionFunctions.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length }, divisor);
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
 }
@@ -408,872 +408,872 @@ using System;
 #pragma warning disable RS1034
 using System.Text;
 using System.Runtime.InteropServices;
-using global::Kassyi.GSharp.Core;
-using global::Kassyi.GSharp.Runtime.Interop;
-using static global::Kassyi.GSharp.Core.ManagedGpuContext;
+using global::Kassyi.Curius.Core;
+using global::Kassyi.Curius.Runtime.Interop;
+using static global::Kassyi.Curius.Core.ManagedGpuContext;
 using global::Kassyi.ZeroAlloc.Linq;
-using __gsharp_module = global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest;
+using __curius_module = global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest;
 #pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
 namespace FileLocalRepro
 {
 public partial class LocalKernels
 {
-internal static partial class __gsharp_host
+internal static partial class __curius_host
 {
-internal static class __gsharp_sites
+internal static class __curius_sites
 {
-internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(929278055u, "FileLocalType_ManagedBody.cs", 66, 13, "Run", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1130101271u, "FileLocalType_ManagedBody.cs", 72, 13, "CallStatic", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1650523399u, "FileLocalType_ManagedBody.cs", 72, 51, "CallStatic", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2026771127u, "FileLocalType_ManagedBody.cs", 78, 13, "CallExtension", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1896874063u, "FileLocalType_ManagedBody.cs", 78, 35, "CallExtension", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1270710395u, "FileLocalType_ManagedBody.cs", 84, 13, "CallGeneric", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1160029731u, "FileLocalType_ManagedBody.cs", 84, 53, "CallGeneric", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(459701695u, "FileLocalType_ManagedBody.cs", 92, 13, "Deconstruct", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1569573047u, "FileLocalType_ManagedBody.cs", 99, 13, "Nested", "G#: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(929278055u, "FileLocalType_ManagedBody.cs", 66, 13, "Run", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1130101271u, "FileLocalType_ManagedBody.cs", 72, 13, "CallStatic", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1650523399u, "FileLocalType_ManagedBody.cs", 72, 51, "CallStatic", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2026771127u, "FileLocalType_ManagedBody.cs", 78, 13, "CallExtension", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1896874063u, "FileLocalType_ManagedBody.cs", 78, 35, "CallExtension", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1270710395u, "FileLocalType_ManagedBody.cs", 84, 13, "CallGeneric", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1160029731u, "FileLocalType_ManagedBody.cs", 84, 53, "CallGeneric", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(459701695u, "FileLocalType_ManagedBody.cs", 92, 13, "Deconstruct", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1569573047u, "FileLocalType_ManagedBody.cs", 99, 13, "Nested", "Curius: a null array is read"),
 };
 }
 }
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
 {
 }
-public const string Run_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-struct __gsharp_ty_FileLocalRepro__LocalValue_f0
+public const string Run_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+struct __curius_ty_FileLocalRepro__LocalValue_f0
 {
-int __gsharp_mb_A;
+int __curius_mb_A;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__LocalValue_f0,__gsharp_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__LocalValue_f0,__curius_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
 #endif
-struct __gsharp_context_FileLocalRepro__LocalKernels__Run {
-int __gsharp_state = 0;
-__gsharp_context_FileLocalRepro__LocalKernels__Run* __gsharp_all_contexts = nullptr;
-bool __gsharp_yielded_for_grid_sync = false;
-bool __gsharp_yielded_for_block_barrier = false;
+struct __curius_context_FileLocalRepro__LocalKernels__Run {
+int __curius_state = 0;
+__curius_context_FileLocalRepro__LocalKernels__Run* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__LocalKernels__Run(GSharpArray<int> __gsharp_id_0_data, __gsharp_context_FileLocalRepro__LocalKernels__Run* __gsharp_ctx){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
-auto* __gsharp_root = __gsharp_ctx;
-switch(__gsharp_state)
+extern ""C"" __declspec(dllexport) void __curius_k_FileLocalRepro__LocalKernels__Run(CuriusArray<int> __curius_id_0_data, __curius_context_FileLocalRepro__LocalKernels__Run* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_id_1_v = ([&]() {
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = 1; return __gsharp_tmp; }
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_id_1_v = ([&]() {
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_tmp{}; __curius_tmp.__curius_mb_A = 1; return __curius_tmp; }
 ());
-__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 929278055u)=__gsharp_id_1_v.__gsharp_mb_A;
-__gsharp_state=-1;
+__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 929278055u)=__curius_id_1_v.__curius_mb_A;
+__curius_state=-1;
 return;
 }
 }
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __gsharp_launch_FileLocalRepro__LocalKernels__Run(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_data)
+extern ""C"" __declspec(dllexport) void __curius_launch_FileLocalRepro__LocalKernels__Run(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_data)
 {
-__gsharp_host_last_error.Reset();
-GSharpErrorSlot __gsharp_launch_error;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
 #pragma omp parallel
 {
-__gsharp_block_frames<__gsharp_context_FileLocalRepro__LocalKernels__Run> __gsharp_contexts;
+__curius_block_frames<__curius_context_FileLocalRepro__LocalKernels__Run> __curius_contexts;
 #pragma omp for schedule(dynamic)
-for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
 {
-int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
-int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
-int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
-__gsharp_reset_smem(__gsharp_shared_mem_bytes);
-__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_active_error_slot = &__gsharp_launch_error;
-__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
-__gsharp_launch_ctx.__gsharp_state = 0;
-__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-bool __gsharp_any_active = true;
-while (__gsharp_any_active)
+bool __curius_any_active = true;
+while (__curius_any_active)
 {
-__gsharp_any_active = false;
-int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-uint32_t __gsharp_ctx_tid = 0;
-for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
 {
-for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
 {
-auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
-__gsharp_k_FileLocalRepro__LocalKernels__Run(__gsharp_id_0_data, &__gsharp_thread_ctx);
-if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_FileLocalRepro__LocalKernels__Run(__curius_id_0_data, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in LocalKernels.Run, which is not [GpuKernel(Cooperative = true)]"");
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in LocalKernels.Run, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
-catch (const __gsharp_step_abort&)
+catch (const __curius_step_abort&)
 {
-__gsharp_thread_ctx.__gsharp_state = -1;
-__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
-__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_any_active = true;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-if (!__gsharp_any_active)
+if (!__curius_any_active)
 {
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
 {
-__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
-__gsharp_any_active = true;
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-catch (const __gsharp_step_abort&) {}
+catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
-__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
 }
 }
 }
-if (__gsharp_launch_error.HasError()) {
-__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
 }
 }
 ";
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
+private unsafe delegate void __curius_delegate_Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchRun(global::System.Int32[] data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Run", 101376, "sm_86");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Run", 101376, "sm_86");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.Run(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.Run(__curius_csharp_arg_0));
 return;
 }
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.Run(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.Run(__curius_csharp_arg_0));
 return;
 }
-__gsharp_delegate_Run __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_Run>("__gsharp_launch_FileLocalRepro__LocalKernels__Run", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
+__curius_delegate_Run __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Run>("__curius_launch_FileLocalRepro__LocalKernels__Run", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (data?.Length ?? 0) });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchRunPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchRunPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "data");
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Run", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchRunPtr", "LaunchRun");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_FileLocalRepro__LocalKernels__Run", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Run", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchRunPtr", "LaunchRun");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_FileLocalRepro__LocalKernels__Run", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
-public const string CallStatic_Source = @"struct __gsharp_context_FileLocalRepro__LocalKernels__CallStatic {
-int __gsharp_state = 0;
-__gsharp_context_FileLocalRepro__LocalKernels__CallStatic* __gsharp_all_contexts = nullptr;
-bool __gsharp_yielded_for_grid_sync = false;
-bool __gsharp_yielded_for_block_barrier = false;
+public const string CallStatic_Source = @"struct __curius_context_FileLocalRepro__LocalKernels__CallStatic {
+int __curius_state = 0;
+__curius_context_FileLocalRepro__LocalKernels__CallStatic* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__LocalKernels__CallStatic(GSharpArray<int> __gsharp_id_0_data, __gsharp_context_FileLocalRepro__LocalKernels__CallStatic* __gsharp_ctx){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
-auto* __gsharp_root = __gsharp_ctx;
-switch(__gsharp_state)
+extern ""C"" __declspec(dllexport) void __curius_k_FileLocalRepro__LocalKernels__CallStatic(CuriusArray<int> __curius_id_0_data, __curius_context_FileLocalRepro__LocalKernels__CallStatic* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 1130101271u)=__gsharp_fn_FileLocalRepro__LocalMath_f0__Twice(__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 1650523399u));
-__gsharp_state=-1;
+__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 1130101271u)=__curius_fn_FileLocalRepro__LocalMath_f0__Twice(__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 1650523399u));
+__curius_state=-1;
 return;
 }
 }
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __gsharp_launch_FileLocalRepro__LocalKernels__CallStatic(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_data)
+extern ""C"" __declspec(dllexport) void __curius_launch_FileLocalRepro__LocalKernels__CallStatic(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_data)
 {
-__gsharp_host_last_error.Reset();
-GSharpErrorSlot __gsharp_launch_error;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
 #pragma omp parallel
 {
-__gsharp_block_frames<__gsharp_context_FileLocalRepro__LocalKernels__CallStatic> __gsharp_contexts;
+__curius_block_frames<__curius_context_FileLocalRepro__LocalKernels__CallStatic> __curius_contexts;
 #pragma omp for schedule(dynamic)
-for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
 {
-int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
-int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
-int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
-__gsharp_reset_smem(__gsharp_shared_mem_bytes);
-__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_active_error_slot = &__gsharp_launch_error;
-__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
-__gsharp_launch_ctx.__gsharp_state = 0;
-__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-bool __gsharp_any_active = true;
-while (__gsharp_any_active)
+bool __curius_any_active = true;
+while (__curius_any_active)
 {
-__gsharp_any_active = false;
-int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-uint32_t __gsharp_ctx_tid = 0;
-for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
 {
-for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
 {
-auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
-__gsharp_k_FileLocalRepro__LocalKernels__CallStatic(__gsharp_id_0_data, &__gsharp_thread_ctx);
-if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_FileLocalRepro__LocalKernels__CallStatic(__curius_id_0_data, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in LocalKernels.CallStatic, which is not [GpuKernel(Cooperative = true)]"");
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in LocalKernels.CallStatic, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
-catch (const __gsharp_step_abort&)
+catch (const __curius_step_abort&)
 {
-__gsharp_thread_ctx.__gsharp_state = -1;
-__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
-__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_any_active = true;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-if (!__gsharp_any_active)
+if (!__curius_any_active)
 {
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
 {
-__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
-__gsharp_any_active = true;
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-catch (const __gsharp_step_abort&) {}
+catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
-__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
 }
 }
 }
-if (__gsharp_launch_error.HasError()) {
-__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
 }
 }
 ";
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_CallStatic(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
+private unsafe delegate void __curius_delegate_CallStatic(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchCallStatic(global::System.Int32[] data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallStatic", 101376, "sm_86");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallStatic", 101376, "sm_86");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.CallStatic(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.CallStatic(__curius_csharp_arg_0));
 return;
 }
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.CallStatic(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.CallStatic(__curius_csharp_arg_0));
 return;
 }
-__gsharp_delegate_CallStatic __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_CallStatic>("__gsharp_launch_FileLocalRepro__LocalKernels__CallStatic", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
+__curius_delegate_CallStatic __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_CallStatic>("__curius_launch_FileLocalRepro__LocalKernels__CallStatic", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (data?.Length ?? 0) });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchCallStaticPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchCallStaticPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "data");
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallStatic", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.CallStatic", "LaunchCallStaticPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCallStatic");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchCallStaticPtr", "LaunchCallStatic");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_FileLocalRepro__LocalKernels__CallStatic", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallStatic", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.CallStatic", "LaunchCallStaticPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCallStatic");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchCallStaticPtr", "LaunchCallStatic");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_FileLocalRepro__LocalKernels__CallStatic", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
-public const string CallExtension_Source = @"struct __gsharp_context_FileLocalRepro__LocalKernels__CallExtension {
-int __gsharp_state = 0;
-__gsharp_context_FileLocalRepro__LocalKernels__CallExtension* __gsharp_all_contexts = nullptr;
-bool __gsharp_yielded_for_grid_sync = false;
-bool __gsharp_yielded_for_block_barrier = false;
+public const string CallExtension_Source = @"struct __curius_context_FileLocalRepro__LocalKernels__CallExtension {
+int __curius_state = 0;
+__curius_context_FileLocalRepro__LocalKernels__CallExtension* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__LocalKernels__CallExtension(GSharpArray<int> __gsharp_id_0_data, __gsharp_context_FileLocalRepro__LocalKernels__CallExtension* __gsharp_ctx){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
-auto* __gsharp_root = __gsharp_ctx;
-switch(__gsharp_state)
+extern ""C"" __declspec(dllexport) void __curius_k_FileLocalRepro__LocalKernels__CallExtension(CuriusArray<int> __curius_id_0_data, __curius_context_FileLocalRepro__LocalKernels__CallExtension* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 2026771127u)=__gsharp_fn_FileLocalRepro__LocalMath_f0__Thrice(__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 1896874063u));
-__gsharp_state=-1;
+__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 2026771127u)=__curius_fn_FileLocalRepro__LocalMath_f0__Thrice(__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 1896874063u));
+__curius_state=-1;
 return;
 }
 }
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __gsharp_launch_FileLocalRepro__LocalKernels__CallExtension(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_data)
+extern ""C"" __declspec(dllexport) void __curius_launch_FileLocalRepro__LocalKernels__CallExtension(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_data)
 {
-__gsharp_host_last_error.Reset();
-GSharpErrorSlot __gsharp_launch_error;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
 #pragma omp parallel
 {
-__gsharp_block_frames<__gsharp_context_FileLocalRepro__LocalKernels__CallExtension> __gsharp_contexts;
+__curius_block_frames<__curius_context_FileLocalRepro__LocalKernels__CallExtension> __curius_contexts;
 #pragma omp for schedule(dynamic)
-for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
 {
-int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
-int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
-int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
-__gsharp_reset_smem(__gsharp_shared_mem_bytes);
-__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_active_error_slot = &__gsharp_launch_error;
-__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
-__gsharp_launch_ctx.__gsharp_state = 0;
-__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-bool __gsharp_any_active = true;
-while (__gsharp_any_active)
+bool __curius_any_active = true;
+while (__curius_any_active)
 {
-__gsharp_any_active = false;
-int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-uint32_t __gsharp_ctx_tid = 0;
-for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
 {
-for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
 {
-auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
-__gsharp_k_FileLocalRepro__LocalKernels__CallExtension(__gsharp_id_0_data, &__gsharp_thread_ctx);
-if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_FileLocalRepro__LocalKernels__CallExtension(__curius_id_0_data, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in LocalKernels.CallExtension, which is not [GpuKernel(Cooperative = true)]"");
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in LocalKernels.CallExtension, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
-catch (const __gsharp_step_abort&)
+catch (const __curius_step_abort&)
 {
-__gsharp_thread_ctx.__gsharp_state = -1;
-__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
-__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_any_active = true;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-if (!__gsharp_any_active)
+if (!__curius_any_active)
 {
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
 {
-__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
-__gsharp_any_active = true;
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-catch (const __gsharp_step_abort&) {}
+catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
-__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
 }
 }
 }
-if (__gsharp_launch_error.HasError()) {
-__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
 }
 }
 ";
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_CallExtension(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
+private unsafe delegate void __curius_delegate_CallExtension(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchCallExtension(global::System.Int32[] data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallExtension", 101376, "sm_86");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallExtension", 101376, "sm_86");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.CallExtension(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.CallExtension(__curius_csharp_arg_0));
 return;
 }
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.CallExtension(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.CallExtension(__curius_csharp_arg_0));
 return;
 }
-__gsharp_delegate_CallExtension __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_CallExtension>("__gsharp_launch_FileLocalRepro__LocalKernels__CallExtension", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
+__curius_delegate_CallExtension __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_CallExtension>("__curius_launch_FileLocalRepro__LocalKernels__CallExtension", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (data?.Length ?? 0) });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchCallExtensionPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchCallExtensionPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "data");
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallExtension", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.CallExtension", "LaunchCallExtensionPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCallExtension");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchCallExtensionPtr", "LaunchCallExtension");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_FileLocalRepro__LocalKernels__CallExtension", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallExtension", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.CallExtension", "LaunchCallExtensionPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCallExtension");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchCallExtensionPtr", "LaunchCallExtension");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_FileLocalRepro__LocalKernels__CallExtension", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
-public const string CallGeneric_Source = @"struct __gsharp_context_FileLocalRepro__LocalKernels__CallGeneric {
-int __gsharp_state = 0;
-__gsharp_context_FileLocalRepro__LocalKernels__CallGeneric* __gsharp_all_contexts = nullptr;
-bool __gsharp_yielded_for_grid_sync = false;
-bool __gsharp_yielded_for_block_barrier = false;
+public const string CallGeneric_Source = @"struct __curius_context_FileLocalRepro__LocalKernels__CallGeneric {
+int __curius_state = 0;
+__curius_context_FileLocalRepro__LocalKernels__CallGeneric* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__LocalKernels__CallGeneric(GSharpArray<int> __gsharp_id_0_data, __gsharp_context_FileLocalRepro__LocalKernels__CallGeneric* __gsharp_ctx){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
-auto* __gsharp_root = __gsharp_ctx;
-switch(__gsharp_state)
+extern ""C"" __declspec(dllexport) void __curius_k_FileLocalRepro__LocalKernels__CallGeneric(CuriusArray<int> __curius_id_0_data, __curius_context_FileLocalRepro__LocalKernels__CallGeneric* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 1270710395u)=__gsharp_fn_FileLocalRepro__LocalMath_f0__Id_a1(__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 1160029731u));
-__gsharp_state=-1;
+__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 1270710395u)=__curius_fn_FileLocalRepro__LocalMath_f0__Id_a1(__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 1160029731u));
+__curius_state=-1;
 return;
 }
 }
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __gsharp_launch_FileLocalRepro__LocalKernels__CallGeneric(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_data)
+extern ""C"" __declspec(dllexport) void __curius_launch_FileLocalRepro__LocalKernels__CallGeneric(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_data)
 {
-__gsharp_host_last_error.Reset();
-GSharpErrorSlot __gsharp_launch_error;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
 #pragma omp parallel
 {
-__gsharp_block_frames<__gsharp_context_FileLocalRepro__LocalKernels__CallGeneric> __gsharp_contexts;
+__curius_block_frames<__curius_context_FileLocalRepro__LocalKernels__CallGeneric> __curius_contexts;
 #pragma omp for schedule(dynamic)
-for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
 {
-int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
-int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
-int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
-__gsharp_reset_smem(__gsharp_shared_mem_bytes);
-__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_active_error_slot = &__gsharp_launch_error;
-__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
-__gsharp_launch_ctx.__gsharp_state = 0;
-__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-bool __gsharp_any_active = true;
-while (__gsharp_any_active)
+bool __curius_any_active = true;
+while (__curius_any_active)
 {
-__gsharp_any_active = false;
-int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-uint32_t __gsharp_ctx_tid = 0;
-for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
 {
-for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
 {
-auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
-__gsharp_k_FileLocalRepro__LocalKernels__CallGeneric(__gsharp_id_0_data, &__gsharp_thread_ctx);
-if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_FileLocalRepro__LocalKernels__CallGeneric(__curius_id_0_data, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in LocalKernels.CallGeneric, which is not [GpuKernel(Cooperative = true)]"");
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in LocalKernels.CallGeneric, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
-catch (const __gsharp_step_abort&)
+catch (const __curius_step_abort&)
 {
-__gsharp_thread_ctx.__gsharp_state = -1;
-__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
-__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_any_active = true;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-if (!__gsharp_any_active)
+if (!__curius_any_active)
 {
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
 {
-__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
-__gsharp_any_active = true;
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-catch (const __gsharp_step_abort&) {}
+catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
-__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
 }
 }
 }
-if (__gsharp_launch_error.HasError()) {
-__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
 }
 }
 ";
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_CallGeneric(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
+private unsafe delegate void __curius_delegate_CallGeneric(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchCallGeneric(global::System.Int32[] data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallGeneric", 101376, "sm_86");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallGeneric", 101376, "sm_86");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.CallGeneric(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.CallGeneric(__curius_csharp_arg_0));
 return;
 }
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.CallGeneric(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.CallGeneric(__curius_csharp_arg_0));
 return;
 }
-__gsharp_delegate_CallGeneric __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_CallGeneric>("__gsharp_launch_FileLocalRepro__LocalKernels__CallGeneric", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
+__curius_delegate_CallGeneric __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_CallGeneric>("__curius_launch_FileLocalRepro__LocalKernels__CallGeneric", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (data?.Length ?? 0) });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchCallGenericPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchCallGenericPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "data");
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallGeneric", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.CallGeneric", "LaunchCallGenericPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCallGeneric");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchCallGenericPtr", "LaunchCallGeneric");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_FileLocalRepro__LocalKernels__CallGeneric", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.CallGeneric", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.CallGeneric", "LaunchCallGenericPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCallGeneric");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchCallGenericPtr", "LaunchCallGeneric");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_FileLocalRepro__LocalKernels__CallGeneric", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
-public const string Deconstruct_Source = @"#error ""FileLocalType_ManagedBody.cs(91,26): GSH0003: The syntax 'deconstruction of a value that is not a tuple literal or a conditional of tuple literals' is not supported in GSharp GPU kernels""
+public const string Deconstruct_Source = @"#error ""FileLocalType_ManagedBody.cs(91,26): CURI0003: The syntax 'deconstruction of a value that is not a tuple literal or a conditional of tuple literals' is not supported in Curius GPU kernels""
 ";
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_Deconstruct(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
+private unsafe delegate void __curius_delegate_Deconstruct(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchDeconstruct(global::System.Int32[] data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Deconstruct", 101376, "sm_86");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Deconstruct", 101376, "sm_86");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.Deconstruct(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.Deconstruct(__curius_csharp_arg_0));
 return;
 }
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.Deconstruct(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.Deconstruct(__curius_csharp_arg_0));
 return;
 }
-__gsharp_delegate_Deconstruct __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_Deconstruct>("__gsharp_launch_FileLocalRepro__LocalKernels__Deconstruct", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
+__curius_delegate_Deconstruct __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Deconstruct>("__curius_launch_FileLocalRepro__LocalKernels__Deconstruct", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (data?.Length ?? 0) });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchDeconstructPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchDeconstructPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "data");
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Deconstruct", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.Deconstruct", "LaunchDeconstructPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchDeconstruct");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchDeconstructPtr", "LaunchDeconstruct");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_FileLocalRepro__LocalKernels__Deconstruct", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Deconstruct", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.Deconstruct", "LaunchDeconstructPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchDeconstruct");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchDeconstructPtr", "LaunchDeconstruct");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_FileLocalRepro__LocalKernels__Deconstruct", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
-public const string Nested_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner__
-struct __gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner
+public const string Nested_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalOuter_f0__Inner__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalOuter_f0__Inner__
+struct __curius_ty_FileLocalRepro__LocalOuter_f0__Inner
 {
-int __gsharp_mb_B;
+int __curius_mb_B;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner)==4,""FileLocalRepro.LocalOuter(file 0).Inner: size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner)==4,""FileLocalRepro.LocalOuter(file 0).Inner: alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner,__gsharp_mb_B)==0,""FileLocalRepro.LocalOuter(file 0).Inner.B: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__LocalOuter_f0__Inner)==4,""FileLocalRepro.LocalOuter(file 0).Inner: size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__LocalOuter_f0__Inner)==4,""FileLocalRepro.LocalOuter(file 0).Inner: alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__LocalOuter_f0__Inner,__curius_mb_B)==0,""FileLocalRepro.LocalOuter(file 0).Inner.B: offset"");
 #endif
-struct __gsharp_context_FileLocalRepro__LocalKernels__Nested {
-int __gsharp_state = 0;
-__gsharp_context_FileLocalRepro__LocalKernels__Nested* __gsharp_all_contexts = nullptr;
-bool __gsharp_yielded_for_grid_sync = false;
-bool __gsharp_yielded_for_block_barrier = false;
+struct __curius_context_FileLocalRepro__LocalKernels__Nested {
+int __curius_state = 0;
+__curius_context_FileLocalRepro__LocalKernels__Nested* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__LocalKernels__Nested(GSharpArray<int> __gsharp_id_0_data, __gsharp_context_FileLocalRepro__LocalKernels__Nested* __gsharp_ctx){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
-auto* __gsharp_root = __gsharp_ctx;
-switch(__gsharp_state)
+extern ""C"" __declspec(dllexport) void __curius_k_FileLocalRepro__LocalKernels__Nested(CuriusArray<int> __curius_id_0_data, __curius_context_FileLocalRepro__LocalKernels__Nested* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner __gsharp_id_1_inner = {};
-__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 1569573047u)=__gsharp_id_1_inner.__gsharp_mb_B;
-__gsharp_state=-1;
+__curius_ty_FileLocalRepro__LocalOuter_f0__Inner __curius_id_1_inner = {};
+__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 1569573047u)=__curius_id_1_inner.__curius_mb_B;
+__curius_state=-1;
 return;
 }
 }
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __gsharp_launch_FileLocalRepro__LocalKernels__Nested(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_data)
+extern ""C"" __declspec(dllexport) void __curius_launch_FileLocalRepro__LocalKernels__Nested(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_data)
 {
-__gsharp_host_last_error.Reset();
-GSharpErrorSlot __gsharp_launch_error;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
 #pragma omp parallel
 {
-__gsharp_block_frames<__gsharp_context_FileLocalRepro__LocalKernels__Nested> __gsharp_contexts;
+__curius_block_frames<__curius_context_FileLocalRepro__LocalKernels__Nested> __curius_contexts;
 #pragma omp for schedule(dynamic)
-for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
 {
-int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
-int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
-int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
-__gsharp_reset_smem(__gsharp_shared_mem_bytes);
-__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_active_error_slot = &__gsharp_launch_error;
-__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
-__gsharp_launch_ctx.__gsharp_state = 0;
-__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-bool __gsharp_any_active = true;
-while (__gsharp_any_active)
+bool __curius_any_active = true;
+while (__curius_any_active)
 {
-__gsharp_any_active = false;
-int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-uint32_t __gsharp_ctx_tid = 0;
-for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
 {
-for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
 {
-auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
-__gsharp_k_FileLocalRepro__LocalKernels__Nested(__gsharp_id_0_data, &__gsharp_thread_ctx);
-if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_FileLocalRepro__LocalKernels__Nested(__curius_id_0_data, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in LocalKernels.Nested, which is not [GpuKernel(Cooperative = true)]"");
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in LocalKernels.Nested, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
-catch (const __gsharp_step_abort&)
+catch (const __curius_step_abort&)
 {
-__gsharp_thread_ctx.__gsharp_state = -1;
-__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
-__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_any_active = true;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-if (!__gsharp_any_active)
+if (!__curius_any_active)
 {
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
 {
-__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
-__gsharp_any_active = true;
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-catch (const __gsharp_step_abort&) {}
+catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
-__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
 }
 }
 }
-if (__gsharp_launch_error.HasError()) {
-__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
 }
 }
 ";
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_Nested(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
+private unsafe delegate void __curius_delegate_Nested(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchNested(global::System.Int32[] data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Nested", 101376, "sm_86");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Nested", 101376, "sm_86");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.Nested(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.Nested(__curius_csharp_arg_0));
 return;
 }
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.LocalKernels.Nested(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.RunAsManagedFallback(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.LocalKernels.Nested(__curius_csharp_arg_0));
 return;
 }
-__gsharp_delegate_Nested __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_Nested>("__gsharp_launch_FileLocalRepro__LocalKernels__Nested", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
+__curius_delegate_Nested __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Nested>("__curius_launch_FileLocalRepro__LocalKernels__Nested", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (data?.Length ?? 0) });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchNestedPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchNestedPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "data");
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Nested", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.Nested", "LaunchNestedPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNested");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchNestedPtr", "LaunchNested");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_FileLocalRepro__LocalKernels__Nested", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__gsharp_host.__gsharp_sites.Table);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalKernels.Nested", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalKernels.Nested", "LaunchNestedPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNested");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchNestedPtr", "LaunchNested");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_FileLocalRepro__LocalKernels__Nested", __curius_module.NativeLibraryPath, global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
 }
@@ -1284,8 +1284,8 @@ global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_mo
 // <auto-generated/>
 #nullable enable annotations
 using System;
-using global::Kassyi.GSharp.Core;
-using static global::Kassyi.GSharp.Core.ManagedGpuContext;
+using global::Kassyi.Curius.Core;
+using static global::Kassyi.Curius.Core.ManagedGpuContext;
 using global::Kassyi.ZeroAlloc.Linq;
 #pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
 namespace FileLocalRepro
@@ -1293,15 +1293,15 @@ namespace FileLocalRepro
 public partial class MacroFunctions
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static void __gsharp_managed_FileLocalRepro__MacroFunctions__Add(ref global::FileLocalRepro.Ctx ctx, ref global::FileLocalRepro.MacroValue result, global::FileLocalRepro.MacroValue left, global::FileLocalRepro.MacroValue right)
+public static void __curius_managed_FileLocalRepro__MacroFunctions__Add(ref global::FileLocalRepro.Ctx ctx, ref global::FileLocalRepro.MacroValue result, global::FileLocalRepro.MacroValue left, global::FileLocalRepro.MacroValue right)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref result.V, __gsharp_race_first_site_managed_FileLocalRepro__MacroFunctions__Add) = left.V + right.V;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result.V, __curius_race_first_site_managed_FileLocalRepro__MacroFunctions__Add) = left.V + right.V;
 }
-private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_managed_FileLocalRepro__MacroFunctions__Add = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_FileLocalRepro__MacroFunctions__Add = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("FileLocalType_ManagedBody.cs", 164, 13, "Add", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("FileLocalType_ManagedBody.cs", 164, 13, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
-private static readonly int __gsharp_race_first_site_managed_FileLocalRepro__MacroFunctions__Add = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_managed_FileLocalRepro__MacroFunctions__Add);
+private static readonly int __curius_race_first_site_managed_FileLocalRepro__MacroFunctions__Add = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_FileLocalRepro__MacroFunctions__Add);
 
 }
 }
@@ -1316,188 +1316,188 @@ using System;
 #pragma warning disable RS1034
 using System.Text;
 using System.Runtime.InteropServices;
-using global::Kassyi.GSharp.Core;
-using global::Kassyi.GSharp.Runtime.Interop;
-using static global::Kassyi.GSharp.Core.ManagedGpuContext;
+using global::Kassyi.Curius.Core;
+using global::Kassyi.Curius.Runtime.Interop;
+using static global::Kassyi.Curius.Core.ManagedGpuContext;
 using global::Kassyi.ZeroAlloc.Linq;
-using __gsharp_module = global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest;
+using __curius_module = global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest;
 #pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
 namespace FileLocalRepro
 {
 public partial class MacroFunctions
 {
-internal static partial class __gsharp_host
+internal static partial class __curius_host
 {
-internal static class __gsharp_sites
+internal static class __curius_sites
 {
-internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1073588701u, "FileLocalType_ManagedBody.cs", 181, 13, "Run", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1495779967u, "FileLocalType_ManagedBody.cs", 181, 54, "Run", "G#: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1073588701u, "FileLocalType_ManagedBody.cs", 181, 13, "Run", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1495779967u, "FileLocalType_ManagedBody.cs", 181, 54, "Run", "Curius: a null array is read"),
 };
 }
 }
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
 {
 }
-public const string Run_Source = @"#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__Ctx__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__Ctx__
-struct __gsharp_ty_FileLocalRepro__Ctx
+public const string Run_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__Ctx__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__Ctx__
+struct __curius_ty_FileLocalRepro__Ctx
 {
-int __gsharp_mb_Calls;
+int __curius_mb_Calls;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__Ctx,__gsharp_mb_Calls)==0,""FileLocalRepro.Ctx.Calls: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__Ctx,__curius_mb_Calls)==0,""FileLocalRepro.Ctx.Calls: offset"");
 #endif
-struct __gsharp_context_FileLocalRepro__MacroFunctions__Run {
-int __gsharp_state = 0;
-__gsharp_context_FileLocalRepro__MacroFunctions__Run* __gsharp_all_contexts = nullptr;
-bool __gsharp_yielded_for_grid_sync = false;
-bool __gsharp_yielded_for_block_barrier = false;
+struct __curius_context_FileLocalRepro__MacroFunctions__Run {
+int __curius_state = 0;
+__curius_context_FileLocalRepro__MacroFunctions__Run* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__MacroFunctions__Run(GSharpArray<int> __gsharp_id_0_data, __gsharp_context_FileLocalRepro__MacroFunctions__Run* __gsharp_ctx){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
-auto* __gsharp_root = __gsharp_ctx;
-switch(__gsharp_state)
+extern ""C"" __declspec(dllexport) void __curius_k_FileLocalRepro__MacroFunctions__Run(CuriusArray<int> __curius_id_0_data, __curius_context_FileLocalRepro__MacroFunctions__Run* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_ty_FileLocalRepro__Ctx __gsharp_id_1_ctx = {};
-__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 1073588701u)=__gsharp_fn_FileLocalRepro__MacroFunctions__Rewritten(&__gsharp_id_1_ctx,__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 1495779967u));
-__gsharp_state=-1;
+__curius_ty_FileLocalRepro__Ctx __curius_id_1_ctx = {};
+__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 1073588701u)=__curius_fn_FileLocalRepro__MacroFunctions__Rewritten(&__curius_id_1_ctx,__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 1495779967u));
+__curius_state=-1;
 return;
 }
 }
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __gsharp_launch_FileLocalRepro__MacroFunctions__Run(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_data)
+extern ""C"" __declspec(dllexport) void __curius_launch_FileLocalRepro__MacroFunctions__Run(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_data)
 {
-__gsharp_host_last_error.Reset();
-GSharpErrorSlot __gsharp_launch_error;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
 #pragma omp parallel
 {
-__gsharp_block_frames<__gsharp_context_FileLocalRepro__MacroFunctions__Run> __gsharp_contexts;
+__curius_block_frames<__curius_context_FileLocalRepro__MacroFunctions__Run> __curius_contexts;
 #pragma omp for schedule(dynamic)
-for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
 {
-int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
-int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
-int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
-__gsharp_reset_smem(__gsharp_shared_mem_bytes);
-__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_active_error_slot = &__gsharp_launch_error;
-__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
-__gsharp_launch_ctx.__gsharp_state = 0;
-__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-bool __gsharp_any_active = true;
-while (__gsharp_any_active)
+bool __curius_any_active = true;
+while (__curius_any_active)
 {
-__gsharp_any_active = false;
-int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-uint32_t __gsharp_ctx_tid = 0;
-for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
 {
-for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
 {
-auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
-__gsharp_k_FileLocalRepro__MacroFunctions__Run(__gsharp_id_0_data, &__gsharp_thread_ctx);
-if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_FileLocalRepro__MacroFunctions__Run(__curius_id_0_data, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in MacroFunctions.Run, which is not [GpuKernel(Cooperative = true)]"");
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in MacroFunctions.Run, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
-catch (const __gsharp_step_abort&)
+catch (const __curius_step_abort&)
 {
-__gsharp_thread_ctx.__gsharp_state = -1;
-__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
-__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_any_active = true;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-if (!__gsharp_any_active)
+if (!__curius_any_active)
 {
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
 {
-__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
-__gsharp_any_active = true;
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-catch (const __gsharp_step_abort&) {}
+catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
-__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
 }
 }
 }
-if (__gsharp_launch_error.HasError()) {
-__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
 }
 }
 ";
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
+private unsafe delegate void __curius_delegate_Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchRun(global::System.Int32[] data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "MacroFunctions.Run", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MacroFunctions.Run", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "MacroFunctions.Run", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MacroFunctions.Run", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("Run cannot run on the managed path of the CPU dialect: it needs a copy of 'FileLocalRepro.MacroFunctions.Rewritten(ref Ctx, int)' (its body holds an operator macro, which only the managed path rewrites), which names the file-local type 'FileLocalRepro.LocalValue' (GSH0119).");
+throw new global::System.NotSupportedException("Run cannot run on the managed path of the CPU dialect: it needs a copy of 'FileLocalRepro.MacroFunctions.Rewritten(ref Ctx, int)' (its body holds an operator macro, which only the managed path rewrites), which names the file-local type 'FileLocalRepro.LocalValue' (CURI0119).");
 }
-__gsharp_delegate_Run __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_Run>("__gsharp_launch_FileLocalRepro__MacroFunctions__Run", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.MacroFunctions.__gsharp_host.__gsharp_sites.Table);
-fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
+__curius_delegate_Run __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Run>("__curius_launch_FileLocalRepro__MacroFunctions__Run", __curius_module.NativeLibraryPath, global::FileLocalRepro.MacroFunctions.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (data?.Length ?? 0) });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchRunPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchRunPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "data");
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "MacroFunctions.Run", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MacroFunctions.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchRunPtr", "LaunchRun");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_FileLocalRepro__MacroFunctions__Run", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.MacroFunctions.__gsharp_host.__gsharp_sites.Table);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "MacroFunctions.Run", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("MacroFunctions.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchRunPtr", "LaunchRun");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_FileLocalRepro__MacroFunctions__Run", __curius_module.NativeLibraryPath, global::FileLocalRepro.MacroFunctions.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
 }
@@ -1513,330 +1513,330 @@ using System;
 #pragma warning disable RS1034
 using System.Text;
 using System.Runtime.InteropServices;
-using global::Kassyi.GSharp.Core;
-using global::Kassyi.GSharp.Runtime.Interop;
-using static global::Kassyi.GSharp.Core.ManagedGpuContext;
+using global::Kassyi.Curius.Core;
+using global::Kassyi.Curius.Runtime.Interop;
+using static global::Kassyi.Curius.Core.ManagedGpuContext;
 using global::Kassyi.ZeroAlloc.Linq;
-using __gsharp_module = global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest;
+using __curius_module = global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest;
 #pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
 namespace FileLocalRepro
 {
 public partial class PlainKernels
 {
-internal static partial class __gsharp_host
+internal static partial class __curius_host
 {
-internal static class __gsharp_sites
+internal static class __curius_sites
 {
-internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(99950453u, "FileLocalType_ManagedBody.cs", 198, 13, "Run", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(2089239519u, "FileLocalType_ManagedBody.cs", 198, 41, "Run", "G#: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(99950453u, "FileLocalType_ManagedBody.cs", 198, 13, "Run", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2089239519u, "FileLocalType_ManagedBody.cs", 198, 41, "Run", "Curius: a null array is read"),
 };
 }
 }
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
 {
 }
-public const string Run_Source = @"struct __gsharp_context_FileLocalRepro__PlainKernels__Run {
-int __gsharp_state = 0;
-__gsharp_context_FileLocalRepro__PlainKernels__Run* __gsharp_all_contexts = nullptr;
-bool __gsharp_yielded_for_grid_sync = false;
-bool __gsharp_yielded_for_block_barrier = false;
+public const string Run_Source = @"struct __curius_context_FileLocalRepro__PlainKernels__Run {
+int __curius_state = 0;
+__curius_context_FileLocalRepro__PlainKernels__Run* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__PlainKernels__Run(GSharpArray<int> __gsharp_id_0_data, __gsharp_context_FileLocalRepro__PlainKernels__Run* __gsharp_ctx){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
-auto* __gsharp_root = __gsharp_ctx;
-switch(__gsharp_state)
+extern ""C"" __declspec(dllexport) void __curius_k_FileLocalRepro__PlainKernels__Run(CuriusArray<int> __curius_id_0_data, __curius_context_FileLocalRepro__PlainKernels__Run* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 99950453u)=__gsharp_fn_FileLocalRepro__PlainKernels__Plain(__gsharp_array_at(__gsharp_id_0_data, (int)threadIdx.x, 2089239519u));
-__gsharp_state=-1;
+__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 99950453u)=__curius_fn_FileLocalRepro__PlainKernels__Plain(__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 2089239519u));
+__curius_state=-1;
 return;
 }
 }
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __gsharp_launch_FileLocalRepro__PlainKernels__Run(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_data)
+extern ""C"" __declspec(dllexport) void __curius_launch_FileLocalRepro__PlainKernels__Run(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_data)
 {
-__gsharp_host_last_error.Reset();
-GSharpErrorSlot __gsharp_launch_error;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
 #pragma omp parallel
 {
-__gsharp_block_frames<__gsharp_context_FileLocalRepro__PlainKernels__Run> __gsharp_contexts;
+__curius_block_frames<__curius_context_FileLocalRepro__PlainKernels__Run> __curius_contexts;
 #pragma omp for schedule(dynamic)
-for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
 {
-int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
-int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
-int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
-__gsharp_reset_smem(__gsharp_shared_mem_bytes);
-__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_active_error_slot = &__gsharp_launch_error;
-__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
-__gsharp_launch_ctx.__gsharp_state = 0;
-__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-bool __gsharp_any_active = true;
-while (__gsharp_any_active)
+bool __curius_any_active = true;
+while (__curius_any_active)
 {
-__gsharp_any_active = false;
-int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-uint32_t __gsharp_ctx_tid = 0;
-for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
 {
-for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
 {
-auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
-__gsharp_k_FileLocalRepro__PlainKernels__Run(__gsharp_id_0_data, &__gsharp_thread_ctx);
-if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_FileLocalRepro__PlainKernels__Run(__curius_id_0_data, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in PlainKernels.Run, which is not [GpuKernel(Cooperative = true)]"");
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in PlainKernels.Run, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
-catch (const __gsharp_step_abort&)
+catch (const __curius_step_abort&)
 {
-__gsharp_thread_ctx.__gsharp_state = -1;
-__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
-__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_any_active = true;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-if (!__gsharp_any_active)
+if (!__curius_any_active)
 {
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
 {
-__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
-__gsharp_any_active = true;
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-catch (const __gsharp_step_abort&) {}
+catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
-__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
 }
 }
 }
-if (__gsharp_launch_error.HasError()) {
-__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
 }
 }
 ";
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public class __gsharp_context_FileLocalRepro__PlainKernels__Run {
-public int __gsharp_state;
-public uint __gsharp_warp_path;
-public uint __gsharp_number_warp_paths(uint next) {
-__gsharp_warp_path = next++;
+public class __curius_context_FileLocalRepro__PlainKernels__Run {
+public int __curius_state;
+public uint __curius_warp_path;
+public uint __curius_number_warp_paths(uint next) {
+__curius_warp_path = next++;
 return next;
 }
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static void __gsharp_statemachine_FileLocalRepro__PlainKernels__Run(int[] data, __gsharp_context_FileLocalRepro__PlainKernels__Run __gsharp_ctx) {
+public static void __curius_statemachine_FileLocalRepro__PlainKernels__Run(int[] data, __curius_context_FileLocalRepro__PlainKernels__Run __curius_ctx) {
 {
-switch (__gsharp_ctx.__gsharp_state)
+switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_store<int>(data, global::Kassyi.GSharp.Core.ThreadIndex.X, global::FileLocalRepro.PlainKernels.Plain(global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_load(in data[global::Kassyi.GSharp.Core.ThreadIndex.X], __gsharp_race_first_site_sm_FileLocalRepro__PlainKernels__Run + 1)), __gsharp_race_first_site_sm_FileLocalRepro__PlainKernels__Run);
-__gsharp_ctx.__gsharp_state = -1;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(data, global::Kassyi.Curius.Core.ThreadIndex.X, global::FileLocalRepro.PlainKernels.Plain(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_sm_FileLocalRepro__PlainKernels__Run + 1)), __curius_race_first_site_sm_FileLocalRepro__PlainKernels__Run);
+__curius_ctx.__curius_state = -1;
 return;
 }
 }
 }
 }
-private static readonly global::Kassyi.GSharp.Core.ManagedRaceSite[] __gsharp_race_sites_sm_FileLocalRepro__PlainKernels__Run = new global::Kassyi.GSharp.Core.ManagedRaceSite[]
+private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_FileLocalRepro__PlainKernels__Run = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.GSharp.Core.ManagedRaceSite("FileLocalType_ManagedBody.cs", 198, 13, "Run", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.GSharp.Core.ManagedRaceSite("FileLocalType_ManagedBody.cs", 198, 41, "Run", global::Kassyi.GSharp.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("FileLocalType_ManagedBody.cs", 198, 13, "Run", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("FileLocalType_ManagedBody.cs", 198, 41, "Run", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
-private static readonly int __gsharp_race_first_site_sm_FileLocalRepro__PlainKernels__Run = global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_register_sites(__gsharp_race_sites_sm_FileLocalRepro__PlainKernels__Run);
+private static readonly int __curius_race_first_site_sm_FileLocalRepro__PlainKernels__Run = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_FileLocalRepro__PlainKernels__Run);
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
+private unsafe delegate void __curius_delegate_Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchRun(global::System.Int32[] data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "PlainKernels.Run", 101376, "sm_86");
-if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "PlainKernels.Run", 101376, "sm_86");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
-global::System.Int32[] __gsharp_csharp_arg_0 = data;
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __gsharp_csharp_thread => global::FileLocalRepro.PlainKernels.Run(__gsharp_csharp_arg_0));
+global::System.Int32[] __curius_csharp_arg_0 = data;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::FileLocalRepro.PlainKernels.Run(__curius_csharp_arg_0));
 return;
 }
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __gsharp_context_count = global::Kassyi.GSharp.Runtime.LaunchLimits.GetManagedContextCount(__gsharp_launch_block_count, blockDimX, blockDimY, blockDimZ, "PlainKernels.Run");
-int __gsharp_total_blocks = (int)__gsharp_launch_block_count;
-int __gsharp_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__gsharp_context_FileLocalRepro__PlainKernels__Run[] __gsharp_contexts = new __gsharp_context_FileLocalRepro__PlainKernels__Run[__gsharp_context_count];
-for (int __gsharp_context_index = 0; __gsharp_context_index < __gsharp_contexts.Length; __gsharp_context_index++)
+int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "PlainKernels.Run");
+int __curius_total_blocks = (int)__curius_launch_block_count;
+int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
+__curius_context_FileLocalRepro__PlainKernels__Run[] __curius_contexts = new __curius_context_FileLocalRepro__PlainKernels__Run[__curius_context_count];
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-__gsharp_contexts[__gsharp_context_index] = new __gsharp_context_FileLocalRepro__PlainKernels__Run();
+__curius_contexts[__curius_context_index] = new __curius_context_FileLocalRepro__PlainKernels__Run();
 }
-bool[] __gsharp_thread_at_block_barrier = new bool[__gsharp_contexts.Length];
-fixed (global::System.Int32* __gsharp_race_pin_0 = data)
+bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
+fixed (global::System.Int32* __curius_race_pin_0 = data)
 {
-global::System.ReadOnlySpan<global::Kassyi.GSharp.Core.ManagedRaceRange> __gsharp_race_ranges =
+global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
 [
-new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(data?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "data")
+new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(data?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "data")
 ];
-global::Kassyi.GSharp.Core.ManagedGpuContext.InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);
-global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __gsharp_first_failure = null;
-bool __gsharp_any_grid_active = true;
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
+bool __curius_any_grid_active = true;
 try
 {
-while (__gsharp_any_grid_active)
+while (__curius_any_grid_active)
 {
-__gsharp_any_grid_active = false;
-for (int __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+__curius_any_grid_active = false;
+for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
-int __gsharp_bx = __gsharp_block_index % (int)gridDimX;
-int __gsharp_by = (__gsharp_block_index / (int)gridDimX) % (int)gridDimY;
-int __gsharp_bz = __gsharp_block_index / (int)(gridDimX * gridDimY);
-global::Kassyi.GSharp.Core.ManagedGpuContext.IsActive = true;
+int __curius_bx = __curius_block_index % (int)gridDimX;
+int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
+int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxX = __gsharp_bx;
-global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxY = __gsharp_by;
-global::Kassyi.GSharp.Core.ManagedGpuContext.BlockIdxZ = __gsharp_bz;
-global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
-global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
-global::Kassyi.GSharp.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
-global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
-global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
-global::Kassyi.GSharp.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
-global::Kassyi.GSharp.Core.ManagedGpuContext.ResetWarpExchange();
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();
-bool __gsharp_any_block_active = true;
-while (__gsharp_any_block_active)
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxX = __curius_bx;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxY = __curius_by;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxZ = __curius_bz;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
+global::Kassyi.Curius.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();
+bool __curius_any_block_active = true;
+while (__curius_any_block_active)
 {
-__gsharp_any_block_active = false;
-for (int __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+__curius_any_block_active = false;
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-int __gsharp_tx = __gsharp_thread_index % (int)blockDimX;
-int __gsharp_ty = (__gsharp_thread_index / (int)blockDimX) % (int)blockDimY;
-int __gsharp_tz = __gsharp_thread_index / (int)(blockDimX * blockDimY);
-global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxX = __gsharp_tx;
-global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxY = __gsharp_ty;
-global::Kassyi.GSharp.Core.ManagedGpuContext.ThreadIdxZ = __gsharp_tz;
-int __gsharp_linear_tid = __gsharp_block_index * __gsharp_threads_per_block + __gsharp_thread_index;
-if (__gsharp_contexts[__gsharp_linear_tid].__gsharp_state != -1 && !__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+int __curius_tx = __curius_thread_index % (int)blockDimX;
+int __curius_ty = (__curius_thread_index / (int)blockDimX) % (int)blockDimY;
+int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
+int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
+if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
 {
-__gsharp_any_grid_active = true;
+__curius_any_grid_active = true;
 try
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested = false;
-global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__gsharp_statemachine_FileLocalRepro__PlainKernels__Run(data, __gsharp_contexts[__gsharp_linear_tid]);
-if (global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncRequested)
+global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
+__curius_statemachine_FileLocalRepro__PlainKernels__Run(data, __curius_contexts[__curius_linear_tid]);
+if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
-throw global::Kassyi.GSharp.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("PlainKernels.Run");
+throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("PlainKernels.Run");
 }
-if (global::Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierRequested)
+if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_linear_tid] = true;
 }
 }
-catch (global::System.Exception __gsharp_failure)
+catch (global::System.Exception __curius_failure)
 {
-__gsharp_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__gsharp_failure);
-global::Kassyi.GSharp.Core.ManagedGpuContext.ResetTypeKeyScope();
-__gsharp_contexts[__gsharp_linear_tid].__gsharp_state = -1;
-__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
+__curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
+global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
+__curius_contexts[__curius_linear_tid].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_linear_tid] = false;
 }
-if (__gsharp_contexts[__gsharp_linear_tid].__gsharp_state != -1 && !__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
 {
-__gsharp_any_block_active = true;
+__curius_any_block_active = true;
 }
 }
 }
-if (!__gsharp_any_block_active)
+if (!__curius_any_block_active)
 {
-for (int __gsharp_linear_tid = __gsharp_block_index * __gsharp_threads_per_block; __gsharp_linear_tid < (__gsharp_block_index + 1) * __gsharp_threads_per_block; __gsharp_linear_tid++)
+for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
 {
-if (__gsharp_thread_at_block_barrier[__gsharp_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_linear_tid])
 {
-__gsharp_thread_at_block_barrier[__gsharp_linear_tid] = false;
-__gsharp_any_block_active = true;
+__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_any_block_active = true;
 }
 }
-if (__gsharp_any_block_active)
+if (__curius_any_block_active)
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_barrier();
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 }
 }
 }
 }
 finally
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.IsActive = false;
+global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
 }
 }
 }
 }
-catch (global::System.Exception) when (__gsharp_first_failure is not null)
+catch (global::System.Exception) when (__curius_first_failure is not null)
 {
-__gsharp_first_failure.Throw();
+__curius_first_failure.Throw();
 }
 finally
 {
-global::Kassyi.GSharp.Core.ManagedGpuContext.EndGrid();
+global::Kassyi.Curius.Core.ManagedGpuContext.EndGrid();
 }
-__gsharp_first_failure?.Throw();
+__curius_first_failure?.Throw();
 }
 return;
 }
-__gsharp_delegate_Run __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_Run>("__gsharp_launch_FileLocalRepro__PlainKernels__Run", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.PlainKernels.__gsharp_host.__gsharp_sites.Table);
-fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
+__curius_delegate_Run __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Run>("__curius_launch_FileLocalRepro__PlainKernels__Run", __curius_module.NativeLibraryPath, global::FileLocalRepro.PlainKernels.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (data?.Length ?? 0) });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchRunPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchRunPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "data");
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "PlainKernels.Run", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("PlainKernels.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchRunPtr", "LaunchRun");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_FileLocalRepro__PlainKernels__Run", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.PlainKernels.__gsharp_host.__gsharp_sites.Table);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "PlainKernels.Run", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("PlainKernels.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchRunPtr", "LaunchRun");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_FileLocalRepro__PlainKernels__Run", __curius_module.NativeLibraryPath, global::FileLocalRepro.PlainKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
 }
@@ -1852,525 +1852,525 @@ using System;
 #pragma warning disable RS1034
 using System.Text;
 using System.Runtime.InteropServices;
-using global::Kassyi.GSharp.Core;
-using global::Kassyi.GSharp.Runtime.Interop;
-using static global::Kassyi.GSharp.Core.ManagedGpuContext;
+using global::Kassyi.Curius.Core;
+using global::Kassyi.Curius.Runtime.Interop;
+using static global::Kassyi.Curius.Core.ManagedGpuContext;
 using global::Kassyi.ZeroAlloc.Linq;
-using __gsharp_module = global::Kassyi.GSharp.Generated.GSharpModuleContext_SnapshotTest;
+using __curius_module = global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest;
 #pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718
 namespace FileLocalRepro
 {
 public partial class SuspendingKernels
 {
-internal static partial class __gsharp_host
+internal static partial class __curius_host
 {
-internal static class __gsharp_sites
+internal static class __curius_sites
 {
-internal static readonly global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[] Table = new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite[]
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(918242053u, "FileLocalType_ManagedBody.cs", 154, 13, "Run", "G#: a null array is read"),
-new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(1518409401u, "FileLocalType_ManagedBody.cs", 154, 40, "Run", "G#: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(918242053u, "FileLocalType_ManagedBody.cs", 154, 13, "Run", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1518409401u, "FileLocalType_ManagedBody.cs", 154, 40, "Run", "Curius: a null array is read"),
 };
 }
 }
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class AotContexts
 {
 }
-public const string Run_Source = @"struct __gsharp_context_FileLocalRepro__SuspendingKernels__Run {
-int __gsharp_state = 0;
-__gsharp_context_FileLocalRepro__SuspendingKernels__Run* __gsharp_all_contexts = nullptr;
-bool __gsharp_yielded_for_grid_sync = false;
-bool __gsharp_yielded_for_block_barrier = false;
-GSharpArray<int> __gsharp_id_0_data;
-int __gsharp_arg_temp_0;
-int __gsharp_call_temp_1;
-__gsharp_frame_FileLocalRepro__SuspendingKernels__Wait __gsharp_call_frame_0;
+public const string Run_Source = @"struct __curius_context_FileLocalRepro__SuspendingKernels__Run {
+int __curius_state = 0;
+__curius_context_FileLocalRepro__SuspendingKernels__Run* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
+CuriusArray<int> __curius_id_0_data;
+int __curius_arg_temp_0;
+int __curius_call_temp_1;
+__curius_frame_FileLocalRepro__SuspendingKernels__Wait __curius_call_frame_0;
 };
-extern ""C"" __declspec(dllexport) void __gsharp_k_FileLocalRepro__SuspendingKernels__Run(const GSharpArray<int>& __gsharp_in___gsharp_id_0_data, __gsharp_context_FileLocalRepro__SuspendingKernels__Run* __gsharp_ctx){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_ctx->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_ctx->__gsharp_yielded_for_block_barrier
-auto* __gsharp_root = __gsharp_ctx;
-if(__gsharp_state==0){
-__gsharp_ctx->__gsharp_id_0_data=__gsharp_in___gsharp_id_0_data;
+extern ""C"" __declspec(dllexport) void __curius_k_FileLocalRepro__SuspendingKernels__Run(const CuriusArray<int>& __curius_in___curius_id_0_data, __curius_context_FileLocalRepro__SuspendingKernels__Run* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+if(__curius_state==0){
+__curius_ctx->__curius_id_0_data=__curius_in___curius_id_0_data;
 }
-switch(__gsharp_state)
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_ctx->__gsharp_arg_temp_0=__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_data, (int)threadIdx.x, 1518409401u);
-goto __gsharp_switch_1_state_1;
+__curius_ctx->__curius_arg_temp_0=__curius_array_at(__curius_ctx->__curius_id_0_data, (int)threadIdx.x, 1518409401u);
+goto __curius_switch_1_state_1;
 }
 case 1:
-__gsharp_switch_1_state_1:
+__curius_switch_1_state_1:
 {
-if(!__gsharp_fn_FileLocalRepro__SuspendingKernels__Wait(__gsharp_ctx->__gsharp_arg_temp_0,&__gsharp_ctx->__gsharp_call_frame_0,__gsharp_root,&(__gsharp_ctx->__gsharp_call_temp_1)))
+if(!__curius_fn_FileLocalRepro__SuspendingKernels__Wait(__curius_ctx->__curius_arg_temp_0,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
 {
-__gsharp_state=1;
+__curius_state=1;
 return;
 }
-__gsharp_array_at(__gsharp_ctx->__gsharp_id_0_data, (int)threadIdx.x, 918242053u)=__gsharp_ctx->__gsharp_call_temp_1;
-__gsharp_state=-1;
+__curius_array_at(__curius_ctx->__curius_id_0_data, (int)threadIdx.x, 918242053u)=__curius_ctx->__curius_call_temp_1;
+__curius_state=-1;
 return;
 }
 }
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __gsharp_launch_FileLocalRepro__SuspendingKernels__Run(uint32_t __gsharp_grid_dim_x, uint32_t __gsharp_grid_dim_y, uint32_t __gsharp_grid_dim_z, uint32_t __gsharp_block_dim_x, uint32_t __gsharp_block_dim_y, uint32_t __gsharp_block_dim_z, uint32_t __gsharp_shared_mem_bytes, int64_t __gsharp_total_blocks, GSharpArray<int> __gsharp_id_0_data)
+extern ""C"" __declspec(dllexport) void __curius_launch_FileLocalRepro__SuspendingKernels__Run(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_data)
 {
-__gsharp_host_last_error.Reset();
-GSharpErrorSlot __gsharp_launch_error;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
 #pragma omp parallel
 {
-__gsharp_block_frames<__gsharp_context_FileLocalRepro__SuspendingKernels__Run> __gsharp_contexts;
+__curius_block_frames<__curius_context_FileLocalRepro__SuspendingKernels__Run> __curius_contexts;
 #pragma omp for schedule(dynamic)
-for (int64_t __gsharp_block_index = 0; __gsharp_block_index < __gsharp_total_blocks; __gsharp_block_index++)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
 {
-int32_t __gsharp_bx = (int32_t)(__gsharp_block_index % __gsharp_grid_dim_x);
-int32_t __gsharp_by = (int32_t)((__gsharp_block_index / __gsharp_grid_dim_x) % __gsharp_grid_dim_y);
-int32_t __gsharp_bz = (int32_t)(__gsharp_block_index / ((int64_t)__gsharp_grid_dim_x * __gsharp_grid_dim_y));
-__gsharp_reset_smem(__gsharp_shared_mem_bytes);
-__gsharp_set_block_idx(__gsharp_bx, __gsharp_by, __gsharp_bz, __gsharp_block_dim_x, __gsharp_block_dim_y, __gsharp_block_dim_z, __gsharp_grid_dim_x, __gsharp_grid_dim_y, __gsharp_grid_dim_z);
-__gsharp_active_error_slot = &__gsharp_launch_error;
-__gsharp_contexts.reset(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-for (auto& __gsharp_launch_ctx : __gsharp_contexts) {
-__gsharp_launch_ctx.__gsharp_state = 0;
-__gsharp_launch_ctx.__gsharp_all_contexts = __gsharp_contexts.data();
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-bool __gsharp_any_active = true;
-while (__gsharp_any_active)
+bool __curius_any_active = true;
+while (__curius_any_active)
 {
-__gsharp_any_active = false;
-int32_t __gsharp_threads_per_block = (int32_t)(__gsharp_block_dim_x * __gsharp_block_dim_y * __gsharp_block_dim_z);
-uint32_t __gsharp_ctx_tid = 0;
-for (int32_t __gsharp_tz = 0; __gsharp_tz < (int32_t)__gsharp_block_dim_z; __gsharp_tz++)
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-for (int32_t __gsharp_ty = 0; __gsharp_ty < (int32_t)__gsharp_block_dim_y; __gsharp_ty++)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
 {
-for (int32_t __gsharp_tx = 0; __gsharp_tx < (int32_t)__gsharp_block_dim_x; __gsharp_tx++, __gsharp_ctx_tid++)
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
 {
-auto& __gsharp_thread_ctx = __gsharp_contexts[__gsharp_ctx_tid];
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__gsharp_set_thread_only_idx(__gsharp_tx, __gsharp_ty, __gsharp_tz);
-__gsharp_k_FileLocalRepro__SuspendingKernels__Run(__gsharp_id_0_data, &__gsharp_thread_ctx);
-if (__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_FileLocalRepro__SuspendingKernels__Run(__curius_id_0_data, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_trap(GSharpErrorCode::InvalidOperation, ""G#: Gpu.SyncGrid reached in SuspendingKernels.Run, which is not [GpuKernel(Cooperative = true)]"");
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in SuspendingKernels.Run, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
-catch (const __gsharp_step_abort&)
+catch (const __curius_step_abort&)
 {
-__gsharp_thread_ctx.__gsharp_state = -1;
-__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier = false;
-__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__gsharp_thread_ctx.__gsharp_state != -1 && !__gsharp_thread_ctx.__gsharp_yielded_for_block_barrier && !__gsharp_thread_ctx.__gsharp_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
-__gsharp_any_active = true;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-if (!__gsharp_any_active)
+if (!__curius_any_active)
 {
-for (int32_t __gsharp_thread_index = 0; __gsharp_thread_index < __gsharp_threads_per_block; __gsharp_thread_index++)
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier)
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
 {
-__gsharp_contexts[__gsharp_thread_index].__gsharp_yielded_for_block_barrier = false;
-__gsharp_any_active = true;
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
 }
 }
 }
 }
 }
-catch (const __gsharp_step_abort&) {}
+catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
-__gsharp_launch_error.Report(GSharpErrorCode::InvalidOperation, ""G#: the native CPU path could not allocate memory for a kernel step"");
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
 }
 }
 }
-if (__gsharp_launch_error.HasError()) {
-__gsharp_host_last_error.Report(static_cast<GSharpErrorCode>(__gsharp_launch_error.code.load(std::memory_order_acquire)), __gsharp_launch_error.message);
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
 }
 }
 ";
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
-private unsafe delegate void __gsharp_delegate_Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __gsharp_launch_block_count, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data);
+private unsafe delegate void __curius_delegate_Run(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static unsafe void LaunchRun(global::System.Int32[] data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "SuspendingKernels.Run", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SuspendingKernels.Run", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
-if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__gsharp_module.NativeLibraryPath))
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "SuspendingKernels.Run", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SuspendingKernels.Run", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("Run cannot run on the managed path of the CPU dialect: it needs a copy of 'FileLocalRepro.SuspendingKernels.Wait(int)' (it suspends at a barrier or a warp exchange, which the managed path runs as a state machine), which names the file-local type 'FileLocalRepro.LocalValue' (GSH0119).");
+throw new global::System.NotSupportedException("Run cannot run on the managed path of the CPU dialect: it needs a copy of 'FileLocalRepro.SuspendingKernels.Wait(int)' (it suspends at a barrier or a warp exchange, which the managed path runs as a state machine), which names the file-local type 'FileLocalRepro.LocalValue' (CURI0119).");
 }
-__gsharp_delegate_Run __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__gsharp_delegate_Run>("__gsharp_launch_FileLocalRepro__SuspendingKernels__Run", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.SuspendingKernels.__gsharp_host.__gsharp_sites.Table);
-fixed (global::System.Int32* __gsharp_p_0 = &global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
+__curius_delegate_Run __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Run>("__curius_launch_FileLocalRepro__SuspendingKernels__Run", __curius_module.NativeLibraryPath, global::FileLocalRepro.SuspendingKernels.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(data))
 {
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = (global::System.IntPtr)__gsharp_p_0, Length = (data?.Length ?? 0) });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (data?.Length ?? 0) });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 }
 #pragma warning restore CS8500
 #pragma warning disable CS8500
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchRunPtr(global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchRunPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
-global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(data, "data");
-long __gsharp_launch_block_count = global::Kassyi.GSharp.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "SuspendingKernels.Run", 101376, "sm_86");
-global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SuspendingKernels.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "LaunchRunPtr", "LaunchRun");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void> __gsharp_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy, void>)global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__gsharp_launch_FileLocalRepro__SuspendingKernels__Run", __gsharp_module.NativeLibraryPath, global::FileLocalRepro.SuspendingKernels.__gsharp_host.__gsharp_sites.Table);
-__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __gsharp_launch_block_count, new global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy { Data = data.Data, Length = data.Length });
-global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "SuspendingKernels.Run", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("SuspendingKernels.Run", "LaunchRunPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRun");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchRunPtr", "LaunchRun");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_FileLocalRepro__SuspendingKernels__Run", __curius_module.NativeLibraryPath, global::FileLocalRepro.SuspendingKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
 }
 }
 
 
-// File: GSharpModuleContext_SnapshotTest.g.cs
+// File: CuriusModuleContext_SnapshotTest.g.cs
 // <auto-generated/>
 #nullable enable
-namespace Kassyi.GSharp.Generated
+namespace Kassyi.Curius.Generated
 {
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-internal static class GSharpModuleContext_SnapshotTest
+internal static class CuriusModuleContext_SnapshotTest
 {
-public static readonly string NativeLibraryPath = global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ModulePath("Kassyi.GSharp.Kernels_SnapshotTest");
+public static readonly string NativeLibraryPath = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ModulePath("Kassyi.Curius.Kernels_SnapshotTest");
 }
 }
 
 
-// File: GSharpSharedCpuDeviceCode.g.cs
+// File: CuriusSharedCpuDeviceCode.g.cs
 // <auto-generated/>
-namespace Kassyi.GSharp.Generated
+namespace Kassyi.Curius.Generated
 {
-[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.GSharp.Compiler", "1.0.0.0")]
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-internal static class GSharpSharedCpuDeviceCode
+internal static class CuriusSharedCpuDeviceCode
 {
-public const string Source = @"inline int __gsharp_fn_FileLocalRepro__LocalMath_f0__Twice(int __gsharp_id_0_x);
+public const string Source = @"inline int __curius_fn_FileLocalRepro__LocalMath_f0__Twice(int __curius_id_0_x);
 
-inline int __gsharp_fn_FileLocalRepro__LocalMath_f0__Thrice(int __gsharp_id_0_x);
+inline int __curius_fn_FileLocalRepro__LocalMath_f0__Thrice(int __curius_id_0_x);
 
 
-struct __gsharp_ty_FileLocalRepro__Pair;
-inline void __gsharp_fn_FileLocalRepro__PairExtensions_f0__Deconstruct(__gsharp_ty_FileLocalRepro__Pair __gsharp_id_0_pair, int* __gsharp_id_1_x, int* __gsharp_id_2_y);
+struct __curius_ty_FileLocalRepro__Pair;
+inline void __curius_fn_FileLocalRepro__PairExtensions_f0__Deconstruct(__curius_ty_FileLocalRepro__Pair __curius_id_0_pair, int* __curius_id_1_x, int* __curius_id_2_y);
 
-struct __gsharp_frame_FileLocalRepro__SuspendingKernels__Wait;
-template <typename TRoot> inline bool __gsharp_fn_FileLocalRepro__SuspendingKernels__Wait(int __gsharp_id_0_value, __gsharp_frame_FileLocalRepro__SuspendingKernels__Wait* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result);
+struct __curius_frame_FileLocalRepro__SuspendingKernels__Wait;
+template <typename TRoot> inline bool __curius_fn_FileLocalRepro__SuspendingKernels__Wait(int __curius_id_0_value, __curius_frame_FileLocalRepro__SuspendingKernels__Wait* __curius_ctx, TRoot* __curius_root, int* __curius_result);
 
-struct __gsharp_frame_FileLocalRepro__SuspendingKernels__WaitNested;
-template <typename TRoot> inline bool __gsharp_fn_FileLocalRepro__SuspendingKernels__WaitNested(int __gsharp_id_0_value, __gsharp_frame_FileLocalRepro__SuspendingKernels__WaitNested* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result);
+struct __curius_frame_FileLocalRepro__SuspendingKernels__WaitNested;
+template <typename TRoot> inline bool __curius_fn_FileLocalRepro__SuspendingKernels__WaitNested(int __curius_id_0_value, __curius_frame_FileLocalRepro__SuspendingKernels__WaitNested* __curius_ctx, TRoot* __curius_root, int* __curius_result);
 
-struct __gsharp_frame_FileLocalRepro__SuspendingKernels__WaitGeneric;
-template <typename TRoot> inline bool __gsharp_fn_FileLocalRepro__SuspendingKernels__WaitGeneric(int __gsharp_id_0_value, __gsharp_frame_FileLocalRepro__SuspendingKernels__WaitGeneric* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result);
+struct __curius_frame_FileLocalRepro__SuspendingKernels__WaitGeneric;
+template <typename TRoot> inline bool __curius_fn_FileLocalRepro__SuspendingKernels__WaitGeneric(int __curius_id_0_value, __curius_frame_FileLocalRepro__SuspendingKernels__WaitGeneric* __curius_ctx, TRoot* __curius_root, int* __curius_result);
 
-struct __gsharp_ty_FileLocalRepro__Pair;
-struct __gsharp_frame_FileLocalRepro__SuspendingKernels__WaitDeconstruct;
-template <typename TRoot> inline bool __gsharp_fn_FileLocalRepro__SuspendingKernels__WaitDeconstruct(__gsharp_ty_FileLocalRepro__Pair __gsharp_id_0_pair, __gsharp_frame_FileLocalRepro__SuspendingKernels__WaitDeconstruct* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result);
+struct __curius_ty_FileLocalRepro__Pair;
+struct __curius_frame_FileLocalRepro__SuspendingKernels__WaitDeconstruct;
+template <typename TRoot> inline bool __curius_fn_FileLocalRepro__SuspendingKernels__WaitDeconstruct(__curius_ty_FileLocalRepro__Pair __curius_id_0_pair, __curius_frame_FileLocalRepro__SuspendingKernels__WaitDeconstruct* __curius_ctx, TRoot* __curius_root, int* __curius_result);
 
-struct __gsharp_ty_FileLocalRepro__Ctx;
-struct __gsharp_ty_FileLocalRepro__MacroValue;
-inline void __gsharp_fn_FileLocalRepro__MacroFunctions__Add(__gsharp_ty_FileLocalRepro__Ctx* __gsharp_id_0_ctx, __gsharp_ty_FileLocalRepro__MacroValue* __gsharp_id_1_result, __gsharp_ty_FileLocalRepro__MacroValue __gsharp_id_2_left, __gsharp_ty_FileLocalRepro__MacroValue __gsharp_id_3_right);
+struct __curius_ty_FileLocalRepro__Ctx;
+struct __curius_ty_FileLocalRepro__MacroValue;
+inline void __curius_fn_FileLocalRepro__MacroFunctions__Add(__curius_ty_FileLocalRepro__Ctx* __curius_id_0_ctx, __curius_ty_FileLocalRepro__MacroValue* __curius_id_1_result, __curius_ty_FileLocalRepro__MacroValue __curius_id_2_left, __curius_ty_FileLocalRepro__MacroValue __curius_id_3_right);
 
-struct __gsharp_ty_FileLocalRepro__Ctx;
-inline int __gsharp_fn_FileLocalRepro__MacroFunctions__Rewritten(__gsharp_ty_FileLocalRepro__Ctx* __gsharp_id_0_ctx, int __gsharp_id_1_a);
+struct __curius_ty_FileLocalRepro__Ctx;
+inline int __curius_fn_FileLocalRepro__MacroFunctions__Rewritten(__curius_ty_FileLocalRepro__Ctx* __curius_id_0_ctx, int __curius_id_1_a);
 
-inline int __gsharp_fn_FileLocalRepro__PlainKernels__Plain(int __gsharp_id_0_value);
+inline int __curius_fn_FileLocalRepro__PlainKernels__Plain(int __curius_id_0_value);
 
-inline int __gsharp_fn_FileLocalRepro__DivisionFunctions__Divide(int __gsharp_id_0_a, int __gsharp_id_1_b);
+inline int __curius_fn_FileLocalRepro__DivisionFunctions__Divide(int __curius_id_0_a, int __curius_id_1_b);
 
-inline int __gsharp_fn_FileLocalRepro__LocalMath_f0__Twice(int __gsharp_id_0_x){
-return __gsharp_mul_i32(__gsharp_id_0_x,2);
+inline int __curius_fn_FileLocalRepro__LocalMath_f0__Twice(int __curius_id_0_x){
+return __curius_mul_i32(__curius_id_0_x,2);
 }
 
-inline int __gsharp_fn_FileLocalRepro__LocalMath_f0__Thrice(int __gsharp_id_0_x){
-return __gsharp_mul_i32(__gsharp_id_0_x,3);
+inline int __curius_fn_FileLocalRepro__LocalMath_f0__Thrice(int __curius_id_0_x){
+return __curius_mul_i32(__curius_id_0_x,3);
 }
 
-#error ""FileLocalType_ManagedBody.cs(46,25): GSH0123: 'Id' cannot be compiled for the GPU: generic device functions are not supported yet.""
+#error ""FileLocalType_ManagedBody.cs(46,25): CURI0123: 'Id' cannot be compiled for the GPU: generic device functions are not supported yet.""
 
-#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__Pair__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__Pair__
-struct __gsharp_ty_FileLocalRepro__Pair
+#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__Pair__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__Pair__
+struct __curius_ty_FileLocalRepro__Pair
 {
-int __gsharp_mb_X;
-int __gsharp_mb_Y;
+int __curius_mb_X;
+int __curius_mb_Y;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__Pair)==8,""FileLocalRepro.Pair: size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__Pair)==4,""FileLocalRepro.Pair: alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__Pair,__gsharp_mb_X)==0,""FileLocalRepro.Pair.X: offset"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__Pair,__gsharp_mb_Y)==4,""FileLocalRepro.Pair.Y: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__Pair)==8,""FileLocalRepro.Pair: size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__Pair)==4,""FileLocalRepro.Pair: alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__Pair,__curius_mb_X)==0,""FileLocalRepro.Pair.X: offset"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__Pair,__curius_mb_Y)==4,""FileLocalRepro.Pair.Y: offset"");
 #endif
-inline void __gsharp_fn_FileLocalRepro__PairExtensions_f0__Deconstruct(__gsharp_ty_FileLocalRepro__Pair __gsharp_id_0_pair, int* __gsharp_id_1_x, int* __gsharp_id_2_y){
-(*__gsharp_id_1_x)=__gsharp_id_0_pair.__gsharp_mb_X;
-(*__gsharp_id_2_y)=__gsharp_id_0_pair.__gsharp_mb_Y;
+inline void __curius_fn_FileLocalRepro__PairExtensions_f0__Deconstruct(__curius_ty_FileLocalRepro__Pair __curius_id_0_pair, int* __curius_id_1_x, int* __curius_id_2_y){
+(*__curius_id_1_x)=__curius_id_0_pair.__curius_mb_X;
+(*__curius_id_2_y)=__curius_id_0_pair.__curius_mb_Y;
 }
 
-#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-struct __gsharp_ty_FileLocalRepro__LocalValue_f0
+#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+struct __curius_ty_FileLocalRepro__LocalValue_f0
 {
-int __gsharp_mb_A;
+int __curius_mb_A;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__LocalValue_f0,__gsharp_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__LocalValue_f0,__curius_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
 #endif
-struct __gsharp_frame_FileLocalRepro__SuspendingKernels__Wait {
-int __gsharp_state = 0;
-int __gsharp_id_0_value;
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_id_1_v;
+struct __curius_frame_FileLocalRepro__SuspendingKernels__Wait {
+int __curius_state = 0;
+int __curius_id_0_value;
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_id_1_v;
 };
-template <typename TRoot> inline bool __gsharp_fn_FileLocalRepro__SuspendingKernels__Wait(int __gsharp_in___gsharp_id_0_value, __gsharp_frame_FileLocalRepro__SuspendingKernels__Wait* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_root->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_root->__gsharp_yielded_for_block_barrier
-if(__gsharp_state==0){
-__gsharp_ctx->__gsharp_id_0_value=__gsharp_in___gsharp_id_0_value;
+template <typename TRoot> inline bool __curius_fn_FileLocalRepro__SuspendingKernels__Wait(int __curius_in___curius_id_0_value, __curius_frame_FileLocalRepro__SuspendingKernels__Wait* __curius_ctx, TRoot* __curius_root, int* __curius_result){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_root->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_root->__curius_yielded_for_block_barrier
+if(__curius_state==0){
+__curius_ctx->__curius_id_0_value=__curius_in___curius_id_0_value;
 }
-switch(__gsharp_state)
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_ctx->__gsharp_id_1_v=([&]() {
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_ctx->__gsharp_id_0_value; return __gsharp_tmp; }
+__curius_ctx->__curius_id_1_v=([&]() {
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_tmp{}; __curius_tmp.__curius_mb_A = __curius_ctx->__curius_id_0_value; return __curius_tmp; }
 ());
-__gsharp_yielded_for_block_barrier=true;
-__gsharp_state=1;
+__curius_yielded_for_block_barrier=true;
+__curius_state=1;
 return false;
 }
 case 1:
-__gsharp_switch_1_state_1:
+__curius_switch_1_state_1:
 {
-*__gsharp_result = __gsharp_ctx->__gsharp_id_1_v.__gsharp_mb_A;
-__gsharp_state = 0;return true;
-__gsharp_state = 0;return true;
+*__curius_result = __curius_ctx->__curius_id_1_v.__curius_mb_A;
+__curius_state = 0;return true;
+__curius_state = 0;return true;
 }
 }
 return false;
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
 
-#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner__
-struct __gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner
+#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalOuter_f0__Inner__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalOuter_f0__Inner__
+struct __curius_ty_FileLocalRepro__LocalOuter_f0__Inner
 {
-int __gsharp_mb_B;
+int __curius_mb_B;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner)==4,""FileLocalRepro.LocalOuter(file 0).Inner: size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner)==4,""FileLocalRepro.LocalOuter(file 0).Inner: alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner,__gsharp_mb_B)==0,""FileLocalRepro.LocalOuter(file 0).Inner.B: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__LocalOuter_f0__Inner)==4,""FileLocalRepro.LocalOuter(file 0).Inner: size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__LocalOuter_f0__Inner)==4,""FileLocalRepro.LocalOuter(file 0).Inner: alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__LocalOuter_f0__Inner,__curius_mb_B)==0,""FileLocalRepro.LocalOuter(file 0).Inner.B: offset"");
 #endif
-struct __gsharp_frame_FileLocalRepro__SuspendingKernels__WaitNested {
-int __gsharp_state = 0;
-int __gsharp_id_0_value;
-__gsharp_ty_FileLocalRepro__LocalOuter_f0__Inner __gsharp_id_1_inner;
+struct __curius_frame_FileLocalRepro__SuspendingKernels__WaitNested {
+int __curius_state = 0;
+int __curius_id_0_value;
+__curius_ty_FileLocalRepro__LocalOuter_f0__Inner __curius_id_1_inner;
 };
-template <typename TRoot> inline bool __gsharp_fn_FileLocalRepro__SuspendingKernels__WaitNested(int __gsharp_in___gsharp_id_0_value, __gsharp_frame_FileLocalRepro__SuspendingKernels__WaitNested* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_root->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_root->__gsharp_yielded_for_block_barrier
-if(__gsharp_state==0){
-__gsharp_ctx->__gsharp_id_0_value=__gsharp_in___gsharp_id_0_value;
+template <typename TRoot> inline bool __curius_fn_FileLocalRepro__SuspendingKernels__WaitNested(int __curius_in___curius_id_0_value, __curius_frame_FileLocalRepro__SuspendingKernels__WaitNested* __curius_ctx, TRoot* __curius_root, int* __curius_result){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_root->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_root->__curius_yielded_for_block_barrier
+if(__curius_state==0){
+__curius_ctx->__curius_id_0_value=__curius_in___curius_id_0_value;
 }
-switch(__gsharp_state)
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_ctx->__gsharp_id_1_inner={};
-__gsharp_ctx->__gsharp_id_1_inner.__gsharp_mb_B=__gsharp_ctx->__gsharp_id_0_value;
-__gsharp_yielded_for_block_barrier=true;
-__gsharp_state=1;
+__curius_ctx->__curius_id_1_inner={};
+__curius_ctx->__curius_id_1_inner.__curius_mb_B=__curius_ctx->__curius_id_0_value;
+__curius_yielded_for_block_barrier=true;
+__curius_state=1;
 return false;
 }
 case 1:
-__gsharp_switch_1_state_1:
+__curius_switch_1_state_1:
 {
-*__gsharp_result = __gsharp_ctx->__gsharp_id_1_inner.__gsharp_mb_B;
-__gsharp_state = 0;return true;
-__gsharp_state = 0;return true;
+*__curius_result = __curius_ctx->__curius_id_1_inner.__curius_mb_B;
+__curius_state = 0;return true;
+__curius_state = 0;return true;
 }
 }
 return false;
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
 
-struct __gsharp_frame_FileLocalRepro__SuspendingKernels__WaitGeneric {
-int __gsharp_state = 0;
-int __gsharp_id_0_value;
-int __gsharp_id_1_copy;
+struct __curius_frame_FileLocalRepro__SuspendingKernels__WaitGeneric {
+int __curius_state = 0;
+int __curius_id_0_value;
+int __curius_id_1_copy;
 };
-template <typename TRoot> inline bool __gsharp_fn_FileLocalRepro__SuspendingKernels__WaitGeneric(int __gsharp_in___gsharp_id_0_value, __gsharp_frame_FileLocalRepro__SuspendingKernels__WaitGeneric* __gsharp_ctx, TRoot* __gsharp_root, int* __gsharp_result){
-#define __gsharp_state __gsharp_ctx->__gsharp_state
-#define __gsharp_yielded_for_grid_sync __gsharp_root->__gsharp_yielded_for_grid_sync
-#define __gsharp_yielded_for_block_barrier __gsharp_root->__gsharp_yielded_for_block_barrier
-if(__gsharp_state==0){
-__gsharp_ctx->__gsharp_id_0_value=__gsharp_in___gsharp_id_0_value;
+template <typename TRoot> inline bool __curius_fn_FileLocalRepro__SuspendingKernels__WaitGeneric(int __curius_in___curius_id_0_value, __curius_frame_FileLocalRepro__SuspendingKernels__WaitGeneric* __curius_ctx, TRoot* __curius_root, int* __curius_result){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_root->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_root->__curius_yielded_for_block_barrier
+if(__curius_state==0){
+__curius_ctx->__curius_id_0_value=__curius_in___curius_id_0_value;
 }
-switch(__gsharp_state)
+switch(__curius_state)
 {
 case 0:
-__gsharp_switch_1_state_0:
+__curius_switch_1_state_0:
 {
-__gsharp_ctx->__gsharp_id_1_copy=__gsharp_fn_FileLocalRepro__LocalMath_f0__Id_a1(__gsharp_ctx->__gsharp_id_0_value);
-__gsharp_yielded_for_block_barrier=true;
-__gsharp_state=1;
+__curius_ctx->__curius_id_1_copy=__curius_fn_FileLocalRepro__LocalMath_f0__Id_a1(__curius_ctx->__curius_id_0_value);
+__curius_yielded_for_block_barrier=true;
+__curius_state=1;
 return false;
 }
 case 1:
-__gsharp_switch_1_state_1:
+__curius_switch_1_state_1:
 {
-*__gsharp_result = __gsharp_ctx->__gsharp_id_1_copy;
-__gsharp_state = 0;return true;
-__gsharp_state = 0;return true;
+*__curius_result = __curius_ctx->__curius_id_1_copy;
+__curius_state = 0;return true;
+__curius_state = 0;return true;
 }
 }
 return false;
-#undef __gsharp_state
-#undef __gsharp_yielded_for_grid_sync
-#undef __gsharp_yielded_for_block_barrier
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
 }
 
-#error ""FileLocalType_ManagedBody.cs(146,26): GSH0003: The syntax 'deconstruction of a value that is not a tuple literal or a conditional of tuple literals' is not supported in GSharp GPU kernels""
+#error ""FileLocalType_ManagedBody.cs(146,26): CURI0003: The syntax 'deconstruction of a value that is not a tuple literal or a conditional of tuple literals' is not supported in Curius GPU kernels""
 
-#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__Ctx__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__Ctx__
-struct __gsharp_ty_FileLocalRepro__Ctx
+#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__Ctx__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__Ctx__
+struct __curius_ty_FileLocalRepro__Ctx
 {
-int __gsharp_mb_Calls;
+int __curius_mb_Calls;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__Ctx,__gsharp_mb_Calls)==0,""FileLocalRepro.Ctx.Calls: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__Ctx,__curius_mb_Calls)==0,""FileLocalRepro.Ctx.Calls: offset"");
 #endif
-#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__MacroValue__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__MacroValue__
-struct __gsharp_ty_FileLocalRepro__MacroValue
+#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__MacroValue__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__MacroValue__
+struct __curius_ty_FileLocalRepro__MacroValue
 {
-int __gsharp_mb_V;
+int __curius_mb_V;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__MacroValue)==4,""FileLocalRepro.MacroValue: size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__MacroValue)==4,""FileLocalRepro.MacroValue: alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__MacroValue,__gsharp_mb_V)==0,""FileLocalRepro.MacroValue.V: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__MacroValue)==4,""FileLocalRepro.MacroValue: size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__MacroValue)==4,""FileLocalRepro.MacroValue: alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__MacroValue,__curius_mb_V)==0,""FileLocalRepro.MacroValue.V: offset"");
 #endif
-inline void __gsharp_fn_FileLocalRepro__MacroFunctions__Add(__gsharp_ty_FileLocalRepro__Ctx* __gsharp_id_0_ctx, __gsharp_ty_FileLocalRepro__MacroValue* __gsharp_id_1_result, __gsharp_ty_FileLocalRepro__MacroValue __gsharp_id_2_left, __gsharp_ty_FileLocalRepro__MacroValue __gsharp_id_3_right){
-(*__gsharp_id_1_result).__gsharp_mb_V=__gsharp_add_i32(__gsharp_id_2_left.__gsharp_mb_V,__gsharp_id_3_right.__gsharp_mb_V);
+inline void __curius_fn_FileLocalRepro__MacroFunctions__Add(__curius_ty_FileLocalRepro__Ctx* __curius_id_0_ctx, __curius_ty_FileLocalRepro__MacroValue* __curius_id_1_result, __curius_ty_FileLocalRepro__MacroValue __curius_id_2_left, __curius_ty_FileLocalRepro__MacroValue __curius_id_3_right){
+(*__curius_id_1_result).__curius_mb_V=__curius_add_i32(__curius_id_2_left.__curius_mb_V,__curius_id_3_right.__curius_mb_V);
 }
 
-#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__Ctx__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__Ctx__
-struct __gsharp_ty_FileLocalRepro__Ctx
+#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__Ctx__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__Ctx__
+struct __curius_ty_FileLocalRepro__Ctx
 {
-int __gsharp_mb_Calls;
+int __curius_mb_Calls;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__Ctx,__gsharp_mb_Calls)==0,""FileLocalRepro.Ctx.Calls: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__Ctx)==4,""FileLocalRepro.Ctx: alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__Ctx,__curius_mb_Calls)==0,""FileLocalRepro.Ctx.Calls: offset"");
 #endif
-#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-struct __gsharp_ty_FileLocalRepro__LocalValue_f0
+#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+struct __curius_ty_FileLocalRepro__LocalValue_f0
 {
-int __gsharp_mb_A;
+int __curius_mb_A;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__LocalValue_f0,__gsharp_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__LocalValue_f0,__curius_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
 #endif
-#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__MacroValue__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__MacroValue__
-struct __gsharp_ty_FileLocalRepro__MacroValue
+#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__MacroValue__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__MacroValue__
+struct __curius_ty_FileLocalRepro__MacroValue
 {
-int __gsharp_mb_V;
+int __curius_mb_V;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__MacroValue)==4,""FileLocalRepro.MacroValue: size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__MacroValue)==4,""FileLocalRepro.MacroValue: alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__MacroValue,__gsharp_mb_V)==0,""FileLocalRepro.MacroValue.V: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__MacroValue)==4,""FileLocalRepro.MacroValue: size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__MacroValue)==4,""FileLocalRepro.MacroValue: alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__MacroValue,__curius_mb_V)==0,""FileLocalRepro.MacroValue.V: offset"");
 #endif
-inline int __gsharp_fn_FileLocalRepro__MacroFunctions__Rewritten(__gsharp_ty_FileLocalRepro__Ctx* __gsharp_id_0_ctx, int __gsharp_id_1_a){
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_id_2_v = ([&]() {
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_id_1_a; return __gsharp_tmp; }
+inline int __curius_fn_FileLocalRepro__MacroFunctions__Rewritten(__curius_ty_FileLocalRepro__Ctx* __curius_id_0_ctx, int __curius_id_1_a){
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_id_2_v = ([&]() {
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_tmp{}; __curius_tmp.__curius_mb_A = __curius_id_1_a; return __curius_tmp; }
 ());
-__gsharp_ty_FileLocalRepro__MacroValue __gsharp_id_3_x = ([&]() {
-__gsharp_ty_FileLocalRepro__MacroValue __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_V = __gsharp_id_2_v.__gsharp_mb_A; return __gsharp_tmp; }
+__curius_ty_FileLocalRepro__MacroValue __curius_id_3_x = ([&]() {
+__curius_ty_FileLocalRepro__MacroValue __curius_tmp{}; __curius_tmp.__curius_mb_V = __curius_id_2_v.__curius_mb_A; return __curius_tmp; }
 ());
-__gsharp_ty_FileLocalRepro__MacroValue __gsharp_id_4_z = {};
-__gsharp_fn_FileLocalRepro__MacroFunctions__Add(&(*__gsharp_id_0_ctx),&__gsharp_id_4_z,__gsharp_id_3_x,__gsharp_id_3_x);
-return __gsharp_id_4_z.__gsharp_mb_V;
+__curius_ty_FileLocalRepro__MacroValue __curius_id_4_z = {};
+__curius_fn_FileLocalRepro__MacroFunctions__Add(&(*__curius_id_0_ctx),&__curius_id_4_z,__curius_id_3_x,__curius_id_3_x);
+return __curius_id_4_z.__curius_mb_V;
 }
 
-#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-struct __gsharp_ty_FileLocalRepro__LocalValue_f0
+#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+struct __curius_ty_FileLocalRepro__LocalValue_f0
 {
-int __gsharp_mb_A;
+int __curius_mb_A;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__LocalValue_f0,__gsharp_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__LocalValue_f0,__curius_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
 #endif
-inline int __gsharp_fn_FileLocalRepro__PlainKernels__Plain(int __gsharp_id_0_value){
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_id_1_v = ([&]() {
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_id_0_value; return __gsharp_tmp; }
+inline int __curius_fn_FileLocalRepro__PlainKernels__Plain(int __curius_id_0_value){
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_id_1_v = ([&]() {
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_tmp{}; __curius_tmp.__curius_mb_A = __curius_id_0_value; return __curius_tmp; }
 ());
-return __gsharp_id_1_v.__gsharp_mb_A;
+return __curius_id_1_v.__curius_mb_A;
 }
 
-#ifndef __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-#define __GSHARP_STRUCT___gsharp_ty_FileLocalRepro__LocalValue_f0__
-struct __gsharp_ty_FileLocalRepro__LocalValue_f0
+#ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+#define __CURIUS_STRUCT___curius_ty_FileLocalRepro__LocalValue_f0__
+struct __curius_ty_FileLocalRepro__LocalValue_f0
 {
-int __gsharp_mb_A;
+int __curius_mb_A;
 }
 ;
-static_assert(sizeof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
-static_assert(alignof(__gsharp_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
-static_assert(offsetof(__gsharp_ty_FileLocalRepro__LocalValue_f0,__gsharp_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
+static_assert(sizeof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): size"");
+static_assert(alignof(__curius_ty_FileLocalRepro__LocalValue_f0)==4,""FileLocalRepro.LocalValue(file 0): alignment"");
+static_assert(offsetof(__curius_ty_FileLocalRepro__LocalValue_f0,__curius_mb_A)==0,""FileLocalRepro.LocalValue(file 0).A: offset"");
 #endif
-inline int __gsharp_fn_FileLocalRepro__DivisionFunctions__Divide(int __gsharp_id_0_a, int __gsharp_id_1_b){
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_id_2_v = ([&]() {
-__gsharp_ty_FileLocalRepro__LocalValue_f0 __gsharp_tmp{}; __gsharp_tmp.__gsharp_mb_A = __gsharp_id_0_a; return __gsharp_tmp; }
+inline int __curius_fn_FileLocalRepro__DivisionFunctions__Divide(int __curius_id_0_a, int __curius_id_1_b){
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_id_2_v = ([&]() {
+__curius_ty_FileLocalRepro__LocalValue_f0 __curius_tmp{}; __curius_tmp.__curius_mb_A = __curius_id_0_a; return __curius_tmp; }
 ());
 return ([&]() {
-auto __gsharp_seq_0 = __gsharp_div_i32(__gsharp_id_2_v.__gsharp_mb_A,__gsharp_id_1_b,""Attempted to divide by zero. at FileLocalType_ManagedBody.cs(209,20)"");
-auto __gsharp_seq_1 = __gsharp_rem_i32(__gsharp_id_2_v.__gsharp_mb_A,__gsharp_id_1_b,""Attempted to divide by zero. at FileLocalType_ManagedBody.cs(209,30)"");
-return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+auto __curius_seq_0 = __curius_div_i32(__curius_id_2_v.__curius_mb_A,__curius_id_1_b,""Attempted to divide by zero. at FileLocalType_ManagedBody.cs(209,20)"");
+auto __curius_seq_1 = __curius_rem_i32(__curius_id_2_v.__curius_mb_A,__curius_id_1_b,""Attempted to divide by zero. at FileLocalType_ManagedBody.cs(209,30)"");
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }());
 }
 

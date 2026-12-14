@@ -1,7 +1,7 @@
-using Henicos.Benchmarks.Repositories;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Benchmarks.Repositories;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
-namespace Henicos.Benchmarks.Tests.Repositories;
+namespace Kassyi.Curius.Benchmarks.Tests.Repositories;
 
 [Category(TestCategory.Unit)]
 public class FileCheckpointRepositoryTests : IDisposable

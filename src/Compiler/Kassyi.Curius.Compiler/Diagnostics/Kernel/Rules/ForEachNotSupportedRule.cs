@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>Diagnostic rule that disallows foreach loops in GPU kernels to avoid enumerator allocations.</summary>
 internal sealed class ForEachNotSupportedRule : ISyntaxValidationRule<ForEachStatementSyntax>
 {
     public static readonly ForEachNotSupportedRule Instance = new();
-    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(GSharpDiagnostics.ForeachNotSupported);
+    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(CuriusDiagnostics.ForeachNotSupported);
 
     private ForEachNotSupportedRule()
     {
@@ -29,7 +29,7 @@ internal sealed class ForEachNotSupportedRule : ISyntaxValidationRule<ForEachSta
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.ForeachNotSupported,
+            CuriusDiagnostics.ForeachNotSupported,
             node,
             context.MethodSymbol.Name);
     }

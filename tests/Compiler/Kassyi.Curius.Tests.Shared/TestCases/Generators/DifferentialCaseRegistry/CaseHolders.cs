@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 
 namespace Holders
 {

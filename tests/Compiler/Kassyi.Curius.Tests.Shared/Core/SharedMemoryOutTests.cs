@@ -1,9 +1,9 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Executes <see cref="SharedMemoryOutKernels"/> across CUDA and both CPU paths for inline <c>out</c> declarations

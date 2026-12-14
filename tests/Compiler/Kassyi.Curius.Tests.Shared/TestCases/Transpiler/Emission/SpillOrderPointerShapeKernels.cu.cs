@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler.Emission;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler.Emission;
 
 /// <summary>
 /// Managed execution test cases for #958 (pointer locals across barriers and address-of hoisted locals/parameters).

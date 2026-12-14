@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Layout;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Layout;
 
 // Properties with a backing field: only Auto and AutoInit are auto-properties; the others have an accessor of their
 // own that uses the field keyword, so the device calls their accessors

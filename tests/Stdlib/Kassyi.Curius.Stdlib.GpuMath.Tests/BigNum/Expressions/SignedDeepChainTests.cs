@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Properties of deep signed expressions, built in a loop as `e = x + e` (deep along the right operand), with negations
 // and Fit between the levels, against a BigInteger oracle computed from the host inputs:
@@ -17,7 +17,7 @@ public sealed class SignedDeepChainTests
     private const int StackSize = 1 << 20;
 
     // e = x_i + e: every level is the right operand of the next
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/SignedExpressions.cs SignedTree.Evaluate ->
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/SignedExpressions.cs SignedTree.Evaluate ->
     // `binary.Right.Evaluate(workspace)` for the right operand (the process ends with a stack overflow)
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -51,7 +51,7 @@ public sealed class SignedDeepChainTests
 
     // e = -(x_i - e).Fit(2): a negation, a checked narrowing and a subtraction whose sign depends on the values at
     // every level; the magnitude stays below 2^32 * 2, so Fit never reports
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/SignedExpressions.cs SignedTree.Evaluate ->
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/SignedExpressions.cs SignedTree.Evaluate ->
     // `negate.Target.Evaluate(workspace, target)` for a negation (the process ends with a stack overflow)
     [Fact]
     [Scenario(TestScenario.Boundary)]

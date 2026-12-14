@@ -215,7 +215,7 @@ function isMode(text: string): text is (typeof Modes)[number] {
 
 /**
  * The options of the scheduler that serve starts: with the machine's free memory for the grants (memory headroom),
- * unless --no-memory-headroom or GSHARP_JOB_QUEUE_MEMORY_HEADROOM=0 (a scheduler started through WMI does not
+ * unless --no-memory-headroom or CURIUS_JOB_QUEUE_MEMORY_HEADROOM=0 (a scheduler started through WMI does not
  * inherit the variable, so a client also puts the switch on the command line).
  */
 export function withMemoryHeadroom(
@@ -409,7 +409,7 @@ export function parseArgs(argv: string[]): Options {
       case "--port": // for the self-test
         options.port = parsePositive("--port", own[++i]);
         break;
-      case "--state-dir": // serve: a scheduler started through WMI does not inherit GSHARP_JOB_QUEUE_STATE_DIR
+      case "--state-dir": // serve: a scheduler started through WMI does not inherit CURIUS_JOB_QUEUE_STATE_DIR
         options.stateDir = own[++i] ?? "";
         break;
       case "--config":

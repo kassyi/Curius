@@ -1,11 +1,11 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// The delegate forms that the device cannot represent are reported (GSH0003) at the form, on every dialect, each form
+/// The delegate forms that the device cannot represent are reported (CURI0003) at the form, on every dialect, each form
 /// with the span asserted. The cases are the forms that the build of the generated code would otherwise reject without
-/// a diagnostic of G#.
+/// a diagnostic of Curius.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class DelegateRepresentationFormsDiagnosticsTests
@@ -17,7 +17,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
         NeighbourRangesAsync(string dialect, string message)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(NeighbourFormsTestCase, dialect);
-        return [.. diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, message).OrderBy(static r => r.StartLine)];
+        return [.. diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, message).OrderBy(static r => r.StartLine)];
     }
 
     // Line 31 declares a delegate without an initial value in a for statement; the assignment on line 33 is not reported
@@ -26,7 +26,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DelegateLocal_OfAForStatementWithoutInitialValue_ReportsGsh0003(string dialect)
+    public async Task DelegateLocal_OfAForStatementWithoutInitialValue_ReportsCuri0003(string dialect)
     {
         Assert.Equal(
             [(Analyzer, 31, 29, 31, 30)],
@@ -39,7 +39,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task SpanOfDelegates_AsAParameter_ReportsGsh0003(string dialect)
+    public async Task SpanOfDelegates_AsAParameter_ReportsCuri0003(string dialect)
     {
         Assert.Equal(
             [
@@ -55,7 +55,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task Lambda_ReturningTheInvokeGroupOfItsClosure_ReportsGsh0003ButNotACopyOfAnOuterOne(string dialect)
+    public async Task Lambda_ReturningTheInvokeGroupOfItsClosure_ReportsCuri0003ButNotACopyOfAnOuterOne(string dialect)
     {
         Assert.Equal(
             [
@@ -72,7 +72,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DelegateType_NamedByAnAliasOrItsNameOutsideADeclaration_ReportsGsh0003(string dialect)
+    public async Task DelegateType_NamedByAnAliasOrItsNameOutsideADeclaration_ReportsCuri0003(string dialect)
     {
         Assert.Equal(
             [
@@ -89,7 +89,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
         RangesAsync(string dialect, string message)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(FormsTestCase, dialect);
-        return [.. diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, message).OrderBy(static r => r.StartLine)];
+        return [.. diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, message).OrderBy(static r => r.StartLine)];
     }
 
     // Line 44 assigns with ??=, line 51 merges a lambda and a method with a switch expression (the switch of line 52 has
@@ -100,7 +100,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DelegateVariable_CoalescedSwitchedOrAssignedFromLocalFunctions_ReportsGsh0003(string dialect)
+    public async Task DelegateVariable_CoalescedSwitchedOrAssignedFromLocalFunctions_ReportsCuri0003(string dialect)
     {
         var ranges = await RangesAsync(dialect, "delegate variable that takes more than one");
 
@@ -122,7 +122,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task ArrayOfDelegates_OutsideADeclaration_ReportsGsh0003(string dialect)
+    public async Task ArrayOfDelegates_OutsideADeclaration_ReportsCuri0003(string dialect)
     {
         var ranges = await RangesAsync(dialect, "array of delegates");
 
@@ -145,7 +145,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DelegateType_ClassInterfaceOrArrayOfClassInTheSignature_ReportsGsh0003(string dialect)
+    public async Task DelegateType_ClassInterfaceOrArrayOfClassInTheSignature_ReportsCuri0003(string dialect)
     {
         var ranges = await RangesAsync(dialect, "class type in a delegate type");
 
@@ -167,7 +167,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task InvokeMethodGroup_OfADelegateThatMayBeNull_ReportsGsh0003(string dialect)
+    public async Task InvokeMethodGroup_OfADelegateThatMayBeNull_ReportsCuri0003(string dialect)
     {
         var ranges = await RangesAsync(dialect, "Invoke method group");
 
@@ -180,7 +180,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task Lambda_ReturningALambda_ReportsGsh0003(string dialect)
+    public async Task Lambda_ReturningALambda_ReportsCuri0003(string dialect)
     {
         var ranges = await RangesAsync(dialect, "lambda that returns a lambda");
 
@@ -199,7 +199,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task NullDelegate_WhoseResultIsADelegate_ReportsGsh0003OnEveryDialect(string dialect)
+    public async Task NullDelegate_WhoseResultIsADelegate_ReportsCuri0003OnEveryDialect(string dialect)
     {
         var ranges = await RangesAsync(dialect, "null of a delegate type whose result is a delegate");
 
@@ -211,15 +211,15 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DelegateOutParameter_ReportsGsh0003(string dialect)
+    public async Task DelegateOutParameter_ReportsCuri0003(string dialect)
     {
         var byOut = await RangesAsync(dialect, "ref or out delegate parameter");
 
         Assert.Equal([(Analyzer, 38, 34, 38, 48)], byOut);
     }
 
-    // Line 35 returns a delegate from a device function (GSH0004, the return type is not blittable) and line 107 declares
-    // a local of a struct that has a delegate field (GSH0078, the struct has no layout): both are diagnosed already, so
+    // Line 35 returns a delegate from a device function (CURI0004, the return type is not blittable) and line 107 declares
+    // a local of a struct that has a delegate field (CURI0078, the struct has no layout): both are diagnosed already, so
     // neither reaches the C++ build
     [Theory]
     [InlineData("Cpu")]
@@ -229,8 +229,8 @@ public class DelegateRepresentationFormsDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(FormsTestCase, dialect);
 
-        Assert.Equal([(35, 35, 35, 39)], diagnostics.Ranges("GSH0004").Select(static r => (r.StartLine, r.StartColumn, r.EndLine, r.EndColumn)));
-        Assert.Equal([(107, 9, 107, 23)], diagnostics.Ranges("GSH0078").Select(static r => (r.StartLine, r.StartColumn, r.EndLine, r.EndColumn)));
+        Assert.Equal([(35, 35, 35, 39)], diagnostics.Ranges("CURI0004").Select(static r => (r.StartLine, r.StartColumn, r.EndLine, r.EndColumn)));
+        Assert.Equal([(107, 9, 107, 23)], diagnostics.Ranges("CURI0078").Select(static r => (r.StartLine, r.StartColumn, r.EndLine, r.EndColumn)));
     }
 
     // Line 118 adds a lambda to a delegate: a multicast delegate has no targets known at compile time
@@ -238,7 +238,7 @@ public class DelegateRepresentationFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task Delegate_Multicast_ReportsGsh0003(string dialect)
+    public async Task Delegate_Multicast_ReportsCuri0003(string dialect)
     {
         var ranges = await RangesAsync(dialect, "delegate combination");
 
@@ -260,6 +260,6 @@ public class DelegateRepresentationFormsDiagnosticsTests
             .Select(static d => (d.Id, d.StartColumn, d.EndColumn))
             .ToList();
 
-        Assert.Equal([("GSH0003", 14, 33)], onTheLine);
+        Assert.Equal([("CURI0003", 14, 33)], onTheLine);
     }
 }

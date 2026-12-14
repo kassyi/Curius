@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>One member of a struct with its byte offset, member layout, and whether it is the copied arm of a union offset group.</summary>
 public readonly record struct FieldLayout(StructAbiMember Member, int Offset, TypeLayout Layout, bool IsCopied = true)

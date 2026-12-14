@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <GSharpRemoteOffload>local</GSharpRemoteOffload>
+    <CuriusRemoteOffload>local</CuriusRemoteOffload>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="10.0.1">
@@ -24,10 +24,10 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Tasks\Kassyi.GSharp.Compiler.Tasks.csproj" />
+    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler.Tasks\Kassyi.Curius.Compiler.Tasks.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\Kassyi.GSharp.Tests.Shared\Helpers\DescendantProcessProbe.cs"
+    <Compile Include="..\Kassyi.Curius.Tests.Shared\Helpers\DescendantProcessProbe.cs"
              Link="Helpers\DescendantProcessProbe.cs" />
   </ItemGroup>
 </Project>

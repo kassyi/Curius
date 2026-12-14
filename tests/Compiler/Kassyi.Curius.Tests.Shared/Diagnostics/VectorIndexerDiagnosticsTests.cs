@@ -1,9 +1,9 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// The indexer of <c>Vector2</c>, <c>Vector3</c> and <c>Vector4</c> has no C++ subscript on the device: the access is
-/// GSH0109, naming the accessor, and no subscript reaches the generated C++.
+/// CURI0109, naming the accessor, and no subscript reaches the generated C++.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class VectorIndexerDiagnosticsTests
@@ -12,23 +12,23 @@ public class VectorIndexerDiagnosticsTests
 
     [Theory]
     [InlineData("Cpu", "StandardCppDialect")]
-    [InlineData("Cuda", "GSharpCudaDialect")]
+    [InlineData("Cuda", "CuriusCudaDialect")]
     [Scenario(TestScenario.SadPath)]
-    public async Task VectorIndexer_ReadAndWrite_ReportsGsh0109AtTheAccess(string dialect, string dialectName)
+    public async Task VectorIndexer_ReadAndWrite_ReportsCuri0109AtTheAccess(string dialect, string dialectName)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         var reported = diagnostics
-            .Where(static d => d.Id == GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id &&
+            .Where(static d => d.Id == CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id &&
                                d.Origin == DiagnosticOrigin.Analyzer)
             .Select(static d => (d.StartLine, d.StartColumn, d.EndLine, d.EndColumn, d.Message))
             .ToList();
         Assert.Equal(
             [
-                (12, 16, 12, 23, Gsh0109("Vector3.this[int].get", dialectName)),
-                (20, 9, 20, 13, Gsh0109("Vector3.this[int].set", dialectName)),
-                (28, 16, 28, 23, Gsh0109("Vector2.this[int].get", dialectName)),
-                (28, 26, 28, 33, Gsh0109("Vector4.this[int].get", dialectName))
+                (12, 16, 12, 23, Curi0109("Vector3.this[int].get", dialectName)),
+                (20, 9, 20, 13, Curi0109("Vector3.this[int].set", dialectName)),
+                (28, 16, 28, 23, Curi0109("Vector2.this[int].get", dialectName)),
+                (28, 26, 28, 33, Curi0109("Vector4.this[int].get", dialectName))
             ],
             reported);
     }
@@ -45,12 +45,12 @@ public class VectorIndexerDiagnosticsTests
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
         var stated = KernelDiagnostics.FindStatedFailures(run)
-            .Where(static f => f.Failure.EndsWith("GSH0109", StringComparison.Ordinal))
+            .Where(static f => f.Failure.EndsWith("CURI0109", StringComparison.Ordinal))
             .Select(static f => f.Failure)
             .ToList();
 
         Assert.Equal(
-            ["(12,16): GSH0109", "(20,9): GSH0109", "(28,16): GSH0109", "(28,26): GSH0109"],
+            ["(12,16): CURI0109", "(20,9): CURI0109", "(28,16): CURI0109", "(28,26): CURI0109"],
             stated);
     }
 
@@ -63,7 +63,7 @@ public class VectorIndexerDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/VectorIndexerRemovedCall.cs", dialect);
 
-        Assert.Empty(diagnostics.Where(static d => d.Id == GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id));
+        Assert.Empty(diagnostics.Where(static d => d.Id == CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id));
     }
 
     // The call C# removes is gone from the analyzer result, from the failures the generator states, and from the
@@ -83,11 +83,11 @@ public class VectorIndexerDiagnosticsTests
             .Select(static tree => tree.ToString()));
         Assert.Empty(KernelDiagnostics.FindStatedFailures(run));
         // Only the read of the component remains: the removed call leaves no access of the vector array behind
-        var accesses = generated.AsSpan().Count("__gsharp_array_at(__gsharp_id_0_v");
+        var accesses = generated.AsSpan().Count("__curius_array_at(__curius_id_0_v");
         Assert.Equal(1, accesses);
     }
 
-    private static string Gsh0109(string accessor, string dialectName) =>
+    private static string Curi0109(string accessor, string dialectName) =>
         $"The method '{accessor}' has no implementation in the '{dialectName}' dialect and cannot be called from GPU " +
         "code";
 }

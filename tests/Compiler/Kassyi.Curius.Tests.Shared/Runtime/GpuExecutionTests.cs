@@ -1,10 +1,10 @@
 #nullable enable
 using System.Threading;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Verifies the scope of <see cref="GpuExecution.Use"/> (restoring, nesting, the asynchronous flow), the managed
@@ -149,7 +149,7 @@ public class GpuExecutionTests
     [InlineData("SharedMemory<T>")]
     public void Run_DelegateReachesAnOperationOfOtherThreads_ThrowsCSharpExecutionUnsupportedException(string construct)
     {
-#pragma warning disable GSH0018, GSH0042 // Deliberately passes a GPU-only delegate to CSharpKernelRunner.Run to test the runtime backstop
+#pragma warning disable CURI0018, CURI0042 // Deliberately passes a GPU-only delegate to CSharpKernelRunner.Run to test the runtime backstop
         Action<long> thread = construct switch
         {
             "Gpu.SyncThreads()" => static _ => Gpu.SyncThreads(),
@@ -158,7 +158,7 @@ public class GpuExecutionTests
             "Warp.ActiveMask()" => static _ => Warp.ActiveMask(),
             _ => static _ => AllocateSharedMemory()
         };
-#pragma warning restore GSH0018, GSH0042
+#pragma warning restore CURI0018, CURI0042
         var ran = 0;
 
         var ex = Assert.Throws<CSharpExecutionUnsupportedException>(() => CSharpKernelRunner.Run(1, 1, 1, 2, 1, 1, id =>
@@ -169,7 +169,7 @@ public class GpuExecutionTests
 
         Assert.Equal(1, ran);
         Assert.Equal(
-            $"G#: {construct} cannot run in a kernel launched under KernelExecution.CSharp, which runs the C# " +
+            $"Curius: {construct} cannot run in a kernel launched under KernelExecution.CSharp, which runs the C# " +
             "body of the kernel one GPU thread at a time, so no other thread of the block or grid runs beside it. " +
             "Launch the kernel under KernelExecution.Default or KernelExecution.Managed.",
             ex.Message);
@@ -186,10 +186,10 @@ public class GpuExecutionTests
         {
             try
             {
-#pragma warning disable GSH0018, GSH0042 // Unit test of Gpu.SyncThreads() runtime guard under ManagedThreadContext outside KernelExecution.CSharp
+#pragma warning disable CURI0018, CURI0042 // Unit test of Gpu.SyncThreads() runtime guard under ManagedThreadContext outside KernelExecution.CSharp
                 ManagedThreadContext.Set(new GpuThreadContext(0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1));
                 Gpu.SyncThreads();
-#pragma warning restore GSH0018, GSH0042
+#pragma warning restore CURI0018, CURI0042
             }
             catch (Exception ex)
             {

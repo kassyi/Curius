@@ -3,7 +3,7 @@
 #nullable enable
 using System;
 using System.Threading;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace ManagedRaceAccessCases;
 
@@ -643,7 +643,7 @@ public static unsafe class Accesses
 
     public static void VolatileWrite(int[] a, int i) => Volatile.Write(ref a[i], 3);
 
-    // Not the atomic of Kassyi.GSharp.Core or System.Threading
+    // Not the atomic of Kassyi.Curius.Core or System.Threading
     public static void OtherAtomic(int[] a, int i) => Elsewhere.Interlocked.Add(ref a[i], 1);
 
     public static int Consume(int x) => x;

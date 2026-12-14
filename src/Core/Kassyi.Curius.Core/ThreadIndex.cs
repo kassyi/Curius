@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Provides access to the current GPU thread coordinates (<c>threadIdx</c>) within the thread block.

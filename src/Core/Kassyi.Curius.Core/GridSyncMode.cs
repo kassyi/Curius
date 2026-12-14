@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Selects how a grid barrier (<see cref="Gpu.SyncGrid(GridSyncMode)"/>) behaves after a thread of the launch failed.
@@ -9,7 +9,7 @@ namespace Kassyi.GSharp.Core;
 /// waiting at the barrier. They differ only in what the other blocks may run after the failure.
 /// </para>
 /// <para>
-/// The mode must be a compile-time constant (GSH0012). The CUDA build calls one barrier or the other; it does not
+/// The mode must be a compile-time constant (CURI0012). The CUDA build calls one barrier or the other; it does not
 /// choose at run time. The native CPU build and the managed path treat both modes alike: they run the blocks of a
 /// cooperative kernel in grid phases, where no block can arrive at a barrier while a failure is still unseen.
 /// </para>

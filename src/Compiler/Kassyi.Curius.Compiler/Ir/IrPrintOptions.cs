@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>What <see cref="IrPrinter"/> writes besides the nodes.</summary>
 [Flags]

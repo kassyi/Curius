@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir.Building;
+namespace Kassyi.Curius.Compiler.Ir.Building;
 
 /// <summary>Builds the intermediate representation of a method body from Roslyn's <see cref="IOperation"/>.</summary>
 /// <remarks>
@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Compiler.Ir.Building;
 /// cref="SemanticModelExtensions.GetCachedSemanticModel"/>),
 /// which the generator and the analyzers have usually bound already. It makes the decisions that C# defines: the
 /// argument of each parameter and the order of evaluation, the default values, the conversions, the value category of
-/// each expression, one statement per declared local. What G# decides on top of C# is left to later passes.
+/// each expression, one statement per declared local. What Curius decides on top of C# is left to later passes.
 /// </remarks>
 internal static class IrBuilder
 {

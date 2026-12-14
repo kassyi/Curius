@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
 /// Reports an <c>IEnumerable&lt;T&gt;</c> iterator value that is passed as an argument, returned, reassigned, declared
-/// without an initializer, or selected conditionally instead of being enumerated directly by <c>foreach</c> (GSH0071),
+/// without an initializer, or selected conditionally instead of being enumerated directly by <c>foreach</c> (CURI0071),
 /// and warns when expanding an iterator at a <c>foreach</c> copies the loop body more than
-/// <see cref="IteratorInliner.MaxBodyCopies"/> times (GSH0073).
+/// <see cref="IteratorInliner.MaxBodyCopies"/> times (CURI0073).
 /// </summary>
 internal sealed class IteratorConsumptionRule :
     ISyntaxValidationRule<ForEachStatementSyntax>,
@@ -19,8 +19,8 @@ internal sealed class IteratorConsumptionRule :
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(
-            GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace,
-            GSharpDiagnostics.IteratorExpansionTooLarge);
+            CuriusDiagnostics.IteratorValueMustBeEnumeratedInPlace,
+            CuriusDiagnostics.IteratorExpansionTooLarge);
 
     private IteratorConsumptionRule()
     {
@@ -42,7 +42,7 @@ internal sealed class IteratorConsumptionRule :
         if (copyCount > IteratorInliner.MaxBodyCopies)
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.IteratorExpansionTooLarge,
+                CuriusDiagnostics.IteratorExpansionTooLarge,
                 node,
                 iteratorMethod.Name,
                 copyCount,
@@ -65,7 +65,7 @@ internal sealed class IteratorConsumptionRule :
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace,
+            CuriusDiagnostics.IteratorValueMustBeEnumeratedInPlace,
             node,
             IteratorTypeResolver.FormatSyntax(node));
     }
@@ -86,7 +86,7 @@ internal sealed class IteratorConsumptionRule :
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace,
+            CuriusDiagnostics.IteratorValueMustBeEnumeratedInPlace,
             node,
             node.Identifier.ValueText);
     }
@@ -105,7 +105,7 @@ internal sealed class IteratorConsumptionRule :
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace,
+            CuriusDiagnostics.IteratorValueMustBeEnumeratedInPlace,
             node,
             IteratorTypeResolver.FormatSyntax(node));
     }
@@ -124,7 +124,7 @@ internal sealed class IteratorConsumptionRule :
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace,
+            CuriusDiagnostics.IteratorValueMustBeEnumeratedInPlace,
             node,
             IteratorTypeResolver.FormatSyntax(node));
     }
@@ -138,7 +138,7 @@ internal sealed class IteratorConsumptionRule :
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace,
+            CuriusDiagnostics.IteratorValueMustBeEnumeratedInPlace,
             node,
             IteratorTypeResolver.FormatSyntax(node.Left));
     }
@@ -155,7 +155,7 @@ internal sealed class IteratorConsumptionRule :
         if (node.Initializer is null)
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace,
+                CuriusDiagnostics.IteratorValueMustBeEnumeratedInPlace,
                 node,
                 node.Identifier.ValueText);
             return;
@@ -170,7 +170,7 @@ internal sealed class IteratorConsumptionRule :
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.IteratorValueMustBeEnumeratedInPlace,
+            CuriusDiagnostics.IteratorValueMustBeEnumeratedInPlace,
             node,
             node.Identifier.ValueText);
     }
@@ -190,7 +190,7 @@ internal sealed class IteratorConsumptionRule :
             IdentifierNameSyntax identifier =>
                 semanticModel.GetSymbol(identifier) is ILocalSymbol local &&
                 IteratorTypeResolver.IsGenericIEnumerable(local.Type, out _),
-            // IEnumerable<int> e = [t, 2]: the collection expression is a class value (GSH0001), not an iterator
+            // IEnumerable<int> e = [t, 2]: the collection expression is a class value (CURI0001), not an iterator
             CollectionExpressionSyntax collection =>
                 CollectionExpressionTargets.Classify(collection, semanticModel).Kind ==
                 CollectionExpressionTargetKind.HeapObject,

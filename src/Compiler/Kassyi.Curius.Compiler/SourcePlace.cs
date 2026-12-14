@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The place of a construct in the user's C# source as the CPU paths name it in a run-time error, for example

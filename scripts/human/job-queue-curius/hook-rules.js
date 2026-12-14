@@ -1,9 +1,9 @@
 'use strict';
 
-// Henicos repository hook rules, node script data, legacy queue script names, test-project GPU lookup, and wording
+// Curius repository hook rules, node script data, legacy queue script names, test-project GPU lookup, and wording
 // for scripts/agent/check-queued-command.js.
 //
-// Usage: loaded by scripts/agent/check-queued-command/plugin-loader.js when `./scripts/human/job-queue-henicos` is
+// Usage: loaded by scripts/agent/check-queued-command/plugin-loader.js when `./scripts/human/job-queue-curius` is
 // enabled in job-queue.config.json.
 
 const path = require('node:path');
@@ -20,10 +20,10 @@ function validateOptions(options) {
     return;
   }
   if (!isPlainObject(options)) {
-    throw new Error('check-queued-command: ./scripts/human/job-queue-henicos plugin options must be an object');
+    throw new Error('check-queued-command: ./scripts/human/job-queue-curius plugin options must be an object');
   }
   if (options.testsDir !== undefined && (typeof options.testsDir !== 'string' || options.testsDir === '')) {
-    throw new Error('check-queued-command: ./scripts/human/job-queue-henicos plugin options testsDir must be a string');
+    throw new Error('check-queued-command: ./scripts/human/job-queue-curius plugin options testsDir must be a string');
   }
 }
 
@@ -35,7 +35,7 @@ function defaultLookup(testsDir) {
     usesGpu: ({ name, project }) => {
       const dialect = dialectOf(project);
       if (dialect === null) {
-        return { undecided: `${name}.csproj sets no GSharpTargetDialect of Cpu or Cuda` };
+        return { undecided: `${name}.csproj sets no CuriusTargetDialect of Cpu or Cuda` };
       }
       return { gpu: dialect === 'cuda' };
     },
@@ -169,7 +169,7 @@ function confirmSharedGpu(command, shell, options) {
 }
 
 module.exports = {
-  name: './scripts/human/job-queue-henicos',
+  name: './scripts/human/job-queue-curius',
   validateOptions,
   rules,
   nodeScripts: {

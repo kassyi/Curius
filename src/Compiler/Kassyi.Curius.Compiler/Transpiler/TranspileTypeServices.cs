@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Supplies syntax-transpiler type resolution, struct registration, and lazy diagnostic reporting to
@@ -35,13 +35,13 @@ internal readonly struct TranspileTypeServices(
     {
         if (currentNode is not null)
         {
-            reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, currentNode, "unsubstituted type parameter");
+            reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, currentNode, "unsubstituted type parameter");
             return;
         }
 
         var location = typeParameter.Locations
             .AsStackEnumerable()
             .FirstOrDefault(static loc => loc.IsInSource) ?? Location.None;
-        reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, location, "unsubstituted type parameter");
+        reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, location, "unsubstituted type parameter");
     }
 }

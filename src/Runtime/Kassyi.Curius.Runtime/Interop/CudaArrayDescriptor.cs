@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>Represents a 1D or 2D CUDA array descriptor.</summary>
 [StructLayout(LayoutKind.Sequential)]

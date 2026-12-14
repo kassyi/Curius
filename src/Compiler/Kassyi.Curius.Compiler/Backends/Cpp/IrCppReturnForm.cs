@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>How the C++ writer spells a <c>return</c>: the kind of callable whose body it writes.</summary>
 internal enum IrCppReturnForm

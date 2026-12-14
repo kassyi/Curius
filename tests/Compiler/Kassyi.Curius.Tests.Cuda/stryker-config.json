@@ -1,8 +1,8 @@
 {
   "stryker-config": {
-    "project": "Kassyi.GSharp.Compiler.csproj",
+    "project": "Kassyi.Curius.Compiler.csproj",
     "test-projects": [
-      "Kassyi.GSharp.Tests.Cuda.csproj"
+      "Kassyi.Curius.Tests.Cuda.csproj"
     ],
     "mutate": [
       "**/Dialects/**/*.cs",

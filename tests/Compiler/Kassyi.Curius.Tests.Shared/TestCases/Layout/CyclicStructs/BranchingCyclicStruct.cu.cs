@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // A struct that holds itself twice (CS0523 on both fields), as a kernel parameter and as a local
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

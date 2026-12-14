@@ -1,16 +1,16 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// Decides where a call that splits the CPU state machine may stand, and provides the shared GSH0062 callee texts for
+/// Decides where a call that splits the CPU state machine may stand, and provides the shared CURI0062 callee texts for
 /// a suspending device function and a warp intrinsic.
 /// </summary>
 internal static class SplitPointPlacement
 {
-    /// <summary>The GSH0062 callee description for a device function that reaches a barrier or warp shuffle.</summary>
+    /// <summary>The CURI0062 callee description for a device function that reaches a barrier or warp shuffle.</summary>
     public const string SuspendingDeviceFunctionCallee =
         "is a device function that reaches Gpu.SyncThreads() or a warp shuffle";
 
-    /// <summary>The GSH0062 callee description for <c>Gpu.SyncGrid</c>.</summary>
+    /// <summary>The CURI0062 callee description for <c>Gpu.SyncGrid</c>.</summary>
     public const string GridBarrierCallee = "is a grid barrier";
 
     private const string WarpShuffleCallee = "is a warp shuffle";
@@ -21,7 +21,7 @@ internal static class SplitPointPlacement
 
     private const string WarpActiveMaskCallee = "returns the lanes of the warp that reach it together";
 
-    /// <summary>The GSH0062 callee description for a warp intrinsic that splits the state machine.</summary>
+    /// <summary>The CURI0062 callee description for a warp intrinsic that splits the state machine.</summary>
     public static string GetWarpCallee(WarpShuffleKind kind) =>
         kind switch
         {
@@ -44,7 +44,7 @@ internal static class SplitPointPlacement
     /// <paramref name="isWarpShuffle"/>: a <c>Gpu.GridStrideLoop</c> body is allowed for a warp shuffle, which the CPU
     /// lowering turns into a loop (#1091). A <c>using</c> or <c>fixed</c> statement and the scope of a <c>using</c>
     /// declaration are reported for a warp shuffle only: the CPU lowering does not flatten them, so the shuffle would
-    /// not split there (#1172); a call that suspends there is GSH0003 / GSH0043 (<c>BarrierDivergenceChecks</c>).
+    /// not split there (#1172); a call that suspends there is CURI0003 / CURI0043 (<c>BarrierDivergenceChecks</c>).
     /// </remarks>
     public static string? FindUnsupportedContext(
         InvocationExpressionSyntax invocation,

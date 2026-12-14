@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>One accessor of a struct property: what it runs, and the written body when it has one.</summary>
 /// <param name="Body">What the accessor runs.</param>

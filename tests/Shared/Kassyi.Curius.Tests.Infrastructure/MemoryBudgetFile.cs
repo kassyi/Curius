@@ -1,7 +1,7 @@
 #nullable enable
 using System.Globalization;
 
-namespace Kassyi.GSharp.Tests.Infrastructure;
+namespace Kassyi.Curius.Tests.Infrastructure;
 
 /// <summary>
 /// Reads <c>tests/memory-budgets.yml</c>: one line

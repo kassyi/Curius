@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>The layout of a C# struct in host CLR memory.</summary>
 public readonly record struct HostLayout(

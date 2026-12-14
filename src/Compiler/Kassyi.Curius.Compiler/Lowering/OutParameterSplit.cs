@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Whether a device function that may suspend writes an <c>out</c> parameter and then reaches a split point before it
@@ -177,7 +177,7 @@ internal static class OutParameterSplit
         {
             if (node.IsKind(SyntaxKind.SimpleAssignmentExpression) && node.Left is IdentifierNameSyntax left)
             {
-                if (left.Identifier.ValueText == GSharpInternalNames.StateMachine.State &&
+                if (left.Identifier.ValueText == CuriusInternalNames.StateMachine.State &&
                     node.Right is LiteralExpressionSyntax { Token.Value: int })
                 {
                     events.Add((Kind.Split, 0));

@@ -1,10 +1,10 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// GSH0035 follows a parallel-dependent call whatever the syntax that makes it: a constructor reached through
+/// CURI0035 follows a parallel-dependent call whatever the syntax that makes it: a constructor reached through
 /// <c>new T()</c> in a generic struct or a target-typed <c>new()</c> (#953), and a getter reached through a bare
 /// property name or <c>using static</c>, an indexer, a user-defined unary operator and a user-defined conversion
 /// (#1262). Correct code in the same single-thread branch stays silent.
@@ -14,7 +14,7 @@ public class ParallelDependentCallFormsDiagnosticsTests
 {
     private const string TestCase = "Diagnostics/ParallelDependentCallForms.cu.cs";
 
-    // Kernel, then the range of its one GSH0035 (start line, start column, end line, end column)
+    // Kernel, then the range of its one CURI0035 (start line, start column, end line, end column)
     [Theory]
     [InlineData("Cpu", "ExplicitNewKernel", 96, 20, 96, 30)]
     [InlineData("Cpu", "GenericNewKernel", 106, 20, 106, 34)]
@@ -33,7 +33,7 @@ public class ParallelDependentCallFormsDiagnosticsTests
     [InlineData("Cuda", "UnaryOperatorKernel", 160, 27, 160, 31)]
     [InlineData("Cuda", "ConversionKernel", 172, 29, 172, 32)]
     [Scenario(TestScenario.SadPath)]
-    public async Task ParallelDependentCallForms_SyntaxVariations_ReportsGsh0035AtTheCall(
+    public async Task ParallelDependentCallForms_SyntaxVariations_ReportsCuri0035AtTheCall(
         string dialect, string kernel, int startLine, int startColumn, int endLine, int endColumn)
     {
         var ranges = await GetRangesInAsync(dialect, kernel);
@@ -52,7 +52,7 @@ public class ParallelDependentCallFormsDiagnosticsTests
         Assert.Empty(ranges);
     }
 
-    // The GSH0035 ranges inside the declaration of kernel
+    // The CURI0035 ranges inside the declaration of kernel
     private static async Task<List<(DiagnosticOrigin, int, int, int, int)>> GetRangesInAsync(string dialect,
         string kernel)
     {
@@ -68,7 +68,7 @@ public class ParallelDependentCallFormsDiagnosticsTests
         var last = declaration.End.Line + 1;
 
         var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
-        return diagnostics.Ranges(GSharpDiagnostics.ParallelDependentCallFromSingleThreadContext.Id)
+        return diagnostics.Ranges(CuriusDiagnostics.ParallelDependentCallFromSingleThreadContext.Id)
             .Where(range => range.StartLine >= first && range.StartLine <= last)
             .ToList();
     }

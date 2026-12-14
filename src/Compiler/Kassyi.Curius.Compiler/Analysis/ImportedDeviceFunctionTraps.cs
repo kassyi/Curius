@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Whether a call of a function without a body in the compilation may raise an exception, for
@@ -41,7 +41,7 @@ internal static class ImportedDeviceFunctionTraps
               .AsStackEnumerable()
               .All(static p => p.RefKind == RefKind.None && ExpressionTraps.IsFloatingPoint(p.Type))));
 
-    // The barriers, fences, warp operations and atomics of Kassyi.GSharp.Core: C# defines no exception for them. They
+    // The barriers, fences, warp operations and atomics of Kassyi.Curius.Core: C# defines no exception for them. They
     // take the memory they use as ref arguments, whose evaluation is counted as an operand of the call, and their
     // checks (a mask no thread of the warp reached, ...) are not exceptions of C#. The asynchronous copies and inline
     // PTX are left out: they take arrays and spans, and the text of a PTX block is not known

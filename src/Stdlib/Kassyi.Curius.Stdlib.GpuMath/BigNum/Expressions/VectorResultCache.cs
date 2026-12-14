@@ -1,6 +1,6 @@
 using System.Runtime.ExceptionServices;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// The result buffers a vector expression node keeps between evaluations.

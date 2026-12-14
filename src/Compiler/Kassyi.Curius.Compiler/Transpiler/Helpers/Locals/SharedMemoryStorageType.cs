@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 
 /// <summary>
 /// Writes the C++ storage type of a local or <c>out</c> slot, emitting <c>T*</c> for

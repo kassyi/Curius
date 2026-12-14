@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler.PendingBugs;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler.PendingBugs;
 
 // #641: Gpu.Constant("42") is transpiled to 42 in C++, but ManagedExecutionRewriter leaves Gpu.Constant("42")
 // in the generated Managed C# output.

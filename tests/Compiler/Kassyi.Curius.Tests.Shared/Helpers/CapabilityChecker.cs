@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 public static class CapabilityChecker
 {

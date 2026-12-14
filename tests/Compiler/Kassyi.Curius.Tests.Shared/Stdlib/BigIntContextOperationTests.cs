@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
 /// <summary>
 /// The context overloads of the shifts and bitwise operations of <c>GpuBigIntKernels</c> on the native target (CPU or

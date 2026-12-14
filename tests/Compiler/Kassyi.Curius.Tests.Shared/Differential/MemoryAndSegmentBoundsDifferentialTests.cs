@@ -1,12 +1,12 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.BoundsAndMemoryDifferentialTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for <see cref="ArraySegment{T}"/>, <see cref="Memory{T}"/>,

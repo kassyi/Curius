@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using ManagedQualificationCase.Types;
 using static System.Math;
 using static ManagedQualificationCase.CaseMath;

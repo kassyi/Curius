@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Produces GPU-only intrinsic stubs from <see cref="NativeApiBindingKind.Intrinsic"/> definitions. Used by the
-/// build-time <c>native-api</c> tool, which writes the stubs into <c>Kassyi.GSharp.Core</c>. Free of I/O.
+/// build-time <c>native-api</c> tool, which writes the stubs into <c>Kassyi.Curius.Core</c>. Free of I/O.
 /// </summary>
 internal static class NativeIntrinsicEmitter
 {
@@ -195,12 +195,12 @@ internal static class NativeIntrinsicEmitter
         }
     }
 
-    // [Kassyi.GSharp.Core.CudaIntrinsic("<native name>")]
-    // [Kassyi.GSharp.Core.CudaIntrinsic("<native name>", UnsupportedDialects = new[] {"<dialect>", ...})]
+    // [Kassyi.Curius.Core.CudaIntrinsic("<native name>")]
+    // [Kassyi.Curius.Core.CudaIntrinsic("<native name>", UnsupportedDialects = new[] {"<dialect>", ...})]
     private static void AppendIntrinsicAttribute(SourceWriter writer, string nativeName,
         ImmutableArray<string> unsupportedDialects)
     {
-        writer.Append($"[Kassyi.GSharp.Core.CudaIntrinsic(\"{nativeName}\"");
+        writer.Append($"[Kassyi.Curius.Core.CudaIntrinsic(\"{nativeName}\"");
         if (!unsupportedDialects.IsEmpty)
         {
             writer.Append(", UnsupportedDialects = new[] ");
@@ -217,11 +217,11 @@ internal static class NativeIntrinsicEmitter
         writer.AppendLine(")]");
     }
 
-    //  => Kassyi.GSharp.Core.<managed member>(<ref|in|out> <parameter>, ...);
+    //  => Kassyi.Curius.Core.<managed member>(<ref|in|out> <parameter>, ...);
     // The managed member runs the intrinsic on the managed CPU path and throws outside a managed launch itself
     private static void AppendForwardingBody(SourceWriter writer, ApiMethodDefinition m, string managedName)
     {
-        writer.Append($" => Kassyi.GSharp.Core.{managedName}");
+        writer.Append($" => Kassyi.Curius.Core.{managedName}");
         using (writer.Parentheses())
         {
             for (var i = 0; i < m.Parameters.Length; i++)
@@ -259,7 +259,7 @@ internal static class NativeIntrinsicEmitter
     {
         if (returnType == "void")
         {
-            writer.AppendLine(" => Kassyi.GSharp.Core.GpuOnlyException.Throw();");
+            writer.AppendLine(" => Kassyi.Curius.Core.GpuOnlyException.Throw();");
             return;
         }
 
@@ -268,11 +268,11 @@ internal static class NativeIntrinsicEmitter
         {
             writer.Append(" => ");
             writer.AppendIf(returnType != "void*", $"({returnType})");
-            writer.AppendLine("Kassyi.GSharp.Core.GpuOnlyException.Throw<nint>().ToPointer();");
+            writer.AppendLine("Kassyi.Curius.Core.GpuOnlyException.Throw<nint>().ToPointer();");
             return;
         }
 
-        writer.AppendLine($" => Kassyi.GSharp.Core.GpuOnlyException.Throw<{returnType}>();");
+        writer.AppendLine($" => Kassyi.Curius.Core.GpuOnlyException.Throw<{returnType}>();");
     }
 
     // <T1, T2>

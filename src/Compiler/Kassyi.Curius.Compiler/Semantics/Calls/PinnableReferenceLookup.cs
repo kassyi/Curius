@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// The <c>GetPinnableReference</c> that C# calls for <c>fixed (T* p = e)</c> when <c>e</c> is not an address, an array,
@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// <remarks>
 /// [WHY] Roslyn 4.8 does not show the call as an operation, so the method is looked up as C# looks it up: the
 /// parameterless instance methods of that name first, then the extension methods in scope, each returning by
-/// reference. G# writes arrays, strings and spans as its own views, which convert to a pointer without the call.
+/// reference. Curius writes arrays, strings and spans as its own views, which convert to a pointer without the call.
 /// </remarks>
 internal static class PinnableReferenceLookup
 {

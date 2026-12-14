@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>Locals of the same name in sibling scopes keep separate context fields when they live across a suspension.</summary>
 [Category(TestCategory.Syntax)]

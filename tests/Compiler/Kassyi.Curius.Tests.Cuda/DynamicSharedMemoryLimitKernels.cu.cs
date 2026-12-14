@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// Kernels that use n uints of dynamic shared memory (n * 4 bytes of the launch's sharedMemBytes) for the CUDA launch

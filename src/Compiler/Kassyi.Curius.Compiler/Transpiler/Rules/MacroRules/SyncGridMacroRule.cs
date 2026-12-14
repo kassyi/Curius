@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
 
 /// <summary>
 /// Transpiles a <c>Gpu.SyncGrid(body)</c> statement (CUDA): the statements of the body with a cooperative grid sync
-/// (<c>__gsharp_grid_sync();</c>) between its top-level statements.
+/// (<c>__curius_grid_sync();</c>) between its top-level statements.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -20,7 +20,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
 internal sealed class SyncGridMacroRule : IMacroTranspilerRule
 {
     // The syncs of a body are Deterministic (GridSyncMode)
-    private const string GridSync = GSharpInternalNames.Prelude.GridSync + "();";
+    private const string GridSync = CuriusInternalNames.Prelude.GridSync + "();";
 
     public bool TryTranspile(
         InvocationExpressionSyntax invocation,
@@ -36,7 +36,7 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
         if (!GpuCodeConstraints.TryGetSyncGridBody(invocation, out var lambdaExpr))
         {
             var args = invocation.ArgumentList.Arguments;
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, args.Count > 0 ? args[0] : invocation,
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, args.Count > 0 ? args[0] : invocation,
                 GpuCodeConstraints.SyncGridRequiresLambda);
             return false;
         }
@@ -140,7 +140,7 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
     {
         if (context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(declaration) is not { } local)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, declaration,
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, declaration,
                 GpuCodeConstraints.SyncGridUnsplittableDeclaration);
             return;
         }
@@ -160,7 +160,7 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
         var model = context.Query.SemanticModel;
         var guards = statements.GetGuardBodies(index, model);
         var bodyId = bodyIds[element.BodyIndex];
-        var label = $"{GSharpInternalNames.Lowering.SyncGridNextLabelPrefix}{bodyId}_{index}";
+        var label = $"{CuriusInternalNames.Lowering.SyncGridNextLabelPrefix}{bodyId}_{index}";
         if (guards.IsEmpty)
         {
             EmitContent(statements, index, label, bodyId, guarded: false, ref context);
@@ -261,5 +261,5 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
                !statements.GetGuardBodies(index, model).IsEmpty;
     }
 
-    private static string DoneFlagName(int bodyId) => $"{GSharpInternalNames.Lowering.SyncGridDonePrefix}{bodyId}";
+    private static string DoneFlagName(int bodyId) => $"{CuriusInternalNames.Lowering.SyncGridDonePrefix}{bodyId}";
 }

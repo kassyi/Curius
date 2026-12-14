@@ -1,12 +1,12 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 // Exit-only guards followed by uniform control flow: the guard decides only which threads leave, not which of the
 // remaining threads reach a barrier behind a uniform branch (#772 second review)
 public static partial class GuardThenUniformKernels
 {
-    // A guard, then a uniform if around a barrier, then a barrier: exit only (GSH0084 at the guard)
+    // A guard, then a uniform if around a barrier, then a barrier: exit only (CURI0084 at the guard)
     [GpuKernel]
     [SkipSnapshotConsistency("Analyzer case")]
     public static void GuardThenUniformIfKernel(int[] buffer, int count)
@@ -81,7 +81,7 @@ public static partial class GuardThenUniformKernels
     }
 
     // A divergent if whose body has a barrier, followed by a uniform if with another barrier: the threads that skip the
-    // first barrier wait at the second (GSH0083)
+    // first barrier wait at the second (CURI0083)
     [GpuKernel]
     [SkipSnapshotConsistency("Analyzer case")]
     public static void DivergentThenUniformKernel(int[] buffer, int count)
@@ -98,7 +98,7 @@ public static partial class GuardThenUniformKernels
     }
 
     // A guard inside a uniform loop that continues: the threads that continue wait at the barrier of the next iteration
-    // while the others wait at this one (GSH0083)
+    // while the others wait at this one (CURI0083)
     [GpuKernel]
     [SkipSnapshotConsistency("Analyzer case")]
     public static void GuardContinueInLoopKernel(int[] buffer, int count)

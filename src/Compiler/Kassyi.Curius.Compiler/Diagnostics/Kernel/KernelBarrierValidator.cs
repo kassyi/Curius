@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
 /// Validates the barriers of a kernel or of a device function that may suspend: the facade over the checks, which share
@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 /// <remarks>
 /// <para>
 /// A call to a device function that reaches a barrier suspends the caller like the barrier itself, so it counts as a
-/// barrier for the cross-barrier rules. The divergence rule (GSH0037) counts the block and grid barriers and the calls
+/// barrier for the cross-barrier rules. The divergence rule (CURI0037) counts the block and grid barriers and the calls
 /// that reach one, on the control flow graph (<see cref="UniformityAnalysis"/>). The same rules apply to the body of
 /// such a device function (<paramref name="isKernel"/> is false), which is lowered into a state machine as well.
 /// </para>
@@ -16,7 +16,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 /// (<see cref="KernelConstructChecks"/>), where a barrier stands (<see cref="BarrierDivergenceChecks"/>), what must not
 /// cross a barrier (<see cref="CrossBarrierChecks"/>), the shape of a device iterator
 /// (<see cref="DeviceIteratorChecks"/>) and the jumps that the CPU state machine cannot lower
-/// (<see cref="ReconvergenceJumpChecks"/>); GSH0121 is the generator's alone (<see cref="ChainedLabelJumpChecks"/>).
+/// (<see cref="ReconvergenceJumpChecks"/>); CURI0121 is the generator's alone (<see cref="ChainedLabelJumpChecks"/>).
 /// The <c>ISyntaxValidationRule&lt;T&gt;</c> registry is not used for the prohibitions: it runs on kernels only, while
 /// this validator also runs on device functions that suspend.
 /// </para>
@@ -32,7 +32,7 @@ internal readonly ref struct KernelBarrierValidator(
 
     public void Analyze()
     {
-        // 1. The header: async (GSH0046) and the shape of a device iterator
+        // 1. The header: async (CURI0046) and the shape of a device iterator
         KernelConstructChecks.ValidateKernelHeader(_scan);
         if (methodDecl.Body == null && methodDecl.ExpressionBody == null)
         {
@@ -42,23 +42,23 @@ internal readonly ref struct KernelBarrierValidator(
         // 2. One pass over the body: the prohibitions reported on the spot, and what the later checks need
         ScanKernelBody();
 
-        // 3. Locals live across a point where the state machine splits (GSH0039, GSH0041, GSH0072), on the control flow
+        // 3. Locals live across a point where the state machine splits (CURI0039, CURI0041, CURI0072), on the control flow
         // graph: every split point counts, also a grid sync or a warp shuffle that the barrier list leaves out
         CrossBarrierChecks.ValidateCrossBarrierLocals(_scan);
 
-        // 4. Jumps entering the middle of a reconvergence region (GSH0120) in methods reaching Warp.ActiveMask();
+        // 4. Jumps entering the middle of a reconvergence region (CURI0120) in methods reaching Warp.ActiveMask();
         // must run before the barrier early return because Warp.ActiveMask() and warp shuffles are not in
         // _scan.Barriers
         ReconvergenceJumpChecks.Validate(_scan);
 
-        // 5. Barriers that only some of the threads reach (GSH0037), on the control flow graph
+        // 5. Barriers that only some of the threads reach (CURI0037), on the control flow graph
         BarrierDivergenceChecks.ValidateDivergentBarriers(_scan);
         if (_scan.Barriers.Count == 0)
         {
             return;
         }
 
-        // 6. The rules about barriers in local functions (GSH0045) and jumps across them (GSH0040)
+        // 6. The rules about barriers in local functions (CURI0045) and jumps across them (CURI0040)
         CrossBarrierChecks.ValidateRecursiveLocalFunctions(_scan);
         CrossBarrierChecks.ValidateCrossBarrierGotos(_scan);
     }

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler.Frames;
+using Kassyi.Curius.Compiler.Transpiler.Frames;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Transpiles a C# method declaration into a pure C# managed state machine and wrapper for host-side debugging.
@@ -27,9 +27,9 @@ internal static class ManagedCSharpTranspiler
         var semanticModel = plan.SemanticModel;
         var loweredBody = lowered.LoweredBody;
         var contextFields = lowered.ContextFields;
-        var contextName = GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.Kernel.ContextPrefix, methodSymbol);
+        var contextName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.Kernel.ContextPrefix, methodSymbol);
         var stateMachineName =
-            GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.Kernel.StateMachinePrefix, methodSymbol);
+            GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.Kernel.StateMachinePrefix, methodSymbol);
         // Internal-error reports name the kernel as the user wrote it.
         var kernelName = methodDecl.Identifier.ValueText;
 
@@ -44,7 +44,7 @@ internal static class ManagedCSharpTranspiler
         var compilation = semanticModel.Compilation;
         var accessors = new ManagedAccessorSet(methodSymbol, compilation);
 
-        // A callee without a frame (a file-local type, GSH0119, or the diagnostics of the callee) leaves a body that
+        // A callee without a frame (a file-local type, CURI0119, or the diagnostics of the callee) leaves a body that
         // throws, and no call frames
         var callFrames = ManagedStateMachineAvailability.PlanCallFrames(callees, ExtensionBlocks.GetHostType(methodSymbol),
             compilation, out var unavailable) ?? ImmutableArray<ManagedCallFrame>.Empty;
@@ -107,7 +107,7 @@ internal static class ManagedCSharpTranspiler
     private static string CreateUnavailableFrameThrow(string methodName, IMethodSymbol callee) =>
         $"throw new global::System.NotSupportedException(\"{methodName} cannot run on the managed CPU path: the " +
         $"managed state machine of '{ExtensionBlocks.GetHostTypeName(callee)}.{callee.Name}' is not generated " +
-        $"({GSharpDiagnostics.FileLocalTypeInManagedCopy.Id}, or the diagnostics of that function).\");";
+        $"({CuriusDiagnostics.FileLocalTypeInManagedCopy.Id}, or the diagnostics of that function).\");";
 
     // throw new global::System.NotSupportedException("<method> cannot run on the managed CPU path: ...");
     // naming the place of each goto, as the error sites of the other paths do (SourcePlace.Format)
@@ -122,8 +122,8 @@ internal static class ManagedCSharpTranspiler
             .AddTo(places);
         return $"throw new global::System.NotSupportedException(\"{methodName} cannot run on the managed CPU path: " +
                $"{string.Join(", ", places)} jumps to the inner label of chained labels from another state " +
-               $"({GSharpDiagnostics.GotoToChainedLabelAcrossStates.Id}, or " +
-               $"{GSharpDiagnostics.CrossBarrierGotoProhibited.Id} across a barrier or a call that suspends). " +
+               $"({CuriusDiagnostics.GotoToChainedLabelAcrossStates.Id}, or " +
+               $"{CuriusDiagnostics.CrossBarrierGotoProhibited.Id} across a barrier or a call that suspends). " +
                "This build did not report it: build with the analyzers on, or jump to the first label of the chain.\");";
     }
 
@@ -159,9 +159,9 @@ internal static class ManagedCSharpTranspiler
         var methodDecl = plan.Declaration;
         var semanticModel = plan.SemanticModel;
         var frameName =
-            GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.SuspendingCall.FrameTypePrefix, methodSymbol);
+            GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.SuspendingCall.FrameTypePrefix, methodSymbol);
         var stateMachineName =
-            GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.Kernel.StateMachinePrefix, methodSymbol);
+            GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.Kernel.StateMachinePrefix, methodSymbol);
         var functionName = methodDecl.Identifier.ValueText;
 
         var (localInits, regularFields, unhoistedLocals, renamedLocals, slots) =
@@ -211,7 +211,7 @@ internal static class ManagedCSharpTranspiler
 
     /// <summary>
     /// Emits the managed version of a device function that does not suspend (#711): a static method with the same
-    /// parameters, type parameters and accessibility, named <c>__gsharp_managed_&lt;function path&gt;</c>, whose body is
+    /// parameters, type parameters and accessibility, named <c>__curius_managed_&lt;function path&gt;</c>, whose body is
     /// the user's body after the managed rewrites (<see cref="ManagedExecutionRewriter"/>). The body is not lowered: it
     /// runs as one call, as the user's method does.
     /// </summary>
@@ -225,13 +225,13 @@ internal static class ManagedCSharpTranspiler
             throw new ArgumentException("Only a device function that needs a managed version has one.", nameof(plan));
         }
 
-        return GenerateCopy(in plan, methodSymbol, GSharpInternalNames.ManagedVersion.MethodPrefix,
+        return GenerateCopy(in plan, methodSymbol, CuriusInternalNames.ManagedVersion.MethodPrefix,
             ManagedBodyKind.ManagedVersion);
     }
 
     /// <summary>
     /// Emits the stack form of a kernel or a device function that reaches a block barrier or a warp collective: a
-    /// static method with the user's parameters, named <c>__gsharp_stackmodel_&lt;path&gt;</c>, whose body is the
+    /// static method with the user's parameters, named <c>__curius_stackmodel_&lt;path&gt;</c>, whose body is the
     /// user's body after the managed rewrites (<see cref="ManagedExecutionRewriter"/>). The body is not flattened into
     /// states: each GPU thread runs it on a stack of its own and waits inside the barrier or the collective. A method
     /// that reaches <c>Warp.ActiveMask()</c> writes the body of <see cref="MethodEmissionPlan.StackBody"/> instead of
@@ -248,7 +248,7 @@ internal static class ManagedCSharpTranspiler
             throw new ArgumentException("A stack form requires a method symbol with a body.", nameof(plan));
         }
 
-        return GenerateCopy(in plan, methodSymbol, GSharpInternalNames.StackModel.MethodPrefix,
+        return GenerateCopy(in plan, methodSymbol, CuriusInternalNames.StackModel.MethodPrefix,
             ManagedBodyKind.StackBody);
     }
 
@@ -318,8 +318,8 @@ internal static class ManagedCSharpTranspiler
     // state machine up to the regions (AstLoweringPipeline.LowerForStack), so both models meet in the same places
     private static BlockSyntax GetStackBody(in MethodEmissionPlan plan, IMethodSymbol methodSymbol) =>
         plan.StackBody?.Body ?? throw new InvalidOperationException(
-            $"G#: internal error: '{methodSymbol.Name}' reaches Warp.ActiveMask() but has no body lowered for the " +
-            "stack model (please report this G# bug).");
+            $"Curius: internal error: '{methodSymbol.Name}' reaches Warp.ActiveMask() but has no body lowered for the " +
+            "stack model (please report this Curius bug).");
 
     // The lowered body rewritten for managed execution. It is already without Stryker's switches (the lowering removes
     // them), and a device function's is written without the statements that no path reaches, as its state machine is
@@ -398,7 +398,7 @@ internal static class ManagedCSharpTranspiler
     }
 
     // The stack form of a device function that reaches a warp collective takes the offset of its frame in the visit
-    // counts first (int __gsharp_warp_frame, <parameters>): first, because C# allows no required parameter after an
+    // counts first (int __curius_warp_frame, <parameters>): first, because C# allows no required parameter after an
     // optional one. A kernel declares it as a local instead (WithWarpBegin)
     private static ParameterListSyntax WithWarpFrameParameter(ParameterListSyntax parameters,
         ManagedStackWarpLayout? warpLayout, bool isKernel)
@@ -408,14 +408,14 @@ internal static class ManagedCSharpTranspiler
             return parameters;
         }
 
-        var frame = SyntaxFactory.Parameter(SyntaxFactory.Identifier(GSharpInternalNames.StackWarp.Frame))
+        var frame = SyntaxFactory.Parameter(SyntaxFactory.Identifier(CuriusInternalNames.StackWarp.Frame))
             .WithType(SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.IntKeyword)));
         return parameters.WithParameters(parameters.Parameters.Insert(0, frame));
     }
 
     // The stack form of a kernel that reaches a warp collective clears the visit counts of its GPU thread and puts its
     // frame at 0 before its body:
-    // { global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_begin(<size>); const int __gsharp_warp_frame
+    // { global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_begin(<size>); const int __curius_warp_frame
     //     = 0; <body> }
     // An expression body becomes the statement or return that ends the block
     private static MethodDeclarationSyntax WithWarpBegin(MethodDeclarationSyntax method, int size, bool returnsVoid)
@@ -425,14 +425,14 @@ internal static class ManagedCSharpTranspiler
         );
         var begin = SyntaxFactory.ExpressionStatement(
             SyntaxFactory.InvocationExpression(
-                ManagedNames.CreateMemberAccess(GSharpInternalNames.StackWarp.Begin),
+                ManagedNames.CreateMemberAccess(CuriusInternalNames.StackWarp.Begin),
                 SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(sizeArgument))
             )
         );
         var zero = SyntaxFactory.EqualsValueClause(
             SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(0))
         );
-        var declarator = SyntaxFactory.VariableDeclarator(GSharpInternalNames.StackWarp.Frame).WithInitializer(zero);
+        var declarator = SyntaxFactory.VariableDeclarator(CuriusInternalNames.StackWarp.Frame).WithInitializer(zero);
         var frame = SyntaxFactory.LocalDeclarationStatement(
             SyntaxFactory.VariableDeclaration(
                 SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.IntKeyword)),
@@ -497,15 +497,15 @@ internal static class ManagedCSharpTranspiler
 
     // The source of the state machine body: the lowered body rewritten for managed execution, or only a throw when the
     // body holds a ref local (LoweredStateMachine.HeldRefLocals), which is an error of its own, or when it holds a goto
-    // to an inner chained label from another state (GSH0121, or GSH0040 across a barrier)
+    // to an inner chained label from another state (CURI0121, or CURI0040 across a barrier)
     private static string CreateBody(LoweredStateMachine lowered,
         Dictionary<DeclarationKey, ManagedContextField> unhoistedLocals,
         Dictionary<DeclarationKey, string> renamedLocals,
         SemanticModel semanticModel, string methodName, bool zeroFill, ManagedExecutionRewriter rewriter)
     {
         // [WHY] Such a goto would stay a C# goto into another case block (CS0159). The generator reports it as an error
-        // (GSH0121; across a barrier the analyzer reports GSH0040, ChainedLabelJumpChecks.FindReported), which stops the
-        // build. A build without the analyzers does not stop at GSH0040, and an empty state machine would never set the
+        // (CURI0121; across a barrier the analyzer reports CURI0040, ChainedLabelJumpChecks.FindReported), which stops the
+        // build. A build without the analyzers does not stop at CURI0040, and an empty state machine would never set the
         // state to -1, so the launcher would loop for ever: the body throws at the jump's place instead
         if (!lowered.GotosToChainedLabelsAcrossStates.IsEmpty)
         {

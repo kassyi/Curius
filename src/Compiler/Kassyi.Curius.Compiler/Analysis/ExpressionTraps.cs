@@ -1,8 +1,8 @@
 using System.Numerics;
-using Kassyi.GSharp.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Analysis.Checks;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Whether evaluating an expression may raise a run-time error that C# defines (an exception): an integer division or
@@ -153,7 +153,7 @@ internal static class ExpressionTraps
     };
 
     // The operation of expression, or null for a node that lowering synthesized: a node without an operation, or one
-    // whose original-span annotation leads to a node of another kind (the frame variable __gsharp_ctx->x of the
+    // whose original-span annotation leads to a node of another kind (the frame variable __curius_ctx->x of the
     // declarator x = <initializer>)
     private static IOperation? GetOperation(ExpressionSyntax expression, SemanticModel model) =>
         model.GetSafeOperation(expression) is { } operation && operation.Syntax.RawKind == expression.RawKind
@@ -175,7 +175,7 @@ internal static class ExpressionTraps
     }
 
     // A node that lowering synthesized, which has no operation: a temporary or a variable of the frame
-    // (__gsharp_ctx->x) reads a variable of the thread, which raises nothing; any other node may trap. Parentheses and
+    // (__curius_ctx->x) reads a variable of the thread, which raises nothing; any other node may trap. Parentheses and
     // the null-forgiving operator x!, which have no operation of their own, evaluate their operand and add nothing
     private static bool MayTrapUnresolved(ExpressionSyntax expression, SemanticModel model, bool written) =>
         expression switch
@@ -323,7 +323,7 @@ internal static class ExpressionTraps
         type is { IsValueType: false, TypeKind: not (TypeKind.Pointer or TypeKind.FunctionPointer or TypeKind.Array) } &&
         constantValue is not { HasValue: true, Value: not null };
 
-    // a.Length of an array that may be null: C# raises NullReferenceException, and G# checks it (ArrayNullCheck)
+    // a.Length of an array that may be null: C# raises NullReferenceException, and Curius checks it (ArrayNullCheck)
     private static bool ReadsArrayThatMayBeNull(IPropertyReferenceOperation reference) =>
         reference.Property.ContainingType.SpecialType == SpecialType.System_Array &&
         reference.Instance is { Syntax: ExpressionSyntax receiver, SemanticModel: { } model } &&
@@ -352,7 +352,7 @@ internal static class ExpressionTraps
             : DivisionCheckRule.MayThrow(IntegerSemantics.DecideDivision(dividend, divisor, operatorType));
 
     // x / y and x % y of an integer type, as the divisor check decides it (DivisionCheckRule, the definition the
-    // transpiler writes from): y == 0 raises DivideByZeroException; MinValue / -1, whose GPU result G# gives, is
+    // transpiler writes from): y == 0 raises DivideByZeroException; MinValue / -1, whose GPU result Curius gives, is
     // counted with it. A native-sized integer (nint, nuint) is taken without a range: it may fail unless its divisor is
     // a constant other than 0 and -1
     private static bool MayFailDivision(BinaryOperatorKind kind, ITypeSymbol? operatorType, IOperation dividend,

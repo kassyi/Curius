@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>How a <see cref="ThreadOrder"/> arranges the threads.</summary>
 public enum ThreadOrderKind

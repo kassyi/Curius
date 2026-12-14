@@ -1,14 +1,14 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Generators;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Generators;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class TestMethodNamingAnalyzerTests : AnalyzerTestBase
 {
-    // HNT0009: Test methods following <Unit>_<Condition>[_<Expected>] produce no diagnostics.
+    // CDEV0009: Test methods following <Unit>_<Condition>[_<Expected>] produce no diagnostics.
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public async Task Analyze_ValidNamingConventions_NoDiagnostics()
@@ -19,7 +19,7 @@ public class TestMethodNamingAnalyzerTests : AnalyzerTestBase
             nameof(Analyze_ValidNamingConventions_NoDiagnostics));
     }
 
-    // HNT0009: Test methods with forbidden Test/Test_ prefix or invalid shapes report HNT0009 diagnostics.
+    // CDEV0009: Test methods with forbidden Test/Test_ prefix or invalid shapes report CDEV0009 diagnostics.
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task Analyze_ForbiddenPrefixesAndInvalidShapes_ReportsDiagnostics()
@@ -30,7 +30,7 @@ public class TestMethodNamingAnalyzerTests : AnalyzerTestBase
             nameof(Analyze_ForbiddenPrefixesAndInvalidShapes_ReportsDiagnostics));
     }
 
-    // HNT0009: Non-test assemblies are ignored even if methods have invalid names.
+    // CDEV0009: Non-test assemblies are ignored even if methods have invalid names.
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public async Task Analyze_NonTestAssembly_NoDiagnostics()

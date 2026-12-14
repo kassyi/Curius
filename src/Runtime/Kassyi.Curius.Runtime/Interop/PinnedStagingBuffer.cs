@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// A page-locked host buffer of <see cref="Size"/> bytes that serves as the DMA staging area for host-to-device and

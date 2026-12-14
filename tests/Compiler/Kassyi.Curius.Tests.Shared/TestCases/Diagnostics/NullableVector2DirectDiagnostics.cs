@@ -1,8 +1,8 @@
 #nullable enable
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Diagnostics;
 
 public static partial class NullableVector2DirectKernels
 {

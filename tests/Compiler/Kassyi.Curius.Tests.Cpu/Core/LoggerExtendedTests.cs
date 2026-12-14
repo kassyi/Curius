@@ -1,13 +1,13 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
 using MSLogLevel = Microsoft.Extensions.Logging.LogLevel;
-using GSharpLogLevel = Kassyi.GSharp.Core.LogLevel;
-using GLogger = Kassyi.GSharp.Core.Logger<Kassyi.GSharp.Tests.Shared.Core.LoggerExtendedTests>;
+using CuriusLogLevel = Kassyi.Curius.Core.LogLevel;
+using GLogger = Kassyi.Curius.Core.Logger<Kassyi.Curius.Tests.Shared.Core.LoggerExtendedTests>;
 using Microsoft.Extensions.Logging;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [Category(TestCategory.Runtime)]
@@ -18,7 +18,7 @@ public class LoggerExtendedTests
         protected override string GetTag() => "TestLogger";
 
         public void ExposePrintAccumulatedInternal(string tag, string prefixMessage,
-            GSharpLogLevel level = GSharpLogLevel.Debug)
+            CuriusLogLevel level = CuriusLogLevel.Debug)
         {
             PrintAccumulatedInternal(tag, prefixMessage, level);
         }
@@ -33,11 +33,11 @@ public class LoggerExtendedTests
         {
             var logger = new TestLogger();
 
-            Logger.ActiveLogLevel = GSharpLogLevel.Trace;
+            Logger.ActiveLogLevel = CuriusLogLevel.Trace;
             Assert.True(logger.IsEnabled(MSLogLevel.Trace));
             Assert.True(logger.IsEnabled(MSLogLevel.Error));
 
-            Logger.ActiveLogLevel = GSharpLogLevel.Error;
+            Logger.ActiveLogLevel = CuriusLogLevel.Error;
             Assert.False(logger.IsEnabled(MSLogLevel.Trace));
 
             var formatterCalled = false;
@@ -81,7 +81,7 @@ public class LoggerExtendedTests
             var logger = new TestLogger();
 
             Logger.ClearAccumulated();
-            Logger.ActiveLogLevel = GSharpLogLevel.Trace;
+            Logger.ActiveLogLevel = CuriusLogLevel.Trace;
             Logger.WriteToConsole = true;
             Console.SetOut(sw);
 
@@ -115,16 +115,16 @@ public class LoggerExtendedTests
         try
         {
             Logger.WriteToConsole = true;
-            Logger.ActiveLogLevel = GSharpLogLevel.Trace;
+            Logger.ActiveLogLevel = CuriusLogLevel.Trace;
             Console.SetOut(sw);
 
-            using (var scope = new Logger.MeasureScope("Tag", "TestScope", GSharpLogLevel.Info))
+            using (var scope = new Logger.MeasureScope("Tag", "TestScope", CuriusLogLevel.Info))
             {
                 // Do nothing
             }
 
             // Dispose again shouldn't throw or log a second End Scope
-            var scope2 = new Logger.MeasureScope("Tag", "TestScope2", GSharpLogLevel.Info);
+            var scope2 = new Logger.MeasureScope("Tag", "TestScope2", CuriusLogLevel.Info);
             scope2.Dispose();
             scope2.Dispose();
 
@@ -154,7 +154,7 @@ public class LoggerExtendedTests
         try
         {
             Logger.WriteToConsole = true;
-            Logger.ActiveLogLevel = GSharpLogLevel.Trace;
+            Logger.ActiveLogLevel = CuriusLogLevel.Trace;
             Console.SetOut(swOut);
             Console.SetError(swErr);
 

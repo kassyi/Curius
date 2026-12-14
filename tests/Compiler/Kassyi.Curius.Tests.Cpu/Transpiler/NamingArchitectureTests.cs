@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Keeps the C++ emitters on the naming layer: user identifiers reach the output only through <c>CppNameResolver</c>,
-/// and every name the compiler introduces itself lives under <c>__gsharp_</c>.
+/// and every name the compiler introduces itself lives under <c>__curius_</c>.
 /// </summary>
 /// <remarks>
 /// The checks are syntactic. They catch direct uses (<c>Append(node.Identifier.Text)</c>, <c>$"{field.Name}"</c>) but not
@@ -38,7 +38,7 @@ public partial class NamingArchitectureTests
     };
 
     // C++ / CUDA spellings that legitimately start with "__" and are not compiler-internal names.
-    [GeneratedRegex(@"^__(device__|global__|shared__|forceinline__|noinline__|restrict__|declspec|launch_bounds__|syncthreads\w*|syncwarp|shfl\w*|match_any_sync|ballot_sync|any_sync|all_sync|activemask|threadfence\w*|popc\w*|clz\w*|ffs\w*|brev\w*|ldg|nanosleep|GSHARP_\w*)")]
+    [GeneratedRegex(@"^__(device__|global__|shared__|forceinline__|noinline__|restrict__|declspec|launch_bounds__|syncthreads\w*|syncwarp|shfl\w*|match_any_sync|ballot_sync|any_sync|all_sync|activemask|threadfence\w*|popc\w*|clz\w*|ffs\w*|brev\w*|ldg|nanosleep|CURIUS_\w*)")]
     private static partial Regex AllowedDoubleUnderscoreRegex();
 
     [GeneratedRegex(@"(?<![A-Za-z0-9_])__[A-Za-z]\w*")]
@@ -77,7 +77,7 @@ public partial class NamingArchitectureTests
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.SadPath)]
-    public void Emitters_InternalIdentEmission_PrefixesInternalNamesWithGSharp()
+    public void Emitters_InternalIdentEmission_PrefixesInternalNamesWithCurius()
     {
         var violations = new List<string>();
         foreach (var (fileName, root) in EmitterSources())
@@ -96,12 +96,12 @@ public partial class NamingArchitectureTests
                     continue;
                 }
 
-#pragma warning disable RS0030 // The C++ fragments in compiler string literals have no C++ syntax tree, and a snapshot cannot state that every __ name in them is __gsharp_ or a CUDA spelling
+#pragma warning disable RS0030 // The C++ fragments in compiler string literals have no C++ syntax tree, and a snapshot cannot state that every __ name in them is __curius_ or a CUDA spelling
                 foreach (Match match in DoubleUnderscoreIdentifierRegex().Matches(text))
 #pragma warning restore RS0030
                 {
 #pragma warning disable RS0030 // The C++ name matched in a compiler string literal has no C++ syntax tree; it is checked against the CUDA spellings that may start with __
-                    if (match.Value.StartsWith("__gsharp_", StringComparison.Ordinal) ||
+                    if (match.Value.StartsWith("__curius_", StringComparison.Ordinal) ||
                         AllowedDoubleUnderscoreRegex().IsMatch(match.Value))
 #pragma warning restore RS0030
                     {
@@ -115,7 +115,7 @@ public partial class NamingArchitectureTests
         }
 
         Assert.True(violations.Count == 0,
-            "Compiler-internal names must start with __gsharp_ (add them to GSharpInternalNames):" +
+            "Compiler-internal names must start with __curius_ (add them to CuriusInternalNames):" +
             Environment.NewLine + string.Join(Environment.NewLine, violations));
     }
 
@@ -124,18 +124,18 @@ public partial class NamingArchitectureTests
     [Scenario(TestScenario.SadPath)]
     public void InternalNames_PreludeDeclarations_DoesNotUseRenamedFamilyPrefixes()
     {
-        foreach (var (path, value, _) in GSharpInternalNames.All)
+        foreach (var (path, value, _) in CuriusInternalNames.All)
         {
             Assert.False(
-                value.StartsWith(GSharpInternalNames.Renamed.IdentifierPrefix, StringComparison.Ordinal) ||
-                value.StartsWith(GSharpInternalNames.Renamed.MemberPrefix, StringComparison.Ordinal),
+                value.StartsWith(CuriusInternalNames.Renamed.IdentifierPrefix, StringComparison.Ordinal) ||
+                value.StartsWith(CuriusInternalNames.Renamed.MemberPrefix, StringComparison.Ordinal),
                 $"{path} = '{value}' collides with the renamed user identifier families.");
         }
 
-        Assert.DoesNotContain(GSharpInternalNames.Renamed.IdentifierPrefix, GSharpPreludeResources.Cpp);
-        Assert.DoesNotContain(GSharpInternalNames.Renamed.IdentifierPrefix, GSharpPreludeResources.Cuda);
-        Assert.DoesNotContain(GSharpInternalNames.Renamed.MemberPrefix, GSharpPreludeResources.Cpp);
-        Assert.DoesNotContain(GSharpInternalNames.Renamed.MemberPrefix, GSharpPreludeResources.Cuda);
+        Assert.DoesNotContain(CuriusInternalNames.Renamed.IdentifierPrefix, CuriusPreludeResources.Cpp);
+        Assert.DoesNotContain(CuriusInternalNames.Renamed.IdentifierPrefix, CuriusPreludeResources.Cuda);
+        Assert.DoesNotContain(CuriusInternalNames.Renamed.MemberPrefix, CuriusPreludeResources.Cpp);
+        Assert.DoesNotContain(CuriusInternalNames.Renamed.MemberPrefix, CuriusPreludeResources.Cuda);
     }
 
     [Fact]
@@ -144,10 +144,10 @@ public partial class NamingArchitectureTests
     public void Compiler_InternalIdentifierUsages_DoesNotRespellInternalNames()
     {
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (namePath, value, _) in GSharpInternalNames.All)
+        foreach (var (namePath, value, _) in CuriusInternalNames.All)
         {
             // LabelPrefix is a prefix by design and would match unrelated text.
-            if (value != GSharpInternalNames.Lowering.LabelPrefix)
+            if (value != CuriusInternalNames.Lowering.LabelPrefix)
             {
                 names[value] = namePath;
             }
@@ -158,7 +158,7 @@ public partial class NamingArchitectureTests
         var violations = new List<string>();
         foreach (var (path, root) in CompilerSources())
         {
-            if (Path.GetFileName(path) == "GSharpInternalNames.cs")
+            if (Path.GetFileName(path) == "CuriusInternalNames.cs")
             {
                 continue;
             }
@@ -168,13 +168,13 @@ public partial class NamingArchitectureTests
                 if (names.TryGetValue(text, out var constant))
                 {
                     var line = token.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
-                    violations.Add($"{Path.GetFileName(path)}:{line}: \"{text}\" is GSharpInternalNames.{constant}");
+                    violations.Add($"{Path.GetFileName(path)}:{line}: \"{text}\" is CuriusInternalNames.{constant}");
                 }
             }
         }
 
         Assert.True(violations.Count == 0,
-            "Use the GSharpInternalNames constant instead of spelling the name again:" +
+            "Use the CuriusInternalNames constant instead of spelling the name again:" +
             Environment.NewLine + string.Join(Environment.NewLine, violations));
     }
 
@@ -187,15 +187,15 @@ public partial class NamingArchitectureTests
         foreach (var (path, root) in CompilerSources())
         {
             // These files encode and decode the renamed families themselves.
-            if (Path.GetFileName(path) is "CppNameResolver.cs" or "GSharpInternalNames.cs")
+            if (Path.GetFileName(path) is "CppNameResolver.cs" or "CuriusInternalNames.cs")
             {
                 continue;
             }
 
             foreach (var (text, token) in EnumerateStringTexts(root))
             {
-                if (text.StartsWith(GSharpInternalNames.Renamed.IdentifierPrefix, StringComparison.Ordinal) ||
-                    text.StartsWith(GSharpInternalNames.Renamed.MemberPrefix, StringComparison.Ordinal))
+                if (text.StartsWith(CuriusInternalNames.Renamed.IdentifierPrefix, StringComparison.Ordinal) ||
+                    text.StartsWith(CuriusInternalNames.Renamed.MemberPrefix, StringComparison.Ordinal))
                 {
                     var line = token.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
                     violations.Add($"{Path.GetFileName(path)}:{line}: \"{text}\"");

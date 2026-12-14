@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>The kernels of one class, which the generator emits as one wrapper source.</summary>
 /// <param name="Class">The class.</param>
@@ -9,7 +9,7 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// <param name="ErrorSites">The error sites of the kernels.</param>
 /// <param name="WarmupRelays">The warmup relays of the containers.</param>
 /// <param name="OmitsClassMembers">
-/// Whether a kernel's own method has the name of a member that G# generates in every kernel class (GSH0059,
+/// Whether a kernel's own method has the name of a member that Curius generates in every kernel class (CURI0059,
 /// <see cref="LauncherSignatures.ClassMemberNames"/>): the class then gets none of them and no kernel gets host
 /// members, since leaving out the kernel does not remove the collision.
 /// </param>

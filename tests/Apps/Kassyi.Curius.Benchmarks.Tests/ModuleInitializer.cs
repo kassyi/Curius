@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Henicos.Benchmarks.Tests;
+namespace Kassyi.Curius.Benchmarks.Tests;
 
 public static class ModuleInitializer
 {

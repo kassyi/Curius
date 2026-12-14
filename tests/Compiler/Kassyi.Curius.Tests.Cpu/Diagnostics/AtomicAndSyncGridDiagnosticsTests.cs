@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// Compiler and analyzer tests for grid synchronization in non-cooperative kernels, atomic barrier uniformity,
@@ -14,12 +14,12 @@ public class AtomicAndSyncGridDiagnosticsTests
     private const string Atomic64AndSharedEmissionCase = "Diagnostics/Atomic64AndSharedEmission.cs";
 
     // Direct and indirect Gpu.SyncGrid() in a non-cooperative kernel both require [GpuKernel(Cooperative = true)]
-    [Theory(Skip = "Pending #694 (GSH0030 indirect reachability)")]
+    [Theory(Skip = "Pending #694 (CURI0030 indirect reachability)")]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task SyncGrid_NonCooperativeKernel_ReportsGsh0030(string dialect)
+    public async Task SyncGrid_NonCooperativeKernel_ReportsCuri0030(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(NonCooperativeSyncGridCase, dialect);
 
@@ -28,17 +28,17 @@ public class AtomicAndSyncGridDiagnosticsTests
                 (Analyzer, 14, 9, 14, 23),
                 (Analyzer, 21, 9, 21, 30)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.SyncGridRequiresCooperativeKernel.Id));
+            diagnostics.Ranges(CuriusDiagnostics.SyncGridRequiresCooperativeKernel.Id));
     }
 
     // Both Gpu.AtomicAdd and Interlocked.Add return thread-variant values; barriers under conditions on those
-    // values must report GSH0083.
-    [Theory(Skip = "Pending #1072 (Interlocked return variance and GSH0083)")]
+    // values must report CURI0083.
+    [Theory(Skip = "Pending #1072 (Interlocked return variance and CURI0083)")]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task BarrierUniformity_AtomicVsInterlocked_ReportsGsh0083(string dialect)
+    public async Task BarrierUniformity_AtomicVsInterlocked_ReportsCuri0083(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(AtomicBarrierUniformityCase, dialect);
 
@@ -47,7 +47,7 @@ public class AtomicAndSyncGridDiagnosticsTests
                 (Analyzer, 13, 13, 13, 29),
                 (Analyzer, 27, 13, 27, 29)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.LaunchDependentDivergentBarrier.Id));
+            diagnostics.Ranges(CuriusDiagnostics.LaunchDependentDivergentBarrier.Id));
     }
 
     // Interlocked.Add(ref long, long) and Interlocked.Exchange(ref long, long) should cast the unsigned atomic result
@@ -65,7 +65,7 @@ public class AtomicAndSyncGridDiagnosticsTests
             "\n",
             driver.GetRunResult().Results.SelectMany(static r => r.GeneratedSources).Select(static s => s.SourceText.ToString()));
 
-        Assert.Contains("(long long)__gsharp_atomicAdd", generated, StringComparison.Ordinal);
+        Assert.Contains("(long long)__curius_atomicAdd", generated, StringComparison.Ordinal);
         Assert.Contains("(long long)atomicExch", generated, StringComparison.Ordinal);
     }
 
@@ -81,7 +81,7 @@ public class AtomicAndSyncGridDiagnosticsTests
             "\n",
             driver.GetRunResult().Results.SelectMany(static r => r.GeneratedSources).Select(static s => s.SourceText.ToString()));
 
-        Assert.Contains("__shared__ int __gsharp_id_2_sBuf[8];", generated, StringComparison.Ordinal);
-        Assert.DoesNotContain("__shared__ int __gsharp_id_2_sBuf[8] =", generated, StringComparison.Ordinal);
+        Assert.Contains("__shared__ int __curius_id_2_sBuf[8];", generated, StringComparison.Ordinal);
+        Assert.DoesNotContain("__shared__ int __curius_id_2_sBuf[8] =", generated, StringComparison.Ordinal);
     }
 }

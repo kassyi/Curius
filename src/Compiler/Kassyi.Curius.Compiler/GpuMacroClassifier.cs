@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
-/// Identifies which <c>Kassyi.GSharp.Core.Gpu</c> macro, and which of its overloads, a method symbol is, so that the
+/// Identifies which <c>Kassyi.Curius.Core.Gpu</c> macro, and which of its overloads, a method symbol is, so that the
 /// transpiler rules and the analyzers share one definition of the macro signatures.
 /// </summary>
 internal static class GpuMacroClassifier

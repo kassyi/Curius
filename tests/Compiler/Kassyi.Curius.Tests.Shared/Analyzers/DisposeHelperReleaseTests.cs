@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
-/// GSH0022 counts a field as released when the Dispose method releases it through a helper of the same type (#786), and
-/// still reports a field that no path releases; GSH0027 reports a borrowed field that a helper releases.
+/// CURI0022 counts a field as released when the Dispose method releases it through a helper of the same type (#786), and
+/// still reports a field that no path releases; CURI0027 reports a borrowed field that a helper releases.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class DisposeHelperReleaseTests : TranspilerTestBase
@@ -14,7 +14,7 @@ public class DisposeHelperReleaseTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task UnreleasedFields_ReportGSH0022AtDispose()
+    public async Task UnreleasedFields_ReportCURI0022AtDispose()
     {
         var diagnostics = await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_analyzer).GetDiagnosticsAsync();
 
@@ -38,7 +38,7 @@ public class DisposeHelperReleaseTests : TranspilerTestBase
             (303, "_a"), // ThisToOtherAssembly
         ];
         var actual = diagnostics
-            .Where(static d => d.Id == GSharpDiagnostics.UndisposedGpuScope.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.UndisposedGpuScope.Id)
             .OrderBy(static d => d.Location.GetLineSpan().StartLinePosition.Line)
             .ToArray();
 
@@ -54,19 +54,19 @@ public class DisposeHelperReleaseTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task BorrowedFieldsReleasedThroughHelpers_ReportGSH0027()
+    public async Task BorrowedFieldsReleasedThroughHelpers_ReportCURI0027()
     {
         var diagnostics = await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_analyzer).GetDiagnosticsAsync();
 
         // BorrowedThroughHelper: _c is released through the helper; _d is only passed to Logger.Log, which the analysis
         // cannot see (not a release, so no second report). ShallowerPathAfterDeep and ShallowPathOnly release the
         // borrowed field three helpers deep on their direct path.
-        // mutant: GSH0027 reported for an escaped field as well (two reports for BorrowedThroughHelper)
+        // mutant: CURI0027 reported for an escaped field as well (two reports for BorrowedThroughHelper)
         // mutant: a body already visited on a deeper path is not walked again from a shallower one
         // (ShallowerPathAfterDeep is not reported)
         int[] expectedLines = [176, 196, 221];
         var actual = diagnostics
-            .Where(static d => d.Id == GSharpDiagnostics.DisposingBorrowedResource.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.DisposingBorrowedResource.Id)
             .OrderBy(static d => d.Location.GetLineSpan().StartLinePosition.Line)
             .ToArray();
 

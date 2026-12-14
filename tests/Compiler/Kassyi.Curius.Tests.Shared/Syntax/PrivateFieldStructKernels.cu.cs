@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.DeviceLibrary;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // The launcher converts these structs member by member (each holds an array), and every member it copies is private:
 // generated code cannot name them, so it reads and writes them through the host mirror of the shadow struct.

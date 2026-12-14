@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// Provides static mathematical and bitwise operations for <see cref="GpuBigUInt"/> and arbitrary-precision integer calculations on the GPU.

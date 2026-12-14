@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// Lets a CUDA launch use the dynamic shared memory it requests beyond the default 48 KB per block, and rejects a
@@ -97,7 +97,7 @@ public static class DynamicSharedMemoryOptIn
             ? $"; this GPU holds up to {plan.OversizedHintBytes} bytes for a kernel with " +
               "[GpuKernel(AllowOversizedSharedMemory = true)]"
             : "";
-        return $"G#: sharedMemBytes {sharedMemBytes} plus {staticBytes} bytes of static shared memory exceeds the " +
+        return $"Curius: sharedMemBytes {sharedMemBytes} plus {staticBytes} bytes of static shared memory exceeds the " +
             $"{plan.LimitBytes} bytes of shared memory per block of this GPU (sm_{deviceMajor}{deviceMinor}); " +
             $"the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE{hint} ({kernelName}).";
     }

@@ -1,6 +1,6 @@
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// <c>AsParallel().Sum()</c> in kernels (#624). Expected values come from the input the test holds, summed on the host.
@@ -146,7 +146,7 @@ public class ParallelAggregateTests : TranspilerTestBase
         Run(managed, () => ParallelAggregateKernels.LaunchEveryThreadSum3DKernel(data, result,
             gridDimX: 2, gridDimY: 2, blockDimX: 8, blockDimY: 4, blockDimZ: 2));
 
-        // mutant: Prelude.cu __gsharp_block_rank returns threadIdx.x (threads of other y / z take the same elements)
+        // mutant: Prelude.cu __curius_block_rank returns threadIdx.x (threads of other y / z take the same elements)
         Assert.All(result, value => Assert.Equal(WrappingSum(data), value));
     }
 
@@ -170,7 +170,7 @@ public class ParallelAggregateTests : TranspilerTestBase
 
         Run(managed, () => ParallelAggregateKernels.LaunchSegmentSumKernel(data, m, result, gridDimX: Blocks, blockDimX: Threads));
 
-        // mutant: the Take clamp (__gsharp_clamp_count) returns the count unclamped (the last block reads past the end)
+        // mutant: the Take clamp (__curius_clamp_count) returns the count unclamped (the last block reads past the end)
         for (var i = 0; i < result.Length; i++)
         {
             var block = i / Threads;

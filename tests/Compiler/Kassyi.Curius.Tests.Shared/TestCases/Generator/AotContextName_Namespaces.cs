@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace N1 { public struct Pair { public int A; } }
 namespace N2 { public struct Pair { public int A; } }

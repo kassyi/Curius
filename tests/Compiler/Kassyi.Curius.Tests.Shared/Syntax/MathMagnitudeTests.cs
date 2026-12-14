@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// <c>MaxMagnitude</c>, <c>MinMagnitude</c>, <c>CopySign</c> and <c>ILogB</c> give the .NET values bit for bit on every
@@ -50,7 +50,7 @@ public class MathMagnitudeTests : TranspilerTestBase
     private static readonly string[] s_operations =
         ["MaxMagnitude", "MinMagnitude", "generic MaxMagnitude", "generic MinMagnitude", "CopySign", "generic CopySign"];
 
-    // mutant: signbit(x) ? y : x replaced by x in __gsharp_max_magnitude_f64 (-2 and 2 give -2, -0 and +0 give -0)
+    // mutant: signbit(x) ? y : x replaced by x in __curius_max_magnitude_f64 (-2 and 2 give -2, -0 and +0 give -0)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
@@ -169,7 +169,7 @@ public class MathMagnitudeTests : TranspilerTestBase
         Assert.True(mismatches.Count == 0, string.Join(Environment.NewLine, mismatches));
     }
 
-    // mutant: the mask 0x7FFFFFFFFFFFFFFF of __gsharp_copysign_f64 as 0x7FEFFFFFFFFFFFFF (the exponent loses a bit)
+    // mutant: the mask 0x7FFFFFFFFFFFFFFF of __curius_copysign_f64 as 0x7FEFFFFFFFFFFFFF (the exponent loses a bit)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
@@ -190,7 +190,7 @@ public class MathMagnitudeTests : TranspilerTestBase
         Assert.Equal(double.IsNegative(double.NaN), double.IsNegative(result[16]));
     }
 
-    // mutant: 0x7FFFFFFF of __gsharp_ilogb_f64 as 0x80000000 (the value of ilogb of CUDA); -1011 as -1010
+    // mutant: 0x7FFFFFFF of __curius_ilogb_f64 as 0x80000000 (the value of ilogb of CUDA); -1011 as -1010
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]

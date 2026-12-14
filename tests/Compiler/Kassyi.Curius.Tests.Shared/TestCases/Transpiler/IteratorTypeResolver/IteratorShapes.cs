@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.IteratorTypeResolver;
+namespace Kassyi.Curius.Tests.TestCases.IteratorTypeResolver;
 
 public ref struct RefOnly
 {

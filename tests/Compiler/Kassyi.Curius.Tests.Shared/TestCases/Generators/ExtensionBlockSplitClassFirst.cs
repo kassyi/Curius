@@ -1,5 +1,5 @@
 using ExtensionBlockSplitA;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace ExtensionBlockSplitA
 {

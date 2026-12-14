@@ -1,7 +1,7 @@
 using System;
-using static Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Syntax.SpanWriteTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Differential and property tests for <c>Span&lt;T&gt;</c> and <c>Array</c> out-of-range diagnostics

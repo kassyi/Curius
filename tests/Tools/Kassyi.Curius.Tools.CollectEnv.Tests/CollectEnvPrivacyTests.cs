@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Kassyi.GSharp.Tools.CollectEnv.Tests;
+namespace Kassyi.Curius.Tools.CollectEnv.Tests;
 
 /// <summary>
 /// Runs tools/collect-env/collect-env.cs as a process. The report is pasted into public issues, so the redaction
@@ -9,7 +9,7 @@ namespace Kassyi.GSharp.Tools.CollectEnv.Tests;
 [Collection(TestCollections.GlobalStateSequential)]
 public class CollectEnvPrivacyTests
 {
-    private const string ProbeName = "GSHARP_PROBE";
+    private const string ProbeName = "CURIUS_PROBE";
 
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]

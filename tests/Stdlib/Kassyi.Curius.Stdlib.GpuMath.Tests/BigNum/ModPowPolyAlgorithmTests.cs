@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class ModPowPolyAlgorithmTests : IDisposable
@@ -10,7 +10,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     public ModPowPolyAlgorithmTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(4096, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Context => _testWorkspace.Workspace;
@@ -83,19 +83,19 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // BlockCarries. Its largest product (the Barrett step) has 2n + (3n + 16) = 5n + 16 words: n = 99 gives 511 words
     // (1 chunk of 512), n = 100 gives 516 words (1 chunk of 768), n = 200 gives 1016 words (2 chunks of 768, more than
     // a 1024-word chunk allocation holds), and n = 3270 gives 16366 words (22 chunks of 768).
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //   NttWorkspaceBuffers.cs:NttWorkspaceBuffers `ChunkSize = carryChunkSize;` -> `ChunkSize = 1024;`
     //   input: numWords 200 and 3270 (ThrowIfBlockCarriesTooSmall throws before the launch)
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.NttProduct.cu.cs:ExecuteNttResiduesToWords16
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.NttProduct.cu.cs:ExecuteNttResiduesToWords16
     //   `int numBlocks = (numWordsResult + chunkSize - 1) / chunkSize;` -> `int numBlocks = 1;`
     //   input: numWords 3270 (the carries across chunks 1..20 are lost and the result differs from BigInteger.ModPow)
     // numWords 99 transforms 1024 points as one shared-memory row on 512 threads (one butterfly per thread); numWords
     // 100 and 200 transform 2048 points as 32 x 64 (768 threads batch 24 rows of 32 points and 12 rows of 64); numWords
     // 3270 transforms 2^15 = 128 x 256 points (N1 != N2, column read).
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:ConfigureColumnPassArgs
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:ConfigureColumnPassArgs
     //   `args.ColumnStride = args.Grid.N2;` -> `args.Grid.N1`
     //   input: numWords 3270
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowBatch
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.SharedRow.cu.cs:ExecuteNttSharedRowBatch
     //   `firstRow + slot * GridDimension.X, id & (halfLength - 1), modulus` -> `firstRow + slot`
     //   input: numWords 3270
     [SkippableTheory]
@@ -114,13 +114,13 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // ModPowNttHostController launches one block (smCount: 1), so ChooseBlockDim selects 256 threads for 48 words
     // (M = 512 <= 2 * 1 * 256), 512 for 99 words (M = 1024 <= 2 * 1 * 512), and the largest block that fits for 100
     // words (M = 2048; 768 on sm_86 with 78 registers per thread).
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowNttHostController.cs:Execute
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowNttHostController.cs:Execute
     //   `gridDim: 1, blockDim: shape.BlockDim` -> `blockDim: 256`
     //   input: numWords 99 and 100
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowNttHostController.cs:Execute
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowNttHostController.cs:Execute
     //   `smCount: 1` -> `smCount: null`
     //   input: numWords 99 and 100 on a multi-SM GPU
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
     //   `var blockDim = ChooseBlockDim(transformLength, effectiveSmCount, largestFitting, candidates);`
     //   -> `largestFitting`
     //   input: numWords 48 and 99
@@ -133,7 +133,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     public void ModPow_NttPath_ChoosesBlockSizeOfTheRule(int numWords, int expectedBlockSize)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
         workspace.PolyAlgorithmThreshold = numWords * 32;
 
         var seed = 606 + numWords;
@@ -166,7 +166,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     // A 9-word exponent (288 bits) spans two ModPowNttMegaKernel launches (chunkWords = 8: [0, 8) and [8, 9)).
     // The second launch continues the state initialized at StartWord == 0 (TempResult, TempBase, Kept2, Kept3).
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
     //   `if (expSlice.StartWord == 0)` -> `if (expSlice.StartWord == 0 && expSlice.EndWord == topWord + 1)`
     //   input: numWords 48, 9-word exponent (288 bits)
     [SkippableFact]
@@ -177,7 +177,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
         CudaCapability.EnsureGpuAvailable();
         const int NumWords = 48;
         const int ExponentWords = 9;
-        using var workspace = new GpuWorkspace(Math.Max(4096, NumWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, NumWords * 16), GpuExecutionEngine.CuriusAot);
         workspace.PolyAlgorithmThreshold = NumWords * 32;
 
         var seed = 2132;
@@ -217,7 +217,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // mutant: GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
     //   `!(isTopWord && bit == topBit)` -> `!(bit == topBit)` (a word below the top word skips a squaring)
     //   input: every row whose top bit is above bit 0 and whose top word is above word 0
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowExponentPlan.cs:EffectiveWords
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/ModPowExponentPlan.cs:EffectiveWords
     //   `TopWord + 1` -> `TopWord` (the last word is not walked) or `TopWord + 2` (launches past the plan)
     //   input: every row with a non-zero exponent
     // mutant: GpuBigIntDivRemKernels.ModPow.cu.cs:ModPowNttMegaKernel
@@ -259,7 +259,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
         foreach (var numWords in new[] { 16, 48 })
         {
-            using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+            using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
             workspace.PolyAlgorithmThreshold = numWords * 32;
 
             var random = new Random(2673 + numWords);
@@ -324,7 +324,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
         foreach (var numWords in new[] { 16, 48 })
         {
-            using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+            using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
             var random = new Random(2673 + numWords);
             var modValue = GenerateFullWidthBigInteger(random, numWords * 32) | BigInteger.One;
             var baseValue = GenerateFullWidthBigInteger(random, numWords * 32) % modValue;
@@ -366,7 +366,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     {
         CudaCapability.EnsureGpuAvailable();
         const int NumWords = 16;
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         var random = new Random(2673);
         var modValue = GenerateFullWidthBigInteger(random, NumWords * 32) | BigInteger.One;
         var baseValue = GenerateFullWidthBigInteger(random, NumWords * 32) % modValue;
@@ -396,7 +396,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     // 6600 words transforms 2^17 = 256 x 512 points (N1 != N2) on one block of the largest fitting block size (768
     // threads on sm_86) through the transposes.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt / :ExecuteInverseNtt
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:ExecuteForwardNtt / :ExecuteInverseNtt
     //   `TransposeTiles(buffer, temporaryBuffer, length2, length1, matrixCount);` -> `(..., length1, length2, matrixCount)`
     //   input: numWords 6600
     [SkippableFact]
@@ -416,7 +416,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     // 16-bit digits, and its transform lengths are the ones it had before the inverse square root and the reciprocal
     // took three primes (numWords 99: 1024 points as one row, 202: 4096 points as 64 x 64, 400: 8192 points as
     // 64 x 128); the reciprocal inside runs on the three-prime transform. The oracle is BigInteger.ModPow.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:ExecuteNttCrt2Residues
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntNttKernels.cu.cs:ExecuteNttCrt2Residues
     //   `ulong value2 = ModMul2(residues[transformLength + index], inverseLength2);`
     //   -> `ulong value2 = ModMul2(residues[index], inverseLength2);`
     //   input: numWords 99, 202 and 400
@@ -430,7 +430,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
     public void ModPow_AllOnesNearModulus_MatchesBigIntegerReference(int numWords)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
         workspace.PolyAlgorithmThreshold = numWords * 32;
 
         var modValue = (BigInteger.One << (numWords * 32)) - 1;
@@ -451,7 +451,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     private static void AssertModPowNttMatchesBigIntegerReference(int numWords)
     {
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
         // Send numWords-word operands to the NTT MegaKernel (ModPowNttHostController) instead of the zero-sync loop.
         workspace.PolyAlgorithmThreshold = numWords * 32;
 
@@ -665,7 +665,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
         const int NumWords = 6600;
         const int TargetBits = 96 * NumWords + 512;
-        using var workspace = new GpuWorkspace(NumWords * 16, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(NumWords * 16, GpuExecutionEngine.CuriusAot);
         var (gpuBase, gpuExp, gpuMod, gpuRecip, gpuResult, _) =
             CreateModPowNttMegaKernelTestInputs(workspace, NumWords, TargetBits, new BigInteger(3));
         using (gpuBase)
@@ -691,7 +691,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
     // Boundary check at m = 131072 > 65536: blockDim = 256 meets TransposeTileBatches' 8-warp tile minimum and
     // matches BigInteger.ModPow.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfStridedColumnBlockDimTooSmall
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfStridedColumnBlockDimTooSmall
     //         `blockDim < StridedColumnMinBlockDim` -> `blockDim <= StridedColumnMinBlockDim` (256u throws)
     // input: n = 6600, targetBits = 96 * 6600 + 512, exp = 3, blockDim = 256
     [SkippableFact]
@@ -703,7 +703,7 @@ public class ModPowPolyAlgorithmTests : IDisposable
 
         const int NumWords = 6600;
         const int TargetBits = 96 * NumWords + 512;
-        using var workspace = new GpuWorkspace(NumWords * 16, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(NumWords * 16, GpuExecutionEngine.CuriusAot);
         var (gpuBase, gpuExp, gpuMod, gpuRecip, gpuResult, expected) =
             CreateModPowNttMegaKernelTestInputs(workspace, NumWords, TargetBits, new BigInteger(3));
         using (gpuBase)

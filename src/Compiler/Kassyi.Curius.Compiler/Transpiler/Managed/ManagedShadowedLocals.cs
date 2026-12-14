@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Renames the locals of a macro lambda body (<c>Gpu.GridStrideLoop</c>, <c>Gpu.ForUnroll</c>,
@@ -14,7 +14,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <para>
 /// A shadowing local takes its C++ name (<see cref="CppNameResolver"/>: the declaration ordinal, the name and the
 /// region), as a hoisted local that shares its name does (<see cref="ManagedContextFields"/>); user identifiers cannot
-/// contain <c>__</c> (GSH0055), so the name collides with nothing the user writes. Roslyn's Inline Method refactoring
+/// contain <c>__</c> (CURI0055), so the name collides with nothing the user writes. Roslyn's Inline Method refactoring
 /// settles the same conflict the same way, by renaming the inlined local rather than the caller's. Only the shadowing
 /// locals are renamed, so the generated code keeps the user's names everywhere else. A local of a lambda or local
 /// function nested in the body stays as it is: it remains in a function of its own, where shadowing is legal. A local

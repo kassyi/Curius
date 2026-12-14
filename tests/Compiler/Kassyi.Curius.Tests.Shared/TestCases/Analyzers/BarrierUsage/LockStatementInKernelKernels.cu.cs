@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class LockStatementInKernelKernels
 {
@@ -10,7 +10,7 @@ public static partial class LockStatementInKernelKernels
     [SkipSnapshotConsistency("Sad Path")]
     public static void LockStatementKernel(int[] buffer)
     {
-        // GSH0047: lock statement is prohibited in GPU kernels
+        // CURI0047: lock statement is prohibited in GPU kernels
         lock (s_gate)
         {
             buffer[0] = 42;

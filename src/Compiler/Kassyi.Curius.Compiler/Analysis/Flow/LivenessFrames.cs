@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The opaque bodies that <see cref="LivenessRecorder"/> is inside, innermost last, and the captures each carrier local

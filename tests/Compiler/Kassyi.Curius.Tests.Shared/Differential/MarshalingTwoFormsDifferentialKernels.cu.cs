@@ -1,8 +1,8 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A probe struct whose constructor takes by-value parameters (Item 1 verification).

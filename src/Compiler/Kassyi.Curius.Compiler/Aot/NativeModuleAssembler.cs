@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
 /// Assembles the text of the native module (the AOT <c>.g.cu</c> / <c>.g.cpp</c> body and the shared device code) from
@@ -22,7 +22,7 @@ internal static class NativeModuleAssembler
     }
 
     // System.ValueTuple as the device code spells it: the legacy name that CppNameFormatter writes for a type of the
-    // base class library, as for System_Nullable, not a __gsharp_ name of InternalNames.yml
+    // base class library, as for System_Nullable, not a __curius_ name of InternalNames.yml
     private const string ValueTupleTypeName = "System_ValueTuple";
 
     /// <summary>
@@ -33,21 +33,21 @@ internal static class NativeModuleAssembler
     [
         (
             [
-                GSharpInternalNames.Prelude.StringView,
-                GSharpInternalNames.Prelude.StringOf,
-                GSharpInternalNames.Prelude.StringLength,
-                GSharpInternalNames.Prelude.StringAt,
-                GSharpInternalNames.Prelude.StringEquals,
-                GSharpInternalNames.Prelude.StringIsNullOrEmpty
+                CuriusInternalNames.Prelude.StringView,
+                CuriusInternalNames.Prelude.StringOf,
+                CuriusInternalNames.Prelude.StringLength,
+                CuriusInternalNames.Prelude.StringAt,
+                CuriusInternalNames.Prelude.StringEquals,
+                CuriusInternalNames.Prelude.StringIsNullOrEmpty
             ],
-            GSharpPreludeResources.StringView
+            CuriusPreludeResources.StringView
         ),
-        ([ValueTupleTypeName], GSharpPreludeResources.ValueTuple),
+        ([ValueTupleTypeName], CuriusPreludeResources.ValueTuple),
     ];
 
     /// <summary>The prelude that precedes the device code in the dialect's native module.</summary>
     public static string GetPreludeSource(ITranspilerDialect dialect) =>
-        dialect.IsCuda ? GSharpPreludeResources.Cuda : GSharpPreludeResources.Cpp;
+        dialect.IsCuda ? CuriusPreludeResources.Cuda : CuriusPreludeResources.Cpp;
 
     /// <summary>
     /// <see cref="GetPreludeSource(ITranspilerDialect)"/> followed by the <see cref="OnDemandHeaders"/> that
@@ -88,8 +88,8 @@ internal static class NativeModuleAssembler
 
     /// <summary>
     /// Appends to <paramref name="preludeSource"/> the header of each <see cref="OnDemandHeaders"/> row whose mark
-    /// <paramref name="deviceSource"/> spells as a whole identifier (<c>__gsharp_string</c> is not found in
-    /// <c>__gsharp_string_char</c>); a module that names none gets the prelude unchanged.
+    /// <paramref name="deviceSource"/> spells as a whole identifier (<c>__curius_string</c> is not found in
+    /// <c>__curius_string_char</c>); a module that names none gets the prelude unchanged.
     /// </summary>
     public static string AppendOnDemandHeaders(string preludeSource, string deviceSource)
     {
@@ -147,11 +147,11 @@ internal static class NativeModuleAssembler
             return GetPreludeSource(config.CreateDialect());
         }
 
-        var preludeSource = GSharpPreludeResources.Cpp + GSharpPreludeResources.CppStackThreads;
+        var preludeSource = CuriusPreludeResources.Cpp + CuriusPreludeResources.CppStackThreads;
         if (config.NativeStackBytes is { } stackBytes)
         {
             preludeSource =
-                $"#define __GSHARP_STACK_RESERVE_BYTES ({stackBytes.ToString(CultureInfo.InvariantCulture)}u)\n" +
+                $"#define __CURIUS_STACK_RESERVE_BYTES ({stackBytes.ToString(CultureInfo.InvariantCulture)}u)\n" +
                 preludeSource;
         }
 

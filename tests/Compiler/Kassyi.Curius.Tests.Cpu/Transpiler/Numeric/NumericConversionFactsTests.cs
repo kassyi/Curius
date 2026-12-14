@@ -1,12 +1,12 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Literals;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Literals;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Numeric;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Numeric;
 
 /// <summary>
 /// Unit tests for <see cref="ArithmeticConversions"/> and <see cref="ConstantAtUse"/> pure type functions (#1561).

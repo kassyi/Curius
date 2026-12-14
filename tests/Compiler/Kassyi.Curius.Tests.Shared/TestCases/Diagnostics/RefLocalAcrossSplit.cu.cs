@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // Ref locals in kernels and device functions that the CPU dialects split into states. A ref local that some state after
-// a split reads is GSH0039; one whose uses all lie before the split stays a local of its state (#1640)
+// a split reads is CURI0039; one whose uses all lie before the split stays a local of its state (#1640)
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class RefLocalAcrossSplitKernels
 {

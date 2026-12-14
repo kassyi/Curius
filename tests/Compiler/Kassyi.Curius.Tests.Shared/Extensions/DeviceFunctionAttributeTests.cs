@@ -1,11 +1,11 @@
 #nullable enable
 
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Extensions;
+namespace Kassyi.Curius.Tests.Shared.Extensions;
 
 /// <summary>
 /// Whether a method carries <c>[GpuDeviceFunction]</c> when only one part of a partial method is marked, asked from

@@ -1,8 +1,8 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>Enum used to verify <c>const enum</c> locals read across a barrier.</summary>
 public enum LocalConstMode : byte

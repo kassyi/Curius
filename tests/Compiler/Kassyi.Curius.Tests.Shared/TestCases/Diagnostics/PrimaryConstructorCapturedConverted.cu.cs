@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // On CUDA, Vector2 is 8-byte aligned on the device and 4-byte aligned on the host, so the launcher converts the struct
 // member by member, through a host mirror that names the hidden field of the captured parameter (#495)

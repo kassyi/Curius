@@ -1,5 +1,5 @@
 using Xunit;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Infrastructure;
 
 public class MyTests : TranspilerTestBase
 {

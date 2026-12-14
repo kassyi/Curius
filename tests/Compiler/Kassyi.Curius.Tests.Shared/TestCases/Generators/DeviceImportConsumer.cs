@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using DeviceExportCase;
 
 // Kernels that call the device functions of DeviceExportLibrary.cs, built as another assembly

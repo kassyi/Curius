@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// Queries CUDA occupancy via <c>cuOccupancyMaxActiveBlocksPerMultiprocessor</c> and caches the largest fitting

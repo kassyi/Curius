@@ -376,11 +376,11 @@ namespace App
 
         // Waits at a barrier: the lowering of its copy keeps 'kept' across the wait, in a frame field of the copy's
         // type
-        [Kassyi.GSharp.Core.GpuDeviceFunction]
+        [Kassyi.Curius.Core.GpuDeviceFunction]
         public static T AfterSync<T>(T value) where T : unmanaged
         {
             T kept = value;
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             return kept;
         }
 
@@ -420,7 +420,7 @@ namespace App
 
         public MacroValue(uint[] data) => Data = data;
 
-        [Kassyi.GSharp.Core.GpuOperatorMacro(typeof(MacroTargets), nameof(MacroTargets.Add))]
+        [Kassyi.Curius.Core.GpuOperatorMacro(typeof(MacroTargets), nameof(MacroTargets.Add))]
         public static MacroValue operator +(MacroValue a, MacroValue b) => throw new InvalidOperationException();
 
         public static implicit operator MacroValue(uint[] data) => new(data);

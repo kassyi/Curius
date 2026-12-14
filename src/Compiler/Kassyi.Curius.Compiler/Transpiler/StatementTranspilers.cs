@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Transpiles the if statement and the local function statement to CUDA C++.</summary>
 internal static class StatementTranspilers
@@ -12,7 +12,7 @@ internal static class StatementTranspilers
         // An extern local function ([DllImport]) has no body to run: the lambda would have none either
         if (node.Modifiers.IndexOf(SyntaxKind.ExternKeyword) is var externIndex and >= 0)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node.Modifiers[externIndex].GetLocation(),
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node.Modifiers[externIndex].GetLocation(),
                 GpuCodeConstraints.ExternLocalFunction);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;

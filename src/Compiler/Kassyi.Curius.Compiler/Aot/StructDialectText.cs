@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Helpers;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>The text of one struct for one dialect, as its record stores it.</summary>
 /// <param name="Definition">The definitions of the unrecorded structs it names, then its own definition.</param>

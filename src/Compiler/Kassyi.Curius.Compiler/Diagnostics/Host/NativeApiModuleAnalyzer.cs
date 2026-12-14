@@ -1,17 +1,17 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 using NativeApi;
 
 /// <summary>
 /// Reports parameters of YAML <c>moduleName</c> bindings whose resolved C# types cannot be passed to a kernel
-/// (such as structs with <c>LayoutKind.Auto</c>, classes, or fields containing them) with GSH0053 on the YAML
+/// (such as structs with <c>LayoutKind.Auto</c>, classes, or fields containing them) with CURI0053 on the YAML
 /// <c>type</c> line.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NativeApiModuleAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.NativeApiSchemaViolation);
+        ImmutableArray.Create(CuriusDiagnostics.NativeApiSchemaViolation);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -41,7 +41,7 @@ public sealed class NativeApiModuleAnalyzer : DiagnosticAnalyzer
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!options.AnalyzerConfigOptionsProvider.GetOptions(file)
-                    .TryGetValue(NativeApiGenerator.GSharpApiMetadataKey, out var flag) ||
+                    .TryGetValue(NativeApiGenerator.CuriusApiMetadataKey, out var flag) ||
                 !string.Equals(flag, "true", StringComparison.OrdinalIgnoreCase) ||
                 file.GetText(cancellationToken)?.ToString() is not { } text ||
                 !NativeApiYamlReader.TryRead(text, out var definition, out _) ||
@@ -151,7 +151,7 @@ public sealed class NativeApiModuleAnalyzer : DiagnosticAnalyzer
             var formattedType = IteratorTypeResolver.FormatType(parameter.Type);
             context.ReportDiagnostic(
                 Diagnostic.Create(
-                    GSharpDiagnostics.NativeApiSchemaViolation,
+                    CuriusDiagnostics.NativeApiSchemaViolation,
                     location,
                     fileName,
                     $"Parameter '{parameter.Name}' of kernel method '{method.Name}' has type " +

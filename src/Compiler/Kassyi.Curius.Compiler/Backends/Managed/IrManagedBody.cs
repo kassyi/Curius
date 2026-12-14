@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Decisions;
 
-namespace Kassyi.GSharp.Compiler.Backends.Managed;
+namespace Kassyi.Curius.Compiler.Backends.Managed;
 
 /// <summary>
 /// The lowered IR body of a method for the managed route: front-end result, route profile, decided body and decision

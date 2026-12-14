@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
-// The example of the GSH0040 page: a call to a device function that reaches a barrier counts as a barrier
+// The example of the CURI0040 page: a call to a device function that reaches a barrier counts as a barrier
 public static partial class CrossSuspendingCallGotoKernels
 {
     [GpuDeviceFunction]

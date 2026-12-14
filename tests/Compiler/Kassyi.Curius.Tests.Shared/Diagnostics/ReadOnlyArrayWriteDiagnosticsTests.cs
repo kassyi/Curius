@@ -1,16 +1,16 @@
 #nullable enable
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// <c>[GpuReadOnly]</c> promises that no thread writes the array while the kernel runs, through any alias. The analyzer
-/// reports, at the write (GSH0118), each write it can see: of the array itself, of a span or array converted from it,
+/// reports, at the write (CURI0118), each write it can see: of the array itself, of a span or array converted from it,
 /// of a struct field or a <c>ref</c> foreach variable that holds it, and through a method that writes its operand or
 /// its parameter. The reads of the same arrays are not reported. Each form has a kernel of its own in the test case,
 /// and a range is asserted relative to the line that declares the kernel, so the kernels can move.
@@ -161,10 +161,10 @@ public class ReadOnlyArrayWriteDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Equal(20, diagnostics.Ranges(GSharpDiagnostics.ReadOnlyArrayWritten.Id).Count);
+        Assert.Equal(20, diagnostics.Ranges(CuriusDiagnostics.ReadOnlyArrayWritten.Id).Count);
     }
 
-    // The ranges of GSH0118 inside the method of the test case, with the lines counted from the line that declares it
+    // The ranges of CURI0118 inside the method of the test case, with the lines counted from the line that declares it
     internal static IReadOnlyList<(DiagnosticOrigin Origin, int StartLine, int StartColumn, int EndLine, int EndColumn)>
         InKernel(
             ImmutableArray<ReportedDiagnostic> diagnostics,
@@ -179,7 +179,7 @@ public class ReadOnlyArrayWriteDiagnosticsTests
         var first = declaration.Identifier.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
         var last = declaration.GetLocation().GetLineSpan().EndLinePosition.Line + 1;
 
-        return diagnostics.Ranges(GSharpDiagnostics.ReadOnlyArrayWritten.Id, reason)
+        return diagnostics.Ranges(CuriusDiagnostics.ReadOnlyArrayWritten.Id, reason)
             .Where(r => r.StartLine >= first && r.StartLine <= last)
             .Select(r => (r.Origin, r.StartLine - first, r.StartColumn, r.EndLine - first, r.EndColumn))
             .ToList();

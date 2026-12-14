@@ -1,6 +1,6 @@
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 // An in struct parameter that holds arrays calls UnmarshalArrays_ instead of full Unmarshal_ on ref/Unsafe.AsRef
 // (TestCases/Transpiler/Emission/InStructMarshalShapeKernels.cu.cs)
@@ -15,8 +15,8 @@ public partial class EmissionShapeTests
         var launcher = PointerLauncher(Generate("InStructMarshalShapeKernels", dialect), "LaunchSeparateInAndRefBagKernel")
             .ToString();
 
-        Assert.Matches(@"UnmarshalArrays_[^(]+\(in readOnlyBag, ref __gsharp_native_0, hStream\);", launcher);
-        Assert.Matches(@"Unmarshal_[^(]+\(ref mutableBag, ref __gsharp_native_1, hStream\);", launcher);
+        Assert.Matches(@"UnmarshalArrays_[^(]+\(in readOnlyBag, ref __curius_native_0, hStream\);", launcher);
+        Assert.Matches(@"Unmarshal_[^(]+\(ref mutableBag, ref __curius_native_1, hStream\);", launcher);
         Assert.DoesNotMatch(@"Unmarshal_[^(]+\([^\n;]*Unsafe\.AsRef\(in readOnlyBag\)", launcher);
     }
 
@@ -29,9 +29,9 @@ public partial class EmissionShapeTests
         var launcher = PointerLauncher(Generate("InStructMarshalShapeKernels", dialect), "LaunchTwoAliasedInBagsKernel")
             .ToString();
 
-        Assert.Matches(@"UnmarshalArrays_[^(]+\(in first, ref __gsharp_native_0, hStream\);", launcher);
-        Assert.Matches(@"UnmarshalArrays_[^(]+\(in second, ref __gsharp_native_1, hStream\);", launcher);
-        Assert.Matches(@"UnmarshalArrays_[^(]+\(in __gsharp_alias_host\[__gsharp_alias_index\], ref __gsharp_alias_native\[__gsharp_alias_index\], hStream\);", launcher);
+        Assert.Matches(@"UnmarshalArrays_[^(]+\(in first, ref __curius_native_0, hStream\);", launcher);
+        Assert.Matches(@"UnmarshalArrays_[^(]+\(in second, ref __curius_native_1, hStream\);", launcher);
+        Assert.Matches(@"UnmarshalArrays_[^(]+\(in __curius_alias_host\[__curius_alias_index\], ref __curius_alias_native\[__curius_alias_index\], hStream\);", launcher);
         Assert.DoesNotMatch(@"Unmarshal_[^(]+\([^\n;]*Unsafe\.AsRef\(in first\)", launcher);
         Assert.DoesNotMatch(@"Unmarshal_[^(]+\([^\n;]*Unsafe\.AsRef\(in second\)", launcher);
     }

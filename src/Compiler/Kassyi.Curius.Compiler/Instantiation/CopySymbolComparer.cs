@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
 /// Compares a symbol of a generic declaration, read as the instance (<see cref="InstanceSymbolMap"/>), with the symbol

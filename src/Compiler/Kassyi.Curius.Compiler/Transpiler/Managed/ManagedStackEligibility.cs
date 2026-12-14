@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Eligibility decisions for running kernels and suspending device functions on one OS stack per GPU thread under
-/// <c>GSharpManagedBarrierModel=Stack</c>.
+/// <c>CuriusManagedBarrierModel=Stack</c>.
 /// </summary>
 internal static class ManagedStackEligibility
 {

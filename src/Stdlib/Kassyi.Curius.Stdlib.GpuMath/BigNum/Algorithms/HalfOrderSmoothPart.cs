@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Numerics;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Computes <c>L(E)</c>, the part of <c>M = (N - 1) / 2 = 2^(2E) - 2^(E-1) + 5</c> made of the primes up to

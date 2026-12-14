@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// Provides the compilations, syntax trees and symbols of test sources for Roslyn-based tests.
@@ -30,7 +30,7 @@ public static class RoslynTestUtility
             }
         }
 
-        var sharedTestCasesDir = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "TestCases");
+        var sharedTestCasesDir = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases");
         if (Directory.Exists(sharedTestCasesDir))
         {
             return sharedTestCasesDir;
@@ -41,7 +41,7 @@ public static class RoslynTestUtility
 
     /// <summary>Reads the source of a test case file, given relative to the TestCases directory.</summary>
     public static string ReadTestCase(string relativePathToTestCases) =>
-        File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "TestCases", relativePathToTestCases));
+        File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases", relativePathToTestCases));
 
     /// <summary>Attempts to resolve the companion .cu.cs kernel file for a given test file without throwing when absent.</summary>
     public static bool TryResolveKernelFilePath(string callerFilePath, out string? kernelFilePath)
@@ -59,7 +59,7 @@ public static class RoslynTestUtility
             var sharedFile = RepositoryPaths.Combine(
                 "tests",
                 "Compiler",
-                "Kassyi.GSharp.Tests.Shared",
+                "Kassyi.Curius.Tests.Shared",
                 callerSubDir,
                 fileName
             );
@@ -90,7 +90,7 @@ public static class RoslynTestUtility
         }
 
         var subDir = Path.GetFileName(directory);
-        var sharedDirectory = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", subDir);
+        var sharedDirectory = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", subDir);
 
         string[] sharedCandidates =
         [
@@ -190,9 +190,9 @@ public static class RoslynTestUtility
     public static CSharpCompilation CompilerSourceCompilation => s_compilerSources.Value;
 
     /// <summary>
-    /// Creates a compilation of every source file compiled into <c>Kassyi.GSharp.Compiler</c>, including linked
+    /// Creates a compilation of every source file compiled into <c>Kassyi.Curius.Compiler</c>, including linked
     /// <c>src/Shared</c> files, embedded StackLinq sources, and generated <c>obj/</c> sources, compiled with
-    /// <c>GSHARP_COMPILER</c> defined and without prebuilt <c>Kassyi.*</c>/<c>Henicos.*</c> metadata references.
+    /// <c>CURIUS_COMPILER</c> defined and without prebuilt <c>Kassyi.*</c>/<c>Curius.*</c> metadata references.
     /// Uncached, so a caller that keeps only a summary lets the compilation (hundreds of MB) be collected.
     /// </summary>
     public static CSharpCompilation CreateCompilerFullSourceCompilation() => CompilerFullSourceCompilation.Build();
@@ -320,7 +320,7 @@ public static class RoslynTestUtility
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <b>Shared</b> sources are the files the test assembly itself compiles (see <c>Kassyi.GSharp.Tests.Shared.projitems</c>).
+    /// <b>Shared</b> sources are the files the test assembly itself compiles (see <c>Kassyi.Curius.Tests.Shared.projitems</c>).
     /// They are known to compile together, so they are parsed in one batch into a single immutable <see cref="Compilation"/>
     /// whose binding caches are reused by every test.
     /// </para>
@@ -351,12 +351,12 @@ public static class RoslynTestUtility
             }
 
             // Ensure Core assembly is referenced (it might not be in trustedAssemblies if the test doesn't explicitly reference it)
-            var coreDllPath = typeof(Kassyi.GSharp.Core.Gpu).Assembly.Location;
+            var coreDllPath = typeof(Kassyi.Curius.Core.Gpu).Assembly.Location;
             AddIfMissing(references, coreDllPath);
 
             // Implicitly reference Math library if present in the same directory, to support standard library tests
             var mathDllPath =
-                Path.Combine(Path.GetDirectoryName(coreDllPath) ?? baseDir, "Kassyi.GSharp.Stdlib.GpuMath.dll");
+                Path.Combine(Path.GetDirectoryName(coreDllPath) ?? baseDir, "Kassyi.Curius.Stdlib.GpuMath.dll");
             AddIfMissing(references, mathDllPath);
 
             // Implicitly reference ZeroAlloc.Linq library if present
@@ -387,14 +387,14 @@ public static class RoslynTestUtility
             "global using System.Linq;" +
             "global using System.Runtime.CompilerServices;" +
             "global using System.Runtime.InteropServices;" +
-            "global using Kassyi.GSharp.Core;",
+            "global using Kassyi.Curius.Core;",
             s_parseOptions,
             path: "__GlobalUsings.g.cs");
 #pragma warning restore RS0030
 
         private static readonly string s_sharedRoot = ResolveSharedRoot();
 
-        // Mirrors the Compile Exclude list in Kassyi.GSharp.Tests.Shared.projitems. Keep both in sync;
+        // Mirrors the Compile Exclude list in Kassyi.Curius.Tests.Shared.projitems. Keep both in sync;
         // MegaCompilationCacheTests guards against drift by asserting the shared compilation has no duplicate definitions.
         private static readonly string[] s_isolatedDirectories = ["TestCases", "obj", "bin", Path.Combine("Generator", "Snapshots")];
         private static readonly string[] s_isolatedFiles =

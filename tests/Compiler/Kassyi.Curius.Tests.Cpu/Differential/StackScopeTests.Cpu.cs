@@ -1,14 +1,14 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Cpu.Core;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Cpu.Core;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public partial class StackScopeTests
 {
-#if GSHARP_MANAGED_STACK
+#if CURIUS_MANAGED_STACK
     private const bool BuiltWithManagedStack = true;
 #else
     private const bool BuiltWithManagedStack = false;

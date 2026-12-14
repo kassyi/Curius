@@ -1,8 +1,8 @@
 #nullable enable
 using System.Collections;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential kernels for collection initializers in GPU code (#1899): C# calls the <c>Add</c> it binds for every

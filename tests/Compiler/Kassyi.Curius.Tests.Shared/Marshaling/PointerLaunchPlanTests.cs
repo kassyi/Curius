@@ -1,10 +1,10 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Unit tests for <see cref="PointerLaunchPlan"/> and related pointer launcher parameter classifications.
@@ -19,7 +19,7 @@ public class PointerLaunchPlanTests
     public void PointerLaunchPlan_MatchingKernelInParameter_ClassifiesAsValueNotReference()
     {
         var compilation = RoslynTestUtility.CreateCompilation(Source);
-        var type = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.TestKernels");
+        var type = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Shared.TestCases.Marshaling.TestKernels");
         Assert.NotNull(type);
         var method = type.GetMembers("MatchingKernel").OfType<IMethodSymbol>().Single();
         var inParam = method.Parameters[0];

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Writes the comparison that every launcher family shares (<see cref="AliasGroupEmitter"/> for the kernel launchers,
@@ -8,20 +8,20 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class AliasRangeEmitter
 {
     /// <summary>The runtime type that finds and holds the groups.</summary>
-    public const string GroupsType = "global::Kassyi.GSharp.Runtime.Interop.HostAliasGroups";
+    public const string GroupsType = "global::Kassyi.Curius.Runtime.Interop.HostAliasGroups";
 
     /// <summary>The launcher local that holds the groups, <see langword="null"/> without an overlap.</summary>
-    public const string Aliases = GSharpInternalNames.Launcher.Aliases;
+    public const string Aliases = CuriusInternalNames.Launcher.Aliases;
 
-    private const string PinsType = "global::Kassyi.GSharp.Runtime.Interop.HostAliasPins";
-    private const string Held = GSharpInternalNames.Launcher.AliasHeld;
+    private const string PinsType = "global::Kassyi.Curius.Runtime.Interop.HostAliasPins";
+    private const string Held = CuriusInternalNames.Launcher.AliasHeld;
     private const string IntPtrType = HostTypeNames.IntPtr;
-    private const string Ranges = GSharpInternalNames.Launcher.AliasRanges;
+    private const string Ranges = CuriusInternalNames.Launcher.AliasRanges;
     private const int RangeFields = 6;
 
     // fixed (byte* <pin a> = &HostAliasPins.<pin call a>, <pin b> = &HostAliasPins.<pin call b>, ...)
-    // { nint* __gsharp_alias_ranges = stackalloc nint[<6n>];
-    //   __gsharp_alias_ranges[<6k>] = (nint)<pin>; [<6k + 1>] = <byte length>; [<6k + 2>] = sizeof(<T>);
+    // { nint* __curius_alias_ranges = stackalloc nint[<6n>];
+    //   __curius_alias_ranges[<6k>] = (nint)<pin>; [<6k + 1>] = <byte length>; [<6k + 2>] = sizeof(<T>);
     //   [<6k + 3>] = sizeof(<device T>); [<6k + 4>] = <device alignment>; [<6k + 5>] = <conversion>; ...
     // [WHY] Pinned, every address is read at one time, so two arguments overlap exactly when their ranges do; a group
     // lies in one object, so the offsets stay valid after the arguments are unpinned
@@ -57,7 +57,7 @@ internal static class AliasRangeEmitter
         return scope;
     }
 
-    // __gsharp_aliases = HostAliasGroups.Find(<ranges>, new byte[] { <traits> }, "<names>");
+    // __curius_aliases = HostAliasGroups.Find(<ranges>, new byte[] { <traits> }, "<names>");
     /// <summary>Writes the call that finds the groups, inside <see cref="WritePinnedRanges"/>.</summary>
     public static void WriteFind(SourceWriter writer, ImmutableArray<AliasRange> ranges, bool heldArrays = false)
     {

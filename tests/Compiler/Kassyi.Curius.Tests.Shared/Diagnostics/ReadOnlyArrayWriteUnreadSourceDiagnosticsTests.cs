@@ -1,12 +1,12 @@
 #nullable enable
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// GSH0118 for a variable or struct given a value whose content the analysis does not read: an array element, a call,
+/// CURI0118 for a variable or struct given a value whose content the analysis does not read: an array element, a call,
 /// a conditional, an <c>out</c> or <c>ref</c> argument, a mutable <c>ref</c> local. Such a slot holds what its
 /// declaration says, so a write through a <c>[GpuReadOnly]</c> field of it is reported, unless the body gives the
 /// field another array. A <c>ref readonly</c> local and an <c>in</c> argument cannot write and change nothing.
@@ -258,7 +258,7 @@ public class ReadOnlyArrayWriteUnreadSourceDiagnosticsTests
 
         // h.Fixed[0] writes o here, but the analysis does not pair a ref local with the variable it aliases: h, given
         // an unread value through ref, holds what its [GpuReadOnly] field declares, so the write is reported to stay
-        // safe. Pairing a ref local with its target, for #2177 (GSH0118 is not reported for a write through a ref
+        // safe. Pairing a ref local with its target, for #2177 (CURI0118 is not reported for a write through a ref
         // local that aliases a [GpuReadOnly] array or a struct field holding one), turns this into a write that is
         // not reported.
         Assert.Equal(
@@ -405,7 +405,7 @@ public class ReadOnlyArrayWriteUnreadSourceDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Equal(20, diagnostics.Ranges(GSharpDiagnostics.ReadOnlyArrayWritten.Id).Count);
+        Assert.Equal(20, diagnostics.Ranges(CuriusDiagnostics.ReadOnlyArrayWritten.Id).Count);
     }
 
     private static IReadOnlyList<(DiagnosticOrigin Origin, int StartLine, int StartColumn, int EndLine, int EndColumn)>

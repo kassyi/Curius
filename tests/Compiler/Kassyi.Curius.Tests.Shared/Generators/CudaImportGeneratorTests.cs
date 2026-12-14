@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.NativeApi;
 
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 [Category(TestCategory.Compiler)]
 public class CudaImportGeneratorTests
@@ -43,10 +43,10 @@ public class CudaImportGeneratorTests
             $"Unexpected output step reason: {o.Reason}"));
     }
 
-    // A method with a parameter the launcher cannot pass gets a body that throws the GSH0110 message instead of a
+    // A method with a parameter the launcher cannot pass gets a body that throws the CURI0110 message instead of a
     // launch that passes the host address of a reference (#1296). The implementation repeats the parameter modifiers of
     // the declaration (ref kinds, scoped, params), so every method stays implemented and the output compiles without a
-    // using directive of the runtime: GSH0110 is the only error of such a method
+    // using directive of the runtime: CURI0110 is the only error of such a method
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void ParameterTheLauncherCannotPass_ThrowsInsteadOfLaunching()
@@ -80,7 +80,7 @@ public class CudaImportGeneratorTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("Written(out int result, in int seed, ref readonly int limit)")]
     [InlineData("Spans(scoped global::System.Span<float> values)")]
-    [InlineData("Many(int __gsharp_d_count, params float[] values)")]
+    [InlineData("Many(int __curius_d_count, params float[] values)")]
     [InlineData("Called(delegate* unmanaged<int, void> callback, delegate*<ref int, float> compute)")]
     public void Signature_ParameterModifiersAndFunctionPointers_MatchTheDeclaration(string signature)
     {
@@ -170,7 +170,7 @@ public class CudaImportGeneratorTests
         Assert.All(hintNames, static n => Assert.EndsWith(".CudaImport.g.cs", n, StringComparison.Ordinal));
     }
 
-    // A declaration that G# reports with GSH0113 gets no generated part: the generator neither fails (CS8785) nor
+    // A declaration that Curius reports with CURI0113 gets no generated part: the generator neither fails (CS8785) nor
     // adds a second body or a part of a type that is not partial; the other methods of the class are still generated
     [Fact]
     [Scenario(TestScenario.SadPath)]

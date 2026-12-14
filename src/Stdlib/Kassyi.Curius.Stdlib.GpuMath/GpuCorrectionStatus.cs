@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using System.Threading.Tasks.Sources;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath;
+namespace Kassyi.Curius.Stdlib.GpuMath;
 
 /// <summary>
 /// Carries the failures of on-device corrections and the domain errors of kernels to the host without adding a
@@ -31,8 +31,8 @@ namespace Kassyi.GSharp.Stdlib.GpuMath;
 /// the two.
 /// </para>
 /// <para>
-/// <b>Readers:</b> <see cref="GSharpKernelProvider.CopyDeviceToHost"/>, <see cref="GSharpKernelProvider.ReadWord"/>,
-/// <see cref="GSharpKernelProvider.SynchronizeStream"/> and their asynchronous forms, the kernel-result read of
+/// <b>Readers:</b> <see cref="CuriusKernelProvider.CopyDeviceToHost"/>, <see cref="CuriusKernelProvider.ReadWord"/>,
+/// <see cref="CuriusKernelProvider.SynchronizeStream"/> and their asynchronous forms, the kernel-result read of
 /// <see cref="KernelBasicMathHandler"/> (bit lengths, comparisons) and the chunk wait of the ModPow mega kernel. When the
 /// status is pending and the stream is not being captured, <see cref="BeginRead()"/> enqueues an asynchronous copy of
 /// the two words into a page-locked slot; the reader calls <see cref="EndRead"/> after its own wait. A count above the

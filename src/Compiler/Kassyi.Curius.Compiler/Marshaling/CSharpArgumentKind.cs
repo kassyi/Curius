@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>How a launcher's C# execution passes an argument to the kernel (<see cref="CSharpArgument"/>).</summary>
 internal enum CSharpArgumentKind

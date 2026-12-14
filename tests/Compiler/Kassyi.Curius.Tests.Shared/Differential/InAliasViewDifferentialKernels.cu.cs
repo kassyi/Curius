@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>An int and a float at the same offset: two views of one 4-byte cell.</summary>
 [StructLayout(LayoutKind.Explicit)]

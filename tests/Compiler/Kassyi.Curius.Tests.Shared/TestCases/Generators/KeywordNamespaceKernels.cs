@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A namespace whose name is a keyword: the generated part of the kernel class reopens it as @event.P3, and the managed
 // body names the struct it creates as global::@event.P3.Slot<int>

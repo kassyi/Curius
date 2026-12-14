@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Models;
+namespace Kassyi.Curius.Compiler.Models;
 
 /// <summary>
 /// The managed forms that a library emits for one exported device function, recorded in its

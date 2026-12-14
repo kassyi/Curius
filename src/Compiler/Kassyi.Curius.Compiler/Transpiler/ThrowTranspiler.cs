@@ -1,13 +1,13 @@
 using System.Text;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Literals;
-using Kassyi.GSharp.Compiler.Errors;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Literals;
+using Kassyi.Curius.Compiler.Errors;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Transpiles a <c>throw</c> statement and a <c>throw</c> expression of device code into a failed check: the failure is
 /// recorded with the exception type and the place of the throw, and the thread of the CPU paths and of CUDA ends there
-/// (<c>__gsharp_trap_abort</c>), as C# leaves the method through the exception. The launch then throws an exception of
+/// (<c>__curius_trap_abort</c>), as C# leaves the method through the exception. The launch then throws an exception of
 /// the same type.
 /// </summary>
 /// <remarks>
@@ -16,9 +16,9 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// arguments are evaluated first, in C# order, and then dropped, since the failure keeps only the type, the place, a
 /// message that is a constant string (a literal, a <c>const</c>, <c>nameof</c>, a constant interpolation) and its
 /// parameter name, which travels as the suffix <c> (Parameter 'x')</c> of the message. An exception type that
-/// <see cref="ThrowableExceptions"/> lists maps to its <c>GSharpErrorCode</c>; any other type is recorded by its CLR
-/// name in the error site (<c>GSharpErrorCode::Throw</c>), which the host builds the exception from, so a type the host
-/// cannot build (abstract, no public constructor of <c>(string, Exception)</c>, <c>(string)</c> or <c>()</c>) is GSH0003.
+/// <see cref="ThrowableExceptions"/> lists maps to its <c>CuriusErrorCode</c>; any other type is recorded by its CLR
+/// name in the error site (<c>CuriusErrorCode::Throw</c>), which the host builds the exception from, so a type the host
+/// cannot build (abstract, no public constructor of <c>(string, Exception)</c>, <c>(string)</c> or <c>()</c>) is CURI0003.
 /// A device function has no error site table for its other checks, but its throws register their own sites
 /// (<see cref="Emitter.ThrowSites"/>), which travel with the function to the module that places it. Without any table
 /// (the analyzer's pass) the message and the place are written in the text. A throw inside the scope of a <c>using</c> disposes the guards on CUDA
@@ -27,25 +27,25 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </remarks>
 internal static class ThrowTranspiler
 {
-    /// <summary>The GSH0003 text for a <c>throw</c> whose operand is not a <c>new</c> exception.</summary>
+    /// <summary>The CURI0003 text for a <c>throw</c> whose operand is not a <c>new</c> exception.</summary>
     public const string ThrowOfExistingException = "throw of an exception that is not created in the throw";
 
-    /// <summary>The GSH0003 text for a <c>throw</c> expression whose type the position does not give.</summary>
+    /// <summary>The CURI0003 text for a <c>throw</c> expression whose type the position does not give.</summary>
     public const string ThrowExpressionWithoutType = "throw expression in a position that gives it no type";
 
-    /// <summary>The GSH0003 text for a string argument of the exception that is not a constant.</summary>
+    /// <summary>The CURI0003 text for a string argument of the exception that is not a constant.</summary>
     public const string ThrowTextNotConstant =
         "string argument of a thrown exception that is not a constant (a string has no device form)";
 
-    /// <summary>The GSH0003 text for an argument of the exception that is an object.</summary>
+    /// <summary>The CURI0003 text for an argument of the exception that is an object.</summary>
     public const string ThrowObjectArgument = "argument of a thrown exception that is an object (it has no device form)";
 
-    /// <summary>The GSH0003 text for an exception type that the host cannot build.</summary>
+    /// <summary>The CURI0003 text for an exception type that the host cannot build.</summary>
     public const string ThrowTypeNotBuildable =
         "exception type that the host cannot build (it must be a non-abstract type with a public constructor of (string, Exception), (string) or ())";
 
     /// <summary>How a <c>throw</c> is written, decided before anything is written (Plan / Emit).</summary>
-    /// <param name="ErrorCode">The <c>GSharpErrorCode</c> member.</param>
+    /// <param name="ErrorCode">The <c>CuriusErrorCode</c> member.</param>
     /// <param name="ClrName">The assembly-qualified CLR type name for <c>Throw</c>, or empty.</param>
     /// <param name="Text">The constant message of the exception, or empty.</param>
     /// <param name="ParameterSuffix">The <c> (Parameter 'x')</c> suffix of the message, or empty.</param>
@@ -98,7 +98,7 @@ internal static class ThrowTranspiler
         var type = ContextType(node, context.Query.SemanticModel);
         if (type is null or IErrorTypeSymbol)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, ThrowExpressionWithoutType);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, ThrowExpressionWithoutType);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
         }
@@ -137,7 +137,7 @@ internal static class ThrowTranspiler
         }
     }
 
-    // __gsharp_trap_abort(GSharpErrorCode::<code>, <site>u): the call of every failed check, which on CUDA inside a
+    // __curius_trap_abort(CuriusErrorCode::<code>, <site>u): the call of every failed check, which on CUDA inside a
     // using scope also disposes the guards (UnwindingTrap). A function without a site table passes the text and the place
     private static void AppendTrap(SyntaxNode node, ThrowPlan plan, ref TranspileContext context)
     {
@@ -155,7 +155,7 @@ internal static class ThrowTranspiler
             site = ErrorSiteArgument.FromMessage($"{text} at {place}{plan.ParameterSuffix}");
         }
 
-        UnwindingTrap.Append(ref context, GSharpInternalNames.Prelude.TrapAbort, plan.ErrorCode, site);
+        UnwindingTrap.Append(ref context, CuriusInternalNames.Prelude.TrapAbort, plan.ErrorCode, site);
     }
 
     private static bool TryPlan(SyntaxNode node, ExpressionSyntax? operand, ref TranspileContext context,
@@ -240,7 +240,7 @@ internal static class ThrowTranspiler
 
     private static bool Reject(ref TranspileContext context, SyntaxNode node, string text)
     {
-        context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, text);
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, text);
         return false;
     }
 
@@ -319,7 +319,7 @@ internal static class ThrowTranspiler
     private static string QualifiedName(INamedTypeSymbol type) =>
         type.ContainingNamespace is { IsGlobalNamespace: false } ns ? ns.ToDisplayString() + "." + type.Name : type.Name;
 
-    // What the host can do with the type (GSharpErrorMapper.InstantiateThrown): a concrete type that has a public
+    // What the host can do with the type (CuriusErrorMapper.InstantiateThrown): a concrete type that has a public
     // constructor of (string, Exception), (string) or ()
     private static bool IsHostBuildable(INamedTypeSymbol type)
     {

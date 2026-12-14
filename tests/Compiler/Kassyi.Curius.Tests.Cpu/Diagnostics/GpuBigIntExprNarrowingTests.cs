@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Compiler.Diagnostics.Host;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics.Host;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 
-namespace Kassyi.GSharp.Tests.Cpu.Diagnostics;
+namespace Kassyi.Curius.Tests.Cpu.Diagnostics;
 
 [Category(TestCategory.Compiler)]
 public class GpuBigIntExprNarrowingTests : TranspilerTestBase
@@ -12,12 +12,12 @@ public class GpuBigIntExprNarrowingTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task LocalDeclared_OnlyNodeReadThenDropped_ReportsGsh0005AtDeclarator()
+    public async Task LocalDeclared_OnlyNodeReadThenDropped_ReportsCuri0005AtDeclarator()
     {
         var diagnostics = await AnalyzeCaseAsync("Analyzers/GpuBigIntExpr/NodeReadOnlyDropped.cs");
 
         Assert.Equal(["(8,22)-(8,33)"], GetSortedSpans(diagnostics));
-        Assert.Equal(GSharpDiagnostics.GpuBigIntExprDirectAssignment.Id, diagnostics[0].Id);
+        Assert.Equal(CuriusDiagnostics.GpuBigIntExprDirectAssignment.Id, diagnostics[0].Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostics[0].Severity);
         Assert.Contains("'sum'", diagnostics[0].GetMessage());
     }
@@ -80,24 +80,24 @@ public class GpuBigIntExprNarrowingTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task FieldAssignment_AssignedDirectly_ReportsGsh0005AtAssignment()
+    public async Task FieldAssignment_AssignedDirectly_ReportsCuri0005AtAssignment()
     {
         var diagnostics = await AnalyzeCaseAsync("Analyzers/GpuBigIntExpr/Assignment.cs");
 
         Assert.Equal(["(8,8)-(8,21)"], GetSortedSpans(diagnostics));
-        Assert.Equal(GSharpDiagnostics.GpuBigIntExprDirectAssignment.Id, diagnostics[0].Id);
+        Assert.Equal(CuriusDiagnostics.GpuBigIntExprDirectAssignment.Id, diagnostics[0].Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostics[0].Severity);
         Assert.Contains("'_field'", diagnostics[0].GetMessage());
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public async Task CyclicCopyLocals_WithoutEvaluation_ReportGsh0005AtDeclarators()
+    public async Task CyclicCopyLocals_WithoutEvaluation_ReportCuri0005AtDeclarators()
     {
         var diagnostics = await AnalyzeCaseAsync("Analyzers/GpuBigIntExpr/DiscardedCycleReported.cs");
 
         Assert.Equal(["(12,22)-(12,30)", "(8,22)-(8,31)", "(9,22)-(9,27)"], GetSortedSpans(diagnostics));
-        Assert.All(diagnostics, static d => Assert.Equal(GSharpDiagnostics.GpuBigIntExprDirectAssignment.Id, d.Id));
+        Assert.All(diagnostics, static d => Assert.Equal(CuriusDiagnostics.GpuBigIntExprDirectAssignment.Id, d.Id));
         Assert.All(diagnostics, static d => Assert.Equal(DiagnosticSeverity.Error, d.Severity));
     }
 
@@ -121,12 +121,12 @@ public class GpuBigIntExprNarrowingTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task ConditionalNode_OnlyNumWordsRead_ReportsGsh0005AtDeclarators()
+    public async Task ConditionalNode_OnlyNumWordsRead_ReportsCuri0005AtDeclarators()
     {
         var diagnostics = await AnalyzeCaseAsync("Analyzers/GpuBigIntExpr/ConditionalNodeReadOnlyDropped.cs");
 
         Assert.Equal(["(11,23)-(11,35)", "(8,23)-(8,35)"], GetSortedSpans(diagnostics));
-        Assert.All(diagnostics, static d => Assert.Equal(GSharpDiagnostics.GpuBigIntExprDirectAssignment.Id, d.Id));
+        Assert.All(diagnostics, static d => Assert.Equal(CuriusDiagnostics.GpuBigIntExprDirectAssignment.Id, d.Id));
         Assert.All(diagnostics, static d => Assert.Equal(DiagnosticSeverity.Error, d.Severity));
     }
 
@@ -141,7 +141,7 @@ public class GpuBigIntExprNarrowingTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task OutParamPatternAliasAndDiscard_Dropped_ReportsExactGsh0005Diagnostics()
+    public async Task OutParamPatternAliasAndDiscard_Dropped_ReportsExactCuri0005Diagnostics()
     {
         var diagnostics = await AnalyzeCaseAsync("Analyzers/GpuBigIntExpr/OutParamAndPatternDropped.cs");
 
@@ -156,7 +156,7 @@ public class GpuBigIntExprNarrowingTests : TranspilerTestBase
                 "(31,8)-(31,17)"
             ],
             GetSortedSpans(diagnostics));
-        Assert.All(diagnostics, static d => Assert.Equal(GSharpDiagnostics.GpuBigIntExprDirectAssignment.Id, d.Id));
+        Assert.All(diagnostics, static d => Assert.Equal(CuriusDiagnostics.GpuBigIntExprDirectAssignment.Id, d.Id));
         Assert.All(diagnostics, static d => Assert.Equal(DiagnosticSeverity.Error, d.Severity));
 
         var messages = new string[diagnostics.Length];

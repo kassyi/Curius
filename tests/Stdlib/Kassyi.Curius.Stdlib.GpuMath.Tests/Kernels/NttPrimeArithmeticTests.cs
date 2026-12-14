@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.Kernels;
 
 /// <summary>
 /// Direct tests of the NTT prime helpers on the host. <see cref="NttPrimeArithmetic.ReduceWord"/> is plain integer

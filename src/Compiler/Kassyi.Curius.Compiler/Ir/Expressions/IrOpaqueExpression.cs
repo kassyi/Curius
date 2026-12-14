@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>
 /// An expression the builder does not represent with nodes yet; a leaf whose syntax goes to the syntax-based rules.

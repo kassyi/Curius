@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Compiler.Tasks.Helpers;
+namespace Kassyi.Curius.Compiler.Tasks.Helpers;
 
 /// <summary>
 /// Reads children and start times of processes through libproc on macOS, as .NET's own process code does.

@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Models;
+namespace Kassyi.Curius.Compiler.Models;
 
 /// <summary>The transpiled outputs of one <c>[GpuDeviceFunction]</c>, for both native dialects.</summary>
 /// <remarks>
 /// A construct that a dialect could not emit turns that dialect's body into <c>#error</c> lines; the analyzer reports the
-/// matching diagnostics. <see cref="InternalError"/> is the only problem the generator itself reports (GSH0048).
+/// matching diagnostics. <see cref="InternalError"/> is the only problem the generator itself reports (CURI0048).
 /// The result holds values only, so a result taken from the cache never refers to an earlier compilation.
 /// </remarks>
 /// <param name="Class">The class that the function's managed state machine goes into.</param>
@@ -14,7 +14,7 @@ namespace Kassyi.GSharp.Compiler.Models;
 /// <param name="CppBody">The C++ definition.</param>
 /// <param name="CudaIncludes">The <c>#include</c> targets of the CUDA body.</param>
 /// <param name="CppIncludes">The <c>#include</c> targets of the C++ body.</param>
-/// <param name="InternalError">The exception that stopped the transpilation (GSH0048), or empty.</param>
+/// <param name="InternalError">The exception that stopped the transpilation (CURI0048), or empty.</param>
 /// <param name="FrameName">The C++ frame type of a device function that may suspend, or empty for any other device function.</param>
 /// <param name="FrameDependencies">The frame types that this function's frame contains; they are defined before it.</param>
 /// <param name="ManagedCSharpSource">
@@ -24,15 +24,15 @@ namespace Kassyi.GSharp.Compiler.Models;
 /// <param name="Export">The device code export record of the function, or default when it is not exported (an iterator).</param>
 /// <param name="StructExports">The device code export records of the structs that the function uses.</param>
 /// <param name="HeldRefLocalSites">
-/// The ref locals that the CPU state machine of a function that may suspend would keep in its frame and GSH0039 does
-/// not report; the generator reports GSH0003 at each on a CPU dialect build (#1640).
+/// The ref locals that the CPU state machine of a function that may suspend would keep in its frame and CURI0039 does
+/// not report; the generator reports CURI0003 at each on a CPU dialect build (#1640).
 /// </param>
 /// <param name="ErrorSites">
 /// The error sites of the <c>throw</c> statements of the function; the module that places the function registers them
 /// with its kernels, so a throw reports its place, its message and its exception type on CUDA and on the native CPU path.
 /// </param>
 /// <param name="NativeFallback">
-/// Why the native CPU path keeps the method on its state machine under <c>GSharpNativeBarrierModel=Stack</c>, for the
+/// Why the native CPU path keeps the method on its state machine under <c>CuriusNativeBarrierModel=Stack</c>, for the
 /// fallback list (<see cref="StateMachineFallbackPipeline"/>); default when it runs on the stack.
 /// </param>
 internal readonly record struct TranspiledDeviceMethodResult(

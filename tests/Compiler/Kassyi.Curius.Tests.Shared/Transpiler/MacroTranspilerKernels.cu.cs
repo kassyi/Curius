@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Transpiler;
+namespace Kassyi.Curius.Tests.TestCases.Transpiler;
 
 [SkipSnapshotConsistency]
 public partial class GEN_35_MacroTranspiler_InGpuKernel

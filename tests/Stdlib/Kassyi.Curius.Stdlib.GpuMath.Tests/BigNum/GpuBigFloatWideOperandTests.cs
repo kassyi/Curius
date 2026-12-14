@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Wide operands of the GPU <c>Divide</c> and <c>Rsqrt</c> (#661 §4.12): within the measured widths
@@ -34,7 +34,7 @@ public class GpuBigFloatWideOperandTests : IDisposable
     public GpuBigFloatWideOperandTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(4096, GpuExecutionEngine.CuriusAot);
         _testWorkspace.Workspace.WideOperands.DivideMinDivisorWords = CaseMinDivisorWords;
     }
 
@@ -60,19 +60,19 @@ public class GpuBigFloatWideOperandTests : IDisposable
     // when the low word of the estimate from the top n + 2 words is 0.
     // mutant: WideOperandOptions.cs:CutsRadicand `>= ThresholdWords` -> `>` (At*,
     // OddExponentFullWidthOntoThreshold* and the w = n + 6 cases: the path count; WideOperandThreshold_SwitchesThePath)
-    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `ReadWord(...) == 0` -> never true (the skip condition always true:
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `ReadWord(...) == 0` -> never true (the skip condition always true:
     // PowerOfFourPlus1*, HardDecrement* stay one too large)
-    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `ReadWord(...) == 0` -> always true (Random*, HardSkip*, At*: the check
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `ReadWord(...) == 0` -> always true (Random*, HardSkip*, At*: the check
     // count)
-    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `Slice(words - truncatedWords` -> `... - 1` (j one word short in
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `Slice(words - truncatedWords` -> `... - 1` (j one word short in
     // the slice: every truncated case)
-    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `16L * (words - truncatedWords)` -> `16L * (words - truncatedWords - 1)`
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `16L * (words - truncatedWords)` -> `16L * (words - truncatedWords - 1)`
     // (j one word short in B: every truncated case)
-    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `CorrectTruncatedEstimate(...)` removed (PowerOfFourPlus1*,
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `CorrectTruncatedEstimate(...)` removed (PowerOfFourPlus1*,
     // HardDecrement*)
-    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `NumWords + 2` -> `NumWords + 0` (K = n: Random*, HardSkip*,
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `NumWords + 2` -> `NumWords + 0` (K = n: Random*, HardSkip*,
     // HardDecrement*)
-    // mutant: GSharpKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `(NumWords + 1) / 2` -> `NumWords / 2` (HardDecrement1, HardDecrement3:
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtOfTruncatedRadicand `(NumWords + 1) / 2` -> `NumWords / 2` (HardDecrement1, HardDecrement3:
     // for odd n the estimate has p + 17 bits, so a set low word no longer means a set discarded bit)
     // mutant: GpuBigIntDivRemKernels.cu.cs:TruncatedBoundCorrectionKernel `left > right ? 2ul : 1ul` -> `1ul : 2ul` (the check inverted:
     // PowerOfFourPlus1*, HardDecrement* keep the estimate)
@@ -92,7 +92,7 @@ public class GpuBigFloatWideOperandTests : IDisposable
         var path = ExpectedRsqrtPath(rsqrtCase, Workspace.WideOperands);
 
         var before = Counts();
-        var gpu = RunRsqrt(GSharpKernelFloatProvider.Instance, rsqrtCase);
+        var gpu = RunRsqrt(CuriusKernelFloatProvider.Instance, rsqrtCase);
         var ran = Counts() - before;
         var cpu = RunRsqrt(CSharpCpuBigFloatArithmetic.Instance, rsqrtCase);
 
@@ -106,21 +106,21 @@ public class GpuBigFloatWideOperandTests : IDisposable
     // was cut (j > 0) and the low 2 bits of the estimate are both 0.
     // mutant: WideOperandOptions.cs:CutsDivisor `>= ThresholdWords` -> `>` (At*, LeadingZeroDivisor* and the
     // w = n + 6 cases: the path count; WideOperandThreshold_SwitchesThePath)
-    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `truncation > 0` -> `truncation >= 0` (LeadingZeroDivisor*: the check
+    // mutant: CuriusKernelFloatProvider.cs:DivideByTruncatedDivisor `truncation > 0` -> `truncation >= 0` (LeadingZeroDivisor*: the check
     // count)
-    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `& 3) == 0` -> never true (the skip condition always true: PowerPlus1*,
+    // mutant: CuriusKernelFloatProvider.cs:DivideByTruncatedDivisor `& 3) == 0` -> never true (the skip condition always true: PowerPlus1*,
     // HardDecrement* stay one too large)
-    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `& 3) == 0` -> always true (the check count)
-    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `rightBits - 32 * truncatedWords` -> `... - 32` (j one word short: the
+    // mutant: CuriusKernelFloatProvider.cs:DivideByTruncatedDivisor `& 3) == 0` -> always true (the check count)
+    // mutant: CuriusKernelFloatProvider.cs:DivideByTruncatedDivisor `rightBits - 32 * truncatedWords` -> `... - 32` (j one word short: the
     // cut divisor has k + 32 bits and DivRem rejects the quotient buffer in WideOperands_LargeWidths and others)
-    // equivalent: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `rightBits - 32 * truncatedWords` -> `... + 32` (j one word longer)
+    // equivalent: CuriusKernelFloatProvider.cs:DivideByTruncatedDivisor `rightBits - 32 * truncatedWords` -> `... + 32` (j one word longer)
     //             survives: the cut divisor keeps k -
     // 32 bits, the excess stays below 2^(p + 37 - k) = 2^-27, and the estimate is still the floor or one above; only
     // the cost changes
-    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `rightBits + 32 * n + 2` -> `rightBits + 32 * n` (HardDecrement1, 4, 8:
+    // mutant: CuriusKernelFloatProvider.cs:DivideByTruncatedDivisor `rightBits + 32 * n + 2` -> `rightBits + 32 * n` (HardDecrement1, 4, 8:
     // the estimate keeps fewer than 2 discarded bits, so its low bits no longer decide; and the check count)
-    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `CorrectTruncatedEstimate(...)` removed (PowerPlus1*, HardDecrement*)
-    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `truncatedWords = n + 2` -> `n` (K = n: the excess reaches 2^5; NarrowDividend*,
+    // mutant: CuriusKernelFloatProvider.cs:DivideByTruncatedDivisor `CorrectTruncatedEstimate(...)` removed (PowerPlus1*, HardDecrement*)
+    // mutant: CuriusKernelFloatProvider.cs:DivideByTruncatedDivisor `truncatedWords = n + 2` -> `n` (K = n: the excess reaches 2^5; NarrowDividend*,
     // WiderDividend*, Hard*)
     // mutant: GpuBigIntDivRemKernels.cu.cs:TruncatedBoundCorrectionKernel `left > right ? 2ul : 1ul` -> `1ul : 2ul` (PowerPlus1*, HardDecrement*)
     // mutant: GpuBigIntDivRemKernels.cu.cs:TruncatedBoundCorrectionKernel `== 2ul` -> `!= 1ul` (SameValue*, HardExact*: an exact quotient drops)
@@ -135,7 +135,7 @@ public class GpuBigFloatWideOperandTests : IDisposable
         var path = ExpectedDividePath(divideCase, Workspace.WideOperands);
 
         var before = Counts();
-        var gpu = RunDivide(GSharpKernelFloatProvider.Instance, divideCase);
+        var gpu = RunDivide(CuriusKernelFloatProvider.Instance, divideCase);
         var ran = Counts() - before;
         var cpu = RunDivide(CSharpCpuBigFloatArithmetic.Instance, divideCase);
 
@@ -167,8 +167,8 @@ public class GpuBigFloatWideOperandTests : IDisposable
 
     // A zero dividend over a wide divisor is 0 (the result words cleared, the sign not negative) without cutting the
     // divisor; the bit length read of the dividend decides it before any other work.
-    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor ClearMemoryAsync removed (the result keeps its old words)
-    // mutant: GSharpKernelFloatProvider.cs:DivideByTruncatedDivisor `new GpuFloatResult(0, false)` -> `new GpuFloatResult(0, true)`
+    // mutant: CuriusKernelFloatProvider.cs:DivideByTruncatedDivisor ClearMemoryAsync removed (the result keeps its old words)
+    // mutant: CuriusKernelFloatProvider.cs:DivideByTruncatedDivisor `new GpuFloatResult(0, false)` -> `new GpuFloatResult(0, true)`
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(1)]
@@ -184,7 +184,7 @@ public class GpuBigFloatWideOperandTests : IDisposable
         var rightOperand = new GpuFloatOperand(right.Handle, -3);
 
         var before = Counts();
-        var quotient = GSharpKernelFloatProvider.Instance.Divide(ref context, in leftOperand, in rightOperand, result.Handle);
+        var quotient = CuriusKernelFloatProvider.Instance.Divide(ref context, in leftOperand, in rightOperand, result.Handle);
 
         Assert.Equal((BigInteger.Zero, 0, false), (result.ToBigInteger(), quotient.Exponent, quotient.IsNegative));
         Assert.Equal(new PathCounts(0, 0), Counts() - before);
@@ -210,14 +210,14 @@ public class GpuBigFloatWideOperandTests : IDisposable
                 var rsqrtCase = new RsqrtCase(RandomWords(random, words), 2 * random.Next(-25, 25), n);
                 var expected = BigFloatReference.RzRsqrt(FromWords(rsqrtCase.Words), rsqrtCase.Exponent, 32 * n);
                 var before = Counts();
-                var gpu = RunRsqrt(GSharpKernelFloatProvider.Instance, rsqrtCase);
+                var gpu = RunRsqrt(CuriusKernelFloatProvider.Instance, rsqrtCase);
                 var ran = Counts() - before;
                 Assert.True(expected == gpu, $"Rsqrt g={threshold}, n={n}, w={words}");
                 Assert.Equal(words >= n + 2 + threshold ? 1 : 0, ran.Truncations);
 
                 var divideCase = new DivideCase(RandomWords(random, words), 3, false, RandomWords(random, words), -5, n);
                 before = Counts();
-                var quotient = RunDivide(GSharpKernelFloatProvider.Instance, divideCase);
+                var quotient = RunDivide(CuriusKernelFloatProvider.Instance, divideCase);
                 ran = Counts() - before;
                 Assert.True(ExpectedQuotient(divideCase) == quotient, $"Divide g={threshold}, n={n}, w={words}");
                 Assert.Equal(words >= n + 2 + threshold ? 1 : 0, ran.Truncations);
@@ -232,7 +232,7 @@ public class GpuBigFloatWideOperandTests : IDisposable
     [Scenario(TestScenario.SadPath)]
     public void WideOperandOptions_DefaultsAndNegativeThreshold()
     {
-        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var options = workspace.WideOperands;
         Assert.Equal(
             (WideOperandOptions.DefaultThresholdWords, WideOperandOptions.DefaultDivideMaxResultWords,
@@ -270,7 +270,7 @@ public class GpuBigFloatWideOperandTests : IDisposable
             var divideCase = new DivideCase(RandomWords(random, n), 3, false,
                 RandomWords(random, n + 2 + options.ThresholdWords), -5, n);
             var before = Counts();
-            var quotient = RunDivide(GSharpKernelFloatProvider.Instance, divideCase);
+            var quotient = RunDivide(CuriusKernelFloatProvider.Instance, divideCase);
             var ran = Counts() - before;
             Assert.True(ExpectedQuotient(divideCase) == quotient, $"Divide n={n}");
             Assert.Equal((n, n <= WideOperandOptions.DefaultDivideMaxResultWords ? 1 : 0), (n, ran.Truncations));
@@ -280,7 +280,7 @@ public class GpuBigFloatWideOperandTests : IDisposable
         {
             var divideCase = new DivideCase(RandomWords(random, 4), 3, false, RandomWords(random, words), -5, 4);
             var before = Counts();
-            var quotient = RunDivide(GSharpKernelFloatProvider.Instance, divideCase);
+            var quotient = RunDivide(CuriusKernelFloatProvider.Instance, divideCase);
             var ran = Counts() - before;
             Assert.True(ExpectedQuotient(divideCase) == quotient, $"Divide w={words}");
             Assert.Equal(
@@ -294,7 +294,7 @@ public class GpuBigFloatWideOperandTests : IDisposable
             var rsqrtCase = new RsqrtCase(radicand, 2 * random.Next(-25, 25), n);
             var expected = BigFloatReference.RzRsqrt(FromWords(rsqrtCase.Words), rsqrtCase.Exponent, 32 * n);
             var before = Counts();
-            var rsqrt = RunRsqrt(GSharpKernelFloatProvider.Instance, rsqrtCase);
+            var rsqrt = RunRsqrt(CuriusKernelFloatProvider.Instance, rsqrtCase);
             var ran = Counts() - before;
             Assert.True(expected == rsqrt, $"Rsqrt n={n}");
             Assert.Equal((n, n <= WideOperandOptions.DefaultRsqrtMaxResultWords ? 1 : 0), (n, ran.Truncations));
@@ -318,11 +318,11 @@ public class GpuBigFloatWideOperandTests : IDisposable
                 random.Next(2) == 0, RandomWords(random, words), random.Next(-1000, 1000), n);
 
             Workspace.WideOperands.ThresholdWords = 0;
-            var truncatedRsqrt = RunRsqrt(GSharpKernelFloatProvider.Instance, rsqrtCase);
-            var truncatedQuotient = RunDivide(GSharpKernelFloatProvider.Instance, divideCase);
+            var truncatedRsqrt = RunRsqrt(CuriusKernelFloatProvider.Instance, rsqrtCase);
+            var truncatedQuotient = RunDivide(CuriusKernelFloatProvider.Instance, divideCase);
             Workspace.WideOperands.ThresholdWords = int.MaxValue;
-            var fullRsqrt = RunRsqrt(GSharpKernelFloatProvider.Instance, rsqrtCase);
-            var fullQuotient = RunDivide(GSharpKernelFloatProvider.Instance, divideCase);
+            var fullRsqrt = RunRsqrt(CuriusKernelFloatProvider.Instance, rsqrtCase);
+            var fullQuotient = RunDivide(CuriusKernelFloatProvider.Instance, divideCase);
 
             var expectedRsqrt = BigFloatReference.RzRsqrt(FromWords(rsqrtCase.Words), rsqrtCase.Exponent, 32 * n);
             Assert.True(expectedRsqrt == truncatedRsqrt && expectedRsqrt == fullRsqrt, $"Rsqrt case {i}: n={n}, w={words}");
@@ -356,7 +356,7 @@ public class GpuBigFloatWideOperandTests : IDisposable
             {
                 var expected = BigFloatReference.RzRsqrt(FromWords(rsqrtCase.Words), rsqrtCase.Exponent, 32 * n);
                 var before = Counts();
-                Assert.True(expected == RunRsqrt(GSharpKernelFloatProvider.Instance, rsqrtCase), $"Rsqrt n={n}, w={words}");
+                Assert.True(expected == RunRsqrt(CuriusKernelFloatProvider.Instance, rsqrtCase), $"Rsqrt n={n}, w={words}");
                 Assert.Equal(ExpectedRsqrtPath(rsqrtCase, Workspace.WideOperands), Counts() - before);
             }
 
@@ -368,7 +368,7 @@ public class GpuBigFloatWideOperandTests : IDisposable
             foreach (var divideCase in divisors)
             {
                 var before = Counts();
-                Assert.True(ExpectedQuotient(divideCase) == RunDivide(GSharpKernelFloatProvider.Instance, divideCase), $"Divide n={n}, w={words}");
+                Assert.True(ExpectedQuotient(divideCase) == RunDivide(CuriusKernelFloatProvider.Instance, divideCase), $"Divide n={n}, w={words}");
                 Assert.Equal(ExpectedDividePath(divideCase, Workspace.WideOperands), Counts() - before);
             }
         }

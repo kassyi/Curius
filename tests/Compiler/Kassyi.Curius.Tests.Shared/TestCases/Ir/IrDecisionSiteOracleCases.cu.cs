@@ -1,5 +1,5 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Kernels whose error sites IrDecisionSiteOracleTests checks against the site IDs the syntax path generates; the test
 // compiles this file under the fixed name SiteOracleKernels.cu.cs, the name the IDs hash (#1561). They hold a receiver

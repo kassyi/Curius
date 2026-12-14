@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// A <c>[GpuDeviceFunction]</c> returning <see cref="System.Collections.Generic.IEnumerable{T}"/> with <c>yield</c>
@@ -274,14 +274,14 @@ public partial class IteratorTests : TranspilerTestBase
 
         Assert.Equal(
             [
-                (GSharpDiagnostics.UnsupportedSyntax.Id, 13, 9, 16, 10),
-                (GSharpDiagnostics.UnsupportedSyntax.Id, 19, 9, 22, 10)
+                (CuriusDiagnostics.UnsupportedSyntax.Id, 13, 9, 16, 10),
+                (CuriusDiagnostics.UnsupportedSyntax.Id, 19, 9, 22, 10)
             ],
             actual);
         Assert.True(run.Analyzer.All(static d => d.GetMessage().Contains("foreach of an iterator that has no body in this compilation")));
         var stated = KernelDiagnostics.FindStatedFailures(run);
         Assert.Equal(2, stated.Count);
-        Assert.All(stated, static f => Assert.EndsWith($": {GSharpDiagnostics.UnsupportedSyntax.Id}", f.Failure));
+        Assert.All(stated, static f => Assert.EndsWith($": {CuriusDiagnostics.UnsupportedSyntax.Id}", f.Failure));
         Assert.Empty(stated.Where(static f => !f.IsReported));
     }
 }

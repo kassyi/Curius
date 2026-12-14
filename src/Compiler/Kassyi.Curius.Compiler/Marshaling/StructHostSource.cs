@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>The native shadow struct and the marshaling methods of one user struct, as the wrapper declares them.</summary>
 /// <param name="AotStructPath">The <c>AotContexts</c> path, which identifies the struct within a class.</param>

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Marker interface representing the tile dimensions (<c>m x n x k</c>) of a Tensor Core warp matrix operation (<see cref="Wmma"/>).

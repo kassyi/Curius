@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.StateMachines;
+namespace Kassyi.Curius.Tests.Shared.TestCases.StateMachines;
 
 // One kernel per macro that PreLoweringExpander expands: a ForUnroll and a GridStrideLoop whose body holds a barrier,
 // and a SyncGrid body that returns early, so that its later statements are guarded and its declaration is split

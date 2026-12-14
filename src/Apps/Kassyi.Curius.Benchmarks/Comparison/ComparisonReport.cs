@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.Comparison;
+namespace Kassyi.Curius.Benchmarks.Comparison;
 
 /// <summary>The comparisons of the benchmarks on both sides, and the keys found on one side only.</summary>
 public sealed record ComparisonReport(

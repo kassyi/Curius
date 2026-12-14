@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 // Whether every lane of a warp runs a loop the same number of times: a uniform loop needs no iteration key
 internal static class ActiveMaskLoopUniformity

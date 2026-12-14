@@ -2,9 +2,9 @@
 using System;
 using System.Collections.Generic;
 using Xunit;
-using K = Kassyi.GSharp.Tests.Shared.Differential.EvaluationOrderDifferentialKernels;
+using K = Kassyi.Curius.Tests.Shared.Differential.EvaluationOrderDifferentialKernels;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// The order in which C# evaluates a target, a value and a check, on the managed, native and CUDA paths. The oracle is

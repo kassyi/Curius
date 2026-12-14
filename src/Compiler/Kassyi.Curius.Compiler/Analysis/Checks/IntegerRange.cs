@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Kassyi.GSharp.Compiler.Analysis.Checks;
+namespace Kassyi.Curius.Compiler.Analysis.Checks;
 
 /// <summary>
 /// The values an integer operand can take, both ends included: a fact that the check rules

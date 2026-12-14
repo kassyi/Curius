@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 /// <summary>
-/// Which graph implementation <see cref="GSharpKernelProvider"/> uses in CPU fallback mode.
+/// Which graph implementation <see cref="CuriusKernelProvider"/> uses in CPU fallback mode.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
-public class GSharpKernelProviderTests
+public class CuriusKernelProviderTests
 {
     // In CPU fallback mode the graph members are no-ops: there is no CUDA stream to capture.
     [Fact]
@@ -17,9 +17,9 @@ public class GSharpKernelProviderTests
         GpuKernelLoader.ForceCpuFallback = true;
         try
         {
-            var provider = GSharpKernelProvider.Instance;
+            var provider = CuriusKernelProvider.Instance;
 
-            // mutant: GSharpKernelProvider.cs:GraphProvider graph provider always `_graph` (cuStreamBeginCapture(0) fails)
+            // mutant: CuriusKernelProvider.cs:GraphProvider graph provider always `_graph` (cuStreamBeginCapture(0) fails)
             provider.BeginCapture(IntPtr.Zero);
             var graph = provider.EndCapture(IntPtr.Zero);
             Assert.Equal(IntPtr.Zero, graph);

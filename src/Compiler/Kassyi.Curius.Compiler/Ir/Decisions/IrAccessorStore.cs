@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>
 /// How a simple assignment to a property is written by the native dialect (<see cref="IrAssignmentDecision"/>, #1561).

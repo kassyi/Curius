@@ -1,13 +1,13 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis.Checks;
 using Microsoft.CodeAnalysis.Operations;
-using Names = Kassyi.GSharp.Compiler.GSharpInternalNames.IntegerSemantics;
+using Names = Kassyi.Curius.Compiler.CuriusInternalNames.IntegerSemantics;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// The managed form of an int, long or nint <c>/</c> or <c>%</c> (and <c>/=</c>, <c>%=</c>) that may divide the minimum of
-/// the type by -1 (#718): .NET throws <see cref="OverflowException"/> there, while G# gives the GPU result (MinValue,
+/// the type by -1 (#718): .NET throws <see cref="OverflowException"/> there, while Curius gives the GPU result (MinValue,
 /// and 0 for the remainder) on every path. The managed path calls a <c>ManagedGpuContext</c> function instead, in
 /// kernel bodies and, through the managed version of a device function (#711), in device functions. A division that
 /// cannot reach that case (<see cref="DivisionCheckRule.MayDivideMinimumByMinusOne"/>) keeps the C# operator, and so
@@ -409,7 +409,7 @@ internal enum ManagedDivisionForm
 }
 
 /// <summary>The <c>ManagedGpuContext</c> function of a division and the form it is written in.</summary>
-/// <param name="Helper">The name of the function (<c>__gsharp_div_i32</c>, <c>__gsharp_div_assign_i32</c>,
+/// <param name="Helper">The name of the function (<c>__curius_div_i32</c>, <c>__curius_div_assign_i32</c>,
 /// ...).</param>
 /// <param name="Form">How the call is written.</param>
 /// <param name="Reader">

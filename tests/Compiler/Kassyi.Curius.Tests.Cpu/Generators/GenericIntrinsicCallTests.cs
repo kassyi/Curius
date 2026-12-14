@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using VerifyXunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 /// <summary>
 /// Verifies the C++ that a kernel gets for calls to a generic intrinsic and to intrinsics of nested classes, declared in

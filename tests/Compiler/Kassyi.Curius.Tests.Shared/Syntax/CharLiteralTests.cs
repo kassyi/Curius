@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>A character literal keeps its UTF-16 value in the kernel, written directly or as an escape.</summary>
 [Category(TestCategory.Syntax)]

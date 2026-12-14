@@ -1,4 +1,4 @@
-// gsharp-symbols: 0123456789abcdef
+// curius-symbols: 0123456789abcdef
 #include <cstdint>
 __global__ void Kernel_00(int* a)
 {

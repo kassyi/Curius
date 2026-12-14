@@ -1,7 +1,7 @@
 #nullable enable
-using static Kassyi.GSharp.Tools.FuzzDiff.Tests.MetamorphicTestSupport;
+using static Kassyi.Curius.Tools.FuzzDiff.Tests.MetamorphicTestSupport;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// One test per form that a metamorphic rewrite of <see cref="FuzzMetamorphicRewriter"/> must leave unchanged. Each

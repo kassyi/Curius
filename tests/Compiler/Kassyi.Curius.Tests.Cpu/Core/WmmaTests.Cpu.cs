@@ -1,17 +1,17 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 public partial class WmmaTests
 {
     partial void AssertWmmaDialectSource(string source)
     {
-        // The CPU dialect does not implement the operations (GSH0054): each call is a runtime failure
+        // The CPU dialect does not implement the operations (CURI0054): each call is a runtime failure
         const string NotImplemented = " is not implemented by the StandardCppDialect dialect\")";
-        Assert.Contains("__gsharp_unsupported(\"Wmma.Load" + NotImplemented, source);
-        Assert.Contains("__gsharp_unsupported(\"Wmma.Store" + NotImplemented, source);
-        Assert.DoesNotContain("__gsharp_wmma_load", source);
+        Assert.Contains("__curius_unsupported(\"Wmma.Load" + NotImplemented, source);
+        Assert.Contains("__curius_unsupported(\"Wmma.Store" + NotImplemented, source);
+        Assert.DoesNotContain("__curius_wmma_load", source);
     }
 
     [Fact]

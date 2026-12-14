@@ -1,14 +1,14 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class StackLinqChainAnalyzer : DiagnosticAnalyzer
 {
     private const int MaxChainDepth = 50;
 
-    public static string DiagnosticId => GSharpDiagnostics.StackLinqChainTooDeep.Id;
+    public static string DiagnosticId => CuriusDiagnostics.StackLinqChainTooDeep.Id;
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.StackLinqChainTooDeep);
+        ImmutableArray.Create(CuriusDiagnostics.StackLinqChainTooDeep);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -71,7 +71,7 @@ public class StackLinqChainAnalyzer : DiagnosticAnalyzer
 
         if (depth > MaxChainDepth)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.StackLinqChainTooDeep, invocation.GetLocation(), MaxChainDepth);
+            context.ReportDiagnostic(CuriusDiagnostics.StackLinqChainTooDeep, invocation.GetLocation(), MaxChainDepth);
         }
     }
 

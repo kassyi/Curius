@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.HostIntrinsic;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.HostIntrinsic;
 
 // Host code that reads, calls or names a GPU-only member; on the host each one throws GpuOnlyException.
 public static class GpuOnlyHostReferences

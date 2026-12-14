@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// Provides unified, zero-allocation algorithms shared across all <see cref="IGpuBigNumber{TSelf}"/> types.

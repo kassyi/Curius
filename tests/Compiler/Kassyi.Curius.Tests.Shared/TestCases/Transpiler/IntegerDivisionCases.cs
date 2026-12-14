@@ -78,7 +78,7 @@ public static class Divisions
     public static int LengthDivisor(int x, int[] a) => x % a.Length;
 
     // A block dimension is 1 to 1024: neither 0 nor -1
-    public static int LaunchDimensionDivisor(int x) => x % Kassyi.GSharp.Core.BlockDimension.X;
+    public static int LaunchDimensionDivisor(int x) => x % Kassyi.Curius.Core.BlockDimension.X;
 
     // The value writes another variable (y), not the target: the call by reference reads x after the value, which
     // changes nothing

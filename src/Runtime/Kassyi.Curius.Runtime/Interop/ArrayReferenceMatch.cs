@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// Finds the array that a kernel assigned to its <c>ref</c> or <c>out</c> array parameter among the arrays of the
@@ -20,7 +20,7 @@ public static class ArrayReferenceMatch
     /// <param name="argumentLength">The number of elements of the argument.</param>
     /// <param name="elementSize">The size in bytes of one element in the memory the kernel read.</param>
     /// <returns>The offset of <paramref name="value"/>'s first element, or -1.</returns>
-    public static int OffsetIn(GSharpArrayProxy value, IntPtr argumentData, int argumentLength, int elementSize)
+    public static int OffsetIn(CuriusArrayProxy value, IntPtr argumentData, int argumentLength, int elementSize)
     {
         if (value.Data == IntPtr.Zero || argumentData == IntPtr.Zero || elementSize <= 0)
         {
@@ -52,7 +52,7 @@ public static class ArrayReferenceMatch
         if (captureStatus != CUstreamCaptureStatus.None)
         {
             throw new InvalidOperationException(
-                $"G#: kernel '{kernel}' cannot be launched on a stream that is being captured into a CUDA Graph: its " +
+                $"Curius: kernel '{kernel}' cannot be launched on a stream that is being captured into a CUDA Graph: its " +
                 $"ref/out parameter '{parameter}' is read back after the launch. End the capture first.");
         }
     }
@@ -65,7 +65,7 @@ public static class ArrayReferenceMatch
     /// <param name="parameter">The parameter.</param>
     /// <returns>The exception to throw.</returns>
     public static InvalidOperationException NotAnArgument(string kernel, string parameter) =>
-        new($"G#: kernel '{kernel}' assigned to its ref/out parameter '{parameter}' an array that is not one of the " +
+        new($"Curius: kernel '{kernel}' assigned to its ref/out parameter '{parameter}' an array that is not one of the " +
             "launch's arguments; the device cannot create an array for the caller.");
 
     /// <summary>
@@ -78,6 +78,6 @@ public static class ArrayReferenceMatch
     /// <param name="second">The second of the two parameters.</param>
     /// <returns>The exception to throw.</returns>
     public static ArgumentException OneProxyForTwoTypes(string kernel, string first, string second) =>
-        new($"G#: kernel '{kernel}' got one proxy variable for its ref/out parameters '{first}' and '{second}', whose " +
+        new($"Curius: kernel '{kernel}' got one proxy variable for its ref/out parameters '{first}' and '{second}', whose " +
             "types differ; C# cannot pass one variable for both. Pass a separate proxy for each.", second);
 }

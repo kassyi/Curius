@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Reports an <c>AsParallel()</c> aggregate that runs sequentially in each thread (GSH0099, Warning A of #624), with the
+/// Reports an <c>AsParallel()</c> aggregate that runs sequentially in each thread (CURI0099, Warning A of #624), with the
 /// reason <see cref="ParallelAggregatePlanner"/> found, and one whose inputs are the same in the whole grid in a kernel that
-/// is not cooperative, so that every block reads the whole sequence (GSH0100, Warning B). The result is the same either
+/// is not cooperative, so that every block reads the whole sequence (CURI0100, Warning B). The result is the same either
 /// way; only the speed differs. Reported in every dialect, as it tells what CUDA does.
 /// </summary>
 internal sealed class ParallelAggregateRule : ISyntaxValidationRule<InvocationExpressionSyntax>
@@ -11,8 +11,8 @@ internal sealed class ParallelAggregateRule : ISyntaxValidationRule<InvocationEx
     public static readonly ParallelAggregateRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.ParallelAggregateRunsSequentially,
-            GSharpDiagnostics.ParallelAggregateNotCooperative);
+        ImmutableArray.Create(CuriusDiagnostics.ParallelAggregateRunsSequentially,
+            CuriusDiagnostics.ParallelAggregateNotCooperative);
 
     private ParallelAggregateRule()
     {
@@ -52,14 +52,14 @@ internal sealed class ParallelAggregateRule : ISyntaxValidationRule<InvocationEx
         var location = Location.Create(node.SyntaxTree, TextSpan.FromBounds(start, node.Span.End));
         if (plan.Strategy == ParallelAggregateStrategy.PerThread)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.ParallelAggregateRunsSequentially, location,
+            context.ReportDiagnostic(CuriusDiagnostics.ParallelAggregateRunsSequentially, location,
                 $"AsParallel().{symbol.Name}()", ParallelAggregatePlanner.Describe(plan.Fallback));
         }
         else if (plan.Strategy == ParallelAggregateStrategy.Block && plan.IsGridUniform)
         {
-            // [WHY] The Grid strategy needs a grid sync, which only a cooperative launch allows; G# does not choose the
+            // [WHY] The Grid strategy needs a grid sync, which only a cooperative launch allows; Curius does not choose the
             // launch for the user (semantics charter), so it says what the marker would give instead
-            context.ReportDiagnostic(GSharpDiagnostics.ParallelAggregateNotCooperative, location,
+            context.ReportDiagnostic(CuriusDiagnostics.ParallelAggregateNotCooperative, location,
                 context.MethodSymbol.Name, $"AsParallel().{symbol.Name}()");
         }
     }

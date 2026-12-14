@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // Valid C#: N<int> holds arrays of N<int[]>, which holds arrays of N<int[][]>, ...: no constructed type repeats
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

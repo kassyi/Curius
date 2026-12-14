@@ -1,8 +1,8 @@
 using System.Linq;
-using Kassyi.GSharp.Cuda;
+using Kassyi.Curius.Cuda;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Compiler.Generators.Tests;
+namespace Kassyi.Curius.Compiler.Generators.Tests;
 
 /// <summary>
 /// The <c>prelude</c> mode inlines the relative <c>#include "..."</c> directives of <c>Prelude.cu</c> and
@@ -73,7 +73,7 @@ public class PreludeGeneratorTests
 
         Assert.Equal(1, result.ExitCode);
         Assert.Contains($"{scratch.Combine("res", "Prelude.cu")}(2): error : Cannot find the included file 'missing.cuh'", result.StandardError, StringComparison.Ordinal);
-        Assert.False(File.Exists(scratch.Combine("out", "GSharpPreludeResources.g.cs")));
+        Assert.False(File.Exists(scratch.Combine("out", "CuriusPreludeResources.g.cs")));
     }
 
     [Fact]
@@ -161,15 +161,15 @@ public class PreludeGeneratorTests
     public void StackThreadsHeader_GeneratesSeparateConstant_ExcludedFromCppPrelude()
     {
         using var scratch = CreateResources(cuda: "int cu;\n", cpp: "int cpp;\n");
-        scratch.Write("res/Prelude/StackThreads.hpp", "    inline void __gsharp_stack_barrier() {}\n");
+        scratch.Write("res/Prelude/StackThreads.hpp", "    inline void __curius_stack_barrier() {}\n");
 
         var result = RunPrelude(scratch);
 
         Assert.Equal(0, result.ExitCode);
         var (cuda, cpp, cppStackThreads) = ReadPreludes(scratch);
-        Assert.DoesNotContain("__gsharp_stack_barrier", cuda, StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_stack_barrier", cpp, StringComparison.Ordinal);
-        Assert.Equal("inline void __gsharp_stack_barrier() {}\n\n", cppStackThreads);
+        Assert.DoesNotContain("__curius_stack_barrier", cuda, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_stack_barrier", cpp, StringComparison.Ordinal);
+        Assert.Equal("inline void __curius_stack_barrier() {}\n\n", cppStackThreads);
     }
 
     // The export hash covers the stack threads header: a library built with another one is not imported silently
@@ -212,9 +212,9 @@ public class PreludeGeneratorTests
         var major = NvccMinimum.MajorRelease;
         return
             "#if !defined(__CUDACC_VER_MAJOR__)\n" +
-            "#error \"The G# CUDA prelude must be compiled by nvcc (__CUDACC_VER_MAJOR__ is not defined).\"\n" +
+            "#error \"The Curius CUDA prelude must be compiled by nvcc (__CUDACC_VER_MAJOR__ is not defined).\"\n" +
             $"#elif __CUDACC_VER_MAJOR__ < {major}\n" +
-            $"#error \"G# needs the CUDA Toolkit {major}.0 or later " +
+            $"#error \"Curius needs the CUDA Toolkit {major}.0 or later " +
             $"(nvcc __CUDACC_VER_MAJOR__ is below {major}). Install a newer nvcc.\"\n" +
             "#endif\n";
     }
@@ -265,7 +265,7 @@ public class PreludeGeneratorTests
 
     private static Dictionary<string, string> ReadConstants(ScratchDirectory scratch)
     {
-        var root = GeneratorRun.ParseWithoutErrors(File.ReadAllText(scratch.Combine("out", "GSharpPreludeResources.g.cs")));
+        var root = GeneratorRun.ParseWithoutErrors(File.ReadAllText(scratch.Combine("out", "CuriusPreludeResources.g.cs")));
         return root.DescendantNodes()
             .OfType<VariableDeclaratorSyntax>()
             .ToDictionary(

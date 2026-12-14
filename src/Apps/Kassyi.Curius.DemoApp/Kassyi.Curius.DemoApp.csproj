@@ -15,8 +15,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Stdlib\Kassyi.GSharp.Stdlib.GpuMath\Kassyi.GSharp.Stdlib.GpuMath.csproj" />
-    <ProjectReference Include="..\..\Runtime\Kassyi.GSharp.Runtime\Kassyi.GSharp.Runtime.csproj" />
+    <ProjectReference Include="..\..\Stdlib\Kassyi.Curius.Stdlib.GpuMath\Kassyi.Curius.Stdlib.GpuMath.csproj" />
+    <ProjectReference Include="..\..\Runtime\Kassyi.Curius.Runtime\Kassyi.Curius.Runtime.csproj" />
   </ItemGroup>
 
 

@@ -1,6 +1,6 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
-/// <summary>A call to a G# warp reconvergence runtime helper function.</summary>
+/// <summary>A call to a Curius warp reconvergence runtime helper function.</summary>
 /// <param name="function">The runtime helper called.</param>
 /// <param name="shuffle">The warp shuffle kind, or <see cref="WarpShuffleKind.None"/>.</param>
 /// <param name="site">The zero-based warp site index.</param>

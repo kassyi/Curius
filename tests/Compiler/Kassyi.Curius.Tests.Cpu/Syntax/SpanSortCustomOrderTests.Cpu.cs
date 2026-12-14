@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Syntax.SpanSortTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Syntax.SpanSortTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public partial class SpanSortCustomOrderTests
 {
@@ -27,7 +27,7 @@ public partial class SpanSortCustomOrderTests
             () => MemoryExtensions.Sort(expected.AsSpan(), new AlwaysLessComparer())) is ArgumentException;
         Assert.Equal(length > 16, dotNetThrows);
 
-        // mutant: Sort.hpp __gsharp_sort_bad_comparer traps with InvalidOperation
+        // mutant: Sort.hpp __curius_sort_bad_comparer traps with InvalidOperation
         // instead of Argument (wrong exception type)
         var exception = Record.Exception(() => Run(
             managed,
@@ -52,7 +52,7 @@ public partial class SpanSortCustomOrderTests
         int[] data = [2, 99, 1, 0];
         int[] table = [10, 20, 30];
 
-        // mutant: ErrorChannel.hpp __gsharp_trap without the translation inside a comparison
+        // mutant: ErrorChannel.hpp __curius_trap without the translation inside a comparison
         // (ArgumentOutOfRangeException)
         var exception = Record.Exception(() => Run(
             managed,

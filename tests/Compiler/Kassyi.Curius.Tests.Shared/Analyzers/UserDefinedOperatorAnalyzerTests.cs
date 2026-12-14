@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class UserDefinedOperatorAnalyzerTests : TranspilerTestBase
 {
-    private const string UserDefinedOperatorNotSupportedId = "GSH0060";
+    private const string UserDefinedOperatorNotSupportedId = "CURI0060";
     private static readonly GpuKernelAnalyzer s_analyzer = new();
 
     [Fact]

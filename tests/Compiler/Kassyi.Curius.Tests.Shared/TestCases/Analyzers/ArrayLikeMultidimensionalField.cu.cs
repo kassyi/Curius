@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Immutable;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 [SkipSnapshotConsistency("Analyzer test case: StackArrayDiagnosticsTests")]
 public static partial class ArrayLikeMultidimensionalField

@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Local <c>const</c> values read after a barrier or a warp shuffle, on the native CPU path (Tests.Cpu) and on CUDA

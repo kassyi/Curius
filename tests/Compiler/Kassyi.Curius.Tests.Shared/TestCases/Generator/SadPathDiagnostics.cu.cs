@@ -1,11 +1,11 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 namespace TestSpace
 {
     public static partial class ErrorSpecKernel
     {
         [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
         public static int BadKernel()
         {
             string s = "hello";

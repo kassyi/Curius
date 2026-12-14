@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>What a range of the race detector holds, which the text of a report names it by.</summary>
 internal enum RaceRangeKind

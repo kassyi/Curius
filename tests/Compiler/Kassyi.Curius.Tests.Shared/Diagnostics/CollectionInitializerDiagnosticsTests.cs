@@ -1,11 +1,11 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// A collection initializer in GPU code whose <c>Add</c> G# cannot call reports what a written call of the same method
-/// reports (GSH0107), at the element, instead of dropping the element (#1899); an unmarked instance method of a struct
-/// misses <c>[GpuDeviceFunction]</c> (#451). An index initializer of a struct indexer keeps GSH0003: the indexer setter is a member G#
+/// A collection initializer in GPU code whose <c>Add</c> Curius cannot call reports what a written call of the same method
+/// reports (CURI0107), at the element, instead of dropping the element (#1899); an unmarked instance method of a struct
+/// misses <c>[GpuDeviceFunction]</c> (#451). An index initializer of a struct indexer keeps CURI0003: the indexer setter is a member Curius
 /// emits, but an element access of a struct indexer has no C++ form yet (#1033).
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -19,7 +19,7 @@ public class CollectionInitializerDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task UnsupportedAdd_InitializerElement_ReportsGsh0107AtTheElement(string dialect)
+    public async Task UnsupportedAdd_InitializerElement_ReportsCuri0107AtTheElement(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -31,7 +31,7 @@ public class CollectionInitializerDiagnosticsTests
                 (Analyzer, 61, 46, 61, 47),
                 (Analyzer, 62, 47, 62, 48)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnmarkedMethodCalledFromGpuCode.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnmarkedMethodCalledFromGpuCode.Id));
     }
 
     [Theory]
@@ -46,7 +46,7 @@ public class CollectionInitializerDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, "Cpu");
 
         var message = diagnostics
-            .First(d => d.Id == GSharpDiagnostics.UnmarkedMethodCalledFromGpuCode.Id && d.StartLine == line)
+            .First(d => d.Id == CuriusDiagnostics.UnmarkedMethodCalledFromGpuCode.Id && d.StartLine == line)
             .Message;
         Assert.Contains(member, message);
         Assert.Contains(advice, message);
@@ -58,7 +58,7 @@ public class CollectionInitializerDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task IndexInitializerOrBarrierAdd_InitializerElement_ReportsGsh0003(string dialect)
+    public async Task IndexInitializerOrBarrierAdd_InitializerElement_ReportsCuri0003(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -69,7 +69,7 @@ public class CollectionInitializerDiagnosticsTests
                 (Analyzer, 64, 57, 64, 60),
                 (Analyzer, 65, 44, 65, 46)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
     }
 
     // An element that lowering replaces with a temporary (a suspending call, a warp shuffle, a ?: around one) still
@@ -87,22 +87,22 @@ public class CollectionInitializerDiagnosticsTests
 
         Assert.Equal(
             [(Analyzer, 40, 46, 40, 57)],
-            diagnostics.Ranges(GSharpDiagnostics.UnmarkedMethodCalledFromGpuCode.Id));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.InternalCompilerError.Id));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnmarkedMethodCalledFromGpuCode.Id));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.InternalCompilerError.Id));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id));
         Assert.Equal(
-            [($"(40,46): {GSharpDiagnostics.UnmarkedMethodCalledFromGpuCode.Id}", true)],
+            [($"(40,46): {CuriusDiagnostics.UnmarkedMethodCalledFromGpuCode.Id}", true)],
             KernelDiagnostics.FindStatedFailures(run));
     }
 
-    // A generic Add has no instantiation for an element (a written call of one does not build either): GSH0003 at each
+    // A generic Add has no instantiation for an element (a written call of one does not build either): CURI0003 at each
     // element of line 24, which names the generic method
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task GenericAdd_InitializerElement_ReportsGsh0003AtTheElement(string dialect)
+    public async Task GenericAdd_InitializerElement_ReportsCuri0003AtTheElement(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
             "Diagnostics/CollectionInitializerGenericAdd.cs",
@@ -110,6 +110,6 @@ public class CollectionInitializerDiagnosticsTests
 
         Assert.Equal(
             [(Analyzer, 24, 44, 24, 53), (Analyzer, 24, 55, 24, 58)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "whose Add is a generic method"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "whose Add is a generic method"));
     }
 }

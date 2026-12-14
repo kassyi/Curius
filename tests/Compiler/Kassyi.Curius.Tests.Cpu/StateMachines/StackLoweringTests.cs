@@ -4,18 +4,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using VerifyXunit;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// Tier 2 tests for <see cref="AstLoweringPipeline.LowerForStack"/>: the body that the CPU stack models run for a
@@ -119,13 +119,13 @@ public class StackLoweringTests
     {
         string[] stateMachineNames =
         [
-            GSharpInternalNames.StateMachine.State,
-            GSharpInternalNames.StateMachine.Context,
-            GSharpInternalNames.SuspendingCall.Root,
-            GSharpInternalNames.Prelude.WarpRegionEnter,
-            GSharpInternalNames.Prelude.WarpRegionLeave,
-            GSharpInternalNames.Prelude.WarpReconvergeArrive,
-            GSharpInternalNames.Prelude.WarpReconvergePass
+            CuriusInternalNames.StateMachine.State,
+            CuriusInternalNames.StateMachine.Context,
+            CuriusInternalNames.SuspendingCall.Root,
+            CuriusInternalNames.Prelude.WarpRegionEnter,
+            CuriusInternalNames.Prelude.WarpRegionLeave,
+            CuriusInternalNames.Prelude.WarpReconvergeArrive,
+            CuriusInternalNames.Prelude.WarpReconvergePass
         ];
         foreach (var (name, plan) in CreatePlans(source))
         {
@@ -142,7 +142,7 @@ public class StackLoweringTests
             Assert.True(found.Length == 0, $"{name}: {string.Join(", ", found)}");
             Assert.Empty(stack.Body.DescendantNodes().OfType<SwitchStatementSyntax>()
                 .Where(static s => s.Expression is IdentifierNameSyntax { Identifier.ValueText: var v } &&
-                                   v == GSharpInternalNames.StateMachine.State));
+                                   v == CuriusInternalNames.StateMachine.State));
             var highestRegion = RegionCalls(stack.Body, stackForm: true)
                 .Select(static call => call.Region)
                 .DefaultIfEmpty(-1)
@@ -175,12 +175,12 @@ public class StackLoweringTests
                 ? callee
                 : null)
             .Where(static callee => callee is "Mark" ||
-                                    callee == GSharpInternalNames.StackWarp.RegionEnter ||
-                                    callee == GSharpInternalNames.StackWarp.Reconverge)
+                                    callee == CuriusInternalNames.StackWarp.RegionEnter ||
+                                    callee == CuriusInternalNames.StackWarp.Reconverge)
             .ToArray();
 
         Assert.Equal(
-            [GSharpInternalNames.StackWarp.RegionEnter, GSharpInternalNames.StackWarp.Reconverge, "Mark"],
+            [CuriusInternalNames.StackWarp.RegionEnter, CuriusInternalNames.StackWarp.Reconverge, "Mark"],
             calls);
         Assert.Equal(1, stack.RegionCount);
     }
@@ -255,7 +255,7 @@ public class StackLoweringTests
     // The plans of the kernels and the device functions that a state machine lowers, by name, with their stack bodies
     private static (string Name, MethodEmissionPlan Plan)[] CreatePlans(string[] source)
     {
-        var path = RepositoryPaths.Combine(["tests", "Compiler", "Kassyi.GSharp.Tests.Shared", .. source]);
+        var path = RepositoryPaths.Combine(["tests", "Compiler", "Kassyi.Curius.Tests.Shared", .. source]);
         var (compilation, tree) = RoslynTestUtility.GetCallerSourceContext(path);
         var model = compilation.GetSemanticModel(tree);
         return tree.GetRoot()
@@ -279,10 +279,10 @@ public class StackLoweringTests
     private static RegionCall[] RegionCalls(BlockSyntax body, bool stackForm)
     {
         var (enter, leave, end) = stackForm
-            ? (GSharpInternalNames.StackWarp.RegionEnter, GSharpInternalNames.StackWarp.RegionLeave,
-                GSharpInternalNames.StackWarp.Reconverge)
-            : (GSharpInternalNames.Prelude.WarpRegionEnter, GSharpInternalNames.Prelude.WarpRegionLeave,
-                GSharpInternalNames.Prelude.WarpReconvergeArrive);
+            ? (CuriusInternalNames.StackWarp.RegionEnter, CuriusInternalNames.StackWarp.RegionLeave,
+                CuriusInternalNames.StackWarp.Reconverge)
+            : (CuriusInternalNames.Prelude.WarpRegionEnter, CuriusInternalNames.Prelude.WarpRegionLeave,
+                CuriusInternalNames.Prelude.WarpReconvergeArrive);
         var siteIndex = stackForm ? 1 : 2;
         return body.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()

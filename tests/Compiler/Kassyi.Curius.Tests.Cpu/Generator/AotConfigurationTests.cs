@@ -3,10 +3,10 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Xunit;
 using System.Collections.Generic;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 public class AotConfigurationTests
 {
@@ -24,7 +24,7 @@ public class AotConfigurationTests
         var wrapperSource = generatedTrees.First(t => t.FilePath.Contains("MyKernel.g.cs")).ToString();
 
         // The launcher resolves the mangled kernel per context from the fatbin file of the module context
-        Assert.Contains("CudaKernelFunction(\"__gsharp_k_AotTest__MyKernel__Run\"", wrapperSource);
+        Assert.Contains("CudaKernelFunction(\"__curius_k_AotTest__MyKernel__Run\"", wrapperSource);
         Assert.Contains(".GetFatbin);", wrapperSource);
         Assert.Contains(".Resolve()", wrapperSource);
     }
@@ -46,7 +46,7 @@ public class AotConfigurationTests
 
             var (_, _, _) = GeneratorTestRunner.RunGenerator(sourceCode, "Cuda", additionalOptions);
 
-            var expectedArtifact = System.IO.Path.Combine(tempDir, "Kassyi.GSharp.Kernels_MegaTestCompilationBase.g.cu");
+            var expectedArtifact = System.IO.Path.Combine(tempDir, "Kassyi.Curius.Kernels_MegaTestCompilationBase.g.cu");
             Assert.True(System.IO.File.Exists(expectedArtifact),
                 $"Expected plaintext artifact {expectedArtifact} was not generated.");
 
@@ -66,7 +66,7 @@ public class AotConfigurationTests
     [Fact]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.HappyPath)]
-    public void AotConfiguration_GsymFileAndHeader_EmitsMatchingGsymFileAndSourceHashHeader()
+    public void AotConfiguration_CsymFileAndHeader_EmitsMatchingCsymFileAndSourceHashHeader()
     {
         var tempDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), System.IO.Path.GetRandomFileName());
         try
@@ -81,19 +81,19 @@ public class AotConfigurationTests
 
             var (_, _, _) = GeneratorTestRunner.RunGenerator(sourceCode, "Cuda", additionalOptions);
 
-            var cuArtifact = System.IO.Path.Combine(tempDir, "Kassyi.GSharp.Kernels_MegaTestCompilationBase.g.cu");
-            var gsymArtifact = cuArtifact + ".gsym.json";
+            var cuArtifact = System.IO.Path.Combine(tempDir, "Kassyi.Curius.Kernels_MegaTestCompilationBase.g.cu");
+            var csymArtifact = cuArtifact + ".csym.json";
 
             Assert.True(System.IO.File.Exists(cuArtifact), $"Expected cu artifact {cuArtifact} was not generated.");
-            Assert.True(System.IO.File.Exists(gsymArtifact), $"Expected gsym artifact {gsymArtifact} was not generated.");
+            Assert.True(System.IO.File.Exists(csymArtifact), $"Expected csym artifact {csymArtifact} was not generated.");
 
             var cuContent = System.IO.File.ReadAllText(cuArtifact);
-            var gsymContent = System.IO.File.ReadAllText(gsymArtifact);
+            var csymContent = System.IO.File.ReadAllText(csymArtifact);
 
-            Assert.True(Kassyi.GSharp.Naming.GSharpNameEncoding.TryReadSymbolHeaderHash(cuContent, out var headerHash),
+            Assert.True(Kassyi.Curius.Naming.CuriusNameEncoding.TryReadSymbolHeaderHash(cuContent, out var headerHash),
                 "Source header hash not found in .g.cu file.");
 
-            var map = Kassyi.GSharp.Naming.GSharpNameEncoding.ParseSymbolFile(gsymContent, expectedHash: headerHash);
+            var map = Kassyi.Curius.Naming.CuriusNameEncoding.ParseSymbolFile(csymContent, expectedHash: headerHash);
             Assert.NotEmpty(map);
 
             Assert.Contains(map.Keys, key => key.Contains("_h"));

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Walks of a signed expression tree with a stack on the heap instead of the call stack. An expression built in a loop
 // (e = x + e, or a left fold) is as deep as the loop along either operand; a walk that recursed once per level would

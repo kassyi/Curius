@@ -1,24 +1,24 @@
 #nullable enable
-global using Kassyi.GSharp.Runtime.Aot;
+global using Kassyi.Curius.Runtime.Aot;
 using System.Collections.Immutable;
 using System.Reflection;
 using System.Runtime.Loader;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Compiler.Marshaling
+namespace Kassyi.Curius.Compiler.Marshaling
 {
     internal static class AotModuleNames
     {
-        // The escaping of the compiler's AotModuleNames.GetArtifactFileStem (GSharpNameEncoding.EscapeName)
+        // The escaping of the compiler's AotModuleNames.GetArtifactFileStem (CuriusNameEncoding.EscapeName)
         public static string GetArtifactFileStem(string name)
         {
-            var stem = "Kassyi.GSharp.Kernels_";
+            var stem = "Kassyi.Curius.Kernels_";
             for (int i = 0; i < name.Length; i++)
             {
                 char c = name[i];
@@ -44,7 +44,7 @@ namespace Kassyi.GSharp.Compiler.Marshaling
     }
 }
 
-namespace Kassyi.GSharp.Tests.Shared.Differential
+namespace Kassyi.Curius.Tests.Shared.Differential
 {
     public static class KnownDivergences
     {
@@ -52,7 +52,7 @@ namespace Kassyi.GSharp.Tests.Shared.Differential
     }
 }
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests
 {
     /// <summary>
     /// Shared Roslyn compilation, analyzer/generator driver, and delegate execution helpers for <c>tools/fuzz-diff</c> tests.
@@ -80,9 +80,9 @@ namespace Kassyi.GSharp.Tools.FuzzDiff.Tests
                 #nullable enable
                 #pragma warning disable CS0162, CS0219, CS1717, CS1718
                 using System;
-                using Kassyi.GSharp.Core;
+                using Kassyi.Curius.Core;
 
-                namespace Kassyi.GSharp.Tests.Shared.Differential;
+                namespace Kassyi.Curius.Tests.Shared.Differential;
                 """);
             writer.AppendLine();
             ScalarFuzzGenerator.AppendEnumDeclarations(writer);
@@ -239,13 +239,13 @@ namespace Kassyi.GSharp.Tools.FuzzDiff.Tests
             {
                 switch (key)
                 {
-                    case "build_property.GSharpTargetDialect":
+                    case "build_property.CuriusTargetDialect":
                         value = dialect;
                         return true;
-                    case "build_property.GSharpExportDeviceCode":
+                    case "build_property.CuriusExportDeviceCode":
                         value = "false";
                         return true;
-                    case "build_property.GSharpGenerateSnapshotTestCases":
+                    case "build_property.CuriusGenerateSnapshotTestCases":
                         value = "false";
                         return true;
                     default:

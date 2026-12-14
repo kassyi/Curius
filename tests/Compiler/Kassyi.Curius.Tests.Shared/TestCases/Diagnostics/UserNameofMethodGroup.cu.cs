@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // A method named nameof is an ordinary call (legal C#): a method group in its argument is checked like any other
 public static partial class UserNameofMethodGroupKernels

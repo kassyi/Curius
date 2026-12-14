@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The entry point of the device struct definitions: writes the definition of one struct
@@ -94,7 +94,7 @@ internal static class StructTranspiler
     /// <remarks>
     /// [WHY] A consumer imports the struct's record alone; the structs that its text names must come from records as
     /// well (the library's own structs) or from the record's text (the structs that no record holds, such as the
-    /// Kassyi.GSharp.Core vector types; see <c>DeviceExportEmitter.CreateStructRecords</c>).
+    /// Kassyi.Curius.Core vector types; see <c>DeviceExportEmitter.CreateStructRecords</c>).
     /// </remarks>
     public static StructSourceCollector RenderStandalone(INamedTypeSymbol type, SemanticModel semanticModel,
         ITranspilerDialect dialect, Action<TranspileFailure> reportFailure)
@@ -115,7 +115,7 @@ internal static class StructTranspiler
         }
 
         // Each struct keeps its own failures: a struct that the text names and cannot be emitted (a host type) marks its
-        // own record failed, which the consumer reports at the use (GSH0089), not the struct that names it
+        // own record failed, which the consumer reports at the use (CURI0089), not the struct that names it
         using var writer = new SourceWriter();
         context.Emitter.Writer = writer;
         WriteDiscoveredDefinitions(ref context, collector);
@@ -155,7 +155,7 @@ internal static class StructTranspiler
         catch (Exception exception) when (isolate && exception is not OperationCanceledException)
         {
             // [WHY] Not swallowed: the part is failed and its record keeps the message (InternalError), which a consumer
-            // that uses the struct states in GSH0089; a struct that no device code of the library uses does not stop the
+            // that uses the struct states in CURI0089; a struct that no device code of the library uses does not stop the
             // library's build
             failure.Mark();
             internalError = PartFailure.Describe(exception);

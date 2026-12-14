@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 // The auto result array of a value-returning kernel (TestCases/Transpiler/Emission/SignatureShapeKernels.cu.cs)
 public partial class EmissionShapeTests
 {
     // The CUDA launcher copies the auto result back with the size it checked when it allocated the device buffer
-    // (checked(__gsharp_auto_result.Length * sizeof(T))), not with a product computed again without the check (#889
+    // (checked(__curius_auto_result.Length * sizeof(T))), not with a product computed again without the check (#889
     // review)
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -16,18 +16,18 @@ public partial class EmissionShapeTests
         var launcher = LauncherFrom(generated, start);
 
         Assert.Contains(
-            "int __gsharp_auto_result_size = checked(__gsharp_auto_result.Length * sizeof(global::System.Int32));",
+            "int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(global::System.Int32));",
             launcher,
             StringComparison.Ordinal
         );
         Assert.Contains(
-            "if (__gsharp_auto_result_size > 0 && d___gsharp_auto_result != global::System.IntPtr.Zero)",
+            "if (__curius_auto_result_size > 0 && d___curius_auto_result != global::System.IntPtr.Zero)",
             launcher,
             StringComparison.Ordinal
         );
-        Assert.DoesNotContain("int size = __gsharp_auto_result.Length", launcher, StringComparison.Ordinal);
+        Assert.DoesNotContain("int size = __curius_auto_result.Length", launcher, StringComparison.Ordinal);
         Assert.Contains(
-            "fixed (global::System.Int32* p___gsharp_auto_result = __gsharp_auto_result)",
+            "fixed (global::System.Int32* p___curius_auto_result = __curius_auto_result)",
             launcher,
             StringComparison.Ordinal
         );

@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public static partial class FormOps
 {
@@ -56,7 +56,7 @@ public struct FormValue
 
 public static partial class OperatorMacroUnsupportedFormKernels
 {
-    // GSH0003: c += a + b would call Add(c, a, b), which computes c = a + b; c += a has no call to expand into
+    // CURI0003: c += a + b would call Add(c, a, b), which computes c = a + b; c += a has no call to expand into
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void CompoundAssignmentKernel(uint[] left, uint[] right, uint[] output)
@@ -68,7 +68,7 @@ public static partial class OperatorMacroUnsupportedFormKernels
         c += a;
     }
 
-    // GSH0003: ++ assigns its operand
+    // CURI0003: ++ assigns its operand
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void IncrementKernel(uint[] input, uint[] output)
@@ -78,7 +78,7 @@ public static partial class OperatorMacroUnsupportedFormKernels
         r = ++x;
     }
 
-    // GSH0003: + on FormValue? is the lifted form of the operator macro
+    // CURI0003: + on FormValue? is the lifted form of the operator macro
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void LiftedOperatorKernel(uint[] output)
@@ -90,7 +90,7 @@ public static partial class OperatorMacroUnsupportedFormKernels
         output[0] = z.Value;
     }
 
-    // GSH0003: FormOps.Mul is generic, so it is not a candidate
+    // CURI0003: FormOps.Mul is generic, so it is not a candidate
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void GenericTargetKernel(uint[] left, uint[] right, uint[] output)
@@ -101,7 +101,7 @@ public static partial class OperatorMacroUnsupportedFormKernels
         c = a * b;
     }
 
-    // GSH0003: c has no storage for the target to write into (#711: the managed expansion would not compile)
+    // CURI0003: c has no storage for the target to write into (#711: the managed expansion would not compile)
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void UnassignedTargetKernel(uint[] left, uint[] right)
@@ -112,7 +112,7 @@ public static partial class OperatorMacroUnsupportedFormKernels
         c = a + b;
     }
 
-    // GSH0003: an out parameter is not assigned before its first assignment either
+    // CURI0003: an out parameter is not assigned before its first assignment either
     [GpuDeviceFunction]
     public static void AddInto(out FormValue result, FormValue left, FormValue right)
     {
@@ -145,7 +145,7 @@ public struct FormHolder
 
 public static partial class OperatorMacroTargetAssignmentKernels
 {
-    // No GSH0003: the target method assigns its out result
+    // No CURI0003: the target method assigns its out result
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void OutResultKernel(uint[] output)
@@ -156,14 +156,14 @@ public static partial class OperatorMacroTargetAssignmentKernels
         output[0] = c.Value;
     }
 
-    // No GSH0003: an out parameter that the target method assigns
+    // No CURI0003: an out parameter that the target method assigns
     [GpuDeviceFunction]
     public static void SumInto(out FormOutValue result, FormOutValue left)
     {
         result = left + left;
     }
 
-    // No GSH0003: the local function assigns a local that the method assigned (not where declared) before calling it
+    // No CURI0003: the local function assigns a local that the method assigned (not where declared) before calling it
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void LocalFunctionKernel(uint[] output)
@@ -179,7 +179,7 @@ public static partial class OperatorMacroTargetAssignmentKernels
         output[0] = c.Value;
     }
 
-    // No GSH0003: both branches assign the target
+    // No CURI0003: both branches assign the target
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void BranchesKernel(uint[] input, uint[] output)
@@ -199,7 +199,7 @@ public static partial class OperatorMacroTargetAssignmentKernels
         output[0] = c.Value;
     }
 
-    // GSH0003: a field of a struct local that is not fully assigned has no storage either
+    // CURI0003: a field of a struct local that is not fully assigned has no storage either
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void PartlyAssignedStructKernel(uint[] output)
@@ -248,7 +248,7 @@ public struct FormPropertyHolder
 
 public static partial class OperatorMacroContextAssignmentKernels
 {
-    // GSH0003: the context is passed to the target as it is, so it needs a value first (#711: the managed expansion
+    // CURI0003: the context is passed to the target as it is, so it needs a value first (#711: the managed expansion
     // would not compile)
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
@@ -260,7 +260,7 @@ public static partial class OperatorMacroContextAssignmentKernels
         output[0] = z.Value;
     }
 
-    // GSH0003: the same in a device function, with an inner operator macro that takes the context too
+    // CURI0003: the same in a device function, with an inner operator macro that takes the context too
     [GpuDeviceFunction]
     public static uint UnassignedNestedContext(FormCtxValue x)
     {
@@ -270,7 +270,7 @@ public static partial class OperatorMacroContextAssignmentKernels
         return z.Value;
     }
 
-    // No GSH0003: the context is assigned before
+    // No CURI0003: the context is assigned before
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void AssignedContextKernel(uint[] output)
@@ -282,7 +282,7 @@ public static partial class OperatorMacroContextAssignmentKernels
         output[0] = z.Value;
     }
 
-    // GSH0003: a property with accessors of its own has no storage that the target can write into
+    // CURI0003: a property with accessors of its own has no storage that the target can write into
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void ComputedPropertyTargetKernel(uint[] output)

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// The location <see cref="IrSpillStep.Node"/> is evaluated once for its checks (a null array, an index out of range)

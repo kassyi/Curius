@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// A failed C# check stops the thread where it fails, on every path: nothing that the thread would write after the

@@ -3,13 +3,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Cpu.Generator;
+namespace Kassyi.Curius.Tests.Cpu.Generator;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -59,7 +59,7 @@ public class StateMachineFallbackGeneratorTests
     public void StateMachineFallbacks_ZeroFallbackCompilation_EmitsNoFile()
     {
         const string Source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ZeroFallbackCases;
 
@@ -333,7 +333,7 @@ public class StateMachineFallbackGeneratorTests
             StringComparison.Ordinal);
 
         const string DirectSource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace DirectReasonCases;
 
@@ -422,7 +422,7 @@ public class StateMachineFallbackGeneratorTests
                 $"Lines out of order at {i}: '{commentLines[i - 1]}' before '{commentLines[i]}'.");
         }
 
-        // Verify parity between comment lines and GSharpStateMachineFallbacks.Source
+        // Verify parity between comment lines and CuriusStateMachineFallbacks.Source
         var compilation = s_casesCompilation.Value;
         var driver = CSharpGeneratorDriver.Create(
                 generators: [new GpuKernelGenerator().AsSourceGenerator()],
@@ -430,8 +430,8 @@ public class StateMachineFallbackGeneratorTests
                 parseOptions: new CSharpParseOptions(LanguageVersion.Preview),
                 optionsProvider: new TestAnalyzerConfigOptionsProvider("Cpu", new Dictionary<string, string>
                 {
-                    ["build_property.GSharpNativeBarrierModel"] = "Stack",
-                    ["build_property.GSharpManagedBarrierModel"] = "Stack"
+                    ["build_property.CuriusNativeBarrierModel"] = "Stack",
+                    ["build_property.CuriusManagedBarrierModel"] = "Stack"
                 }))
             .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
         _ = driver;
@@ -506,7 +506,7 @@ public class StateMachineFallbackGeneratorTests
     {
         var library = DeviceLibraryBuilder.Build(
             "XasmLib",
-            new Dictionary<string, string> { ["build_property.GSharpExportDeviceCode"] = "false" },
+            new Dictionary<string, string> { ["build_property.CuriusExportDeviceCode"] = "false" },
             RoslynTestUtility.ReadTestCase("Diagnostics/CrossAssembly/Library.cs"),
             HandWrittenExportRecords.Read("Diagnostics/CrossAssembly/HandWrittenSuspendingRecord.cs"));
         return DeviceLibraryBuilder.CreateConsumer(
@@ -517,7 +517,7 @@ public class StateMachineFallbackGeneratorTests
     private static Compilation CreateManagedImportedConsumerCompilation()
     {
         const string LibrarySource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ImportedManagedLib;
 
@@ -553,7 +553,7 @@ public class StateMachineFallbackGeneratorTests
             """;
 
         const string ConsumerSource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
             using ImportedManagedLib;
 
             namespace ConsumerApp;
@@ -600,7 +600,7 @@ public class StateMachineFallbackGeneratorTests
         const string Shuffle = "        v = Warp.ShuffleXorSync(0xFFFFFFFFu, v, 1);\n";
         var shuffles = string.Concat(Enumerable.Repeat(Shuffle, WarpFrameLayout.MaxSize));
         var source = $$"""
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace WarpLimitCases;
 
@@ -627,12 +627,12 @@ public class StateMachineFallbackGeneratorTests
         var options = new Dictionary<string, string>();
         if (nativeModel is not null)
         {
-            options["build_property.GSharpNativeBarrierModel"] = nativeModel;
+            options["build_property.CuriusNativeBarrierModel"] = nativeModel;
         }
 
         if (managedModel is not null)
         {
-            options["build_property.GSharpManagedBarrierModel"] = managedModel;
+            options["build_property.CuriusManagedBarrierModel"] = managedModel;
         }
 
         var (driver, _, diagnostics) = GeneratorTestRunner.RunGenerator(
@@ -657,5 +657,5 @@ public class StateMachineFallbackGeneratorTests
     }
 
     private static string ReadCase(params string[] parts) =>
-        File.ReadAllText(RepositoryPaths.Combine(["tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", .. parts]));
+        File.ReadAllText(RepositoryPaths.Combine(["tests", "Compiler", "Kassyi.Curius.Tests.Cpu", .. parts]));
 }

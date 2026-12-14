@@ -1,10 +1,10 @@
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Helpers;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Transpiler;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Verifies the accessibilities that the host model plans for the generated members of a kernel class (#1284): the

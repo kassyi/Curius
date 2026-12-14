@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class GpuRadixConverterTests : IDisposable
@@ -9,7 +9,7 @@ public class GpuRadixConverterTests : IDisposable
     public GpuRadixConverterTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Context => _testWorkspace.Workspace;

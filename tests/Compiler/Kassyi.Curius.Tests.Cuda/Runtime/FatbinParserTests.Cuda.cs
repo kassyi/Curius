@@ -1,28 +1,28 @@
 #nullable enable
 using System;
 using System.IO;
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public partial class FatbinParserTests
 {
     [SkippableTheory]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("Kassyi.GSharp.Tests.Cuda")]
-    [InlineData("Kassyi.GSharp.Stdlib.GpuMath")]
+    [InlineData("Kassyi.Curius.Tests.Cuda")]
+    [InlineData("Kassyi.Curius.Stdlib.GpuMath")]
     public void BuiltFatbin_DefaultArchitectures_HoldsSass86AndPtx86(string moduleName)
     {
-        var fileName = Kassyi.GSharp.Compiler.Marshaling.AotModuleNames.GetArtifactFileStem(moduleName) + ".gfatbin";
-        // The default GSharpTargetArchitectures keeps the sm_86 SASS and adds compute_86 PTX, so that GPUs newer than
+        var fileName = Kassyi.Curius.Compiler.Marshaling.AotModuleNames.GetArtifactFileStem(moduleName) + ".cfatbin";
+        // The default CuriusTargetArchitectures keeps the sm_86 SASS and adds compute_86 PTX, so that GPUs newer than
         // the 8.x family JIT-compile the module instead of failing to load it.
-        // The build skips the fatbins only without nvcc or with GSHARP_TEST_NO_CUDA=1; otherwise a missing file is a
+        // The build skips the fatbins only without nvcc or with CURIUS_TEST_NO_CUDA=1; otherwise a missing file is a
         // failure
         Skip.If(
-            Environment.GetEnvironmentVariable("GSHARP_TEST_NO_CUDA") == "1",
-            "GSHARP_TEST_NO_CUDA=1 skips the fatbins."
+            Environment.GetEnvironmentVariable("CURIUS_TEST_NO_CUDA") == "1",
+            "CURIUS_TEST_NO_CUDA=1 skips the fatbins."
         );
         Skip.IfNot(IsNvccOnPath(), "nvcc is not on PATH, so the build skipped the fatbins.");
         var path = Path.Combine(AppContext.BaseDirectory, fileName);

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
 /// A kernel item for partition planning.

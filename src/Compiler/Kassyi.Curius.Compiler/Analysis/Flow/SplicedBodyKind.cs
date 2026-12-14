@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>Why a body is spliced into a <see cref="SplicedFlowGraph"/> where it is.</summary>
 internal enum SplicedBodyKind

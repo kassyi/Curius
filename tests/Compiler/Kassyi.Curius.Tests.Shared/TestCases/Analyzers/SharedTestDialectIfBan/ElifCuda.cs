@@ -1,5 +1,5 @@
 #if DEBUG
 public class C {}
-#elif GSHARP_CUDA
+#elif CURIUS_CUDA
 public class D {}
 #endif

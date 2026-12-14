@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 // The launches of the tableless row, transpose and fused middle passes. A row or fused middle launch works on the three
 // primes at once: the grid has three rows and the blocks of row Y transform the buffer of prime Y + 1. A transpose is

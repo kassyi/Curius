@@ -1,9 +1,9 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Compiler.NativeApi;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Compiler.NativeApi;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Checks that every binding of <c>cuda_driver_api.yml</c> calls the driver symbol whose parameters it declares.
@@ -13,9 +13,9 @@ namespace Kassyi.GSharp.Tests.Shared.Runtime;
 /// symbol is still exported, but it is the legacy entry point: it takes 32-bit sizes, an older descriptor or fewer
 /// parameters, and on a context created through the current API it can fail with <c>CUDA_ERROR_INVALID_CONTEXT</c>.
 /// A binding without <c>entryPoint</c> binds its own name, so a name that <c>cuda.h</c> redirects must name the
-/// versioned symbol. The scan of <c>cuda.h</c> reads the header from <c>GSHARP_CUDA_INCLUDE_DIR</c>, the CUDA toolkit
+/// versioned symbol. The scan of <c>cuda.h</c> reads the header from <c>CURIUS_CUDA_INCLUDE_DIR</c>, the CUDA toolkit
 /// (<c>CUDA_PATH</c>) or <c>/usr/local/cuda</c>. CI has no toolkit and fetches the header alone into
-/// <c>GSHARP_CUDA_INCLUDE_DIR</c>, so with <c>CI=true</c> a missing header fails the scan instead of skipping it.
+/// <c>CURIUS_CUDA_INCLUDE_DIR</c>, so with <c>CI=true</c> a missing header fails the scan instead of skipping it.
 /// </remarks>
 public class CudaDriverApiEntryPointTests
 {
@@ -29,7 +29,7 @@ public class CudaDriverApiEntryPointTests
     public void DriverApiYaml_NamesRedirectedByCudaHeader_BindTheVersionedSymbol()
     {
         var header = FindCudaHeader();
-        const string NotFound = "cuda.h was not found under GSHARP_CUDA_INCLUDE_DIR, CUDA_PATH or /usr/local/cuda.";
+        const string NotFound = "cuda.h was not found under CURIUS_CUDA_INCLUDE_DIR, CUDA_PATH or /usr/local/cuda.";
         if (header is null && IsContinuousIntegration())
         {
             Assert.Fail($"{NotFound} CI fetches the header, so the scan must run.");
@@ -170,7 +170,7 @@ public class CudaDriverApiEntryPointTests
         var cudaPath = Environment.GetEnvironmentVariable("CUDA_PATH");
         var includeDirectories = new[]
         {
-            Environment.GetEnvironmentVariable("GSHARP_CUDA_INCLUDE_DIR"),
+            Environment.GetEnvironmentVariable("CURIUS_CUDA_INCLUDE_DIR"),
             string.IsNullOrEmpty(cudaPath) ? null : Path.Combine(cudaPath, "include"),
             "/usr/local/cuda/include",
         };

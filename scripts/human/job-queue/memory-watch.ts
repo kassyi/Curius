@@ -110,7 +110,7 @@ export class MemoryWatch {
     return this.sampler?.running ?? false;
   }
 
-  /** Loads the holders and starts the sampler: Windows only, not with GSHARP_JOB_QUEUE_MEMORY_WATCH=0 or --no-memory-watch. */
+  /** Loads the holders and starts the sampler: Windows only, not with CURIUS_JOB_QUEUE_MEMORY_WATCH=0 or --no-memory-watch. */
   async start(): Promise<void> {
     const { options } = this;
     if (

@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// The function (<c>CUfunction</c>) of one kernel of an AOT fatbin module, resolved in the CUDA context that is current
@@ -29,7 +29,7 @@ public sealed class CudaKernelFunction(string kernelName, Func<byte[]> fatbin)
     private Resolved? _last;
     private int _resolveCount;
 
-    /// <summary>The number of times <see cref="Resolve(ReadOnlySpan{GSharpErrorSite})"/> was called.</summary>
+    /// <summary>The number of times <see cref="Resolve(ReadOnlySpan{CuriusErrorSite})"/> was called.</summary>
     internal int ResolveCount => Volatile.Read(ref _resolveCount);
 
     /// <summary>
@@ -44,7 +44,7 @@ public sealed class CudaKernelFunction(string kernelName, Func<byte[]> fatbin)
     /// </summary>
     /// <param name="errorSites">The device error sites of the module, registered when the function is resolved.</param>
     /// <returns>The <c>CUfunction</c> handle of the kernel in the current context.</returns>
-    public IntPtr Resolve(ReadOnlySpan<GSharpErrorSite> errorSites)
+    public IntPtr Resolve(ReadOnlySpan<CuriusErrorSite> errorSites)
     {
         Interlocked.Increment(ref _resolveCount);
         // Read before resolving: a Shutdown during the resolution leaves an older number, so the next launch

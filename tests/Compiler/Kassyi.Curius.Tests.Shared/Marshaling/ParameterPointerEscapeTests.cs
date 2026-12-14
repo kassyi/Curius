@@ -1,11 +1,11 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Semantics;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Unit tests for <see cref="ParameterPointerEscape"/>: which parameters of a kernel the kernel can reach other than by
@@ -25,7 +25,7 @@ public class ParameterPointerEscapeTests
     private static bool Escapes(string method)
     {
         var compilation = RoslynTestUtility.CreateCompilation(s_source, s_partialSource);
-        var type = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
+        var type = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
         Assert.NotNull(type);
         var symbol = type.GetMembers(method).OfType<IMethodSymbol>().Single();
         var model = compilation.GetSemanticModel(symbol.DeclaringSyntaxReferences.Single().SyntaxTree);
@@ -91,7 +91,7 @@ public class ParameterPointerEscapeTests
     public void Escapes_SymbolOfTheImplementingPart_DecidedByItsBody(string method, bool escapes)
     {
         var compilation = RoslynTestUtility.CreateCompilation(s_source, s_partialSource);
-        var type = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
+        var type = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
         Assert.NotNull(type);
         var implementation = type.GetMembers(method).OfType<IMethodSymbol>().Single().PartialImplementationPart;
         Assert.NotNull(implementation);
@@ -105,7 +105,7 @@ public class ParameterPointerEscapeTests
     public void Escapes_WithoutASemanticModel_IsTrue()
     {
         var compilation = RoslynTestUtility.CreateCompilation(s_source);
-        var type = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
+        var type = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
         Assert.NotNull(type);
         var symbol = type.GetMembers("ElementRead").OfType<IMethodSymbol>().Single();
 
@@ -120,7 +120,7 @@ public class ParameterPointerEscapeTests
     public void Classify_WithASemanticModel_PlansTheRaceRangeAndTheEscape(string method, bool escapes)
     {
         var compilation = RoslynTestUtility.CreateCompilation(s_source);
-        var type = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
+        var type = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Shared.TestCases.Marshaling.PointerEscapeCases");
         Assert.NotNull(type);
         var symbol = type.GetMembers(method).OfType<IMethodSymbol>().Single();
         var model = compilation.GetSemanticModel(symbol.DeclaringSyntaxReferences.Single().SyntaxTree);

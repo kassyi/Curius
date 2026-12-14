@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Reports each way that a <c>SharedMemory&lt;T&gt;</c> can come to exist without an element count (GSH0003): the
+/// Reports each way that a <c>SharedMemory&lt;T&gt;</c> can come to exist without an element count (CURI0003): the
 /// <c>default</c> of it, a local declared without an initializer, a struct local that holds one and is <c>default</c>
 /// or <c>new T()</c> with no assignment, and a call of a generic method that uses <c>default</c> of a type
 /// parameter which the call instantiates with it. Shared memory has no size until it is declared with an element
@@ -25,7 +25,7 @@ internal sealed class SharedMemoryWithoutCountRule :
     public static readonly SharedMemoryWithoutCountRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.UnsupportedSyntax);
+        ImmutableArray.Create(CuriusDiagnostics.UnsupportedSyntax);
 
     private SharedMemoryWithoutCountRule()
     {
@@ -55,7 +55,7 @@ internal sealed class SharedMemoryWithoutCountRule :
             if (node.Initializer == null)
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.UnsupportedSyntax,
+                    CuriusDiagnostics.UnsupportedSyntax,
                     node,
                     GpuCodeConstraints.SharedMemoryLocalWithoutInitializer);
             }
@@ -69,7 +69,7 @@ internal sealed class SharedMemoryWithoutCountRule :
             !IsAssignedOrShared(node, local, context.SemanticModel))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UnsupportedSyntax,
+                CuriusDiagnostics.UnsupportedSyntax,
                 value,
                 GpuCodeConstraints.SharedMemoryHolderWithoutMemory);
         }
@@ -93,7 +93,7 @@ internal sealed class SharedMemoryWithoutCountRule :
         if (usesDefaultOfTypeParameter)
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UnsupportedSyntax,
+                CuriusDiagnostics.UnsupportedSyntax,
                 node,
                 GpuCodeConstraints.SharedMemoryGenericDefault);
         }
@@ -105,7 +105,7 @@ internal sealed class SharedMemoryWithoutCountRule :
         if (context.SemanticModel.GetTypeSymbol(node).IsSharedMemoryType())
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UnsupportedSyntax,
+                CuriusDiagnostics.UnsupportedSyntax,
                 node,
                 GpuCodeConstraints.SharedMemoryWithoutCount);
         }

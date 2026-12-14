@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public class DelegateClassBase
 {
@@ -11,7 +11,7 @@ public class DelegateClassDerived : DelegateClassBase
 {
 }
 
-// GSH0003: a class in the type arguments of a delegate type (a class has no device representation)
+// CURI0003: a class in the type arguments of a delegate type (a class has no device representation)
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class DelegateClassTypeArgumentKernels
 {

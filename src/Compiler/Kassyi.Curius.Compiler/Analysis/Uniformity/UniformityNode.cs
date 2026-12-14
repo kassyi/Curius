@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>What <see cref="UniformityRecorder"/> records for one node of a <see cref="SplicedFlowGraph"/>.</summary>
 internal sealed class UniformityNode

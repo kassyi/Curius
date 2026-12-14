@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath;
+namespace Kassyi.Curius.Stdlib.GpuMath;
 
 /// <summary>
 /// Counts the launches of one operation by the path that ran them, one block or the whole grid, which the tests read

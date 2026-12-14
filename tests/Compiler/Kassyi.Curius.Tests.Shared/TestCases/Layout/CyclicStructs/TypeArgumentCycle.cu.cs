@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // A<T> holds B<A<A<T>>>, whose field is A<A<T>> (CS0523): the cycle runs through the type argument of another struct
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

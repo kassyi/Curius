@@ -1,13 +1,13 @@
 'use strict';
 
-// Hook rule, test-project lookup, and full real-config integration checks for the Henicos repository plugin.
+// Hook rule, test-project lookup, and full real-config integration checks for the Curius repository plugin.
 //
 // Usage: invoked by `node scripts/agent/check-queued-command.js --self-test`.
 
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const henicosPlugin = require('./hook-rules.js');
+const curiusPlugin = require('./hook-rules.js');
 
 const Root = path.resolve(__dirname, '..', '..', '..');
 const Queue = 'node scripts/human/job-queue.js run ';
@@ -17,7 +17,7 @@ function queueOptions(rewritten) {
 }
 
 function checkTestProjectGuards(assert) {
-  const { testGpu } = henicosPlugin.api;
+  const { testGpu } = curiusPlugin.api;
   const base = {
     list: () => [{ name: 'G' }],
     readErrorMessage: (_root, error) => `could not read tests: ${error.message}`,
@@ -53,7 +53,7 @@ function checkRealConfigIntegration(assert, createEngine) {
   const { defaultMessages, queuedText } = require('../../../scripts/agent/check-queued-command/queue-rewrite.js');
 
   // The wording of this plugin, not the engine's neutral default, is what the agents read
-  assert.strictEqual(denialText(['dotnet build']), henicosPlugin.messages.denialText(['dotnet build']));
+  assert.strictEqual(denialText(['dotnet build']), curiusPlugin.messages.denialText(['dotnet build']));
   assert.ok(denialText(['dotnet build']).includes('(uses the GPU; replaces gpu-lock.js)'), 'repository wording');
   assert.ok(
     denialText(['dotnet build']).includes('--gpu-exclusive') &&
@@ -84,7 +84,7 @@ function checkRealConfigIntegration(assert, createEngine) {
     'ncu dotnet test',
   ];
   for (const command of denied) {
-    assert.notDeepStrictEqual(check(command), [], `henicos real config should deny: ${command}`);
+    assert.notDeepStrictEqual(check(command), [], `curius real config should deny: ${command}`);
   }
 
   const allowed = [
@@ -113,7 +113,7 @@ function checkRealConfigIntegration(assert, createEngine) {
     'valgrind dnx dotnet-stryker',
   ];
   for (const command of allowed) {
-    assert.deepStrictEqual(check(command), [], `henicos real config should allow: ${command}`);
+    assert.deepStrictEqual(check(command), [], `curius real config should allow: ${command}`);
   }
 
   // checkGeneratedForms: test-stability across all 50 non-compute-sanitizer templates + compute-sanitizer across all 7
@@ -194,7 +194,7 @@ function checkRealConfigIntegration(assert, createEngine) {
     'dotnet build',
     'dotnet test tests/X.csproj --filter "A|B"',
     'dotnet -d build -p:Foo="a b"',
-    'msbuild Henicos.slnx',
+    'msbuild Curius.slnx',
     'just -f justfile test-category Runtime',
     testStability,
   ]) {
@@ -211,7 +211,7 @@ function checkRealConfigIntegration(assert, createEngine) {
     'compute-sanitizer around a self-queueing recipe passes',
   );
 
-  // checkDetailedReasons for henicos nodeScripts
+  // checkDetailedReasons for curius nodeScripts
   assert.deepStrictEqual(checkDetailed('node scripts/human/test-sanitized.js', 'bash'), [
     { tool: 'node-script', verb: 'test-sanitized.js', text: 'test-sanitized.js' },
   ]);
@@ -225,31 +225,31 @@ function checkRealConfigIntegration(assert, createEngine) {
   // All 17 rewritten cases from self-test-rewrite.js; a --gpu test part outside the share language (a project path
   // without tests/, a chain, a bare filter) is queued with --gpu-exclusive, since run --gpu would refuse it
   const rewritten = [
-    ['Bash', 'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu --no-build', false, []],
-    ['Bash', 'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda/Kassyi.GSharp.Tests.Cuda.csproj', true, []],
-    ['Bash', 'dotnet build Henicos.slnx -nodeReuse:false', false, []],
-    ['Bash', 'dotnet build X && dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu --no-build', false, []],
-    ['Bash', 'dotnet build Kassyi.GSharp.Tests.Cuda && dotnet test Kassyi.GSharp.Tests.Cuda', false, ['--gpu-exclusive']],
-    ['Bash', 'cd x && dotnet build A && dotnet test Kassyi.GSharp.Tests.Cuda --no-build', false, ['--gpu-exclusive']],
-    ['Bash', 'dotnet test Kassyi.GSharp.Tests.Cuda --no-build && dotnet build A', false, ['--gpu-exclusive']],
-    ['Bash', 'cd x && dotnet test ../Kassyi.GSharp.Tests.Cpu && dotnet test Kassyi.GSharp.Tests.Cuda', false, ['--gpu-exclusive']],
-    ['Bash', `dotnet test Kassyi.GSharp.Tests.Cpu --filter "A|B" -p:X='it'"'"'s' > tmp/log.txt 2>&1`, false, []],
-    ['Bash', 'DiffEngine_Disabled=true dotnet test Kassyi.GSharp.Tests.Cpu', false, []],
-    ['Bash', 'dotnet test Kassyi.GSharp.Tests.Cpu --filter FullyQualifiedName~Kassyi.GSharp.Tests.Cuda.X', false, []],
-    ['PowerShell', `dotnet test Kassyi.GSharp.Tests.Cpu --filter "Name~it's" -p:Y='a b'`, false, []],
-    ['PowerShell', 'dotnet build X && dotnet test Kassyi.GSharp.Tests.Cuda', false, ['--gpu-exclusive']],
-    ['Bash', 'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter FullyQualifiedName~Foo', false, ['--gpu-exclusive']],
-    ['Bash', 'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --no-build --filter "FullyQualifiedName~Foo"', true, []],
+    ['Bash', 'dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu --no-build', false, []],
+    ['Bash', 'dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda/Kassyi.Curius.Tests.Cuda.csproj', true, []],
+    ['Bash', 'dotnet build Curius.slnx -nodeReuse:false', false, []],
+    ['Bash', 'dotnet build X && dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu --no-build', false, []],
+    ['Bash', 'dotnet build Kassyi.Curius.Tests.Cuda && dotnet test Kassyi.Curius.Tests.Cuda', false, ['--gpu-exclusive']],
+    ['Bash', 'cd x && dotnet build A && dotnet test Kassyi.Curius.Tests.Cuda --no-build', false, ['--gpu-exclusive']],
+    ['Bash', 'dotnet test Kassyi.Curius.Tests.Cuda --no-build && dotnet build A', false, ['--gpu-exclusive']],
+    ['Bash', 'cd x && dotnet test ../Kassyi.Curius.Tests.Cpu && dotnet test Kassyi.Curius.Tests.Cuda', false, ['--gpu-exclusive']],
+    ['Bash', `dotnet test Kassyi.Curius.Tests.Cpu --filter "A|B" -p:X='it'"'"'s' > tmp/log.txt 2>&1`, false, []],
+    ['Bash', 'DiffEngine_Disabled=true dotnet test Kassyi.Curius.Tests.Cpu', false, []],
+    ['Bash', 'dotnet test Kassyi.Curius.Tests.Cpu --filter FullyQualifiedName~Kassyi.Curius.Tests.Cuda.X', false, []],
+    ['PowerShell', `dotnet test Kassyi.Curius.Tests.Cpu --filter "Name~it's" -p:Y='a b'`, false, []],
+    ['PowerShell', 'dotnet build X && dotnet test Kassyi.Curius.Tests.Cuda', false, ['--gpu-exclusive']],
+    ['Bash', 'dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter FullyQualifiedName~Foo', false, ['--gpu-exclusive']],
+    ['Bash', 'dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --no-build --filter "FullyQualifiedName~Foo"', true, []],
     // A name group with the three category negations shares the GPU: --gpu, not --gpu-exclusive
     [
       'Bash',
-      'dotnet test tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests --no-build --filter "(FullyQualifiedName~MegaKernel|FullyQualifiedName~ModPow)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap"',
+      'dotnet test tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests --no-build --filter "(FullyQualifiedName~MegaKernel|FullyQualifiedName~ModPow)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap"',
       true,
       [],
     ],
     [
       'Bash',
-      'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --no-build --filter "(Name~A|Name~B)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap"',
+      'dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --no-build --filter "(Name~A|Name~B)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap"',
       true,
       [],
     ],
@@ -276,11 +276,11 @@ function checkRealConfigIntegration(assert, createEngine) {
     ['PowerShell', 'just mutate'],
     ['Bash', 'just mutate gpumath HEAD~3'],
     ['PowerShell', 'just mutate gpumath HEAD~3'],
-    ['Bash', 'just test-memory Kassyi.GSharp.Tests.Cuda --filter "Name~A"'],
+    ['Bash', 'just test-memory Kassyi.Curius.Tests.Cuda --filter "Name~A"'],
     ['Bash', 'just mutate compiler'],
     ['Bash', 'just mutate compiler-cuda'],
-    ['Bash', 'just test-memory Kassyi.GSharp.Tests.Cuda'],
-    ['Bash', 'just test-memory Kassyi.GSharp.Tests.Cpu'],
+    ['Bash', 'just test-memory Kassyi.Curius.Tests.Cuda'],
+    ['Bash', 'just test-memory Kassyi.Curius.Tests.Cpu'],
   ];
   for (const [tool, command] of selfQueueing) {
     assert.strictEqual(answer(tool, command), null, `a self-queueing recipe runs as written: ${command}`);
@@ -294,7 +294,7 @@ function checkRealConfigIntegration(assert, createEngine) {
     'just test-category Runtime --no-build',
     'just coverage-diff main',
     // documented calls: `!` and `*` inside quotes are plain in every placement
-    'just test-memory Kassyi.GSharp.Tests.Cpu -c Release --filter "Category!=GpuExecution"',
+    'just test-memory Kassyi.Curius.Tests.Cpu -c Release --filter "Category!=GpuExecution"',
     'just mutate compiler "" -m "**/Layout/**/*.cs"',
     // F: no queue line of the recipe is a bare --gpu run, so the line it runs is not looked at (the dry run of the
     // first fails, it needs two arguments, and just reports that itself)
@@ -309,7 +309,7 @@ function checkRealConfigIntegration(assert, createEngine) {
   const argumentNote = /queues itself, but these arguments contain characters the hook does not pass into its shell line/;
   const genericText = /must run through the job queue|run -- "<command>"/;
   for (const command of [
-    'just coverage-diff main gsharp-demangle',
+    'just coverage-diff main curius-demangle',
     'just test "A|B"',
     'just test-checked "a;b"',
     'just test-checked "$HOME"',
@@ -344,7 +344,7 @@ function checkRealConfigIntegration(assert, createEngine) {
     assert.ok(reason.includes(`just --dry-run ${command.split(' ')[1]} <args>`), `names the way to the command: ${command}`);
   }
   assert.ok(
-    /takes at most 1 argument/.test(answer('Bash', 'just coverage-diff main gsharp-demangle').hookSpecificOutput.permissionDecisionReason),
+    /takes at most 1 argument/.test(answer('Bash', 'just coverage-diff main curius-demangle').hookSpecificOutput.permissionDecisionReason),
     'too many arguments: the denial says how many the recipe takes',
   );
   // PowerShell and the Antigravity path: a backslash path is not plain, the denial says to use forward slashes
@@ -462,17 +462,17 @@ function checkRealConfigIntegration(assert, createEngine) {
     ['Bash', 'just -f justfile mutate gpumath', false, ['--gpu-exclusive']],
     ['Bash', 'just -f justfile mutate gpumath main', false, ['--gpu-exclusive']],
     ['Bash', 'just -f justfile mutate compiler', false, []],
-    ['Bash', 'just -f justfile test-memory Kassyi.GSharp.Tests.Cpu', false, []],
-    ['Bash', 'just -f justfile test-memory Kassyi.GSharp.Tests.Cuda', false, ['--gpu-exclusive']],
+    ['Bash', 'just -f justfile test-memory Kassyi.Curius.Tests.Cpu', false, []],
+    ['Bash', 'just -f justfile test-memory Kassyi.Curius.Tests.Cuda', false, ['--gpu-exclusive']],
     ['Bash', 'just -f justfile fuzz-diff cpu 5', false, ['--weight', '2']],
   ];
   // A self-queueing recipe joined with a command that the hook would queue is not wrapped (inside `run` it would take
   // no GPU turn of its own, so its build would run in the turn): the command is denied, with the way out
   for (const command of [
-    'dotnet build Henicos.slnx && just test',
-    'just test && dotnet build Henicos.slnx',
-    'just test-checked && dotnet test Kassyi.GSharp.Tests.Cpu --no-build',
-    'git status && dotnet build Henicos.slnx && just test-memory X',
+    'dotnet build Curius.slnx && just test',
+    'just test && dotnet build Curius.slnx',
+    'just test-checked && dotnet test Kassyi.Curius.Tests.Cpu --no-build',
+    'git status && dotnet build Curius.slnx && just test-memory X',
   ]) {
     const denial = answer('Bash', command).hookSpecificOutput;
     assert.strictEqual(denial.updatedInput, undefined, `a chain with a self-queueing recipe is not queued: ${command}`);
@@ -500,13 +500,13 @@ function checkRealConfigIntegration(assert, createEngine) {
   assert.strictEqual(answer('Bash', 'echo "$(cd scripts)"; just test'), null, 'T4: another separator');
   assert.notStrictEqual(answer('Bash', 'cd . && cd .. && just test'), null, 'T4: a cd outside a substitution still counts');
   // T5, T6: the mixed-command guidance does not depend on a rewrite plan (Antigravity never plans one)
-  for (const command of ['just test; dotnet build Henicos.slnx', 'cd scripts && just test && dotnet build Henicos.slnx', 'just test && dotnet build Henicos.slnx']) {
+  for (const command of ['just test; dotnet build Curius.slnx', 'cd scripts && just test && dotnet build Curius.slnx', 'just test && dotnet build Curius.slnx']) {
     const reason = answer('Bash', command).hookSpecificOutput.permissionDecisionReason;
     assert.ok(/queues itself: run it as a command of its own/.test(reason), `T5: Bash: ${command}`);
     const antigravity = hookAnswer({ toolCall: { name: 'run_command', args: { CommandLine: command, Cwd: Root } } });
     assert.ok(antigravity !== null && /queues itself: run it as a command of its own/.test(antigravity.reason ?? antigravity.permissionDecisionReason ?? JSON.stringify(antigravity)), `T5: Antigravity: ${command}`);
   }
-  assert.ok(!/queues itself: run it as a command of its own/.test(answer('Bash', 'dotnet build Henicos.slnx').hookSpecificOutput.permissionDecisionReason), 'T5: no mixed note without a recipe that queues itself');
+  assert.ok(!/queues itself: run it as a command of its own/.test(answer('Bash', 'dotnet build Curius.slnx').hookSpecificOutput.permissionDecisionReason), 'T5: no mixed note without a recipe that queues itself');
   // T-B: an attached value of env -C moves the directory of just too; T-E: a tilde the shell expands
   for (const command of ['env -C./scripts just test', 'env -C ./scripts just test', 'env -iC./scripts just test']) {
     assert.notStrictEqual(answer('Bash', command), null, `T-B: denied: ${command}`);
@@ -517,25 +517,25 @@ function checkRealConfigIntegration(assert, createEngine) {
   assert.strictEqual(answer('Bash', 'just test-differential-cpu "~/x"'), null, 'T-E: a quoted ~/x is literal');
   // T7, T10: the share refusal of one quoted command line is judged as that line; the example fits the shell
   {
-    const plugin = JSON.parse(fs.readFileSync(path.join(Root, 'job-queue.config.json'), 'utf8')).plugins.find((p) => p.name === './scripts/human/job-queue-henicos');
-    const line = 'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "(Name~A)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap"';
-    assert.strictEqual(henicosPlugin.sharedGpuRefusal([line], 'bash', plugin.options), null, 'T10: one word is the command text');
-    assert.strictEqual(henicosPlugin.sharedGpuRefusal(line.match(/"[^"]*"|\S+/g).map((w) => w.replace(/"/g, '')), 'bash', plugin.options), null, 'T10: several words are argv');
-    const refused = henicosPlugin.sharedGpuRefusal(['dotnet test x --filter Y'], 'pwsh', plugin.options);
+    const plugin = JSON.parse(fs.readFileSync(path.join(Root, 'job-queue.config.json'), 'utf8')).plugins.find((p) => p.name === './scripts/human/job-queue-curius');
+    const line = 'dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter "(Name~A)&Category!=Stress&Category!=Benchmark&Category!=GpuTrap"';
+    assert.strictEqual(curiusPlugin.sharedGpuRefusal([line], 'bash', plugin.options), null, 'T10: one word is the command text');
+    assert.strictEqual(curiusPlugin.sharedGpuRefusal(line.match(/"[^"]*"|\S+/g).map((w) => w.replace(/"/g, '')), 'bash', plugin.options), null, 'T10: several words are argv');
+    const refused = curiusPlugin.sharedGpuRefusal(['dotnet test x --filter Y'], 'pwsh', plugin.options);
     assert.ok(refused !== null && /run --gpu -- 'dotnet test <project> --filter "\(Name~A\)&Category!=Stress[^']*"'/.test(refused), 'T7: PowerShell example in single quotes');
-    const bash = henicosPlugin.sharedGpuRefusal(['dotnet test x --filter Y'], 'bash', plugin.options);
+    const bash = curiusPlugin.sharedGpuRefusal(['dotnet test x --filter Y'], 'bash', plugin.options);
     assert.ok(bash !== null && /run --gpu -- "dotnet test <project> --filter \\"\(Name~A\)/.test(bash), 'T7: Bash example keeps the escaped quotes');
     // T13: the --gpu examples of the queue README are accepted by the share language
     const readme = fs.readFileSync(path.join(Root, 'scripts', 'human', 'job-queue', 'README.md'), 'utf8');
     const examples = [...readme.matchAll(/^node scripts\/human\/job-queue\.js run --gpu -- "(.*)"\s*$/gm)].map((m) => m[1].replace(/\\"/g, '"'));
     assert.ok(examples.length >= 1, 'T13: the README has a --gpu example');
     for (const example of examples) {
-      assert.strictEqual(henicosPlugin.sharedGpuRefusal([example], 'bash', plugin.options), null, `T13: README example is accepted: ${example}`);
+      assert.strictEqual(curiusPlugin.sharedGpuRefusal([example], 'bash', plugin.options), null, `T13: README example is accepted: ${example}`);
     }
   }
 
   // The hook reads the justfile that `just` runs from the cwd of the payload
-  const cwdPlain = fs.mkdtempSync(path.join(os.tmpdir(), 'cqc-henicos-cwd-'));
+  const cwdPlain = fs.mkdtempSync(path.join(os.tmpdir(), 'cqc-curius-cwd-'));
   try {
     fs.writeFileSync(
       path.join(cwdPlain, 'justfile'),
@@ -575,17 +575,17 @@ function checkRealConfigIntegration(assert, createEngine) {
   }
 
   const fields = { timeout: 600000, run_in_background: true, description: 'Run', dangerouslyDisableSandbox: false };
-  const fieldOut = answer('Bash', 'dotnet test Kassyi.GSharp.Tests.Cpu', fields).hookSpecificOutput;
+  const fieldOut = answer('Bash', 'dotnet test Kassyi.Curius.Tests.Cpu', fields).hookSpecificOutput;
   assert.deepStrictEqual(Object.keys(fieldOut).sort(), ['additionalContext', 'hookEventName', 'updatedInput']);
   assert.deepStrictEqual(fieldOut.updatedInput, { command: fieldOut.updatedInput.command, ...fields });
   assert.ok(fieldOut.additionalContext.includes(fieldOut.updatedInput.command));
 
-  const intent = answer('Bash', 'dotnet test Kassyi.GSharp.Tests.Cpu # intent: run the CPU tests').hookSpecificOutput;
-  assert.ok(intent.updatedInput.command.endsWith("Kassyi.GSharp.Tests.Cpu' # intent: run the CPU tests"));
-  assert.strictEqual(queuedText(intent.updatedInput.command, 'bash'), 'dotnet test Kassyi.GSharp.Tests.Cpu');
+  const intent = answer('Bash', 'dotnet test Kassyi.Curius.Tests.Cpu # intent: run the CPU tests').hookSpecificOutput;
+  assert.ok(intent.updatedInput.command.endsWith("Kassyi.Curius.Tests.Cpu' # intent: run the CPU tests"));
+  assert.strictEqual(queuedText(intent.updatedInput.command, 'bash'), 'dotnet test Kassyi.Curius.Tests.Cpu');
 
   // All 3 splitBuilds cases
-  const cuda = 'tests/Compiler/Kassyi.GSharp.Tests.Cuda';
+  const cuda = 'tests/Compiler/Kassyi.Curius.Tests.Cuda';
   const splitCases = [
     [
       'Bash',
@@ -597,9 +597,9 @@ function checkRealConfigIntegration(assert, createEngine) {
     [
       'Bash',
       `DiffEngine_Disabled=true dotnet build A && dotnet build ${cuda} && ` +
-        `dotnet test ${cuda} --no-build && dotnet test Kassyi.GSharp.Tests.Cpu --no-build -p:X='it'"'"'s'`,
+        `dotnet test ${cuda} --no-build && dotnet test Kassyi.Curius.Tests.Cpu --no-build -p:X='it'"'"'s'`,
       `DiffEngine_Disabled=true dotnet build A && dotnet build ${cuda}`,
-      `dotnet test ${cuda} --no-build && dotnet test Kassyi.GSharp.Tests.Cpu --no-build -p:X='it'"'"'s'`,
+      `dotnet test ${cuda} --no-build && dotnet test Kassyi.Curius.Tests.Cpu --no-build -p:X='it'"'"'s'`,
       '--gpu-exclusive', // a chain is outside the share language
     ],
     [
@@ -631,33 +631,33 @@ function checkRealConfigIntegration(assert, createEngine) {
 
   // All 28 plain denials
   const plain = [
-    ['Bash', 'dotnet test Kassyi.GSharp.Tests.Cpu | tail -5'],
-    ['Bash', 'dotnet test Kassyi.GSharp.Tests.Cpu; echo done'],
-    ['Bash', 'dotnet test Kassyi.GSharp.Tests.Cpu || echo failed'],
+    ['Bash', 'dotnet test Kassyi.Curius.Tests.Cpu | tail -5'],
+    ['Bash', 'dotnet test Kassyi.Curius.Tests.Cpu; echo done'],
+    ['Bash', 'dotnet test Kassyi.Curius.Tests.Cpu || echo failed'],
     ['Bash', 'dotnet build X &'],
-    ['Bash', 'dotnet build X\ndotnet test Kassyi.GSharp.Tests.Cpu'],
+    ['Bash', 'dotnet build X\ndotnet test Kassyi.Curius.Tests.Cpu'],
     ['Bash', 'dotnet build \\\n  X'],
     ['Bash', "cat <<'EOF' > a.txt\nx\nEOF\ndotnet build X"],
-    ['Bash', 'dotnet test $(echo Kassyi.GSharp.Tests.Cpu)'],
-    ['Bash', 'dotnet test `echo Kassyi.GSharp.Tests.Cpu`'],
-    ['Bash', 'dotnet test Kassyi.GSharp.Tests.Cpu < input.txt'],
-    ['Bash', 'cmd /c "dotnet test Kassyi.GSharp.Tests.Cpu"'],
-    ['Bash', 'pwsh -c "dotnet test Kassyi.GSharp.Tests.Cpu"'],
-    ['Bash', 'bash -c "dotnet test Kassyi.GSharp.Tests.Cpu"'],
-    ['Bash', 'wsl -- dotnet test Kassyi.GSharp.Tests.Cpu'],
+    ['Bash', 'dotnet test $(echo Kassyi.Curius.Tests.Cpu)'],
+    ['Bash', 'dotnet test `echo Kassyi.Curius.Tests.Cpu`'],
+    ['Bash', 'dotnet test Kassyi.Curius.Tests.Cpu < input.txt'],
+    ['Bash', 'cmd /c "dotnet test Kassyi.Curius.Tests.Cpu"'],
+    ['Bash', 'pwsh -c "dotnet test Kassyi.Curius.Tests.Cpu"'],
+    ['Bash', 'bash -c "dotnet test Kassyi.Curius.Tests.Cpu"'],
+    ['Bash', 'wsl -- dotnet test Kassyi.Curius.Tests.Cpu'],
     ['Bash', '(dotnet build X)'],
     ['Bash', 'timeout 600 dotnet build X'],
     ['Bash', '"C:\\Program Files\\dotnet\\dotnet.exe" build X'],
     ['Bash', 'node scripts/human/gpu-lock.js -- "dotnet test X"'],
     ['Bash', 'node scripts/human/test-stability.js --count 3'],
-    ['Bash', 'dotnet watch test Kassyi.GSharp.Tests.Cpu'],
+    ['Bash', 'dotnet watch test Kassyi.Curius.Tests.Cpu'],
     ['Bash', 'dotnet stryker'],
     ['Bash', 'cd tmp/worktree/x && just test'],
     ['Bash', 'X=/foo dotnet build X'],
-    ['Bash', 'node scripts/human/job-queue.js run -- "dotnet build X" && dotnet test Kassyi.GSharp.Tests.Cpu'],
-    ['PowerShell', '$o = dotnet test Kassyi.GSharp.Tests.Cpu'],
-    ['PowerShell', '& dotnet test Kassyi.GSharp.Tests.Cpu'],
-    ['PowerShell', 'dotnet test Kassyi.GSharp.Tests.Cpu --% -p:X=1'],
+    ['Bash', 'node scripts/human/job-queue.js run -- "dotnet build X" && dotnet test Kassyi.Curius.Tests.Cpu'],
+    ['PowerShell', '$o = dotnet test Kassyi.Curius.Tests.Cpu'],
+    ['PowerShell', '& dotnet test Kassyi.Curius.Tests.Cpu'],
+    ['PowerShell', 'dotnet test Kassyi.Curius.Tests.Cpu --% -p:X=1'],
     ['PowerShell', "$b = @'\nx\n'@\ndotnet build X"],
   ];
   for (const [tool, command] of plain) {
@@ -686,10 +686,10 @@ function checkRealConfigIntegration(assert, createEngine) {
 
   const undecided = [
     'dotnet test',
-    'dotnet test Henicos.slnx',
-    'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Integration', // a test project without GSharpTargetDialect
-    'dotnet test Kassyi.GSharp.Tests.Cpu && dotnet test Kassyi.ZeroAlloc.Linq.Tests',
-    'dotnet msbuild Henicos.slnx -t:VSTest',
+    'dotnet test Curius.slnx',
+    'dotnet test tests/Compiler/Kassyi.Curius.Tests.Integration', // a test project without CuriusTargetDialect
+    'dotnet test Kassyi.Curius.Tests.Cpu && dotnet test Kassyi.ZeroAlloc.Linq.Tests',
+    'dotnet msbuild Curius.slnx -t:VSTest',
     // The shell expands $P after the hook, so a dry run would read another argument
     'just -f justfile mutate $P',
     'just -f justfile test-memory $PROJ',
@@ -703,8 +703,8 @@ function checkRealConfigIntegration(assert, createEngine) {
   }
 }
 
-function checkWithoutHenicosFallsBackToUndecided(assert, createEngine) {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cqc-no-henicos-'));
+function checkWithoutCuriusFallsBackToUndecided(assert, createEngine) {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cqc-no-curius-'));
   try {
     fs.mkdirSync(path.join(tmpDir, 'scripts', 'human'), { recursive: true });
     fs.writeFileSync(path.join(tmpDir, 'scripts', 'human', 'job-queue.js'), '// stub\n');
@@ -718,14 +718,14 @@ function checkWithoutHenicosFallsBackToUndecided(assert, createEngine) {
       }),
     );
     const engine = createEngine({ configPath: fs.realpathSync.native(configPath), tolerant: false });
-    for (const proj of ['Kassyi.GSharp.Tests.Cpu', 'Kassyi.GSharp.Tests.Cuda']) {
+    for (const proj of ['Kassyi.Curius.Tests.Cpu', 'Kassyi.Curius.Tests.Cuda']) {
       const out = engine.hookAnswer({
         tool_name: 'Bash',
         tool_input: { command: `dotnet test ${proj}` },
         cwd: fs.realpathSync.native(tmpDir),
       }).hookSpecificOutput;
-      assert.strictEqual(out.permissionDecision, 'deny', `without henicos, ${proj} is denied`);
-      assert.ok(/--gpu when it does/.test(out.permissionDecisionReason), `without henicos, ${proj} undecided`);
+      assert.strictEqual(out.permissionDecision, 'deny', `without curius, ${proj} is denied`);
+      assert.ok(/--gpu when it does/.test(out.permissionDecisionReason), `without curius, ${proj} undecided`);
     }
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -737,15 +737,15 @@ function checkCustomTestsDirIsolation(assert, createEngine) {
   try {
     fs.mkdirSync(path.join(tmpDir, 'scripts', 'human'), { recursive: true });
     fs.writeFileSync(path.join(tmpDir, 'scripts', 'human', 'job-queue.js'), '// stub\n');
-    const henicosCopy = path.join(tmpDir, 'scripts', 'human', 'job-queue-henicos');
-    fs.mkdirSync(henicosCopy, { recursive: true });
-    fs.copyFileSync(path.join(__dirname, 'hook-rules.js'), path.join(henicosCopy, 'hook-rules.js'));
-    fs.copyFileSync(path.join(__dirname, 'target-dialect.js'), path.join(henicosCopy, 'target-dialect.js'));
+    const curiusCopy = path.join(tmpDir, 'scripts', 'human', 'job-queue-curius');
+    fs.mkdirSync(curiusCopy, { recursive: true });
+    fs.copyFileSync(path.join(__dirname, 'hook-rules.js'), path.join(curiusCopy, 'hook-rules.js'));
+    fs.copyFileSync(path.join(__dirname, 'target-dialect.js'), path.join(curiusCopy, 'target-dialect.js'));
     const customProj = path.join(tmpDir, 'custom-tests', 'Cat', 'MyGpu.Tests');
     fs.mkdirSync(customProj, { recursive: true });
     fs.writeFileSync(
       path.join(customProj, 'MyGpu.Tests.csproj'),
-      '<Project><PropertyGroup><GSharpTargetDialect>Cuda</GSharpTargetDialect></PropertyGroup></Project>',
+      '<Project><PropertyGroup><CuriusTargetDialect>Cuda</CuriusTargetDialect></PropertyGroup></Project>',
     );
     const configPath = path.join(tmpDir, 'job-queue.config.json');
     fs.writeFileSync(
@@ -754,7 +754,7 @@ function checkCustomTestsDirIsolation(assert, createEngine) {
         version: 1,
         entry: 'scripts/human/job-queue.js',
         plugins: [
-          { name: './scripts/human/job-queue-henicos', options: { testsDir: 'custom-tests' } },
+          { name: './scripts/human/job-queue-curius', options: { testsDir: 'custom-tests' } },
           { name: 'dotnet' },
           { name: 'agents' },
         ],
@@ -773,7 +773,7 @@ function checkCustomTestsDirIsolation(assert, createEngine) {
     );
     const defaultOut = defaultEngine.hookAnswer({
       tool_name: 'Bash',
-      tool_input: { command: 'dotnet test Kassyi.GSharp.Tests.Cpu' },
+      tool_input: { command: 'dotnet test Kassyi.Curius.Tests.Cpu' },
       cwd: Root,
     }).hookSpecificOutput;
     assert.ok(
@@ -786,11 +786,11 @@ function checkCustomTestsDirIsolation(assert, createEngine) {
 }
 
 function checks(assert, { createEngine }) {
-  assert.throws(() => henicosPlugin.rules(123), /options must be an object/);
-  assert.throws(() => henicosPlugin.rules({ testsDir: '' }), /testsDir must be a string/);
+  assert.throws(() => curiusPlugin.rules(123), /options must be an object/);
+  assert.throws(() => curiusPlugin.rules({ testsDir: '' }), /testsDir must be a string/);
   checkTestProjectGuards(assert);
   checkRealConfigIntegration(assert, createEngine);
-  checkWithoutHenicosFallsBackToUndecided(assert, createEngine);
+  checkWithoutCuriusFallsBackToUndecided(assert, createEngine);
   checkCustomTestsDirIsolation(assert, createEngine);
 }
 

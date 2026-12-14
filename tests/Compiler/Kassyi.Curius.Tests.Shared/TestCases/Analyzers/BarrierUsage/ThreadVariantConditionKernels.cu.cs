@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class ThreadVariantConditionKernels
 {
@@ -12,7 +12,7 @@ public static partial class ThreadVariantConditionKernels
         bool first = lane == 0;
         if (first)
         {
-            // GSH0083: 'first' is derived from ThreadIndex
+            // CURI0083: 'first' is derived from ThreadIndex
             Gpu.SyncThreads();
         }
 
@@ -32,7 +32,7 @@ public static partial class ThreadVariantConditionKernels
 
         if (flag == 1)
         {
-            // GSH0083: 'flag' is assigned only in the threads where ThreadIndex.X == 0
+            // CURI0083: 'flag' is assigned only in the threads where ThreadIndex.X == 0
             Gpu.SyncThreads();
         }
 
@@ -47,7 +47,7 @@ public static partial class ThreadVariantConditionKernels
         for (int i = ThreadIndex.X; i < count; i += BlockDimension.X)
         {
             buffer[i] += 1;
-            // GSH0083: the number of iterations differs between threads
+            // CURI0083: the number of iterations differs between threads
             Gpu.SyncThreads();
         }
 
@@ -61,7 +61,7 @@ public static partial class ThreadVariantConditionKernels
     {
         if (Gpu.LaneId() < 16)
         {
-            // GSH0083: the lane id differs between threads
+            // CURI0083: the lane id differs between threads
             Gpu.SyncThreads();
         }
 

@@ -1,11 +1,11 @@
 using System.Linq;
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Transpiler;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The record of a struct in a cycle of bodies cannot carry the bodies yet; it is failed with the reason, so that a
@@ -16,7 +16,7 @@ namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
 public class StructCycleExportTests
 {
     private const string Source = """
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
 
         public struct ExportCart { public float X; public ExportPolar Polar => new ExportPolar { R = X }; }
         public struct ExportPolar { public float R; public ExportCart Cart => new ExportCart { X = R }; }

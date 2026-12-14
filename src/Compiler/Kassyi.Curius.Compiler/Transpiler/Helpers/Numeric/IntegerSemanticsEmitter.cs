@@ -1,8 +1,8 @@
 using System.Buffers;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
 
 /// <summary>
 /// Writes the C++ forms of the integer operators that <see cref="IntegerSemantics"/> chose (#722): a constant as its
@@ -29,7 +29,7 @@ internal static class IntegerSemanticsEmitter
     /// <summary>
     /// The Prelude function of the step of the increment or decrement <paramref name="operation"/> of an integer type
     /// that promotes to <see langword="int"/> or is <see langword="int"/> or <see langword="long"/>
-    /// (<paramref name="node"/>): <c>__gsharp_add_i32</c> for <c>++</c>, <c>__gsharp_sub_i32</c> for <c>--</c> (#722,
+    /// (<paramref name="node"/>): <c>__curius_add_i32</c> for <c>++</c>, <c>__curius_sub_i32</c> for <c>--</c> (#722,
     /// #1079); null when the C++ operator cannot overflow there (<see cref="AppendStep"/> writes the step).
     /// </summary>
     /// <remarks>
@@ -82,9 +82,9 @@ internal static class IntegerSemanticsEmitter
     /// <summary>
     /// Writes the increment or decrement <paramref name="operation"/> (<paramref name="node"/>, of
     /// <paramref name="operand"/>), for which <see cref="IntegerSemanticsEmitter.GetIncrementHelper"/> gave
-    /// <paramref name="step"/>: <c>x=(T)__gsharp_add_i32(x,1)</c> for a statement or a prefix step (parenthesized where
+    /// <paramref name="step"/>: <c>x=(T)__curius_add_i32(x,1)</c> for a statement or a prefix step (parenthesized where
     /// its value is used; the cast narrows to a target narrower than int, #1079), and
-    /// <c>(T)__gsharp_sub_i32((x=(T)__gsharp_add_i32(x,1)),1)</c> for a postfix step whose value is used (the old value,
+    /// <c>(T)__curius_sub_i32((x=(T)__curius_add_i32(x,1)),1)</c> for a postfix step whose value is used (the old value,
     /// as the step wraps). The target is written twice; the parts of it whose evaluation writes something are evaluated
     /// into temporaries first (<see cref="AppendWithSpilledTarget"/>).
     /// </summary>
@@ -108,7 +108,7 @@ internal static class IntegerSemanticsEmitter
     /// <summary>
     /// Writes the compound assignment <paramref name="operation"/> (<paramref name="node"/>), for which
     /// <see cref="IntegerSemantics.GetCompoundHelper"/> gave <paramref name="binaryHelper"/>, as
-    /// <c>x=(T)__gsharp_add_i32(x,y)</c> (parenthesized where its value is used; the cast narrows to a target narrower
+    /// <c>x=(T)__curius_add_i32(x,y)</c> (parenthesized where its value is used; the cast narrows to a target narrower
     /// than the operator), with the parts of the target whose evaluation writes something in temporaries (see
     /// <see cref="AppendStep"/>). A division passes the place of its divisor check last (<paramref name="site"/>,
     /// <see cref="DivisorCheck"/>).
@@ -167,7 +167,7 @@ internal static class IntegerSemanticsEmitter
     // <target>=(<cast>)<helper>(<target>,<value or 1>) in the form <form>. When finding the target writes something
     // (data[k++].B += 3), those parts are evaluated into temporaries first, in the C# order, and the target is written
     // with them (C# spec §12.21.4: the location is found once):
-    // ([&]() { int __gsharp_seq_0 = <k++>; return data[__gsharp_seq_0].B=__gsharp_add_i32(data[__gsharp_seq_0].B,3); }())
+    // ([&]() { int __curius_seq_0 = <k++>; return data[__curius_seq_0].B=__curius_add_i32(data[__curius_seq_0].B,3); }())
     private static void AppendWithSpilledTarget(ExpressionSyntax target, ExpressionSyntax? value, in StepPlan plan,
         ref TranspileContext context)
     {

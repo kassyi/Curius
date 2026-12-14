@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Analysis.Checks;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Whether a call of a <c>[GpuDeviceFunction]</c>, a struct constructor or member, or an intrinsic may raise a run-time
@@ -41,7 +41,7 @@ internal static class DeviceFunctionTraps
     /// <summary>
     /// Whether a call of <paramref name="callee"/> may raise an exception: the callee may throw
     /// (<see cref="MayThrow"/>), or the call checks an argument that the callee reads without a check
-    /// (<see cref="ArgumentNullCheck"/>, G#'s one check that is earlier than C#'s).
+    /// (<see cref="ArgumentNullCheck"/>, Curius's one check that is earlier than C#'s).
     /// </summary>
     public static bool CallMayThrow(IMethodSymbol callee, Compilation compilation)
     {
@@ -164,7 +164,7 @@ internal static class DeviceFunctionTraps
         ITupleOperation or IAnonymousFunctionOperation or ILocalFunctionOperation or IDelegateCreationOperation or
         IFieldInitializerOperation or IPropertyInitializerOperation;
 
-    // foreach over an array raises when the array is null (the check G# places, ArrayNullCheck); any other source runs
+    // foreach over an array raises when the array is null (the check Curius places, ArrayNullCheck); any other source runs
     // a GetEnumerator and MoveNext that this class does not follow. Roslyn gives the collection of a foreach over an
     // array as a conversion to IEnumerable, so the array is the operand under the implicit conversions
     private static bool ForEachMayThrow(IForEachLoopOperation loop)

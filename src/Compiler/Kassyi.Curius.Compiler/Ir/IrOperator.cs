@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>An operator as C# bound it: which one, the user-defined method if any, and the overflow context.</summary>
 /// <typeparam name="TKind">The kind of operator: unary, binary, or a conversion.</typeparam>

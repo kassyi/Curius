@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public struct Meter_OpTest
 {
@@ -27,13 +27,13 @@ public interface IConstantProvider_OpTest
 public partial struct ConstantImpl_OpTest : IConstantProvider_OpTest
 {
     public int Value;
-    [Kassyi.GSharp.Core.GpuDeviceFunction]
+    [Kassyi.Curius.Core.GpuDeviceFunction]
     public static int GetMagic() => 77;
 }
 
 public partial class OperatorsAndInterfacesTarget
 {
-    [Kassyi.GSharp.Core.GpuDeviceFunction]
+    [Kassyi.Curius.Core.GpuDeviceFunction]
     public static int GetMagicHelper() => ConstantImpl_OpTest.GetMagic();
 
     public static void ConversionOperators(float[] output)
@@ -145,8 +145,8 @@ public class OperatorsAndInterfacesTests : TranspilerTestBase
 
         // The analyzer reports the construct (UnsupportedSyntaxKindDiagnosticsTests); the transpiler records the failure and
         // writes a placeholder
-        diagnostics.AssertFails(GSharpDiagnostics.UnsupportedSyntax, "'CheckedExpression'");
-        diagnostics.AssertFails(GSharpDiagnostics.UnsupportedSyntax, "'UncheckedStatement'");
+        diagnostics.AssertFails(CuriusDiagnostics.UnsupportedSyntax, "'CheckedExpression'");
+        diagnostics.AssertFails(CuriusDiagnostics.UnsupportedSyntax, "'UncheckedStatement'");
         Assert.Contains("/*unsupported:CheckedExpression*/", cudaSource);
         Assert.Contains("/*unsupported:UncheckedStatement*/", cudaSource);
     }

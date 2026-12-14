@@ -1,10 +1,10 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // A span local that the CPU state machine declares again on every resume cannot carry a value from one state into
-// another. GSH0039 is reported where the lowered state machine reads it before it writes it in a state, also for the
+// another. CURI0039 is reported where the lowered state machine reads it before it writes it in a state, also for the
 // splits that the analyzer's flow graph does not have
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class SpanAcrossStatesKernels

@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 
 /// <summary>
 /// Checks and writes the index of a C# array element access, wrapping an array index that C# converts to
-/// <see cref="ulong"/> in <c>__gsharp_array_index_u64</c> so an index above <see cref="long.MaxValue"/> throws
+/// <see cref="ulong"/> in <c>__curius_array_index_u64</c> so an index above <see cref="long.MaxValue"/> throws
 /// <see cref="OverflowException"/> when the index is evaluated (#1988, #2152).
 /// </summary>
 internal static class ArrayElementIndex
@@ -19,7 +19,7 @@ internal static class ArrayElementIndex
         semanticModel.GetConvertedTypeSymbol(index)?.SpecialType == SpecialType.System_UInt64;
 
     /// <summary>
-    /// Writes <paramref name="index"/>, wrapped in <c>__gsharp_array_index_u64(...)</c> when it is the index of an
+    /// Writes <paramref name="index"/>, wrapped in <c>__curius_array_index_u64(...)</c> when it is the index of an
     /// array element access for which <see cref="NeedsOverflowCheck"/> holds.
     /// </summary>
     public static void Append(ExpressionSyntax index, ref TranspileContext context)
@@ -31,7 +31,7 @@ internal static class ArrayElementIndex
             } &&
             NeedsOverflowCheck(element, context.Query.SemanticModel))
         {
-            context.Emitter.Writer.Append(GSharpInternalNames.Prelude.ArrayIndexU64);
+            context.Emitter.Writer.Append(CuriusInternalNames.Prelude.ArrayIndexU64);
             using (context.Emitter.Writer.Parentheses())
             {
                 context.Visitor.Visit(index);

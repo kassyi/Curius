@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for <c>Gpu.AtomicAdd(ref float, float)</c> and <c>Gpu.ReductionAdd(ref float, float)</c> across

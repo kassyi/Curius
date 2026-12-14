@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Finds the <c>[GpuDeviceFunction]</c> methods that reach a phase barrier, directly or through other device functions.
@@ -13,7 +13,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// <para>
 /// A device function of another assembly has no body in the compilation; its assembly recorded the answers
 /// (<see cref="DeviceExportTable"/>, #538). One without a record is taken as not reaching a barrier, and the analyzer
-/// reports the call (GSH0088), so the build does not go on with that guess.
+/// reports the call (CURI0088), so the build does not go on with that guess.
 /// </para>
 /// </remarks>
 internal static class SuspensionAnalysis
@@ -84,7 +84,7 @@ internal static class SuspensionAnalysis
         static (traits, _) => traits.ReachesArrivalBarrier
     );
 
-    private const string RuntimeAssemblyName = "Kassyi.GSharp.Runtime";
+    private const string RuntimeAssemblyName = "Kassyi.Curius.Runtime";
     private const string StackLinqAssemblyName = "Kassyi.ZeroAlloc.Linq";
 
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_recursion = new();
@@ -101,7 +101,7 @@ internal static class SuspensionAnalysis
     /// </summary>
     /// <remarks>
     /// [WHY] Every thread of the block must reach a block barrier, so a call to such a function must not sit in a branch
-    /// (GSH0037). A warp shuffle takes the mask of the threads that reach it, so a call that reaches only shuffles may.
+    /// (CURI0037). A warp shuffle takes the mask of the threads that reach it, so a call that reaches only shuffles may.
     /// </remarks>
     public static bool ReachesBlockBarrier(IMethodSymbol method, Compilation compilation) =>
         Reaches(method, s_block, compilation);
@@ -112,7 +112,7 @@ internal static class SuspensionAnalysis
     /// </summary>
     /// <remarks>
     /// [WHY] Every thread of the grid must reach a grid barrier, so a call to such a function diverges also on a branch
-    /// that varies only between blocks (GSH0083). The export record of a device function of another assembly does not
+    /// that varies only between blocks (CURI0083). The export record of a device function of another assembly does not
     /// say which barrier it reaches; such a call is taken as reaching a block barrier only.
     /// </remarks>
     public static bool ReachesGridBarrier(IMethodSymbol method, Compilation compilation) =>
@@ -274,7 +274,7 @@ internal static class SuspensionAnalysis
 
     /// <summary>
     /// Whether <paramref name="method"/> reaches a phase barrier and calls itself, directly or through other device
-    /// functions. Its frame would have to contain itself (GSH0061).
+    /// functions. Its frame would have to contain itself (CURI0061).
     /// </summary>
     public static bool IsRecursiveSuspendingFunction(IMethodSymbol method, Compilation compilation)
     {
@@ -285,7 +285,7 @@ internal static class SuspensionAnalysis
 
     /// <summary>
     /// Whether <paramref name="method"/> is a device function that the CPU dialects lower into a state machine: one that
-    /// reaches a phase barrier and is not recursive. A recursive one is rejected (GSH0061), so no state machine is generated for it.
+    /// reaches a phase barrier and is not recursive. A recursive one is rejected (CURI0061), so no state machine is generated for it.
     /// </summary>
     public static bool RequiresStateMachine(IMethodSymbol method, Compilation compilation) =>
         IsSuspendingFunction(method, compilation) && !IsRecursiveSuspendingFunction(method, compilation);

@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Tests that the command lines <c>fuzz-diff run</c> builds for its <c>reduce</c> and <c>promote</c> child processes

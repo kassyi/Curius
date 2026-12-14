@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Generators.Tests;
+namespace Kassyi.Curius.Compiler.Generators.Tests;
 
 /// <summary>
 /// The command line of the generator tool: the MSBuild targets see only the exit code, so a wrong argument list must
@@ -126,7 +126,7 @@ public class ProgramArgumentTests
     {
         using var scratch = new ScratchDirectory();
         var yaml = scratch.Combine("bad_id.yml");
-        File.WriteAllText(yaml, "123InvalidGroup:\n  Summary: ok\n  Names:\n    Test: __gsharp_test");
+        File.WriteAllText(yaml, "123InvalidGroup:\n  Summary: ok\n  Names:\n    Test: __curius_test");
 
         var result = GeneratorRun.Run(
             "internal-names", yaml, scratch.Path, scratch.Path, scratch.Combine("out"));

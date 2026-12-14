@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.OperatorMacroSyntax;
+using static Kassyi.Curius.Compiler.OperatorMacroSyntax;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Where an operator macro expression is expanded: as the right side of an assignment statement, or as an operand of

@@ -1,13 +1,13 @@
 using System.IO;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 [Category(TestCategory.Runtime)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class NativeLibraryProbeTests
 {
-    private static readonly string s_baseDirectory = Path.Combine(Path.GetTempPath(), "gsharp-probe-base");
+    private static readonly string s_baseDirectory = Path.Combine(Path.GetTempPath(), "curius-probe-base");
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
@@ -41,18 +41,18 @@ public class NativeLibraryProbeTests
     [Scenario(TestScenario.Boundary)]
     public void ResolveCandidatePath_UndefinedEnvironmentVariable_LeavesUnexpanded()
     {
-        const string Candidate = "%GSHARP_PROBE_SURELY_UNDEFINED_VAR%/lib.dll";
+        const string Candidate = "%CURIUS_PROBE_SURELY_UNDEFINED_VAR%/lib.dll";
 
         var resolved = NativeLibraryProbe.ResolveCandidatePath(Candidate, s_baseDirectory);
 
-        Assert.Contains("%GSHARP_PROBE_SURELY_UNDEFINED_VAR%", resolved);
+        Assert.Contains("%CURIUS_PROBE_SURELY_UNDEFINED_VAR%", resolved);
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Load_AllCandidatesMissing_ReturnsZeroWithoutThrowing()
     {
-        string[] candidates = ["gsharp_missing_lib_a", "./gsharp/missing_lib_b.dll"];
+        string[] candidates = ["curius_missing_lib_a", "./curius/missing_lib_b.dll"];
 
         var handle = NativeLibraryProbe.Load(typeof(NativeLibraryProbeTests).Assembly, null, candidates);
 
@@ -64,7 +64,7 @@ public class NativeLibraryProbeTests
     public void Load_MissingCandidatesPrecedingValidCandidate_FallsThroughToFirstLoadable()
     {
         var loadable = OperatingSystem.IsWindows() ? "kernel32.dll" : "libc.so.6";
-        string[] candidates = ["gsharp_missing_lib_a", loadable];
+        string[] candidates = ["curius_missing_lib_a", loadable];
 
         var handle = NativeLibraryProbe.Load(typeof(NativeLibraryProbeTests).Assembly, null, candidates);
 
@@ -90,8 +90,8 @@ public class NativeLibraryProbeEnvironmentTests
     [Scenario(TestScenario.HappyPath)]
     public void ResolveCandidatePath_EnvironmentVariablesInPath_ExpandsVariables()
     {
-        const string VariableName = "GSHARP_PROBE_TEST_HOME";
-        var home = Path.Combine(Path.GetTempPath(), "gsharp-probe-home");
+        const string VariableName = "CURIUS_PROBE_TEST_HOME";
+        var home = Path.Combine(Path.GetTempPath(), "curius-probe-home");
         Environment.SetEnvironmentVariable(VariableName, home);
         try
         {

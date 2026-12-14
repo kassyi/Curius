@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Rewrites the jumps of the sections of a switch that <see cref="SwitchStatementFlattener"/> flattens: <c>break</c> to
@@ -9,7 +9,7 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// <remarks>
 /// A <c>break</c> in a nested loop or switch, and a <c>goto case</c> in a nested switch, belong to that statement.
 /// A <c>continue</c> belongs to the enclosing loop, which <see cref="LoopRewriter"/> lowers afterwards. Lambdas and
-/// local functions are not part of the state machine (GSH0062). The new gotos keep the original span of the jump.
+/// local functions are not part of the state machine (CURI0062). The new gotos keep the original span of the jump.
 /// </remarks>
 /// <param name="endLabel">The label after the last section, the target of <c>break</c>.</param>
 /// <param name="defaultLabel">The label of the default section, or <see langword="null"/> when the switch has none.</param>

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
 /// Represents a mapped type entry in a YAML dialect definition, with optional byte size and alignment.

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Finds and recognizes the Stryker.NET <c>MutantControl.IsActive</c> switch methods added to a compilation.

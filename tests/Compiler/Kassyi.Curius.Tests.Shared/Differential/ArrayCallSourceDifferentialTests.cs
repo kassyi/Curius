@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// <c>Array.Fill</c>, <c>Clear</c>, <c>Reverse</c> and <c>Copy</c> check their array inside the kernel, whatever the

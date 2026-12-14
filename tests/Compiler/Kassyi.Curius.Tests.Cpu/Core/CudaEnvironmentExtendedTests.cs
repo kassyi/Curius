@@ -2,10 +2,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [Category(TestCategory.Runtime)]

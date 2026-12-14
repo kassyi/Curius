@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Runtime;
 
-namespace Kassyi.GSharp.Tests.Infrastructure;
+namespace Kassyi.Curius.Tests.Infrastructure;
 
 /// <summary>
 /// Runs the memory budget watchdog of a test host: one <see cref="MemoryWatchdog"/> per process, sampled every
@@ -23,20 +23,20 @@ public static class MemoryBudget
     /// <summary>
     /// The environment variable that overrides the budget of the assembly, in MB.
     /// </summary>
-    public const string BudgetVariable = "GSHARP_TEST_MEMORY_BUDGET_MB";
+    public const string BudgetVariable = "CURIUS_TEST_MEMORY_BUDGET_MB";
 
     /// <summary>
     /// The environment variable naming a directory to which each test host appends its peaks when its final check runs
     /// (<c>&lt;assembly&gt;.tsv</c>), used to measure the budgets.
     /// </summary>
-    public const string ReportVariable = "GSHARP_TEST_MEMORY_REPORT";
+    public const string ReportVariable = "CURIUS_TEST_MEMORY_REPORT";
 
     /// <summary>
     /// The environment variable that, set to <c>1</c>, makes the final check also write a memory snapshot
     /// (<see cref="MemoryDump"/>) of what the run left on the heap, named in <c>&lt;assembly&gt;.snapshot.txt</c> of
     /// the report.
     /// </summary>
-    public const string DumpAtEndVariable = "GSHARP_TEST_MEMORY_DUMP_AT_END";
+    public const string DumpAtEndVariable = "CURIUS_TEST_MEMORY_DUMP_AT_END";
 
     /// <summary>
     /// The name of the test collection of the final check. It runs after every other collection.
@@ -47,7 +47,7 @@ public static class MemoryBudget
     /// The name of the final check test, as <see cref="MemoryBudgetTrackingAttribute"/> reports it to the watchdog.
     /// </summary>
     public const string FinalCheckTestName =
-        "Kassyi.GSharp.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget";
+        "Kassyi.Curius.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget";
 
     private const long BytesPerMegabyte = 1024 * 1024;
     private static readonly object s_gate = new();
@@ -192,7 +192,7 @@ public static class MemoryBudget
     public static long LargeProfileBytes(long largeBudgetBytes, long stressBudgetBytes) =>
         largeBudgetBytes > 0 ? largeBudgetBytes : stressBudgetBytes;
 
-    // GSHARP_TEST_MEMORY_BUDGET_MB replaces all the budgets (first, stress and large); an assembly missing from the
+    // CURIUS_TEST_MEMORY_BUDGET_MB replaces all the budgets (first, stress and large); an assembly missing from the
     // file gets none (Megabytes 0)
     private static MemoryBudgetEntry ReadBudget(string assemblyName)
     {
@@ -244,7 +244,7 @@ public static class MemoryBudget
     }
 
     // Appends "<peak MB>\t<GC heap peak MB>\t<budget MB>\t<tests>\t<profile>\t<metric>" to <dir>/<assembly>.tsv when
-    // GSHARP_TEST_MEMORY_REPORT is set. Written from the final check rather than at process exit: the runner may end
+    // CURIUS_TEST_MEMORY_REPORT is set. Written from the final check rather than at process exit: the runner may end
     // the test host without raising ProcessExit.
     private static void AppendReport(MemoryWatchdog watchdog)
     {

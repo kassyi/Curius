@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.StateMachines;
+namespace Kassyi.Curius.Tests.Shared.TestCases.StateMachines;
 
 // The pointer of a fixed statement lives to the end of that statement. FixedThenBarrier ends the statement before the
 // barrier, so 'p' stays a local; FixedWithBarrierInside holds the barrier in the statement, so 'p' lives across it.

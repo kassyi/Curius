@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// A <see cref="GpuBigUIntArrayView"/> as plain data: a view is a <see langword="ref struct"/> and cannot wait on the

@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2;
 
 /// <summary>
 /// Parameters and recursion of device functions in C# 1, run on the managed path and the native path of the project; the expected values are computed by the same C# on the host.

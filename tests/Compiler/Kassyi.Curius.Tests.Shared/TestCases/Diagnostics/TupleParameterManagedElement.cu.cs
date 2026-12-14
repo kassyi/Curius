@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// A tuple whose element is a reference type has no device form: GSH0112 at the kernel parameter, once, also when the
+// A tuple whose element is a reference type has no device form: CURI0112 at the kernel parameter, once, also when the
 // reference type is in a nested tuple
 [SkipSnapshotConsistency("Analyzer test case: TupleParameterDiagnosticsTests")]
 public static partial class TupleParameterManagedElementKernels

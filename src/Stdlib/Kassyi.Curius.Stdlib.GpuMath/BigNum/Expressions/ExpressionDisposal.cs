@@ -1,6 +1,6 @@
 using System.Runtime.ExceptionServices;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// Disposes an expression tree with an explicit stack instead of the call stack: an expression built in a loop is as

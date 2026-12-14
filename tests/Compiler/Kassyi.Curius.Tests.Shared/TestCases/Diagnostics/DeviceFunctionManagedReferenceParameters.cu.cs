@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public sealed class ManagedBox
 {
@@ -20,8 +20,8 @@ public struct PlainValue
     public int Value;
 }
 
-// GSH0112: a device function parameter that holds a reference to a managed object; no diagnostic for the delegate, the
-// array, the user struct, and GSH0003 alone for object
+// CURI0112: a device function parameter that holds a reference to a managed object; no diagnostic for the delegate, the
+// array, the user struct, and CURI0003 alone for object
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class DeviceFunctionManagedReferenceKernels
 {

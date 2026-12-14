@@ -1,9 +1,9 @@
 // ReSharper disable All
 // The bitwise operators on sign-extended operands are what the test checks
 #pragma warning disable CS0675
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Binary operators that mix <see langword="uint"/> with <see langword="int"/>, <see langword="short"/> or

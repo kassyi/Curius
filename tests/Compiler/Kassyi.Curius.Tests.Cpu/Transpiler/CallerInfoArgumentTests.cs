@@ -2,9 +2,9 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Verifies that <see cref="CallerInfoArgument"/> gives, for each kind of caller-info parameter, the value that C#

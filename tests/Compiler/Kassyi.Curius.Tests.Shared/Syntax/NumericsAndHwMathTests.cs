@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public class NumericsAndHwMathTests : TranspilerTestBase
 {

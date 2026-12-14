@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // An explicit union with an arm of its own type (CS0523) as a parameter, an array parameter and a local
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// The modulus <c>N(E) = 2^(2E+1) - 2^E + 11 = 2X^2 - X + 11</c> (<c>X = 2^E</c>) that <see cref="FermatAlgorithm"/>

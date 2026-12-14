@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// Checks the parameter locals and the consumer copy of an <see cref="IteratorInliner"/> expansion whose call names
@@ -28,7 +28,7 @@ public class IteratorInlinerSpanTests
         var (_, _, _, expansion) = Expand();
         var declarators = Locals(expansion).Take(4).ToArray();
 
-        var temp = GSharpInternalNames.Lowering.ArgumentTempPrefix;
+        var temp = CuriusInternalNames.Lowering.ArgumentTempPrefix;
         Assert.Equal(
             [$"{temp}0 = 3", $"{temp}1 = tid", $"start = {temp}1", $"count = {temp}0"],
             declarators.Select(static d => $"{d.Identifier.ValueText} = {d.Initializer?.Value}")

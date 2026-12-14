@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Decisions.Invariants;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Decisions.Invariants;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>
 /// Checks the invariants of a decided IR tree: I28 a node of a kind that has a decision holds none; I29 it holds the

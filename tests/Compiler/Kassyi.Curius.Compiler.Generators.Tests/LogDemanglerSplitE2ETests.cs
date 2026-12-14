@@ -3,22 +3,22 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
-using Kassyi.GSharp.Naming;
+using Kassyi.Curius.Naming;
 
-namespace Kassyi.GSharp.Compiler.Generators.Tests;
+namespace Kassyi.Curius.Compiler.Generators.Tests;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Compiler)]
 public sealed class LogDemanglerSplitE2ETests
 {
-    private const string HeaderTypeCpp = "__gsharp_ty_SharedContext_h11111111";
+    private const string HeaderTypeCpp = "__curius_ty_SharedContext_h11111111";
     private const string HeaderTypeCs = "Sample.SharedContext";
-    private const string HeaderFuncCpp = "__gsharp_fn_ComputeStep_h22222222";
+    private const string HeaderFuncCpp = "__curius_fn_ComputeStep_h22222222";
     private const string HeaderFuncCs = "Sample.DeviceHelpers.ComputeStep";
-    private const string Unit0KernelCpp = "__gsharp_k_PrimaryKernel_h33333333";
+    private const string Unit0KernelCpp = "__curius_k_PrimaryKernel_h33333333";
     private const string Unit0KernelCs = "Sample.PrimaryKernels.Run";
-    private const string Unit1KernelCpp = "__gsharp_k_SecondaryKernel_h44444444";
+    private const string Unit1KernelCpp = "__curius_k_SecondaryKernel_h44444444";
     private const string Unit1KernelCs = "Sample.日本語Kernels.Execute";
 
     [Fact]
@@ -30,11 +30,11 @@ public sealed class LogDemanglerSplitE2ETests
 
         string[] inputLines =
         [
-            $"error in {Unit0KernelCpp}: undefined {HeaderTypeCpp} using __gsharp_id_3_template",
-            $"warning in {Unit1KernelCpp}: call to {HeaderFuncCpp} for __gsharp_gi_Scale_g1_bSystem__Int32_e",
+            $"error in {Unit0KernelCpp}: undefined {HeaderTypeCpp} using __curius_id_3_template",
+            $"warning in {Unit1KernelCpp}: call to {HeaderFuncCpp} for __curius_gi_Scale_g1_bSystem__Int32_e",
             $"Index was out of range. in {Unit1KernelCpp} at SampleKernels.cu.cs(24,13) " +
             "in thread (0,0,0) of block (0,0,0)",
-            "GSharpModuleContext_My_x00002eLib initialized",
+            "CuriusModuleContext_My_x00002eLib initialized",
             "plain diagnostic line without mangled symbols"
         ];
         string[] expectedLines =
@@ -43,7 +43,7 @@ public sealed class LogDemanglerSplitE2ETests
             $"warning in {Unit1KernelCs}: call to {HeaderFuncCs} for Scale<System.Int32>",
             $"Index was out of range. in {Unit1KernelCs} at SampleKernels.cu.cs(24,13) " +
             "in thread (0,0,0) of block (0,0,0)",
-            "GSharpModuleContext(My.Lib) initialized",
+            "CuriusModuleContext(My.Lib) initialized",
             "plain diagnostic line without mangled symbols"
         ];
 
@@ -96,7 +96,7 @@ public sealed class LogDemanglerSplitE2ETests
         Assert.Equal(string.Empty, fileResult.Stderr);
         Assert.Equal([expectedLine], ReadAllLines(fileResult.Stdout));
 
-        // Omitting both <log> and <symbols> reads stdin and discovers *.gsym.json under ./obj.
+        // Omitting both <log> and <symbols> reads stdin and discovers *.csym.json under ./obj.
         var implicitStdinResult = await RunDemangleCliAsync(
             [],
             standardInput: logLine,
@@ -108,9 +108,9 @@ public sealed class LogDemanglerSplitE2ETests
 
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Kassyi.GSharp.Kernels_Mod.1.g.cpp", true, false, false)]
-    [InlineData("Kassyi.GSharp.Kernels_Mod.1.g.cpp.gsym.json", true, false, false)]
-    [InlineData("Kassyi.GSharp.Kernels_Mod.g.hpp", false, true, false)]
+    [InlineData("Kassyi.Curius.Kernels_Mod.1.g.cpp", true, false, false)]
+    [InlineData("Kassyi.Curius.Kernels_Mod.1.g.cpp.csym.json", true, false, false)]
+    [InlineData("Kassyi.Curius.Kernels_Mod.g.hpp", false, true, false)]
     public async Task Demangle_SingleSplitUnitOrHeaderPath_DecodesTargetUnitSymbols(
         string targetRelativePath,
         bool expectsUnit1Decoded,
@@ -145,17 +145,17 @@ public sealed class LogDemanglerSplitE2ETests
         var (lfHeader, lfUnit0, lfUnit1) = BuildSplitBodies("\n");
         var (crlfHeader, crlfUnit0, crlfUnit1) = BuildSplitBodies("\r\n");
 
-        var expectedHeaderHash = GSharpNameEncoding.ComputeSourceHash(lfHeader);
-        Assert.Equal(expectedHeaderHash, GSharpNameEncoding.ComputeSourceHash(crlfHeader));
+        var expectedHeaderHash = CuriusNameEncoding.ComputeSourceHash(lfHeader);
+        Assert.Equal(expectedHeaderHash, CuriusNameEncoding.ComputeSourceHash(crlfHeader));
         Assert.Equal(
             expectedHeaderHash,
-            GSharpNameEncoding.ComputeSourceHash($"// gsharp-symbols: {expectedHeaderHash}\r\n{crlfHeader}"));
+            CuriusNameEncoding.ComputeSourceHash($"// curius-symbols: {expectedHeaderHash}\r\n{crlfHeader}"));
         Assert.Equal(
-            GSharpNameEncoding.ComputeSourceHash(lfUnit0),
-            GSharpNameEncoding.ComputeSourceHash(crlfUnit0));
+            CuriusNameEncoding.ComputeSourceHash(lfUnit0),
+            CuriusNameEncoding.ComputeSourceHash(crlfUnit0));
         Assert.Equal(
-            GSharpNameEncoding.ComputeSourceHash(lfUnit1),
-            GSharpNameEncoding.ComputeSourceHash(crlfUnit1));
+            CuriusNameEncoding.ComputeSourceHash(lfUnit1),
+            CuriusNameEncoding.ComputeSourceHash(crlfUnit1));
 
         WriteSplitModuleFixture(scratch, string.Empty, "\r\n");
 
@@ -178,10 +178,10 @@ public sealed class LogDemanglerSplitE2ETests
         using var scratch = new ScratchDirectory();
         WriteSplitModuleFixture(scratch, string.Empty, "\n");
 
-        // Overwrite unit 1's // gsharp-symbols header hash so it no longer matches its .gsym.json file.
-        var unit1Path = scratch.Combine("Kassyi.GSharp.Kernels_Mod.1.g.cpp");
+        // Overwrite unit 1's // curius-symbols header hash so it no longer matches its .csym.json file.
+        var unit1Path = scratch.Combine("Kassyi.Curius.Kernels_Mod.1.g.cpp");
         var (_, _, unit1Body) = BuildSplitBodies("\n");
-        File.WriteAllText(unit1Path, "// gsharp-symbols: 0000000000000000\n" + unit1Body, new UTF8Encoding(false));
+        File.WriteAllText(unit1Path, "// curius-symbols: 0000000000000000\n" + unit1Body, new UTF8Encoding(false));
 
         var logPath = scratch.Write("err.log", $"{Unit1KernelCpp}\n");
         var result = GeneratorRun.Run("demangle", logPath, scratch.Path);
@@ -195,13 +195,13 @@ public sealed class LogDemanglerSplitE2ETests
     public void Demangle_MissingCompanionSymbolFile_FailsWithExitCodeOne()
     {
         using var scratch = new ScratchDirectory();
-        var unit1Path = scratch.Write("Kassyi.GSharp.Kernels_Mod.1.g.cpp", "// empty unit without companion\n");
+        var unit1Path = scratch.Write("Kassyi.Curius.Kernels_Mod.1.g.cpp", "// empty unit without companion\n");
         var logPath = scratch.Write("err.log", $"{Unit1KernelCpp}\n");
 
         var result = GeneratorRun.Run("demangle", logPath, unit1Path);
 
         Assert.Equal(1, result.ExitCode);
-        Assert.Contains("missing companion .gsym.json", result.StandardError, StringComparison.Ordinal);
+        Assert.Contains("missing companion .csym.json", result.StandardError, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -230,10 +230,10 @@ public sealed class LogDemanglerSplitE2ETests
             $"struct {HeaderTypeCpp} {{ int v; }};{lineEnding}" +
             $"inline int {HeaderFuncCpp}(int x) {{ return x + 1; }}{lineEnding}";
         var unit0Body =
-            $"#include \"Kassyi.GSharp.Kernels_Mod.g.hpp\"{lineEnding}" +
+            $"#include \"Kassyi.Curius.Kernels_Mod.g.hpp\"{lineEnding}" +
             $"extern \"C\" void {Unit0KernelCpp}() {{}}{lineEnding}";
         var unit1Body =
-            $"#include \"Kassyi.GSharp.Kernels_Mod.g.hpp\"{lineEnding}" +
+            $"#include \"Kassyi.Curius.Kernels_Mod.g.hpp\"{lineEnding}" +
             $"extern \"C\" void {Unit1KernelCpp}() {{}}{lineEnding}";
         return (headerBody, unit0Body, unit1Body);
     }
@@ -241,18 +241,18 @@ public sealed class LogDemanglerSplitE2ETests
     private static void WriteSplitModuleFixture(ScratchDirectory scratch, string subDir, string lineEnding)
     {
         var (headerBody, unit0Body, unit1Body) = BuildSplitBodies(lineEnding);
-        var unit2Body = $"#include \"Kassyi.GSharp.Kernels_Mod.g.hpp\"{lineEnding}";
+        var unit2Body = $"#include \"Kassyi.Curius.Kernels_Mod.g.hpp\"{lineEnding}";
 
         var headerHash = ComputeFnv1A64Hex(headerBody);
         var unit0Hash = ComputeFnv1A64Hex(unit0Body);
         var unit1Hash = ComputeFnv1A64Hex(unit1Body);
         var unit2Hash = ComputeFnv1A64Hex(unit2Body);
 
-        WriteArtifact(scratch, subDir, "Kassyi.GSharp.Kernels_Mod.g.hpp", headerBody, headerHash, lineEnding);
+        WriteArtifact(scratch, subDir, "Kassyi.Curius.Kernels_Mod.g.hpp", headerBody, headerHash, lineEnding);
         WriteSymbolFile(
             scratch,
             subDir,
-            "Kassyi.GSharp.Kernels_Mod.g.hpp.gsym.json",
+            "Kassyi.Curius.Kernels_Mod.g.hpp.csym.json",
             headerHash,
             [
                 SymbolRow(HeaderTypeCpp, "type", HeaderTypeCs, headerHash),
@@ -262,29 +262,29 @@ public sealed class LogDemanglerSplitE2ETests
             ],
             lineEnding);
 
-        WriteArtifact(scratch, subDir, "Kassyi.GSharp.Kernels_Mod.g.cpp", unit0Body, unit0Hash, lineEnding);
+        WriteArtifact(scratch, subDir, "Kassyi.Curius.Kernels_Mod.g.cpp", unit0Body, unit0Hash, lineEnding);
         WriteSymbolFile(
             scratch,
             subDir,
-            "Kassyi.GSharp.Kernels_Mod.g.cpp.gsym.json",
+            "Kassyi.Curius.Kernels_Mod.g.cpp.csym.json",
             unit0Hash,
             [SymbolRow(Unit0KernelCpp, "kernel", Unit0KernelCs, unit0Hash)],
             lineEnding);
 
-        WriteArtifact(scratch, subDir, "Kassyi.GSharp.Kernels_Mod.1.g.cpp", unit1Body, unit1Hash, lineEnding);
+        WriteArtifact(scratch, subDir, "Kassyi.Curius.Kernels_Mod.1.g.cpp", unit1Body, unit1Hash, lineEnding);
         WriteSymbolFile(
             scratch,
             subDir,
-            "Kassyi.GSharp.Kernels_Mod.1.g.cpp.gsym.json",
+            "Kassyi.Curius.Kernels_Mod.1.g.cpp.csym.json",
             unit1Hash,
             [SymbolRow(Unit1KernelCpp, "kernel", Unit1KernelCs, unit1Hash)],
             lineEnding);
 
-        WriteArtifact(scratch, subDir, "Kassyi.GSharp.Kernels_Mod.2.g.cpp", unit2Body, unit2Hash, lineEnding);
+        WriteArtifact(scratch, subDir, "Kassyi.Curius.Kernels_Mod.2.g.cpp", unit2Body, unit2Hash, lineEnding);
         WriteSymbolFile(
             scratch,
             subDir,
-            "Kassyi.GSharp.Kernels_Mod.2.g.cpp.gsym.json",
+            "Kassyi.Curius.Kernels_Mod.2.g.cpp.csym.json",
             unit2Hash,
             [],
             lineEnding);
@@ -299,7 +299,7 @@ public sealed class LogDemanglerSplitE2ETests
         string lineEnding)
     {
         var relative = string.IsNullOrEmpty(subDir) ? fileName : Path.Combine(subDir, fileName);
-        scratch.Write(relative, $"// gsharp-symbols: {hash}{lineEnding}{body}");
+        scratch.Write(relative, $"// curius-symbols: {hash}{lineEnding}{body}");
     }
 
     private static void WriteSymbolFile(
@@ -312,7 +312,7 @@ public sealed class LogDemanglerSplitE2ETests
     {
         var relative = string.IsNullOrEmpty(subDir) ? fileName : Path.Combine(subDir, fileName);
         var builder = new StringBuilder();
-        builder.Append("{\"gsharp_symbols\":\"").Append(hash).Append("\",\"dialect\":\"Cpu\"}").Append(lineEnding);
+        builder.Append("{\"curius_symbols\":\"").Append(hash).Append("\",\"dialect\":\"Cpu\"}").Append(lineEnding);
         foreach (var row in rows)
         {
             builder.Append(row).Append(lineEnding);
@@ -390,7 +390,7 @@ public sealed class LogDemanglerSplitE2ETests
         string? standardInput = null,
         string? workingDirectory = null)
     {
-        var generatorsDll = Path.Combine(AppContext.BaseDirectory, "Kassyi.GSharp.Compiler.Generators.dll");
+        var generatorsDll = Path.Combine(AppContext.BaseDirectory, "Kassyi.Curius.Compiler.Generators.dll");
         Assert.True(File.Exists(generatorsDll), $"Generator tool assembly not found at '{generatorsDll}'.");
 
         var startInfo = new ProcessStartInfo
@@ -413,7 +413,7 @@ public sealed class LogDemanglerSplitE2ETests
         }
 
         using var process = Process.Start(startInfo)
-            ?? throw new InvalidOperationException("Failed to start Kassyi.GSharp.Compiler.Generators process.");
+            ?? throw new InvalidOperationException("Failed to start Kassyi.Curius.Compiler.Generators process.");
 
         if (standardInput is not null)
         {

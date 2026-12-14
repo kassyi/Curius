@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Bodies;
 
-namespace Kassyi.GSharp.Compiler.Backends.Managed;
+namespace Kassyi.Curius.Compiler.Backends.Managed;
 
 /// <summary>
 /// The outcome of lowering an <see cref="IrBodyFront"/> for the managed route: either an eligible

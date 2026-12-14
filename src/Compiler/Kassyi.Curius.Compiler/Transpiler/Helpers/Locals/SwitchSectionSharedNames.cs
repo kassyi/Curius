@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 
 /// <summary>
 /// Finds the expression variables and the local functions that a switch section declares and another section uses
@@ -65,7 +65,7 @@ internal static class SwitchSectionSharedNames
         var shared = Find(switchStatement, context.Query.SemanticModel);
         foreach (var designation in shared.Unsupported)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, designation,
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, designation,
                 GpuCodeConstraints.SwitchSectionLocalNotDeclarable);
         }
 

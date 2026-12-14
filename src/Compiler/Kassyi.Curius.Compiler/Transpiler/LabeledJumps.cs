@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Plans and formats the C++ <c>goto</c> targets for C# 15 labeled <c>break</c> and <c>continue</c> statements (#1990).
@@ -87,14 +87,14 @@ internal static class LabeledJumps
     }
 
     /// <summary>
-    /// Appends <c>__gsharp_LabeledBreak_&lt;id&gt;_&lt;name&gt;[&lt;LabelSuffix&gt;]</c> or
-    /// <c>__gsharp_LabeledContinue_&lt;id&gt;_&lt;name&gt;[&lt;LabelSuffix&gt;]</c> for a planned jump.
+    /// Appends <c>__curius_LabeledBreak_&lt;id&gt;_&lt;name&gt;[&lt;LabelSuffix&gt;]</c> or
+    /// <c>__curius_LabeledContinue_&lt;id&gt;_&lt;name&gt;[&lt;LabelSuffix&gt;]</c> for a planned jump.
     /// </summary>
     public static void AppendJumpTarget(in LabeledJumpPlan plan, StatementSyntax jump, ref TranspileContext context)
     {
         var prefix = plan.IsBreak
-            ? GSharpInternalNames.Lowering.LabeledBreakLabelPrefix
-            : GSharpInternalNames.Lowering.LabeledContinueLabelPrefix;
+            ? CuriusInternalNames.Lowering.LabeledBreakLabelPrefix
+            : CuriusInternalNames.Lowering.LabeledContinueLabelPrefix;
         var fallbackName = plan.Label?.Name ??
                            LabeledJumpSyntax.GetLabelName(jump)?.Identifier.ValueText ??
                            string.Empty;
@@ -102,14 +102,14 @@ internal static class LabeledJumps
     }
 
     /// <summary>
-    /// Appends <c>__gsharp_LabeledBreak_&lt;id&gt;_&lt;name&gt;[&lt;LabelSuffix&gt;]</c> for
+    /// Appends <c>__curius_LabeledBreak_&lt;id&gt;_&lt;name&gt;[&lt;LabelSuffix&gt;]</c> for
     /// <paramref name="labeled"/>.
     /// </summary>
     public static void AppendBreakLabel(LabeledStatementSyntax labeled, ref TranspileContext context)
     {
         var symbol = context.Query.SemanticModel.GetDeclaredSymbol<ILabelSymbol>(labeled);
         AppendLabel(
-            GSharpInternalNames.Lowering.LabeledBreakLabelPrefix,
+            CuriusInternalNames.Lowering.LabeledBreakLabelPrefix,
             symbol,
             labeled.Identifier.ValueText,
             LoweringIdentity.GetRegion(labeled),
@@ -117,14 +117,14 @@ internal static class LabeledJumps
     }
 
     /// <summary>
-    /// Appends <c>__gsharp_LabeledContinue_&lt;id&gt;_&lt;name&gt;[&lt;LabelSuffix&gt;]</c> for
+    /// Appends <c>__curius_LabeledContinue_&lt;id&gt;_&lt;name&gt;[&lt;LabelSuffix&gt;]</c> for
     /// <paramref name="labeled"/>.
     /// </summary>
     public static void AppendContinueLabel(LabeledStatementSyntax labeled, ref TranspileContext context)
     {
         var symbol = context.Query.SemanticModel.GetDeclaredSymbol<ILabelSymbol>(labeled);
         AppendLabel(
-            GSharpInternalNames.Lowering.LabeledContinueLabelPrefix,
+            CuriusInternalNames.Lowering.LabeledContinueLabelPrefix,
             symbol,
             labeled.Identifier.ValueText,
             LoweringIdentity.GetRegion(labeled),

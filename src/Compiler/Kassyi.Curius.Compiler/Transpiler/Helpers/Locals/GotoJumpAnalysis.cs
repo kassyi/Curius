@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 
 /// <summary>Finds the local declarations that a <c>goto</c> can jump past into their C++ scope.</summary>
 /// <remarks>

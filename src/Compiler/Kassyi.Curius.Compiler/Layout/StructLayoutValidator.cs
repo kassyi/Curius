@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>Validates whether a struct or type can be expressed and transferred on the GPU device.</summary>
 public static class StructLayoutValidator
@@ -75,12 +75,12 @@ public static class StructLayoutValidator
         }
 
         // [WHY] After the member checks: a union arm with a reference type, a type without a device representation or
-        // an unsupported nested struct is reported for that member (GSH0078 / GSH0079 with the field), not as an arm
+        // an unsupported nested struct is reported for that member (CURI0078 / CURI0079 with the field), not as an arm
         // whose host and device layouts differ
         return kind == TypeLayoutKind.Explicit ? FindUnsupportedUnionArm(deviceFields, dialect, structPath) : null;
     }
 
-    // A member the device cannot hold: a compiler-generated field G# does not know, a reference, a type without a
+    // A member the device cannot hold: a compiler-generated field Curius does not know, a reference, a type without a
     // device representation, or a nested struct with a reason of its own
     private static UnsupportedLayout? FindUnsupportedMember(StructAbiMember member, ITranspilerDialect dialect,
         StructPath structPath)
@@ -88,7 +88,7 @@ public static class StructLayoutValidator
         if (member.Kind == StructAbiMemberKind.UnknownHiddenField)
         {
             return new UnsupportedLayout(
-                $"field '{member.Name}' is a compiler-generated field that G# does not lay out",
+                $"field '{member.Name}' is a compiler-generated field that Curius does not lay out",
                 null,
                 null);
         }
@@ -116,7 +116,7 @@ public static class StructLayoutValidator
                 type);
         }
 
-        // [WHY] A struct on the path holds itself: C# reports it (CS0523), and G# adds nothing
+        // [WHY] A struct on the path holds itself: C# reports it (CS0523), and Curius adds nothing
         if (type is not INamedTypeSymbol { TypeKind: TypeKind.Struct } nested ||
             !TypeLayoutCalculator.IsUserStruct(nested) ||
             structPath.Contains(nested) ||

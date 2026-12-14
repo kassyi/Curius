@@ -2,16 +2,16 @@ using System;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Diagnostics.Host;
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.Diagnostics.Host;
+using Kassyi.Curius.Compiler.NativeApi;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
-using static Kassyi.GSharp.Tests.Shared.Generators.NativeApiGeneratorTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Generators.NativeApiGeneratorTestHelpers;
 
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -23,7 +23,7 @@ public class NativeApiModuleAnalyzerTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task ModuleParameters_AutoLayoutStructShapes_ReportGsh0053AtYamlTypeLine()
+    public async Task ModuleParameters_AutoLayoutStructShapes_ReportCuri0053AtYamlTypeLine()
     {
         const string Yaml = """
             namespace: MyApp.Native
@@ -57,7 +57,7 @@ public class NativeApiModuleAnalyzerTests
             .Select(ToFiveTuple)
             .OrderBy(static d => d.StartLine)
             .ToArray();
-        const string Id = "GSH0053";
+        const string Id = "CURI0053";
         Assert.Equal(
             [
                 (Id, 8, 1, 8, 1),
@@ -125,7 +125,7 @@ public class NativeApiModuleAnalyzerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public async Task ModuleParameters_UniqueOverloads_ReportGsh0053OnOffendingOverloadOnly()
+    public async Task ModuleParameters_UniqueOverloads_ReportCuri0053OnOffendingOverloadOnly()
     {
         const string Yaml = """
             namespace: MyApp.Native
@@ -164,7 +164,7 @@ public class NativeApiModuleAnalyzerTests
             .Select(ToFiveTuple)
             .OrderBy(static d => d.StartLine)
             .ToArray();
-        const string Id = "GSH0053";
+        const string Id = "CURI0053";
         Assert.Equal([(Id, 16, 1, 16, 1), (Id, 26, 1, 26, 1)], actual);
         Assert.All(
             result.Analyzer,
@@ -203,7 +203,7 @@ public class NativeApiModuleAnalyzerTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task ModuleParameters_ClassParameter_ReportsGsh0053()
+    public async Task ModuleParameters_ClassParameter_ReportsCuri0053()
     {
         const string Yaml = """
             namespace: MyApp.Native
@@ -223,7 +223,7 @@ public class NativeApiModuleAnalyzerTests
         Assert.Empty(result.Generator);
         var diagnostic = Assert.Single(result.Analyzer);
         Assert.Equal("class.yml", diagnostic.Location.GetLineSpan().Path);
-        Assert.Equal(("GSH0053", 10, 1, 10, 1), ToFiveTuple(diagnostic));
+        Assert.Equal(("CURI0053", 10, 1, 10, 1), ToFiveTuple(diagnostic));
         Assert.Contains("Parameter 'callback' of kernel method 'Run' has type 'UserClass'", diagnostic.GetMessage());
         Assert.Contains(ModuleKernelParameterTypes.ManagedTypeReason, diagnostic.GetMessage());
     }
@@ -256,11 +256,11 @@ public class NativeApiModuleAnalyzerTests
         var result = await RunAnalyzerAsync(Api("first.yml", FirstYaml), Api("second.yml", SecondYaml));
 
         var generatorError = Assert.Single(result.Generator);
-        Assert.Equal("GSH0053", generatorError.Id);
+        Assert.Equal("CURI0053", generatorError.Id);
         Assert.Equal("second.yml", generatorError.Location.GetLineSpan().Path);
         var diagnostic = Assert.Single(result.Analyzer);
         Assert.Equal("first.yml", diagnostic.Location.GetLineSpan().Path);
-        Assert.Equal(("GSH0053", 8, 1, 8, 1), ToFiveTuple(diagnostic));
+        Assert.Equal(("CURI0053", 8, 1, 8, 1), ToFiveTuple(diagnostic));
     }
 
     private static async Task<AnalysisResult> RunAnalyzerAsync(params TestFile[] files)

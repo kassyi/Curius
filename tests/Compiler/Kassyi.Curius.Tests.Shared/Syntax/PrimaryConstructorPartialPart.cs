@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // The second part of PcPartial (PrimaryConstructorPartialKernels.cu.cs): it reads the primary constructor parameter a,
 // which Roslyn captures into a hidden field of the whole struct (#495)

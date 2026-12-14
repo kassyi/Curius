@@ -1,13 +1,13 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// A float switch with a <c>case float.NaN</c> label, flattened for its shuffle (#894 review). CPU paths only: the CUDA
 /// path keeps a switch, and C++ has no switch over a float.
 /// </summary>
-[SkipSnapshotConsistency("CPU only (#if GSHARP_CPU); the snapshot test parses without that symbol. The lowered dispatch is the Pipeline_SwitchNaNCase snapshot")]
+[SkipSnapshotConsistency("CPU only (#if CURIUS_CPU); the snapshot test parses without that symbol. The lowered dispatch is the Pipeline_SwitchNaNCase snapshot")]
 public static partial class SwitchNaNCaseKernels
 {
     private const uint FullMask = 0xFFFFFFFFu;

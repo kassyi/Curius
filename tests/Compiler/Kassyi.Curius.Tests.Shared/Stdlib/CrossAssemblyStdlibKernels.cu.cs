@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
-// Kernels that call the device functions of Kassyi.GSharp.Stdlib.GpuMath, another assembly built with the CUDA dialect
+// Kernels that call the device functions of Kassyi.Curius.Stdlib.GpuMath, another assembly built with the CUDA dialect
 // (#433, #538): the native module imports what the standard library recorded, the managed fallback calls its C#
 // methods and its managed state machines
 public static partial class CrossAssemblyStdlibKernels

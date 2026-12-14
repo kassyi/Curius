@@ -1,10 +1,10 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
-/// Reports a <c>[GpuKernel]</c> on a declaration that cannot have a launcher (GSH0111), and a kernel parameter whose
-/// type has no device representation (GSH0112).
+/// Reports a <c>[GpuKernel]</c> on a declaration that cannot have a launcher (CURI0111), and a kernel parameter whose
+/// type has no device representation (CURI0112).
 /// </summary>
 /// <remarks>
 /// The generator leaves the same kernels out with <see cref="KernelDeclaration.IsLaunchable"/>, so the generated C#
@@ -15,12 +15,12 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 public class KernelDeclarationAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
-        GSharpDiagnostics.KernelDeclarationNotSupported,
-        GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation);
+        CuriusDiagnostics.KernelDeclarationNotSupported,
+        CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation);
 
     public override void Initialize(AnalysisContext context)
     {
-        // A kernel in code that another generator or a tool writes gets no launcher either; G#'s own output declares
+        // A kernel in code that another generator or a tool writes gets no launcher either; Curius's own output declares
         // none
         context.ConfigureGeneratedCodeAnalysis(
             GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics);
@@ -50,10 +50,10 @@ public class KernelDeclarationAnalyzer : DiagnosticAnalyzer
     private static void Analyze(IMethodSymbol method, Compilation compilation, Action<Diagnostic> report,
         CancellationToken cancellationToken)
     {
-        // A finalizer is reported by GpuFinalizerRule (GSH0003); the implementing part of a partial method shares its
+        // A finalizer is reported by GpuFinalizerRule (CURI0003); the implementing part of a partial method shares its
         // attributes with the defining part, which is analyzed
         if (method.MethodKind == MethodKind.Destructor || method.PartialDefinitionPart is not null ||
-            method.Locations.Length == 0 || GSharpGeneratedTrees.IsOwnOutput(method.Locations[0].SourceTree) ||
+            method.Locations.Length == 0 || CuriusGeneratedTrees.IsOwnOutput(method.Locations[0].SourceTree) ||
             method.GetAttribute(KnownAttributes.GpuKernel) is not { } attribute)
         {
             return;
@@ -63,7 +63,7 @@ public class KernelDeclarationAnalyzer : DiagnosticAnalyzer
         if (placement != KernelPlacement.Allowed)
         {
             report.ReportDiagnostic(
-                GSharpDiagnostics.KernelDeclarationNotSupported,
+                CuriusDiagnostics.KernelDeclarationNotSupported,
                 attribute.ApplicationSyntaxReference?.GetSyntax(cancellationToken).GetLocation() ??
                 (method.Locations.Length > 0 ? method.Locations[0] : Location.None),
                 KernelDeclaration.Describe(placement, method));
@@ -77,7 +77,7 @@ public class KernelDeclarationAnalyzer : DiagnosticAnalyzer
                 parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var syntax))
             {
                 report.ReportDiagnostic(
-                    GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation,
+                    CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation,
                     syntax,
                     parameter.Name,
                     $"kernel '{method.ContainingType.Name}.{method.Name}'",

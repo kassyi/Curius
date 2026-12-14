@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax.SyncLookalike;
+namespace Kassyi.Curius.Tests.Shared.Syntax.SyncLookalike;
 
 // Device functions that share the name SyncThreads with the barrier: a call to one is an ordinary call, which every
 // dialect must make (#503). SyncSpellingKernels calls them through a namespace qualified Gpu and through using static.

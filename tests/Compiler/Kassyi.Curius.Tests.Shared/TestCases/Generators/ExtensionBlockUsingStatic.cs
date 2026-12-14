@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using static ExtensionBlockUsingStaticLib.Ext1;
 
 namespace ExtensionBlockUsingStaticLib

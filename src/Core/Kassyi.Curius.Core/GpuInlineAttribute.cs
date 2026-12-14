@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Requests force-inlining (<c>__forceinline__</c>) of the annotated device function in the transpiled CUDA C++ code.

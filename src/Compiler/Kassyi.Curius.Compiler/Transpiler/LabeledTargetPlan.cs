@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Which C++ target labels the statement of a <see cref="LabeledStatementSyntax"/> needs (#1990).

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 /// <summary>
 /// The scope of a <see cref="GpuExecution.Use"/> selection: disposing it restores the selection that was in effect

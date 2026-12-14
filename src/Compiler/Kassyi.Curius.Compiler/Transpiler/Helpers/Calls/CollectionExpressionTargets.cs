@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
 /// <summary>The classification of a collection expression by its target type.</summary>
 /// <param name="Kind">How the collection expression is written.</param>

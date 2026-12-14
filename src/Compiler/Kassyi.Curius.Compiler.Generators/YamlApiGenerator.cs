@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
 /// Build-time generator for the built-in native API definitions under <c>src/NativeApi</c>.
 /// </summary>
 /// <remarks>
-/// Emits only <see cref="NativeApiBindingKind.Intrinsic"/> definitions (into <c>Kassyi.GSharp.Core</c>). Library and
+/// Emits only <see cref="NativeApiBindingKind.Intrinsic"/> definitions (into <c>Kassyi.Curius.Core</c>). Library and
 /// module definitions are emitted by the <c>NativeApiGenerator</c> source generator into the consuming assembly; here
 /// they are parsed with the shared <see cref="NativeApiYamlReader"/> only, so that broken YAML still fails the build.
 /// </remarks>

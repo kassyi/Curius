@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.StateMachines;
+namespace Kassyi.Curius.Tests.Shared.TestCases.StateMachines;
 
 // OwnerDevice and ReadingOwner are lowered with code of Other and OtherWriter copied in, which stands for an expansion
 // that copies another method's body into the lowered method (an inlined iterator body): its 'v' is another method's

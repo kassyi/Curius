@@ -2,7 +2,7 @@
 using System.Globalization;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// Renames, at the symbol level, every parameter, local, label and local function declared in the GPU methods of a

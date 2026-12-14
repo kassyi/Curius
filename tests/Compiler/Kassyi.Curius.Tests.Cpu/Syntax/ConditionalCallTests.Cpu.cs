@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public partial class ConditionalCallTests
 {

@@ -1,5 +1,5 @@
-using Kassyi.GSharp.Core;
-using K = Kassyi.GSharp.Core.GpuKernelAttribute;
+using Kassyi.Curius.Core;
+using K = Kassyi.Curius.Core.GpuKernelAttribute;
 
 namespace TestNamespace.AliasKernels;
 

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // The width rules of the big integer operations (bits in, bits out), checked against BigInteger: for each rule, the
 // bound holds for the largest operands of the given bit lengths and is reached by them (it is the least such bound),

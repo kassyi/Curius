@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigFloatArithmeticTests
@@ -10,7 +10,7 @@ public class GpuBigFloatArithmeticTests
     public void Add_LargeFloats_ProducesCorrectSum()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.CuriusAot);
         
         var aArr = new uint[128];
         var bArr = new uint[128];

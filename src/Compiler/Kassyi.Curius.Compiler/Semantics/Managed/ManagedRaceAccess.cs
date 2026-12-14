@@ -1,11 +1,11 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Which expressions of a managed body access memory that other GPU threads can see, and how: the plan that decides what
-/// the managed path reports to the race entries before it makes the access (<c>ManagedGpuContext.__gsharp_race_read</c>,
-/// <c>__gsharp_race_write</c> and <c>__gsharp_race_atomic</c>), with no text written.
+/// the managed path reports to the race entries before it makes the access (<c>ManagedGpuContext.__curius_race_read</c>,
+/// <c>__curius_race_write</c> and <c>__curius_race_atomic</c>), with no text written.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -152,7 +152,7 @@ internal static class ManagedRaceAccess
     /// </summary>
     /// <remarks>
     /// [WHY] A write that waits for its value is reported after the value, in the epoch the write happens in
-    /// (<c>__gsharp_race_assign</c>); the others are reported before it, which no thread's wait can separate from the write.
+    /// (<c>__curius_race_assign</c>); the others are reported before it, which no thread's wait can separate from the write.
     /// </remarks>
     public static bool MayWaitOnStack(ExpressionSyntax expression, SemanticModel model)
     {

@@ -1,19 +1,19 @@
 #nullable enable
 using System.Diagnostics;
-using Kassyi.GSharp.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 /// <summary>
 /// The CUDA release check of <see cref="CompileCudaToFatbinTask"/>: an nvcc older than CUDA 13.0 stops the task with
-/// error GS0006 before it compiles anything.
+/// error CURI5006 before it compiles anything.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
 [Category(TestCategory.Compiler)]
 public class CompileCudaToFatbinTaskNvccVersionTests
 {
-    private const string TooOldErrorCode = "GS0006";
+    private const string TooOldErrorCode = "CURI5006";
 
     static CompileCudaToFatbinTaskNvccVersionTests()
     {
@@ -24,7 +24,7 @@ public class CompileCudaToFatbinTaskNvccVersionTests
     [Scenario(TestScenario.SadPath)]
     [InlineData("12.0", "V12.0.140")]
     [InlineData("11.8", "V11.8.89")]
-    public void Execute_NvccOlderThanCuda13_FailsWithGs0006BeforeCompiling(string release, string build)
+    public void Execute_NvccOlderThanCuda13_FailsWithCuri5006BeforeCompiling(string release, string build)
     {
         using var ctx = new CompileTaskTestContext();
         var task = CreateTask(ctx, release, build);
@@ -80,7 +80,7 @@ public class CompileCudaToFatbinTaskNvccVersionTests
 
     private static CompileCudaToFatbinTask CreateTask(CompileTaskTestContext ctx, string versionOutput)
     {
-        ctx.SetEnv("GSHARP_TEST_NO_CUDA", null);
+        ctx.SetEnv("CURIUS_TEST_NO_CUDA", null);
         var source = ctx.CreateDummySource("kernel1.cu", "// cuda source");
         File.SetLastWriteTimeUtc(source, DateTime.UtcNow.AddMinutes(-10));
         ctx.Runner.VersionCheckOutput = versionOutput;

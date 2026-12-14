@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// The thread context of the managed path (<see cref="ManagedGpuContext"/>), which only Core, the runtime and the code
-/// G# generates set. The tests of the managed runtime reach it here, through the runtime's InternalsVisibleTo: they
+/// Curius generates set. The tests of the managed runtime reach it here, through the runtime's InternalsVisibleTo: they
 /// call its primitives (shared memory, warp exchange, barriers) directly, with the context of one GPU thread set. Tests
 /// that run a kernel as C# use its launcher under <see cref="KernelExecution.CSharp"/> instead.
 /// </summary>

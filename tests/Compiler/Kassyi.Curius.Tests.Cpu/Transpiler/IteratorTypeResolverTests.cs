@@ -1,12 +1,12 @@
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Semantics;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The queries of <see cref="IteratorTypeResolver"/> that decide which device functions expand as iterators: the element
-/// types rejected by GSH0070 and their reasons, the shape of an iterator method, recursion, the number of body copies
+/// types rejected by CURI0070 and their reasons, the shape of an iterator method, recursion, the number of body copies
 /// and the <c>foreach</c> sources that are iterator values.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -179,7 +179,7 @@ public class IteratorTypeResolverTests
         var combinedGenerated = string.Join("\n", generatedTrees.Select(static t => t.GetText().ToString()));
 
         Assert.NotEmpty(combinedGenerated);
-        Assert.DoesNotContain(": __gsharp_il_1_1_it)", combinedGenerated);
+        Assert.DoesNotContain(": __curius_il_1_1_it)", combinedGenerated);
         Assert.DoesNotContain("for(auto x : it)", combinedGenerated);
     }
 

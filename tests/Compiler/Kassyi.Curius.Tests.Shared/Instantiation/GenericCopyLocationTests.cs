@@ -1,13 +1,13 @@
 #nullable enable
 
-using Kassyi.GSharp.Compiler.ErrorSites;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.Curius.Compiler.ErrorSites;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Lowering;
 using Microsoft.CodeAnalysis.Text;
-using static Kassyi.GSharp.Tests.Shared.Instantiation.GenericCopyTestSupport;
+using static Kassyi.Curius.Tests.Shared.Instantiation.GenericCopyTestSupport;
 
-namespace Kassyi.GSharp.Tests.Shared.Instantiation;
+namespace Kassyi.Curius.Tests.Shared.Instantiation;
 
 /// <summary>
 /// Where the closed copies of generic declarations are: every node of a copy names the node of the declaration it came
@@ -84,7 +84,7 @@ public class GenericCopyLocationTests
 
     // The copy of a function that waits at a barrier is lowered from its own symbols: the frame field that keeps 'kept'
     // across the wait has the type argument as its type, its local and its parameter are those of the copy (with the
-    // annotation of the declaration they were T and the declaration's parameter: GSH0048, or a parameter left where a
+    // annotation of the declaration they were T and the declaration's parameter: CURI0048, or a parameter left where a
     // frame field belongs), and the lowered nodes still report at the declaration
     [Fact]
     [Scenario(TestScenario.HappyPath)]

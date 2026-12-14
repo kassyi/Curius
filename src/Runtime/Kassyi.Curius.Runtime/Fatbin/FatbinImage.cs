@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Fatbin;
+namespace Kassyi.Curius.Runtime.Fatbin;
 
 /// <summary>
 /// Represents a parsed NVIDIA FATBIN binary image and its embedded targets.
@@ -6,7 +6,7 @@ namespace Kassyi.GSharp.Runtime.Fatbin;
 /// <param name="magic">The FATBIN magic number.</param>
 /// <param name="version">The FATBIN format version.</param>
 /// <param name="payloadSize">The total payload size in bytes.</param>
-/// <param name="hasGSharpSignature">Whether a G# 64-byte Ed25519 signature is present.</param>
+/// <param name="hasCuriusSignature">Whether a Curius 64-byte Ed25519 signature is present.</param>
 /// <param name="payload">The binary payload data slice.</param>
 /// <param name="signature">The appended signature slice, if present.</param>
 /// <param name="items">The collection of parsed embedded modules.</param>
@@ -14,7 +14,7 @@ public sealed class FatbinImage(
     uint magic,
     ushort version,
     ulong payloadSize,
-    bool hasGSharpSignature,
+    bool hasCuriusSignature,
     ReadOnlyMemory<byte> payload,
     ReadOnlyMemory<byte> signature,
     IReadOnlyList<FatbinItemInfo> items)
@@ -35,10 +35,10 @@ public sealed class FatbinImage(
     public ulong PayloadSize => payloadSize;
 
     /// <summary>
-    /// Gets a value indicating whether a G# 64-byte Ed25519 digital signature is detected at the tail.
+    /// Gets a value indicating whether a Curius 64-byte Ed25519 digital signature is detected at the tail.
     /// Determined strictly by whether the source binary length equals <see cref="PayloadSize"/> + 64.
     /// </summary>
-    public bool HasGSharpSignature => hasGSharpSignature;
+    public bool HasCuriusSignature => hasCuriusSignature;
 
     /// <summary>
     /// Gets the raw FATBIN binary payload (excluding signature).
@@ -46,7 +46,7 @@ public sealed class FatbinImage(
     public ReadOnlyMemory<byte> Payload => payload;
 
     /// <summary>
-    /// Gets the appended 64-byte G# Ed25519 digital signature, or an empty memory slice if not signed.
+    /// Gets the appended 64-byte Curius Ed25519 digital signature, or an empty memory slice if not signed.
     /// </summary>
     public ReadOnlyMemory<byte> Signature => signature;
 
@@ -85,5 +85,5 @@ public sealed class FatbinImage(
     /// <param name="trustedKeys">A contiguous byte span containing one or more 32-byte public keys.</param>
     /// <returns><see langword="true"/> if the signature matches any trusted key in the whitelist; otherwise, <see langword="false"/>.</returns>
     public bool VerifySignature(ReadOnlySpan<byte> trustedKeys) =>
-        HasGSharpSignature && GpuSecurityPolicy.VerifySignature(Payload.Span, Signature.Span, trustedKeys);
+        HasCuriusSignature && GpuSecurityPolicy.VerifySignature(Payload.Span, Signature.Span, trustedKeys);
 }

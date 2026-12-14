@@ -1,16 +1,16 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Analysis.Checks;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Writes <c>Math.DivRem</c> (<c>int</c> and <c>long</c>, with the <c>out</c> argument) and <c>Math.Sign</c> of a
 /// <c>float</c> or <c>double</c> named as a method group, as a lambda that calls the Prelude function with its place
 /// (#2124 (Math.DivRem, BigMul, MaxMagnitude, MinMagnitude, CopySign, ILogB and Math.Sign of float and double have no
 /// device mapping)): <c>Func&lt;double, int&gt; f = Math.Sign;</c> gives
-/// <c>+[](double x) -&gt; int { return __gsharp_sign_f64(x, site); }</c>.
+/// <c>+[](double x) -&gt; int { return __curius_sign_f64(x, site); }</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -32,7 +32,7 @@ internal static class MathMethodGroupEmitter
     /// <summary>
     /// Whether <see cref="TryAppend"/> can write <paramref name="method"/> named as a method group: <c>Math.DivRem</c>
     /// with the <c>out</c> argument and <c>Sign</c> of a <c>float</c> or <c>double</c>. Any other mapped <c>Math</c>
-    /// member named as a method group is GSH0003.
+    /// member named as a method group is CURI0003.
     /// </summary>
     public static bool CanWrite(IMethodSymbol method) =>
         MathDivRemTranspilerRule.Claims(method) || MathSignFloatTranspilerRule.Claims(method);
@@ -65,8 +65,8 @@ internal static class MathMethodGroupEmitter
             context.Emitter.Dialect.AppendType(ref context, method.ReturnType);
             writer.Append("{return ");
             writer.Append(type.SpecialType == SpecialType.System_Int64
-                ? GSharpInternalNames.IntegerSemantics.DivRemOutInt64
-                : GSharpInternalNames.IntegerSemantics.DivRemOutInt32);
+                ? CuriusInternalNames.IntegerSemantics.DivRemOutInt64
+                : CuriusInternalNames.IntegerSemantics.DivRemOutInt32);
             writer.Append("(a,b,r");
             NullCheckSiteWriter.AppendSiteArgument(writer, site);
             writer.Append(");}");
@@ -82,8 +82,8 @@ internal static class MathMethodGroupEmitter
             context.Emitter.Dialect.AppendType(ref context, method.ReturnType);
             writer.Append("{return ");
             writer.Append(method.Parameters[0].Type.SpecialType == SpecialType.System_Single
-                ? GSharpInternalNames.IntegerSemantics.SignSingle
-                : GSharpInternalNames.IntegerSemantics.SignDouble);
+                ? CuriusInternalNames.IntegerSemantics.SignSingle
+                : CuriusInternalNames.IntegerSemantics.SignDouble);
             writer.Append("(x,");
             NullCheckSiteWriter.AppendSite(writer, site);
             writer.Append(");}");

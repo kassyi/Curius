@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Henicos.Cli;
+namespace Kassyi.Curius.DemoApp;
 
-/// <summary>BenchmarkDotNet performance comparisons between legacy native and GSharp GPU kernel execution providers.</summary>
+/// <summary>BenchmarkDotNet performance comparisons between legacy native and Curius GPU kernel execution providers.</summary>
 [MarkdownExporterAttribute.GitHub]
 public class GpuBigIntBenchmark : IDisposable
 {
@@ -52,8 +52,8 @@ public class GpuBigIntBenchmark : IDisposable
         _scope.Dispose();
     }
 
-    [Benchmark(Description = "Sub_GSharpKernel")]
-    public void SubGSharpKernel() => _gpuResultKernel.Value = _gpuAKernel - _gpuBKernel;
+    [Benchmark(Description = "Sub_CuriusKernel")]
+    public void SubCuriusKernel() => _gpuResultKernel.Value = _gpuAKernel - _gpuBKernel;
 
     public void Dispose() => Cleanup();
 }

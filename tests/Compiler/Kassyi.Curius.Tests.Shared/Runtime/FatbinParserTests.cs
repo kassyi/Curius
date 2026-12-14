@@ -3,10 +3,10 @@
 using System;
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public partial class FatbinParserTests
 {
@@ -77,9 +77,9 @@ public partial class FatbinParserTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public void GSharpFatbinExtension_ConstantValue_MatchesExpectedExtension()
+    public void CuriusFatbinExtension_ConstantValue_MatchesExpectedExtension()
     {
-        Assert.Equal(".gfatbin", FatbinParser.GSharpFatbinExtension);
+        Assert.Equal(".cfatbin", FatbinParser.CuriusFatbinExtension);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public partial class FatbinParserTests
         Assert.Equal(0xBA55ED50u, image.Magic);
         Assert.Equal(1, image.Version);
         Assert.Equal(208ul, image.PayloadSize);
-        Assert.False(image.HasGSharpSignature);
+        Assert.False(image.HasCuriusSignature);
         Assert.True(image.Signature.IsEmpty);
         Assert.Equal(208, image.Payload.Length);
 
@@ -174,7 +174,7 @@ public partial class FatbinParserTests
     [Scenario(TestScenario.Boundary)]
     public void TryParse_TrailingBytesNotMultipleOf64_ReturnsFalse()
     {
-        // 32 extra bytes instead of 64 bytes signature -> HasGSharpSignature should be false
+        // 32 extra bytes instead of 64 bytes signature -> HasCuriusSignature should be false
         byte[] extraBytes = RealNvcc_DummyFatbin.Concat(new byte[32]).ToArray();
 
         bool success = FatbinParser.TryParse(extraBytes, out FatbinImage? image);
@@ -182,7 +182,7 @@ public partial class FatbinParserTests
         // Fatbin is still valid, but signature is NOT recognized because Length != PayloadSize + 64
         Assert.True(success);
         Assert.NotNull(image);
-        Assert.False(image.HasGSharpSignature);
+        Assert.False(image.HasCuriusSignature);
         Assert.True(image.Signature.IsEmpty);
     }
 

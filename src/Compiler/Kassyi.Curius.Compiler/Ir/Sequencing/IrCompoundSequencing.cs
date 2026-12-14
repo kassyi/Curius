@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
+namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>
 /// The sequence of a whole compound assignment whose target and value interfere, or of a floating-point remainder

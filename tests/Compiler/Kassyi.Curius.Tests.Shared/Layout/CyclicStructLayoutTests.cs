@@ -4,26 +4,26 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
-using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Layout.TypeLayoutTestHelper;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
 /// A struct that holds itself by value is C# error CS0523, but the IDE runs the analyzers and the generator on that
 /// code while it is being typed. Every walk over struct field types stops at a struct already on its path, so the run
-/// ends, and G# adds no error of its own to CS0523.
+/// ends, and Curius adds no error of its own to CS0523.
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class CyclicStructLayoutTests
 {
     private const string CyclicStructs = "Layout/CyclicStructs/";
-    private const string NestedCyc = "Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs.NestedCyclicStruct.Cyc";
+    private const string NestedCyc = "Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs.NestedCyclicStruct.Cyc";
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
@@ -59,8 +59,8 @@ public class CyclicStructLayoutTests
             dialect,
             [("CS0523", 11, 23, 11, 28), ("CS0523", 17, 22, 17, 27)]);
 
-    // An array of structs whose host layout is not known is converted element by element (GSH0080), and on CUDA each
-    // element copies its array field (GSH0081), as for any such struct; nothing else is added to CS0523. The reason
+    // An array of structs whose host layout is not known is converted element by element (CURI0080), and on CUDA each
+    // element copies its array field (CURI0081), as for any such struct; nothing else is added to CS0523. The reason
     // names the cycle, without the advice to reorder the fields, which cannot help
 
     [Theory]
@@ -76,8 +76,8 @@ public class CyclicStructLayoutTests
         Assert.Equal([("CS0523", 11, 20, 11, 25)], errors);
         Assert.Equal(
             dialect == "Cuda"
-                ? [(Analyzer, "GSH0080", 22, 50, 22, 55), (Analyzer, "GSH0081", 22, 50, 22, 55)]
-                : [(Analyzer, "GSH0080", 22, 50, 22, 55)],
+                ? [(Analyzer, "CURI0080", 22, 50, 22, 55), (Analyzer, "CURI0081", 22, 50, 22, 55)]
+                : [(Analyzer, "CURI0080", 22, 50, 22, 55)],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
         Assert.EndsWith("layouts differ (" + Reason + ").", reported[0].Message, StringComparison.Ordinal);
     }
@@ -150,7 +150,7 @@ public class CyclicStructLayoutTests
 
     // Outer<Outer<int>> holds Outer<int>; the by-value search of Outer meets G<T>, G<G<T>>, ... and stops where G
     // grows, so the layout ends without counting constructions. The two constructions of G and of Outer get the name
-    // collision any two constructions get (GSH0058)
+    // collision any two constructions get (CURI0058)
     [Theory(Timeout = 120_000)]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
@@ -161,24 +161,24 @@ public class CyclicStructLayoutTests
 
         Assert.Equal([("CS0523", 12, 24, 12, 29)], errors);
         Assert.Equal(
-            [(Analyzer, "GSH0058", 10, 19, 10, 20), (Analyzer, "GSH0058", 16, 19, 16, 24)],
+            [(Analyzer, "CURI0058", 10, 19, 10, 20), (Analyzer, "CURI0058", 16, 19, 16, 24)],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
     }
 
     // A<T, U> holds A<U, Wrap<T>>: below A<int, long> the walk meets A<long, Wrap<int>>, another construction, so the
-    // GSH0080 reason names the definition A<T, U>, as CS0523 does, not a construction it did not meet twice
+    // CURI0080 reason names the definition A<T, U>, as CS0523 does, not a construction it did not meet twice
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     public async Task Run_CycleThroughSwappedTypeArguments_NamesTheDefinitionInTheReason(string dialect)
     {
-        const string Swap = "Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs.SwapWrapCycle";
+        const string Swap = "Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs.SwapWrapCycle";
         var (errors, reported) = await RunAsync(CyclicStructs + "SwapWrapCycle.cu.cs", dialect);
 
         Assert.Equal([("CS0523", 16, 30, 16, 31)], errors);
         Assert.Equal(
-            [(Analyzer, "GSH0058", 14, 19, 14, 20), (Analyzer, "GSH0080", 21, 55, 21, 69)],
+            [(Analyzer, "CURI0058", 14, 19, 14, 20), (Analyzer, "CURI0080", 21, 55, 21, 69)],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
         Assert.EndsWith(
             "(field 'F' of type '" + Swap + ".A<long, " + Swap + ".Wrap<int>>': '" + Swap +
@@ -187,7 +187,7 @@ public class CyclicStructLayoutTests
             StringComparison.Ordinal);
     }
 
-    // The GSH0080 reason names what holds itself by value: a definition that does (as CS0523 names it), or else the
+    // The CURI0080 reason names what holds itself by value: a definition that does (as CS0523 names it), or else the
     // construction met again, as Box<Loop> around Loop { Box<Loop> B; } of Box<T> { T V; }, which holds only its
     // type argument
     [Theory]
@@ -196,9 +196,9 @@ public class CyclicStructLayoutTests
     [InlineData("Cuda")]
     public async Task Run_CyclesOfSeveralShapesAsArrays_NameWhatHoldsItselfInTheReason(string dialect)
     {
-        const string Reasons = "Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs.CycleReasons.";
+        const string Reasons = "Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs.CycleReasons.";
         var (_, reported) = await RunAsync(CyclicStructs + "CycleReasons.cu.cs", dialect);
-        var converted = reported.Where(static d => d.Id == "GSH0080").ToList();
+        var converted = reported.Where(static d => d.Id == "CURI0080").ToList();
         string[] holders =
         [
             Reasons + "Cyc", Reasons + "N", Reasons + "S<T>", Reasons + "NG<T>", Reasons + "X<T>", Reasons + "Y<T>",
@@ -220,7 +220,7 @@ public class CyclicStructLayoutTests
     }
 
     // The shadows of Nullable<A<long, Wrap<int>>> and of the next Nullable construction share one AotContexts name;
-    // GSH0058 points at the declaration of A, since Nullable<T> has none in the user's source
+    // CURI0058 points at the declaration of A, since Nullable<T> has none in the user's source
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
@@ -232,15 +232,15 @@ public class CyclicStructLayoutTests
         Assert.Equal([("CS0523", 16, 31, 16, 32)], errors);
         Assert.Equal(
             [
-                (Analyzer, "GSH0058", 14, 19, 14, 20),
-                (Analyzer, "GSH0058", 14, 19, 14, 20),
-                (Analyzer, "GSH0080", 21, 55, 21, 69)
+                (Analyzer, "CURI0058", 14, 19, 14, 20),
+                (Analyzer, "CURI0058", 14, 19, 14, 20),
+                (Analyzer, "CURI0080", 21, 55, 21, 69)
             ],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
         Assert.Contains(
             reported,
             static d => d.Message.Contains(
-                "'AotContexts.__gsharp_nullable_of_NullableSwapCycle_A'",
+                "'AotContexts.__curius_nullable_of_NullableSwapCycle_A'",
                 StringComparison.Ordinal));
         Assert.Contains(reported, static d => d.Message.Contains("'AotContexts.A'", StringComparison.Ordinal));
     }
@@ -269,8 +269,8 @@ public class CyclicStructLayoutTests
         Assert.Empty(errors);
         Assert.Equal(
             dialect == "Cuda"
-                ? [(Analyzer, "GSH0080", 16, 51, 16, 59), (Analyzer, "GSH0081", 16, 51, 16, 59)]
-                : [(Analyzer, "GSH0080", 16, 51, 16, 59)],
+                ? [(Analyzer, "CURI0080", 16, 51, 16, 59), (Analyzer, "CURI0081", 16, 51, 16, 59)]
+                : [(Analyzer, "CURI0080", 16, 51, 16, 59)],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
     }
 
@@ -280,13 +280,13 @@ public class CyclicStructLayoutTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task Run_MultidimensionalArrayFirstMetDeep_ReportsGsh0003(string dialect)
+    public async Task Run_MultidimensionalArrayFirstMetDeep_ReportsCuri0003(string dialect)
     {
         var (errors, reported) = await RunAsync(CyclicStructs + "DeepChainMultidimensional.cu.cs", dialect);
 
         Assert.Empty(errors);
         Assert.Equal(
-            [(Analyzer, "GSH0003", 113, 36, 113, 40)],
+            [(Analyzer, "CURI0003", 113, 36, 113, 40)],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
     }
 
@@ -294,27 +294,27 @@ public class CyclicStructLayoutTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task Run_ReservedNameFirstMetDeep_ReportsGsh0055(string dialect)
+    public async Task Run_ReservedNameFirstMetDeep_ReportsCuri0055(string dialect)
     {
         var (errors, reported) = await RunAsync(CyclicStructs + "DeepChainReservedName.cu.cs", dialect);
 
         Assert.Empty(errors);
         Assert.Equal(
-            [(Analyzer, "GSH0055", 71, 41, 71, 45)],
+            [(Analyzer, "CURI0055", 71, 41, 71, 45)],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
         Assert.Contains(".Inner.__bad'", reported[0].Message, StringComparison.Ordinal);
     }
 
     // Valid C#: another construction of a generic struct that does not grow (G<M> after G<int>) is searched like any
-    // struct, so what it holds is reported as on main, with the name collision of the two constructions (GSH0058)
+    // struct, so what it holds is reported as on main, with the name collision of the two constructions (CURI0058)
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("SecondConstructionMultidimensional.cu.cs", "GSH0003", 21, 49, 21, 55, "Cpu")]
-    [InlineData("SecondConstructionMultidimensional.cu.cs", "GSH0003", 21, 49, 21, 55, "Cuda")]
-    [InlineData("SecondConstructionReservedName.cu.cs", "GSH0055", 21, 56, 21, 61, "Cpu")]
-    [InlineData("SecondConstructionReservedName.cu.cs", "GSH0055", 21, 56, 21, 61, "Cuda")]
-    [InlineData("SecondConstructionInaccessible.cu.cs", "GSH0108", 17, 49, 17, 55, "Cpu")]
-    [InlineData("SecondConstructionInaccessible.cu.cs", "GSH0108", 17, 49, 17, 55, "Cuda")]
+    [InlineData("SecondConstructionMultidimensional.cu.cs", "CURI0003", 21, 49, 21, 55, "Cpu")]
+    [InlineData("SecondConstructionMultidimensional.cu.cs", "CURI0003", 21, 49, 21, 55, "Cuda")]
+    [InlineData("SecondConstructionReservedName.cu.cs", "CURI0055", 21, 56, 21, 61, "Cpu")]
+    [InlineData("SecondConstructionReservedName.cu.cs", "CURI0055", 21, 56, 21, 61, "Cuda")]
+    [InlineData("SecondConstructionInaccessible.cu.cs", "CURI0108", 17, 49, 17, 55, "Cpu")]
+    [InlineData("SecondConstructionInaccessible.cu.cs", "CURI0108", 17, 49, 17, 55, "Cuda")]
     public async Task Run_SecondConstructionThatDoesNotGrow_ReportsWhatItHolds(string testCase, string id,
         int startLine, int startColumn, int endLine, int endColumn, string dialect)
     {
@@ -324,7 +324,7 @@ public class CyclicStructLayoutTests
         Assert.Empty(errors);
         Assert.Equal(
             [
-                (Analyzer, "GSH0058", structLine, 19, structLine, 20),
+                (Analyzer, "CURI0058", structLine, 19, structLine, 20),
                 (Analyzer, id, startLine, startColumn, endLine, endColumn)
             ],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
@@ -390,20 +390,20 @@ public class CyclicStructLayoutTests
     public Task Run_ConstructionInsideItsOwnConstruction_ReportsNothing(string dialect) =>
         AssertOnlyCSharpErrorsAsync(CyclicStructs + "NestedGenericConstruction.cu.cs", dialect, []);
 
-    // The arm of the union's own type is the cycle, not an arm whose host and device layouts differ (GSH0078): the
-    // parameter and the local get nothing, and the array the GSH0080 of any array of a cyclic struct
+    // The arm of the union's own type is the cycle, not an arm whose host and device layouts differ (CURI0078): the
+    // parameter and the local get nothing, and the array the CURI0080 of any array of a cyclic struct
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     public async Task Run_ExplicitUnionWithAnArmOfItsOwnType_WarnsOnlyForTheArray(string dialect)
     {
-        const string Union = "Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs.CyclicExplicitUnion.Union";
+        const string Union = "Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs.CyclicExplicitUnion.Union";
         var (errors, reported) = await RunAsync(CyclicStructs + "CyclicExplicitUnion.cu.cs", dialect);
 
         Assert.Equal([("CS0523", 13, 39, 13, 40)], errors);
         Assert.Equal(
-            [(Analyzer, "GSH0080", 18, 49, 18, 56)],
+            [(Analyzer, "CURI0080", 18, 49, 18, 56)],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
         Assert.EndsWith(
             "(field 'A' of type '" + Union + "': '" + Union + "' holds itself by value (CS0523)).",
@@ -458,7 +458,7 @@ public class CyclicStructLayoutTests
 
     private static INamedTypeSymbol GetType(Compilation compilation, string name) =>
         Assert.IsAssignableFrom<INamedTypeSymbol>(
-            compilation.GetTypeByMetadataName($"Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs.{name}"));
+            compilation.GetTypeByMetadataName($"Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs.{name}"));
 
     // The C# errors of the test case are exactly expectedErrors, and the analyzers and the generator report nothing
     private static async Task AssertOnlyCSharpErrorsAsync(string testCase, string dialect,

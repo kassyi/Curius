@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Verifies the warmup relays that the containers of a kernel class the module context cannot name declare: which
@@ -36,7 +36,7 @@ public class WarmupRelayPlanTests
             WarmupRelayPlan.Create(header, [Kernel("Fill", "r_fill")]));
     }
 
-    // Each host calls the same relay of the next one, the last one the class; a kernel without a warmup (GSH0059)
+    // Each host calls the same relay of the next one, the last one the class; a kernel without a warmup (CURI0059)
     // gets no relay
     [Fact]
     [Scenario(TestScenario.Boundary)]

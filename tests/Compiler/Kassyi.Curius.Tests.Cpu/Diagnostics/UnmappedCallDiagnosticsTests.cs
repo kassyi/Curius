@@ -1,12 +1,12 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// A call from GPU code of a method of another assembly that the dialect does not implement (GSH0109): generic math
+/// A call from GPU code of a method of another assembly that the dialect does not implement (CURI0109): generic math
 /// members of the numeric types, unmapped overloads of Math and MathF and a Vector3 method. Mapped calls, device
 /// functions of other assemblies, local functions and the calls that rules write are not reported; a Gpu macro whose
-/// body is a method group is a form the macro does not take (GSH0003, <see cref="GpuMacroCallFormDiagnosticsTests"/>).
+/// body is a method group is a form the macro does not take (CURI0003, <see cref="GpuMacroCallFormDiagnosticsTests"/>).
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class UnmappedCallDiagnosticsTests
@@ -19,7 +19,7 @@ public class UnmappedCallDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task UnmappedCall_LibraryMethodWithoutMapping_ReportsGsh0109AtCall(string dialect)
+    public async Task UnmappedCall_LibraryMethodWithoutMapping_ReportsCuri0109AtCall(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -33,7 +33,7 @@ public class UnmappedCallDiagnosticsTests
                 (Analyzer, 29, 20, 29, 35),
                 (Analyzer, 37, 20, 37, 43)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id));
     }
 
     // The method with its parameter types, the dialect, and what the dialect implements instead
@@ -50,11 +50,11 @@ public class UnmappedCallDiagnosticsTests
         string advice)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
-        var dialectName = dialect == "Cpu" ? "StandardCppDialect" : "GSharpCudaDialect";
+        var dialectName = dialect == "Cpu" ? "StandardCppDialect" : "CuriusCudaDialect";
 
         var message = Assert.Single(
             diagnostics,
-            d => d.Id == GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id && d.Message.Contains(method)).Message;
+            d => d.Id == CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id && d.Message.Contains(method)).Message;
         Assert.Contains($"has no implementation in the '{dialectName}' dialect", message);
         Assert.EndsWith(advice, message);
     }
@@ -71,7 +71,7 @@ public class UnmappedCallDiagnosticsTests
 
         Assert.DoesNotContain(
             diagnostics,
-            static d => d.Id == GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id && d.StartLine >= 56);
+            static d => d.Id == CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id && d.StartLine >= 56);
     }
 
     // Without the analyzers, as in the projects under tests/ (#463), the generator states each failure in the native
@@ -80,7 +80,7 @@ public class UnmappedCallDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task UnmappedCall_GeneratedSource_StatesGsh0109WithLocation(string dialect)
+    public async Task UnmappedCall_GeneratedSource_StatesCuri0109WithLocation(string dialect)
     {
         var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(TestCase));
 
@@ -88,16 +88,16 @@ public class UnmappedCallDiagnosticsTests
 
         Assert.Equal(
             [
-                ("(24,20): GSH0109", true),
-                ("(25,20): GSH0109", true),
-                ("(26,20): GSH0109", true),
-                ("(27,20): GSH0109", true),
-                ("(28,20): GSH0109", true),
-                ("(29,20): GSH0109", true),
-                ("(37,20): GSH0109", true)
+                ("(24,20): CURI0109", true),
+                ("(25,20): CURI0109", true),
+                ("(26,20): CURI0109", true),
+                ("(27,20): CURI0109", true),
+                ("(28,20): CURI0109", true),
+                ("(29,20): CURI0109", true),
+                ("(37,20): CURI0109", true)
             ],
             KernelDiagnostics.FindStatedFailures(run)
-                .Where(static f => f.Failure.EndsWith(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id))
+                .Where(static f => f.Failure.EndsWith(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id))
                 .Order());
     }
 }

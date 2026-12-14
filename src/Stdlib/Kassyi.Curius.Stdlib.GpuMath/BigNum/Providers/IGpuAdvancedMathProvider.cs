@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
 /// Defines advanced arbitrary-precision mathematical operations including NTT multiplication, modular inverses, GCD, and iterative reciprocal/rsqrt solvers.

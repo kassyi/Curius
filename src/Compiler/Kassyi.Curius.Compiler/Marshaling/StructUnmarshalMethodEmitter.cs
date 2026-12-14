@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>Emits Unmarshal_ methods that convert native device representations back into C# structs.</summary>
 internal static class StructUnmarshalMethodEmitter
@@ -134,7 +134,7 @@ internal static class StructUnmarshalMethodEmitter
                 if (member.Type.IsArrayLikeType())
                 {
                     WriteUnmarshalArrayLikeMember(writer, "host[k]",
-                        "((global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy*)pField)[k]", member.Type, dialect,
+                        "((global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy*)pField)[k]", member.Type, dialect,
                         assignNullArray: false);
                     return;
                 }

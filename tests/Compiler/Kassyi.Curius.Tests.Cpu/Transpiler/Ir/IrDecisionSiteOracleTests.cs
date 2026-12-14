@@ -1,13 +1,13 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.ErrorSites;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Building;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.ErrorSites;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Building;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Checks the error sites the IR decides against the sites the syntax path generates for the same kernels, in both
@@ -28,7 +28,7 @@ public class IrDecisionSiteOracleTests(ITestOutputHelper output)
     private static readonly string[] s_kernelTypeNames = ["SiteOracleKernels", "StackLengthOracleKernels"];
 
     // [WHY] Gpu.NotNull checks its own argument, a check the call rule writes and no decision of the IR holds
-    private const string NotNullMessage = "G#: Gpu.NotNull was given a null array";
+    private const string NotNullMessage = "Curius: Gpu.NotNull was given a null array";
 
     // [WHY] The syntax path still splits these three kernels into spill temporaries whose post-split null checks
     // only existed on the deleted IrStateMachine pass, so their generated sites are excluded from the reverse check
@@ -130,7 +130,7 @@ public class IrDecisionSiteOracleTests(ITestOutputHelper output)
         return compilation;
     }
 
-    // The ID, the place (as a position in the file) and the message of each GSharpErrorSite the generator writes for
+    // The ID, the place (as a position in the file) and the message of each CuriusErrorSite the generator writes for
     // this file in the CPU dialect
     private static Dictionary<uint, (int Place, string Message)> GeneratedSites(Compilation compilation)
     {
@@ -142,7 +142,7 @@ public class IrDecisionSiteOracleTests(ITestOutputHelper output)
         {
             foreach (var creation in tree.GetRoot().DescendantNodes().OfType<ObjectCreationExpressionSyntax>())
             {
-                if (creation.Type is QualifiedNameSyntax { Right.Identifier.ValueText: "GSharpErrorSite" } &&
+                if (creation.Type is QualifiedNameSyntax { Right.Identifier.ValueText: "CuriusErrorSite" } &&
                     creation.ArgumentList?.Arguments is
                     [
                         { Expression: LiteralExpressionSyntax { Token.Value: uint id } },

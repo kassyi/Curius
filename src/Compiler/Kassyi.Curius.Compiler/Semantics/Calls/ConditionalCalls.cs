@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Whether C# removes a call because of <c>[Conditional]</c>: the method (for an override, the method it overrides

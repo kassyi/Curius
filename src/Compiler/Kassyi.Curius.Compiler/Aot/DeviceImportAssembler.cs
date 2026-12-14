@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Compiler.Transpiler;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
 /// Places the device code of other assemblies in this assembly's native module: the records
@@ -17,13 +17,13 @@ namespace Kassyi.GSharp.Compiler.Aot;
 internal static class DeviceImportAssembler
 {
     /// <summary>
-    /// The records of every assembly that <paramref name="compilation"/> references, written by this G# (the others
-    /// are the analyzer's GSH0089), in the order of the references. A value of the pipeline, equal across edits that keep
+    /// The records of every assembly that <paramref name="compilation"/> references, written by this Curius (the others
+    /// are the analyzer's CURI0089), in the order of the references. A value of the pipeline, equal across edits that keep
     /// the references.
     /// </summary>
     /// <param name="compilation">The compilation.</param>
     /// <param name="excludedAssemblies">
-    /// Assembly names, separated by <c>;</c>, whose records are not imported (<c>GSharpDeviceImportExclude</c>).
+    /// Assembly names, separated by <c>;</c>, whose records are not imported (<c>CuriusDeviceImportExclude</c>).
     /// </param>
     public static EquatableArray<ImportedDeviceRecord> Collect(Compilation compilation, string excludedAssemblies = "")
     {
@@ -62,7 +62,7 @@ internal static class DeviceImportAssembler
     }
 
     // [WHY] A record of a path that the compilation declares itself would be emitted under the same C++ name as the
-    // compilation's own text (GSH0090 when the other assembly's one is used); the compilation's own declaration wins
+    // compilation's own text (CURI0090 when the other assembly's one is used); the compilation's own declaration wins
     private static bool IsDeclaredIn(DeviceExportRecord record, Compilation compilation) =>
         DeviceExportTable.IsDeclaredIn(record, compilation);
 
@@ -88,7 +88,7 @@ internal static class DeviceImportAssembler
         }
 
         // Every record of a name, in the order of the references; two records of one name in different assemblies are
-        // the analyzer's GSH0090
+        // the analyzer's CURI0090
         var byName = new Dictionary<string, ImmutableArray<int>.Builder>(StringComparer.Ordinal);
         for (var i = 0; i < records.Length; i++)
         {
@@ -260,7 +260,7 @@ internal static class DeviceImportAssembler
     }
 
     // The indices of the records that the own text reaches, directly or through the records it reaches; a record that
-    // failed in the dialect is left out (the analyzer reports its use, GSH0089)
+    // failed in the dialect is left out (the analyzer reports its use, CURI0089)
     private static HashSet<int> Reach(EquatableArray<ImportedDeviceRecord> records,
         Dictionary<string, ImmutableArray<int>.Builder> byName, IReadOnlyList<string> ownTexts, bool isCuda,
         bool onStacks)
@@ -306,10 +306,10 @@ internal static class DeviceImportAssembler
     }
 
     // [WHY] A struct record whose text reaches a name that cannot be imported (a record that failed in the dialect, a
-    // name that no record defines or that two assemblies define) would make the C++ build fail without a G# diagnostic
+    // name that no record defines or that two assemblies define) would make the C++ build fail without a Curius diagnostic
     // when the module uses the struct as a type only, which the analyzer does not check (#538 2nd review M2). Such a
     // record is left out: the module defines the struct from metadata, as it did before the import existed. A use of
-    // its constructor or computed property is the analyzer's GSH0088 / GSH0089 / GSH0090
+    // its constructor or computed property is the analyzer's CURI0088 / CURI0089 / CURI0090
     private static bool IsUsable(EquatableArray<ImportedDeviceRecord> records,
         Dictionary<string, ImmutableArray<int>.Builder> byName, int index, bool isCuda, bool onStacks,
         HashSet<int> visiting)
@@ -352,7 +352,7 @@ internal static class DeviceImportAssembler
     }
 
     // [WHY] A record's text was written against the records of its own assembly, so a name it refers to is looked up
-    // there first (another assembly with the same name is GSH0090); the module's own text takes the first record
+    // there first (another assembly with the same name is CURI0090); the module's own text takes the first record
     private static int Choose(EquatableArray<ImportedDeviceRecord> records, ImmutableArray<int>.Builder indices,
         string assembly)
     {

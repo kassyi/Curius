@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Four-element inline array used by <see cref="BoundsAndMemoryDifferentialKernels"/> to test <c>[InlineArray]</c>
@@ -573,7 +573,7 @@ public static partial class BoundsAndMemoryDifferentialKernels
 
     /// <summary>
     /// Multi-dimensional 3D grid where all 256 threads simultaneously trap on a null array dereference
-    /// (<see cref="NullReferenceException"/>), verifying lock-free first-fault CAS on <c>GSharpErrorSlot</c>.
+    /// (<see cref="NullReferenceException"/>), verifying lock-free first-fault CAS on <c>CuriusErrorSlot</c>.
     /// </summary>
     [GpuKernel]
     public static void AllThreadsNullDereferenceTrapKernel(int[] flags, int[] dst, int rows)
@@ -603,7 +603,7 @@ public static partial class BoundsAndMemoryDifferentialKernels
 
     /// <summary>
     /// Multi-dimensional 3D grid where all 256 threads simultaneously trap on an empty <c>StackLinq.First()</c>
-    /// (<see cref="InvalidOperationException"/>), verifying lock-free first-fault CAS on <c>GSharpErrorSlot</c>.
+    /// (<see cref="InvalidOperationException"/>), verifying lock-free first-fault CAS on <c>CuriusErrorSlot</c>.
     /// </summary>
     [GpuKernel]
     public static void AllThreadsEmptyFirstTrapKernel(int[] emptyArr, int[] flags, int[] dst, int rows)

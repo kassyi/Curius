@@ -1,10 +1,10 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>
 /// The managed path registers the memory of the arguments with the race detector when a grid starts, and the kernel
@@ -310,7 +310,7 @@ public class ManagedRaceRangeTests
         }
 
         // A kernel with no barrier has no stack form, so the stack build runs it on the state machine as well
-#if GSHARP_MANAGED_STACK
+#if CURIUS_MANAGED_STACK
         var startsPerBlock = barriers == 0 ? 2 : 1;
 #else
         const int startsPerBlock = 2;
@@ -328,7 +328,7 @@ public class ManagedRaceRangeTests
         var capture = ManagedRaceCapture.Begin();
         try
         {
-            var result = ManagedGpuContext.__gsharp_race_assign(ref cells[1], 42, 0);
+            var result = ManagedGpuContext.__curius_race_assign(ref cells[1], 42, 0);
 
             Assert.Equal(42, result);
         }
@@ -352,7 +352,7 @@ public class ManagedRaceRangeTests
         var second = new int[3];
         var location = new Span<int>(first);
 
-        var result = ManagedGpuContext.__gsharp_race_assign(ref location, new Span<int>(second), 0);
+        var result = ManagedGpuContext.__curius_race_assign(ref location, new Span<int>(second), 0);
 
         Assert.Equal(3, result.Length);
         Assert.Equal(3, location.Length);

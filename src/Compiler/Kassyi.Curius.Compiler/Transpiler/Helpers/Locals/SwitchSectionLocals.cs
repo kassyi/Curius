@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 
 /// <summary>
 /// Finds the locals that a switch section declares and another section of the same switch uses (#795) or jumps into
@@ -11,7 +11,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
 /// <c>{ &lt;declarations&gt; switch (...) { ... } }</c>, and its declaration in the section becomes an assignment. No
 /// jump crosses the declaration there, so a type with a C++ default constructor (a struct with an array field) and an
 /// array alias work too. A const is not declared in C++ at all: its references are its value. A local that cannot be
-/// declared before its initialization (a span, a ref local, a stack array) is GSH0003.
+/// declared before its initialization (a span, a ref local, a stack array) is CURI0003.
 /// Roslyn binds the switch block the same way: one scope (its SwitchBinder) declares the locals of every section.
 /// A <c>goto</c> from another section to a label of the section enters its braces past every declaration before the
 /// label (<see cref="GotoJumpAnalysis.IsEnteredFromOtherSection"/>), the default construction at the start of the
@@ -48,7 +48,7 @@ internal static class SwitchSectionLocals
             // A const has no declaration in C++, so only a variable is left here
             if (!declaration.IsConst && IsNamedInOtherSection(declarator, section, model))
             {
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, declarator,
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, declarator,
                     GpuCodeConstraints.SwitchSectionLocalNotDeclarable);
             }
         }

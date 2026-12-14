@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// The normalized modulus <c>M</c> and the reciprocal <c>r</c> of an n-word Barrett reduction (#2132); it owns both

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Bodies;
+namespace Kassyi.Curius.Compiler.Ir.Bodies;
 
 /// <summary>
 /// Why a method takes no IR route to a backend writer; the values are in the order they are checked, and the first that

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// Receives a notification when a CUDA stream reaches an armed completion signal of <see cref="CudaStreamCompletionSource"/>.

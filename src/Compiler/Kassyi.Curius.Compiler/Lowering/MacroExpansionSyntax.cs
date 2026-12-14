@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// The syntax pieces that the expansions of <see cref="PreLoweringExpander"/> share: the parts of a macro loop lambda,

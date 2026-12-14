@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Expands macro statements before the state-machine lowering passes run: a <c>Gpu.ForUnroll</c> or

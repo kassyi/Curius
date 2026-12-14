@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Records, for <see cref="CrossBarrierLiveness"/>, where each local of the analyzed method is read or written, where the
@@ -88,7 +88,7 @@ internal sealed class LivenessRecorder : IFlowRecorder
     /// Whether the liveness follows <paramref name="parameter"/>: a by-value parameter of a ref struct type of the
     /// analyzed method (<c>Span&lt;T&gt;</c>, <c>ReadOnlySpan&lt;T&gt;</c>, a user ref struct; not
     /// <c>SharedMemory&lt;T&gt;</c>, which the CPU dialects keep per declaration). The state machine cannot keep it in
-    /// the thread's frame (GSH0039, #965).
+    /// the thread's frame (CURI0039, #965).
     /// </summary>
     public static bool IsTrackedParameter(IParameterSymbol parameter) =>
         parameter is { RefKind: RefKind.None, Type.IsRefLikeType: true } &&

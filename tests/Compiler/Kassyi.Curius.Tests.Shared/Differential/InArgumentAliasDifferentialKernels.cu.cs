@@ -1,8 +1,8 @@
 #nullable enable
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential kernels for a variable passed to an <c>in</c> (or <c>ref readonly</c>) parameter of a device function

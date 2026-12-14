@@ -1,9 +1,9 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Reports a <c>Math.Clamp</c> whose <c>min</c> and <c>max</c> are constants with <c>min &gt; max</c> (GSH0122): .NET
+/// Reports a <c>Math.Clamp</c> whose <c>min</c> and <c>max</c> are constants with <c>min &gt; max</c> (CURI0122): .NET
 /// throws <c>ArgumentException</c> then, so the call fails whenever it runs. Bounds known only at run time are checked
 /// when the call runs (#718).
 /// </summary>
@@ -16,7 +16,7 @@ internal sealed class MathClampBoundsRule : ISyntaxValidationRule<InvocationExpr
     private const string MaxParameter = "max";
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.MathClampMinGreaterThanMax);
+        ImmutableArray.Create(CuriusDiagnostics.MathClampMinGreaterThanMax);
 
     private MathClampBoundsRule()
     {
@@ -38,7 +38,7 @@ internal sealed class MathClampBoundsRule : ISyntaxValidationRule<InvocationExpr
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.MathClampMinGreaterThanMax,
+            CuriusDiagnostics.MathClampMinGreaterThanMax,
             invocation,
             Format(min),
             Format(max)

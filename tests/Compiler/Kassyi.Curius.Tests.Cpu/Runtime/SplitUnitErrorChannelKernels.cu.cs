@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 // Two distinct kernel classes are declared so the FNV-1a class-name partitioner assigns them
 // to separate translation units (with SplitUnitErrorChannelKernels landing in a non-zero unit

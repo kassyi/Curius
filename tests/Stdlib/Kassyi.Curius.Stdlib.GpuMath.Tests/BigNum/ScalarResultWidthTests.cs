@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties of GpuBigIntMath.Add/Sub/Mul(a, uint, r) against a BigInteger oracle:
 // - a result buffer narrower than the operand is rejected before anything is written;
@@ -20,7 +20,7 @@ public sealed class ScalarResultWidthTests : IDisposable
     public ScalarResultWidthTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;

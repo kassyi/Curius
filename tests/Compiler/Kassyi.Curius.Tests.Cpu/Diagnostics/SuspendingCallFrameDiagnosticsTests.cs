@@ -1,12 +1,12 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// On the C++ dialect the context of a kernel holds the frame of every call that waits at a barrier. A frame that holds
 /// a private nested type is private to the function's class, and kernels of other classes hold it through the entries
 /// generated beside it; a frame that would hold a file-local type is not emitted, and a kernel that reaches one, directly
-/// or through another device function, gets GSH0119 (a warning: its managed launch throws, the GPU and the native CPU
+/// or through another device function, gets CURI0119 (a warning: its managed launch throws, the GPU and the native CPU
 /// path run it). The generated C# compiles either way (#1835).
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -19,7 +19,7 @@ public class SuspendingCallFrameDiagnosticsTests
     // kernels whose callees' frames hold a private type
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task KernelCall_FrameWithAFileLocalType_ReportsGsh0119()
+    public async Task KernelCall_FrameWithAFileLocalType_ReportsCuri0119()
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, "Cpu");
 
@@ -31,7 +31,7 @@ public class SuspendingCallFrameDiagnosticsTests
                 (Analyzer, 63, 25, 63, 39),
                 (Analyzer, 73, 25, 73, 31)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.FileLocalTypeInManagedCopy.Id));
+            diagnostics.Ranges(CuriusDiagnostics.FileLocalTypeInManagedCopy.Id));
     }
 
     // The private frames are held as objects and driven through their entries; the frames that cannot be emitted are

@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler;
 
 /// <summary>
 /// The full-source compilation of the compiler, shared by the corpus gates that read it one after the other

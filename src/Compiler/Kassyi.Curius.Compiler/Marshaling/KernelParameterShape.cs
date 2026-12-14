@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// The host ABI classification of one kernel parameter, which every host emitter (CUDA launcher, CPU delegate, argument
@@ -14,7 +14,7 @@ internal readonly record struct KernelParameterShape
 {
     private const string ArrayPinningType = HostTypeNames.ArrayPinning;
 
-    /// <summary>The zero-based position of the parameter in the kernel's parameter list, which the launcher's locals (<c>__gsharp_d_0</c>, ...) build on.</summary>
+    /// <summary>The zero-based position of the parameter in the kernel's parameter list, which the launcher's locals (<c>__curius_d_0</c>, ...) build on.</summary>
     public int Ordinal { get; init; }
 
     /// <summary>The parameter name as a C# identifier, which every reference to the argument uses.</summary>
@@ -544,7 +544,7 @@ internal readonly record struct KernelParameterShape
     /// <summary>
     /// Whether the auto result array of a kernel returning <paramref name="returnType"/> is read back element by element
     /// under <paramref name="dialect"/> (#704): an unmanaged user struct that <see cref="IsConverted"/>. A managed return
-    /// type is GSH0004 and gets no conversion.
+    /// type is CURI0004 and gets no conversion.
     /// </summary>
     public static bool IsConvertedReturn(ITypeSymbol returnType, ITranspilerDialect dialect) =>
         returnType.IsUnmanagedType && IsConverted(returnType, dialect);
@@ -567,14 +567,14 @@ internal readonly record struct KernelParameterShape
         null => "default",
         string s => SymbolDisplay.FormatLiteral(s, true),
         _ when ConstexprLiteral.TryFormatConstant(type, value, out var literal) => literal.CSharp,
-        // No device literal: the launcher still compiles, and GSH0003 reports the decimal in the kernel
+        // No device literal: the launcher still compiles, and CURI0003 reports the decimal in the kernel
         decimal number => number.ToString(CultureInfo.InvariantCulture) + "M",
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
         _ => value.ToString() ?? "default"
     };
 
     // Only reached for an array-like type, which TryGetArrayLikeElementType has already checked by namespace
-#pragma warning disable HNT0003 // The namespace check is in TryGetArrayLikeElementType, the caller's guard
+#pragma warning disable CDEV0003 // The namespace check is in TryGetArrayLikeElementType, the caller's guard
     /// <summary>The container of <paramref name="arrayLike"/>, an array-like type.</summary>
     internal static ArrayContainerKind GetContainer(ITypeSymbol arrayLike) => arrayLike switch
     {
@@ -587,5 +587,5 @@ internal readonly record struct KernelParameterShape
         { Name: "ImmutableArray" } => ArrayContainerKind.ImmutableArray,
         _ => throw new InvalidOperationException($"'{arrayLike.Name}' is not an array-like type.")
     };
-#pragma warning restore HNT0003
+#pragma warning restore CDEV0003
 }

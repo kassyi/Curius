@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum
 {
     public static partial class GpuBigIntKernels
     {

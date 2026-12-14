@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
 /// Emits CUDA per-iteration counter declarations, resets, and increments planned by
@@ -11,7 +11,7 @@ internal static class ActiveMaskIterationEmitter
         for (var i = 0; i < plan.CounterCount; i++)
         {
             context.Emitter.Writer.AppendLine(
-                $"unsigned long long {GSharpInternalNames.Lowering.IterationCounterPrefix}{i} = 0ull;");
+                $"unsigned long long {CuriusInternalNames.Lowering.IterationCounterPrefix}{i} = 0ull;");
         }
     }
 
@@ -27,7 +27,7 @@ internal static class ActiveMaskIterationEmitter
         foreach (var counter in counters)
         {
             context.Emitter.Writer.AppendLine(
-                $"{GSharpInternalNames.Lowering.IterationCounterPrefix}{counter}=0ull;");
+                $"{CuriusInternalNames.Lowering.IterationCounterPrefix}{counter}=0ull;");
         }
     }
 
@@ -43,7 +43,7 @@ internal static class ActiveMaskIterationEmitter
         foreach (var counter in counters)
         {
             context.Emitter.Writer.AppendLine(
-                $"{GSharpInternalNames.Lowering.IterationCounterPrefix}{counter}=0ull;");
+                $"{CuriusInternalNames.Lowering.IterationCounterPrefix}{counter}=0ull;");
         }
     }
 
@@ -59,7 +59,7 @@ internal static class ActiveMaskIterationEmitter
         foreach (var counter in counters)
         {
             context.Emitter.Writer.AppendLine(
-                $"{GSharpInternalNames.Lowering.IterationCounterPrefix}{counter}=0ull;");
+                $"{CuriusInternalNames.Lowering.IterationCounterPrefix}{counter}=0ull;");
         }
     }
 
@@ -73,7 +73,7 @@ internal static class ActiveMaskIterationEmitter
         }
 
         context.Emitter.Writer.AppendLine(
-            $"++{GSharpInternalNames.Lowering.IterationCounterPrefix}{counter};");
+            $"++{CuriusInternalNames.Lowering.IterationCounterPrefix}{counter};");
     }
 
     public static void EmitLabelIncrement(LabeledStatementSyntax label, ref TranspileContext context)
@@ -88,7 +88,7 @@ internal static class ActiveMaskIterationEmitter
         foreach (var counter in counters)
         {
             context.Emitter.Writer.AppendLine(
-                $"++{GSharpInternalNames.Lowering.IterationCounterPrefix}{counter};");
+                $"++{CuriusInternalNames.Lowering.IterationCounterPrefix}{counter};");
         }
     }
 
@@ -102,6 +102,6 @@ internal static class ActiveMaskIterationEmitter
         }
 
         context.Emitter.Writer.AppendLine(
-            $"++{GSharpInternalNames.Lowering.IterationCounterPrefix}{counter};");
+            $"++{CuriusInternalNames.Lowering.IterationCounterPrefix}{counter};");
     }
 }

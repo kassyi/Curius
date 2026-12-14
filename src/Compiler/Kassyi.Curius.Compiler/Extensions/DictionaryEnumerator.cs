@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 internal struct DictionaryEnumerator<TKey, TValue>(Dictionary<TKey, TValue> source)
     : IStackEnumerator<KeyValuePair<TKey, TValue>>

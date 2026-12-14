@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class MutualRecursiveLocalFunctionBarrierKernels
 {
-    // GSH0045: two local functions that call each other, one of them with a barrier
+    // CURI0045: two local functions that call each other, one of them with a barrier
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void MutualRecursiveLocalFunctionBarrierKernel(int depth)
@@ -22,7 +22,7 @@ public static partial class MutualRecursiveLocalFunctionBarrierKernels
         Ping(depth);
     }
 
-    // GSH0045: a local function with a barrier that calls itself through a method group
+    // CURI0045: a local function with a barrier that calls itself through a method group
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void MethodGroupRecursiveLocalFunctionBarrierKernel(int depth)

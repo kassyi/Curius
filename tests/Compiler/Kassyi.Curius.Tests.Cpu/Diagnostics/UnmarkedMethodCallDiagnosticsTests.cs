@@ -1,9 +1,9 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// A call from GPU code of a method of the project that G# does not compile for the GPU (GSH0107, #891): a static
+/// A call from GPU code of a method of the project that Curius does not compile for the GPU (CURI0107, #891): a static
 /// method without <c>[GpuDeviceFunction]</c> of a struct (generic or not) or of a class, and an instance method of a
 /// struct. Marked methods and BCL intrinsics are not reported.
 /// </summary>
@@ -20,7 +20,7 @@ public class UnmarkedMethodCallDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task CallOfUnmarkedMethod_UnmarkedInvocation_ReportsGsh0107AtCall(string dialect)
+    public async Task CallOfUnmarkedMethod_UnmarkedInvocation_ReportsCuri0107AtCall(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -33,7 +33,7 @@ public class UnmarkedMethodCallDiagnosticsTests
                 (Analyzer, 61, 13, 61, 36),
                 (Analyzer, 65, 44, 65, 60)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnmarkedMethodCalledFromGpuCode.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnmarkedMethodCalledFromGpuCode.Id));
     }
 
     // Calls that lowering copies into the kernel: the iterator body (line 26) and the foreach body (line 35); and
@@ -42,7 +42,7 @@ public class UnmarkedMethodCallDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task LoweredCallOrMethodGroupOfUnmarkedMethod_MethodGroupInvocation_ReportsGsh0107AtName(
+    public async Task LoweredCallOrMethodGroupOfUnmarkedMethod_MethodGroupInvocation_ReportsCuri0107AtName(
         string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/UnmarkedMethodCallLowered.cs", dialect);
@@ -54,7 +54,7 @@ public class UnmarkedMethodCallDiagnosticsTests
                 (Analyzer, 42, 59, 42, 67),
                 (Analyzer, 43, 32, 43, 39)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnmarkedMethodCalledFromGpuCode.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnmarkedMethodCalledFromGpuCode.Id));
     }
 
     [Theory]
@@ -69,7 +69,7 @@ public class UnmarkedMethodCallDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, "Cpu");
 
         var messages = diagnostics
-            .Where(d => d.Id == GSharpDiagnostics.UnmarkedMethodCalledFromGpuCode.Id && d.Message.Contains(method))
+            .Where(d => d.Id == CuriusDiagnostics.UnmarkedMethodCalledFromGpuCode.Id && d.Message.Contains(method))
             .Select(static d => d.Message)
             .ToList();
         Assert.NotEmpty(messages);
@@ -86,10 +86,10 @@ public class UnmarkedMethodCallDiagnosticsTests
 
         Assert.DoesNotContain(
             diagnostics,
-            static d => d.Id == GSharpDiagnostics.UnmarkedMethodCalledFromGpuCode.Id && d.StartLine is >= 58 and <= 60);
+            static d => d.Id == CuriusDiagnostics.UnmarkedMethodCalledFromGpuCode.Id && d.StartLine is >= 58 and <= 60);
         Assert.DoesNotContain(
             diagnostics,
-            static d => d.Id == GSharpDiagnostics.UnmarkedMethodCalledFromGpuCode.Id &&
+            static d => d.Id == CuriusDiagnostics.UnmarkedMethodCalledFromGpuCode.Id &&
                         (d.Message.Contains("Marked") || d.Message.Contains("Thrice") || d.Message.Contains("Math") ||
                          d.Message.Contains("Lzc") || d.Message.Contains("TraceOff")));
     }

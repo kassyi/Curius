@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// C# 3 to 6 forms that device code reports instead of building: each is reported at the construct by the analyzer in
@@ -27,13 +27,13 @@ public class CSharp3To6FeatureDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task AnonymousType_NewWithMembers_ReportsGsh0003AtTheExpression(string dialect)
+    public async Task AnonymousType_NewWithMembers_ReportsCuri0003AtTheExpression(string dialect)
     {
         var diagnostics = await RunAsync(dialect);
 
         Assert.Equal(
             [(Analyzer, 33, 21, 33, 45)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'AnonymousObjectCreationExpression'"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'AnonymousObjectCreationExpression'"));
     }
 
     // new[] { new[] {..}, new[] {..} }: each inner array is a heap object, the outer one is the initializer of a local
@@ -41,13 +41,13 @@ public class CSharp3To6FeatureDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task ImplicitArray_ArrayOfArrays_ReportsGsh0001AtEachInnerArray(string dialect)
+    public async Task ImplicitArray_ArrayOfArrays_ReportsCuri0001AtEachInnerArray(string dialect)
     {
         var diagnostics = await RunAsync(dialect);
 
         Assert.Equal(
             [(Analyzer, 41, 29, 41, 43), (Analyzer, 41, 45, 41, 62)],
-            diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id)
+            diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id)
                 .Where(static r => r.StartLine == 41)
                 .ToList());
     }
@@ -56,45 +56,45 @@ public class CSharp3To6FeatureDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task ForeachOverNewArray_ArrayExpressionAsTheSource_ReportsGsh0001AtTheArray(string dialect)
+    public async Task ForeachOverNewArray_ArrayExpressionAsTheSource_ReportsCuri0001AtTheArray(string dialect)
     {
         var diagnostics = await RunAsync(dialect);
 
         Assert.Equal(
             [(Analyzer, 50, 31, 50, 49)],
-            diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id)
+            diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id)
                 .Where(static r => r.StartLine == 50)
                 .ToList());
     }
 
-    // An object initializer on a class and a collection initializer on List<int> both allocate: GSH0001 at the new
+    // An object initializer on a class and a collection initializer on List<int> both allocate: CURI0001 at the new
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task Initializer_ClassObjectAndListCollection_ReportsGsh0001AtTheNew(string dialect)
+    public async Task Initializer_ClassObjectAndListCollection_ReportsCuri0001AtTheNew(string dialect)
     {
         var diagnostics = await RunAsync(dialect);
 
         Assert.Equal(
             [(Analyzer, 58, 21, 58, 51), (Analyzer, 66, 21, 66, 43)],
-            diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id)
+            diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id)
                 .Where(static r => r.StartLine is 58 or 66)
                 .ToList());
     }
 
-    // The Add of the struct is an instance [GpuDeviceFunction]: each element is reported, as the Add is not one that G# emits
+    // The Add of the struct is an instance [GpuDeviceFunction]: each element is reported, as the Add is not one that Curius emits
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task CollectionInitializer_InstanceAddOfAStruct_ReportsGsh0003AtEachElement(string dialect)
+    public async Task CollectionInitializer_InstanceAddOfAStruct_ReportsCuri0003AtEachElement(string dialect)
     {
         var diagnostics = await RunAsync(dialect);
 
         Assert.Equal(
             [(Analyzer, 74, 42, 74, 43), (Analyzer, 74, 45, 74, 46), (Analyzer, 74, 48, 74, 50)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "a collection initializer element"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "a collection initializer element"));
     }
 
     // x?.GetHashCode() on an int?: the call has no device implementation
@@ -102,79 +102,79 @@ public class CSharp3To6FeatureDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task NullConditionalCall_GetHashCodeOnANullableInt_ReportsGsh0109AtTheCall(string dialect)
+    public async Task NullConditionalCall_GetHashCodeOnANullableInt_ReportsCuri0109AtTheCall(string dialect)
     {
         var diagnostics = await RunAsync(dialect);
 
         Assert.Equal(
             [(Analyzer, 83, 23, 83, 37)],
-            diagnostics.Ranges(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, "'int.GetHashCode()'"));
+            diagnostics.Ranges(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id, "'int.GetHashCode()'"));
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task NullConditionalCall_InvokeOnADelegateLocal_ReportsGsh0003AtTheAccess(string dialect)
+    public async Task NullConditionalCall_InvokeOnADelegateLocal_ReportsCuri0003AtTheAccess(string dialect)
     {
         var diagnostics = await RunAsync(dialect);
 
         Assert.Equal(
             [(Analyzer, 92, 20, 92, 32)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'?. on a receiver"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'?. on a receiver"));
     }
 
-    // $"v{t}" creates a string: GSH0002 and GSH0003 at the expression
+    // $"v{t}" creates a string: CURI0002 and CURI0003 at the expression
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task InterpolatedString_WithAHole_ReportsGsh0002AndGsh0003AtTheExpression(string dialect)
+    public async Task InterpolatedString_WithAHole_ReportsCuri0002AndCuri0003AtTheExpression(string dialect)
     {
         var diagnostics = await RunAsync(dialect);
 
         Assert.Equal(
             [(Analyzer, 99, 20, 99, 27)],
-            diagnostics.Ranges(GSharpDiagnostics.StringNotSupported.Id));
+            diagnostics.Ranges(CuriusDiagnostics.StringNotSupported.Id));
         Assert.Equal(
             [(Analyzer, 99, 20, 99, 27)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'InterpolatedStringExpression'"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'InterpolatedStringExpression'"));
     }
 
-    // catch (E) when (c): the try statement is reported at the keyword (GSH0038) and as a whole (GSH0003)
+    // catch (E) when (c): the try statement is reported at the keyword (CURI0038) and as a whole (CURI0003)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task ExceptionFilter_TryWithFilteredCatch_ReportsGsh0038AtTheKeywordAndGsh0003AtTheStatement(string dialect)
+    public async Task ExceptionFilter_TryWithFilteredCatch_ReportsCuri0038AtTheKeywordAndCuri0003AtTheStatement(string dialect)
     {
         var diagnostics = await RunAsync(dialect);
 
         Assert.Equal(
             [(Analyzer, 107, 13, 107, 16)],
-            diagnostics.Ranges(GSharpDiagnostics.ExceptionHandlingInKernelProhibited.Id));
+            diagnostics.Ranges(CuriusDiagnostics.ExceptionHandlingInKernelProhibited.Id));
         Assert.Equal(
             [(Analyzer, 107, 13, 115, 14)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'TryStatement'"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'TryStatement'"));
     }
 
-    // An async Task kernel: the return type (GSH0004), the async header and the await (GSH0046), Task.CompletedTask (GSH0065)
+    // An async Task kernel: the return type (CURI0004), the async header and the await (CURI0046), Task.CompletedTask (CURI0065)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task AsyncKernel_TaskReturnAndAwait_ReportsGsh0004Gsh0046AndGsh0065(string dialect)
+    public async Task AsyncKernel_TaskReturnAndAwait_ReportsCuri0004Curi0046AndCuri0065(string dialect)
     {
         var diagnostics = await RunAsync(dialect);
 
         Assert.Equal(
             [(Analyzer, 121, 34, 121, 45)],
-            diagnostics.Ranges(GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id, "'AsyncKernel'"));
+            diagnostics.Ranges(CuriusDiagnostics.KernelReturnMustBeVoidOrBlittable.Id, "'AsyncKernel'"));
         Assert.Equal(
             [(Analyzer, 121, 34, 121, 45), (Analyzer, 124, 13, 124, 37)],
-            diagnostics.Ranges(GSharpDiagnostics.AsyncYieldInKernelProhibited.Id));
+            diagnostics.Ranges(CuriusDiagnostics.AsyncYieldInKernelProhibited.Id));
         Assert.Equal(
             [(Analyzer, 124, 19, 124, 37)],
-            diagnostics.Ranges(GSharpDiagnostics.StaticMemberAccessNotSupported.Id, "'Task.CompletedTask'"));
+            diagnostics.Ranges(CuriusDiagnostics.StaticMemberAccessNotSupported.Id, "'Task.CompletedTask'"));
     }
 }

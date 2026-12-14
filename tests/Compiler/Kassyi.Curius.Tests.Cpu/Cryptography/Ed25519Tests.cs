@@ -1,7 +1,7 @@
 using Xunit;
-using Kassyi.GSharp.Cryptography;
+using Kassyi.Curius.Cryptography;
 
-namespace Kassyi.GSharp.Tests.Shared.Cryptography;
+namespace Kassyi.Curius.Tests.Shared.Cryptography;
 
 [Category(TestCategory.Unit)]
 public class Ed25519Tests

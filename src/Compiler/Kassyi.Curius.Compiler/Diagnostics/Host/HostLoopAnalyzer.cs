@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class HostLoopAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.AutoAllocateReturnInLoopWarning);
+        ImmutableArray.Create(CuriusDiagnostics.AutoAllocateReturnInLoopWarning);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -65,7 +65,7 @@ public class HostLoopAnalyzer : DiagnosticAnalyzer
 
         if (isInsideLoop)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.AutoAllocateReturnInLoopWarning, invocation, identifier.Identifier.Text);
+            context.ReportDiagnostic(CuriusDiagnostics.AutoAllocateReturnInLoopWarning, invocation, identifier.Identifier.Text);
         }
     }
 }

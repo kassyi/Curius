@@ -1,7 +1,7 @@
 #nullable enable
-using Geometry = Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.InverseSqrtDoublingReference.Geometry;
+using Geometry = Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.InverseSqrtDoublingReference.Geometry;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
 // - R-P1: the C# BigInteger port agrees bit for bit with every golden case from the independent Python model.

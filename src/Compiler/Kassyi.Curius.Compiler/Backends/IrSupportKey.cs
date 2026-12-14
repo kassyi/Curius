@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir;
 
-namespace Kassyi.GSharp.Compiler.Backends;
+namespace Kassyi.Curius.Compiler.Backends;
 
 /// <summary>
 /// A node a backend writer cannot spell on a route, counted by the route, the kind of node and its shape; written

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 public struct GenericBox_IssuesTest<T> where T : unmanaged
 {
@@ -73,10 +73,10 @@ public class TranspilerIssuesTests : TranspilerTestBase
             nameof(TranspilerIssuesTarget.GeneralTupleSupport), isDevice: false, dialect: CurrentDialect);
 
         Assert.Empty(diagnostics);
-        Assert.Contains("auto __gsharp_tuple_0 = __gsharp_mul_i32(y,2);", cudaSource.WithCSharpNames());
-        Assert.Contains("auto __gsharp_tuple_1 = __gsharp_add_i32(x,3);", cudaSource.WithCSharpNames());
-        Assert.Contains("x = __gsharp_tuple_0;", cudaSource.WithCSharpNames());
-        Assert.Contains("y = __gsharp_tuple_1;", cudaSource.WithCSharpNames());
+        Assert.Contains("auto __curius_tuple_0 = __curius_mul_i32(y,2);", cudaSource.WithCSharpNames());
+        Assert.Contains("auto __curius_tuple_1 = __curius_add_i32(x,3);", cudaSource.WithCSharpNames());
+        Assert.Contains("x = __curius_tuple_0;", cudaSource.WithCSharpNames());
+        Assert.Contains("y = __curius_tuple_1;", cudaSource.WithCSharpNames());
     }
 
     [Fact]
@@ -88,10 +88,10 @@ public class TranspilerIssuesTests : TranspilerTestBase
 
         Assert.Empty(diagnostics);
         Assert.Contains("auto Compute = [&](int val)", cudaSource.WithCSharpNames());
-        Assert.Contains("return __gsharp_add_i32(__gsharp_mul_i32(val,factor),1);", cudaSource.WithCSharpNames());
+        Assert.Contains("return __curius_add_i32(__curius_mul_i32(val,factor),1);", cudaSource.WithCSharpNames());
         // The target is not a [GpuKernel], so its array parameter may be null and each read is checked (#706)
         Assert.Matches(
-            @"__gsharp_array_at\(data, 0, ""[^""]*""\)=Compute\(__gsharp_array_at\(data, 0, ""[^""]*""\)\);",
+            @"__curius_array_at\(data, 0, ""[^""]*""\)=Compute\(__curius_array_at\(data, 0, ""[^""]*""\)\);",
             cudaSource.WithCSharpNames());
     }
 
@@ -104,7 +104,7 @@ public class TranspilerIssuesTests : TranspilerTestBase
 
         Assert.Empty(diagnostics);
         Assert.Contains("int fixedBuf[8]{};", cudaSource.WithCSharpNames());
-        Assert.Contains("__gsharp_add_i32(fixedBuf[0],8)", cudaSource.WithCSharpNames());
+        Assert.Contains("__curius_add_i32(fixedBuf[0],8)", cudaSource.WithCSharpNames());
     }
 
     [Fact]
@@ -117,10 +117,10 @@ public class TranspilerIssuesTests : TranspilerTestBase
         Assert.Empty(diagnostics);
         Assert.DoesNotContain("template <typename", cudaSource);
         Assert.Contains(
-            "struct Kassyi.GSharp.Tests.Shared.Transpiler.GenericBox_IssuesTest<System.Single>",
+            "struct Kassyi.Curius.Tests.Shared.Transpiler.GenericBox_IssuesTest<System.Single>",
             cudaSource.WithCSharpNames());
         Assert.Matches(
-            @"Kassyi\.GSharp\.Tests\.Shared\.Transpiler\.GenericBox_IssuesTest<System\.Single> b = __gsharp_array_at\(boxes, 0, ""[^""]*""\);",
+            @"Kassyi\.Curius\.Tests\.Shared\.Transpiler\.GenericBox_IssuesTest<System\.Single> b = __curius_array_at\(boxes, 0, ""[^""]*""\);",
             cudaSource.WithCSharpNames());
     }
 }

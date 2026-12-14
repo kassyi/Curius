@@ -1,8 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.Kernels;
 
 [SkipSnapshotConsistency("Tested in NttPrimeArithmeticGpuTests")]
 [ExcludeFromCodeCoverage]

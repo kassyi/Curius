@@ -1,7 +1,7 @@
 #nullable enable
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>The kinds of <see cref="OutputPolicy"/>.</summary>
 public enum OutputPolicyKind

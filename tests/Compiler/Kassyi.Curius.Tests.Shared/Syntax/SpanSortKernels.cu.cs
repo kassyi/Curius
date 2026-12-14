@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>An enum whose underlying values are signed and not in declaration order (.NET sorts by the value).</summary>
 public enum SortRank : short

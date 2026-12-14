@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
-/// Execution provider implementing arbitrary-precision floating-point arithmetic via compiled GSharp GPU device kernels and fallback providers.
+/// Execution provider implementing arbitrary-precision floating-point arithmetic via compiled Curius GPU device kernels and fallback providers.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>[WHY]:</b> Dispatches high-precision floating-point operations (<see cref="IGpuBigFloatArithmetic"/>) to compiled G# device kernels
+/// <b>[WHY]:</b> Dispatches high-precision floating-point operations (<see cref="IGpuBigFloatArithmetic"/>) to compiled Curius device kernels
 /// (<see cref="GpuBigFloatKernels"/>, <see cref="GpuBigIntMath"/>, <see cref="GpuBigIntDivRem"/>) when GPU acceleration is active,
 /// and routes to <see cref="CSharpCpuBigFloatArithmetic"/> in CPU fallback mode.
 /// </para>
@@ -24,19 +24,19 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
 /// Pow included, goes to the fallback strategy.
 /// </para>
 /// </remarks>
-public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStrategy)
+public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStrategy)
     : IGpuBigFloatArithmetic
 {
     /// <summary>
-    /// Gets the default singleton instance of <see cref="GSharpKernelFloatProvider"/> using <see cref="CSharpCpuBigFloatArithmetic.Instance"/> as fallback.
+    /// Gets the default singleton instance of <see cref="CuriusKernelFloatProvider"/> using <see cref="CSharpCpuBigFloatArithmetic.Instance"/> as fallback.
     /// </summary>
-    public static readonly GSharpKernelFloatProvider Instance = new(CSharpCpuBigFloatArithmetic.Instance);
+    public static readonly CuriusKernelFloatProvider Instance = new(CSharpCpuBigFloatArithmetic.Instance);
 
     /// <summary>
-    /// Creates a provider that uses pre-compiled G# device kernels for high-precision floating-point operations.
+    /// Creates a provider that uses pre-compiled Curius device kernels for high-precision floating-point operations.
     /// </summary>
-    /// <returns>A <see cref="GSharpKernelFloatProvider"/> instance configured for G# kernel operations.</returns>
-    public static GSharpKernelFloatProvider CreateGSharpKernel() => Instance;
+    /// <returns>A <see cref="CuriusKernelFloatProvider"/> instance configured for Curius kernel operations.</returns>
+    public static CuriusKernelFloatProvider CreateCuriusKernel() => Instance;
 
     /// <inheritdoc/>
     public GpuFloatResult Normalize(
@@ -44,7 +44,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         in GpuFloatOperand value,
         GpuBigIntMemoryHandle resultSig)
     {
-        if (context.GpuWorkspace.Provider is not GSharpKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
+        if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
         {
             return fallbackStrategy.Normalize(ref context, in value, resultSig);
         }
@@ -77,7 +77,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         in GpuFloatOperand right,
         GpuBigIntMemoryHandle resultSig)
     {
-        if (context.GpuWorkspace.Provider is not GSharpKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
+        if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
         {
             return fallbackStrategy.Add(ref context, in left, in right, resultSig);
         }
@@ -191,7 +191,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         var leftSig = left.Significand;
         var rightSig = right.Significand;
 
-        if (context.GpuWorkspace.Provider is not GSharpKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
+        if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
         {
             return fallbackStrategy.Multiply(ref context, in left, in right, resultSig);
         }
@@ -224,7 +224,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
             throw new DivideByZeroException("GBF Division by Zero.");
         }
 
-        if (context.GpuWorkspace.Provider is not GSharpKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
+        if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
         {
             return fallbackStrategy.Divide(ref context, in left, in right, resultSig);
         }
@@ -235,7 +235,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
             return DivideByTruncatedDivisor(context.GpuWorkspace, in left, in right, resultSig);
         }
 
-        // 2. G# Kernel / Mega Division Path via GpuBigIntDivRem
+        // 2. Curius Kernel / Mega Division Path via GpuBigIntDivRem
         var leftOperand = leftSig.AsView(context.GpuWorkspace);
         if (leftOperand.IsZero())
         {
@@ -267,7 +267,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         in GpuFloatOperand value,
         GpuBigIntMemoryHandle resultSig)
     {
-        if (context.GpuWorkspace.Provider is not GSharpKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
+        if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
         {
             return fallbackStrategy.Reciprocal(ref context, in value, resultSig);
         }
@@ -306,7 +306,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
             throw new InvalidOperationException("Cannot compute square root of a negative number.");
         }
 
-        if (context.GpuWorkspace.Provider is not GSharpKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
+        if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
         {
             return fallbackStrategy.Sqrt(ref context, in value, resultSig);
         }
@@ -350,7 +350,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
             throw new InvalidOperationException("Cannot compute inverse square root of a negative number.");
         }
 
-        if (context.GpuWorkspace.Provider is not GSharpKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
+        if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
         {
             return fallbackStrategy.Rsqrt(ref context, in value, resultSig);
         }
@@ -501,7 +501,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         in GpuFloatOperand value,
         GpuBigIntMemoryHandle resultSig)
     {
-        if (context.GpuWorkspace.Provider is not GSharpKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
+        if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
         {
             return fallbackStrategy.Exp(ref context, in value, resultSig);
         }
@@ -520,7 +520,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
             throw new InvalidOperationException("Log of negative number.");
         }
 
-        if (context.GpuWorkspace.Provider is not GSharpKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
+        if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
         {
             return fallbackStrategy.Log(ref context, in value, resultSig);
         }
@@ -540,7 +540,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
             throw new InvalidOperationException("Pow with negative base is not supported.");
         }
 
-        if (context.GpuWorkspace.Provider is not GSharpKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
+        if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
         {
             return fallbackStrategy.Pow(ref context, in baseValue, in exponent, resultSig);
         }
@@ -556,7 +556,7 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         GpuBigIntMemoryHandle resultSig)
     {
         var valueSig = value.Significand;
-        if (context.GpuWorkspace.Provider is GSharpKernelProvider kernelProvider && !GpuKernelLoader.IsCpuFallbackMode)
+        if (context.GpuWorkspace.Provider is CuriusKernelProvider kernelProvider && !GpuKernelLoader.IsCpuFallbackMode)
         {
             var valueView = valueSig.AsBorrowedBigUInt(context.GpuWorkspace);
             var resultView = resultSig.AsBorrowedBigUInt(context.GpuWorkspace);

@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public partial class SpillOrderBarrierDifferentialTests
 {

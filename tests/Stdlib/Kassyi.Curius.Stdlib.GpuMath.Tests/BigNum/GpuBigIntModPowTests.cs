@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigIntModPowTests
@@ -10,7 +10,7 @@ public class GpuBigIntModPowTests
     public void ModPow_SmallValues_ProducesExpectedPower()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         
         using var a = new GpuBigUInt(ctx, new uint[] { 3, 0, 0, 0 });
         using var e = new GpuBigUInt(ctx, new uint[] { 3, 0, 0, 0 });
@@ -30,7 +30,7 @@ public class GpuBigIntModPowTests
     {
         CudaCapability.EnsureGpuAvailable();
         const int NumWords = 64; // 2048 bits (> 1024 PolyAlgorithmThreshold -> ModPowZeroSyncController)
-        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
 
         var aArr = new uint[NumWords];
         var eArr = new uint[NumWords];
@@ -65,7 +65,7 @@ public class GpuBigIntModPowTests
     {
         CudaCapability.EnsureGpuAvailable();
         const int NumWords = 64; // > PolyAlgorithmThreshold -> ModPowZeroSyncController
-        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
 
         var aArr = new uint[NumWords];
         var mArr = new uint[NumWords];
@@ -116,7 +116,7 @@ public class GpuBigIntModPowTests
     public void ModPow_ExponentZero_MatchesBigInteger(int numWords, ModulusKind modulusKind)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
 
         var modulusValue = CreateModulus(modulusKind, numWords, seed: 637 + numWords);
         // The base stays below the modulus except for modulus 1, where only 0 is below it (#637 used base 5).
@@ -130,7 +130,7 @@ public class GpuBigIntModPowTests
         GpuBigIntDivRem.ModPow(a, e, m, result);
 
         // x^0 mod m is 1 mod m: 0 for m = 1, 1 otherwise. The expected value comes from the inputs the test holds.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:InitializeModPowState
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.ModPow.cu.cs:InitializeModPowState
         //   `idx == 0 ? oneModulo : 0u` -> `idx == 0 ? 1u : 0u`
         // input: (16, One) (NTT MegaKernel path)
         // mutant: ModPowZeroSyncController.cs:ExecuteLadder
@@ -147,7 +147,7 @@ public class GpuBigIntModPowTests
     public void ModPow_ModulusOneWithNonZeroExponent_ReturnsZero(int numWords)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
 
         var baseValue = new BigInteger(5);
         // Multi-word exponent so both paths run more than one word of the square-and-multiply loop.
@@ -171,7 +171,7 @@ public class GpuBigIntModPowTests
     {
         CudaCapability.EnsureGpuAvailable();
         const int NumWords = 64;
-        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
 
         var modValue = CreateModulus(ModulusKind.Large, NumWords, seed: 2346);
         var expValue = (BigInteger.One << 64) - 1;
@@ -197,7 +197,7 @@ public class GpuBigIntModPowTests
     {
         CudaCapability.EnsureGpuAvailable();
         const int NumWords = 64;
-        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
 
         using var a = GpuBigUInt.FromBigInteger(ctx, new BigInteger(5), NumWords);
         using var e = GpuBigUInt.FromBigInteger(ctx, (BigInteger.One << 64) - 1, 2);
@@ -217,7 +217,7 @@ public class GpuBigIntModPowTests
     {
         CudaCapability.EnsureGpuAvailable();
         const int NumWords = 64;
-        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.CuriusAot);
 
         var modValue = CreateModulus(ModulusKind.Large, NumWords, seed: 2348);
         var expValue = (BigInteger.One << 64) - 1;
@@ -252,7 +252,7 @@ public class GpuBigIntModPowTests
     {
         CudaCapability.EnsureGpuAvailable();
         const int NumWords = 64;
-        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(512, GpuExecutionEngine.CuriusAot);
 
         var modValue = CreateModulus(ModulusKind.Large, NumWords, seed: 2352);
         using var a = GpuBigUInt.FromBigInteger(ctx, new BigInteger(5), NumWords);

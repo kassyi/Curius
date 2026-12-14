@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
-using static Kassyi.GSharp.Core.Gpu;
+using Kassyi.Curius.Core;
+using static Kassyi.Curius.Core.Gpu;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Cooperative kernels for <see cref="GridSyncModeTests"/>: the grid barrier in each <see cref="GridSyncMode"/>,

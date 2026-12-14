@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Chooses the overload of an operator macro's target as C# overload resolution would choose it for a call with the
-/// operator's types (#478), and formats the operands and signatures for the messages of GSH0003.
+/// operator's types (#478), and formats the operands and signatures for the messages of CURI0003.
 /// </summary>
 internal static class OperatorMacroOverloadResolver
 {
@@ -181,7 +181,7 @@ internal static class OperatorMacroOverloadResolver
     }
 
     // Whether <from> passes to <parameter> (C# spec §12.6.4.2): a value parameter takes an implicit conversion; a
-    // by-reference parameter takes only its own type (G# passes the address), and only the result may be ref or out
+    // by-reference parameter takes only its own type (Curius passes the address), and only the result may be ref or out
     private static bool CanPass(ITypeSymbol from, IParameterSymbol parameter, bool isResult, Compilation compilation,
         out string reason)
     {

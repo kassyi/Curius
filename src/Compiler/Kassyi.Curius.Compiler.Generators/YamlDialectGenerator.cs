@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>Generates C# dialect classes implementing ITranspilerDialect from YAML configuration files.</summary>
 public static class YamlDialectGenerator
@@ -138,10 +138,10 @@ public static class YamlDialectGenerator
         writer.AppendGeneratedFileHeader();
         writer.Line("using System;");
         writer.Line("using System.Collections.Generic;");
-        writer.Line("using Kassyi.GSharp.Compiler.Layout;");
-        writer.Line("using Kassyi.GSharp.Compiler.Dialects;");
+        writer.Line("using Kassyi.Curius.Compiler.Layout;");
+        writer.Line("using Kassyi.Curius.Compiler.Dialects;");
         writer.Line();
-        writer.Line("namespace Kassyi.GSharp.Compiler.Dialects;");
+        writer.Line("namespace Kassyi.Curius.Compiler.Dialects;");
         writer.Line();
 
         var baseClass = string.IsNullOrEmpty(def.Inherits) ? "YamlDialectBase" : $"{def.Inherits}Dialect";
@@ -174,7 +174,7 @@ public static class YamlDialectGenerator
         if (capabilities != null)
         {
             writer.Line(
-                $"public override Kassyi.GSharp.Compiler.Dialects.DialectCapabilities Capabilities => " +
+                $"public override Kassyi.Curius.Compiler.Dialects.DialectCapabilities Capabilities => " +
                 $"{FormatCapabilityFlags(capabilities)};");
         }
     }
@@ -296,7 +296,7 @@ public static class YamlDialectGenerator
     // Converts YAML flags such as "HardwareAtomics, SharedMemory" (',' or '|' separated) into a C# flags OR expression.
     private static string FormatCapabilityFlags(string capabilities)
     {
-        const string EnumType = "Kassyi.GSharp.Compiler.Dialects.DialectCapabilities";
+        const string EnumType = "Kassyi.Curius.Compiler.Dialects.DialectCapabilities";
         using var expression = new SourceWriter();
         var start = 0;
         for (var i = 0; i <= capabilities.Length; i++)

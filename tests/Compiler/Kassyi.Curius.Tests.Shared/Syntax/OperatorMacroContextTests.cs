@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>A <c>[GpuOperatorMacro]</c> target that takes a context receives the caller's variable of that type (#477).</summary>
 [Category(TestCategory.Syntax)]

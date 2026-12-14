@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Dialects;
+namespace Kassyi.Curius.Compiler.Dialects;
 
 internal static class TranspilerDialectExtensions
 {

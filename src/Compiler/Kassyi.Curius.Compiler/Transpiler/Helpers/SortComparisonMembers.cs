@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
 /// The members through which <c>MemoryExtensions.Sort</c> compares the elements of a user struct: its
-/// <c>IComparer&lt;T&gt;.Compare</c> (a comparer struct, <c>__gsharp_compare</c>) or its <c>IComparable&lt;T&gt;.CompareTo</c>
-/// (the default order of a struct key, <c>__gsharp_compare_to</c>).
+/// <c>IComparer&lt;T&gt;.Compare</c> (a comparer struct, <c>__curius_compare</c>) or its <c>IComparable&lt;T&gt;.CompareTo</c>
+/// (the default order of a struct key, <c>__curius_compare_to</c>).
 /// </summary>
 /// <remarks>
 /// [WHY] As with <c>Dispose</c> (<see cref="UsingTranspiler"/>), every definition of the struct declares the member and
@@ -43,7 +43,7 @@ internal static class SortComparisonMembers
 
     /// <summary>Appends the C++ name of the member that implements <paramref name="method"/>.</summary>
     public static void AppendMemberName(IMethodSymbol method, SourceWriter writer) =>
-        writer.Append(IsCompare(method) ? GSharpInternalNames.Sort.CompareMember : GSharpInternalNames.Sort.CompareToMember);
+        writer.Append(IsCompare(method) ? CuriusInternalNames.Sort.CompareMember : CuriusInternalNames.Sort.CompareToMember);
 
     /// <summary>Writes the declarations of the comparison members of <paramref name="type"/> inside its definition.</summary>
     public static void WriteDeclarations(INamedTypeSymbol type, ref TranspileContext context)
@@ -92,8 +92,8 @@ internal static class SortComparisonMembers
         context.Emitter.Writer.AppendLine(";");
     }
 
-    // #ifndef __GSHARP_COMPARE_<type>_<member>__
-    // #define __GSHARP_COMPARE_<type>_<member>__
+    // #ifndef __CURIUS_COMPARE_<type>_<member>__
+    // #define __CURIUS_COMPARE_<type>_<member>__
     // __device__ inline int <type>::<member>(<T> <a>[, <T> <b>]) { <body> }
     // #endif
     private static void WriteDefinition(IMethodSymbol method, MethodDeclarationSyntax declaration, BlockSyntax? block,
@@ -101,10 +101,10 @@ internal static class SortComparisonMembers
     {
         var type = method.ContainingType;
         var writer = context.Emitter.Writer;
-        writer.Append("#ifndef __GSHARP_COMPARE_").AppendFullyQualifiedCppName(type).Append('_');
+        writer.Append("#ifndef __CURIUS_COMPARE_").AppendFullyQualifiedCppName(type).Append('_');
         AppendMemberName(method, writer);
         writer.AppendLine("__");
-        writer.Append("#define __GSHARP_COMPARE_").AppendFullyQualifiedCppName(type).Append('_');
+        writer.Append("#define __CURIUS_COMPARE_").AppendFullyQualifiedCppName(type).Append('_');
         AppendMemberName(method, writer);
         writer.AppendLine("__");
         writer.Append("__device__ inline int ").AppendFullyQualifiedCppName(type).Append("::");

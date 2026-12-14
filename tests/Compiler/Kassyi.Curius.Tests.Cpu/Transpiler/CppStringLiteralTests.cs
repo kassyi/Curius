@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// <see cref="CppStringLiteral"/> writes a C++ string literal whose bytes do not depend on the compiler's character sets:

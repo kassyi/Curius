@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Runtime;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Verifies the marshaling of a struct that has an array field next to enum fields: the shadow struct and both
@@ -29,7 +29,7 @@ public class EnumFieldMarshalingTests : TranspilerTestBase
     }
 
     // A field of a private enum type is declared as the underlying type of the enum in the shadow struct and the host
-    // mirror, which the launcher can always name: it is not refused (GSH0108), and the generated C# builds (a shadow
+    // mirror, which the launcher can always name: it is not refused (CURI0108), and the generated C# builds (a shadow
     // or a mirror that named the private enum would give CS0122)
     [Theory]
     [InlineData("Cpu")]
@@ -39,7 +39,7 @@ public class EnumFieldMarshalingTests : TranspilerTestBase
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Marshaling/EnumFieldMarshalSource.cs", dialect);
 
-        Assert.Empty(diagnostics.Ranges("GSH0108"));
+        Assert.Empty(diagnostics.Ranges("CURI0108"));
         var (_, output, generatorDiagnostics) = GeneratorTestRunner.RunGenerator(s_source, dialect);
         Assert.DoesNotContain(generatorDiagnostics, static d => d.Severity == DiagnosticSeverity.Error);
         Assert.Empty(output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));

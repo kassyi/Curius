@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace ManagedRaceRangeGeneratorCases;
 

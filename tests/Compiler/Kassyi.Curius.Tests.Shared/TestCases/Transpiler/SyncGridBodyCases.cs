@@ -1,5 +1,5 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace SyncGridBodyCases
 {
@@ -212,7 +212,7 @@ public static class Cases
 
 namespace SyncGridBodyCases.Lookalikes
 {
-// A user type named Gpu outside Kassyi.GSharp.Core: not the macro host. Gpu below binds to it, not to the Core one
+// A user type named Gpu outside Kassyi.Curius.Core: not the macro host. Gpu below binds to it, not to the Core one
 public static class Gpu
 {
     public static void SyncGrid(Action body) => body();

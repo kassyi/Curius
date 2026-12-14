@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Text;
-using Kassyi.GSharp.Hashing;
-#if GSHARP_COMPILER
-using Kassyi.GSharp.Compiler;
+using Kassyi.Curius.Hashing;
+#if CURIUS_COMPILER
+using Kassyi.Curius.Compiler;
 #endif
 
 // Encodes and decodes names as strings, also in the demangle tool that has no SourceWriter, so StringBuilder is the intended tool here.
 #pragma warning disable RS0030
 
-namespace Kassyi.GSharp.Naming;
+namespace Kassyi.Curius.Naming;
 
 /// <summary>
 /// Spelling of renamed user identifiers in generated C++. Shared by the compiler, which emits the names, and the build
@@ -16,71 +16,71 @@ namespace Kassyi.GSharp.Naming;
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-///   <item><description><c>__gsharp_id_{ordinal}_{name}</c>: parameters, locals, labels and local functions. The ordinal is omitted when the declaration could not be located.</description></item>
-///   <item><description><c>__gsharp_il_{region}_{ordinal}_{name}</c>: parameters, locals, labels and local functions of a declaration that a pre-lowering or inline expansion copied into the method; the first number is the copy (region).</description></item>
-///   <item><description><c>__gsharp_mb_{name}</c>: instance fields and properties of structs that G# emits.</description></item>
-///   <item><description><c>__gsharp_bf_{name}</c>: the backing field of a property of such a struct whose accessors use
+///   <item><description><c>__curius_id_{ordinal}_{name}</c>: parameters, locals, labels and local functions. The ordinal is omitted when the declaration could not be located.</description></item>
+///   <item><description><c>__curius_il_{region}_{ordinal}_{name}</c>: parameters, locals, labels and local functions of a declaration that a pre-lowering or inline expansion copied into the method; the first number is the copy (region).</description></item>
+///   <item><description><c>__curius_mb_{name}</c>: instance fields and properties of structs that Curius emits.</description></item>
+///   <item><description><c>__curius_bf_{name}</c>: the backing field of a property of such a struct whose accessors use
 /// the <c>field</c> keyword; it decodes to <c>{name}.field</c>.</description></item>
-///   <item><description><c>__gsharp_idx_</c> / <c>__gsharp_ilx_</c> / <c>__gsharp_mbx_</c> / <c>__gsharp_bfx_</c>: the same four
+///   <item><description><c>__curius_idx_</c> / <c>__curius_ilx_</c> / <c>__curius_mbx_</c> / <c>__curius_bfx_</c>: the same four
 /// families for a name that contains a character outside ASCII, laid out as the family without the x with the name escaped
-/// as a segment of <c>Encode</c> is (<c>é</c> in a local with ordinal 3 gives <c>__gsharp_idx_3__x0000e9</c>), so that the
+/// as a segment of <c>Encode</c> is (<c>é</c> in a local with ordinal 3 gives <c>__curius_idx_3__x0000e9</c>), so that the
 /// generated C++ is ASCII whatever the code page of the C++ compiler is.</description></item>
-///   <item><description><c>__gsharp_ty_</c> / <c>__gsharp_fn_</c> / <c>__gsharp_k_</c> followed by the encoded C# path (<c>Encode</c>): types, device functions and kernel entry points, which share one global C++ scope.</description></item>
-///   <item><description><c>__gsharp_tp_{name}</c>: template parameters.</description></item>
-///   <item><description><c>__gsharp_gi_</c> followed by one encoded segment: the C# name of the closed copy of a
+///   <item><description><c>__curius_ty_</c> / <c>__curius_fn_</c> / <c>__curius_k_</c> followed by the encoded C# path (<c>Encode</c>): types, device functions and kernel entry points, which share one global C++ scope.</description></item>
+///   <item><description><c>__curius_tp_{name}</c>: template parameters.</description></item>
+///   <item><description><c>__curius_gi_</c> followed by one encoded segment: the C# name of the closed copy of a
 /// generic kernel or device function; it decodes to the name with its type arguments.</description></item>
-///   <item><description><c>GSharpModuleContext_{module}</c>: the generated C# class that loads the fatbin of an
+///   <item><description><c>CuriusModuleContext_{module}</c>: the generated C# class that loads the fatbin of an
 /// assembly, with the module name escaped as a segment is (an empty name included); it decodes to
-/// <c>GSharpModuleContext(module)</c>. <c>__gsharp_module_{module}</c>, the field that holds the fatbin of a module
+/// <c>CuriusModuleContext(module)</c>. <c>__curius_module_{module}</c>, the field that holds the fatbin of a module
 /// a launcher loads by name, escapes the module name the same way and decodes to
-/// <c>__gsharp_module(module)</c>.</description></item>
+/// <c>__curius_module(module)</c>.</description></item>
 /// </list>
-/// GSH0055 rejects <c>__</c> in user identifiers, so a C# name never starts with a digit-and-underscore ordinal and
+/// CURI0055 rejects <c>__</c> in user identifiers, so a C# name never starts with a digit-and-underscore ordinal and
 /// decoding is unambiguous.
 /// </remarks>
-internal static class GSharpNameEncoding
+internal static class CuriusNameEncoding
 {
-    public const string IdentifierPrefix = "__gsharp_id_";
-    public const string InlinedIdentifierPrefix = "__gsharp_il_";
-    public const string MemberPrefix = "__gsharp_mb_";
-    public const string BackingFieldPrefix = "__gsharp_bf_";
+    public const string IdentifierPrefix = "__curius_id_";
+    public const string InlinedIdentifierPrefix = "__curius_il_";
+    public const string MemberPrefix = "__curius_mb_";
+    public const string BackingFieldPrefix = "__curius_bf_";
 
     // The families of the names that contain a character outside ASCII. The body is escaped as a segment of Encode is
     // (_u for _, _x and six hex digits for any other character that is not an ASCII letter or digit), so that the C++
     // source of a generated module is ASCII whatever the code page of the C++ compiler is. They differ from the
     // families above in the character after the two letters, so that a C# name that looks like an escape
     // (_x0000e9, ordinary ASCII) cannot give the same C++ name as the name that it escapes (é)
-    public const string EscapedIdentifierPrefix = "__gsharp_idx_";
-    public const string EscapedInlinedIdentifierPrefix = "__gsharp_ilx_";
-    public const string EscapedMemberPrefix = "__gsharp_mbx_";
-    public const string EscapedBackingFieldPrefix = "__gsharp_bfx_";
-    public const string TypePrefix = "__gsharp_ty_";
-    public const string FunctionPrefix = "__gsharp_fn_";
-    public const string KernelPrefix = "__gsharp_k_";
-    public const string TypeParameterPrefix = "__gsharp_tp_";
+    public const string EscapedIdentifierPrefix = "__curius_idx_";
+    public const string EscapedInlinedIdentifierPrefix = "__curius_ilx_";
+    public const string EscapedMemberPrefix = "__curius_mbx_";
+    public const string EscapedBackingFieldPrefix = "__curius_bfx_";
+    public const string TypePrefix = "__curius_ty_";
+    public const string FunctionPrefix = "__curius_fn_";
+    public const string KernelPrefix = "__curius_k_";
+    public const string TypeParameterPrefix = "__curius_tp_";
 
     /// <summary>
     /// The prefix of the C# name of the closed copy of a generic kernel or device function, followed by one encoded
     /// segment: the name with every type argument and the overload ordinal.
     /// </summary>
-    public const string InstancePrefix = "__gsharp_gi_";
+    public const string InstancePrefix = "__curius_gi_";
 
     /// <summary>The prefix of the generated C# class that loads the fatbin module of one assembly.</summary>
-    public const string ModuleContextPrefix = "GSharpModuleContext_";
+    public const string ModuleContextPrefix = "CuriusModuleContext_";
 
     /// <summary>
     /// The prefix of the generated C# field that holds the fatbin of a module a launcher loads by name.
     /// </summary>
-    public const string ModuleFieldPrefix = "__gsharp_module_";
+    public const string ModuleFieldPrefix = "__curius_module_";
 
     // Every renamed identifier starts with one of these (the module field prefix starts with the first)
-    private const string InternalPrefix = "__gsharp_";
+    private const string InternalPrefix = "__curius_";
 
-    public const string SymbolHeaderPrefix = "// gsharp-symbols: ";
+    public const string SymbolHeaderPrefix = "// curius-symbols: ";
 
     /// <summary>
     /// Computes the 16-character lowercase hex 64-bit FNV-1a hash of source after normalizing \r\n to \n
-    /// (and stripping a leading // gsharp-symbols: &lt;hash&gt;\n line if present).
+    /// (and stripping a leading // curius-symbols: &lt;hash&gt;\n line if present).
     /// </summary>
     public static string ComputeSourceHash(string source)
     {
@@ -151,7 +151,7 @@ internal static class GSharpNameEncoding
     /// <summary>
     /// Builds the symbol file content for sourceBodyWithoutHeader.
     /// </summary>
-    /// <summary>Represents an error site entry stored in a <c>.gsym.json</c> symbol file.</summary>
+    /// <summary>Represents an error site entry stored in a <c>.csym.json</c> symbol file.</summary>
     public readonly record struct SymbolErrorSiteRecord(
         uint SiteId,
         string File,
@@ -168,14 +168,14 @@ internal static class GSharpNameEncoding
     {
         var hash = ComputeSourceHash(sourceBodyWithoutHeader);
         var builder = new StringBuilder();
-        builder.Append("{\"gsharp_symbols\":\"").Append(hash).Append("\",\"dialect\":\"").Append(dialect).Append("\"}\n");
+        builder.Append("{\"curius_symbols\":\"").Append(hash).Append("\",\"dialect\":\"").Append(dialect).Append("\"}\n");
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var index = 0;
 
         while (index < sourceBodyWithoutHeader.Length)
         {
-            var start = sourceBodyWithoutHeader.IndexOf("__gsharp_", index, StringComparison.Ordinal);
+            var start = sourceBodyWithoutHeader.IndexOf("__curius_", index, StringComparison.Ordinal);
             if (start < 0)
             {
                 break;
@@ -282,16 +282,16 @@ internal static class GSharpNameEncoding
     }
 
     /// <summary>
-    /// Reads error site entries from <paramref name="gsymContent"/> and returns siteId -&gt; <see cref="SymbolErrorSiteRecord"/> mappings.
+    /// Reads error site entries from <paramref name="csymContent"/> and returns siteId -&gt; <see cref="SymbolErrorSiteRecord"/> mappings.
     /// </summary>
-    public static IReadOnlyDictionary<uint, SymbolErrorSiteRecord> ParseErrorSitesFromSymbolFile(string gsymContent, string? expectedHash = null) =>
-        SymbolFileReader.ReadErrorSites(gsymContent, expectedHash);
+    public static IReadOnlyDictionary<uint, SymbolErrorSiteRecord> ParseErrorSitesFromSymbolFile(string csymContent, string? expectedHash = null) =>
+        SymbolFileReader.ReadErrorSites(csymContent, expectedHash);
 
     /// <summary>
-    /// Reads lines from gsymContent and returns cpp -> cs mappings.
+    /// Reads lines from csymContent and returns cpp -> cs mappings.
     /// </summary>
-    public static IReadOnlyDictionary<string, string> ParseSymbolFile(string gsymContent, string? expectedHash = null) =>
-        SymbolFileReader.ReadSymbolMap(gsymContent, expectedHash);
+    public static IReadOnlyDictionary<string, string> ParseSymbolFile(string csymContent, string? expectedHash = null) =>
+        SymbolFileReader.ReadSymbolMap(csymContent, expectedHash);
 
     /// <summary>Replaces every renamed identifier in <paramref name="text"/> using symbolMap or default rules.</summary>
     public static string DecodeText(string text, IReadOnlyDictionary<string, string>? symbolMap)
@@ -376,14 +376,14 @@ internal static class GSharpNameEncoding
         return sb.ToString();
     }
 
-#if GSHARP_COMPILER
+#if CURIUS_COMPILER
     /// <summary>
     /// Encodes a C# path as the body of a global C++ name. The encoding is injective: <see cref="TryDecodePath(string, out GlobalNamePath?)"/> recovers
     /// the path from the result.
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
-    ///   <item><description>Segments are joined with <c>__</c>. GSH0055 guarantees that no segment contains <c>__</c>.</description></item>
+    ///   <item><description>Segments are joined with <c>__</c>. CURI0055 guarantees that no segment contains <c>__</c>.</description></item>
     ///   <item><description>Inside a segment, <c>_</c> becomes <c>_u</c> and a character other than an ASCII letter or digit becomes <c>_x</c> followed by its code point as six lowercase hex digits.</description></item>
     ///   <item><description>After the name come, in this order: type arguments <c>_g{count}</c>, each argument as <c>_b{path}</c>, then <c>_e</c>; the definition arity <c>_a{n}</c>; the file identity of a <c>file</c> type <c>_f{hex}</c>; the overload ordinal <c>_o{n}</c>.</description></item>
     ///   <item><description>A path may end with element-type modifiers: <c>_p</c> for a pointer and <c>_r{rank}</c> for an array.</description></item>
@@ -445,16 +445,16 @@ internal static class GSharpNameEncoding
     }
 
     /// <summary>
-    /// The name of the module context class of a module: <c>GSharpModuleContext_</c> and the module name escaped as a
-    /// segment of <see cref="Encode(GlobalNamePath)"/> (<c>Henicos.Benchmarks</c> gives
-    /// <c>GSharpModuleContext_Henicos_x00002eBenchmarks</c>), so that any name gives an identifier, two names give two,
+    /// The name of the module context class of a module: <c>CuriusModuleContext_</c> and the module name escaped as a
+    /// segment of <see cref="Encode(GlobalNamePath)"/> (<c>Kassyi.Curius.Benchmarks</c> gives
+    /// <c>CuriusModuleContext_Kassyi_x00002eCurius_x00002eBenchmarks</c>), so that any name gives an identifier, two names give two,
     /// and <see cref="TryDecode"/> recovers the name.
     /// </summary>
     public static string GetModuleContextName(string moduleName) => ModuleContextPrefix + EscapeName(moduleName);
 
     /// <summary>
     /// The name of the field that holds the fatbin of an external module (<c>[CudaImport]</c>, YAML
-    /// <c>moduleName</c>): <c>__gsharp_module_</c> and the module name escaped as in
+    /// <c>moduleName</c>): <c>__curius_module_</c> and the module name escaped as in
     /// <see cref="GetModuleContextName"/>, which <see cref="TryDecode"/> recovers.
     /// </summary>
     public static string GetModuleFieldName(string moduleName) => ModuleFieldPrefix + EscapeName(moduleName);
@@ -559,8 +559,8 @@ internal static class GSharpNameEncoding
             return true;
         }
 
-        if (TryDecodeModuleIdentifier(identifier, ModuleContextPrefix, "GSharpModuleContext", ref csharpName) ||
-            TryDecodeModuleIdentifier(identifier, ModuleFieldPrefix, "__gsharp_module", ref csharpName))
+        if (TryDecodeModuleIdentifier(identifier, ModuleContextPrefix, "CuriusModuleContext", ref csharpName) ||
+            TryDecodeModuleIdentifier(identifier, ModuleFieldPrefix, "__curius_module", ref csharpName))
         {
             return true;
         }
@@ -641,7 +641,7 @@ internal static class GSharpNameEncoding
 
     /// <summary>
     /// Lists the renamed identifiers that occur in <paramref name="text"/> together with their C# names, for example
-    /// <c>__gsharp_id_0_data = data, __gsharp_mb_register = register</c>.
+    /// <c>__curius_id_0_data = data, __curius_mb_register = register</c>.
     /// </summary>
     /// <returns>The list, or an empty string when the text contains no renamed identifier.</returns>
     public static string DescribeRenamedIdentifiers(string text)
@@ -807,7 +807,7 @@ internal static class GSharpNameEncoding
         return true;
     }
 
-    // The first place at or after an index where a renamed identifier may start: a __gsharp_ name or a module context
+    // The first place at or after an index where a renamed identifier may start: a __curius_ name or a module context
     // class. Each prefix is searched again only once the index has passed its last hit, and never again once it is
     // absent, so a scan of a whole log stays linear in its length
     private struct RenamedIdentifierFinder(string text)
@@ -864,7 +864,7 @@ internal static class GSharpNameEncoding
         return true;
     }
 
-    // __gsharp_gi_ and exactly one segment
+    // __curius_gi_ and exactly one segment
     private static bool TryDecodeInstance(string identifier, out string display)
     {
         display = string.Empty;

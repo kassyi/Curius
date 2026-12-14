@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Emits the copies of the array arguments that the CPU launcher gives a kernel instead of the caller's array: an
@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class CpuArrayCopyEmitter
 {
     private const string ReferenceEqualsMethod = ArraySharingPlan.ReferenceEqualsMethod;
-    private const string ArrayCopies = GSharpInternalNames.Launcher.ArrayCopies;
+    private const string ArrayCopies = CuriusInternalNames.Launcher.ArrayCopies;
 
     // if (<name> != null) {                                          (if (<length> > 0) for a span-like value)
     //   <name> = (<array type>)<name>.Clone();                         (<span>.ToArray() for the other containers)
@@ -38,7 +38,7 @@ internal static class CpuArrayCopyEmitter
         {
             var shape = plan.Parameters[i];
 
-            // <type> __gsharp_source_<ord> = <name>;          (an [In] T[] that a later [In] T[] may hold as well)
+            // <type> __curius_source_<ord> = <name>;          (an [In] T[] that a later [In] T[] may hold as well)
             writer.AppendLineIf(plan.KeepsSource(i),
                 $"{shape.TypeName} {KernelHostNames.GetLocal(LauncherLocal.CopySource, shape)} = {shape.Identifier};");
 
@@ -63,7 +63,7 @@ internal static class CpuArrayCopyEmitter
         }
     }
 
-    // HostArrayCopies __gsharp_array_copies = new(); __gsharp_array_copies.Keep(<writable T[]>); ...
+    // HostArrayCopies __curius_array_copies = new(); __curius_array_copies.Keep(<writable T[]>); ...
     // [WHY] The kernel gets a writable array argument itself; an element field of an [In] container that holds the same
     // array must see the kernel's writes to it, as the shared device region shows them on CUDA (#985)
     private static void WriteCopyTable(SourceWriter writer, in ArraySharingPlan plan)
@@ -82,7 +82,7 @@ internal static class CpuArrayCopyEmitter
         }
     }
 
-    // if (__gsharp_aliases?.IsMember(<k>) == true) { <the group's copy, or the caller's memory> }
+    // if (__curius_aliases?.IsMember(<k>) == true) { <the group's copy, or the caller's memory> }
     // else { <the copy of an [In] argument> }
     // (returns the else scope, or an empty scope when the argument is no member)
     // [WHY] An argument that overlaps another one (a slice, a span over the same array) follows its group
@@ -244,7 +244,7 @@ internal static class CpuArrayCopyEmitter
         }
     }
 
-    // _ = __gsharp_array_copies.Copy(ref <name>);   or   <name> = <copy of the elements>;
+    // _ = __curius_array_copies.Copy(ref <name>);   or   <name> = <copy of the elements>;
     private static void WriteCopyOfElements(SourceWriter writer, in KernelParameterShape shape, bool throughTable)
     {
         if (throughTable)
@@ -258,8 +258,8 @@ internal static class CpuArrayCopyEmitter
         writer.AppendLine(";");
     }
 
-    // <E>[] __gsharp_copy_<ord> = <copy of the elements>;   or   <E>[] ... = <name>; if (copies.Copy(ref ...))
-    // { for (...) CopyArrays_<E>(ref __gsharp_copy_<ord>[i], __gsharp_array_copies); }  <name> = <the copy>;
+    // <E>[] __curius_copy_<ord> = <copy of the elements>;   or   <E>[] ... = <name>; if (copies.Copy(ref ...))
+    // { for (...) CopyArrays_<E>(ref __curius_copy_<ord>[i], __curius_array_copies); }  <name> = <the copy>;
     private static void WriteCopyOfElementsWithArrays(SourceWriter writer, in KernelParameterShape shape,
         string copyArrays, bool throughTable)
     {

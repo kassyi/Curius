@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// The launches that a test captured into a CUDA graph, and the graph's executable instance; both are destroyed on

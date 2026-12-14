@@ -2,7 +2,7 @@
 using System.Collections.Immutable;
 using System.Linq;
 
-namespace Kassyi.GSharp.Compiler.Generators.Tests;
+namespace Kassyi.Curius.Compiler.Generators.Tests;
 
 /// <summary>
 /// The rules that pick the existing methods a pull request may have copied. Each case of
@@ -18,7 +18,7 @@ public class DuplicateCandidateFinderTests
     private static Outcome Run(string caseName, bool reverseFiles = false)
     {
         var folder = RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Compiler.Generators.Tests", "TestCases", "Duplicates", caseName);
+            "tests", "Compiler", "Kassyi.Curius.Compiler.Generators.Tests", "TestCases", "Duplicates", caseName);
         var baseFiles = ReadFolder(Path.Combine(folder, "Base"));
         var headFiles = ReadFolder(Path.Combine(folder, "Head"));
         var changed = headFiles

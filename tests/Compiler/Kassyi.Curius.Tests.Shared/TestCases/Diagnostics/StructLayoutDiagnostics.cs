@@ -1,7 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace StructLayoutDiagnosticsTest
 {
@@ -88,7 +88,7 @@ namespace StructLayoutDiagnosticsTest
 
     public struct VectorFirst { public Vector2 V; public float A; public float B; }
 
-    // GSH0080 on both dialects and GSH0081 on CUDA; the first and the last kernel report nothing
+    // CURI0080 on both dialects and CURI0081 on CUDA; the first and the last kernel report nothing
     public static partial class StructLayoutDialectKernels
     {
         [GpuKernel]

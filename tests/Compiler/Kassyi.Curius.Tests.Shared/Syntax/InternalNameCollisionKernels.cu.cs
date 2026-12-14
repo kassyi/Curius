@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public struct InternalNameCollisionPair
 {
@@ -86,15 +86,15 @@ public static partial class InternalNameCollisionKernels
     }
 
     // Kernel parameters share a scope with the locals of the generated host launchers.
-    // The parameter list is the subject of this test: parameter names (_gsharp_contexts, _gsharp_total_blocks, _b_idx, _t_idx, _ctxtid, _cudaCtxScope, etc.) directly test launcher-local collision avoidance.
+    // The parameter list is the subject of this test: parameter names (_curius_contexts, _curius_total_blocks, _b_idx, _t_idx, _ctxtid, _cudaCtxScope, etc.) directly test launcher-local collision avoidance.
     [GpuKernel]
-    public static void LauncherLocalNamedParametersKernel(int[] data, int _gsharp_contexts, int _gsharp_total_blocks,
-        int _gsharp_threads_per_block, int _gsharp_total_threads, int _gsharp_launch_error, int _b_idx, int _t_idx,
+    public static void LauncherLocalNamedParametersKernel(int[] data, int _curius_contexts, int _curius_total_blocks,
+        int _curius_threads_per_block, int _curius_total_threads, int _curius_launch_error, int _b_idx, int _t_idx,
         int _ctxtid, int _cudaCtxScope)
     {
         int tid = ThreadIndex.X;
-        int sum = _gsharp_contexts + _gsharp_total_blocks + _gsharp_threads_per_block + _gsharp_total_threads +
-                  _gsharp_launch_error + _b_idx + _t_idx + _ctxtid + _cudaCtxScope;
+        int sum = _curius_contexts + _curius_total_blocks + _curius_threads_per_block + _curius_total_threads +
+                  _curius_launch_error + _b_idx + _t_idx + _ctxtid + _cudaCtxScope;
         Gpu.SyncThreads();
         data[tid] = sum;
     }

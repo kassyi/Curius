@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
-#if GSHARP_BOTH_STACKS
+using Kassyi.Curius.Core;
+#if CURIUS_BOTH_STACKS
 using System;
 #endif
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
-#if GSHARP_BOTH_STACKS
+#if CURIUS_BOTH_STACKS
 /// <summary>A ref struct with a ref struct field.</summary>
 public ref struct StackOrderSpanOuter
 {
@@ -23,7 +23,7 @@ public ref struct StackOrderSpanOuter
 [SkipSnapshotConsistency("Built only with both CPU paths on stacks, where the state machine would reject it")]
 public static partial class SplitOperandOrderStackReceiverMatrixKernels
 {
-#if GSHARP_BOTH_STACKS
+#if CURIUS_BOTH_STACKS
     public const uint Full = 0xFFFFFFFFu;
 
     [GpuKernel]

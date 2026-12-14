@@ -1,7 +1,7 @@
 #nullable enable
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Executes the reference or sequential C# oracle of a <see cref="DifferentialCase"/> across thread orders and verifies

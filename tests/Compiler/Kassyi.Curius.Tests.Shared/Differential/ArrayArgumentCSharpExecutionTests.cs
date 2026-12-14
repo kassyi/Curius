@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.Collections.Immutable;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// The C# execution of a launcher (<see cref="KernelExecution.CSharp"/>) runs the kernel body with the arguments the

@@ -1,9 +1,9 @@
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class TargetTypedNewTests : TranspilerTestBase
 {
@@ -18,7 +18,7 @@ public class TargetTypedNewTests : TranspilerTestBase
         var diagnostics = await GeneratorTestRunner.TestAnalyzer("Analyzers/TargetTypedNew/StaticDisposableAllocation.cs", s_allocationAnalyzer)
                                                  .GetDiagnosticsAsync();
         var diag = Assert.Single(diagnostics);
-        Assert.Equal(GSharpDiagnostics.StaticDisposableAllocation.Id, diag.Id);
+        Assert.Equal(CuriusDiagnostics.StaticDisposableAllocation.Id, diag.Id);
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class TargetTypedNewTests : TranspilerTestBase
         var diagnostics = await GeneratorTestRunner.TestAnalyzer("Analyzers/TargetTypedNew/UnguardedMultiAllocation.cs", s_allocationAnalyzer)
                                                  .GetDiagnosticsAsync();
         var diag = Assert.Single(diagnostics);
-        Assert.Equal(GSharpDiagnostics.UnguardedMultiAllocation.Id, diag.Id);
+        Assert.Equal(CuriusDiagnostics.UnguardedMultiAllocation.Id, diag.Id);
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public class TargetTypedNewTests : TranspilerTestBase
         var diagnostics = await GeneratorTestRunner.TestAnalyzer("Analyzers/TargetTypedNew/PropertyGetterSideEffect.cs", s_sideEffectAnalyzer)
                                                  .GetDiagnosticsAsync();
         var diag = Assert.Single(diagnostics);
-        Assert.Equal(GSharpDiagnostics.PropertyGetterSideEffect.Id, diag.Id);
+        Assert.Equal(CuriusDiagnostics.PropertyGetterSideEffect.Id, diag.Id);
     }
 
     [Fact]
@@ -51,6 +51,6 @@ public class TargetTypedNewTests : TranspilerTestBase
         var diagnostics = await GeneratorTestRunner.TestAnalyzer("Analyzers/TargetTypedNew/CastOperatorSideEffect.cs", s_sideEffectAnalyzer)
                                                  .GetDiagnosticsAsync();
         var diag = Assert.Single(diagnostics);
-        Assert.Equal(GSharpDiagnostics.CastOperatorSideEffect.Id, diag.Id);
+        Assert.Equal(CuriusDiagnostics.CastOperatorSideEffect.Id, diag.Id);
     }
 }

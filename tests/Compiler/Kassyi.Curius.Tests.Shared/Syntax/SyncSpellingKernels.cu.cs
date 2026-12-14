@@ -1,14 +1,14 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
-using static Kassyi.GSharp.Core.FastMath;
-using static Kassyi.GSharp.Core.Gpu;
-using static Kassyi.GSharp.Core.ThreadIndex;
-using static Kassyi.GSharp.Core.Warp;
-using static Kassyi.GSharp.Tests.Shared.Syntax.SyncLookalike.UserSync;
-using G = Kassyi.GSharp.Core.Gpu;
-using W = Kassyi.GSharp.Core.Warp;
+using Kassyi.Curius.Core;
+using static Kassyi.Curius.Core.FastMath;
+using static Kassyi.Curius.Core.Gpu;
+using static Kassyi.Curius.Core.ThreadIndex;
+using static Kassyi.Curius.Core.Warp;
+using static Kassyi.Curius.Tests.Shared.Syntax.SyncLookalike.UserSync;
+using G = Kassyi.Curius.Core.Gpu;
+using W = Kassyi.Curius.Core.Warp;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Barriers and warp shuffles spelled through a <c>using</c> alias or <c>using static</c>: each one splits the state
@@ -64,7 +64,7 @@ public static partial class SyncSpellingKernels
         int tid = ThreadIndex.X;
         SharedMemory<int> buffer = new(BlockSize);
         buffer[tid] = tid + 1;
-        Kassyi.GSharp.Core.Gpu.SyncThreads();
+        Kassyi.Curius.Core.Gpu.SyncThreads();
         output[tid] = buffer[(tid + 1) % BlockSize];
     }
 

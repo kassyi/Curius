@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.NativeApi;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class GpuOnlyMembersTests
@@ -46,20 +46,20 @@ public class GpuOnlyMembersTests
     // Witnesses that the walk of the previous test reaches every kind of GPU-only member and every way of throwing
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Kassyi.GSharp.Core.ThreadIndex", "get_X", true)] // [CudaIntrinsicPattern] type, guarded throw
-    [InlineData("Kassyi.GSharp.Core.Dim3", "get_Y", true)] // always throws
-    [InlineData("Kassyi.GSharp.Core.Gpu", "SyncThreads", true)] // [CudaIntrinsic] in the Core sources
-    [InlineData("Kassyi.GSharp.Core.Gpu", "AtomicAdd", true)] // generated stub, throws in ManagedAtomics
-    [InlineData("Kassyi.GSharp.Core.Gpu", "LaneId", true)] // generated stub, throws in ManagedGpuContext
-    [InlineData("Kassyi.GSharp.Core.Warp", "ActiveMask", true)]
-    [InlineData("Kassyi.GSharp.Core.Warp", "ShuffleDownSync", true)]
-    [InlineData("Kassyi.GSharp.Core.Wmma", "Fill", true)]
-    [InlineData("Kassyi.GSharp.Core.Gpu", "GridStrideLoop", true)] // Gpu macro
-    [InlineData("Kassyi.GSharp.Core.Gpu", "NotNull", false)] // Gpu macro that works on the host
-    [InlineData("Kassyi.GSharp.Core.Gpu+Hint", "Unroll", false)]
-    [InlineData("Kassyi.GSharp.Core.SharedMemory`1", "get_Item", true)]
-    [InlineData("Kassyi.GSharp.Core.SharedMemory`1", ".ctor", false)] // an empty buffer on the host
-    [InlineData("Kassyi.GSharp.Core.SharedMemory`1", "FindDynamic", false)]
+    [InlineData("Kassyi.Curius.Core.ThreadIndex", "get_X", true)] // [CudaIntrinsicPattern] type, guarded throw
+    [InlineData("Kassyi.Curius.Core.Dim3", "get_Y", true)] // always throws
+    [InlineData("Kassyi.Curius.Core.Gpu", "SyncThreads", true)] // [CudaIntrinsic] in the Core sources
+    [InlineData("Kassyi.Curius.Core.Gpu", "AtomicAdd", true)] // generated stub, throws in ManagedAtomics
+    [InlineData("Kassyi.Curius.Core.Gpu", "LaneId", true)] // generated stub, throws in ManagedGpuContext
+    [InlineData("Kassyi.Curius.Core.Warp", "ActiveMask", true)]
+    [InlineData("Kassyi.Curius.Core.Warp", "ShuffleDownSync", true)]
+    [InlineData("Kassyi.Curius.Core.Wmma", "Fill", true)]
+    [InlineData("Kassyi.Curius.Core.Gpu", "GridStrideLoop", true)] // Gpu macro
+    [InlineData("Kassyi.Curius.Core.Gpu", "NotNull", false)] // Gpu macro that works on the host
+    [InlineData("Kassyi.Curius.Core.Gpu+Hint", "Unroll", false)]
+    [InlineData("Kassyi.Curius.Core.SharedMemory`1", "get_Item", true)]
+    [InlineData("Kassyi.Curius.Core.SharedMemory`1", ".ctor", false)] // an empty buffer on the host
+    [InlineData("Kassyi.Curius.Core.SharedMemory`1", "FindDynamic", false)]
     public void CoreMember_ByKind_IsGpuOnlyAsItThrows(string typeName, string memberName, bool expected)
     {
         var compilation = s_coreSources.Value;
@@ -97,7 +97,7 @@ public class GpuOnlyMembersTests
 
     private static CSharpCompilation CreateCoreSourceCompilation()
     {
-        var coreDirectory = RepositoryPaths.Combine("src", "Core", "Kassyi.GSharp.Core");
+        var coreDirectory = RepositoryPaths.Combine("src", "Core", "Kassyi.Curius.Core");
         var sources = Directory.EnumerateFiles(coreDirectory, "*.cs", SearchOption.AllDirectories)
             .Where(path => !IsBuildOutput(Path.GetRelativePath(coreDirectory, path)))
             .Append(RepositoryPaths.Combine("src", "Shared", "Hashing", "Fnv1A64.cs"))
@@ -122,7 +122,7 @@ public class GpuOnlyMembersTests
         // source declarations take precedence over it
         var compilation = RoslynTestUtility.CreateCompilationAt(sources.Concat(stubs).Append(implicitUsings).ToArray());
         return compilation
-            .WithAssemblyName("Kassyi.GSharp.Core.Sources")
+            .WithAssemblyName("Kassyi.Curius.Core.Sources")
             .WithOptions(compilation.Options.WithNullableContextOptions(NullableContextOptions.Enable));
     }
 

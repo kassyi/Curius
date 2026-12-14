@@ -1,14 +1,14 @@
 #nullable enable
 using System.Runtime.Loader;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Diagnostics.Host;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Diagnostics.Host;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Tests of <see cref="FuzzSplitOracle"/>: the oracle twin of a split kernel gives the values worked out by hand,
@@ -118,11 +118,11 @@ public class FuzzSplitOracleTests
             .GetResult();
 
         // A twin is a plain method that reads the thread index; the fuzzer runs it once per thread with the thread
-        // context set (SequentialOracle.RunEachThread). The batch project builds with the G# analyzers, so a GSH0018
+        // context set (SequentialOracle.RunEachThread). The batch project builds with the Curius analyzers, so a CURI0018
         // error on the twins fails the build of every batch that holds a split kernel.
-        // mutant: FuzzSplitOracle.WithOracleTwins: write the twins without the GSH0018 suppression
+        // mutant: FuzzSplitOracle.WithOracleTwins: write the twins without the CURI0018 suppression
         // input: HandComputedSplitKernels.cs with its twins
-        Assert.DoesNotContain(diagnostics, static d => d.Id == "GSH0018");
+        Assert.DoesNotContain(diagnostics, static d => d.Id == "CURI0018");
     }
 
     [Theory]
@@ -233,12 +233,12 @@ public class FuzzSplitOracleTests
         var assembly = FuzzTestCompilationHelper.CompileToInMemoryAssembly(
             $"{assemblyName}_{Guid.NewGuid():N}",
             source);
-        return assembly.GetType($"Kassyi.GSharp.Tests.Shared.Differential.{HandClassName}")
-            ?? assembly.GetType("Kassyi.GSharp.Tests.Shared.Differential.FuzzBatchKernels")
+        return assembly.GetType($"Kassyi.Curius.Tests.Shared.Differential.{HandClassName}")
+            ?? assembly.GetType("Kassyi.Curius.Tests.Shared.Differential.FuzzBatchKernels")
             ?? throw new InvalidOperationException("No kernel class in the compiled source.");
     }
 
-    // Builds the source with the G# generator (Cpu dialect) and a runner class whose method per kernel launches it on
+    // Builds the source with the Curius generator (Cpu dialect) and a runner class whose method per kernel launches it on
     // two blocks of 64 threads; with no native library on disk the launch takes the managed path.
     private static Type CompileWithGenerator(string source, string assemblyName)
     {
@@ -268,7 +268,7 @@ public class FuzzSplitOracleTests
     private static string BuildHandRunnerSource()
     {
         using var runner = new SourceWriter();
-        runner.AppendLine("namespace Kassyi.GSharp.Tests.Shared.Differential;");
+        runner.AppendLine("namespace Kassyi.Curius.Tests.Shared.Differential;");
         using (runner.Scope("public static class SplitHandRunner"))
         {
             foreach (var (kernel, _) in s_handCases)
@@ -289,7 +289,7 @@ public class FuzzSplitOracleTests
         Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
         stream.Position = 0;
         var assembly = AssemblyLoadContext.Default.LoadFromStream(stream);
-        return assembly.GetType("Kassyi.GSharp.Tests.Shared.Differential.SplitHandRunner")
+        return assembly.GetType("Kassyi.Curius.Tests.Shared.Differential.SplitHandRunner")
             ?? throw new InvalidOperationException("Missing SplitHandRunner.");
     }
 
@@ -297,9 +297,9 @@ public class FuzzSplitOracleTests
     private static string WrapKernel(string body) =>
         $$"""
         using System;
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
 
-        namespace Kassyi.GSharp.Tests.Shared.Differential;
+        namespace Kassyi.Curius.Tests.Shared.Differential;
 
         public static partial class FuzzBatchKernels
         {

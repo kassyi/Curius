@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 /// <summary>Element-wise comparison helpers for the <see cref="IComputeBenchmark.Verify"/> implementations.</summary>
 internal static class BenchmarkVerification

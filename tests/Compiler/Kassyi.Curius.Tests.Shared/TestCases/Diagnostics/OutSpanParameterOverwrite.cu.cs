@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // The shapes that are accepted are compiled and run in Syntax/OutSpanParameterKernels.cu.cs; this case holds the one
 // that stays rejected
@@ -13,7 +13,7 @@ public static partial class OutSpanOverwriteKernels
         s = buffer;
     }
 
-    // Read after the barrier before it is overwritten: live across it (GSH0039)
+    // Read after the barrier before it is overwritten: live across it (CURI0039)
     [GpuDeviceFunction]
     public static int ReadBeforeOverwrite(int[] buffer, Span<int> s)
     {

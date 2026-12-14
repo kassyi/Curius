@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// Why a planned statement is not rewritten on the IR and stays on the syntax-based lowering: a form the plan decides

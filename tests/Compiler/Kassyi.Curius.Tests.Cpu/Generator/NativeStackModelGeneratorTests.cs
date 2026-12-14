@@ -1,12 +1,12 @@
 #nullable enable
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Models;
 using VerifyXunit;
 
-namespace Kassyi.GSharp.Tests.Cpu.Generator;
+namespace Kassyi.Curius.Tests.Cpu.Generator;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Compiler)]
@@ -20,7 +20,7 @@ public class NativeStackModelGeneratorTests
     {
         var options = new Dictionary<string, string>
         {
-            ["build_property.GSharpNativeBarrierModel"] = "Stack"
+            ["build_property.CuriusNativeBarrierModel"] = "Stack"
         };
         var (driver, _, diagnostics) = GeneratorTestRunner.RunGenerator(s_kernelCompilation.Value, "Cpu", options);
         Assert.Empty(diagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error));
@@ -29,7 +29,7 @@ public class NativeStackModelGeneratorTests
         AssertLeftAligned(runResult);
 
         var nonPrelude = runResult.GeneratedTrees
-            .Where(static t => !t.FilePath.Contains("GSharpSharedCpuPrelude", StringComparison.Ordinal))
+            .Where(static t => !t.FilePath.Contains("CuriusSharedCpuPrelude", StringComparison.Ordinal))
             .OrderBy(static t => t.FilePath, StringComparer.Ordinal)
             .Select(static t => $"// File: {Path.GetFileName(t.FilePath)}\n{t.GetText()}");
         var combined = string.Join("\n\n", nonPrelude);
@@ -54,7 +54,7 @@ public class NativeStackModelGeneratorTests
         var (explicitDriver, _, _) = GeneratorTestRunner.RunGenerator(
             s_kernelCompilation.Value,
             "Cpu",
-            new Dictionary<string, string> { ["build_property.GSharpNativeBarrierModel"] = "StateMachine" });
+            new Dictionary<string, string> { ["build_property.CuriusNativeBarrierModel"] = "StateMachine" });
 
         AssertSameGeneratedTrees(unsetDriver.GetRunResult(), explicitDriver.GetRunResult());
     }
@@ -67,17 +67,17 @@ public class NativeStackModelGeneratorTests
         var (stackDriver, _, _) = GeneratorTestRunner.RunGenerator(
             s_kernelCompilation.Value,
             "Cuda",
-            new Dictionary<string, string> { ["build_property.GSharpNativeBarrierModel"] = "Stack" });
+            new Dictionary<string, string> { ["build_property.CuriusNativeBarrierModel"] = "Stack" });
 
         var stackResult = stackDriver.GetRunResult();
         AssertSameGeneratedTrees(unsetDriver.GetRunResult(), stackResult);
 
         Assert.Contains(
             stackResult.GeneratedTrees,
-            static t => Path.GetFileName(t.FilePath) == "GSharpSharedCudaPrelude.g.cs");
+            static t => Path.GetFileName(t.FilePath) == "CuriusSharedCudaPrelude.g.cs");
         Assert.DoesNotContain(
             stackResult.GeneratedTrees,
-            static t => Path.GetFileName(t.FilePath) == "GSharpSharedCpuPrelude.g.cs");
+            static t => Path.GetFileName(t.FilePath) == "CuriusSharedCpuPrelude.g.cs");
 
         foreach (var tree in stackResult.GeneratedTrees)
         {
@@ -87,8 +87,8 @@ public class NativeStackModelGeneratorTests
             }
 
             var text = tree.GetText().ToString();
-            Assert.DoesNotContain(GSharpInternalNames.NativeStack.Barrier, text, StringComparison.Ordinal);
-            Assert.DoesNotContain(GSharpInternalNames.NativeStack.Resume, text, StringComparison.Ordinal);
+            Assert.DoesNotContain(CuriusInternalNames.NativeStack.Barrier, text, StringComparison.Ordinal);
+            Assert.DoesNotContain(CuriusInternalNames.NativeStack.Resume, text, StringComparison.Ordinal);
         }
     }
 
@@ -99,10 +99,10 @@ public class NativeStackModelGeneratorTests
     {
         var options = new Dictionary<string, string>
         {
-            ["build_property.GSharpNativeBarrierModel"] = "Stack"
+            ["build_property.CuriusNativeBarrierModel"] = "Stack"
         };
         // NativeStackKernels.cu.cs uses forms (array indexing, thread indices) that the IR route does not write yet
-        var path = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "TestCases", "Ir",
+        var path = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases", "Ir",
             "IrCppStackKernels.cs");
         var kernels = RoslynTestUtility.CreateCompilationAt(path, File.ReadAllText(path));
         var (plainDriver, _, _) = GeneratorTestRunner.RunGenerator(kernels, "Cpu", options);
@@ -160,7 +160,7 @@ public class NativeStackModelGeneratorTests
             parseOptions: new CSharpParseOptions(LanguageVersion.Preview),
             optionsProvider: new TestAnalyzerConfigOptionsProvider(
                 dialect,
-                new Dictionary<string, string> { ["build_property.GSharpNativeBarrierModel"] = model }),
+                new Dictionary<string, string> { ["build_property.CuriusNativeBarrierModel"] = model }),
             driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None,
                 trackIncrementalGeneratorSteps: true));
 
@@ -179,26 +179,26 @@ public class NativeStackModelGeneratorTests
         var (stackDriver, _, _) = GeneratorTestRunner.RunGenerator(
             s_kernelCompilation.Value,
             "Cpu",
-            new Dictionary<string, string> { ["build_property.GSharpNativeBarrierModel"] = "Stack" });
+            new Dictionary<string, string> { ["build_property.CuriusNativeBarrierModel"] = "Stack" });
         var (defaultDriver, _, _) = GeneratorTestRunner.RunGenerator(s_kernelCompilation.Value, "Cpu", null);
 
         var stackPrelude = GetPreludeText(stackDriver.GetRunResult());
         var defaultPrelude = GetPreludeText(defaultDriver.GetRunResult());
 
-        Assert.Contains(GSharpInternalNames.NativeStack.Resume, stackPrelude, StringComparison.Ordinal);
-        Assert.DoesNotContain(GSharpInternalNames.NativeStack.Resume, defaultPrelude, StringComparison.Ordinal);
+        Assert.Contains(CuriusInternalNames.NativeStack.Resume, stackPrelude, StringComparison.Ordinal);
+        Assert.DoesNotContain(CuriusInternalNames.NativeStack.Resume, defaultPrelude, StringComparison.Ordinal);
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task RecursiveSuspendingCallee_StackModelBuild_ReportsGsh0061WithoutStackEmission()
+    public async Task RecursiveSuspendingCallee_StackModelBuild_ReportsCuri0061WithoutStackEmission()
     {
         var source = ReadCase("NativeStackRecursiveCalleeCases.cs");
 
         var compilation = RoslynTestUtility.CreateCompilation(source).WithAssemblyName("RecursiveStackDiagTest");
         var stackOptions = new Dictionary<string, string>
         {
-            ["build_property.GSharpNativeBarrierModel"] = "Stack"
+            ["build_property.CuriusNativeBarrierModel"] = "Stack"
         };
 
         var analyzerDiagnostics = await GeneratorTestRunner.GetAnalyzerDiagnosticsAsync(
@@ -206,16 +206,16 @@ public class NativeStackModelGeneratorTests
             new BarrierUsageAnalyzer(),
             "Cpu",
             stackOptions);
-        Assert.Contains(analyzerDiagnostics, static d => d.Id == "GSH0061");
+        Assert.Contains(analyzerDiagnostics, static d => d.Id == "CURI0061");
 
         var (driver, _, generatorDiagnostics) = GeneratorTestRunner.RunGenerator(compilation, "Cpu", stackOptions);
         Assert.Empty(generatorDiagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error));
 
         var nonPrelude = driver.GetRunResult().GeneratedTrees
-            .Where(static t => !t.FilePath.Contains("GSharpSharedCpuPrelude", StringComparison.Ordinal))
+            .Where(static t => !t.FilePath.Contains("CuriusSharedCpuPrelude", StringComparison.Ordinal))
             .Select(static t => t.GetText().ToString());
         var combined = string.Join("\n", nonPrelude);
-        Assert.DoesNotContain(GSharpInternalNames.NativeStack.Resume, combined, StringComparison.Ordinal);
+        Assert.DoesNotContain(CuriusInternalNames.NativeStack.Resume, combined, StringComparison.Ordinal);
         Assert.DoesNotContain("#error", combined, StringComparison.Ordinal);
     }
 
@@ -229,44 +229,44 @@ public class NativeStackModelGeneratorTests
 
         var compilation = RoslynTestUtility.CreateCompilation(source).WithAssemblyName("WarpMacroStackTest");
         var (driver, _, _) = GeneratorTestRunner.RunGenerator(compilation, "Cpu",
-            new Dictionary<string, string> { ["build_property.GSharpNativeBarrierModel"] = "Stack" });
+            new Dictionary<string, string> { ["build_property.CuriusNativeBarrierModel"] = "Stack" });
 
         var combined = string.Join("\n", driver.GetRunResult().GeneratedTrees
-            .Where(static t => !t.FilePath.Contains("GSharpSharedCpuPrelude", StringComparison.Ordinal))
+            .Where(static t => !t.FilePath.Contains("CuriusSharedCpuPrelude", StringComparison.Ordinal))
             .Select(static t => t.GetText().ToString()));
-        Assert.DoesNotContain(GSharpInternalNames.NativeStack.Resume, combined, StringComparison.Ordinal);
-        Assert.DoesNotContain(GSharpInternalNames.StackWarp.Begin, combined, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_context_WarpMacroStackTest__Kernels__MacroAfterBarrierKernel", combined,
+        Assert.DoesNotContain(CuriusInternalNames.NativeStack.Resume, combined, StringComparison.Ordinal);
+        Assert.DoesNotContain(CuriusInternalNames.StackWarp.Begin, combined, StringComparison.Ordinal);
+        Assert.Contains("__curius_context_WarpMacroStackTest__Kernels__MacroAfterBarrierKernel", combined,
             StringComparison.Ordinal);
     }
 
-    // A warp collective, or a call that reaches one, in a struct member is the user's GSH0062 under either model: the
+    // A warp collective, or a call that reaches one, in a struct member is the user's CURI0062 under either model: the
     // stack form does not treat the missing frame there as a bug of its own
     [Theory]
     [InlineData("StateMachine")]
     [InlineData("Stack")]
     [Scenario(TestScenario.SadPath)]
-    public void WarpCollectiveInStructMember_EitherModel_ReportsGsh0062(string model)
+    public void WarpCollectiveInStructMember_EitherModel_ReportsCuri0062(string model)
     {
         var source = ReadCase("NativeStackWarpStructMemberCases.cs");
 
         var compilation = RoslynTestUtility.CreateCompilation(source).WithAssemblyName("WarpStructMemberTest");
         var (driver, _, _) = GeneratorTestRunner.RunGenerator(compilation, "Cpu",
-            new Dictionary<string, string> { ["build_property.GSharpNativeBarrierModel"] = model });
+            new Dictionary<string, string> { ["build_property.CuriusNativeBarrierModel"] = model });
 
         var combined = string.Join("\n", driver.GetRunResult().GeneratedTrees
-            .Where(static t => !t.FilePath.Contains("GSharpSharedCpuPrelude", StringComparison.Ordinal))
+            .Where(static t => !t.FilePath.Contains("CuriusSharedCpuPrelude", StringComparison.Ordinal))
             .Select(static t => t.GetText().ToString()));
         Assert.DoesNotContain("internal error", combined, StringComparison.Ordinal);
-        Assert.Contains("GSH0062: 'ShuffleXorSync' is a warp shuffle, so it cannot be called in a property accessor",
+        Assert.Contains("CURI0062: 'ShuffleXorSync' is a warp shuffle, so it cannot be called in a property accessor",
             combined, StringComparison.Ordinal);
-        Assert.Contains("GSH0062: 'PairSum' is a device function that reaches Gpu.SyncThreads() or a warp shuffle, " +
+        Assert.Contains("CURI0062: 'PairSum' is a device function that reaches Gpu.SyncThreads() or a warp shuffle, " +
             "so it cannot be called in a conversion operator", combined, StringComparison.Ordinal);
         Assert.Contains("so it cannot be called in a method of a struct", combined, StringComparison.Ordinal);
     }
 
     // A device function that passes a warp-collective-reaching device function as a method group cannot pass
-    // __gsharp_warp_frame, so it stays on the state machine without emitting a native stack overload signature
+    // __curius_warp_frame, so it stays on the state machine without emitting a native stack overload signature
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void MethodGroupToWarpCollective_StackModelBuild_OmitsNativeStackOverload()
@@ -274,13 +274,13 @@ public class NativeStackModelGeneratorTests
         var source = RoslynTestUtility.ReadTestCase("Generators/ManagedStackMethodGroupFallbackCases.cs");
         var compilation = RoslynTestUtility.CreateCompilation(source).WithAssemblyName("NativeWarpGroupStackTest");
         var (driver, _, _) = GeneratorTestRunner.RunGenerator(compilation, "Cpu",
-            new Dictionary<string, string> { ["build_property.GSharpNativeBarrierModel"] = "Stack" });
+            new Dictionary<string, string> { ["build_property.CuriusNativeBarrierModel"] = "Stack" });
 
         var deviceCode = driver.GetRunResult().GeneratedTrees
-            .Single(static t => Path.GetFileName(t.FilePath) == "GSharpSharedCpuDeviceCode.g.cs")
+            .Single(static t => Path.GetFileName(t.FilePath) == "CuriusSharedCpuDeviceCode.g.cs")
             .GetText().ToString();
         const string InnerStepName =
-            "__gsharp_fn_ManagedStackMethodGroupFallbackCases__MethodGroupFallbackKernels__InnerStep";
+            "__curius_fn_ManagedStackMethodGroupFallbackCases__MethodGroupFallbackKernels__InnerStep";
         Assert.Contains($"inline bool {InnerStepName}(", deviceCode, StringComparison.Ordinal);
         Assert.DoesNotContain($"inline void {InnerStepName}(", deviceCode, StringComparison.Ordinal);
     }
@@ -289,14 +289,14 @@ public class NativeStackModelGeneratorTests
     [Scenario(TestScenario.Boundary)]
     public void NativeStackBytes_StackBuild_EmitsReserveMacroInPreludeAndAotArtifact()
     {
-        var tempDir = Path.Combine(Path.GetTempPath(), "gsharp-stack-bytes-" + Path.GetRandomFileName());
+        var tempDir = Path.Combine(Path.GetTempPath(), "curius-stack-bytes-" + Path.GetRandomFileName());
         Directory.CreateDirectory(tempDir);
         try
         {
             var options = new Dictionary<string, string>
             {
-                ["build_property.GSharpNativeBarrierModel"] = "Stack",
-                ["build_property.GSharpNativeStackBytes"] = "131072",
+                ["build_property.CuriusNativeBarrierModel"] = "Stack",
+                ["build_property.CuriusNativeStackBytes"] = "131072",
                 ["build_property.IntermediateOutputPath"] = ".",
                 ["build_property.MSBuildProjectDirectory"] = tempDir
             };
@@ -305,16 +305,16 @@ public class NativeStackModelGeneratorTests
             Assert.Empty(diagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error));
 
             var prelude = GetPreludeText(driver.GetRunResult());
-            const string ExpectedMacro = "#define __GSHARP_STACK_RESERVE_BYTES (131072u)";
+            const string ExpectedMacro = "#define __CURIUS_STACK_RESERVE_BYTES (131072u)";
             Assert.Contains(ExpectedMacro, prelude, StringComparison.Ordinal);
 
-            var cppArtifact = Path.Combine(tempDir, "Kassyi.GSharp.Kernels_NativeStackSnapshotTest.g.cpp");
-            var hppArtifact = Path.Combine(tempDir, "Kassyi.GSharp.Kernels_NativeStackSnapshotTest.g.hpp");
+            var cppArtifact = Path.Combine(tempDir, "Kassyi.Curius.Kernels_NativeStackSnapshotTest.g.cpp");
+            var hppArtifact = Path.Combine(tempDir, "Kassyi.Curius.Kernels_NativeStackSnapshotTest.g.hpp");
             var artifactPath = File.Exists(hppArtifact) ? hppArtifact : cppArtifact;
             Assert.True(File.Exists(artifactPath), $"Expected AOT artifact {artifactPath} was not written.");
             var artifactText = File.ReadAllText(artifactPath);
             int defineIdx = artifactText.IndexOf(ExpectedMacro, StringComparison.Ordinal);
-            int ifndefIdx = artifactText.IndexOf("#ifndef __GSHARP_STACK_RESERVE_BYTES", StringComparison.Ordinal);
+            int ifndefIdx = artifactText.IndexOf("#ifndef __CURIUS_STACK_RESERVE_BYTES", StringComparison.Ordinal);
             Assert.True(defineIdx >= 0 && ifndefIdx > defineIdx, "Expected macro before #ifndef guard.");
         }
         finally
@@ -332,14 +332,14 @@ public class NativeStackModelGeneratorTests
     {
         var baseOptions = string.IsNullOrEmpty(model)
             ? null
-            : new Dictionary<string, string> { ["build_property.GSharpNativeBarrierModel"] = model };
+            : new Dictionary<string, string> { ["build_property.CuriusNativeBarrierModel"] = model };
         var stackBytesOptions = new Dictionary<string, string>
         {
-            ["build_property.GSharpNativeStackBytes"] = "131072"
+            ["build_property.CuriusNativeStackBytes"] = "131072"
         };
         if (!string.IsNullOrEmpty(model))
         {
-            stackBytesOptions["build_property.GSharpNativeBarrierModel"] = model;
+            stackBytesOptions["build_property.CuriusNativeBarrierModel"] = model;
         }
 
         var (baseDriver, _, _) = GeneratorTestRunner.RunGenerator(s_kernelCompilation.Value, dialect, baseOptions);
@@ -363,15 +363,15 @@ public class NativeStackModelGeneratorTests
             "Cpu",
             new Dictionary<string, string>
             {
-                ["build_property.GSharpNativeBarrierModel"] = "Stack"
+                ["build_property.CuriusNativeBarrierModel"] = "Stack"
             });
         var (actualDriver, _, _) = GeneratorTestRunner.RunGenerator(
             s_kernelCompilation.Value,
             "Cpu",
             new Dictionary<string, string>
             {
-                ["build_property.GSharpNativeBarrierModel"] = "Stack",
-                ["build_property.GSharpNativeStackBytes"] = value
+                ["build_property.CuriusNativeBarrierModel"] = "Stack",
+                ["build_property.CuriusNativeStackBytes"] = value
             });
 
         AssertSameGeneratedTrees(baseDriver.GetRunResult(), actualDriver.GetRunResult());
@@ -379,7 +379,7 @@ public class NativeStackModelGeneratorTests
 
     private static string GetPreludeText(GeneratorDriverRunResult result) =>
         result.GeneratedTrees
-            .Single(static t => Path.GetFileName(t.FilePath) == "GSharpSharedCpuPrelude.g.cs")
+            .Single(static t => Path.GetFileName(t.FilePath) == "CuriusSharedCpuPrelude.g.cs")
             .GetText()
             .ToString();
 
@@ -412,12 +412,12 @@ public class NativeStackModelGeneratorTests
 
     private static string ReadCase(string fileName) =>
         File.ReadAllText(RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Generator", "Cases", fileName));
+            "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Generator", "Cases", fileName));
 
     private static Compilation CreateKernelCompilation()
     {
         var path = RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Core", "NativeStackKernels.cu.cs");
+            "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Core", "NativeStackKernels.cu.cs");
         return RoslynTestUtility.CreateCompilationAt(path, File.ReadAllText(path))
             .WithAssemblyName("NativeStackSnapshotTest");
     }

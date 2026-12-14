@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class ExternalBarrierCallKernels
 {
-    // GSH0042: Gpu.SyncThreads() called from external helper method not marked [GpuKernel]
+    // CURI0042: Gpu.SyncThreads() called from external helper method not marked [GpuKernel]
     public static void ExternalHelperMethod()
     {
         Gpu.SyncThreads();

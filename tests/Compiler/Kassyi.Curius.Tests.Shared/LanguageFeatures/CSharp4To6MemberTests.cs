@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures;
 
 /// <summary>
 /// Language features of C# 3 to 6 about members, arguments and constants that device code runs as C# defines them, on

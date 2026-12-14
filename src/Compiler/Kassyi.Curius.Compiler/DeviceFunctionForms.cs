@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Compiler.Transpiler.Managed;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Compiler.Transpiler.Managed;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The frame of a device function that may suspend, with the frames of the calls it embeds, and the managed C# forms
@@ -23,11 +23,11 @@ internal readonly record struct DeviceFunctionForms(
         var suspends = plan.Kind == MethodEmissionKind.SuspendingDeviceFunction;
         if (suspends && bodyDeclaration.GetBodyNode() is { } body)
         {
-            frameName = GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.SuspendingCall.FrameTypePrefix, method);
+            frameName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.SuspendingCall.FrameTypePrefix, method);
             foreach (var callee in SuspensionAnalysis.GetSuspendingCallees(body, compilation))
             {
                 frameDependencies.Add(
-                    GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.SuspendingCall.FrameTypePrefix, callee));
+                    GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.SuspendingCall.FrameTypePrefix, callee));
             }
 
             // Left out when it could not compile (ManagedStateMachineAvailability); the record says so

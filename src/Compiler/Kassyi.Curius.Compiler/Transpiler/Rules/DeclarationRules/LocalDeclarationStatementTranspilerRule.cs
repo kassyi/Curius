@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.DeclarationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.DeclarationRules;
 
 /// <summary>
 /// Transpiles C# local declaration statements into target dialect variable definitions,

@@ -1,11 +1,11 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// <c>Gpu.Constant</c> writes the value of its argument, the name of the macro, when the argument is a constant string
 /// (a literal, <c>nameof</c>, a <c>const</c> field of the class or of another one, a concatenation of constants); an
-/// argument that is not a constant reports GSH0012 at the argument and is never written as an empty expression.
+/// argument that is not a constant reports CURI0012 at the argument and is never written as an empty expression.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class GpuConstantArgumentTests
@@ -25,7 +25,7 @@ public class GpuConstantArgumentTests
         var inputTrees = run.Input.SyntaxTrees.ToHashSet();
         var generated = string.Concat(run.Output.SyntaxTrees.Where(tree => !inputTrees.Contains(tree)));
         // The element writes go through the null check of the kernel's array parameter:
-        // __gsharp_array_at(<array>, <i>, <site>u)
+        // __curius_array_at(<array>, <i>, <site>u)
         Assert.Matches(@", 0, \d+u\)=GpuConstantMacroNames;", generated);
         Assert.Matches(@", 1, \d+u\)=FOO_MACRO;", generated);
         Assert.Matches(@", 2, \d+u\)=WIDTH_MACRO;", generated);
@@ -40,16 +40,16 @@ public class GpuConstantArgumentTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task GpuConstant_ArgumentNotConstant_ReportsGsh0012AtTheArgument(string dialect)
+    public async Task GpuConstant_ArgumentNotConstant_ReportsCuri0012AtTheArgument(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
             [(Analyzer, 30, 29, 30, 51)],
-            diagnostics.Ranges(GSharpDiagnostics.MacroArgumentMustBeConstant.Id));
+            diagnostics.Ranges(CuriusDiagnostics.MacroArgumentMustBeConstant.Id));
         Assert.Equal(
             "The argument 'macroName' of macro 'Constant' must be a compile-time constant",
-            Assert.Single(diagnostics, static d => d.Id == GSharpDiagnostics.MacroArgumentMustBeConstant.Id).Message);
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id));
+            Assert.Single(diagnostics, static d => d.Id == CuriusDiagnostics.MacroArgumentMustBeConstant.Id).Message);
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
     }
 }

@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0011: the body of a loop macro has no loop variable. Such a lambda does not convert to the macro's delegate
-// (CS1593), so the call binds to no method and no macro rule sees it; the case records that nothing reports GSH0011.
+// CURI0011: the body of a loop macro has no loop variable. Such a lambda does not convert to the macro's delegate
+// (CS1593), so the call binds to no method and no macro rule sees it; the case records that nothing reports CURI0011.
 public static partial class MacroLambdaWithoutParameterKernels
 {
     [GpuKernel]

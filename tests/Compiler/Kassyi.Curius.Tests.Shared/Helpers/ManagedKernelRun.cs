@@ -2,10 +2,10 @@ using System;
 using System.Collections.Concurrent;
 using System.Runtime.ExceptionServices;
 using System.Threading;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>Runs a kernel launch on the managed fallback (<see cref="KernelExecution.Managed"/>).</summary>
 internal static class ManagedKernelRun

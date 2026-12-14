@@ -3,7 +3,7 @@ using System;
 using System.Runtime.CompilerServices;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Unit tests for <see cref="DiffKernelNames.FromLaunchExpression"/> covering valid member-access parsing,

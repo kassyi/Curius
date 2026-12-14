@@ -1,7 +1,7 @@
 #nullable enable
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
 /// A generic struct that names its own construction in a property (no cycle) nested in itself by value keeps its full

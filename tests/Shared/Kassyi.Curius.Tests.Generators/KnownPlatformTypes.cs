@@ -1,10 +1,10 @@
 #nullable enable
 using Microsoft.CodeAnalysis;
 
-namespace Kassyi.GSharp.Tests.Generators;
+namespace Kassyi.Curius.Tests.Generators;
 
 /// <summary>
-/// The types HNT0011 recognizes, resolved once per compilation; a missing type turns its check off.
+/// The types CDEV0011 recognizes, resolved once per compilation; a missing type turns its check off.
 /// </summary>
 internal sealed class KnownPlatformTypes(Compilation compilation)
 {
@@ -29,13 +29,13 @@ internal sealed class KnownPlatformTypes(Compilation compilation)
         compilation.GetTypeByMetadataName("System.Runtime.Versioning.SupportedOSPlatformAttribute");
 
     public INamedTypeSymbol? PlatformAttribute { get; } =
-        compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Infrastructure.PlatformAttribute");
+        compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Infrastructure.PlatformAttribute");
 
     public INamedTypeSymbol? TestPlatform { get; } =
-        compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Infrastructure.TestPlatform");
+        compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Infrastructure.TestPlatform");
 
     public object? WindowsEnumValue { get; } = ResolveEnumValue(
-        compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Infrastructure.TestPlatform"), "Windows");
+        compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Infrastructure.TestPlatform"), "Windows");
 
     private static object? ResolveEnumValue(INamedTypeSymbol? enumType, string name)
     {

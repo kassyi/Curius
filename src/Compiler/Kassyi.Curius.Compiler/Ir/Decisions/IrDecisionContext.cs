@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>Inputs shared across one run of <see cref="IrDecisions"/>.</summary>
 /// <param name="compilation">The compilation containing the method.</param>

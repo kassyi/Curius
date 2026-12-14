@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Stdlib.GpuMath;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public static partial class ParallelReductionExecutionKernels
 {

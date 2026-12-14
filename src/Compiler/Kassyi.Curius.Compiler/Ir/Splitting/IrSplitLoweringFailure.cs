@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>Why <see cref="IrSplitLowering.Apply"/> failed on a method body, and which statement caused it.</summary>
 /// <param name="Kind">The category of failure.</param>

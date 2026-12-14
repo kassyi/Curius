@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Tests.Shared.Differential;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Arrays that C# fills with zeros read zeros on the device as well (#623). Where a kernel does not read a thread
@@ -108,7 +108,7 @@ public class ZeroInitTests : TranspilerTestBase
         Assert.Equal(expected, output);
     }
 
-    // The contents of a stackalloc under [SkipLocalsInit] are unspecified in C#, so the host gives no reference; G#
+    // The contents of a stackalloc under [SkipLocalsInit] are unspecified in C#, so the host gives no reference; Curius
     // zeroes a const array because C++ requires its initializer
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
@@ -178,7 +178,7 @@ public class ZeroInitTests : TranspilerTestBase
         Assert.Equal(expected, output);
     }
 
-    // The forms GSH0091 reports (an alias or a ref argument of an outer scope) are rejected before they run; within the
+    // The forms CURI0091 reports (an alias or a ref argument of an outer scope) are rejected before they run; within the
     // scope, the alias and the ref argument see the array of the same iteration
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]

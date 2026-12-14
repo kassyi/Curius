@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>Why the builder kept a construct as an opaque leaf instead of building nodes for it.</summary>
 /// <remarks>

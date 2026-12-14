@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>A read of, or a reference to, a local, a parameter, <see langword="this"/> or a temporary.</summary>
 /// <param name="variable">The variable.</param>

@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Tests of the inputs of the differential harness: <see cref="DiffRandom"/>, <see cref="DiffValues"/> and

@@ -1,6 +1,6 @@
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 internal static partial class BoundsAndMemoryDifferentialTestHelpers
 {

@@ -1,13 +1,13 @@
 #nullable enable
 using System.Collections;
 using System.IO;
-using Kassyi.GSharp.Compiler.Tasks;
-using Kassyi.GSharp.Cryptography;
+using Kassyi.Curius.Compiler.Tasks;
+using Kassyi.Curius.Cryptography;
 using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 [Collection(TestCollections.GlobalStateSequential)]
 public class ArtifactHelperTests
@@ -30,9 +30,9 @@ public class ArtifactHelperTests
     [Theory]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("Kassyi.GSharp.Kernels_Foo.g.cpp", "Kassyi.GSharp.Kernels_Foo", "Kassyi.GSharp.Kernels_Foo")]
-    [InlineData("Kassyi.GSharp.Kernels_Foo.1.g.cpp", "Kassyi.GSharp.Kernels_Foo", "Kassyi.GSharp.Kernels_Foo.1")]
-    [InlineData("Kassyi.GSharp.Kernels_Foo.0.g.cpp", "Kassyi.GSharp.Kernels_Foo", "Kassyi.GSharp.Kernels_Foo.0")]
+    [InlineData("Kassyi.Curius.Kernels_Foo.g.cpp", "Kassyi.Curius.Kernels_Foo", "Kassyi.Curius.Kernels_Foo")]
+    [InlineData("Kassyi.Curius.Kernels_Foo.1.g.cpp", "Kassyi.Curius.Kernels_Foo", "Kassyi.Curius.Kernels_Foo.1")]
+    [InlineData("Kassyi.Curius.Kernels_Foo.0.g.cpp", "Kassyi.Curius.Kernels_Foo", "Kassyi.Curius.Kernels_Foo.0")]
     [InlineData("C:/out/A.B.C.15.g.cpp", "A.B.C", "A.B.C.15")]
     [InlineData("kernel1.cpp", "kernel1", "kernel1")]
     [InlineData("kernel2.cpp", "kernel2", "kernel2")]
@@ -66,7 +66,7 @@ public class ArtifactHelperTests
         var resultData = ctx.ReadResult();
         Assert.Equal(3 + Ed25519.SignatureSize, resultData.Length);
         Assert.Single(ctx.BuildEngine.LoggedWarnings);
-        Assert.Contains("default G# development key", ctx.BuildEngine.LoggedWarnings[0]);
+        Assert.Contains("default Curius development key", ctx.BuildEngine.LoggedWarnings[0]);
         Assert.Contains(ArtifactHelper.DefaultSigningKeyWarningCode, ctx.BuildEngine.LoggedWarningCodes);
         Assert.Empty(ctx.BuildEngine.LoggedErrors);
     }
@@ -112,7 +112,7 @@ public class ArtifactHelperTests
     [InlineData("000000000000000000000000000000000000000000000000000000000000000g")]
     [InlineData("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA!=")]
     [InlineData("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")]
-    public void TrySignArtifact_InvalidKeyFormatOrLength_ReportsGS0003AndLeavesFileUnchanged(string envValue)
+    public void TrySignArtifact_InvalidKeyFormatOrLength_ReportsCURI5003AndLeavesFileUnchanged(string envValue)
     {
         using var ctx = new ArtifactTestContext(envValue);
 
@@ -135,8 +135,8 @@ public class ArtifactHelperTests
 
         public ArtifactTestContext(string? signingKeyEnv, byte[]? initialContent = null)
         {
-            _prevEnv = Environment.GetEnvironmentVariable("GSHARP_SIGNING_KEY");
-            Environment.SetEnvironmentVariable("GSHARP_SIGNING_KEY", signingKeyEnv);
+            _prevEnv = Environment.GetEnvironmentVariable("CURIUS_SIGNING_KEY");
+            Environment.SetEnvironmentVariable("CURIUS_SIGNING_KEY", signingKeyEnv);
             TempFile = Path.GetTempFileName();
             File.WriteAllBytes(TempFile, initialContent ?? [1, 2, 3]);
             Log = new TaskLoggingHelper(BuildEngine, "MockTask");
@@ -148,7 +148,7 @@ public class ArtifactHelperTests
 
         public void Dispose()
         {
-            Environment.SetEnvironmentVariable("GSHARP_SIGNING_KEY", _prevEnv);
+            Environment.SetEnvironmentVariable("CURIUS_SIGNING_KEY", _prevEnv);
             if (File.Exists(TempFile))
             {
                 File.Delete(TempFile);

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>Whether a generated launcher can name a member to check its offset.</summary>
 internal enum MemberAccess

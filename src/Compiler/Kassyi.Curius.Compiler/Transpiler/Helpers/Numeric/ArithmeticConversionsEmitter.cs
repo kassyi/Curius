@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
 
 /// <summary>
 /// Writes the C++ casts and converted operands chosen by <see cref="ArithmeticConversions"/> (#671).

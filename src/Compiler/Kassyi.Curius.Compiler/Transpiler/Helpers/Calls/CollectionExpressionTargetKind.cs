@@ -1,6 +1,6 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
-/// <summary>How G# writes a collection expression, decided by the type it is converted to.</summary>
+/// <summary>How Curius writes a collection expression, decided by the type it is converted to.</summary>
 internal enum CollectionExpressionTargetKind
 {
     /// <summary>The target type is missing or an error type (a C# error); nothing is decided.</summary>

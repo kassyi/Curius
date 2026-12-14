@@ -1,13 +1,13 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// The thread and block indices that GSH0035 reads: a method that reads one depends on parallel execution.
+/// The thread and block indices that CURI0035 reads: a method that reads one depends on parallel execution.
 /// </summary>
 internal static class ThreadIntrinsics
 {
-    /// <summary>Whether <paramref name="operation"/> reads <c>ThreadIndex</c> or <c>BlockIndex</c> of G#.</summary>
+    /// <summary>Whether <paramref name="operation"/> reads <c>ThreadIndex</c> or <c>BlockIndex</c> of Curius.</summary>
     public static bool IsIndex(IOperation operation) =>
         operation is IPropertyReferenceOperation
         {

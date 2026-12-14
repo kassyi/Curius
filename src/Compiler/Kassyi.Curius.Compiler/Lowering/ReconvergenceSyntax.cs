@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Syntax lookups of <see cref="ReconvergenceInserter"/> that read only the tree: the label a goto names, whether a

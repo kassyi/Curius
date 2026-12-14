@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Dialects;
+namespace Kassyi.Curius.Compiler.Dialects;
 
 public abstract class YamlDialectBase : ITranspilerDialect
 {

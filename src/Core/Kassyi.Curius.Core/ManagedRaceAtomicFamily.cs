@@ -1,10 +1,10 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// The kind of an atomic operation as the managed path reports it to the race entry
-/// (<see cref="ManagedGpuContext.__gsharp_race_atomic"/>): the operations of one family on one address that no
+/// (<see cref="ManagedGpuContext.__curius_race_atomic"/>): the operations of one family on one address that no
 /// ordering separates give the same final value in every order, as long as none of them uses its result. For
 /// generated code and the Core implementation only.
 /// </summary>
@@ -54,7 +54,7 @@ public enum ManagedRaceAtomicFamily
 
     /// <summary>
     /// A floating-point minimum or maximum. It is its own family, never commutative with a different operation,
-    /// because a NaN and the two zeros do not order the way the integers do. No G# API reports it today: it exists
+    /// because a NaN and the two zeros do not order the way the integers do. No Curius API reports it today: it exists
     /// so that the entry does not have to change when one does.
     /// </summary>
     FloatMinMax,

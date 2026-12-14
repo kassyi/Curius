@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// The memory ranges that a managed launch hands to the race detector (<see cref="ManagedRaceRangeEmitter"/>): the

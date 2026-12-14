@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tests.Generators;
+namespace Kassyi.Curius.Tests.Generators;
 
 /// <summary>
 /// Lists every static field and property of the compilation that holds a <c>DifferentialCase</c> (directly, or as a
@@ -17,13 +17,13 @@ namespace Kassyi.GSharp.Tests.Generators;
 [Generator]
 public class DifferentialCaseRegistryGenerator : IIncrementalGenerator
 {
-    public const string DifferentialCaseMetadataName = "Kassyi.GSharp.Tests.Shared.Differential.DifferentialCase";
-    public const string RegistryNamespace = "Kassyi.GSharp.Tests.Shared.Differential";
+    public const string DifferentialCaseMetadataName = "Kassyi.Curius.Tests.Shared.Differential.DifferentialCase";
+    public const string RegistryNamespace = "Kassyi.Curius.Tests.Shared.Differential";
     public const string RegistryTypeName = "DifferentialCaseRegistry";
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        // Every test project loads this assembly for its HNT analyzers; only the ones that compile DifferentialCase get
+        // Every test project loads this assembly for its CDEV analyzers; only the ones that compile DifferentialCase get
         // a registry (an empty one when they declare no case)
         var hasCaseType = context.CompilationProvider.Select(static (compilation, _) =>
             compilation.GetTypeByMetadataName(DifferentialCaseMetadataName) is not null

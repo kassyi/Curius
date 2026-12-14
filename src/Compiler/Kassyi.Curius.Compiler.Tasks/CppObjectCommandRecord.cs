@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 /// <summary>
 /// Builds and hashes the command record stored next to each compiled CPU native object file so unchanged

@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1), for the product of the three-prime NTT at a length shorter than
 // the twiddle table it reads:
@@ -132,8 +132,8 @@ public class NttLevelProductTests
     // residue column, the fewest a launch of the Newton kernels uses on larger devices) and at the grid of those
     // kernels (up to one block per multiprocessor) equals the BigInteger product word for word. One block and many
     // must not only agree with each other: both are held to BigInteger.
-    // mutant: Prelude.cu:__gsharp_grid_barrier `add == 0x80000000u` -> `!= 0x80000000u`
-    // mutant: Prelude.cu:__gsharp_grid_barrier `add == 0x80000000u` -> `>= 0x7FFFFFFFu`
+    // mutant: Prelude.cu:__curius_grid_barrier `add == 0x80000000u` -> `!= 0x80000000u`
+    // mutant: Prelude.cu:__curius_grid_barrier `add == 0x80000000u` -> `>= 0x7FFFFFFFu`
     //   (hangs at two blocks: the other block waits for an add that never comes)
     // input: L >= 512 at two blocks or more (each block then waits only for its own threads)
     [SkippableTheory]
@@ -159,7 +159,7 @@ public class NttLevelProductTests
         CudaCapability.EnsureGpuAvailable();
 
         int smCount;
-        using (var probe = new GpuWorkspace(1, GpuExecutionEngine.GSharpAot))
+        using (var probe = new GpuWorkspace(1, GpuExecutionEngine.CuriusAot))
         {
             smCount = probe.DeviceSmCount;
         }
@@ -223,8 +223,8 @@ public class NttLevelProductTests
     // at one block every warp but the first sleeps, at several blocks every block but the first. The barrier after the
     // pointwise product must hold the early threads back, as a block barrier at one block and a grid barrier at more;
     // without the delay, the order in which the threads write the residues hides a missing barrier there.
-    // mutant: Prelude.cu:__gsharp_grid_barrier `add == 0x80000000u` -> `!= 0x80000000u`
-    // mutant: Prelude.cu:__gsharp_grid_barrier `add == 0x80000000u` -> `>= 0x7FFFFFFFu`
+    // mutant: Prelude.cu:__curius_grid_barrier `add == 0x80000000u` -> `!= 0x80000000u`
+    // mutant: Prelude.cu:__curius_grid_barrier `add == 0x80000000u` -> `>= 0x7FFFFFFFu`
     //   (hangs at two blocks: the other block waits for an add that never comes)
     // input: 2 blocks or more
     [SkippableTheory]
@@ -245,13 +245,13 @@ public class NttLevelProductTests
         var numWordsResult = operands.A.Length + operands.B.Length;
         foreach (var gridDim in new uint[] { 1u, 2u, 3u, 0u })
         {
-            using var workspace = new GpuWorkspace(tableLength * 4, GpuExecutionEngine.GSharpAot);
+            using var workspace = new GpuWorkspace(tableLength * 4, GpuExecutionEngine.CuriusAot);
             using var gpuA = new GpuBigUInt(workspace, operands.A);
             using var gpuB = new GpuBigUInt(workspace, operands.B);
             using var gpuResult = new GpuBigUInt(workspace, numWordsResult);
             using var buffers = new NttWorkspaceBuffers(
                 workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, tableLength, numWordsResult, (int)blockSize,
-                GSharpKernelProvider.Instance.KernelAdvancedMath);
+                CuriusKernelProvider.Instance.KernelAdvancedMath);
 
             var core = BuildContext(gpuA, gpuResult, in buffers);
             // 0 stands for the grid of the Newton kernels, up to one block per multiprocessor.
@@ -293,7 +293,7 @@ public class NttLevelProductTests
         var numWordsResult = operands.A.Length + operands.B.Length;
         var bWithPrefix = PrefixWithJunk(operands.B);
 
-        using var workspace = new GpuWorkspace(tableLength * 4, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(tableLength * 4, GpuExecutionEngine.CuriusAot);
         using var gpuA = new GpuBigUInt(workspace, operands.A);
         using var gpuB = new GpuBigUInt(workspace, bWithPrefix);
         using var gpuResult = new GpuBigUInt(workspace, numWordsResult);
@@ -302,7 +302,7 @@ public class NttLevelProductTests
         // case would leave one behind each time.
         using var buffers = new NttWorkspaceBuffers(
             workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, tableLength, numWordsResult, (int)blockSize,
-            GSharpKernelProvider.Instance.KernelAdvancedMath);
+            CuriusKernelProvider.Instance.KernelAdvancedMath);
         Assert.Equal(tableLength, buffers.TransformLength);
         // The carries of the product are one per chunk of blockSize words, whatever the number of blocks.
         KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(
@@ -368,13 +368,13 @@ public class NttLevelProductTests
             var expected = FromWords(operands.A) * FromWords(operands.B);
             var numWordsResult = operands.A.Length + operands.B.Length;
 
-            using var workspace = new GpuWorkspace(tableLength * 4, GpuExecutionEngine.GSharpAot);
+            using var workspace = new GpuWorkspace(tableLength * 4, GpuExecutionEngine.CuriusAot);
             using var gpuA = new GpuBigUInt(workspace, operands.A);
             using var gpuB = new GpuBigUInt(workspace, operands.B);
             using var gpuResult = new GpuBigUInt(workspace, numWordsResult);
             using var buffers = new NttWorkspaceBuffers(
                 workspace, NttWorkspaceBuffers.MegaKernelResidueCount32, tableLength, numWordsResult, (int)BlockSize,
-                GSharpKernelProvider.Instance.KernelAdvancedMath);
+                CuriusKernelProvider.Instance.KernelAdvancedMath);
 
             var core = BuildContext(gpuA, gpuResult, in buffers);
             var gridDim = CooperativeMegaKernelLauncher.ComputeClampedGridDim(

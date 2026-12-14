@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Properties of the vector element bounds, against a BigInteger oracle computed from the host inputs:
 // - the bound of an element is tracked in bits: a chain of additions grows by one bit per addition, by one word only

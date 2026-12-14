@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures;
 
 // C# 8 constructed generic struct as an unmanaged type (pointer, stackalloc)
 public struct UPair<T> where T : unmanaged

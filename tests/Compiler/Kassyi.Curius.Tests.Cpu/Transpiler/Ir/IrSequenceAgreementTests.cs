@@ -1,18 +1,18 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Sequencing;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Sequencing;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Transpiler;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Over every GPU method of the tests: the sequences the IR sequence pass makes are those the syntax path writes as
-/// <c>__gsharp_seq_&lt;n&gt;</c> temporaries, with the same first temporary of each, the same number of temporaries
+/// <c>__curius_seq_&lt;n&gt;</c> temporaries, with the same first temporary of each, the same number of temporaries
 /// and the same declarations, in the methods whose forms the pass covers (<see cref="IrSequenceAgreementScope"/>).
 /// </summary>
 /// <remarks>

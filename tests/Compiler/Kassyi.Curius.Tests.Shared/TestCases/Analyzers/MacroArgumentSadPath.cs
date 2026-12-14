@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public class GEN_36_MacroArgumentSadPath
 {
@@ -10,17 +10,17 @@ public class GEN_36_MacroArgumentSadPath
         int count = 10;
         int sum = 0;
         
-        // Error GSH0012: arg must be constant
+        // Error CURI0012: arg must be constant
         Gpu.ForUnroll(0, count, i => 
         {
             sum += i;
         });
         
         string ptxStr = "mov.u32 %0, %1;";
-        // Error GSH0006: arg must be string literal
+        // Error CURI0006: arg must be string literal
         Gpu.InlinePtx(ptxStr);
 
-        // Error GSH0003: arg must be lambda expression
+        // Error CURI0003: arg must be lambda expression
         // Intentionally passing null! to assert analyzer diagnostic when macro argument is not a lambda.
         Gpu.SyncGrid(null!);
     }

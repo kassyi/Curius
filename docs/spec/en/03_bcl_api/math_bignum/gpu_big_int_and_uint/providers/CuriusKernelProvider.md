@@ -1,36 +1,36 @@
 ---
-title: "GSharpKernelProvider Class (G#)"
-site: "G# Documentation"
+title: "CuriusKernelProvider Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
-description: "Execution provider implementing arbitrary-precision BigInteger arithmetic via GSharp AOT/JIT transpiled GPU kernels."
+description: "Execution provider implementing arbitrary-precision BigInteger arithmetic via Curius AOT/JIT transpiled GPU kernels."
 ---
 
-## GSharpKernelProvider Class
+## CuriusKernelProvider Class
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Execution provider implementing [`IGpuExecutionProvider`](IGpuExecutionProvider.md) for arbitrary-precision BigInteger arithmetic via GSharp AOT/JIT transpiled GPU kernels. Acts as a unified facade delegating to [`KernelMemoryHandler`](KernelMemoryHandler.md), [`KernelBasicMathHandler`](KernelBasicMathHandler.md), [`KernelAdvancedMathHandler`](KernelAdvancedMathHandler.md), and [`KernelGraphHandler`](KernelGraphHandler.md), while automatically routing to [`CSharpCpuBigIntProvider`](CSharpCpuBigIntProvider.md) when `GpuKernelLoader.IsCpuFallbackMode` is active.
+Execution provider implementing [`IGpuExecutionProvider`](IGpuExecutionProvider.md) for arbitrary-precision BigInteger arithmetic via Curius AOT/JIT transpiled GPU kernels. Acts as a unified facade delegating to [`KernelMemoryHandler`](KernelMemoryHandler.md), [`KernelBasicMathHandler`](KernelBasicMathHandler.md), [`KernelAdvancedMathHandler`](KernelAdvancedMathHandler.md), and [`KernelGraphHandler`](KernelGraphHandler.md), while automatically routing to [`CSharpCpuBigIntProvider`](CSharpCpuBigIntProvider.md) when `GpuKernelLoader.IsCpuFallbackMode` is active.
 
 ```csharp
-public sealed class GSharpKernelProvider : IGpuExecutionProvider
+public sealed class CuriusKernelProvider : IGpuExecutionProvider
 ```
 
 ## Fields
 
 | Name | Description |
 | --- | --- |
-| [Instance](#instance) | Gets the singleton instance of `GSharpKernelProvider`. |
+| [Instance](#instance) | Gets the singleton instance of `CuriusKernelProvider`. |
 
 ## Instance
 
-Gets the singleton instance of the `GSharpKernelProvider`.
+Gets the singleton instance of the `CuriusKernelProvider`.
 
 ```csharp
-public static readonly GSharpKernelProvider Instance;
+public static readonly CuriusKernelProvider Instance;
 ```
 
 ## Methods
@@ -1057,20 +1057,20 @@ The `CUgraphExec` handle to destroy.
 
 ## Examples
 
-### Executing Bitwise Operations on GSharpKernelProvider
+### Executing Bitwise Operations on CuriusKernelProvider
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
-using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.GSharpAot);
-IGpuExecutionProvider provider = GSharpKernelProvider.Instance;
+using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.CuriusAot);
+IGpuExecutionProvider provider = CuriusKernelProvider.Instance;
 
 using var a = new GpuBigUInt(workspace, new uint[] { 100 });
 using var b = new GpuBigUInt(workspace, new uint[] { 50 });

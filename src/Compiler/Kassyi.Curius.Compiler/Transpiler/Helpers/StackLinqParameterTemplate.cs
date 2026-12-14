@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
 /// Writes the template header of a device function: one type parameter for each StackLinq query (and on CUDA each delegate) it takes
@@ -9,7 +9,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
 internal static class StackLinqParameterTemplate
 {
     /// <summary>
-    /// Writes <c>template &lt;typename __gsharp_tq_0, ..., typename &lt;hiddenTypeParameter&gt;&gt; </c> for
+    /// Writes <c>template &lt;typename __curius_tq_0, ..., typename &lt;hiddenTypeParameter&gt;&gt; </c> for
     /// <paramref name="method"/>, or nothing when there is no type parameter to write.
     /// </summary>
     /// <param name="method">The device function, or <see langword="null"/> when it has no symbol.</param>

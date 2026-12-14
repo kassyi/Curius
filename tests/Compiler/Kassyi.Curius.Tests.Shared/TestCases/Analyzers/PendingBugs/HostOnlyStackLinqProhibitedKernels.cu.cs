@@ -1,10 +1,10 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.PendingBugs;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.PendingBugs;
 
 // #1082: ToArray() and CopyTo(Span<T>) have no device implementation; SumSequential() is supported.
 [SkipSnapshotConsistency("Pending bug verification")]

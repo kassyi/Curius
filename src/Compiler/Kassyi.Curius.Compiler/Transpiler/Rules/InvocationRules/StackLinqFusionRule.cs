@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.GSharpInternalNames.StackLinq;
+using static Kassyi.Curius.Compiler.CuriusInternalNames.StackLinq;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
 public sealed class StackLinqFusionRule : IInvocationTranspilerRule
 {
@@ -49,7 +49,7 @@ public sealed class StackLinqFusionRule : IInvocationTranspilerRule
 
         if (StackLinqHelper.TryGetUnsupportedElementType(symbol, out var elementFailure))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, elementFailure);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, elementFailure);
             return true;
         }
 
@@ -65,16 +65,16 @@ public sealed class StackLinqFusionRule : IInvocationTranspilerRule
     }
 
     // ([&]() -> auto {
-    //   auto&& __gsharp_fusion_src = <source>; int __gsharp_stage_<k>_n = <count>; ... <result> = <initial>;
-    //   int __gsharp_fusion_lo = 0, __gsharp_fusion_hi = __gsharp_fusion_src.length; <folded position stages>
-    //   for (int __gsharp_i = __gsharp_fusion_lo; __gsharp_i < __gsharp_fusion_hi; __gsharp_i++) { <stages> <terminal> }
+    //   auto&& __curius_fusion_src = <source>; int __curius_stage_<k>_n = <count>; ... <result> = <initial>;
+    //   int __curius_fusion_lo = 0, __curius_fusion_hi = __curius_fusion_src.length; <folded position stages>
+    //   for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++) { <stages> <terminal> }
     //   return <result>; }())
     // [WHY] C# evaluates the source and the stage arguments once, from left to right, when the chain is built; the
     // position stages right after the source (Select may come between) only narrow the range of indices.
     // The Block strategy (CUDA): the thread of rank r of the block takes the indices lo + r, lo + r + B, ... (64-bit, so
-    // that i += B cannot wrap) and __gsharp_block_reduce combines the partial sums, which gives every thread of the block
+    // that i += B cannot wrap) and __curius_block_reduce combines the partial sums, which gives every thread of the block
     // the same total. The Grid strategy (cooperative kernels) does the same over the threads of the grid and combines the
-    // block totals in __gsharp_grid_reduce, through the hidden scratch parameter. Only the range stages and Select / Where
+    // block totals in __curius_grid_reduce, through the hidden scratch parameter. Only the range stages and Select / Where
     // can be in such a chain (ParallelAggregatePlanner).
     private static void EmitFusedLoop(in StackLinqChain chain, ParallelAggregateStrategy strategy, ref TranspileContext context)
     {
@@ -100,7 +100,7 @@ public sealed class StackLinqFusionRule : IInvocationTranspilerRule
                 writer.Append($"auto {FusionSource} = ");
                 if (ArrayNullCheckEmitter.PlanLinqSource(chain.SourceArrayExpression, ref context) is { } site)
                 {
-                    writer.Append(GSharpInternalNames.Prelude.SourceArgument);
+                    writer.Append(CuriusInternalNames.Prelude.SourceArgument);
                     using (writer.Parentheses())
                     {
                         writer.Append($"{FusionSource}Raw, ");
@@ -136,7 +136,7 @@ public sealed class StackLinqFusionRule : IInvocationTranspilerRule
         }
     }
 
-    // int __gsharp_fusion_lo = 0; int __gsharp_fusion_hi = <length>; <folded position stages>
+    // int __curius_fusion_lo = 0; int __curius_fusion_hi = <length>; <folded position stages>
     private static void EmitRange(in StackLinqChain chain, int folded, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
@@ -168,8 +168,8 @@ public sealed class StackLinqFusionRule : IInvocationTranspilerRule
         }
     }
 
-    // auto __gsharp_val_0 = __gsharp_fusion_src[<index>];
-    // The 64-bit index of the shared loop is narrowed for GSharpArray::operator[](int)
+    // auto __curius_val_0 = __curius_fusion_src[<index>];
+    // The 64-bit index of the shared loop is narrowed for CuriusArray::operator[](int)
     private static void EmitElementRead(ParallelAggregateStrategy strategy, SourceWriter writer)
     {
         var narrowing = strategy != ParallelAggregateStrategy.PerThread ? "(int)" : "";
@@ -331,7 +331,7 @@ public sealed class StackLinqFusionRule : IInvocationTranspilerRule
             var stage = chain.Stages[i];
             if (stage.Operator.IsPositionStage())
             {
-                // int __gsharp_stage_<i>_n = <count>;
+                // int __curius_stage_<i>_n = <count>;
                 context.Emitter.Writer.Append($"int {StagePrefix}{i}{StageCountSuffix} = ");
                 context.Visitor.Visit(StackLinqHelper.GetLambdaArgument(stage.Invocation, stage.Symbol).Expression);
                 context.Emitter.Writer.AppendLine(";");
@@ -353,7 +353,7 @@ public sealed class StackLinqFusionRule : IInvocationTranspilerRule
             ? length.ToString()
             : $"{FusionSource}.length";
 
-    // Narrows [lo, hi) as C# does, with the count clamped to [0, hi - lo] (__gsharp_clamp_count)
+    // Narrows [lo, hi) as C# does, with the count clamped to [0, hi - lo] (__curius_clamp_count)
     private static void EmitRangeStage(in LinqStage stage, int index, SourceWriter writer)
     {
         switch (stage.Operator)

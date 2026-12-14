@@ -1,12 +1,12 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// The overload of an operator macro's target that <see cref="OperatorMacroOverloadResolver.ResolveOverload"/>

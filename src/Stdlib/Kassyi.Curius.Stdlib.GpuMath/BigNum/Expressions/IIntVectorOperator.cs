@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>An integer vector node evaluated by <see cref="VectorWalk"/>.</summary>
 internal interface IIntVectorOperator : IDeviceCountedVector, IVectorOperator

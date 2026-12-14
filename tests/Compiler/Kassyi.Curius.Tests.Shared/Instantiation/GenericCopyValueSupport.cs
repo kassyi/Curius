@@ -1,8 +1,8 @@
 #nullable enable
 
-using static Kassyi.GSharp.Tests.Shared.Instantiation.GenericCopyTestSupport;
+using static Kassyi.Curius.Tests.Shared.Instantiation.GenericCopyTestSupport;
 
-namespace Kassyi.GSharp.Tests.Shared.Instantiation;
+namespace Kassyi.Curius.Tests.Shared.Instantiation;
 
 /// <summary>
 /// Compiles the closed copies of generic declarations into an assembly and runs them next to the generic methods,

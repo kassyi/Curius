@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures
 {
     // A struct whose second property transforms the assigned value, so the setter call decides the result (C# 3)
     public struct SetterPair

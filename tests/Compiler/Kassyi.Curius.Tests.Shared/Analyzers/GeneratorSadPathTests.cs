@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class GeneratorSadPathTests
 :  TranspilerTestBase{
@@ -19,14 +19,14 @@ public class GeneratorSadPathTests
     // The analyzer reports these; the generator reports none of them (S-46)
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("SYN-13", "Analyzers/DynamicStackAllocSadPath.cs", "GSH0003")]
-    [InlineData("SYN-04", "Analyzers/GpuKernel/ReferenceNullCoalescing_InGpuKernel.cu.cs", "GSH0002")]
-    [InlineData("GSH-01", "Analyzers/GpuKernel/StringTernary_InGpuKernel.cu.cs", "GSH0002")]
-    [InlineData("GEN-52", "Analyzers/InvalidMappingSadPath.cs", "GSH0001")]
+    [InlineData("SYN-13", "Analyzers/DynamicStackAllocSadPath.cs", "CURI0003")]
+    [InlineData("SYN-04", "Analyzers/GpuKernel/ReferenceNullCoalescing_InGpuKernel.cu.cs", "CURI0002")]
+    [InlineData("CURI-01", "Analyzers/GpuKernel/StringTernary_InGpuKernel.cu.cs", "CURI0002")]
+    [InlineData("GEN-52", "Analyzers/InvalidMappingSadPath.cs", "CURI0001")]
     // A struct field of a reference type other than an array (the generated code no longer states it as #error)
-    [InlineData("GEN-33", "Analyzers/UnsupportedStructFieldsSadPath.cs", "GSH0078")]
+    [InlineData("GEN-33", "Analyzers/UnsupportedStructFieldsSadPath.cs", "CURI0078")]
     // An object creation inside parentheses is found as well
-    [InlineData("SYN-91_92", "Analyzers/InvalidParenthesesSadPath.cs", "GSH0001")]
+    [InlineData("SYN-91_92", "Analyzers/InvalidParenthesesSadPath.cs", "CURI0001")]
     public async Task Analyzer_InvalidKernel_ReportsTheGivenDiagnostic(
         string featureId,
         string testCasePath,
@@ -53,8 +53,8 @@ public class GeneratorSadPathTests
     // The IDs in order of position, with their reporter
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("SYN-08", "Analyzers/DelegateEscapeSadPath.cs", new[] { "GSH0065 Analyzer", "GSH0001 Analyzer" })]
-    [InlineData("SYN-01", "Analyzers/GpuKernel/UnsupportedSwitch_InGpuKernel.cu.cs", new[] { "GSH0003 Analyzer", "GSH0003 Analyzer" })]
+    [InlineData("SYN-08", "Analyzers/DelegateEscapeSadPath.cs", new[] { "CURI0065 Analyzer", "CURI0001 Analyzer" })]
+    [InlineData("SYN-01", "Analyzers/GpuKernel/UnsupportedSwitch_InGpuKernel.cu.cs", new[] { "CURI0003 Analyzer", "CURI0003 Analyzer" })]
     public async Task Analyzer_MultipleInvalidConstructs_ReportsMultipleExpectedErrors(
         string featureId,
         string testCasePath,
@@ -65,7 +65,7 @@ public class GeneratorSadPathTests
         Assert.Equal(
             expected,
             diagnostics
-                .Where(static d => d.Id.StartsWith("GSH", StringComparison.Ordinal) && d.Id != GSharpDiagnostics.KernelClassMustBePartial.Id)
+                .Where(static d => d.Id.StartsWith("CURI", StringComparison.Ordinal) && d.Id != CuriusDiagnostics.KernelClassMustBePartial.Id)
                 .Select(static d => $"{d.Id} {d.Origin}"));
     }
 

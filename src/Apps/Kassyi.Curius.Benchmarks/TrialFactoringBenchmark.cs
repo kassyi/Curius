@@ -1,14 +1,14 @@
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 public class TrialFactoringBenchmark
 {
     public static void RunTrialFactoring(int e, uint maxP)
     {
         Logger<TrialFactoringBenchmark>.Info("==================================================");
-        Logger<TrialFactoringBenchmark>.Info(" G# Native Fermat Trial Factoring (GPU)");
+        Logger<TrialFactoringBenchmark>.Info(" Curius Native Fermat Trial Factoring (GPU)");
         Logger<TrialFactoringBenchmark>.Info("==================================================");
         Logger<TrialFactoringBenchmark>.Info($"E       = {e}");
         Logger<TrialFactoringBenchmark>.Info($"Max P   = {maxP:N0}");

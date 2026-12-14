@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The first <c>Y</c> that the ladder starts from: the initial guess of <c>SqrtFloor</c> for the scale of
@@ -60,7 +60,7 @@ public class InverseSqrtLadderSeedTests
     // The contract of the first level: 0 <= floor(2^(16h + 62) / sqrt(X)) - Y0 <= 2^34, with Y*(2) from the identity
     // floor(2^t / sqrt(X)) = isqrt(floor(2^(2t) / X)), not from a correction loop. The inputs are the extremes of the
     // range (all ones, the power of four, the top bit and one below), random values of both bit lengths and squares.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:InitialGuessFromTop `(BigInteger.One << 62) / root` -> `(BigInteger.One << 62) / root + 1`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:InitialGuessFromTop `(BigInteger.One << 62) / root` -> `(BigInteger.One << 62) / root + 1`
     // input: h = 2, X = 2^64 - 1 (the seed lands one above the target)
     [Theory]
     [Scenario(TestScenario.Boundary)]
@@ -81,7 +81,7 @@ public class InverseSqrtLadderSeedTests
 
     // The named operand where the distance is smallest: the seed of all ones is the target itself or one below, and a
     // seed one too large (the mutant) is a negative distance.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:InitialGuessFromTop `(BigInteger.One << 62) / root` -> `(BigInteger.One << 62) / root + 1`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:InitialGuessFromTop `(BigInteger.One << 62) / root` -> `(BigInteger.One << 62) / root + 1`
     // input: h = 2, X = 2^64 - 1
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -96,7 +96,7 @@ public class InverseSqrtLadderSeedTests
 
     // The ladder run from the seed of SqrtFloor, with the margin SqrtFloor uses, lands on the contract
     // 0 <= floor(2^B / sqrt(X)) - x <= 1 with every property of the derivation, for the same operands.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:InitialGuessFromTop `(BigInteger.One << 62) / root` -> `(BigInteger.One << 62) / root + 1`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:InitialGuessFromTop `(BigInteger.One << 62) / root` -> `(BigInteger.One << 62) / root + 1`
     // input: h = 2, X = 2^64 - 1
     [Theory]
     [Scenario(TestScenario.HappyPath)]

@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Verifies the split plan of the IR (#1561): what a statement evaluates before its split points, in the C# order of
@@ -152,7 +152,7 @@ public class IrSpillPlannerTests
         var plan = Plan("LaterDeclarator");
 
         var planned = Assert.Single(plan.Statements);
-        Assert.Equal("q", Assert.IsType<Kassyi.GSharp.Compiler.Ir.Statements.IrLocalDeclaration>(planned.Statement)
+        Assert.Equal("q", Assert.IsType<Kassyi.Curius.Compiler.Ir.Statements.IrLocalDeclaration>(planned.Statement)
             .Variable.Name);
         Assert.Equal("cond{split(Suspend())}", Print(planned.Steps));
     }

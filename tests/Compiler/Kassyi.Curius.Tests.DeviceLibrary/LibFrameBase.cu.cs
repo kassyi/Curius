@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.DeviceLibrary;
+namespace Kassyi.Curius.Tests.DeviceLibrary;
 
 /// <summary>A base class whose protected device function keeps a protected struct across a barrier; a kernel class
 /// of another assembly that derives from it runs the function through the generated protected entries.</summary>

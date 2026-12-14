@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
-using static Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms.FermatTestMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using static Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms.FermatTestMath;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 /// <summary>
 /// Property tests for the 3-prime 35-bit NTT convolution, fused middle-pass shared-memory squaring, and fused
@@ -49,7 +49,7 @@ public class Ntt35FusedConvolutionPropertyTests
         foreach (var words in sizes)
         {
             using var workspace = new GpuWorkspace(2 * words);
-            var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+            var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
             using var scratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * words);
             using var result = new GpuBigUInt(workspace, 2 * words);
 
@@ -86,7 +86,7 @@ public class Ntt35FusedConvolutionPropertyTests
         // 300 words -> m_35 = 1024 (N1 = 32, N2 = 32: each 32-limb tile/segment is 35 output words).
         const int Words = 300;
         using var workspace = new GpuWorkspace(2 * Words);
-        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
         using var scratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * Words);
         using var result = new GpuBigUInt(workspace, 2 * Words);
 
@@ -120,7 +120,7 @@ public class Ntt35FusedConvolutionPropertyTests
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
         using var workspace = new GpuWorkspace(2 * words);
-        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
         using var scratch = Ntt35ConvolutionLauncher.NttMultiplyScratch.Allocate(workspace, 2 * words);
         using var squareResult = new GpuBigUInt(workspace, 2 * words);
         using var multiplyResult = new GpuBigUInt(workspace, 2 * words);
@@ -199,7 +199,7 @@ public class Ntt35FusedConvolutionPropertyTests
         // 286,721 words -> ProductWords = 573,442 -> ceil(573,442 * 32 / 35) = 524,290 > 2^19 -> m = 2^20 (1,048,576, N1 = 1024, N2 = 1024).
         const int Words = 286_721;
         using var workspace = new GpuWorkspace(2 * Words);
-        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
         using var scratch = Ntt35ConvolutionLauncher.NttSquareScratch.Allocate(workspace, Words);
         Assert.Equal(1 << 20, scratch.TransformLength);
 

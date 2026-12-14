@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>Decides which top-level labels of a flattened body start a state of the CPU state machine.</summary>
 /// <remarks>
@@ -9,10 +9,10 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// its state, so the locals declared before it stay in scope after it, as in Roslyn's async lowering, where only the
 /// suspension points start states.
 /// <list type="bullet">
-///   <item><description>A label that lowering adds (<c>__gsharp_</c>) always starts a state.</description></item>
+///   <item><description>A label that lowering adds (<c>__curius_</c>) always starts a state.</description></item>
 ///   <item><description>A label of the user starts one when a <c>goto</c> to it is in another state.</description></item>
 /// </list>
-/// A goto to an inner label of chained labels from another state cannot be lowered; the plan lists it (GSH0121) instead
+/// A goto to an inner label of chained labels from another state cannot be lowered; the plan lists it (CURI0121) instead
 /// of starting a state there.
 /// Two labels of one name (in sibling scopes that lowering flattened) do not start states for that reason: the states
 /// must split only where a <c>goto</c> needs it, since every other state boundary is a split point (barrier, shuffle,
@@ -165,7 +165,7 @@ internal static class StateLabelPlanner
 
     // The gotos that reach an inner label of chained labels (second of first: second: s) from another state than the
     // top-level statement of the chain, numbered by NumberStates. Only a top-level label can start a state, so such a
-    // goto would stay a C# / C++ goto into another case block (GSH0121, which reports it from this list)
+    // goto would stay a C# / C++ goto into another case block (CURI0121, which reports it from this list)
     private static ImmutableArray<ChainedLabelGoto> FindGotosToChainedLabelsAcrossStates(
         SyntaxList<StatementSyntax> statements, HashSet<DeclarationKey> stateLabels, SemanticModel? model)
     {

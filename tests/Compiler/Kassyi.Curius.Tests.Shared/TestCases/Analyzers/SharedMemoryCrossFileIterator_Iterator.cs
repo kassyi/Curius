@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 // An iterator that declares shared memory, called from another file (SharedMemoryCrossFileIterator_Kernels.cu.cs)
 public static partial class SharedMemoryCrossFileIterator

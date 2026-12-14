@@ -1,7 +1,7 @@
 #nullable enable
 using System.Reflection;
 
-namespace Kassyi.GSharp.Tests.Infrastructure.Tests;
+namespace Kassyi.Curius.Tests.Infrastructure.Tests;
 
 /// <summary>
 /// Pins which budget profile a test asks for, from its categories on the method or the class.

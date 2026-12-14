@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A public function that calls an internal one of the same library
 namespace XasmLib

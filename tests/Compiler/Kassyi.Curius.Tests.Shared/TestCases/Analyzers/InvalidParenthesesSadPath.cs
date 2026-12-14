@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public static partial class SYN91_92_InvalidParenthesesSadPathCase
 {
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void KernelWithUnsupportedSyntaxInParentheses(int[] data)
     {
         // Sad Path: Unsupported syntax wrapped inside parentheses

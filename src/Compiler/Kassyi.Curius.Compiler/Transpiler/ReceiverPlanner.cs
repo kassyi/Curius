@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Plans how a struct instance <c>[GpuDeviceFunction]</c> call or a reduced <c>[GpuDeviceFunction]</c> extension call

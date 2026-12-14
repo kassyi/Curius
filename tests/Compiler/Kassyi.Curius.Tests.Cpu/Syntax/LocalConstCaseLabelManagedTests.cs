@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>Local const values where C++ needs a constant expression or a value, on the managed CPU path.</summary>
 [TestTarget(ExecutionTarget.CpuExecution)]

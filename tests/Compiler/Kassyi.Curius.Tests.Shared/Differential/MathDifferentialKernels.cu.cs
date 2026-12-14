@@ -1,9 +1,9 @@
 // ReSharper disable All
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public struct SingleMaxMinClampInputs
 {
@@ -121,7 +121,7 @@ public struct FastMathInputs
 /// <summary>
 /// Differential kernels for <see cref="Math"/>, <see cref="MathF"/>, <see cref="FastMath"/>,
 /// <see cref="BitOperations"/>, <see cref="float"/> and <see cref="double"/> intrinsics mapped in
-/// <c>StandardCpp.yml</c>, <c>GSharpCuda.yml</c>, and <c>BclMappings.cs</c>.
+/// <c>StandardCpp.yml</c>, <c>CuriusCuda.yml</c>, and <c>BclMappings.cs</c>.
 /// </summary>
 public static partial class MathDifferentialKernels
 {

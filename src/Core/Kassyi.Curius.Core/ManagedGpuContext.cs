@@ -1,12 +1,12 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
-/// The thread context of the managed CPU path, which the code G# generates and the Core intrinsics read. For generated
+/// The thread context of the managed CPU path, which the code Curius generates and the Core intrinsics read. For generated
 /// code only: launch a kernel through its generated <c>Launch{Kernel}</c> method, and run its C# body with
-/// <c>GpuExecution.Use(KernelExecution.CSharp)</c> of Kassyi.GSharp.Runtime.
+/// <c>GpuExecution.Use(KernelExecution.CSharp)</c> of Kassyi.Curius.Runtime.
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static partial class ManagedGpuContext
@@ -135,7 +135,7 @@ public static partial class ManagedGpuContext
     /// <summary>
     /// The first index of the calling thread in <c>Gpu.GridStrideLoop</c>: its linear rank in the launch, in the order
     /// of cooperative groups <c>grid.thread_rank()</c> (x fastest, blocks in the same order), saturated at 2^31. The
-    /// same computation as <c>__gsharp_grid_stride_start</c> of the C++ preludes. For generated code and the Core
+    /// same computation as <c>__curius_grid_stride_start</c> of the C++ preludes. For generated code and the Core
     /// implementation only.
     /// </summary>
     /// <returns>The rank of the thread, or 2^31 when it is 2^31 or more.</returns>
@@ -156,7 +156,7 @@ public static partial class ManagedGpuContext
 
     /// <summary>
     /// The step of <c>Gpu.GridStrideLoop</c>: the number of threads in the launch, saturated at 2^31. The same
-    /// computation as <c>__gsharp_grid_stride_step</c> of the C++ preludes. For generated code and the Core
+    /// computation as <c>__curius_grid_stride_step</c> of the C++ preludes. For generated code and the Core
     /// implementation only.
     /// </summary>
     /// <returns>The number of threads, or 2^31 when it is 2^31 or more.</returns>
@@ -175,7 +175,7 @@ public static partial class ManagedGpuContext
 
     /// <summary>
     /// The count of <c>Gpu.GridStrideLoop</c>, evaluated once: a negative count runs no iteration, as <c>i &lt; n</c>
-    /// does in C#. The same as <c>__gsharp_grid_stride_count</c> of the C++ preludes. For generated code and the Core
+    /// does in C#. The same as <c>__curius_grid_stride_count</c> of the C++ preludes. For generated code and the Core
     /// implementation only.
     /// </summary>
     /// <param name="count">The count argument of the loop.</param>
@@ -216,7 +216,7 @@ public static partial class ManagedGpuContext
     {
         var block = (uint)blockIndex;
         return new InvalidOperationException(
-            $"G#: block ({block % gridDimX},{block / gridDimX % gridDimY}," +
+            $"Curius: block ({block % gridDimX},{block / gridDimX % gridDimY}," +
             $"{block / (gridDimX * gridDimY)}) of {kernel} " +
             "finished while other blocks wait at Gpu.SyncGrid; on the GPU the grid sync never completes");
     }
@@ -233,7 +233,7 @@ public static partial class ManagedGpuContext
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static InvalidOperationException RepresentativeFinishedAtGridSync(
         string kernel, int blockX, int blockY, int blockZ) =>
-        new($"G#: thread (0,0,0) of block ({blockX},{blockY},{blockZ}) of {kernel} " +
+        new($"Curius: thread (0,0,0) of block ({blockX},{blockY},{blockZ}) of {kernel} " +
             "finished while other threads of its " +
             "block wait at Gpu.SyncGrid; on the GPU the grid sync never completes");
 
@@ -245,7 +245,7 @@ public static partial class ManagedGpuContext
     /// <returns>The exception to throw.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static InvalidOperationException GridSyncInKernelThatIsNotCooperative(string kernel) =>
-        new($"G#: Gpu.SyncGrid reached in {kernel}, which is not [GpuKernel(Cooperative = true)]");
+        new($"Curius: Gpu.SyncGrid reached in {kernel}, which is not [GpuKernel(Cooperative = true)]");
 
     /// <summary>
     /// Creates the exception for a thread that waits at <c>Gpu.SyncThreads</c> while another thread of its block waits
@@ -269,7 +269,7 @@ public static partial class ManagedGpuContext
         var barrier = (uint)barrierThread;
         var gridSync = (uint)gridSyncThread;
         var report =
-            $"G#: thread ({barrier % blockDimX},{barrier / blockDimX % blockDimY},{barrier / (blockDimX * blockDimY)}) " +
+            $"Curius: thread ({barrier % blockDimX},{barrier / blockDimX % blockDimY},{barrier / (blockDimX * blockDimY)}) " +
             $"of block ({blockX},{blockY},{blockZ}) of {kernel} waits at Gpu.SyncThreads at {barrierPlace} while " +
             $"thread ({gridSync % blockDimX},{gridSync / blockDimX % blockDimY},{gridSync / (blockDimX * blockDimY)}) " +
             $"of its block waits at Gpu.SyncGrid at {gridSyncPlace}";
@@ -405,7 +405,7 @@ public static partial class ManagedGpuContext
         if (width is not (1 or 2 or 4 or 8 or 16 or 32))
         {
             throw new InvalidOperationException(
-                $"G#: {name} at {location} has width {width}; " +
+                $"Curius: {name} at {location} has width {width}; " +
                 "the width must be 1, 2, 4, 8, 16 or 32 (CUDA leaves the result undefined)");
         }
     }
@@ -426,7 +426,7 @@ public static partial class ManagedGpuContext
     /// <returns>All 32 lanes, or fewer in the last warp of a block whose size is not a multiple of 32.</returns>
     /// <remarks>
     /// A call in a kernel or device function does not get here: the lowering makes it a meeting of the lanes
-    /// that reach it together (<see cref="__gsharp_warp_active_mask_read{TFrame}"/>, #844), and GSH0062 reports one
+    /// that reach it together (<see cref="__curius_warp_active_mask_read{TFrame}"/>, #844), and CURI0062 reports one
     /// where it cannot.
     /// </remarks>
     internal static uint ActiveMask()
@@ -457,7 +457,7 @@ public static partial class ManagedGpuContext
     /// <returns>The shuffled value.</returns>
     /// <exception cref="InvalidOperationException">The width or the source lane is undefined on CUDA.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __gsharp_warp_shuffle_read_down_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask,
+    public static T __curius_warp_shuffle_read_down_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask,
         T val, uint delta, int width, string location) where TFrame : IManagedWarpFrame where T : unmanaged
     {
         const string Name = "Warp.ShuffleDownSync";
@@ -489,7 +489,7 @@ public static partial class ManagedGpuContext
     /// <returns>The shuffled value.</returns>
     /// <exception cref="InvalidOperationException">The width or the source lane is undefined on CUDA.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __gsharp_warp_shuffle_read_up_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask,
+    public static T __curius_warp_shuffle_read_up_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask,
         T val, uint delta, int width, string location) where TFrame : IManagedWarpFrame where T : unmanaged
     {
         const string Name = "Warp.ShuffleUpSync";
@@ -521,7 +521,7 @@ public static partial class ManagedGpuContext
     /// <returns>The shuffled value.</returns>
     /// <exception cref="InvalidOperationException">The width or the source lane is undefined on CUDA.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __gsharp_warp_shuffle_read_xor_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask,
+    public static T __curius_warp_shuffle_read_xor_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask,
         T val, int delta, int width, string location) where TFrame : IManagedWarpFrame where T : unmanaged
     {
         const string Name = "Warp.ShuffleXorSync";
@@ -554,7 +554,7 @@ public static partial class ManagedGpuContext
     /// <returns>The shuffled value.</returns>
     /// <exception cref="InvalidOperationException">The width or the source lane is undefined on CUDA.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __gsharp_warp_shuffle_read_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask, T val,
+    public static T __curius_warp_shuffle_read_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask, T val,
         int srcLane, int width, string location) where TFrame : IManagedWarpFrame where T : unmanaged
     {
         const string Name = "Warp.ShuffleSync";
@@ -607,7 +607,7 @@ public static partial class ManagedGpuContext
     /// <param name="location">The place of the call in the C# source, for the error message.</param>
     /// <returns>The bitmask of participating lanes whose value equals <paramref name="val"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static uint __gsharp_warp_match_any_read_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask,
+    public static uint __curius_warp_match_any_read_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask,
         T val, string location) where TFrame : IManagedWarpFrame where T : unmanaged
     {
         const string Name = "Gpu.MatchAnySync";
@@ -641,7 +641,7 @@ public static partial class ManagedGpuContext
     /// <param name="location">The place of the call in the C# source, for the error message.</param>
     /// <returns>The participating lanes when all of them match, or 0 otherwise.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static uint __gsharp_warp_match_all_read_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask,
+    public static uint __curius_warp_match_all_read_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask,
         T val, ref int pred, string location) where TFrame : IManagedWarpFrame where T : unmanaged
     {
         const string Name = "Gpu.MatchAllSync";

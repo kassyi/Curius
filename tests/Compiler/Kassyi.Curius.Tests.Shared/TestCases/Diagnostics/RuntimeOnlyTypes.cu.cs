@@ -1,10 +1,10 @@
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics
 {
-    // GSH0003 for each reference to dynamic, TypedReference and GCHandle, decided by the symbol
+    // CURI0003 for each reference to dynamic, TypedReference and GCHandle, decided by the symbol
     public static partial class RuntimeOnlyTypeKernels
     {
         [GpuKernel]
@@ -70,7 +70,7 @@ namespace Kassyi.GSharp.Tests.TestCases.Diagnostics
     }
 }
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics.UserTypes
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics.UserTypes
 {
     public struct GCHandle
     {

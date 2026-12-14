@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Targets;
+using Kassyi.Curius.Compiler.Targets;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Emits the check of the launch dimensions against the limits of every GPU (<c>LaunchLimits.CheckLaunch</c>) at
@@ -10,13 +10,13 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// </summary>
 internal static class LaunchLimitEmitter
 {
-    private const string LaunchLimitsType = "global::Kassyi.GSharp.Runtime.LaunchLimits";
-    private const string GridBlockCount = GSharpInternalNames.Launcher.GridBlockCount;
+    private const string LaunchLimitsType = "global::Kassyi.Curius.Runtime.LaunchLimits";
+    private const string GridBlockCount = CuriusInternalNames.Launcher.GridBlockCount;
     private const string Dimensions = "gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ";
     private const string BlockDimensions = "blockDimX, blockDimY, blockDimZ";
 
     /// <summary>
-    /// CPU: emits <c>long __gsharp_launch_block_count = LaunchLimits.CheckCpuLaunch(...);</c> when
+    /// CPU: emits <c>long __curius_launch_block_count = LaunchLimits.CheckCpuLaunch(...);</c> when
     /// <paramref name="limits"/> knows the target GPUs (the dimension check and the target GPU shared memory check in
     /// one call), or <c>LaunchLimits.CheckLaunch(...)</c> alone, before the managed and native paths branch; both run
     /// the grid from this count, which never wraps (#805, #799).
@@ -70,15 +70,15 @@ internal static class LaunchLimitEmitter
         writer.AppendLine($"{LaunchLimitsType}.CheckLaunch({Dimensions}, {GetNameLiteral(kernel)});");
 
     /// <summary>
-    /// Managed CPU path: emits <c>int __gsharp_context_count = LaunchLimits.GetManagedContextCount(...);</c> and
-    /// <c>int __gsharp_total_blocks = (int)__gsharp_launch_block_count;</c>. The first throws when the contexts of
+    /// Managed CPU path: emits <c>int __curius_context_count = LaunchLimits.GetManagedContextCount(...);</c> and
+    /// <c>int __curius_total_blocks = (int)__curius_launch_block_count;</c>. The first throws when the contexts of
     /// the grid do not fit in one array, so the block count fits in an <see langword="int"/> after it.
     /// </summary>
     public static void WriteManagedCounts(SourceWriter writer, in KernelHostModel kernel)
     {
-        writer.Append($"int {GSharpInternalNames.Launcher.ContextCount} = {LaunchLimitsType}.GetManagedContextCount");
+        writer.Append($"int {CuriusInternalNames.Launcher.ContextCount} = {LaunchLimitsType}.GetManagedContextCount");
         writer.AppendLine($"({GridBlockCount}, {BlockDimensions}, {GetNameLiteral(kernel)});");
-        writer.AppendLine($"int {GSharpInternalNames.Launcher.TotalBlocks} = (int){GridBlockCount};");
+        writer.AppendLine($"int {CuriusInternalNames.Launcher.TotalBlocks} = (int){GridBlockCount};");
     }
 
     // "<Type.Method>", the kernel's name in the exception messages

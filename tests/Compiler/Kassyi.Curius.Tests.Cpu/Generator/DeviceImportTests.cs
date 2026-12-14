@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
-/// A consumer of a G# library (#433, #538, cross-assembly-device-code.md §3.4–§3.6): the kernels call the library's
+/// A consumer of a Curius library (#433, #538, cross-assembly-device-code.md §3.4–§3.6): the kernels call the library's
 /// device functions, and the consumer's native module gets the text that the library recorded, reached from those calls,
 /// with the library's names, flags and effects. The library is built in memory with its own generator run.
 /// </summary>
@@ -44,9 +44,9 @@ public class DeviceImportTests
     {
         var (device, _) = Generate(dialect);
 
-        Assert.Contains("__gsharp_fn_DeviceExportCase__LibMath__Twice(int __gsharp_id_0_x){", device, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_fn_DeviceExportCase__LibMath__Helper(int __gsharp_id_0_x){", device, StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_fn_DeviceExportCase__LibMath__Mu", device, StringComparison.Ordinal);
+        Assert.Contains("__curius_fn_DeviceExportCase__LibMath__Twice(int __curius_id_0_x){", device, StringComparison.Ordinal);
+        Assert.Contains("__curius_fn_DeviceExportCase__LibMath__Helper(int __curius_id_0_x){", device, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_fn_DeviceExportCase__LibMath__Mu", device, StringComparison.Ordinal);
     }
 
     // The library's name of the second overload, which metadata alone cannot order
@@ -59,10 +59,10 @@ public class DeviceImportTests
         var (device, kernels) = Generate(dialect);
 
         Assert.Contains(
-            "__gsharp_fn_DeviceExportCase__LibMath__Scale_o1(__gsharp_array_at(__gsharp_id_0_data, ",
+            "__curius_fn_DeviceExportCase__LibMath__Scale_o1(__curius_array_at(__curius_id_0_data, ",
             kernels,
             StringComparison.Ordinal);
-        Assert.Contains("float __gsharp_fn_DeviceExportCase__LibMath__Scale_o1(float __gsharp_id_0_x){", device,
+        Assert.Contains("float __curius_fn_DeviceExportCase__LibMath__Scale_o1(float __curius_id_0_x){", device,
             StringComparison.Ordinal);
     }
 
@@ -86,18 +86,18 @@ public class DeviceImportTests
             .Single(static s => s.HintName.EndsWith("OverloadKernels.g.cs", StringComparison.Ordinal))
             .SourceText.ToString();
         var device = result.GeneratedSources
-            .Single(s => s.HintName == $"GSharpShared{dialect}DeviceCode.g.cs")
+            .Single(s => s.HintName == $"CuriusShared{dialect}DeviceCode.g.cs")
             .SourceText.ToString();
 
         Assert.Contains(
-            "__gsharp_fn_OverloadLibrary__LibPick__Pick_o1(__gsharp_array_at(__gsharp_id_0_ints, ",
+            "__curius_fn_OverloadLibrary__LibPick__Pick_o1(__curius_array_at(__curius_id_0_ints, ",
             kernels,
             StringComparison.Ordinal);
         Assert.Contains(
-            "__gsharp_fn_OverloadLibrary__LibPick__Pick_o0(__gsharp_array_at(__gsharp_id_1_floats, ",
+            "__curius_fn_OverloadLibrary__LibPick__Pick_o0(__curius_array_at(__curius_id_1_floats, ",
             kernels,
             StringComparison.Ordinal);
-        Assert.Contains("int __gsharp_fn_OverloadLibrary__LibPick__Pick_o1(int __gsharp_id_0_x){", device, StringComparison.Ordinal);
+        Assert.Contains("int __curius_fn_OverloadLibrary__LibPick__Pick_o1(int __curius_id_0_x){", device, StringComparison.Ordinal);
     }
 
     // The struct with its constructor and computed property comes before the functions that use it
@@ -109,11 +109,11 @@ public class DeviceImportTests
     {
         var (device, kernels) = Generate(dialect);
 
-        var definition = device.IndexOf("#ifndef __GSHARP_STRUCT___gsharp_ty_DeviceExportCase__Vec2__", StringComparison.Ordinal);
-        var function = device.IndexOf("__gsharp_fn_DeviceExportCase__LibMath__Twice(int __gsharp_id_0_x){", StringComparison.Ordinal);
+        var definition = device.IndexOf("#ifndef __CURIUS_STRUCT___curius_ty_DeviceExportCase__Vec2__", StringComparison.Ordinal);
+        var function = device.IndexOf("__curius_fn_DeviceExportCase__LibMath__Twice(int __curius_id_0_x){", StringComparison.Ordinal);
         Assert.True(definition >= 0 && definition < function, device);
-        Assert.Contains("__gsharp_ctor_DeviceExportCase__Vec2(", kernels, StringComparison.Ordinal);
-        Assert.Contains(".__gsharp_mb_Sum()", kernels, StringComparison.Ordinal);
+        Assert.Contains("__curius_ctor_DeviceExportCase__Vec2(", kernels, StringComparison.Ordinal);
+        Assert.Contains(".__curius_mb_Sum()", kernels, StringComparison.Ordinal);
     }
 
     // #538: the library's function reaches barriers, so on the CPU dialects the kernel keeps its frame and resumes it
@@ -123,10 +123,10 @@ public class DeviceImportTests
     {
         var (device, kernels) = Generate("Cpu");
 
-        Assert.Contains("struct __gsharp_frame_DeviceExportCase__LibMath__Exchange {", device, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_frame_DeviceExportCase__LibMath__Exchange __gsharp_call_frame_0;", kernels,
+        Assert.Contains("struct __curius_frame_DeviceExportCase__LibMath__Exchange {", device, StringComparison.Ordinal);
+        Assert.Contains("__curius_frame_DeviceExportCase__LibMath__Exchange __curius_call_frame_0;", kernels,
             StringComparison.Ordinal);
-        Assert.Contains("&__gsharp_ctx->__gsharp_call_frame_0", kernels, StringComparison.Ordinal);
+        Assert.Contains("&__curius_ctx->__curius_call_frame_0", kernels, StringComparison.Ordinal);
     }
 
     // The CUDA kernel owns the slot of the library's dynamic declaration and passes the table on
@@ -137,7 +137,7 @@ public class DeviceImportTests
         var (device, kernels) = Generate("Cuda");
 
         Assert.Contains("reaches 1 dynamic shared memory declaration", kernels, StringComparison.Ordinal);
-        Assert.Contains(",__gsharp_dsmem)", kernels, StringComparison.Ordinal);
+        Assert.Contains(",__curius_dsmem)", kernels, StringComparison.Ordinal);
         Assert.Contains("template <typename TDsmem> ", device, StringComparison.Ordinal);
     }
 
@@ -152,11 +152,11 @@ public class DeviceImportTests
 
         // The C++ lines (the CPU wrapper also holds the managed body)
         var readAndClear = Assert.Single(
-            LinesContaining(kernels, "__gsharp_fn_DeviceExportCase__LibMath__ReadAndClear(")
+            LinesContaining(kernels, "__curius_fn_DeviceExportCase__LibMath__ReadAndClear(")
         );
-        var takeOne = Assert.Single(LinesContaining(kernels, "__gsharp_fn_DeviceExportCase__LibMath__TakeOne("));
-        Assert.Contains("__gsharp_seq_", readAndClear, StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_seq_", takeOne, StringComparison.Ordinal);
+        var takeOne = Assert.Single(LinesContaining(kernels, "__curius_fn_DeviceExportCase__LibMath__TakeOne("));
+        Assert.Contains("__curius_seq_", readAndClear, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_seq_", takeOne, StringComparison.Ordinal);
     }
 
     // An edit of a consumer kernel leaves the records of the references as they were
@@ -205,11 +205,11 @@ public class DeviceImportTests
     {
         var (device, _) = GenerateStructs(dialect);
 
-        var declaration = IndexOf(device, "__gsharp_fn_DeviceImportStructsCase__LibStructs__Twice(int __gsharp_id_0_x);");
-        var scaled = IndexOf(device, "#ifndef __GSHARP_STRUCT___gsharp_ty_DeviceImportStructsCase__Scaled__");
-        var lease = IndexOf(device, "#ifndef __GSHARP_STRUCT___gsharp_ty_DeviceImportStructsCase__Lease__");
-        var dispose = IndexOf(device, "#ifndef __GSHARP_DISPOSE___gsharp_ty_DeviceImportStructsCase__Lease__");
-        var body = IndexOf(device, "__gsharp_fn_DeviceImportStructsCase__LibStructs__Twice(int __gsharp_id_0_x){");
+        var declaration = IndexOf(device, "__curius_fn_DeviceImportStructsCase__LibStructs__Twice(int __curius_id_0_x);");
+        var scaled = IndexOf(device, "#ifndef __CURIUS_STRUCT___curius_ty_DeviceImportStructsCase__Scaled__");
+        var lease = IndexOf(device, "#ifndef __CURIUS_STRUCT___curius_ty_DeviceImportStructsCase__Lease__");
+        var dispose = IndexOf(device, "#ifndef __CURIUS_DISPOSE___curius_ty_DeviceImportStructsCase__Lease__");
+        var body = IndexOf(device, "__curius_fn_DeviceImportStructsCase__LibStructs__Twice(int __curius_id_0_x){");
         Assert.True(declaration < scaled && scaled < dispose && lease < dispose && dispose < body,
             $"{declaration} {scaled} {lease} {dispose} {body}\n{device}");
     }
@@ -224,9 +224,9 @@ public class DeviceImportTests
     {
         var (device, _) = GenerateStructs(dialect);
 
-        var alpha = IndexOf(device, "#ifndef __GSHARP_STRUCT___gsharp_ty_DeviceImportStructsCase__Alpha__");
-        var omega = IndexOf(device, "#ifndef __GSHARP_STRUCT___gsharp_ty_DeviceImportStructsCase__Omega__");
-        var zeta = IndexOf(device, "#ifndef __GSHARP_STRUCT___gsharp_ty_DeviceImportStructsCase__Zeta__");
+        var alpha = IndexOf(device, "#ifndef __CURIUS_STRUCT___curius_ty_DeviceImportStructsCase__Alpha__");
+        var omega = IndexOf(device, "#ifndef __CURIUS_STRUCT___curius_ty_DeviceImportStructsCase__Omega__");
+        var zeta = IndexOf(device, "#ifndef __CURIUS_STRUCT___curius_ty_DeviceImportStructsCase__Zeta__");
         Assert.True(omega < alpha && zeta < alpha, $"{omega} {zeta} {alpha}\n{device}");
     }
 
@@ -238,8 +238,8 @@ public class DeviceImportTests
     {
         var (device, _) = GenerateStructs("Cpu");
 
-        var wait = IndexOf(device, "struct __gsharp_frame_DeviceImportStructsCase__LibStructs__Wait {");
-        var relay = IndexOf(device, "struct __gsharp_frame_DeviceImportStructsCase__LibStructs__Relay {");
+        var wait = IndexOf(device, "struct __curius_frame_DeviceImportStructsCase__LibStructs__Wait {");
+        var relay = IndexOf(device, "struct __curius_frame_DeviceImportStructsCase__LibStructs__Relay {");
         Assert.True(wait < relay, $"{wait} {relay}");
     }
 
@@ -253,9 +253,9 @@ public class DeviceImportTests
     {
         var (_, kernels) = GenerateStructs(dialect);
 
-        Assert.Contains("__gsharp_ctor_DeviceImportStructsCase__Range2_o0(1)", kernels, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_ctor_DeviceImportStructsCase__Range2_o1(2, 3)", kernels, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_ctor_DeviceImportStructsCase__Box_g1_bSystem__Int32_e(1)", kernels, StringComparison.Ordinal);
+        Assert.Contains("__curius_ctor_DeviceImportStructsCase__Range2_o0(1)", kernels, StringComparison.Ordinal);
+        Assert.Contains("__curius_ctor_DeviceImportStructsCase__Range2_o1(2, 3)", kernels, StringComparison.Ordinal);
+        Assert.Contains("__curius_ctor_DeviceImportStructsCase__Box_g1_bSystem__Int32_e(1)", kernels, StringComparison.Ordinal);
     }
 
     // m2: an imported constructor with a body writes what its record does not say; the call is sequenced before the
@@ -268,8 +268,8 @@ public class DeviceImportTests
     {
         var (_, kernels) = GenerateStructs(dialect);
 
-        var line = Assert.Single(LinesContaining(kernels, "__gsharp_ctor_DeviceImportStructsCase__Recorder("));
-        Assert.Contains("__gsharp_seq_", line, StringComparison.Ordinal);
+        var line = Assert.Single(LinesContaining(kernels, "__curius_ctor_DeviceImportStructsCase__Recorder("));
+        Assert.Contains("__curius_seq_", line, StringComparison.Ordinal);
     }
 
     // B1: on the C++ dialect Float3 is a struct of the text, which comes with the imported function before its body;
@@ -284,13 +284,13 @@ public class DeviceImportTests
 
         if (dialect == "Cuda")
         {
-            Assert.Contains("__gsharp_fn_DeviceImportStructsCase__LibStructs__Dot3(float3 __gsharp_id_0_v);", device,
+            Assert.Contains("__curius_fn_DeviceImportStructsCase__LibStructs__Dot3(float3 __curius_id_0_v);", device,
                 StringComparison.Ordinal);
             return;
         }
 
-        var body = IndexOf(device, "__gsharp_fn_DeviceImportStructsCase__LibStructs__Dot3(__gsharp_ty_Kassyi__GSharp__Core__Float3 __gsharp_id_0_v){");
-        Assert.True(IndexOf(device, "#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Core__Float3__") < body, device);
+        var body = IndexOf(device, "__curius_fn_DeviceImportStructsCase__LibStructs__Dot3(__curius_ty_Kassyi__Curius__Core__Float3 __curius_id_0_v){");
+        Assert.True(IndexOf(device, "#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Core__Float3__") < body, device);
     }
 
     // The table of a library that an IDE gives as a referenced compilation (its symbols have declarations, outside
@@ -314,18 +314,18 @@ public class DeviceImportTests
         var result = CreateDriver(dialect).RunGenerators(compilation).GetRunResult().Results.Single();
         Assert.Null(result.Exception);
         var device = result.GeneratedSources
-            .Single(s => s.HintName == $"GSharpShared{dialect}DeviceCode.g.cs")
+            .Single(s => s.HintName == $"CuriusShared{dialect}DeviceCode.g.cs")
             .SourceText.ToString();
         var kernels = result.GeneratedSources
             .Single(static s => s.HintName.EndsWith("ImportKernels.g.cs", StringComparison.Ordinal))
             .SourceText.ToString();
 
-        Assert.Contains("__gsharp_fn_DeviceExportCase__LibMath__Helper(int __gsharp_id_0_x){", device, StringComparison.Ordinal);
+        Assert.Contains("__curius_fn_DeviceExportCase__LibMath__Helper(int __curius_id_0_x){", device, StringComparison.Ordinal);
         Assert.Contains(
-            "__gsharp_fn_DeviceExportCase__LibMath__Scale_o1(__gsharp_array_at(__gsharp_id_0_data, ",
+            "__curius_fn_DeviceExportCase__LibMath__Scale_o1(__curius_array_at(__curius_id_0_data, ",
             kernels,
             StringComparison.Ordinal);
-        Assert.Contains("__gsharp_ctor_DeviceExportCase__Vec2(", kernels, StringComparison.Ordinal);
+        Assert.Contains("__curius_ctor_DeviceExportCase__Vec2(", kernels, StringComparison.Ordinal);
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
         Assert.Empty(run.Analyzer.Where(static d => d.Severity == DiagnosticSeverity.Error));
@@ -347,14 +347,14 @@ public class DeviceImportTests
         var result = CreateDriver(dialect).RunGenerators(compilation).GetRunResult().Results.Single();
         Assert.Null(result.Exception);
         var device = result.GeneratedSources
-            .Single(s => s.HintName == $"GSharpShared{dialect}DeviceCode.g.cs")
+            .Single(s => s.HintName == $"CuriusShared{dialect}DeviceCode.g.cs")
             .SourceText.ToString();
 
-        var vec2 = IndexOf(device, "#ifndef __GSHARP_STRUCT___gsharp_ty_XasmA__Vec2__");
-        var sum = IndexOf(device, "__gsharp_mb_Sum() const");
+        var vec2 = IndexOf(device, "#ifndef __CURIUS_STRUCT___curius_ty_XasmA__Vec2__");
+        var sum = IndexOf(device, "__curius_mb_Sum() const");
         Assert.True(vec2 < sum, device);
-        Assert.Equal(1, CountOf(device, "#ifndef __GSHARP_STRUCT___gsharp_ty_XasmA__Vec2__"));
-        IndexOf(device, "#ifndef __GSHARP_DISPOSE___gsharp_ty_XasmA__Lease__");
+        Assert.Equal(1, CountOf(device, "#ifndef __CURIUS_STRUCT___curius_ty_XasmA__Vec2__"));
+        IndexOf(device, "#ifndef __CURIUS_DISPOSE___curius_ty_XasmA__Lease__");
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
         Assert.Empty(run.Analyzer.Where(static d => d.Severity == DiagnosticSeverity.Error));
@@ -378,15 +378,15 @@ public class DeviceImportTests
         var result = CreateDriver(dialect).RunGenerators(compilation).GetRunResult().Results.Single();
         Assert.Null(result.Exception);
         var device = result.GeneratedSources
-            .Single(s => s.HintName == $"GSharpShared{dialect}DeviceCode.g.cs")
+            .Single(s => s.HintName == $"CuriusShared{dialect}DeviceCode.g.cs")
             .SourceText.ToString();
         var kernels = result.GeneratedSources
             .Single(static s => s.HintName.EndsWith("AlphaKernels.g.cs", StringComparison.Ordinal))
             .SourceText.ToString();
 
-        Assert.Equal(imported, device.Contains("__gsharp_mb_Probe", StringComparison.Ordinal));
-        Assert.Equal(imported, device.Contains("__gsharp_fn_XasmLib__LibMath__Helper", StringComparison.Ordinal));
-        Assert.Contains("struct __gsharp_ty_XasmLib__Alpha", device + kernels, StringComparison.Ordinal);
+        Assert.Equal(imported, device.Contains("__curius_mb_Probe", StringComparison.Ordinal));
+        Assert.Equal(imported, device.Contains("__curius_fn_XasmLib__LibMath__Helper", StringComparison.Ordinal));
+        Assert.Contains("struct __curius_ty_XasmLib__Alpha", device + kernels, StringComparison.Ordinal);
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
         Assert.Empty(run.Analyzer.Where(static d => d.Severity == DiagnosticSeverity.Error));
         Assert.Empty(run.Output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
@@ -409,20 +409,20 @@ public class DeviceImportTests
         var result = CreateDriver(dialect).RunGenerators(compilation).GetRunResult().Results.Single();
         Assert.Null(result.Exception);
         var device = result.GeneratedSources
-            .Single(s => s.HintName == $"GSharpShared{dialect}DeviceCode.g.cs")
+            .Single(s => s.HintName == $"CuriusShared{dialect}DeviceCode.g.cs")
             .SourceText.ToString();
 
-        var lease = IndexOf(device, "#ifndef __GSHARP_STRUCT___gsharp_ty_XasmLib__Lease__");
-        var hold = IndexOf(device, "__gsharp_fn_XasmB__LibB__Hold(int __gsharp_id_0_x){");
+        var lease = IndexOf(device, "#ifndef __CURIUS_STRUCT___curius_ty_XasmLib__Lease__");
+        var hold = IndexOf(device, "__curius_fn_XasmB__LibB__Hold(int __curius_id_0_x){");
         Assert.True(lease < hold, device);
         // A's record (with its Dispose definition) only where it can be used
-        Assert.Equal(!kept, device.Contains("__gsharp_ty_XasmLib__Lease::__gsharp_dispose(){", StringComparison.Ordinal));
+        Assert.Equal(!kept, device.Contains("__curius_ty_XasmLib__Lease::__curius_dispose(){", StringComparison.Ordinal));
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
         Assert.Empty(run.Analyzer.Where(static d => d.Severity == DiagnosticSeverity.Error));
     }
 
     private static readonly Dictionary<string, string> s_noExport =
-        new() { ["build_property.GSharpExportDeviceCode"] = "false" };
+        new() { ["build_property.CuriusExportDeviceCode"] = "false" };
 
     private static int CountOf(string text, string value)
     {
@@ -466,7 +466,7 @@ public class DeviceImportTests
     private static (string Device, string Kernels) GenerateStructs(string dialect) =>
         Generate(dialect, s_structsConsumer, s_structsLibrary.Value, "StructImportKernels.g.cs");
 
-    // The shared device code (with the imports) and the kernels' sources, from the GSharpEmitSource constants
+    // The shared device code (with the imports) and the kernels' sources, from the CuriusEmitSource constants
     // The throw of a library function: its site (place, message, exception type) is in the library's record, and the
     // consumer registers it with its kernel, so the launch can raise the library's exception type at the library's place
     [Theory]
@@ -481,13 +481,13 @@ public class DeviceImportTests
         var (device, kernels) = Generate(dialect, RoslynTestUtility.ReadTestCase("Generators/DeviceThrowConsumer.cs"),
             library, "ThrowImportKernels.g.cs");
 
-        Assert.Contains("GSharpErrorCode::Throw, ", device, StringComparison.Ordinal);
+        Assert.Contains("CuriusErrorCode::Throw, ", device, StringComparison.Ordinal);
         Assert.Contains("\"from the library\"", kernels, StringComparison.Ordinal);
         Assert.Contains("DeviceThrowCase.LibraryThrowException, DeviceThrowLibrary", kernels, StringComparison.Ordinal);
         Assert.Contains("\"Check\"", kernels, StringComparison.Ordinal);
     }
 
-    // T2: default-config library exports CppStack*; consumer with GSharpNativeBarrierModel=Stack imports the stack forms
+    // T2: default-config library exports CppStack*; consumer with CuriusNativeBarrierModel=Stack imports the stack forms
     // of the reached function and its transitive callees, while default consumer omits them
     [Theory]
     [InlineData(true)]
@@ -498,27 +498,27 @@ public class DeviceImportTests
     {
         var compilation = DeviceLibraryBuilder.CreateConsumer(s_structsConsumer, s_structsLibrary.Value);
         var options = onStacks
-            ? new Dictionary<string, string> { ["build_property.GSharpNativeBarrierModel"] = "Stack" }
+            ? new Dictionary<string, string> { ["build_property.CuriusNativeBarrierModel"] = "Stack" }
             : null;
         var result = CreateDriver("Cpu", options).RunGenerators(compilation).GetRunResult().Results.Single();
         Assert.Null(result.Exception);
 
         var device = result.GeneratedSources
-            .Single(static s => s.HintName == "GSharpSharedCpuDeviceCode.g.cs")
+            .Single(static s => s.HintName == "CuriusSharedCpuDeviceCode.g.cs")
             .SourceText.ToString();
         var kernels = result.GeneratedSources
             .Single(static s => s.HintName.EndsWith("StructImportKernels.g.cs", StringComparison.Ordinal))
             .SourceText.ToString();
 
-        Assert.Equal(onStacks, device.Contains(GSharpInternalNames.NativeStack.Barrier, StringComparison.Ordinal));
+        Assert.Equal(onStacks, device.Contains(CuriusInternalNames.NativeStack.Barrier, StringComparison.Ordinal));
         Assert.Equal(onStacks, device.Contains(
-            "inline int __gsharp_fn_DeviceImportStructsCase__LibStructs__Relay(",
+            "inline int __curius_fn_DeviceImportStructsCase__LibStructs__Relay(",
             StringComparison.Ordinal));
         Assert.Equal(onStacks, device.Contains(
-            "inline int __gsharp_fn_DeviceImportStructsCase__LibStructs__Wait(",
+            "inline int __curius_fn_DeviceImportStructsCase__LibStructs__Wait(",
             StringComparison.Ordinal));
-        Assert.Equal(onStacks, kernels.Contains(GSharpInternalNames.NativeStack.Resume, StringComparison.Ordinal));
-        Assert.Equal(!onStacks, kernels.Contains("__gsharp_ctx->__gsharp_call_frame_0", StringComparison.Ordinal));
+        Assert.Equal(onStacks, kernels.Contains(CuriusInternalNames.NativeStack.Resume, StringComparison.Ordinal));
+        Assert.Equal(!onStacks, kernels.Contains("__curius_ctx->__curius_call_frame_0", StringComparison.Ordinal));
     }
 
     // T4: a library function that throws after a barrier exports its stack form and throw site so the consumer's native
@@ -535,21 +535,21 @@ public class DeviceImportTests
             RoslynTestUtility.ReadTestCase("Generators/DeviceThrowConsumer.cs"),
             library);
 
-        var options = new Dictionary<string, string> { ["build_property.GSharpNativeBarrierModel"] = "Stack" };
+        var options = new Dictionary<string, string> { ["build_property.CuriusNativeBarrierModel"] = "Stack" };
         var result = CreateDriver("Cpu", options).RunGenerators(compilation).GetRunResult().Results.Single();
         Assert.Null(result.Exception);
 
         var device = result.GeneratedSources
-            .Single(static s => s.HintName == "GSharpSharedCpuDeviceCode.g.cs")
+            .Single(static s => s.HintName == "CuriusSharedCpuDeviceCode.g.cs")
             .SourceText.ToString();
         var kernels = result.GeneratedSources
             .Single(static s => s.HintName.EndsWith("ThrowImportKernels.g.cs", StringComparison.Ordinal))
             .SourceText.ToString();
 
-        Assert.Contains(GSharpInternalNames.NativeStack.Barrier, device, StringComparison.Ordinal);
-        Assert.Contains("inline int __gsharp_fn_DeviceThrowCase__LibThrow__Check(", device, StringComparison.Ordinal);
-        Assert.Contains("GSharpErrorCode::Throw, ", device, StringComparison.Ordinal);
-        Assert.Contains(GSharpInternalNames.NativeStack.Resume, kernels, StringComparison.Ordinal);
+        Assert.Contains(CuriusInternalNames.NativeStack.Barrier, device, StringComparison.Ordinal);
+        Assert.Contains("inline int __curius_fn_DeviceThrowCase__LibThrow__Check(", device, StringComparison.Ordinal);
+        Assert.Contains("CuriusErrorCode::Throw, ", device, StringComparison.Ordinal);
+        Assert.Contains(CuriusInternalNames.NativeStack.Resume, kernels, StringComparison.Ordinal);
         Assert.Contains("\"from the library\"", kernels, StringComparison.Ordinal);
         Assert.Contains("DeviceThrowCase.LibraryThrowException, DeviceThrowLibrary", kernels, StringComparison.Ordinal);
         Assert.Contains("\"Check\"", kernels, StringComparison.Ordinal);
@@ -566,7 +566,7 @@ public class DeviceImportTests
         Assert.Null(result.Exception);
 
         var device = result.GeneratedSources
-            .Single(s => s.HintName == $"GSharpShared{dialect}DeviceCode.g.cs")
+            .Single(s => s.HintName == $"CuriusShared{dialect}DeviceCode.g.cs")
             .SourceText.ToString();
         var kernels = result.GeneratedSources
             .Single(s => s.HintName.EndsWith(kernelsHintSuffix, StringComparison.Ordinal))

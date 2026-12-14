@@ -3,7 +3,7 @@
 using System.Linq;
 using System.Xml.Linq;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Tests that the batch projects <c>fuzz-diff run</c> builds compile the same differential harness as the test
@@ -32,7 +32,7 @@ public sealed class FuzzBatchWorkspaceWriterTests
 
         string ownFolder = HarnessFolder(dialect);
         string[] ownFiles = Directory.GetFiles(
-            RepositoryPaths.Combine("tests", "Compiler", $"Kassyi.GSharp.Tests.{dialect}", "Differential", "Harness"),
+            RepositoryPaths.Combine("tests", "Compiler", $"Kassyi.Curius.Tests.{dialect}", "Differential", "Harness"),
             "*.cs");
         Assert.NotEmpty(ownFiles);
         string folderGlob = $"{RelRepo}/{ownFolder}/*.cs";
@@ -53,5 +53,5 @@ public sealed class FuzzBatchWorkspaceWriterTests
     }
 
     private static string HarnessFolder(string dialect) =>
-        $"tests/Compiler/Kassyi.GSharp.Tests.{dialect}/Differential/Harness";
+        $"tests/Compiler/Kassyi.Curius.Tests.{dialect}/Differential/Harness";
 }

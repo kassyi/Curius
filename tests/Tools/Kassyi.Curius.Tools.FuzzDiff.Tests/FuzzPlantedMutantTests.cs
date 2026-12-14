@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Soundness tests verifying that <see cref="ScalarFuzzGenerator"/> and <see cref="FuzzChecksumEmitter"/>
@@ -58,7 +58,7 @@ public class FuzzPlantedMutantTests
             MutatedDeviceFunctionSource);
 
         var assembly = FuzzTestCompilationHelper.CompileToInMemoryAssembly("FuzzMutantProbeAssembly", combinedSource);
-        var kernelType = assembly.GetType($"Kassyi.GSharp.Tests.Shared.Differential.{ProbeClassName}")
+        var kernelType = assembly.GetType($"Kassyi.Curius.Tests.Shared.Differential.{ProbeClassName}")
             ?? throw new InvalidOperationException($"Failed to resolve {ProbeClassName}.");
 
         int caughtShiftMutant = 0;

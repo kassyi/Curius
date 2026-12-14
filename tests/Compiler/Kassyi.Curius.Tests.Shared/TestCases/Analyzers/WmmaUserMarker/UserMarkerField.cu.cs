@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.WmmaUserMarker;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.WmmaUserMarker;
 
 // A struct of the user that implements IWmmaLayout is an ordinary struct, not a WMMA layout marker: a field of another
 // struct

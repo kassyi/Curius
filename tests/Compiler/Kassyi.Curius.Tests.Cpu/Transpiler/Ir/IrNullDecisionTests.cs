@@ -1,13 +1,13 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Verifies null-check, store, null-test, coalesce, member, and call decisions on <c>IrDecisionNullCases.Nulls</c>
@@ -21,7 +21,7 @@ public class IrNullDecisionTests
     private const string CallCase = "Ir/IrDecisionNullCallCases.cu.cs";
     private const string OverlapCase = "Ir/IrDecisionBclOverlapCases.cs";
     private const string ShapeKernels = "Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs";
-    private const string ShapeKernelsType = "Kassyi.GSharp.Tests.TestCases.Emission.ArrayNullCheckShapeKernels";
+    private const string ShapeKernelsType = "Kassyi.Curius.Tests.TestCases.Emission.ArrayNullCheckShapeKernels";
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]

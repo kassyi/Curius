@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using StructLayoutEventLibrary;
 
 namespace StructLayoutEventConsumer

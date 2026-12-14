@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.GpuBigIntCoreTestHelpers;
+using static Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.GpuBigIntCoreTestHelpers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Collection(TestCollections.GlobalStateSequential)]
@@ -18,7 +18,7 @@ public class GpuBigIntCoreComparisonTests
     public void CompareTo_ReductionFlagsAndExtrema_MatchesExpectedOrdering()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
 
         // Typical case
         using var a = new GpuBigUInt(ctx, new uint[] { 100, 200, 300, 400 });
@@ -51,7 +51,7 @@ public class GpuBigIntCoreComparisonTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void ComparisonOperators_RandomOperands_MatchesExpectedBooleans(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -87,7 +87,7 @@ public class GpuBigIntCoreComparisonTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void ComparisonOperators_ZeroAndLsbMsbDifferences_MatchesExpectedBooleans(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -134,7 +134,7 @@ public class GpuBigIntCoreComparisonTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void CompareTo_RandomOperands_MatchesExpectedOrdering(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -157,7 +157,7 @@ public class GpuBigIntCoreComparisonTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void LengthProperties_RandomAndZeroOperands_MatchesBitAndByteCounts(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -187,7 +187,7 @@ public class GpuBigIntCoreComparisonTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void GetBitLength_StressRandomInputs_MatchesBigIntegerLengths(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -215,7 +215,7 @@ public class GpuBigIntCoreComparisonTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void StateProperties_ZeroOneAndSignedValues_MatchesExpectedFlags(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -261,7 +261,7 @@ public class GpuBigIntCoreComparisonTests
     public void CompareTo_ShorterOperand_IgnoresMemoryPastItsWords()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
 
         // An 8-word buffer [v0, v1, garbage x 6]; `shortView` is a 2-word view of its start.
         using var backing = new GpuBigUInt(

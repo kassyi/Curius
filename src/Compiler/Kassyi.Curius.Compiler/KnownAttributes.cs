@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>Defines well-known attribute names and reflection-free inspection helpers used during source generation.</summary>
 /// <seealso cref="TypeConstants"/>

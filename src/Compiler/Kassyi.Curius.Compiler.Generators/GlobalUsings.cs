@@ -9,7 +9,7 @@ global using System.Runtime.CompilerServices;
 global using System.Text;
 global using System.Threading;
 global using System.Threading.Tasks;
-global using Kassyi.GSharp.Compiler.NativeApi;
+global using Kassyi.Curius.Compiler.NativeApi;
 global using Microsoft.CodeAnalysis;
 global using Microsoft.CodeAnalysis.CSharp;
 global using Microsoft.CodeAnalysis.CSharp.Syntax;

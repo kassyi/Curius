@@ -1,7 +1,7 @@
 #nullable enable
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests of the assignment and conversion forms of <see cref="AssignmentFormsDifferentialKernels"/>: the

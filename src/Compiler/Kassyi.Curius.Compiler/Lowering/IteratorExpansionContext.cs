@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>The inputs that every iterator expansion of one method shares (<see cref="IteratorInliner"/>).</summary>
 /// <param name="SemanticModel">The model of the consumer's syntax tree, which binds the iterator body too.</param>

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class RecursiveLocalFunctionBarrierKernels
 {
@@ -12,7 +12,7 @@ public static partial class RecursiveLocalFunctionBarrierKernels
         {
             if (d <= 0) return;
 
-            // GSH0045: Recursive local function containing barrier
+            // CURI0045: Recursive local function containing barrier
             Gpu.SyncThreads();
 
             RecursiveHelper(d - 1);

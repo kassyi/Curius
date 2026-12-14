@@ -1,6 +1,6 @@
 ---
-title: "IGpuResourceScope Interface (G#)"
-site: "G# Documentation"
+title: "IGpuResourceScope Interface (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Defines a composite scope that tracks and collectively manages the lifetime of GPU resources."
@@ -10,8 +10,8 @@ description: "Defines a composite scope that tracks and collectively manages the
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Defines a composite scope that tracks and collectively manages the lifetime of GPU resources.
 
@@ -57,12 +57,12 @@ A new `IGpuResourceScope`.
 ### Collective GPU Resource Lifetime Management
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU)
 
@@ -108,9 +108,9 @@ public sealed class SimpleResourceScope : IGpuResourceScope
 ### BCL API > Memory
 
 - [Memory Management](00_index.md)
-- [SharedMemory<T> Struct (G#)](SharedMemory.md)
+- [SharedMemory<T> Struct (Curius)](SharedMemory.md)
 
 ### BCL API > Attributes
 
-- [GpuResourceAttribute Class (G#)](../attributes/GpuResourceAttribute.md)
-- [TakesOwnershipAttribute Class (G#)](../attributes/TakesOwnershipAttribute.md)
+- [GpuResourceAttribute Class (Curius)](../attributes/GpuResourceAttribute.md)
+- [TakesOwnershipAttribute Class (Curius)](../attributes/TakesOwnershipAttribute.md)

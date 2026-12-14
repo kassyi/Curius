@@ -3,12 +3,12 @@
   "Benchmarks": [
     {
       "DisplayInfo": "FixtureBenchmark.Parse: Job-QWERTY(Toolchain=InProcessEmitToolchain)",
-      "Namespace": "Henicos.Benchmarks.Fixtures",
+      "Namespace": "Kassyi.Curius.Benchmarks.Fixtures",
       "Type": "FixtureBenchmark",
       "Method": "Parse",
       "MethodTitle": "Parse",
       "Parameters": "",
-      "FullName": "Henicos.Benchmarks.Fixtures.FixtureBenchmark.Parse",
+      "FullName": "Kassyi.Curius.Benchmarks.Fixtures.FixtureBenchmark.Parse",
       "Measurements": [
         {
           "IterationMode": "Overhead",

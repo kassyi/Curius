@@ -1,9 +1,9 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// A <c>foreach (ref ...)</c> whose loop holds a split point is GSH0039 at its variable (#1657): a block barrier, a
+/// A <c>foreach (ref ...)</c> whose loop holds a split point is CURI0039 at its variable (#1657): a block barrier, a
 /// warp shuffle, <c>Gpu.SyncWarp</c>, <c>Gpu.SyncGrid</c> or a call that may suspend, also through a second function;
 /// a split point outside the loop, or in a local function of the loop, is not the loop's.
 /// </summary>
@@ -16,13 +16,13 @@ public class RefForEachAroundSplitDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task RefForEach_LoopWithASplitPoint_ReportsGsh0039AtTheVariable(string dialect)
+    public async Task RefForEach_LoopWithASplitPoint_ReportsCuri0039AtTheVariable(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         // Shuffle, SyncWarp, SyncGrid, ref readonly, a barrier in a nested loop, a suspending call through a second
         // function, the second of two loops, and the outer of two nested loops. Not reported: the plain foreach and
-        // the loop whose only barrier is in a local function (GSH0037 reports that barrier)
+        // the loop whose only barrier is in a local function (CURI0037 reports that barrier)
         Assert.Equal(
             [
                 (Analyzer, 29, 26, 29, 27),
@@ -34,20 +34,20 @@ public class RefForEachAroundSplitDiagnosticsTests
                 (Analyzer, 104, 26, 104, 32),
                 (Analyzer, 116, 26, 116, 31)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.CrossBarrierRefStructProhibited.Id));
+            diagnostics.Ranges(CuriusDiagnostics.CrossBarrierRefStructProhibited.Id));
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task RefForEach_HeldWithoutGsh0039_IsReportedByTheGeneratorAsGsh0003()
+    public async Task RefForEach_HeldWithoutCuri0039_IsReportedByTheGeneratorAsCuri0003()
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, "Cpu");
 
-        // The variables that GSH0039 reports are not reported twice. The one whose only barrier is in a local function
-        // of its loop is held by the lowering but is not the loop's split point, so a miss of the rule shows as GSH0003
+        // The variables that CURI0039 reports are not reported twice. The one whose only barrier is in a local function
+        // of its loop is held by the lowering but is not the loop's split point, so a miss of the rule shows as CURI0003
         Assert.Equal(
             [(DiagnosticOrigin.Generator, 145, 26, 145, 27)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.RefLocalHeldByCpuStateMachine)
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.RefLocalHeldByCpuStateMachine)
         );
     }
 }

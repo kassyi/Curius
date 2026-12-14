@@ -1,9 +1,9 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [Category(TestCategory.Compiler)]
@@ -15,13 +15,13 @@ public class CompileCppToNativeTaskTests
     }
 
     [Fact]
-    public void CompileCppToNativeTask_GSharpMultiTarget_CompilesForTwoArchitectures()
+    public void CompileCppToNativeTask_CuriusMultiTarget_CompilesForTwoArchitectures()
     {
         using var ctx = new CompileTaskTestContext();
         ctx.CreateDummySource("kernel.cpp", "// source");
 
         var task = ctx.CreateCppTask(["kernel.cpp"]);
-        task.GSharpMultiTarget = true;
+        task.CuriusMultiTarget = true;
         task.MockCompilation = true;
 
         Assert.True(task.Execute());
@@ -131,7 +131,7 @@ public class CompileCppToNativeTaskTests
 
         var toolchain = ctx.CreateGccClangToolchain("g++", hostArchitecture);
         var task = ctx.CreateCppTask(["kernel.cpp"], toolchain);
-        task.GSharpMultiTarget = true;
+        task.CuriusMultiTarget = true;
 
         Assert.False(task.Execute());
         Assert.Empty(task.OutputDlls);
@@ -163,32 +163,32 @@ public class CompileCppToNativeTaskTests
     public void CompileCppToNativeTask_SplitUnits_LinksSingleModuleDllInManifestOrder()
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.CreateDummySource("Kassyi.GSharp.Kernels_MyAsm.g.cpp", "// unit 0");
-        ctx.CreateDummySource("Kassyi.GSharp.Kernels_MyAsm.1.g.cpp", "// unit 1");
-        ctx.CreateDummySource("Kassyi.GSharp.Kernels_MyAsm.2.g.cpp", "// unit 2");
+        ctx.CreateDummySource("Kassyi.Curius.Kernels_MyAsm.g.cpp", "// unit 0");
+        ctx.CreateDummySource("Kassyi.Curius.Kernels_MyAsm.1.g.cpp", "// unit 1");
+        ctx.CreateDummySource("Kassyi.Curius.Kernels_MyAsm.2.g.cpp", "// unit 2");
 
         var task = ctx.CreateCppTask([
-            "Kassyi.GSharp.Kernels_MyAsm.g.cpp",
-            "Kassyi.GSharp.Kernels_MyAsm.1.g.cpp",
-            "Kassyi.GSharp.Kernels_MyAsm.2.g.cpp"
+            "Kassyi.Curius.Kernels_MyAsm.g.cpp",
+            "Kassyi.Curius.Kernels_MyAsm.1.g.cpp",
+            "Kassyi.Curius.Kernels_MyAsm.2.g.cpp"
         ]);
 
         var hostArch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
         Assert.True(task.Execute());
         var output = Assert.Single(task.OutputDlls);
         Assert.Equal(
-            $"Kassyi.GSharp.Kernels_MyAsm_{hostArch}.dll",
+            $"Kassyi.Curius.Kernels_MyAsm_{hostArch}.dll",
             Path.GetFileName(output.ItemSpec));
         Assert.Equal(
-            $"Kassyi.GSharp.Kernels.Kassyi.GSharp.Kernels_MyAsm_{hostArch}.dll",
+            $"Kassyi.Curius.Kernels.Kassyi.Curius.Kernels_MyAsm_{hostArch}.dll",
             output.GetMetadata("LogicalName"));
 
         var linkInvocation = Assert.Single(
             ctx.Runner.Invocations,
             i => i.FileName.Contains("cl.exe") && i.Arguments.Contains("/LD "));
-        var obj0Idx = linkInvocation.Arguments.IndexOf("Kassyi.GSharp.Kernels_MyAsm.obj", StringComparison.Ordinal);
-        var obj1Idx = linkInvocation.Arguments.IndexOf("Kassyi.GSharp.Kernels_MyAsm.1.obj", StringComparison.Ordinal);
-        var obj2Idx = linkInvocation.Arguments.IndexOf("Kassyi.GSharp.Kernels_MyAsm.2.obj", StringComparison.Ordinal);
+        var obj0Idx = linkInvocation.Arguments.IndexOf("Kassyi.Curius.Kernels_MyAsm.obj", StringComparison.Ordinal);
+        var obj1Idx = linkInvocation.Arguments.IndexOf("Kassyi.Curius.Kernels_MyAsm.1.obj", StringComparison.Ordinal);
+        var obj2Idx = linkInvocation.Arguments.IndexOf("Kassyi.Curius.Kernels_MyAsm.2.obj", StringComparison.Ordinal);
         Assert.True(obj0Idx >= 0 && obj1Idx > obj0Idx && obj2Idx > obj1Idx);
     }
 
@@ -210,7 +210,7 @@ public class CompileCppToNativeTaskTests
         File.WriteAllText(Path.Combine(archDir, $"Module.99{ext}"), "stale unit");
         File.WriteAllText(Path.Combine(archDir, $"OldModule{ext}"), "stale module");
 
-        var toolchain = isMsvc ? (Kassyi.GSharp.Compiler.Tasks.Toolchains.INativeToolchain)ctx.CreateMsvcToolchain()
+        var toolchain = isMsvc ? (Kassyi.Curius.Compiler.Tasks.Toolchains.INativeToolchain)ctx.CreateMsvcToolchain()
             : ctx.CreateGccClangToolchain("g++");
         var task = ctx.CreateCppTask(["Module.g.cpp", "Module.1.g.cpp"], toolchain, objDir);
 
@@ -256,7 +256,7 @@ public class CompileCppToNativeTaskTests
         ctx.CreateDummySource("Mod.1.g.cpp", "// unit 1");
 
         var toolchain = isMsvc
-            ? (Kassyi.GSharp.Compiler.Tasks.Toolchains.INativeToolchain)ctx.CreateMsvcToolchain()
+            ? (Kassyi.Curius.Compiler.Tasks.Toolchains.INativeToolchain)ctx.CreateMsvcToolchain()
             : ctx.CreateGccClangToolchain("g++");
         var task = ctx.CreateCppTask(["Mod.g.cpp", "Mod.g.cpp", "Mod.1.g.cpp"], toolchain);
         task.CppSources =
@@ -361,7 +361,7 @@ public class CompileCppToNativeTaskTests
         var objDir = Path.Combine(ctx.TempDir, "objs");
         var toolchain = ctx.CreateGccClangToolchain(compiler);
         var task = ctx.CreateCppTask(["kernel.cpp"], toolchain, objDir);
-        task.GSharpNativeBarrierModel = model;
+        task.CuriusNativeBarrierModel = model;
 
         Assert.True(task.Execute());
 
@@ -397,7 +397,7 @@ public class CompileCppToNativeTaskTests
         ctx.CreateDummySource("kernel.cpp", "// source");
 
         var task = ctx.CreateCppTask(["kernel.cpp"], ctx.CreateMsvcToolchain());
-        task.GSharpNativeBarrierModel = "Stack";
+        task.CuriusNativeBarrierModel = "Stack";
 
         Assert.True(task.Execute());
 
@@ -419,10 +419,10 @@ public class CompileCppToNativeTaskTests
         ctx.CreateDummySource("kernel.cpp", "// source");
 
         var task = ctx.CreateCppTask(["kernel.cpp"], ctx.CreateGccClangToolchain("g++"));
-        task.GSharpNativeBarrierModel = "Invalid";
+        task.CuriusNativeBarrierModel = "Invalid";
 
         Assert.False(task.Execute());
         var error = Assert.Single(ctx.BuildEngine.LoggedErrors);
-        Assert.Contains("GSharpNativeBarrierModel", error, StringComparison.Ordinal);
+        Assert.Contains("CuriusNativeBarrierModel", error, StringComparison.Ordinal);
     }
 }

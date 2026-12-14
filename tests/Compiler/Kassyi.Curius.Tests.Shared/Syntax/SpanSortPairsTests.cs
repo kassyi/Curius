@@ -1,7 +1,7 @@
 using System;
-using static Kassyi.GSharp.Tests.Shared.Syntax.SpanSortTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Syntax.SpanSortTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// <c>MemoryExtensions.Sort</c> for key-value pairs in device code (#625).
@@ -23,7 +23,7 @@ public partial class SpanSortPairsTests : SpanKernelPathTestBase
         Run(managed, () => SpanSortKernels.LaunchSortPairsKernel(
             dataKeys, dataItems, gridDimX: GridDimX, blockDimX: BlockDimX));
 
-        // mutant: Sort.hpp __gsharp_sort_items::swap does nothing (the items stay where they were, the #625 bug)
+        // mutant: Sort.hpp __curius_sort_items::swap does nothing (the items stay where they were, the #625 bug)
         var (expectedKeys, expectedItems) = ((int[])keys.Clone(), (int[])items.Clone());
         MemoryExtensions.Sort(expectedKeys.AsSpan(), expectedItems.AsSpan());
         AssertSamePairs(keys, items, expectedKeys, expectedItems, dataKeys, dataItems, Comparer<int>.Default.Compare,
@@ -44,7 +44,7 @@ public partial class SpanSortPairsTests : SpanKernelPathTestBase
         Run(managed, () => SpanSortKernels.LaunchSortPairsFloatKernel(
             dataKeys, dataItems, gridDimX: GridDimX, blockDimX: BlockDimX));
 
-        // mutant: Sort.hpp __gsharp_sort_move_nans_to_front without items.swap (a NaN key leaves its item behind)
+        // mutant: Sort.hpp __curius_sort_move_nans_to_front without items.swap (a NaN key leaves its item behind)
         var (expectedKeys, expectedItems) = ((float[])keys.Clone(), (int[])items.Clone());
         MemoryExtensions.Sort(expectedKeys.AsSpan(), expectedItems.AsSpan());
         Assert.Equal(
@@ -142,7 +142,7 @@ public partial class SpanSortPairsTests : SpanKernelPathTestBase
             dataKeys, dataItems, gridDimX: GridDimX, blockDimX: BlockDimX));
 
         // Reaching the heap sort: the mutant below changes only the heap sort, and these inputs kill it
-        // mutant: Sort.hpp __gsharp_sort_down_heap `compare(keys[child - 1], keys[child]) < 0` -> `<= 0`
+        // mutant: Sort.hpp __curius_sort_down_heap `compare(keys[child - 1], keys[child]) < 0` -> `<= 0`
         // (equal keys move)
         var (expectedKeys, expectedItems) = ((int[])keys.Clone(), (int[])items.Clone());
         MemoryExtensions.Sort(expectedKeys.AsSpan(), expectedItems.AsSpan());

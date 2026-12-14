@@ -1,12 +1,12 @@
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A null-conditional access on a <c>Nullable&lt;T&gt;</c> whose value the transpiler cannot read without its type
-/// (an indexer of the value, a member or element of an array view, a member of a vector) is GSH0003 at the whole
+/// (an indexer of the value, a member or element of an array view, a member of a vector) is CURI0003 at the whole
 /// access, where the C++ build otherwise stops at a C++ error; a field of the value is written as usual. So is an
 /// extension method that returns void, called on a binding outside a statement, which the managed copy cannot write.
 /// </summary>
@@ -27,7 +27,7 @@ public class ConditionalAccessDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task ConditionalAccess_UnsupportedNullableReceivers_ReportGsh0003AtEachAccessOnly(string dialect)
+    public async Task ConditionalAccess_UnsupportedNullableReceivers_ReportCuri0003AtEachAccessOnly(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -37,7 +37,7 @@ public class ConditionalAccessDiagnosticsTests
             .Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn,
                 Problem: Array.Find(s_problems, p => d.Message.Contains(p, StringComparison.Ordinal)) ?? d.Message))
             .ToArray();
-        var id = GSharpDiagnostics.UnsupportedSyntax.Id;
+        var id = CuriusDiagnostics.UnsupportedSyntax.Id;
         const DiagnosticOrigin Analyzer = DiagnosticOrigin.Analyzer;
         Assert.Equal(
             [

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Represents the intermediate tuple state $(P, Q, T)$ of a hypergeometric series evaluated using Binary Splitting on the GPU.

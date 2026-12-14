@@ -2,9 +2,9 @@ using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Layout;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Layout;
 
 public enum LayoutByteEnum : byte
 {

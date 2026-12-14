@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Plans the generated <c>DllImportResolver</c>: one entry per library name, whatever number of definitions bind it.

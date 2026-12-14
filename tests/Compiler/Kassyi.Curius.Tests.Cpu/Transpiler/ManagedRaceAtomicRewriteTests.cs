@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The text of the managed copy of the atomic calls that need a form of their own: a location passed with <c>in</c>, and a
@@ -20,7 +20,7 @@ public class ManagedRaceAtomicRewriteTests
     [Scenario(TestScenario.Boundary)]
     public void ManagedVersion_AtomicReadOfAnInArgument_ReportsTheAtomicRead() =>
         Assert.Contains(
-            "Interlocked.Read(in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_read(in a[0],",
+            "Interlocked.Read(in global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_read(in a[0],",
             Normalize(Generate("ReadIn")));
 
     // The comparand is evaluated first and is the value that the report names as expected
@@ -30,9 +30,9 @@ public class ManagedRaceAtomicRewriteTests
     {
         var source = Normalize(Generate("CompareExchangeLocationInTheMiddle"));
 
-        Assert.Contains("comparand: global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_first<int>(1, out var", source);
-        Assert.Contains("location1: ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_stage(ref a[0], out var", source);
-        Assert.Contains("value: global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_compare<int>(", source);
+        Assert.Contains("comparand: global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_first<int>(1, out var", source);
+        Assert.Contains("location1: ref global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_stage(ref a[0], out var", source);
+        Assert.Contains("value: global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_compare<int>(", source);
         Assert.Contains(", 9, true, true,", source);
     }
 
@@ -43,11 +43,11 @@ public class ManagedRaceAtomicRewriteTests
         var add = Normalize(Generate("AddLocationLast"));
         var compare = Normalize(Generate("CompareExchangeLocationLast"));
 
-        Assert.Contains("value: global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_first<int>(5, out var", add);
-        Assert.Contains("location1: ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_atomic_at<int>(ref a[0],", add);
-        Assert.Contains("__gsharp_race_atomic_first<int>(2, out var", compare);
-        Assert.Contains("__gsharp_race_atomic_first<int>(8, out var", compare);
-        Assert.Contains("__gsharp_race_atomic_at_compare<int>(ref a[0],", compare);
+        Assert.Contains("value: global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_first<int>(5, out var", add);
+        Assert.Contains("location1: ref global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_atomic_at<int>(ref a[0],", add);
+        Assert.Contains("__curius_race_atomic_first<int>(2, out var", compare);
+        Assert.Contains("__curius_race_atomic_first<int>(8, out var", compare);
+        Assert.Contains("__curius_race_atomic_at_compare<int>(ref a[0],", compare);
         // The comparand is written first, so the first operand is the one expected
         Assert.Contains(", true, false,", compare);
     }
@@ -59,14 +59,14 @@ public class ManagedRaceAtomicRewriteTests
         var read = Normalize(Generate("VolatileReadNamed"));
         var write = Normalize(Generate("VolatileWriteNamed"));
 
-        Assert.Contains("location: in global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_read_ref(in a[0],", read);
-        Assert.Contains("location: ref global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_write_ref(ref a[0],", write);
+        Assert.Contains("location: in global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_read_ref(in a[0],", read);
+        Assert.Contains("location: ref global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref a[0],", write);
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void ManagedVersion_NullForgivingOutParameterTarget_IsWrittenWithOut() =>
-        Assert.Contains("__gsharp_race_write_out(out a!,", Normalize(Generate("ForgivingOut")));
+        Assert.Contains("__curius_race_write_out(out a!,", Normalize(Generate("ForgivingOut")));
 
     // The value of ??= has the type that the right side converts to: byte for a constant, object for the anonymous type
     [Fact]

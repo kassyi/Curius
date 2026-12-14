@@ -1,11 +1,11 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public static partial class ControlFlowKernels
 {
-    // GSH-01 / SYN-05: Simple ternary with implicit type conversion
+    // CURI-01 / SYN-05: Simple ternary with implicit type conversion
     [GpuKernel]
     public static void SimpleTernaryKernel(int[] a, int[] b, double[] result)
     {
@@ -14,7 +14,7 @@ public static partial class ControlFlowKernels
         result[tid] = a[tid] > b[tid] ? a[tid] : b[tid] * 1.5;
     }
 
-    // GSH-01 / SYN-05: Deeply nested ternary logic via nested if-else
+    // CURI-01 / SYN-05: Deeply nested ternary logic via nested if-else
     [GpuKernel]
     public static void NestedTernaryKernel(int[] a, int[] b, int[] c, int[] result)
     {

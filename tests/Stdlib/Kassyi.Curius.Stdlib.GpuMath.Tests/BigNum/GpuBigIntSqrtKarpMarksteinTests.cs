@@ -1,7 +1,7 @@
 #nullable enable
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
 // - K-P1: every doubling stage (p, Y, D) and every intermediate value (y, s0, d_hi, d', delta, r'') and the final root
@@ -31,7 +31,7 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
     {
         CudaCapability.EnsureGpuAvailable();
         var golden = SqrtKarpMarksteinReference.Golden[index];
-        using var ctx = new GpuWorkspace(Math.Max(4096, rootWords * 16), GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(Math.Max(4096, rootWords * 16), GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, golden.A, 2 * rootWords);
         using var root = new GpuBigUInt(ctx, rootWords);
 
@@ -79,7 +79,7 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
         CudaCapability.EnsureGpuAvailable();
         var a = GpuBigIntSqrtTests.BuildSqrtFloorOperand(kind, rootWords);
         var expected = SqrtKarpMarksteinReference.Run(a, rootWords);
-        using var ctx = new GpuWorkspace(Math.Max(4096, rootWords * 16), GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(Math.Max(4096, rootWords * 16), GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, 2 * rootWords);
         using var root = new GpuBigUInt(ctx, rootWords);
 
@@ -120,7 +120,7 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
     {
         CudaCapability.EnsureGpuAvailable();
         var a = GpuBigIntSqrtTests.BuildSqrtFloorOperand(kind, rootWords);
-        using var ctx = new GpuWorkspace(Math.Max(4096, rootWords * 16), GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(Math.Max(4096, rootWords * 16), GpuExecutionEngine.CuriusAot);
         ctx.SqrtPrecisionDoublingThresholdWords = thresholdWords;
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, 2 * rootWords);
         using var root = new GpuBigUInt(ctx, rootWords);
@@ -145,7 +145,7 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
     public void SqrtFloorKarpMarkstein_OperandNotTwiceTheRoot_ThrowsArgumentException(int operandWords, int rootWords)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var value = (BigInteger.One << (32 * operandWords)) - 1;
         using var operand = GpuBigUInt.FromBigInteger(ctx, value, operandWords);
         using var root = new GpuBigUInt(ctx, rootWords);
@@ -164,7 +164,7 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
         CudaCapability.EnsureGpuAvailable();
         const int RootWords = 4;
         var subnormal = (BigInteger.One << (64 * RootWords - 2)) - 1;
-        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, subnormal, 2 * RootWords);
         using var root = new GpuBigUInt(ctx, RootWords);
 
@@ -186,7 +186,7 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
         const int RootWords = 4;
         // a = 2^(64n - 2) = (2^(32n - 1))^2, so A = (2^(16n + 15))^2; adding 2^16 + 4 to y pushes s0 to sqrt(A) + 1.
         var a = BigInteger.One << (64 * RootWords - 2);
-        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, 2 * RootWords);
         using var root = new GpuBigUInt(ctx, RootWords);
 
@@ -234,7 +234,7 @@ public class GpuBigIntSqrtKarpMarksteinCpuFallbackTests
         using var fallback = CpuFallbackScope.Enter();
         var a = GpuBigIntSqrtTests.BuildSqrtFloorOperand(kind, rootWords);
         var expected = SqrtKarpMarksteinReference.Run(a, rootWords);
-        using var ctx = new GpuWorkspace(Math.Max(4096, rootWords * 16), GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(Math.Max(4096, rootWords * 16), GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, 2 * rootWords);
         using var root = new GpuBigUInt(ctx, rootWords);
 

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // A struct that holds a cyclic struct with an array field, as a kernel parameter and as an array element
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

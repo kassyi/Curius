@@ -1,22 +1,22 @@
 #nullable enable
 using System;
 using System.IO;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class ArrayLikeTypeTests
 {
     private static IFieldSymbol GetFieldSymbol(Compilation compilation, string fieldName)
     {
-        var classType = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.ArrayLikeTypeTestCase");
+        var classType = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.Shared.TestCases.Analyzers.ArrayLikeTypeTestCase");
         if (classType == null)
         {
-            throw new InvalidOperationException("Could not find type Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.ArrayLikeTypeTestCase");
+            throw new InvalidOperationException("Could not find type Kassyi.Curius.Tests.Shared.TestCases.Analyzers.ArrayLikeTypeTestCase");
         }
 
         foreach (var member in classType.GetMembers())

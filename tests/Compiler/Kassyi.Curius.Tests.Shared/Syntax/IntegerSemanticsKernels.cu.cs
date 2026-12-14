@@ -1,8 +1,8 @@
 // ReSharper disable All
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Integer operators whose C# result C++ leaves undefined: signed overflow wraps (C# spec §12.10, unchecked), a shift

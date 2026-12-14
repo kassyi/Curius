@@ -1,11 +1,11 @@
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Tests.Shared.Differential;
-using Kassyi.GSharp.Tests.Shared.Runtime;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Runtime;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// Every launch records a device error under its own epoch: its launcher throws only its own error, an error that
@@ -54,7 +54,7 @@ public sealed class LaunchEpochTests
         GpuKernelLoader.EnsureInitialized();
         // A device thread of a running launch claimed the record of epoch 0x1234 and has not set the completion bit yet
         const uint Epoch = 0x1234u;
-        const uint Code = (uint)GSharpErrorCode.IndexOutOfRange;
+        const uint Code = (uint)CuriusErrorCode.IndexOutOfRange;
         var record = LaunchErrorRecords.RecordForTest(Epoch);
         Assert.True(record != null, "the per-launch records were not allocated");
         ref var claim = ref *(ulong*)record;
@@ -66,7 +66,7 @@ public sealed class LaunchEpochTests
 
             // The writer finishes the record: now it is consumed whole, with its epoch
             record->SiteId = 7u;
-            Volatile.Write(ref record->Code, Code | GSharpErrorMapper.CompletionBit);
+            Volatile.Write(ref record->Code, Code | CuriusErrorMapper.CompletionBit);
             Assert.True(DeviceErrorSlot.TryConsumeSlot(out var slot));
             Assert.Equal(Epoch, slot.Epoch);
             Assert.Equal(7u, slot.SiteId);
@@ -165,7 +165,7 @@ public sealed class LaunchEpochTests
 
         // The synchronization of the failing stream throws the failing launch's error
         var ex = Assert.Throws<SwitchExpressionException>(failingStream.Synchronize);
-        Assert.Equal("(5,0,0)", ex.Data["GSharp.ThreadIndex"]);
+        Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
         Assert.Null(ex.InnerException);
         var failingResult = new int[BlockSize];
         dResult.CopyToHost(failingResult);
@@ -219,7 +219,7 @@ public sealed class LaunchEpochTests
         var notLaunched = Filled(BlockSize);
         var ex = Assert.Throws<SwitchExpressionException>(() =>
             LaunchEpochKernels.LaunchDelayedWriteKernel(healthyKeys, 0, notLaunched, blockDimX: BlockSize));
-        Assert.Equal("(9,0,0)", ex.Data["GSharp.ThreadIndex"]);
+        Assert.Equal("(9,0,0)", ex.Data["Curius.ThreadIndex"]);
         Assert.All(notLaunched, static value => Assert.Equal(Untouched, value));
 
         // The record is consumed: the launch after it runs
@@ -259,7 +259,7 @@ public sealed class LaunchEpochTests
                 GridBarrierKernels.LaunchWholeBlockFailsBeforeGridSyncKernel(keys, result, gridDimX: GraphBlocks,
                     blockDimX: GraphThreads));
             Assert.Null(ex.InnerException);
-            Assert.Equal("(1,0,0)", ex.Data["GSharp.BlockIndex"]);
+            Assert.Equal("(1,0,0)", ex.Data["Curius.BlockIndex"]);
             Assert.All(result, static value => Assert.Equal(Untouched, value));
 
             var healthy = Filled(keys.Length);
@@ -360,7 +360,7 @@ public sealed class LaunchEpochTests
         {
             graph.Launch(stream);
             var ex = Assert.Throws<SwitchExpressionException>(stream.Synchronize);
-            Assert.Equal("(4,0,0)", ex.Data["GSharp.ThreadIndex"]);
+            Assert.Equal("(4,0,0)", ex.Data["Curius.ThreadIndex"]);
             Assert.Null(ex.InnerException);
         }
     }
@@ -459,7 +459,7 @@ public sealed class LaunchEpochTests
         var (thrown, captured, other) = CaptureWithLaunchOnAnotherStream(CUstreamCaptureMode.ThreadLocal, 3);
 
         var ex = Assert.IsType<SwitchExpressionException>(thrown);
-        Assert.Equal("(3,0,0)", ex.Data["GSharp.ThreadIndex"]);
+        Assert.Equal("(3,0,0)", ex.Data["Curius.ThreadIndex"]);
         Assert.Equal(Enumerable.Range(0, BlockSize), captured);
         Assert.Equal(4, other[4]);
     }
@@ -672,8 +672,8 @@ public sealed class LaunchEpochTests
     // The error of ElementAtFromBufferKernel names the kernel and its place in the kernel file
     private static void AssertElementAtError(ArgumentOutOfRangeException ex)
     {
-        Assert.Equal(ElementAtLocation, ex.Data["GSharp.SourceLocation"]);
-        Assert.Equal(nameof(LaunchEpochKernels.ElementAtFromBufferKernel), ex.Data["GSharp.MemberName"]);
+        Assert.Equal(ElementAtLocation, ex.Data["Curius.SourceLocation"]);
+        Assert.Equal(nameof(LaunchEpochKernels.ElementAtFromBufferKernel), ex.Data["Curius.MemberName"]);
     }
 
     // The device buffers of ElementAtFromBufferKernel: ElementAtData, the index it reads, and its result
@@ -763,8 +763,8 @@ public sealed class LaunchEpochTests
     }
 
     // Consumes the first device error record that any launch leaves, on another thread, until stop is requested
-    private static Task<GSharpDeviceErrorSlot?> ConsumeFirstRecordAsync(CancellationToken stop) =>
-        Task.Run<GSharpDeviceErrorSlot?>(() =>
+    private static Task<CuriusDeviceErrorSlot?> ConsumeFirstRecordAsync(CancellationToken stop) =>
+        Task.Run<CuriusDeviceErrorSlot?>(() =>
         {
             while (!stop.IsCancellationRequested)
             {

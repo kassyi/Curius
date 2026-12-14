@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public struct OperatorMacroState
 {
@@ -32,7 +32,7 @@ public readonly ref struct ContextValue
 
 public static partial class OperatorMacroContextKernels
 {
-    // GSH0003: no parameter or local of type OperatorMacroState is in scope
+    // CURI0003: no parameter or local of type OperatorMacroState is in scope
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void NoContextKernel(uint[] left, uint[] right, uint[] result)
@@ -43,7 +43,7 @@ public static partial class OperatorMacroContextKernels
         c = a + b;
     }
 
-    // GSH0003: two variables of type OperatorMacroState are in scope; the one declared after the call is not counted
+    // CURI0003: two variables of type OperatorMacroState are in scope; the one declared after the call is not counted
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void TwoContextsKernel(OperatorMacroState first, uint[] left, uint[] right, uint[] result)

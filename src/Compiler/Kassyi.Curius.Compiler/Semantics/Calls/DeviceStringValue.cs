@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>How device code makes the value of a string expression.</summary>
 internal enum DeviceStringKind : byte
@@ -25,7 +25,7 @@ internal enum DeviceStringKind : byte
 /// <summary>
 /// Which string expressions device code can hold, as a view of UTF-16 code units: a constant, <c>null</c>, a string
 /// parameter of the enclosing device function, and a <c>?:</c> or <c>??</c> of those. Anything else (<c>"n" + x</c>,
-/// <c>x.ToString()</c>, <c>$"{x}"</c>) has no value on the device and is GSH0002 where it is passed or compared.
+/// <c>x.ToString()</c>, <c>$"{x}"</c>) has no value on the device and is CURI0002 where it is passed or compared.
 /// </summary>
 internal static class DeviceStringValue
 {

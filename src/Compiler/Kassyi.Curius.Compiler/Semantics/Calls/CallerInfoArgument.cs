@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 using Microsoft.CodeAnalysis.Operations;
 
@@ -70,7 +70,7 @@ internal static class CallerInfoArgument
             : null;
 
     // Only a device function of the user takes a string (a view of constant code units); a mapped call of the base class
-    // library or a G# type takes the default of its parameter, as it did before strings had a device form
+    // library or a Curius type takes the default of its parameter, as it did before strings had a device form
     private static bool IsDeviceFunctionParameter(IParameterSymbol parameter) =>
         parameter.ContainingSymbol is IMethodSymbol method && method.HasAttribute(KnownAttributes.GpuDeviceFunction);
 

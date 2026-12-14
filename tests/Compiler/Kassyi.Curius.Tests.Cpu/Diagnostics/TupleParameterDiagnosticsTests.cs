@@ -1,10 +1,10 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A tuple kernel parameter crosses to the device as <c>System_ValueTuple</c> of its elements; one whose element is a
-/// reference type (a string), also in a nested tuple, has no device form and is reported once, as GSH0112 at the
+/// reference type (a string), also in a nested tuple, has no device form and is reported once, as CURI0112 at the
 /// parameter, and by no other rule. A struct field of a tuple of device types gets no diagnostic.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -20,17 +20,17 @@ public class TupleParameterDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task TupleParameter_StringElementDirectOrNested_ReportsGsh0112OncePerParameter(string dialect)
+    public async Task TupleParameter_StringElementDirectOrNested_ReportsCuri0112OncePerParameter(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id],
-            diagnostics.Where(static d => d.Id.StartsWith("GSH", StringComparison.Ordinal)).Select(static d => d.Id)
+            [CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation.Id],
+            diagnostics.Where(static d => d.Id.StartsWith("CURI", StringComparison.Ordinal)).Select(static d => d.Id)
                 .Distinct());
         Assert.Equal(
             [11, 17],
-            diagnostics.Ranges(GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id)
+            diagnostics.Ranges(CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation.Id)
                 .Select(static range => range.StartLine));
     }
 
@@ -43,7 +43,7 @@ public class TupleParameterDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Empty(diagnostics.Where(static d =>
-            d.Id.StartsWith("GSH", StringComparison.Ordinal) &&
+            d.Id.StartsWith("CURI", StringComparison.Ordinal) &&
             d.StartLine is >= HolderFirstLine and <= HolderLastLine));
     }
 
@@ -57,6 +57,6 @@ public class TupleParameterDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Empty(diagnostics.Where(static d =>
-            d.Id.StartsWith("GSH", StringComparison.Ordinal) && d.StartLine >= 35));
+            d.Id.StartsWith("CURI", StringComparison.Ordinal) && d.StartLine >= 35));
     }
 }

@@ -1,4 +1,4 @@
-// Henicos remote CPU offload target resolution and async `--list-tests` `&Platform=Windows` probe.
+// Curius remote CPU offload target resolution and async `--list-tests` `&Platform=Windows` probe.
 // Supersedes regex filter matching with structural `.csproj`/solution parsing and fail-closed VSTest probing.
 
 import { spawn } from "node:child_process";
@@ -299,7 +299,7 @@ function applySpaceDotnetOpt(state: MutableDotnetStep, lower: string, val: strin
  * default output folders, so such a step is not eligible for offload.
  */
 export function movesBuildOutput(propertyValue: string): boolean {
-  return /(?:^|[;,])\s*(?:OutDir|OutputPath|BaseOutputPath|IntermediateOutputPath|BaseIntermediateOutputPath|ArtifactsPath|ArtifactsPivots|UseArtifactsOutput|GSharpOutputVariant)\s*=/i.test(
+  return /(?:^|[;,])\s*(?:OutDir|OutputPath|BaseOutputPath|IntermediateOutputPath|BaseIntermediateOutputPath|ArtifactsPath|ArtifactsPivots|UseArtifactsOutput|CuriusOutputVariant)\s*=/i.test(
     propertyValue,
   );
 }
@@ -547,10 +547,10 @@ function checkBuildStepOffload(step: DotnetBuildOrTestStep): { offloadable: bool
   if (remoteOffloadOf(target.projectFile) === "local") {
     return {
       offloadable: false,
-      localReason: `project ${target.name} is marked local (GSharpRemoteOffload=local)`,
+      localReason: `project ${target.name} is marked local (CuriusRemoteOffload=local)`,
     };
   }
-  if (target.name === "Kassyi.GSharp.Tests.Integration") {
+  if (target.name === "Kassyi.Curius.Tests.Integration") {
     return {
       offloadable: false,
       localReason: `project ${target.name} runs locally`,
@@ -566,8 +566,8 @@ function checkBuildStepOffload(step: DotnetBuildOrTestStep): { offloadable: bool
 }
 
 /**
- * Synchronous offload eligibility classification for Henicos (`classify` hook).
- * Marks `<GSharpRemoteOffload>local</GSharpRemoteOffload>` projects and whole-solution `dotnet test` commands
+ * Synchronous offload eligibility classification for Curius (`classify` hook).
+ * Marks `<CuriusRemoteOffload>local</CuriusRemoteOffload>` projects and whole-solution `dotnet test` commands
  * `offloadable: false` with a 1-line `localReason`. Keeps `just test-sanitized` eligible for `checkOffload`
  * (Option A: `auto` runs locally on Windows; `--remote` opts into Linux ASan+UBSan).
  */
@@ -588,7 +588,7 @@ export function classifyOffloadCommand(
       if (projectFile !== null && remoteOffloadOf(projectFile) === "local") {
         return {
           offloadable: false,
-          localReason: `project ${projectName} is marked local (GSharpRemoteOffload=local)`,
+          localReason: `project ${projectName} is marked local (CuriusRemoteOffload=local)`,
         };
       }
     }
@@ -751,12 +751,12 @@ function hasCustomSanitizedArgs(args: readonly string[]): boolean {
 }
 
 /**
- * Async `checkOffload` implementation for Henicos:
+ * Async `checkOffload` implementation for Curius:
  * - Resolves `just test-sanitized` (Option A): local on `auto`, allowed on `--remote` (unless custom `--filter` / `--no-build` is passed).
  * - For eligible `dotnet test` commands, probes `dotnet test <csproj> --no-build --list-tests --filter "(<expr>)&Platform=Windows"`
  *   via `job-queue.js run --local` and fails closed on any matching Windows test, unreadable filter, unbuilt assembly, or error.
  */
-export async function checkHenicosOffload(
+export async function checkCuriusOffload(
   command: string,
   request: OffloadCheckRequest,
   context: ClientContext,
@@ -771,7 +771,7 @@ export async function checkHenicosOffload(
       return {
         offload: "local",
         reason:
-          "just test-sanitized targets Kassyi.GSharp.Tests.Cpu (marked local); pass --remote for Linux ASan+UBSan",
+          "just test-sanitized targets Kassyi.Curius.Tests.Cpu (marked local); pass --remote for Linux ASan+UBSan",
       };
     }
     if (hasCustomSanitizedArgs(parsed.args)) {
@@ -808,7 +808,7 @@ export async function checkHenicosOffload(
     if (remoteOffloadOf(target.projectFile) === "local") {
       return {
         offload: "local",
-        reason: `project ${target.name} is marked local (GSharpRemoteOffload=local)`,
+        reason: `project ${target.name} is marked local (CuriusRemoteOffload=local)`,
       };
     }
     // No source names TestPlatform.Windows: no Windows-only test to list, the next step decides

@@ -4,14 +4,14 @@ using System.Numerics;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Mapping = (Microsoft.CodeAnalysis.IMethodSymbol Method, string CudaIntrinsicName, string CastFirstArgumentTo);
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The <c>nuint</c> overloads of <see cref="BitOperations"/> take the mapping of the <c>ulong</c> overload on every
@@ -99,7 +99,7 @@ public class BclIntrinsicMapBuilderTests
     [Scenario(TestScenario.HappyPath)]
     [InlineData(Platform.X86)]
     [InlineData(Platform.X64)]
-    public void GSharpMappingTargets_AreDeclaredByThePrelude(Platform platform)
+    public void CuriusMappingTargets_AreDeclaredByThePrelude(Platform platform)
     {
         var baseCompilation = RoslynTestUtility.BaseCompilation;
         var map = BclIntrinsicMapBuilder.GetOrBuildMap(baseCompilation.WithOptions(baseCompilation.Options.WithPlatform(platform)));
@@ -109,9 +109,9 @@ public class BclIntrinsicMapBuilderTests
         foreach (var mapping in map.Values)
         {
             var name = mapping.CudaIntrinsicName;
-            if (name.StartsWith("__gsharp_", StringComparison.Ordinal) &&
-                !DeclaresIdentifier(GSharpPreludeResources.Cpp, name) &&
-                !DeclaresIdentifier(GSharpPreludeResources.Cuda, name))
+            if (name.StartsWith("__curius_", StringComparison.Ordinal) &&
+                !DeclaresIdentifier(CuriusPreludeResources.Cpp, name) &&
+                !DeclaresIdentifier(CuriusPreludeResources.Cuda, name))
             {
                 missing.Add(name);
             }
@@ -172,14 +172,14 @@ public class BclIntrinsicMapBuilderTests
 
         var failures = new List<TranspileFailure>();
         var middleCuda = MethodTranspiler.GenerateCudaSource(middleCallMethod, model, failures.Add, isDevice: false,
-            new GSharpCudaDialect(), out _);
+            new CuriusCudaDialect(), out _);
         Assert.Empty(failures);
-        Assert.Contains("mock_compute(__gsharp_seq_0,42,__gsharp_seq_1)", middleCuda);
+        Assert.Contains("mock_compute(__curius_seq_0,42,__curius_seq_1)", middleCuda);
 
         var trailingCuda = MethodTranspiler.GenerateCudaSource(trailingCallMethod, model, failures.Add, isDevice: false,
-            new GSharpCudaDialect(), out _);
+            new CuriusCudaDialect(), out _);
         Assert.Empty(failures);
-        Assert.Contains("mock_compute(__gsharp_seq_0,__gsharp_seq_1,99)", trailingCuda);
+        Assert.Contains("mock_compute(__curius_seq_0,__curius_seq_1,99)", trailingCuda);
         Assert.DoesNotContain(",)", trailingCuda);
     }
 

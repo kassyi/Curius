@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// Plans the split pass of the CPU paths on a classified IR (<see cref="IrSpillPlan"/>): for each statement that holds
@@ -504,8 +504,8 @@ internal sealed class IrSpillPlanner
 
     // [WHY] A call that splits evaluates its arguments before it, so an argument that writes the receiver reaches the
     // call unless the copy of the receiver was taken first. No form reaches this today: a call that splits on a struct
-    // receiver is a suspending instance method (GSH0066 at its declaration, GSH0107 when it is not a device function,
-    // GSH0003 as an extension call, GSH0123 as a generic one). The rule keeps the plan right when a form is accepted
+    // receiver is a suspending instance method (CURI0066 at its declaration, CURI0107 when it is not a device function,
+    // CURI0003 as an extension call, CURI0123 as a generic one). The rule keeps the plan right when a form is accepted
     private bool ArgumentsMayWriteReceiver(IrExpression receiver, IrCall call)
     {
         var arguments = IrOperandLists.EffectsOf(IrOperandLists.Of(null, call.Arguments), Compilation);

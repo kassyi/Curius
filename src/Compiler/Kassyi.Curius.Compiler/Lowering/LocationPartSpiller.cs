@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Spills the parts that select a storage location (array or pointer receiver, indices, pointer of <c>*p</c> or

@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// A big-float Pow input <c>x = XSignificand · 2^XExponent</c>, <c>y = ±YSignificand · 2^YExponent</c>, with the number

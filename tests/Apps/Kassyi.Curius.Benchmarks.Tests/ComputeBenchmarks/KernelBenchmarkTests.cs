@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.Tests.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.Tests.ComputeBenchmarks;
 
 [Category(TestCategory.Benchmark)]
 [Collection(TestCollections.GlobalStateSequential)]
@@ -18,7 +18,7 @@ public class KernelBenchmarkTests
     [MemberData(nameof(SmallBenchmarks))]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Scenario(TestScenario.HappyPath)]
-    public void SmallRun_GSharpAndNativeMatchCpuReference(string name, Func<IComputeBenchmark> create)
+    public void SmallRun_CuriusAndNativeMatchCpuReference(string name, Func<IComputeBenchmark> create)
     {
         CudaCapability.EnsureGpuAvailable();
         var bench = create();
@@ -26,7 +26,7 @@ public class KernelBenchmarkTests
         bench.Initialize();
         bench.RunReferenceCpu();
         bench.RunNativeCuda();
-        bench.RunGSharp();
+        bench.RunCurius();
         bench.Verify();
     }
 
@@ -52,7 +52,7 @@ public class KernelBenchmarkTests
         bench.RunReferenceCpu();
         bench.RunNativeCuda();
 
-        // The G# output was never produced, so it still holds zeros.
+        // The Curius output was never produced, so it still holds zeros.
         Assert.Throws<InvalidOperationException>(bench.Verify);
     }
 }

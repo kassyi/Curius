@@ -1,6 +1,6 @@
 using System.Runtime.ExceptionServices;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// Records element-level exceptions on the current thread during <see cref="VectorWalk"/> and

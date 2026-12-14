@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 [SkipSnapshotConsistency("Recursive iterator failure checked by EmissionShapeTests")]
 public static partial class RecursiveIteratorKernels

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// The arrays that device code may read without a null check because a boundary has already checked them (#1409): the
@@ -13,7 +13,7 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// oblivious (<c>#nullable disable</c>) one may hold null. A call of a device function checks a non-nullable array
 /// argument, or a struct that reaches one through struct fields (<see cref="GetNonNullableArrayFields"/>), once, at the
 /// call, when the caller has not proved it (<see cref="NeedsBoundaryCheck"/>). C# throws only when such a null is read;
-/// G# throws at the call, earlier, and only for a null in a non-nullable parameter.
+/// Curius throws at the call, earlier, and only for a null in a non-nullable parameter.
 /// </para>
 /// <para>
 /// The proof (<see cref="IsProvenNonNull"/>): an array is non-null when it is a stack array (a local array of a
@@ -116,7 +116,7 @@ internal static class NonNullProof
     internal static bool IsProvenStructFieldSymbol(IFieldSymbol field) =>
         field is { IsStatic: false, ContainingType.IsValueType: true, Type.IsValueType: true };
 
-    /// <summary>The GSH0003 text for a method group of a device function whose calls check their arguments.</summary>
+    /// <summary>The CURI0003 text for a method group of a device function whose calls check their arguments.</summary>
     public const string PassedAsDelegate =
         "a [GpuDeviceFunction] with a non-nullable array parameter (or a struct parameter that holds one) passed as a delegate";
 

@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Tests.DeviceLibrary;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.DeviceLibrary;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// The kernels of <see cref="CrossAssemblyKernels"/> on the managed fallback, which calls the library's C# methods by
@@ -47,7 +47,7 @@ public class CrossAssemblyManagedTests : TranspilerTestBase
         Assert.Equal([int.MinValue, 3], result);
     }
 
-    // mutant: the export record leaves ReachesGeneratedMeaning out, so a reader takes it for a record of an older G#
+    // mutant: the export record leaves ReachesGeneratedMeaning out, so a reader takes it for a record of an older Curius
     // and reads ManagedVersion, which is true here: the C# execution then refuses the kernel
     [Fact]
     [Scenario(TestScenario.HappyPath)]

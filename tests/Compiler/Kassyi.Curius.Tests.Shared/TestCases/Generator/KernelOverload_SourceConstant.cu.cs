@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 namespace OverloadTest
 {
     public static partial class SourceConstantKernels
     {
-        // With GSharpEmitSource, LaunchX gets the constant LaunchX_Source, the name of the launcher of X_Source
+        // With CuriusEmitSource, LaunchX gets the constant LaunchX_Source, the name of the launcher of X_Source
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]
         public static void LaunchX(int[] data) { data[ThreadIndex.X] = 1; }

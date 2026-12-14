@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Backends;
+namespace Kassyi.Curius.Compiler.Backends;
 
 /// <summary>
 /// The shape of a node that no row of the writer answers: the form of its decision where it has one, so that corpus

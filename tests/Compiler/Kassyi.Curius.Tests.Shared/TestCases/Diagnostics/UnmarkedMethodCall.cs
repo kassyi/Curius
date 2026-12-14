@@ -2,9 +2,9 @@
 using System;
 using System.Diagnostics;
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-[assembly: BclIntrinsicMap("UnmarkedMethodCallTest.HostBits", "Lzc", ["System.UInt32"], "__gsharp_lzc_32")]
+[assembly: BclIntrinsicMap("UnmarkedMethodCallTest.HostBits", "Lzc", ["System.UInt32"], "__curius_lzc_32")]
 
 namespace UnmarkedMethodCallTest
 {

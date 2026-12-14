@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>
 /// A node of the compiler's intermediate representation of a method body, built from Roslyn's <see cref="IOperation"/>

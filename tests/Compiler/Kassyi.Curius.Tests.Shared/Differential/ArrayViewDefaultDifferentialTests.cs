@@ -1,11 +1,11 @@
 #nullable enable
 using System;
 using System.Collections.Immutable;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for <see cref="ArrayViewDefaultDifferentialKernels"/>: a default <see cref="ArraySegment{T}"/> or
@@ -19,7 +19,7 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 [Collection(TestCollections.DeviceExclusive)]
 public sealed class ArrayViewDefaultDifferentialTests : TranspilerTestBase
 {
-    // The native CPU path still runs a thread on after a failed check (#1714 (C++ __gsharp_trap returns and the thread
+    // The native CPU path still runs a thread on after a failed check (#1714 (C++ __curius_trap returns and the thread
     // continues)); set to true when it stops the thread, which the assertions on dst[1] then check on that path too
     private const bool NativeStopsFailingThread = false;
 

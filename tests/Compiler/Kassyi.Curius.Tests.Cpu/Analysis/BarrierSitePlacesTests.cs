@@ -1,6 +1,6 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Helpers;
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+using Kassyi.Curius.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// Verifies the places of <c>Gpu.SyncThreads</c> and <c>Gpu.SyncGrid</c> that a kernel reaches

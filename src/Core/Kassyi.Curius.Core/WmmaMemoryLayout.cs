@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Specifies the memory layout when loading or storing a <see cref="WmmaAccumulator{TShape, T}"/> fragment

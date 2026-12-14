@@ -1,6 +1,6 @@
 using Xunit;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Infrastructure;
 
 [SkipSnapshotConsistency("Analyzer test case")]
 [Category(TestCategory.Compiler)]

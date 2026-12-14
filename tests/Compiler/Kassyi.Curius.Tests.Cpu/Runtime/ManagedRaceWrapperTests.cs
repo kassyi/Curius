@@ -2,14 +2,14 @@
 using System;
 using System.Linq;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>
 /// The functions of <see cref="ManagedGpuContext"/> that the generated managed code calls to report an access
-/// (<c>__gsharp_race_load</c> and its siblings): each reports the address and the size of the location it is given, once,
+/// (<c>__curius_race_load</c> and its siblings): each reports the address and the size of the location it is given, once,
 /// and hands the location or its value back, so that the generated code evaluates the location once.
 /// </summary>
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -27,7 +27,7 @@ public class ManagedRaceWrapperTests
         {
             using var capture = ManagedRaceCapture.Begin();
 
-            var value = ManagedGpuContext.__gsharp_race_load(in array[2], 5);
+            var value = ManagedGpuContext.__curius_race_load(in array[2], 5);
 
             Assert.Equal(7, value);
             var report = Assert.Single(capture.Reports);
@@ -52,7 +52,7 @@ public class ManagedRaceWrapperTests
         {
             using var capture = ManagedRaceCapture.Begin();
 
-            ManagedGpuContext.__gsharp_race_write_ref(ref array[1], 3) = 9L;
+            ManagedGpuContext.__curius_race_write_ref(ref array[1], 3) = 9L;
 
             Assert.Equal(9L, array[1]);
             var report = Assert.Single(capture.Reports);
@@ -81,7 +81,7 @@ public class ManagedRaceWrapperTests
 
         using var capture = ManagedRaceCapture.Begin();
 
-        ManagedGpuContext.__gsharp_race_update_ref(ref array[Index()], 8) += 5;
+        ManagedGpuContext.__curius_race_update_ref(ref array[Index()], 8) += 5;
 
         Assert.Equal(25, array[1]);
         Assert.Equal(1, calls);
@@ -99,7 +99,7 @@ public class ManagedRaceWrapperTests
         var holder = 5;
         using var capture = ManagedRaceCapture.Begin();
 
-        ref var location = ref ManagedGpuContext.__gsharp_race_write_out(out holder, 2);
+        ref var location = ref ManagedGpuContext.__curius_race_write_out(out holder, 2);
         var before = location;
         location = 6;
 
@@ -116,8 +116,8 @@ public class ManagedRaceWrapperTests
         int[] array = [1, 2];
         using var capture = ManagedRaceCapture.Begin();
 
-        Assert.Throws<IndexOutOfRangeException>(() => ManagedGpuContext.__gsharp_race_store(array, 2, 9, 1));
-        Assert.Throws<IndexOutOfRangeException>(() => ManagedGpuContext.__gsharp_race_store(array, 2L, 9, 1));
+        Assert.Throws<IndexOutOfRangeException>(() => ManagedGpuContext.__curius_race_store(array, 2, 9, 1));
+        Assert.Throws<IndexOutOfRangeException>(() => ManagedGpuContext.__curius_race_store(array, 2L, 9, 1));
 
         Assert.Empty(capture.Reports);
     }
@@ -132,8 +132,8 @@ public class ManagedRaceWrapperTests
         using var capture = ManagedRaceCapture.Begin();
 
         var stored = wideIndex
-            ? ManagedGpuContext.__gsharp_race_store(array, 1L, 9, 4)
-            : ManagedGpuContext.__gsharp_race_store(array, 1, 9, 4);
+            ? ManagedGpuContext.__curius_race_store(array, 1L, 9, 4)
+            : ManagedGpuContext.__curius_race_store(array, 1, 9, 4);
 
         Assert.Equal((9, 9), (stored, array[1]));
         var report = Assert.Single(capture.Reports);
@@ -150,8 +150,8 @@ public class ManagedRaceWrapperTests
         using var capture = ManagedRaceCapture.Begin();
 
         Stage(cell, out var stage);
-        ManagedGpuContext.__gsharp_race_atomic_compare<int>(stage, 5, 9, true, true, 1);
-        ManagedGpuContext.__gsharp_race_atomic_compare<int>(stage, 9, 5, false, false, 2);
+        ManagedGpuContext.__curius_race_atomic_compare<int>(stage, 5, 9, true, true, 1);
+        ManagedGpuContext.__curius_race_atomic_compare<int>(stage, 9, 5, false, false, 2);
 
         var (first, second) = (capture.Reports[0], capture.Reports[1]);
         Assert.Equal((9UL, 5UL), (first.Operand, first.Operand2));
@@ -170,8 +170,8 @@ public class ManagedRaceWrapperTests
         using var capture = ManagedRaceCapture.Begin();
 
         Stage(cell, out var stage);
-        ManagedGpuContext.__gsharp_race_atomic_compare<long>(stage, 0x1122334455667788L, long.MinValue + 3, true, true, 1);
-        ManagedGpuContext.__gsharp_race_atomic_compare<long>(stage, 2L, 1L, true, true, 2);
+        ManagedGpuContext.__curius_race_atomic_compare<long>(stage, 0x1122334455667788L, long.MinValue + 3, true, true, 1);
+        ManagedGpuContext.__curius_race_atomic_compare<long>(stage, 2L, 1L, true, true, 2);
 
         var reports = capture.Reports;
         Assert.Equal((unchecked((ulong)long.MinValue + 3UL), 0x1122334455667788UL), (reports[0].Operand, reports[0].Operand2));
@@ -189,9 +189,9 @@ public class ManagedRaceWrapperTests
         using var capture = ManagedRaceCapture.Begin();
 
         Stage(cell, out var stage);
-        ManagedGpuContext.__gsharp_race_atomic_value<int>(stage, 5, (int)ManagedRaceAtomicFamily.Add, false, 1, negate: true);
-        ManagedGpuContext.__gsharp_race_atomic_ref(ref cell[0], (int)ManagedRaceAtomicFamily.Add, 1UL, false, 2, negate: true);
-        ManagedGpuContext.__gsharp_race_atomic_ref(ref wide[0], (int)ManagedRaceAtomicFamily.Add, 1UL, false, 3, negate: true);
+        ManagedGpuContext.__curius_race_atomic_value<int>(stage, 5, (int)ManagedRaceAtomicFamily.Add, false, 1, negate: true);
+        ManagedGpuContext.__curius_race_atomic_ref(ref cell[0], (int)ManagedRaceAtomicFamily.Add, 1UL, false, 2, negate: true);
+        ManagedGpuContext.__curius_race_atomic_ref(ref wide[0], (int)ManagedRaceAtomicFamily.Add, 1UL, false, 3, negate: true);
 
         var reports = capture.Reports;
         Assert.Equal(0xFFFFFFFBUL, reports[0].Operand);
@@ -208,8 +208,8 @@ public class ManagedRaceWrapperTests
         using var capture = ManagedRaceCapture.Begin();
 
         Stage(cell, out var stage);
-        ManagedGpuContext.__gsharp_race_atomic_value<int>(stage, -1, (int)ManagedRaceAtomicFamily.Add, false, 1);
-        ManagedGpuContext.__gsharp_race_atomic_value<float>(stage, 1f, (int)ManagedRaceAtomicFamily.FloatAdd, true, 2);
+        ManagedGpuContext.__curius_race_atomic_value<int>(stage, -1, (int)ManagedRaceAtomicFamily.Add, false, 1);
+        ManagedGpuContext.__curius_race_atomic_value<float>(stage, 1f, (int)ManagedRaceAtomicFamily.FloatAdd, true, 2);
 
         Assert.Equal(0xFFFFFFFFUL, capture.Reports[0].Operand);
         Assert.Equal(0x3F800000UL, capture.Reports[1].Operand);
@@ -223,7 +223,7 @@ public class ManagedRaceWrapperTests
         int[] cell = [41];
         using var capture = ManagedRaceCapture.Begin();
 
-        ref var location = ref ManagedGpuContext.__gsharp_race_atomic_ref(ref cell[0], (int)ManagedRaceAtomicFamily.Add, 1UL, true, 7);
+        ref var location = ref ManagedGpuContext.__curius_race_atomic_ref(ref cell[0], (int)ManagedRaceAtomicFamily.Add, 1UL, true, 7);
 
         Assert.Equal(41, location);
         var report = Assert.Single(capture.Reports);
@@ -242,8 +242,8 @@ public class ManagedRaceWrapperTests
         ];
         ManagedRaceSite[] second = [new("B.cs", 5, 6, "Second", ManagedRaceAccessKind.Atomic)];
 
-        var firstNumber = ManagedGpuContext.__gsharp_race_register_sites(first);
-        var secondNumber = ManagedGpuContext.__gsharp_race_register_sites(second);
+        var firstNumber = ManagedGpuContext.__curius_race_register_sites(first);
+        var secondNumber = ManagedGpuContext.__curius_race_register_sites(second);
 
         Assert.Equal(firstNumber + first.Length, secondNumber);
         Assert.True(ManagedRaceCapture.TryGetSite(firstNumber + 1, out var write));
@@ -260,7 +260,7 @@ public class ManagedRaceWrapperTests
     {
         ManagedRaceSite[] sites = [new("C.cs", 1, 1, "Copied", ManagedRaceAccessKind.Read)];
 
-        var number = ManagedGpuContext.__gsharp_race_register_sites(sites);
+        var number = ManagedGpuContext.__curius_race_register_sites(sites);
         sites[0] = new("D.cs", 9, 9, "Changed", ManagedRaceAccessKind.Write);
 
         Assert.True(ManagedRaceCapture.TryGetSite(number, out var site));
@@ -274,12 +274,12 @@ public class ManagedRaceWrapperTests
     {
         var wide = Guid.NewGuid();
 
-        Assert.Throws<ArgumentException>(() => ManagedGpuContext.__gsharp_race_atomic_value(0, wide, 0, false, 0));
+        Assert.Throws<ArgumentException>(() => ManagedGpuContext.__curius_race_atomic_value(0, wide, 0, false, 0));
         Assert.Throws<ArgumentException>(
-            () => ManagedGpuContext.__gsharp_race_atomic_compare(0, wide, wide, false, false, 0));
+            () => ManagedGpuContext.__curius_race_atomic_compare(0, wide, wide, false, false, 0));
         Guid[] location = [wide];
         Assert.Throws<ArgumentException>(() =>
-            ManagedGpuContext.__gsharp_race_atomic_at_compare(ref location[0], wide, wide, false, false, 0));
+            ManagedGpuContext.__curius_race_atomic_at_compare(ref location[0], wide, wide, false, false, 0));
     }
 
     // Disposing a capture again after the next one has begun does not silence the next one
@@ -296,7 +296,7 @@ public class ManagedRaceWrapperTests
         var handle = GCHandle.Alloc(array, GCHandleType.Pinned);
         try
         {
-            _ = ManagedGpuContext.__gsharp_race_load(in array[0], 0);
+            _ = ManagedGpuContext.__curius_race_load(in array[0], 0);
 
             // The report of this array, whichever other report the process makes
             Assert.Single(second.Reports, report => report.Address == handle.AddrOfPinnedObject());
@@ -326,12 +326,12 @@ public class ManagedRaceWrapperTests
     {
         int[] array = [3];
 
-        Assert.Equal(3, ManagedGpuContext.__gsharp_race_load(in array[0], 0));
+        Assert.Equal(3, ManagedGpuContext.__curius_race_load(in array[0], 0));
     }
 
     private static ref int Stage(int[] cell, out nint stage) =>
-        ref ManagedGpuContext.__gsharp_race_atomic_stage(ref cell[0], out stage);
+        ref ManagedGpuContext.__curius_race_atomic_stage(ref cell[0], out stage);
 
     private static ref long Stage(long[] cell, out nint stage) =>
-        ref ManagedGpuContext.__gsharp_race_atomic_stage(ref cell[0], out stage);
+        ref ManagedGpuContext.__curius_race_atomic_stage(ref cell[0], out stage);
 }

@@ -2,16 +2,16 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using VerifyXunit;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// A warp primitive whose evaluation is conditional (right operand of a short-circuit operator) or repeated (loop
@@ -137,7 +137,7 @@ public class ConditionalEvaluationTests : StateMachineTestBase
     public Task ConditionalRewriter_BuiltInBoolWithSemanticModel_KeepsBuiltInForm()
     {
         const string Source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             public static class BuiltInBoolCases
             {
@@ -157,7 +157,7 @@ public class ConditionalEvaluationTests : StateMachineTestBase
     public Task ConditionalRewriter_LiftedUserDefinedAndWithSplit_KeepsBuiltInForm()
     {
         const string Source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             public struct LiftedTruth
             {
@@ -186,7 +186,7 @@ public class ConditionalEvaluationTests : StateMachineTestBase
         [CallerMemberName] string testName = "")
     {
         string kernelPath = RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "Syntax", "OperatorMacroConditionalSplitKernels.cu.cs");
+            "tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Syntax", "OperatorMacroConditionalSplitKernels.cu.cs");
         (Compilation compilation, SyntaxTree tree) = RoslynTestUtility.GetCallerSourceContext(kernelPath);
         return VerifyConditionalLower(compilation, tree, kernelName, testName);
     }

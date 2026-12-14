@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The state that the parts of one <see cref="UniformityAnalysis"/> share: the method, its spliced graph and what was

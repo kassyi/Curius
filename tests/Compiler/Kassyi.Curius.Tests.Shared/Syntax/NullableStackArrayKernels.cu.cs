@@ -1,9 +1,9 @@
 // ReSharper disable All
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Stack arrays passed to non-nullable array parameters with the nullable context on, as in a user project (#1543):

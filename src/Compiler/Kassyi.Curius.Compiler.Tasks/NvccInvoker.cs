@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 /// <summary>Builds the nvcc command line, runs nvcc and reports its output to the MSBuild log.</summary>
 internal static class NvccInvoker
@@ -11,9 +11,9 @@ internal static class NvccInvoker
         var args = new StringBuilder();
         args.Append("--fatbin ");
         args.Append("-std=c++17 ");
-        // -diag-suppress 177 = Synthesized switch-case labels (__gsharp_switch_<n>_state_<case>) and prelude guard
-        // locals (__gsharp_sort_compare_scope) are unreferenced
-        // -diag-suppress 550 = Synthesized locals or shared memory buffers (__shared__ int __gsharp_id_<n>_b[...]) are
+        // -diag-suppress 177 = Synthesized switch-case labels (__curius_switch_<n>_state_<case>) and prelude guard
+        // locals (__curius_sort_compare_scope) are unreferenced
+        // -diag-suppress 550 = Synthesized locals or shared memory buffers (__shared__ int __curius_id_<n>_b[...]) are
         // assigned but never read
         args.Append("-diag-suppress 177,550 ");
         if (isWindows)
@@ -69,7 +69,7 @@ internal static class NvccInvoker
             if (NvccOutputParser.HasRegisterSpill(
                     result.StandardOutput, result.StandardError, out var errorMessage, suppressedFunctions))
             {
-                log.LogWarning(subcategory: null, warningCode: "GS0001", helpKeyword: null, file: reportPath,
+                log.LogWarning(subcategory: null, warningCode: "CURI5001", helpKeyword: null, file: reportPath,
                     lineNumber: 0, columnNumber: 0, endLineNumber: 0, endColumnNumber: 0, message: errorMessage);
             }
 
@@ -172,7 +172,7 @@ internal static class NvccInvoker
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 log.LogMessage(MessageImportance.Low,
-                    $"Could not read '{sourcePath}' to look for '// gsharp:suppress GS0001': {ex.Message}");
+                    $"Could not read '{sourcePath}' to look for '// curius:suppress CURI5001': {ex.Message}");
             }
         }
 

@@ -1,8 +1,8 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
-/// Accuracy tests of the big-float <c>Pow</c> of the GPU provider (<see cref="GSharpKernelFloatProvider"/>) and the CPU
+/// Accuracy tests of the big-float <c>Pow</c> of the GPU provider (<see cref="CuriusKernelFloatProvider"/>) and the CPU
 /// provider (<see cref="CSharpCpuBigFloatArithmetic"/>).
 /// </summary>
 /// <remarks>
@@ -28,7 +28,7 @@ public class GpuBigFloatPowTests : IDisposable
     public GpuBigFloatPowTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;
@@ -363,7 +363,7 @@ public class GpuBigFloatPowTests : IDisposable
         new(Workspace, Workspace.MemoryManager, new LegacyProviderArithmeticAdapter(), Workspace.Stream);
 
     private static IGpuBigFloatArithmetic Arithmetic(string engine) =>
-        engine == "Gpu" ? GSharpKernelFloatProvider.Instance : CSharpCpuBigFloatArithmetic.Instance;
+        engine == "Gpu" ? CuriusKernelFloatProvider.Instance : CSharpCpuBigFloatArithmetic.Instance;
 
     private static uint[] ToWords(BigInteger value)
     {

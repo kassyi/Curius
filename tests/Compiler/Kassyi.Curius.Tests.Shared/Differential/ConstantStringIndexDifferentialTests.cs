@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for <see cref="ConstantStringIndexDifferentialKernels"/>: every element of a constant string is

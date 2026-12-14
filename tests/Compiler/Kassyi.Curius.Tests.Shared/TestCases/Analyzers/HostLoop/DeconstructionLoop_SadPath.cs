@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using System.Collections.Generic;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers.HostLoop;
+namespace Kassyi.Curius.Tests.Shared.Analyzers.HostLoop;
 
 public class TestLoopAnalyzerDeconstruction
 {

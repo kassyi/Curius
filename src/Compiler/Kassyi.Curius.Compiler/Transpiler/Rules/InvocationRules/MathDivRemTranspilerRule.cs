@@ -1,19 +1,19 @@
-using Kassyi.GSharp.Compiler.Analysis.Checks;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
 /// <summary>
 /// Writes <c>Math.DivRem(a, b, out remainder)</c> of <c>int</c> and <c>long</c> as a call of a Prelude function that
 /// checks the divisor as <c>/</c> and <c>%</c> do (#2124 (Math.DivRem, BigMul, MaxMagnitude, MinMagnitude, CopySign,
-/// ILogB and Math.Sign of float and double have no device mapping)): <c>__gsharp_divrem_out_i32(a, b, &amp;r, site)</c>.
+/// ILogB and Math.Sign of float and double have no device mapping)): <c>__curius_divrem_out_i32(a, b, &amp;r, site)</c>.
 /// A zero divisor throws <see cref="DivideByZeroException"/>, and <c>MinValue / -1</c> gives <c>(MinValue, 0)</c> as the
 /// GPU does, where .NET throws <see cref="OverflowException"/>. A divisor that the range analysis proves neither 0
 /// nor -1 (<see cref="DivisionCheck.None"/>, the decision of <c>/</c>) calls the plain form without a site.
 /// </summary>
 /// <remarks>
-/// The tuple overloads are not claimed: their result needs tuple expressions in device code, which GSH0003 reports.
+/// The tuple overloads are not claimed: their result needs tuple expressions in device code, which CURI0003 reports.
 /// The place of the call is planned as the place of a divisor check is (<see cref="DivisorCheck"/>).
 /// </remarks>
 internal sealed class MathDivRemTranspilerRule : IInvocationTranspilerRule
@@ -47,14 +47,14 @@ internal sealed class MathDivRemTranspilerRule : IInvocationTranspilerRule
         var writer = context.Emitter.Writer;
         if (site is null)
         {
-            writer.Append(GSharpInternalNames.IntegerSemantics.DivRemOutPlain);
+            writer.Append(CuriusInternalNames.IntegerSemantics.DivRemOutPlain);
             writer.Append(isLong ? "<long long>" : "<int>");
         }
         else
         {
             writer.Append(isLong
-                ? GSharpInternalNames.IntegerSemantics.DivRemOutInt64
-                : GSharpInternalNames.IntegerSemantics.DivRemOutInt32);
+                ? CuriusInternalNames.IntegerSemantics.DivRemOutInt64
+                : CuriusInternalNames.IntegerSemantics.DivRemOutInt32);
         }
 
         using (writer.Parentheses())

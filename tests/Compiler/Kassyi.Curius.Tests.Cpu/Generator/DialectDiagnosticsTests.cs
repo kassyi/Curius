@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>The analyzer reports the diagnostics of the project's dialect, once; the generator reports none of them.</summary>
 [Category(TestCategory.Compiler)]
@@ -21,7 +21,7 @@ public class DialectDiagnosticsTests
                 (DiagnosticOrigin.Analyzer, 11, 13, 11, 34),
                 (DiagnosticOrigin.Analyzer, 18, 13, 18, 34)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.IntrinsicNotImplementedByDialect.Id));
+            diagnostics.Ranges(CuriusDiagnostics.IntrinsicNotImplementedByDialect.Id));
     }
 
     [Fact]
@@ -30,6 +30,6 @@ public class DialectDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunAsync(s_source, "Cuda");
 
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.IntrinsicNotImplementedByDialect.Id));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.IntrinsicNotImplementedByDialect.Id));
     }
 }

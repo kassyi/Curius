@@ -1,13 +1,13 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Reconverging;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Reconverging;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler.Ir;
 
 /// <summary>Verifies <see cref="IrUniformityClassifier"/>.</summary>
 [Category(TestCategory.Compiler)]

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
 /// Provides a host (CPU) execution implementation for arbitrary-precision floating-point arithmetic.
@@ -6,7 +6,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
 /// <remarks>
 /// <para>
 /// <b>[WHY]:</b> Implements <see cref="IGpuBigFloatArithmetic"/> using host-side <see cref="System.Numerics.BigInteger"/> mantissa scaling
-/// and bit shifts, as the fallback of <see cref="GSharpKernelFloatProvider"/> on hosts without a GPU.
+/// and bit shifts, as the fallback of <see cref="CuriusKernelFloatProvider"/> on hosts without a GPU.
 /// </para>
 /// <para>
 /// <b>Transcendental functions:</b> <see cref="Exp"/>, <see cref="Log"/> and <see cref="Pow"/> are not a reference for the

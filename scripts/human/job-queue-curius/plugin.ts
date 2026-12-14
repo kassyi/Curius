@@ -1,4 +1,4 @@
-// Repository plugin for Henicos: test classification, memory budgets, the GPU share of a --gpu run (share-rules.ts),
+// Repository plugin for Curius: test classification, memory budgets, the GPU share of a --gpu run (share-rules.ts),
 // remote CPU offload eligibility (offload-probe.ts), --gpu checks/hints, and short command labels.
 
 import * as path from "node:path";
@@ -20,7 +20,7 @@ import {
 import { isDotnetTest, selectsCategory } from "../job-queue/plugins/dotnet/plugin.ts";
 import { cpuOnlyTestProjects, justPositionals, resolveBudgets, resolveTestsDir, testMemoryMb } from "./budgets.ts";
 import { nameFilterShare } from "./name-filter.ts";
-import { checkHenicosOffload, classifyOffloadCommand } from "./offload-probe.ts";
+import { checkCuriusOffload, classifyOffloadCommand } from "./offload-probe.ts";
 import { sharedTurnRefusal } from "./share-refusal.ts";
 import { shareDecision } from "./share-rules.ts";
 
@@ -28,7 +28,7 @@ const DefaultBudgetsFile = "tests/memory-budgets.yml";
 const DefaultTestsDir = "tests";
 
 // just options and variable assignments may stand between just and the recipe: just -f justfile test, just a=b test
-const HenicosTestPattern = new RegExp(
+const CuriusTestPattern = new RegExp(
   [
     String.raw`\bjust\b[^;&|\n]*?\s(test[\w-]*|coverage-diff|mutate|diff-barrier-models|time-barrier-models)(\s|$)`,
     String.raw`\b(test-stability|test-memory|test-sanitized|mutate|coverage-diff|compare-barrier-models|time-barrier-models)\.js\b`,
@@ -87,12 +87,12 @@ function isBareNoBuildRecipe(words: readonly string[]): boolean {
 
 /**
  * true when a test recipe or script builds; false only for a line whose every step is a bare forwarding recipe given
- * --no-build; undefined otherwise (also for a line that is no Henicos test). Any other step (a cd, an assignment, a
+ * --no-build; undefined otherwise (also for a line that is no Curius test). Any other step (a cd, an assignment, a
  * `$` step, another program) or a stage after a pipe may build, or run in another directory with another justfile, so
  * the line is not called a non-build. A step of the test family that does not say --no-build builds: true.
  */
-function compilesHenicosTest(command: string): boolean | undefined {
-  if (!HenicosTestPattern.test(command)) {
+function compilesCuriusTest(command: string): boolean | undefined {
+  if (!CuriusTestPattern.test(command)) {
     return undefined;
   }
   const line = readCommandLine(command);
@@ -110,12 +110,12 @@ function compilesHenicosTest(command: string): boolean | undefined {
     words.some((word) => ForwardingRecipes.has(word)) &&
     beforeDashes(words).includes("--no-build");
   const builds = (step: ReadStep): boolean =>
-    HenicosTestPattern.test(step.words.join(" ")) && !isBareNoBuildRecipe(step.words) && !unsure(step.words);
+    CuriusTestPattern.test(step.words.join(" ")) && !isBareNoBuildRecipe(step.words) && !unsure(step.words);
   return line.steps.some(builds) ? true : undefined;
 }
 
-export function isHenicosTest(command: string): boolean {
-  return isDotnetTest(command) || HenicosTestPattern.test(command);
+export function isCuriusTest(command: string): boolean {
+  return isDotnetTest(command) || CuriusTestPattern.test(command);
 }
 
 function optionString(context: ClientContext, key: string, fallback: string): string {
@@ -225,23 +225,23 @@ const LongChecksRefusal =
   "long-checks queues each step through job-queue.js itself: " +
   "run 'just long-checks' directly without wrapping it in job-queue.js run.";
 
-const HenicosAllowedEnv = [
+const CuriusAllowedEnv = [
   "TEST_SEED",
-  "GSHARP_TEST_NO_CUDA",
-  "GSHARP_TEST_NO_CPU",
-  "GSHARP_TEST_VERBOSE",
-  "GSHARP_TEST_MEMORY_BUDGET_MB",
-  "GSHARP_TEST_MEMORY_DUMP",
-  "GSHARP_TEST_MEMORY_DUMP_AT_END",
-  "GSHARP_TEST_BUILD_TIMEOUT_SECONDS",
-  "GSHARP_MEMORY_FIXTURE_MB",
-  "GSharpNativeSanitizers",
-  "GSharpTestHeapHardLimit",
+  "CURIUS_TEST_NO_CUDA",
+  "CURIUS_TEST_NO_CPU",
+  "CURIUS_TEST_VERBOSE",
+  "CURIUS_TEST_MEMORY_BUDGET_MB",
+  "CURIUS_TEST_MEMORY_DUMP",
+  "CURIUS_TEST_MEMORY_DUMP_AT_END",
+  "CURIUS_TEST_BUILD_TIMEOUT_SECONDS",
+  "CURIUS_MEMORY_FIXTURE_MB",
+  "CuriusNativeSanitizers",
+  "CuriusTestHeapHardLimit",
 ] as const;
 
 // CUDA_PATH / CUDA_PATH_V* / PATH match no list, so global Windows SDK variables neither forward nor block offload.
 // Queue infrastructure and machine-wide .NET settings match the local-only prefixes below and are ignored instead.
-const HenicosLocalOnlyEnv = [
+const CuriusLocalOnlyEnv = [
   "Configuration",
   "Platform",
   "TargetFramework",
@@ -249,17 +249,17 @@ const HenicosLocalOnlyEnv = [
   "OutDir",
   "OutputPath",
   "BaseIntermediateOutputPath",
-  "GSHARP_TEST_MEMORY_REPORT",
-  "GSHARP_TEST_BUILD_LOG_DIR",
-  "GSHARP_CUDA_INCLUDE_DIR",
-  "GSHARP_SIGNING_KEY",
+  "CURIUS_TEST_MEMORY_REPORT",
+  "CURIUS_TEST_BUILD_LOG_DIR",
+  "CURIUS_CUDA_INCLUDE_DIR",
+  "CURIUS_SIGNING_KEY",
   "GH_TOKEN",
-  "GSHARP_CUDA_TRAP_TESTS",
-  "GSHARP_CUDA_TRAP_PAUSE_MS",
-  "GSHARP_DIFF_FULL_CUDA_TRAPS",
-  "GSHARP_DIFF_CUDA_TRAP_TARGET",
-  "GSHARP_DIFF_CUDA_TRAP_RESULT_FILE",
-  "GSHARP_TEST_ISOLATED_METHOD",
+  "CURIUS_CUDA_TRAP_TESTS",
+  "CURIUS_CUDA_TRAP_PAUSE_MS",
+  "CURIUS_DIFF_FULL_CUDA_TRAPS",
+  "CURIUS_DIFF_CUDA_TRAP_TARGET",
+  "CURIUS_DIFF_CUDA_TRAP_RESULT_FILE",
+  "CURIUS_TEST_ISOLATED_METHOD",
   "FUZZ_DIFF_LAUNCHER_PIDS",
   "CUDA_VISIBLE_DEVICES",
   "CXX",
@@ -278,12 +278,12 @@ const HenicosLocalOnlyEnv = [
 
 // MSBuild reads every environment variable as a property (case-insensitively), and the runtime, VSTest and NuGet
 // read their own families, so a caller variable of these families changes what a remote run would build or test.
-const HenicosLocalOnlyEnvPrefixes = ["GSharp", "DOTNET_", "COMPlus_", "VSTEST_", "MSBUILD", "NUGET_"] as const;
+const CuriusLocalOnlyEnvPrefixes = ["Curius", "DOTNET_", "COMPlus_", "VSTEST_", "MSBUILD", "NUGET_"] as const;
 
 // Set on every run of a machine (MSBUILDDISABLENODEREUSE=1 avoids file locks on Windows; DOTNET_ROOT and
 // DOTNET_INSTALL_DIR are set by actions/setup-dotnet and SDK installs, DOTNET_MULTILEVEL_LOOKUP by the GitHub runner
 // images, and the worker resolves its own SDK) or queue infrastructure: neither forwarded nor a reason to run locally.
-const HenicosIgnoredEnv = [
+const CuriusIgnoredEnv = [
   "MSBUILDDISABLENODEREUSE",
   "DOTNET_CLI_UI_LANGUAGE",
   "DOTNET_CLI_TELEMETRY_OPTOUT",
@@ -293,10 +293,10 @@ const HenicosIgnoredEnv = [
   "DOTNET_INSTALL_DIR",
   "DOTNET_MULTILEVEL_LOOKUP",
 ] as const;
-const HenicosIgnoredEnvPrefixes = ["GSHARP_JOB_QUEUE_", "GSHARP_GPU_"] as const;
+const CuriusIgnoredEnvPrefixes = ["CURIUS_JOB_QUEUE_", "CURIUS_GPU_"] as const;
 
 const plugin = {
-  name: "./scripts/human/job-queue-henicos",
+  name: "./scripts/human/job-queue-curius",
   apiVersion: PluginApiVersion,
 
   check(command: string, resource: ResourceRequest | null, context: ClientContext): CheckResult | undefined {
@@ -337,7 +337,7 @@ const plugin = {
       return {
         hints: [
           `--gpu, but ${cpuOnly.join(", ")} ${cpuOnly.length === 1 ? "runs" : "run"} on the CPU only ` +
-            "(GSharpTargetDialect Cpu): " +
+            "(CuriusTargetDialect Cpu): " +
             "this job waits for the GPU and keeps the GPU jobs behind it waiting; queue it without --gpu",
         ],
       };
@@ -348,7 +348,7 @@ const plugin = {
   classify(command: string, resource: ResourceRequest | null, context: ClientContext): Classification | undefined {
     // Asked only for a --gpu run (share-rules.ts); a run that does not ask for the GPU has no share
     const decision = resource?.name === "gpu" ? shareDecision(command, context) : undefined;
-    if (!isHenicosTest(command)) {
+    if (!isCuriusTest(command)) {
       return decision !== undefined ? { share: decision.share, shareReason: decision.reason } : undefined;
     }
     const budgets = resolveBudgets(
@@ -387,7 +387,7 @@ const plugin = {
   // forwards its arguments to dotnet test when one of them is --no-build; dotnet commands are the dotnet plugin's to
   // answer (a dotnet test --no-build there does not compile)
   compiles(command: string): boolean | undefined {
-    return compilesHenicosTest(command);
+    return compilesCuriusTest(command);
   },
 
   // A --gpu run whose filter names tests only is shared when the runner lists no Stress, Benchmark or GpuTrap test
@@ -399,7 +399,7 @@ const plugin = {
   // Asked only after synchronous offload gates pass: probes `Platform=Windows` via `--list-tests` and gates
   // `just test-sanitized` (Option A: auto runs locally on Windows; `--remote` opts into Linux ASan+UBSan).
   checkOffload(command: string, request: OffloadCheckRequest, context: ClientContext): Promise<OffloadAnswer> {
-    return checkHenicosOffload(command, request, context);
+    return checkCuriusOffload(command, request, context);
   },
 
   shortName(_command: string, short: string): string | undefined {
@@ -409,22 +409,22 @@ const plugin = {
     }
     const next = trimmed
       .split(/\s+/)
-      .map((word) => word.replace(/^Kassyi\.GSharp\./, ""))
+      .map((word) => word.replace(/^Kassyi\.Curius\./, ""))
       .join(" ");
     return next === trimmed ? undefined : next;
   },
 
   remoteOffload() {
     return {
-      defaultEnv: { GSHARP_TEST_NO_CUDA: "1" },
-      allowedEnv: HenicosAllowedEnv,
-      localOnlyEnv: HenicosLocalOnlyEnv,
-      localOnlyEnvPrefixes: HenicosLocalOnlyEnvPrefixes,
-      ignoredEnv: HenicosIgnoredEnv,
-      ignoredEnvPrefixes: HenicosIgnoredEnvPrefixes,
-      syncExcludePrefixes: ["src/Compiler/Kassyi.GSharp.Compiler/StackLinqEmbedded/"],
+      defaultEnv: { CURIUS_TEST_NO_CUDA: "1" },
+      allowedEnv: CuriusAllowedEnv,
+      localOnlyEnv: CuriusLocalOnlyEnv,
+      localOnlyEnvPrefixes: CuriusLocalOnlyEnvPrefixes,
+      ignoredEnv: CuriusIgnoredEnv,
+      ignoredEnvPrefixes: CuriusIgnoredEnvPrefixes,
+      syncExcludePrefixes: ["src/Compiler/Kassyi.Curius.Compiler/StackLinqEmbedded/"],
       resetProcessNames: ["cc1plus", "clang++", "g++", "ld", "lld", "ninja"],
-      resetCleanDirs: ["src/Compiler/Kassyi.GSharp.Compiler/StackLinqEmbedded"],
+      resetCleanDirs: ["src/Compiler/Kassyi.Curius.Compiler/StackLinqEmbedded"],
     };
   },
 } satisfies QueuePlugin;

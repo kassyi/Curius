@@ -2,9 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public struct DiffUnrollContext
 {
@@ -37,7 +37,7 @@ public ref struct DiffPatternRefRecorder
 }
 
 /// <summary>
-/// A disposable struct used in a <c>using (exprGuard)</c> expression statement to verify that C# and G# dispose the
+/// A disposable struct used in a <c>using (exprGuard)</c> expression statement to verify that C# and Curius dispose the
 /// snapshot copy taken on entry even when the original variable is mutated inside the <c>using</c> block.
 /// </summary>
 public struct DiffMutatingDisposeGuard : IDisposable

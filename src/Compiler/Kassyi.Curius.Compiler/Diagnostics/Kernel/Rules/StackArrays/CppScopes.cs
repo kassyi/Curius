@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 
 /// <summary>
 /// The C++ lifetime of a declaration or of a write target: the innermost scope that the emitted C++ braces around it.

@@ -1,10 +1,10 @@
 #nullable enable
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
-using static Kassyi.GSharp.Tests.Shared.LanguageFeatures.UsingStaticHelpers;
-using static Kassyi.GSharp.Tests.Shared.LanguageFeatures.UsingStaticShade;
+using Kassyi.Curius.Core;
+using static Kassyi.Curius.Tests.Shared.LanguageFeatures.UsingStaticHelpers;
+using static Kassyi.Curius.Tests.Shared.LanguageFeatures.UsingStaticShade;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures
 {
     public enum UsingStaticShade
     {

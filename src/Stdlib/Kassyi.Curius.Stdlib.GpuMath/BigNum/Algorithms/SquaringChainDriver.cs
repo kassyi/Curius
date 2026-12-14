@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Runs a squaring chain <c>u_(k+1) = u_k^2</c> on an <see cref="ISquaringModulus"/> under the Gerbicz-Li check

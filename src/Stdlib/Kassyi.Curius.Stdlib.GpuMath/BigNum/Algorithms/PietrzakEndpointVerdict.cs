@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>Holds the Fermat probable-prime congruence outcome computed on verified endpoints.</summary>
 /// <param name="IsProbablePrime">Whether <c>|u_K * a^10| == u_E</c>.</param>

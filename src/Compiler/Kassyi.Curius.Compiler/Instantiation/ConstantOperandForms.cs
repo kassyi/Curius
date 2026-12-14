@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
 /// Decides whether an identity or static constant of a type parameter (<c>T.MinValue</c>, <c>T.One</c>) takes part in

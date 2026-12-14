@@ -1,8 +1,8 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 public class ValidEdgePatternsAccepted
 {
@@ -36,7 +36,7 @@ public class ValidEdgePatternsAccepted
         act();
     }
 
-    private static void ConsumeNode([Kassyi.GSharp.Core.TakesOwnership] IGpuBigIntExpression node)
+    private static void ConsumeNode([Kassyi.Curius.Core.TakesOwnership] IGpuBigIntExpression node)
     {
     }
 

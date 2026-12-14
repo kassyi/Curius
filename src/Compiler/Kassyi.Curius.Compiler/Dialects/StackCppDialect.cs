@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Dialects;
+namespace Kassyi.Curius.Compiler.Dialects;
 
 /// <summary>
-/// C++ dialect for kernels that execute on one native CPU stack per GPU thread (<c>GSharpNativeBarrierModel=Stack</c>):
+/// C++ dialect for kernels that execute on one native CPU stack per GPU thread (<c>CuriusNativeBarrierModel=Stack</c>):
 /// keeps <see cref="StandardCppDialect"/>'s types and expressions while disabling state-machine lowering and mapping
-/// block barriers to <c>__gsharp_stack_barrier</c>.
+/// block barriers to <c>__curius_stack_barrier</c>.
 /// </summary>
 internal sealed class StackCppDialect : StandardCppDialect
 {
@@ -15,7 +15,7 @@ internal sealed class StackCppDialect : StandardCppDialect
         if (symbol is IMethodSymbol method &&
             SyncIntrinsicClassifier.Classify(method).Kind == SyncIntrinsicKind.BlockBarrier)
         {
-            mappedExpression = GSharpInternalNames.NativeStack.Barrier;
+            mappedExpression = CuriusInternalNames.NativeStack.Barrier;
             return true;
         }
 

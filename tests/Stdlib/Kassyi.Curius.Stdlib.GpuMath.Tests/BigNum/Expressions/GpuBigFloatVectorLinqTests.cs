@@ -1,6 +1,6 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
-using static Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions.GpuBigFloatTestHelpers;
+using static Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions.GpuBigFloatTestHelpers;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigFloatVectorLinqTests : GpuBigFloatWorkspaceTestBase

@@ -1,15 +1,15 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Hashing;
+using Kassyi.Curius.Hashing;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Represents CUDA block-shared memory (<c>__shared__</c>) allocation within a GPU kernel.
 /// </summary>
 /// <typeparam name="T">The unmanaged element type to store in shared memory.</typeparam>
 /// <remarks>
-/// <para>This is a compiler intrinsic placeholder intercepted by the GSharp Transpiler during code generation. It cannot be allocated or accessed directly on the host CPU.</para>
+/// <para>This is a compiler intrinsic placeholder intercepted by the Curius Transpiler during code generation. It cannot be allocated or accessed directly on the host CPU.</para>
 /// <para><b>Execution Target:</b> GPU kernel (<c>[GpuKernel]</c>) device code only.</para>
 /// </remarks>
 public readonly ref struct SharedMemory<T> where T : unmanaged
@@ -27,7 +27,7 @@ public readonly ref struct SharedMemory<T> where T : unmanaged
     /// <remarks>
     /// The attribute makes <c>new SharedMemory&lt;T&gt;()</c> and the target-typed <c>new()</c> a compile error
     /// (CS0619).
-    /// <see langword="default"/> cannot be blocked by the language; the G# analyzer reports it (GSH0003).
+    /// <see langword="default"/> cannot be blocked by the language; the Curius analyzer reports it (CURI0003).
     /// </remarks>
     [Obsolete("A SharedMemory<T> needs an element count: use new SharedMemory<T>(count).", error: true)]
     public SharedMemory() =>
@@ -47,7 +47,7 @@ public readonly ref struct SharedMemory<T> where T : unmanaged
     /// </exception>
     /// <remarks>
     /// The declaration has one buffer per block, like a CUDA <c>__shared__</c> variable: every call of the declaring
-    /// method, from any call site, gets the same buffer. Under managed execution, code that the G# compiler does not
+    /// method, from any call site, gets the same buffer. Under managed execution, code that the Curius compiler does not
     /// rewrite (a device function that never reaches a barrier) identifies the declaration by its file, line and method
     /// name, the only facts about the caller that C# passes to a constructor. Two declarations of one method, or of
     /// overloads of one name, on the same line therefore share a buffer.
@@ -66,7 +66,7 @@ public readonly ref struct SharedMemory<T> where T : unmanaged
     }
 
     /// <summary>
-    /// Declares shared memory for the declaration identified by <paramref name="siteKey"/>. Used by code that the G#
+    /// Declares shared memory for the declaration identified by <paramref name="siteKey"/>. Used by code that the Curius
     /// compiler generates for managed execution.
     /// </summary>
     /// <param name="size">The number of elements allocated in shared memory.</param>
@@ -83,7 +83,7 @@ public readonly ref struct SharedMemory<T> where T : unmanaged
     /// <summary>
     /// Declares dynamic shared memory (a count that is not a C# constant) for the declaration identified by
     /// <paramref name="siteKey"/>: a region of the launch's <c>sharedMemBytes</c>, placed with the CUDA rules. Used by
-    /// code that the G# compiler generates for managed execution.
+    /// code that the Curius compiler generates for managed execution.
     /// </summary>
     /// <param name="size">The number of elements allocated in shared memory.</param>
     /// <param name="siteKey">The key the compiler computed for the declaration.</param>

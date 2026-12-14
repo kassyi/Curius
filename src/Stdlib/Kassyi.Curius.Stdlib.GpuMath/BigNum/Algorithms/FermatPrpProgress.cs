@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>The progress of <see cref="FermatAlgorithm.RunAsync"/>, reported at every block boundary.</summary>
 /// <param name="Iteration">The squarings done (the position in the chain).</param>

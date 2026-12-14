@@ -5,12 +5,12 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Runtime.Interop;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Unit tests for <see cref="LaunchAliasPlan"/> verifying candidate selection and activation for structs holding
@@ -27,7 +27,7 @@ public class LaunchAliasPlanTests
     private static (LaunchAliasPlan Cuda, LaunchAliasPlan Cpu, KernelHostModel Model) PlanFor(string methodName)
     {
         var type = SharedCompilation.GetTypeByMetadataName(
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.LaunchAliasPlanTestKernels");
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.LaunchAliasPlanTestKernels");
         Assert.NotNull(type);
         var method = type.GetMembers(methodName).OfType<IMethodSymbol>().Single();
         var semanticModel = SharedCompilation.GetSemanticModel(method.DeclaringSyntaxReferences.Single().SyntaxTree);
@@ -41,9 +41,9 @@ public class LaunchAliasPlanTests
         using System;
         using System.Collections.Immutable;
         using System.Runtime.InteropServices;
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
 
-        namespace Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.CpuCopyArrays;
+        namespace Kassyi.Curius.Tests.Shared.TestCases.Marshaling.CpuCopyArrays;
 
         public struct CopyArraysArrayBag
         {
@@ -128,9 +128,9 @@ public class LaunchAliasPlanTests
     private const string CpuConvertedHeldGuardSource = """
         using System;
         using System.Runtime.InteropServices;
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
 
-        namespace Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.CpuConvertedHeldGuard;
+        namespace Kassyi.Curius.Tests.Shared.TestCases.Marshaling.CpuConvertedHeldGuard;
 
         [StructLayout(LayoutKind.Auto)]
         public struct AutoElem
@@ -392,7 +392,7 @@ public class LaunchAliasPlanTests
             .ToArray();
         Assert.Empty(compileErrors);
         Assert.NotNull(outputCompilation.GetTypeByMetadataName(
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.LaunchAliasPlanTestKernels+AotContexts"));
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.LaunchAliasPlanTestKernels+AotContexts"));
 
         using var stream = new MemoryStream();
         var emitResult = outputCompilation.Emit(stream);
@@ -413,7 +413,7 @@ public class LaunchAliasPlanTests
 
         var assembly = System.Reflection.Assembly.Load(stream.ToArray());
         var aotContexts = assembly.GetType(
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.LaunchAliasPlanTestKernels+AotContexts");
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.LaunchAliasPlanTestKernels+AotContexts");
         Assert.NotNull(aotContexts);
 
         int[] first = [1, 2];
@@ -421,28 +421,28 @@ public class LaunchAliasPlanTests
 
         AssertCollectedCount(
             assembly, aotContexts,
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasPlanNullableNestedMemoryBag",
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableNestedMemoryBag",
             "AliasPlanNullableNestedMemoryBag",
             "Views",
             null,
             expectedCount: 0);
         AssertCollectedCount(
             assembly, aotContexts,
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasPlanNullableNestedMemoryBag",
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableNestedMemoryBag",
             "AliasPlanNullableNestedMemoryBag",
             "Views",
             (Memory<Memory<int>>?)new Memory<int>[] { first.AsMemory(), second.AsMemory() }.AsMemory(),
             expectedCount: 2);
         AssertCollectedCount(
             assembly, aotContexts,
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasPlanNullableNestedArrayBag",
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableNestedArrayBag",
             "AliasPlanNullableNestedArrayBag",
             "Arrays",
             (Memory<int[]>?)new[] { first, second }.AsMemory(),
             expectedCount: 2);
         AssertCollectedCount(
             assembly, aotContexts,
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasPlanNullableNestedOptionalMemoryBag",
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableNestedOptionalMemoryBag",
             "AliasPlanNullableNestedOptionalMemoryBag",
             "OptionalViews",
             (Memory<Memory<int>?>?)new Memory<int>?[] { first.AsMemory(), null, second.AsMemory() }.AsMemory(),
@@ -456,7 +456,7 @@ public class LaunchAliasPlanTests
         INamedTypeSymbol GetType(string name)
         {
             var symbol = SharedCompilation.GetTypeByMetadataName(
-                $"Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.{name}");
+                $"Kassyi.Curius.Tests.Shared.TestCases.Marshaling.{name}");
             Assert.NotNull(symbol);
             return symbol;
         }
@@ -520,11 +520,11 @@ public class LaunchAliasPlanTests
 
         var assembly = System.Reflection.Assembly.Load(stream.ToArray());
         var aotContexts = assembly.GetType(
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.LaunchAliasPlanTestKernels+AotContexts");
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.LaunchAliasPlanTestKernels+AotContexts");
         Assert.NotNull(aotContexts);
 
         var leafType = assembly.GetType(
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasPlanDeepLeafBag");
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanDeepLeafBag");
         Assert.NotNull(leafType);
         var memLeafType = typeof(Memory<>).MakeGenericType(leafType);
         var memMemLeafType = typeof(Memory<>).MakeGenericType(memLeafType);
@@ -561,7 +561,7 @@ public class LaunchAliasPlanTests
         var pin2 = new PinTrackingMemoryManager<int>([3, 4]);
         AssertCollectedCountWithFields(
             assembly, aotContexts,
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasPlanTwoDeepNestedViewFields",
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanTwoDeepNestedViewFields",
             "AliasPlanTwoDeepNestedViewFields",
             [("First", CreateDeepLeafMemory(pin1.Memory)), ("Second", CreateDeepLeafMemory(pin2.Memory))],
             expectedCount: 2,
@@ -576,14 +576,14 @@ public class LaunchAliasPlanTests
         var pinNull = new PinTrackingMemoryManager<int>([5, 6]);
         AssertCollectedCount(
             assembly, aotContexts,
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasPlanNullableDeepNestedViewBag",
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableDeepNestedViewBag",
             "AliasPlanNullableDeepNestedViewBag",
             "Views",
             null,
             expectedCount: 0);
         AssertCollectedCountWithFields(
             assembly, aotContexts,
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasPlanNullableDeepNestedViewBag",
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableDeepNestedViewBag",
             "AliasPlanNullableDeepNestedViewBag",
             [("Views", CreateDeepLeafMemory(pinNull.Memory))],
             expectedCount: 1,
@@ -598,7 +598,7 @@ public class LaunchAliasPlanTests
         }.AsMemory();
         AssertCollectedCountWithFields(
             assembly, aotContexts,
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasPlanThreeLevelOptionalViewBag",
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanThreeLevelOptionalViewBag",
             "AliasPlanThreeLevelOptionalViewBag",
             [("OptionalViews", threeLevelOptValue)],
             expectedCount: 2,
@@ -612,14 +612,14 @@ public class LaunchAliasPlanTests
 
         AssertCollectedCount(
             assembly, aotContexts,
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasPlanNullableThreeLevelOptionalViewBag",
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableThreeLevelOptionalViewBag",
             "AliasPlanNullableThreeLevelOptionalViewBag",
             "OptionalViews",
             null,
             expectedCount: 0);
         AssertCollectedCountWithFields(
             assembly, aotContexts,
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.AliasPlanNullableThreeLevelOptionalViewBag",
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.AliasPlanNullableThreeLevelOptionalViewBag",
             "AliasPlanNullableThreeLevelOptionalViewBag",
             [("OptionalViews", (Memory<Memory<Memory<long>?>>?)threeLevelOptValue)],
             expectedCount: 2,
@@ -715,7 +715,7 @@ public class LaunchAliasPlanTests
             .ToArray();
         Assert.Empty(compileErrors);
         Assert.NotNull(outputCompilation.GetTypeByMetadataName(
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.CpuCopyArrays.NestedCopyArraysKernels+AotContexts"));
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.CpuCopyArrays.NestedCopyArraysKernels+AotContexts"));
 
         using var stream = new MemoryStream();
         var emitResult = outputCompilation.Emit(stream);
@@ -736,10 +736,10 @@ public class LaunchAliasPlanTests
 
         var assembly = System.Reflection.Assembly.Load(stream.ToArray());
         var aotContexts = assembly.GetType(
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.CpuCopyArrays.NestedCopyArraysKernels+AotContexts");
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.CpuCopyArrays.NestedCopyArraysKernels+AotContexts");
         Assert.NotNull(aotContexts);
 
-        const string Ns = "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.CpuCopyArrays";
+        const string Ns = "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.CpuCopyArrays";
 
         static TField CopyAndShare<TField>(
             System.Reflection.Assembly asm,
@@ -915,7 +915,7 @@ public class LaunchAliasPlanTests
             stream.Position = 0;
             var assembly = loadContext.LoadFromStream(stream);
             var driverType = assembly.GetType(
-                "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.CpuConvertedHeldGuard.CpuConvertedHeldGuardDriver");
+                "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.CpuConvertedHeldGuard.CpuConvertedHeldGuardDriver");
             Assert.NotNull(driverType);
 
             void AssertThrowsNotSupported(string methodName, int sliceStart, int sliceLength)
@@ -944,7 +944,7 @@ public class LaunchAliasPlanTests
             AssertThrowsNotSupported("RunInSliceFirstAndInArrayField", sliceStart: 1, sliceLength: 2);
 
             // Disjoint arguments of the same CPU-converted element type still run cleanly without aliasing
-            using (Kassyi.GSharp.Runtime.GpuExecution.Use(Kassyi.GSharp.Runtime.KernelExecution.Managed))
+            using (Kassyi.Curius.Runtime.GpuExecution.Use(Kassyi.Curius.Runtime.KernelExecution.Managed))
             {
 #pragma warning disable RS0030 // Reflection to inspect generated test driver method compiled at run time
                 var disjointMethod = driverType.GetMethod("RunDisjointArrayFieldAndSlice");
@@ -966,9 +966,9 @@ public class LaunchAliasPlanTests
         using System;
         using System.Numerics;
         using System.Runtime.InteropServices;
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
 
-        namespace Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.DeviceAlignment;
+        namespace Kassyi.Curius.Tests.Shared.TestCases.Marshaling.DeviceAlignment;
 
         public struct ConvertedVec2Padded
         {
@@ -1034,7 +1034,7 @@ public class LaunchAliasPlanTests
     {
         var compilation = RoslynTestUtility.CreateCompilation(DeviceAlignmentSource);
         var type = compilation.GetTypeByMetadataName(
-            "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.DeviceAlignment.DeviceAlignmentKernels");
+            "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.DeviceAlignment.DeviceAlignmentKernels");
         Assert.NotNull(type);
         var method = type.GetMembers("MixedElementKernel").OfType<IMethodSymbol>().Single();
         var model = KernelHostModel.Create(method, default);
@@ -1074,7 +1074,7 @@ public class LaunchAliasPlanTests
             stream.Position = 0;
             var assembly = loadContext.LoadFromStream(stream);
             var driverType = assembly.GetType(
-                "Kassyi.GSharp.Tests.Shared.TestCases.Marshaling.DeviceAlignment.DeviceAlignmentDriver");
+                "Kassyi.Curius.Tests.Shared.TestCases.Marshaling.DeviceAlignment.DeviceAlignmentDriver");
             Assert.NotNull(driverType);
 
 #pragma warning disable RS0030 // Reflection to inspect generated test driver method compiled at run time
@@ -1084,7 +1084,7 @@ public class LaunchAliasPlanTests
             Assert.NotNull(misalignedMethod);
             Assert.NotNull(alignedMethod);
 
-            using (Kassyi.GSharp.Runtime.GpuExecution.Use(Kassyi.GSharp.Runtime.KernelExecution.Managed))
+            using (Kassyi.Curius.Runtime.GpuExecution.Use(Kassyi.Curius.Runtime.KernelExecution.Managed))
             {
                 var tie = Assert.Throws<System.Reflection.TargetInvocationException>(() =>
                 {

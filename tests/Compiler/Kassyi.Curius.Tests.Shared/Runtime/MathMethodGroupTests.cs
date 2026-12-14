@@ -1,18 +1,18 @@
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Differential;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// <c>Math.DivRem</c> and <c>Math.Sign</c> of a <c>float</c> or <c>double</c> named as a method group and converted
 /// to a delegate give the result and the errors of a direct call (#2124 (Math.DivRem, BigMul, MaxMagnitude,
 /// MinMagnitude, CopySign, ILogB and Math.Sign of float and double have no device mapping)). The Prelude functions
 /// take the place of the error as a template argument, so the name of the function alone is not a delegate: the
-/// native build stopped on it without a diagnostic of G#.
+/// native build stopped on it without a diagnostic of Curius.
 /// </summary>
 /// <remarks>
 /// The process has one device error slot, so the class runs alone (<see cref="TestCollections.DeviceExclusive"/>).
@@ -123,7 +123,7 @@ public class MathMethodGroupTests : TranspilerTestBase
         Assert.StartsWith(NaNMessage, exception.Message);
     }
 
-    // mutant: MathMethodGroupEmitter.TryAppend writing __gsharp_divrem_out_i32 for the long form
+    // mutant: MathMethodGroupEmitter.TryAppend writing __curius_divrem_out_i32 for the long form
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(false)]

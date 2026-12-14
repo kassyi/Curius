@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.DeviceLibrary;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // Kernels that call the suspending device functions of LibPrivateFrame, whose managed frames hold a private nested
 // struct of LibPrivateFrame and are run through the generated entries (#1991)

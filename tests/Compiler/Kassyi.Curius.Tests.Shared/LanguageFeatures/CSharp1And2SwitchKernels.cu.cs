@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
 {
     // SwitchBool
     public static partial class SwitchBoolKernels

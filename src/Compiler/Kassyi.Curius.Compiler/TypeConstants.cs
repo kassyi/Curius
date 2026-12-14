@@ -1,5 +1,5 @@
 using System.Numerics;
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>Common type and namespace constants used across compiler transpilation.</summary>
 /// <seealso cref="KnownAttributes"/>
@@ -11,7 +11,7 @@ internal static class TypeConstants
 
     public const string SharedMemoryType = "SharedMemory";
     public const string GpuType = "Gpu";
-    public const string CoreNamespace = "Kassyi.GSharp.Core";
+    public const string CoreNamespace = "Kassyi.Curius.Core";
 
     public const string MathType = nameof(Math);
     public const string MathFType = "MathF";
@@ -34,7 +34,7 @@ internal static class TypeConstants
     public const string SyncThreadsMethod = "SyncThreads";
     public const string ActiveMaskMethod = "ActiveMask";
 
-    /// <summary>WMMA fragment, shape marker, layout marker, and method names in <c>Kassyi.GSharp.Core</c>.</summary>
+    /// <summary>WMMA fragment, shape marker, layout marker, and method names in <c>Kassyi.Curius.Core</c>.</summary>
     public static class WmmaTypes
     {
         public const string MatrixA = "WmmaMatrixA";

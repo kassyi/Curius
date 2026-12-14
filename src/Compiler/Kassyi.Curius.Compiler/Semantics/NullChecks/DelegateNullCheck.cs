@@ -1,11 +1,11 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// The null check of a delegate call: <c>f(x)</c> and <c>f.Invoke(x)</c> throw <see cref="NullReferenceException"/> when
 /// <c>f</c> is null, after the delegate and the arguments are evaluated. The delegate goes through the Prelude helper
-/// <c>__gsharp_delegate_call(&lt;delegate&gt;)(&lt;site&gt;, &lt;arguments&gt;)</c>. In a kernel body the place is a
+/// <c>__curius_delegate_call(&lt;delegate&gt;)(&lt;site&gt;, &lt;arguments&gt;)</c>. In a kernel body the place is a
 /// site of the kernel's error site table, so the host exception carries it on CUDA as well.
 /// </summary>
 /// <remarks>
@@ -25,7 +25,7 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 internal static class DelegateNullCheck
 {
     /// <summary>The text of the error of a registered site, whose place the error site table holds.</summary>
-    public const string SiteMessage = "G#: a null delegate is invoked";
+    public const string SiteMessage = "Curius: a null delegate is invoked";
 
     /// <summary>The trap kind of the site ID, which tells the site apart from another trap at the same place.</summary>
     internal const string TrapKind = "DelegateNull";
@@ -62,7 +62,7 @@ internal static class DelegateNullCheck
             case AnonymousFunctionExpressionSyntax:
                 return true;
             // new D(x) is as null as x is: a delegate made from a null delegate is not made (the creation is rejected
-            // in a kernel, GSH0001, so this branch is reached only where that rule has reported already)
+            // in a kernel, CURI0001, so this branch is reached only where that rule has reported already)
             case BaseObjectCreationExpressionSyntax { ArgumentList.Arguments: [var created] }:
                 return IsProvenNonNull(created.Expression, model);
             case IdentifierNameSyntax or MemberAccessExpressionSyntax:

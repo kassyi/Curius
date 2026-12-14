@@ -3,12 +3,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Core;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Core;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -33,7 +33,7 @@ public class ManagedStackRunnerTests
             int local = ManagedGpuContext.ThreadIdxX;
             int blockBase = block * (int)threadsPerBlock;
             scratch[blockBase + local] = (block + 1) * 100 + local;
-            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             int neighbor = (local + 1) % (int)threadsPerBlock;
             output[blockBase + local] = scratch[blockBase + neighbor];
         });
@@ -61,11 +61,11 @@ public class ManagedStackRunnerTests
             int block = ManagedGpuContext.BlockIdxX;
             int local = ManagedGpuContext.ThreadIdxX;
             log.Add((block, 0, local));
-            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             log.Add((block, 1, local));
-            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             log.Add((block, 2, local));
-            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             log.Add((block, 3, local));
         });
 
@@ -96,7 +96,7 @@ public class ManagedStackRunnerTests
             int local = ManagedGpuContext.ThreadIdxX;
             for (int b = 0; b < local; b++)
             {
-                ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                 completedBarriers[local]++;
             }
         });
@@ -154,7 +154,7 @@ public class ManagedStackRunnerTests
                 shared[0] = (block + 1) * 42;
             }
 
-            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             if (local == 1)
             {
                 results[block] = ManagedGpuContext.AllocateSharedMemory<int>(siteKey, 4)[0];
@@ -208,16 +208,16 @@ public class ManagedStackRunnerTests
                 int local = ManagedGpuContext.ThreadIdxX;
                 Span<long> acc = stackalloc long[1];
                 acc[0] = local;
-                ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                 acc[0] += 10;
-                ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                 if (local == 3)
                 {
                     int[] empty = [];
                     acc[0] += empty[local];
                 }
 
-                ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                 output[local] = acc[0] + 100;
             }));
 
@@ -249,18 +249,18 @@ public class ManagedStackRunnerTests
             ManagedStackRunner.Run(1, 1, 1, 4, 1, 1, 0, "Test.ExitWithoutArriving", reachesWarpCollective: true,
                 _ =>
                 {
-                    ManagedGpuContext.__gsharp_stack_warp_begin(5);
+                    ManagedGpuContext.__curius_stack_warp_begin(5);
                     int lane = ManagedGpuContext.ThreadIdxX;
                     if (lane is 0 or 3)
                     {
-                        ManagedGpuContext.__gsharp_stack_warp_syncwarp(0, 0, "Test.cs(1,1)", 1u << lane);
-                        ManagedGpuContext.__gsharp_stack_warp_syncwarp(0, 1, "Test.cs(2,1)", 1u << lane);
+                        ManagedGpuContext.__curius_stack_warp_syncwarp(0, 0, "Test.cs(1,1)", 1u << lane);
+                        ManagedGpuContext.__curius_stack_warp_syncwarp(0, 1, "Test.cs(2,1)", 1u << lane);
                         return;
                     }
 
-                    ManagedGpuContext.__gsharp_stack_warp_ballot_sync(
+                    ManagedGpuContext.__curius_stack_warp_ballot_sync(
                         0, 2, "Test.cs(3,1)", lane == 1 ? 0b0011u : 0b1100u, true);
-                    masks[lane] = ManagedGpuContext.__gsharp_stack_warp_active_mask(0, 3, "Test.cs(4,1)");
+                    masks[lane] = ManagedGpuContext.__curius_stack_warp_active_mask(0, 3, "Test.cs(4,1)");
                 });
         }
 
@@ -283,7 +283,7 @@ public class ManagedStackRunnerTests
             {
                 int local = ManagedGpuContext.ThreadIdxX;
                 log.Add((1, local));
-                ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                 log.Add((2, local));
             });
         }
@@ -338,7 +338,7 @@ public class ManagedStackRunnerTests
                     int local = ManagedGpuContext.ThreadIdxX;
                     try
                     {
-                        ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                        ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                         afterBarrierCounts[local]++;
                     }
                     finally
@@ -359,7 +359,7 @@ public class ManagedStackRunnerTests
         {
             int local = ManagedGpuContext.ThreadIdxX;
             nextOutput[local] = local + 10;
-            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             nextOutput[local] += 100;
         });
 
@@ -381,7 +381,7 @@ public class ManagedStackRunnerTests
                         throw new ArgumentException("thread failed first");
                     }
 
-                    ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                    ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                 }));
 
             Assert.Equal("thread failed first", ex.Message);
@@ -400,11 +400,11 @@ public class ManagedStackRunnerTests
         {
             int local = ManagedGpuContext.ThreadIdxX;
             scratch[local] = local;
-            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             int next = scratch[(local + 1) & 1023];
-            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             scratch[local] = (scratch[local] + next) ^ 0x55;
-            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             output[local] = scratch[local];
         });
 
@@ -437,7 +437,7 @@ public class ManagedStackRunnerTests
         ManagedStackRunner.Run(1, 1, 1, 4, 1, 1, 0, "Test.CallerClean", _ =>
         {
             Assert.True(ManagedGpuContext.IsActive);
-            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
         });
 
         Assert.False(ManagedGpuContext.IsActive);
@@ -448,7 +448,7 @@ public class ManagedStackRunnerTests
     [Scenario(TestScenario.SadPath)]
     public void BlockBarrier_OutsideALaunch_ThrowsInvalidOperation()
     {
-        Assert.Throws<InvalidOperationException>(() => ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace));
+        Assert.Throws<InvalidOperationException>(() => ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace));
     }
 
     [SkippableFact]
@@ -497,7 +497,7 @@ public class ManagedStackRunnerTests
         WhileAFullBlockIsHeld(() =>
             ManagedStackRunner.Run(1, 1, 1, 8, 1, 1, 0, "Test.OverIdleLimit", _ =>
             {
-                ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             }));
 
         Assert.InRange(ManagedStackRunner.IdleThreadCount, 0, ManagedStackThreadPool.MaxIdleThreads);
@@ -516,7 +516,7 @@ public class ManagedStackRunnerTests
     }
 
     // The warp collectives of the stack model, called as a stack form calls them: begin(<counts>) at the start of the
-    // kernel, then __gsharp_stack_warp_<kind>(<frame>, <site>, "<place>", <arguments>)
+    // kernel, then __curius_stack_warp_<kind>(<frame>, <site>, "<place>", <arguments>)
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
@@ -528,9 +528,9 @@ public class ManagedStackRunnerTests
 
         RunWarp(blocks, threads, "Test.TwoBlockShuffle", tid =>
         {
-            ManagedGpuContext.__gsharp_stack_warp_begin(2);
+            ManagedGpuContext.__curius_stack_warp_begin(2);
             int value = ManagedGpuContext.BlockIdxX * 100 + ManagedGpuContext.ThreadIdxX;
-            output[tid] = ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0xFFFFFFFFu,
+            output[tid] = ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0xFFFFFFFFu,
                 value, 1);
         });
 
@@ -554,13 +554,13 @@ public class ManagedStackRunnerTests
 
         RunWarp(2, 2, "Test.StaleVisits", tid =>
         {
-            ManagedGpuContext.__gsharp_stack_warp_begin(2);
+            ManagedGpuContext.__curius_stack_warp_begin(2);
             int block = ManagedGpuContext.BlockIdxX;
             int lane = ManagedGpuContext.ThreadIdxX;
             int value = block * 10 + lane + 1;
             if (block != 0 || lane == 0)
             {
-                value += ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)",
+                value += ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)",
                     block == 0 ? 0x1u : 0x3u, value, block == 0 ? 0 : 1);
             }
 
@@ -611,14 +611,14 @@ public class ManagedStackRunnerTests
                 int lane = ManagedGpuContext.ThreadIdxX;
                 try
                 {
-                    ManagedGpuContext.__gsharp_stack_warp_begin(2);
+                    ManagedGpuContext.__curius_stack_warp_begin(2);
                     if (lane == 3)
                     {
-                        ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                        ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                     }
                     else
                     {
-                        ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync(0, 0, "Test(7,9)", 0xFu, lane, 1);
+                        ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(0, 0, "Test(7,9)", 0xFu, lane, 1);
                     }
 
                     afterCounts[lane]++;
@@ -637,8 +637,8 @@ public class ManagedStackRunnerTests
         var next = new int[threads];
         RunWarp(1, threads, "Test.NextAfterStall", tid =>
         {
-            ManagedGpuContext.__gsharp_stack_warp_begin(2);
-            next[tid] = ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0xFu, (int)tid, 1);
+            ManagedGpuContext.__curius_stack_warp_begin(2);
+            next[tid] = ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0xFu, (int)tid, 1);
         });
         Assert.Equal([1, 0, 3, 2], next);
     }
@@ -651,7 +651,7 @@ public class ManagedStackRunnerTests
         var ex = Assert.Throws<ArgumentException>(() =>
             RunWarp(1, 4, "Test.FailThenStall", _ =>
             {
-                ManagedGpuContext.__gsharp_stack_warp_begin(2);
+                ManagedGpuContext.__curius_stack_warp_begin(2);
                 int lane = ManagedGpuContext.ThreadIdxX;
                 if (lane == 2)
                 {
@@ -660,11 +660,11 @@ public class ManagedStackRunnerTests
 
                 if (lane == 3)
                 {
-                    ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                    ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                 }
                 else
                 {
-                    ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0xBu, lane, 1);
+                    ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0xBu, lane, 1);
                 }
             }));
 
@@ -680,13 +680,13 @@ public class ManagedStackRunnerTests
 
         RunWarp(1, 4, "Test.VoteAfterExit", tid =>
         {
-            ManagedGpuContext.__gsharp_stack_warp_begin(2);
+            ManagedGpuContext.__curius_stack_warp_begin(2);
             if (tid == 1)
             {
                 return;
             }
 
-            output[tid] = ManagedGpuContext.__gsharp_stack_warp_ballot_sync(0, 0, "Test(1,1)", 0xFu, true);
+            output[tid] = ManagedGpuContext.__curius_stack_warp_ballot_sync(0, 0, "Test(1,1)", 0xFu, true);
         });
 
         Assert.Equal([0xDu, 0u, 0xDu, 0xDu], output);
@@ -701,15 +701,15 @@ public class ManagedStackRunnerTests
     {
         RunWarp(1, 2, "Test.WarpBefore", tid =>
         {
-            ManagedGpuContext.__gsharp_stack_warp_begin(2);
-            ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0x3u, (int)tid, 1);
+            ManagedGpuContext.__curius_stack_warp_begin(2);
+            ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0x3u, (int)tid, 1);
         });
 
         var ex = Assert.Throws<InvalidOperationException>(() =>
             ManagedStackRunner.Run(1, 1, 1, 2, 1, 1, 0, "Test.NoWarpFlag", tid =>
             {
-                ManagedGpuContext.__gsharp_stack_warp_begin(2);
-                ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0x3u, (int)tid + 100, 1);
+                ManagedGpuContext.__curius_stack_warp_begin(2);
+                ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0x3u, (int)tid + 100, 1);
             }));
 
         Assert.Contains("internal error", ex.Message, StringComparison.Ordinal);
@@ -730,10 +730,10 @@ public class ManagedStackRunnerTests
             {
                 if (size > 0)
                 {
-                    ManagedGpuContext.__gsharp_stack_warp_begin(size);
+                    ManagedGpuContext.__curius_stack_warp_begin(size);
                 }
 
-                ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync(frame, site, "Test(1,1)", 0x3u, (int)tid, 1);
+                ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(frame, site, "Test(1,1)", 0x3u, (int)tid, 1);
             }));
 
         Assert.Contains("internal error", ex.Message, StringComparison.Ordinal);
@@ -749,8 +749,8 @@ public class ManagedStackRunnerTests
 
         RunWarp(1, 2, "Test.LastCount", tid =>
         {
-            ManagedGpuContext.__gsharp_stack_warp_begin(4);
-            output[tid] = ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync(1, 1, "Test(1,1)", 0x3u, (int)tid,
+            ManagedGpuContext.__curius_stack_warp_begin(4);
+            output[tid] = ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(1, 1, "Test(1,1)", 0x3u, (int)tid,
                 1);
         });
 
@@ -768,8 +768,8 @@ public class ManagedStackRunnerTests
         {
             RunWarp(1, 2, "Test.WarpCallerClean", _ =>
             {
-                ManagedGpuContext.__gsharp_stack_warp_begin(2);
-                ManagedGpuContext.__gsharp_stack_warp_syncwarp(0, 0, "Test(1,1)", 0x3u);
+                ManagedGpuContext.__curius_stack_warp_begin(2);
+                ManagedGpuContext.__curius_stack_warp_syncwarp(0, 0, "Test(1,1)", 0x3u);
             });
 
             Assert.False(ManagedGpuContext.IsActive);
@@ -792,15 +792,15 @@ public class ManagedStackRunnerTests
 
         RunWarp(1, 4, "Test.ActiveMaskRegion", tid =>
         {
-            ManagedGpuContext.__gsharp_stack_warp_begin(3);
-            ManagedGpuContext.__gsharp_stack_warp_region_enter(0, 0);
+            ManagedGpuContext.__curius_stack_warp_begin(3);
+            ManagedGpuContext.__curius_stack_warp_region_enter(0, 0);
             if (tid < 2)
             {
-                inside[tid] = ManagedGpuContext.__gsharp_stack_warp_active_mask(0, 0, "Test(1,1)");
+                inside[tid] = ManagedGpuContext.__curius_stack_warp_active_mask(0, 0, "Test(1,1)");
             }
 
-            ManagedGpuContext.__gsharp_stack_warp_reconverge(0, 0, "Test(2,2)");
-            after[tid] = ManagedGpuContext.__gsharp_stack_warp_active_mask(0, 1, "Test(3,3)");
+            ManagedGpuContext.__curius_stack_warp_reconverge(0, 0, "Test(2,2)");
+            after[tid] = ManagedGpuContext.__curius_stack_warp_active_mask(0, 1, "Test(3,3)");
         });
 
         Assert.Equal([0x3u, 0x3u, 0u, 0u], inside);
@@ -818,14 +818,14 @@ public class ManagedStackRunnerTests
 
         RunWarp(2, 2, "Test.StaleRegions", tid =>
         {
-            ManagedGpuContext.__gsharp_stack_warp_begin(2);
+            ManagedGpuContext.__curius_stack_warp_begin(2);
             int block = ManagedGpuContext.BlockIdxX;
             int lane = ManagedGpuContext.ThreadIdxX;
             if (block == 0)
             {
                 if (lane == 1)
                 {
-                    ManagedGpuContext.__gsharp_stack_warp_region_enter(0, 0);
+                    ManagedGpuContext.__curius_stack_warp_region_enter(0, 0);
                 }
 
                 output[tid] = 1;
@@ -834,12 +834,12 @@ public class ManagedStackRunnerTests
 
             if (lane == 0)
             {
-                ManagedGpuContext.__gsharp_stack_warp_region_enter(0, 0);
-                ManagedGpuContext.__gsharp_stack_warp_reconverge(0, 0, "Test(1,1)");
+                ManagedGpuContext.__curius_stack_warp_region_enter(0, 0);
+                ManagedGpuContext.__curius_stack_warp_reconverge(0, 0, "Test(1,1)");
             }
             else
             {
-                ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             }
 
             output[tid] = 2;
@@ -863,10 +863,10 @@ public class ManagedStackRunnerTests
             {
                 if (size > 0)
                 {
-                    ManagedGpuContext.__gsharp_stack_warp_begin(size);
+                    ManagedGpuContext.__curius_stack_warp_begin(size);
                 }
 
-                ManagedGpuContext.__gsharp_stack_warp_region_enter(frame, site);
+                ManagedGpuContext.__curius_stack_warp_region_enter(frame, site);
             }));
 
         Assert.Contains("internal error", ex.Message, StringComparison.Ordinal);
@@ -881,8 +881,8 @@ public class ManagedStackRunnerTests
         var ex = Assert.Throws<InvalidOperationException>(() =>
             RunWarp(1, 2, "Test.ActiveMaskOutside", _ =>
             {
-                ManagedGpuContext.__gsharp_stack_warp_begin(2);
-                ManagedGpuContext.__gsharp_stack_warp_active_mask(0, 1, "Test(1,1)");
+                ManagedGpuContext.__curius_stack_warp_begin(2);
+                ManagedGpuContext.__curius_stack_warp_active_mask(0, 1, "Test(1,1)");
             }));
 
         Assert.Contains("internal error", ex.Message, StringComparison.Ordinal);
@@ -905,16 +905,16 @@ public class ManagedStackRunnerTests
                 switch (call)
                 {
                     case "enter":
-                        ManagedGpuContext.__gsharp_stack_warp_region_enter(0, 0);
+                        ManagedGpuContext.__curius_stack_warp_region_enter(0, 0);
                         break;
                     case "leave":
-                        ManagedGpuContext.__gsharp_stack_warp_region_leave(0, 0);
+                        ManagedGpuContext.__curius_stack_warp_region_leave(0, 0);
                         break;
                     case "reconverge":
-                        ManagedGpuContext.__gsharp_stack_warp_reconverge(0, 0, "Test(1,1)");
+                        ManagedGpuContext.__curius_stack_warp_reconverge(0, 0, "Test(1,1)");
                         break;
                     default:
-                        ManagedGpuContext.__gsharp_stack_warp_active_mask(0, 0, "Test(1,1)");
+                        ManagedGpuContext.__curius_stack_warp_active_mask(0, 0, "Test(1,1)");
                         break;
                 }
             }));
@@ -927,7 +927,7 @@ public class ManagedStackRunnerTests
     [Scenario(TestScenario.SadPath)]
     public void StackWarpBegin_OutsideALaunch_ThrowsInvalidOperation()
     {
-        Assert.Throws<InvalidOperationException>(() => ManagedGpuContext.__gsharp_stack_warp_begin(2));
+        Assert.Throws<InvalidOperationException>(() => ManagedGpuContext.__curius_stack_warp_begin(2));
     }
 
     [Fact]
@@ -947,8 +947,8 @@ public class ManagedStackRunnerTests
             ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.CoopPhases",
                 reachesWarpCollective: false, cooperative: true, _ =>
                 {
-                    ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
-                    ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+                    ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
+                    ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
                 });
         }
 
@@ -1030,21 +1030,21 @@ public class ManagedStackRunnerTests
         var output = new int[threads];
         RunWarp(1, (uint)threads, "Test.MixedCollectives", tid =>
         {
-            ManagedGpuContext.__gsharp_stack_warp_begin(5);
+            ManagedGpuContext.__curius_stack_warp_begin(5);
             int lane = (int)tid & 31;
             int v = (int)tid * 3 + 1;
             if (lane < 16)
             {
-                v += ManagedGpuContext.__gsharp_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0x0000FFFFu, v, 1);
+                v += ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync(0, 0, "Test(1,1)", 0x0000FFFFu, v, 1);
             }
             else
             {
-                v ^= (int)ManagedGpuContext.__gsharp_stack_warp_ballot_sync(0, 1, "Test(2,1)", 0xFFFF0000u,
+                v ^= (int)ManagedGpuContext.__curius_stack_warp_ballot_sync(0, 1, "Test(2,1)", 0xFFFF0000u,
                     (v & 2) != 0);
             }
 
-            ManagedGpuContext.__gsharp_stack_warp_syncwarp(0, 2, "Test(3,1)");
-            v += ManagedGpuContext.__gsharp_stack_warp_reduce_add_sync(0, 3, "Test(4,1)", 0xFFFFFFFFu, v);
+            ManagedGpuContext.__curius_stack_warp_syncwarp(0, 2, "Test(3,1)");
+            v += ManagedGpuContext.__curius_stack_warp_reduce_add_sync(0, 3, "Test(4,1)", 0xFFFFFFFFu, v);
             output[tid] = v;
         });
         return output;
@@ -1151,7 +1151,7 @@ public class ManagedStackRunnerTests
                 {
                     int local = ManagedGpuContext.ThreadIdxX;
                     scratch[local] = local;
-                    ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                    ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                     output[local] = scratch[3 - local];
                 });
             }

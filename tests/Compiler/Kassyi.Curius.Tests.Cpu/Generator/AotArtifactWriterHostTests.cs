@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Naming;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Naming;
 using Microsoft.CodeAnalysis;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 [Category(TestCategory.Compiler)]
 public class AotArtifactWriterHostTests
@@ -81,7 +81,7 @@ public class AotArtifactWriterHostTests
             default,
             partitionJson: PartitionV1
         );
-        var partitionPath = Path.Combine(directory.Path, "Kassyi.GSharp.Kernels_TestModule.partition.json");
+        var partitionPath = Path.Combine(directory.Path, "Kassyi.Curius.Kernels_TestModule.partition.json");
         Assert.True(File.Exists(partitionPath));
         File.SetLastWriteTimeUtc(partitionPath, OldTime);
 
@@ -110,16 +110,16 @@ public class AotArtifactWriterHostTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public void Write_SplitCpuModule_WritesHeaderUnitsGsymFilesAndBLineManifest()
+    public void Write_SplitCpuModule_WritesHeaderUnitsCsymFilesAndBLineManifest()
     {
         using var directory = new TemporaryDirectory();
         var files = CreateSplitFiles(
             "TestModule",
-            "// header __gsharp_fn_Test__Helper__\n",
-            ["// unit 0 __gsharp_k_Test__K0__\n", "// unit 1 __gsharp_k_Test__K1__\n"]);
+            "// header __curius_fn_Test__Helper__\n",
+            ["// unit 0 __curius_k_Test__K0__\n", "// unit 1 __curius_k_Test__K1__\n"]);
         var errorSites = new[]
         {
-            new GSharpNameEncoding.SymbolErrorSiteRecord(
+            new CuriusNameEncoding.SymbolErrorSiteRecord(
                 42u, "Kernels.cu.cs", 10, 4, "Test.K0", "Divided by zero.")
         };
 
@@ -130,21 +130,21 @@ public class AotArtifactWriterHostTests
             default,
             errorSites: errorSites);
 
-        var headerPath = Path.Combine(directory.Path, "Kassyi.GSharp.Kernels_TestModule.g.hpp");
+        var headerPath = Path.Combine(directory.Path, "Kassyi.Curius.Kernels_TestModule.g.hpp");
         Assert.True(File.Exists(headerPath));
-        Assert.Contains("\"error_site\"", File.ReadAllText(headerPath + ".gsym.json"), StringComparison.Ordinal);
+        Assert.Contains("\"error_site\"", File.ReadAllText(headerPath + ".csym.json"), StringComparison.Ordinal);
 
-        string[] unitNames = ["Kassyi.GSharp.Kernels_TestModule.g.cpp", "Kassyi.GSharp.Kernels_TestModule.1.g.cpp"];
+        string[] unitNames = ["Kassyi.Curius.Kernels_TestModule.g.cpp", "Kassyi.Curius.Kernels_TestModule.1.g.cpp"];
         foreach (var unitName in unitNames)
         {
             var unitPath = Path.Combine(directory.Path, unitName);
             Assert.True(File.Exists(unitPath));
             var lines = File.ReadAllLines(unitPath);
-            Assert.True(GSharpNameEncoding.TryReadSymbolHeaderHash(lines[0], out var headerHash));
-            var bodyHash = GSharpNameEncoding.ComputeSourceHash(File.ReadAllText(unitPath));
+            Assert.True(CuriusNameEncoding.TryReadSymbolHeaderHash(lines[0], out var headerHash));
+            var bodyHash = CuriusNameEncoding.ComputeSourceHash(File.ReadAllText(unitPath));
             Assert.Equal(bodyHash, headerHash);
 
-            var unitSymbolPath = unitPath + ".gsym.json";
+            var unitSymbolPath = unitPath + ".csym.json";
             Assert.True(File.Exists(unitSymbolPath));
             Assert.DoesNotContain("\"error_site\"", File.ReadAllText(unitSymbolPath), StringComparison.Ordinal);
         }
@@ -198,11 +198,11 @@ public class AotArtifactWriterHostTests
             default);
 
         Assert.Equal(OldTime, File.GetLastWriteTimeUtc(paths[0])); // header
-        Assert.Equal(OldTime, File.GetLastWriteTimeUtc(paths[1])); // header .gsym.json
+        Assert.Equal(OldTime, File.GetLastWriteTimeUtc(paths[1])); // header .csym.json
         Assert.Equal(OldTime, File.GetLastWriteTimeUtc(paths[2])); // unit 0
-        Assert.Equal(OldTime, File.GetLastWriteTimeUtc(paths[3])); // unit 0 .gsym.json
+        Assert.Equal(OldTime, File.GetLastWriteTimeUtc(paths[3])); // unit 0 .csym.json
         Assert.True(File.GetLastWriteTimeUtc(paths[4]) > OldTime); // unit 1
-        Assert.True(File.GetLastWriteTimeUtc(paths[5]) > OldTime); // unit 1 .gsym.json
+        Assert.True(File.GetLastWriteTimeUtc(paths[5]) > OldTime); // unit 1 .csym.json
         Assert.Equal(OldTime, File.GetLastWriteTimeUtc(paths[6])); // manifest
     }
 
@@ -221,20 +221,20 @@ public class AotArtifactWriterHostTests
             splitFiles,
             default);
 
-        var headerPath = Path.Combine(directory.Path, "Kassyi.GSharp.Kernels_TestModule.g.hpp");
-        var unit1Path = Path.Combine(directory.Path, "Kassyi.GSharp.Kernels_TestModule.1.g.cpp");
+        var headerPath = Path.Combine(directory.Path, "Kassyi.Curius.Kernels_TestModule.g.hpp");
+        var unit1Path = Path.Combine(directory.Path, "Kassyi.Curius.Kernels_TestModule.1.g.cpp");
         Assert.True(File.Exists(headerPath));
-        Assert.True(File.Exists(headerPath + ".gsym.json"));
+        Assert.True(File.Exists(headerPath + ".csym.json"));
         Assert.True(File.Exists(unit1Path));
 
         Write(directory.Path, "// single unit v2\n");
 
         Assert.False(File.Exists(headerPath));
-        Assert.False(File.Exists(headerPath + ".gsym.json"));
+        Assert.False(File.Exists(headerPath + ".csym.json"));
         Assert.False(File.Exists(unit1Path));
-        Assert.False(File.Exists(unit1Path + ".gsym.json"));
+        Assert.False(File.Exists(unit1Path + ".csym.json"));
         Assert.Equal(
-            ["Kassyi.GSharp.Kernels_TestModule.g.cpp"],
+            ["Kassyi.Curius.Kernels_TestModule.g.cpp"],
             File.ReadAllLines(Path.Combine(directory.Path, AotArtifactWriter.ManifestFileName)));
     }
 
@@ -245,9 +245,9 @@ public class AotArtifactWriterHostTests
         using var directory = new TemporaryDirectory();
         Directory.CreateDirectory(directory.Path);
         var manifestPath = Path.Combine(directory.Path, AotArtifactWriter.ManifestFileName);
-        const string OldManifest = "Kassyi.GSharp.Kernels_Old.g.cpp\n";
+        const string OldManifest = "Kassyi.Curius.Kernels_Old.g.cpp\n";
         File.WriteAllText(manifestPath, OldManifest);
-        var unit1Path = Path.Combine(directory.Path, "Kassyi.GSharp.Kernels_TestModule.1.g.cpp");
+        var unit1Path = Path.Combine(directory.Path, "Kassyi.Curius.Kernels_TestModule.1.g.cpp");
         Directory.CreateDirectory(unit1Path);
 
         var files = CreateSplitFiles(
@@ -262,7 +262,7 @@ public class AotArtifactWriterHostTests
             files,
             diagnostics.Add);
 
-        var failure = Assert.Single(diagnostics, static d => d.Id == GSharpDiagnostics.AotArtifactWriteFailed.Id);
+        var failure = Assert.Single(diagnostics, static d => d.Id == CuriusDiagnostics.AotArtifactWriteFailed.Id);
         Assert.Contains(unit1Path, failure.GetMessage(), StringComparison.Ordinal);
         Assert.Equal(OldManifest, File.ReadAllText(manifestPath));
     }
@@ -303,9 +303,9 @@ public class AotArtifactWriterHostTests
 
         for (var i = 1; i < 8; i++)
         {
-            var unitPath = Path.Combine(directory.Path, $"Kassyi.GSharp.Kernels_TestModule.{i}.g.cpp");
+            var unitPath = Path.Combine(directory.Path, $"Kassyi.Curius.Kernels_TestModule.{i}.g.cpp");
             Assert.True(File.Exists(unitPath));
-            Assert.True(File.Exists(unitPath + ".gsym.json"));
+            Assert.True(File.Exists(unitPath + ".csym.json"));
         }
 
         var bodies3 = Enumerable.Range(0, 3).Select(i => $"// unit {i} v2\n").ToArray();
@@ -316,22 +316,22 @@ public class AotArtifactWriterHostTests
             files3,
             default);
 
-        Assert.True(File.Exists(Path.Combine(directory.Path, "Kassyi.GSharp.Kernels_TestModule.g.hpp")));
-        Assert.True(File.Exists(Path.Combine(directory.Path, "Kassyi.GSharp.Kernels_TestModule.g.cpp")));
-        Assert.True(File.Exists(Path.Combine(directory.Path, "Kassyi.GSharp.Kernels_TestModule.1.g.cpp")));
-        Assert.True(File.Exists(Path.Combine(directory.Path, "Kassyi.GSharp.Kernels_TestModule.2.g.cpp")));
+        Assert.True(File.Exists(Path.Combine(directory.Path, "Kassyi.Curius.Kernels_TestModule.g.hpp")));
+        Assert.True(File.Exists(Path.Combine(directory.Path, "Kassyi.Curius.Kernels_TestModule.g.cpp")));
+        Assert.True(File.Exists(Path.Combine(directory.Path, "Kassyi.Curius.Kernels_TestModule.1.g.cpp")));
+        Assert.True(File.Exists(Path.Combine(directory.Path, "Kassyi.Curius.Kernels_TestModule.2.g.cpp")));
         for (var i = 3; i < 8; i++)
         {
-            var orphanUnit = Path.Combine(directory.Path, $"Kassyi.GSharp.Kernels_TestModule.{i}.g.cpp");
+            var orphanUnit = Path.Combine(directory.Path, $"Kassyi.Curius.Kernels_TestModule.{i}.g.cpp");
             Assert.False(File.Exists(orphanUnit));
-            Assert.False(File.Exists(orphanUnit + ".gsym.json"));
+            Assert.False(File.Exists(orphanUnit + ".csym.json"));
         }
 
         Assert.Equal(
             [
-                "Kassyi.GSharp.Kernels_TestModule.g.cpp",
-                "Kassyi.GSharp.Kernels_TestModule.1.g.cpp",
-                "Kassyi.GSharp.Kernels_TestModule.2.g.cpp"
+                "Kassyi.Curius.Kernels_TestModule.g.cpp",
+                "Kassyi.Curius.Kernels_TestModule.1.g.cpp",
+                "Kassyi.Curius.Kernels_TestModule.2.g.cpp"
             ],
             File.ReadAllLines(Path.Combine(directory.Path, AotArtifactWriter.ManifestFileName)));
     }
@@ -349,7 +349,7 @@ public class AotArtifactWriterHostTests
             default,
             partitionJson: "{\"B\":2}\n");
 
-        var partitionPath = Path.Combine(directory.Path, "Kassyi.GSharp.Kernels_TestModule.partition.json");
+        var partitionPath = Path.Combine(directory.Path, "Kassyi.Curius.Kernels_TestModule.partition.json");
         Assert.True(File.Exists(partitionPath));
 
         AotArtifactWriter.WriteEmptyManifest(
@@ -363,7 +363,7 @@ public class AotArtifactWriterHostTests
 
     private static NativeModuleFiles CreateSplitFiles(string moduleName, string headerBody, string[] unitBodies)
     {
-        var stem = "Kassyi.GSharp.Kernels_" + moduleName;
+        var stem = "Kassyi.Curius.Kernels_" + moduleName;
         var header = new NativeModuleFile(stem + ".g.hpp", headerBody, IncludeErrorSites: true);
         var units = System.Collections.Immutable.ImmutableArray.CreateBuilder<NativeModuleFile>(unitBodies.Length);
         for (var i = 0; i < unitBodies.Length; i++)
@@ -388,11 +388,11 @@ public class AotArtifactWriterHostTests
         string[] paths =
         [
             Path.Combine(directory, headerName),
-            Path.Combine(directory, headerName + ".gsym.json"),
+            Path.Combine(directory, headerName + ".csym.json"),
             Path.Combine(directory, files.Units[0].FileName),
-            Path.Combine(directory, files.Units[0].FileName + ".gsym.json"),
+            Path.Combine(directory, files.Units[0].FileName + ".csym.json"),
             Path.Combine(directory, files.Units[1].FileName),
-            Path.Combine(directory, files.Units[1].FileName + ".gsym.json"),
+            Path.Combine(directory, files.Units[1].FileName + ".csym.json"),
             Path.Combine(directory, AotArtifactWriter.ManifestFileName)
         ];
         foreach (var path in paths)
@@ -419,10 +419,10 @@ public class AotArtifactWriterHostTests
     private static ArtifactPaths WriteAndAge(string directory, string body)
     {
         Write(directory, body);
-        var source = Path.Combine(directory, "Kassyi.GSharp.Kernels_TestModule.g.cpp");
+        var source = Path.Combine(directory, "Kassyi.Curius.Kernels_TestModule.g.cpp");
         var artifacts = new ArtifactPaths(
             source,
-            source + ".gsym.json",
+            source + ".csym.json",
             Path.Combine(directory, AotArtifactWriter.ManifestFileName)
         );
         File.SetLastWriteTimeUtc(artifacts.Source, OldTime);

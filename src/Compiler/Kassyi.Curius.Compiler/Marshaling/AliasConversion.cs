@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// A converted element type among the arguments that a launcher compares for overlaps (<see cref="LaunchAliasPlan"/>):

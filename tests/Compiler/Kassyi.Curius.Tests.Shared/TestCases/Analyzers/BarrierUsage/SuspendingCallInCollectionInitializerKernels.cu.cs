@@ -1,7 +1,7 @@
 using System.Collections;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public struct SplitBag : IEnumerable
 {
@@ -72,7 +72,7 @@ public static partial class SuspendingCallInCollectionInitializerKernels
             memberCreation.Inner.Sum + constant.Sum;
     }
 
-    // GSH0062: C# evaluates another value or calls Add or a constructor before the call, which the CPU paths would
+    // CURI0062: C# evaluates another value or calls Add or a constructor before the call, which the CPU paths would
     // run first
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]

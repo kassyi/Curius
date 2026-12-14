@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Writes the branch of a launcher that runs the kernel's own C# method under <c>KernelExecution.CSharp</c> of the
@@ -7,19 +7,19 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// </summary>
 internal static class CSharpExecutionEmitter
 {
-    private const string GpuExecutionType = "global::Kassyi.GSharp.Runtime.GpuExecution";
-    private const string KernelExecutionType = "global::Kassyi.GSharp.Runtime.KernelExecution";
-    private const string RunnerType = "global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner";
-    private const string StackRunnerType = "global::Kassyi.GSharp.Runtime.Aot.ManagedStackRunner";
-    private const string ThreadParameter = GSharpInternalNames.Launcher.CSharpThread;
-    private const string AutoResult = GSharpInternalNames.ReturnValue.Buffer;
-    private const string Result = GSharpInternalNames.Launcher.CSharpResult;
+    private const string GpuExecutionType = "global::Kassyi.Curius.Runtime.GpuExecution";
+    private const string KernelExecutionType = "global::Kassyi.Curius.Runtime.KernelExecution";
+    private const string RunnerType = "global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner";
+    private const string StackRunnerType = "global::Kassyi.Curius.Runtime.Aot.ManagedStackRunner";
+    private const string ThreadParameter = CuriusInternalNames.Launcher.CSharpThread;
+    private const string AutoResult = CuriusInternalNames.ReturnValue.Buffer;
+    private const string Result = CuriusInternalNames.Launcher.CSharpResult;
     private const string MemoryMarshalType = "global::System.Runtime.InteropServices.MemoryMarshal";
     private const string LaunchDimensions = "gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ";
 
     // if (GpuExecution.Current == KernelExecution.CSharp)
     // { <copies>; [try {] <pins> { CSharpKernelRunner.Run(<launch>, <call>); } [} finally { <copies back> }]
-    //   return [__gsharp_auto_result]; }
+    //   return [__curius_auto_result]; }
     // or, when the kernel cannot run as C#, no branch but the one call:
     // CSharpKernelRunner.ThrowIfCSharp("<kernel>", "<reason>");
     /// <summary>Writes the C# execution branch of <paramref name="plan"/>.</summary>
@@ -53,7 +53,7 @@ internal static class CSharpExecutionEmitter
 
     /// <summary>
     /// Writes the run of <paramref name="plan"/> and the return that ends it: the body of <see cref="WriteBranch"/>,
-    /// which the managed fallback of a kernel that names a file-local type writes in the branch of its own (GSH0119).
+    /// which the managed fallback of a kernel that names a file-local type writes in the branch of its own (CURI0119).
     /// The plan of a kernel that cannot run as C# has no body (<see cref="WriteBranch"/> throws for it in one call).
     /// </summary>
     /// <param name="writer">The writer.</param>
@@ -99,7 +99,7 @@ internal static class CSharpExecutionEmitter
             _ when !ranges.IsEmpty =>
                 $"{StackRunnerType}.Run({LaunchDimensions}, sharedMemBytes, {kernelNameLiteral}, " +
                 $"{(reachesWarpCollective ? "true" : "false")}, {(isCooperative ? "true" : "false")}, " +
-                GSharpInternalNames.RaceAccess.Ranges,
+                CuriusInternalNames.RaceAccess.Ranges,
             (_, true) =>
                 $"{StackRunnerType}.Run({LaunchDimensions}, sharedMemBytes, {kernelNameLiteral}, " +
                 $"{(reachesWarpCollective ? "true" : "false")}, true",
@@ -111,8 +111,8 @@ internal static class CSharpExecutionEmitter
         WritePinnedRun(writer, plan, call, ranges);
     }
 
-    // [<return type>[] __gsharp_csharp_result = __gsharp_auto_result;]
-    // <type> __gsharp_csharp_arg_<n> = <parameter>;   (value, in)
+    // [<return type>[] __curius_csharp_result = __curius_auto_result;]
+    // <type> __curius_csharp_arg_<n> = <parameter>;   (value, in)
     // [WHY] The lambda captures only locals of the branch: a captured local of the whole launcher (the auto result)
     // would make C# allocate the closure when the launcher starts, on every path
     private static void WriteCopies(SourceWriter writer, in CSharpExecutionPlan plan)
@@ -127,9 +127,9 @@ internal static class CSharpExecutionEmitter
         }
     }
 
-    // fixed (<element>* __gsharp_csharp_pin_<n> = &ArrayPinning.GetPinnableReference(<span>)) ...
-    // fixed (<type>* __gsharp_csharp_pin_<n> = &<ref or out parameter>) ... {
-    //   <element>* __gsharp_csharp_arg_<n> = <pin>; [int __gsharp_csharp_len_<n> = <span>.Length;] ... <run> }
+    // fixed (<element>* __curius_csharp_pin_<n> = &ArrayPinning.GetPinnableReference(<span>)) ...
+    // fixed (<type>* __curius_csharp_pin_<n> = &<ref or out parameter>) ... {
+    //   <element>* __curius_csharp_arg_<n> = <pin>; [int __curius_csharp_len_<n> = <span>.Length;] ... <run> }
     // [WHY] A lambda can capture neither a span nor a fixed local; it captures a copy of the pointer, which stays valid
     // while the caller waits in the fixed statement for the run to end. The pinned reference is null only for a span
     // over no array, so a span over an empty array stays one (fixed (T* p = <span>) would make it default)
@@ -177,8 +177,8 @@ internal static class CSharpExecutionEmitter
         }
     }
 
-    // <runnerCall>, __gsharp_csharp_thread =>
-    //     [__gsharp_csharp_result[__gsharp_csharp_thread] = ]<kernel>(<arguments>));
+    // <runnerCall>, __curius_csharp_thread =>
+    //     [__curius_csharp_result[__curius_csharp_thread] = ]<kernel>(<arguments>));
     private static void WriteRun(SourceWriter writer, in CSharpExecutionPlan plan, string runnerCall)
     {
         writer.Append($"{runnerCall}, {ThreadParameter} => ");

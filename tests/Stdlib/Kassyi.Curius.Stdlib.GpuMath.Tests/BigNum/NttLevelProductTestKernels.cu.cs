@@ -1,9 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // [WHY] This file stays out of Kernels/: the generator snapshot of a kernel file there compiles the other kernel files
 // of its folder in an assembly that cannot see the internal device functions of GpuMath, which this file calls

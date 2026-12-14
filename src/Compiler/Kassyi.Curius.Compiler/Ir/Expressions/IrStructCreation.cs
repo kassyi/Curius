@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>
 /// The creation of a struct value, <c>new S(args) { F = v }</c>; the member assignments target the value being built

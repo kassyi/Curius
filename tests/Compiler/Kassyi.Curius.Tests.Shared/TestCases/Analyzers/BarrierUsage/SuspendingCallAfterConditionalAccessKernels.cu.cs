@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public struct SuspendingAccessHolder
 {
@@ -43,7 +43,7 @@ public static partial class SuspendingCallAfterConditionalAccessKernels
     {
         int[]? src = mode == 0 ? null : a;
         int e = 0;
-        // GSH0062: the index is evaluated only for a non-null receiver
+        // CURI0062: the index is evaluated only for a non-null receiver
         int? v = src?[Step(ref e)];
         dst[ThreadIndex.X] = (v ?? -1) + e;
     }
@@ -54,7 +54,7 @@ public static partial class SuspendingCallAfterConditionalAccessKernels
     {
         int[]? target = mode == 0 ? null : dst;
         int e = 0;
-        // GSH0062: the right side, and the index, are evaluated only for a non-null receiver
+        // CURI0062: the right side, and the index, are evaluated only for a non-null receiver
         target?[ThreadIndex.X] = 7 + Step(ref e);
         target?[Step(ref e)] += 1;
     }
@@ -65,7 +65,7 @@ public static partial class SuspendingCallAfterConditionalAccessKernels
     {
         SuspendingAccessHolder? holder = mode == 0 ? null : new SuspendingAccessHolder { Data = a };
         int e = 0;
-        // GSH0062: the inner access is after the outer '?.' as well
+        // CURI0062: the inner access is after the outer '?.' as well
         int? first = holder?.Data?[Step(ref e)];
         dst[ThreadIndex.X] = (first ?? -1) + e;
     }
@@ -76,7 +76,7 @@ public static partial class SuspendingCallAfterConditionalAccessKernels
     {
         int[]? src = mode == 0 ? null : a;
         int e = 0;
-        // GSH0062 twice: after '?.' inside '?:', and as the right operand of '??'
+        // CURI0062 twice: after '?.' inside '?:', and as the right operand of '??'
         int v = mode == 2 ? (src?[Step(ref e)] ?? -1) : (src?[0] ?? Step(ref e));
         dst[ThreadIndex.X] = v + e;
     }

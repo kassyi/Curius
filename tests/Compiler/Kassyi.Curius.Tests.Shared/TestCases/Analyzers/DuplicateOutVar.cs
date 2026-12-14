@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public static class SYN03_DuplicateOutVarCase
 {
@@ -12,7 +12,7 @@ public static class SYN03_DuplicateOutVarCase
     }
 
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void KernelWithDuplicateOutVar(int[] data)
     {
         int val = 10;

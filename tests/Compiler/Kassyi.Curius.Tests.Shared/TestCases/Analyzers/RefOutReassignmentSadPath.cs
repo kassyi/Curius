@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public struct TestStructGEN17
 {
@@ -10,7 +10,7 @@ public struct TestStructGEN17
 public static partial class GEN17_RefOutReassignmentSadPathCase
 {
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void KernelWithRefParamReassignment(ref TestStructGEN17 structRef, out int successFlag)
     {
         // Invalid reassignment of ref struct parameter itself in C# / GPU context

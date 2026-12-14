@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// The outcome of <see cref="CooperativeBlockSize.Choose"/>.

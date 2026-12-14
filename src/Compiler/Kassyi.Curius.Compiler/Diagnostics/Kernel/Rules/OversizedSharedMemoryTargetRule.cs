@@ -1,15 +1,15 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Reports a warning (GSH0116) when a kernel enables <c>[GpuKernel(AllowOversizedSharedMemory = true)]</c> but no
-/// GPU of <c>GSharpTargetArchitectures</c> has an oversized shared memory configuration.
+/// Reports a warning (CURI0116) when a kernel enables <c>[GpuKernel(AllowOversizedSharedMemory = true)]</c> but no
+/// GPU of <c>CuriusTargetArchitectures</c> has an oversized shared memory configuration.
 /// </summary>
 internal sealed class OversizedSharedMemoryTargetRule : ISyntaxValidationRule<MethodDeclarationSyntax>
 {
     public static readonly OversizedSharedMemoryTargetRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
-        GSharpDiagnostics.OversizedSharedMemoryHasNoTarget);
+        CuriusDiagnostics.OversizedSharedMemoryHasNoTarget);
 
     private OversizedSharedMemoryTargetRule()
     {
@@ -34,7 +34,7 @@ internal sealed class OversizedSharedMemoryTargetRule : ISyntaxValidationRule<Me
                 .Select(static a => a.Name)
                 .ToArray());
         context.ReportDiagnostic(
-            GSharpDiagnostics.OversizedSharedMemoryHasNoTarget,
+            CuriusDiagnostics.OversizedSharedMemoryHasNoTarget,
             argument,
             KernelHostNames.GetMessageName(method),
             architectures);

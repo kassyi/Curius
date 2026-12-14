@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Disposing a <see cref="GpuWorkspace"/> gives its device memory back to the driver (#659).
@@ -116,7 +116,7 @@ public sealed class GpuWorkspaceReleaseTests : IDisposable
     private static (GpuMemoryStatistics BeforeUse, GpuMemoryStatistics AfterUse, GpuMemoryStatistics AfterDispose)
         RunWorkspace(Func<GpuWorkspace, IDisposable?> use)
     {
-        var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var beforeUse = workspace.GetMemoryStatistics();
         using var held = use(workspace);
         var afterUse = workspace.GetMemoryStatistics();

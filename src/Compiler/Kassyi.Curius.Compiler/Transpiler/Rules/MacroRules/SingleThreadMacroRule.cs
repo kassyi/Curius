@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
 
 /// <summary>
 /// Transpiles <c>Gpu.SingleThread</c> blocks by wrapping them in the guard of <see cref="SingleThreadGuard"/>: only the
@@ -6,8 +6,8 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
 /// </summary>
 /// <remarks>
 /// A <c>return</c> of the body leaves the body, as in C# (#693): when the body has one (not in a lambda or local function
-/// of the body), the label <c>__gsharp_st_end_&lt;n&gt;</c> follows the guard, and each such <c>return</c> becomes
-/// <c>goto __gsharp_st_end_&lt;n&gt;;</c> (<see cref="ReturnStatementTranspilers.TranspileReturnStatement"/>).
+/// of the body), the label <c>__curius_st_end_&lt;n&gt;</c> follows the guard, and each such <c>return</c> becomes
+/// <c>goto __curius_st_end_&lt;n&gt;;</c> (<see cref="ReturnStatementTranspilers.TranspileReturnStatement"/>).
 /// </remarks>
 internal sealed class SingleThreadMacroRule : IMacroTranspilerRule
 {
@@ -37,7 +37,7 @@ internal sealed class SingleThreadMacroRule : IMacroTranspilerRule
         context.Emitter.Writer.AppendLine();
 
         string? endLabel = SyncGridBody.ContainsBodyReturn(lambdaExpr.Body)
-            ? $"{GSharpInternalNames.Lowering.SingleThreadEndLabelPrefix}{context.Emitter.SingleThreadBodyCounter++}"
+            ? $"{CuriusInternalNames.Lowering.SingleThreadEndLabelPrefix}{context.Emitter.SingleThreadBodyCounter++}"
             : null;
         var outerLabel = context.Emitter.SingleThreadEndLabel;
         var outerDepth = context.Emitter.SingleThreadCallableDepth;

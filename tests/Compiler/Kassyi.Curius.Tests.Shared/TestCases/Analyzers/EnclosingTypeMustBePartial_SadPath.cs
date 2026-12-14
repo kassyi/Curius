@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
 public class OuterNonPartialClass
 {
@@ -25,7 +25,7 @@ public record OuterNonPartialRecord
     }
 }
 
-// A struct that holds device functions is reopened like a class (its managed version is written there): GSH0036
+// A struct that holds device functions is reopened like a class (its managed version is written there): CURI0036
 public struct DeviceOnlyStruct
 {
     [GpuDeviceFunction]

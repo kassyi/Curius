@@ -15,17 +15,17 @@ struct System_Nullable {
 // The scope of a C# using: disposes the resource when control leaves the enclosing block (end, return, break, continue,
 // goto). Guards of one block are destroyed in reverse order, as C# disposes nested usings.
 template <typename T>
-struct __gsharp_using_scope {
+struct __curius_using_scope {
     T& resource;
-    __device__ inline ~__gsharp_using_scope() { resource.__gsharp_dispose(); }
-    // Called by a failed check inside the scope (__gsharp_trap_unwind), where the thread ends without the destructor
-    __device__ inline void __gsharp_unwind() { resource.__gsharp_dispose(); }
+    __device__ inline ~__curius_using_scope() { resource.__curius_dispose(); }
+    // Called by a failed check inside the scope (__curius_trap_unwind), where the thread ends without the destructor
+    __device__ inline void __curius_unwind() { resource.__curius_dispose(); }
 };
 
-template <class T> __device__ __host__ inline const T* __gsharp_temp_address(const T& v) { return &v; }
+template <class T> __device__ __host__ inline const T* __curius_temp_address(const T& v) { return &v; }
 // Only prvalues reach this helper (planned by ReceiverPlanner); the temporary lives until the end of the full
-// expression, unlike __gsharp_temp_address which binds a const reference that must not be written.
-template <class T> __device__ __host__ inline T* __gsharp_temp_mutable_address(T&& v) { return &v; }
+// expression, unlike __curius_temp_address which binds a const reference that must not be written.
+template <class T> __device__ __host__ inline T* __curius_temp_mutable_address(T&& v) { return &v; }
 
-// T as a single name, so that __gsharp_type<unsigned char>() and __gsharp_type<int*>() are valid functional casts
-template <class T> using __gsharp_type = T;
+// T as a single name, so that __curius_type<unsigned char>() and __curius_type<int*>() are valid functional casts
+template <class T> using __curius_type = T;

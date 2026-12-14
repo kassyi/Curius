@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 namespace HolderTest
 {
     // A [CudaImport] method in the kernel class of CudaFunctionHolder.cu.cs: the kernel part and the [CudaImport] part

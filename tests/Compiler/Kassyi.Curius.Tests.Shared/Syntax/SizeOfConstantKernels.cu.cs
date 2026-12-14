@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>An enum with a one-byte underlying type: its <c>sizeof</c> is the size of the underlying type.</summary>
 public enum SizeOfSmallEnum : byte

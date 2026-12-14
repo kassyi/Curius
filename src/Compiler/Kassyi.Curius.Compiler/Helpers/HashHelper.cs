@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Hashing;
+using Kassyi.Curius.Hashing;
 
-namespace Kassyi.GSharp.Compiler.Helpers;
+namespace Kassyi.Curius.Compiler.Helpers;
 
 internal static class HashHelper
 {

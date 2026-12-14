@@ -1,6 +1,6 @@
 ---
-title: "CpuKernelLoader Class (G#)"
-site: "G# Documentation"
+title: "CpuKernelLoader Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Loads AOT-compiled native CPU kernel libraries, verifies digital signatures, and manages managed execution fallbacks."
@@ -10,8 +10,8 @@ description: "Loads AOT-compiled native CPU kernel libraries, verifies digital s
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime.Aot`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime.Aot`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Loads AOT-compiled native CPU kernel libraries, manages function pointer/delegate caching, and controls fallback to pure C# managed execution.
 
@@ -42,7 +42,7 @@ are not for user code.
 | [LoadAotKernelPtr(string, string)](#loadaotkernelptrstring-string) | Loads an AOT-compiled native CPU library and returns a raw function pointer. |
 | [LoadAotKernel\<TDelegate\>(string, string)](#loadaotkerneltdelegatestring-string) | Loads an AOT-compiled native CPU library and returns a strongly-typed delegate. |
 | [Shutdown()](#shutdown) | Unloads all cached CPU modules and clears the in-memory delegate cache. |
-| [RegisterErrorSites(string, ReadOnlySpan\<GSharpErrorSite\>)](#registererrorsitesstring-readonlyspangsharperrorsite) | Registers the error site table of a native CPU library. |
+| [RegisterErrorSites(string, ReadOnlySpan\<CuriusErrorSite\>)](#registererrorsitesstring-readonlyspancuriuserrorsite) | Registers the error site table of a native CPU library. |
 | [ThrowIfNativeError(string)](#throwifnativeerrorstring) | Throws the managed exception for the error that a native CPU library recorded, if any. |
 
 ## ShouldUseManagedExecution(string)
@@ -128,14 +128,14 @@ Unloads all cached CPU modules and clears the in-memory cache to reclaim memory.
 public static void Shutdown();
 ```
 
-<a id="registererrorsitesstring-readonlyspangsharperrorsite"></a>
+<a id="registererrorsitesstring-readonlyspancuriuserrorsite"></a>
 
-## RegisterErrorSites(string, ReadOnlySpan\<GSharpErrorSite\>)
+## RegisterErrorSites(string, ReadOnlySpan\<CuriusErrorSite\>)
 
 Registers the error site table of a native CPU library, so that an error the library records can be reported with its source location. The generated launchers call it; user code does not need to.
 
 ```csharp
-public static void RegisterErrorSites(string dllPath, ReadOnlySpan<GSharpErrorSite> sites);
+public static void RegisterErrorSites(string dllPath, ReadOnlySpan<CuriusErrorSite> sites);
 ```
 
 #### Parameters
@@ -143,7 +143,7 @@ public static void RegisterErrorSites(string dllPath, ReadOnlySpan<GSharpErrorSi
 `dllPath` _string_<br>
 The file path to the native dynamic library.
 
-`sites` _ReadOnlySpan\<GSharpErrorSite\>_<br>
+`sites` _ReadOnlySpan\<CuriusErrorSite\>_<br>
 The 1-based error site table.
 
 ## ThrowIfNativeError(string)
@@ -164,12 +164,12 @@ The file path to the native dynamic library.
 ### Controlling Managed CPU Fallback Execution
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
 
 // Execution Context: Host (CPU)
 
@@ -190,4 +190,4 @@ using (GpuExecution.Use(KernelExecution.Managed))
 ### BCL API > Host Runtime
 
 - [Host Runtime](00_index.md)
-- [GpuKernelLoader Class (G#)](GpuKernelLoader.md)
+- [GpuKernelLoader Class (Curius)](GpuKernelLoader.md)

@@ -1,25 +1,25 @@
 #nullable enable
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Tests.Infrastructure;
+namespace Kassyi.Curius.Tests.Infrastructure;
 
 /// <summary>
-/// Resolves repository files from test code by walking up to <c>Henicos.slnx</c>, so tests never depend on a fixed
+/// Resolves repository files from test code by walking up to <c>Curius.slnx</c>, so tests never depend on a fixed
 /// <c>../</c> depth from the build output or on where their project sits under <c>tests/</c>.
 /// </summary>
 public static class RepositoryPaths
 {
-    private const string RootMarker = "Henicos.slnx";
+    private const string RootMarker = "Curius.slnx";
 
     /// <summary>
-    /// Gets the repository root, the directory that contains <c>Henicos.slnx</c>.
+    /// Gets the repository root, the directory that contains <c>Curius.slnx</c>.
     /// </summary>
     public static string Root { get; } = FindRoot();
 
     /// <summary>
-    /// Gets the directory of the <c>Kassyi.GSharp.Compiler</c> project (<c>src/Compiler/Kassyi.GSharp.Compiler</c>).
+    /// Gets the directory of the <c>Kassyi.Curius.Compiler</c> project (<c>src/Compiler/Kassyi.Curius.Compiler</c>).
     /// </summary>
-    public static string CompilerProject => Combine("src", "Compiler", "Kassyi.GSharp.Compiler");
+    public static string CompilerProject => Combine("src", "Compiler", "Kassyi.Curius.Compiler");
 
     /// <summary>
     /// Combines <paramref name="segments"/> onto <see cref="Root"/>.

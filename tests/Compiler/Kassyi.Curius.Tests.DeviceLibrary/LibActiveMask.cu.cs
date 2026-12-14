@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.DeviceLibrary;
+namespace Kassyi.Curius.Tests.DeviceLibrary;
 
 /// <summary>An exported device function that reads <see cref="Warp.ActiveMask"/>, for a caller in another assembly.</summary>
 public static class LibActiveMask

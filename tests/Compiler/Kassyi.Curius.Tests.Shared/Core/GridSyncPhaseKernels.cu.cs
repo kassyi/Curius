@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Grid syncs on the CPU paths (#664): the launcher of a cooperative kernel runs the grid in phases, each ending when every
@@ -77,7 +77,7 @@ public static partial class GridSyncPhaseKernels
         a[tid] = 2;
     }
 
-    // A grid sync reached through a device function from a kernel that is not cooperative: GSH0030 sees only the body of
+    // A grid sync reached through a device function from a kernel that is not cooperative: CURI0030 sees only the body of
     // the kernel
     [GpuKernel]
     public static void NotCooperativeKernel(int[] a)

@@ -1,11 +1,11 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace GpuMacroCallFormsTest
 {
     public static partial class GpuMacroCallFormKernels
     {
-        // A macro outside a statement (the body of an expression-bodied local function): GSH0003 at the call
+        // A macro outside a statement (the body of an expression-bodied local function): CURI0003 at the call
         [GpuKernel]
         [SkipSnapshotConsistency("Diagnostics case")]
         public static void ExpressionPositionKernel(int[] r)
@@ -28,7 +28,7 @@ namespace GpuMacroCallFormsTest
             SyncBody();
         }
 
-        // A macro body that is a method group: GSH0003 at the body
+        // A macro body that is a method group: CURI0003 at the body
         [GpuKernel]
         [SkipSnapshotConsistency("Diagnostics case")]
         public static void MethodGroupBodyKernel(int[] r)

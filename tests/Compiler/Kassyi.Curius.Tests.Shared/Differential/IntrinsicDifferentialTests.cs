@@ -1,11 +1,11 @@
 #nullable enable
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.IntrinsicDifferentialTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Differential.IntrinsicDifferentialTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests of the <c>Gpu</c> intrinsics that the CPU dialect implements in its prelude and the managed path
@@ -150,7 +150,7 @@ public class IntrinsicDifferentialTests
         oracleIsLaunch: false,
         // The number of a streaming multiprocessor: never negative, and below 1024 (no GPU has that many). Which one a
         // block runs on is up to the GPU, so the paths are not compared with each other.
-        // mutant: src/Compiler/Kassyi.GSharp.Compiler/Resources/Prelude/WarpAndHints.hpp `return 0;` -> `return -1;`
+        // mutant: src/Compiler/Kassyi.Curius.Compiler/Resources/Prelude/WarpAndHints.hpp `return 0;` -> `return -1;`
         // input: every thread
         verify: static (actual, s) =>
         {
@@ -180,9 +180,9 @@ public class IntrinsicDifferentialTests
         // of %clock64; the CPU paths truncate their nanoseconds) and is read inside the two Clock64 readings, so it
         // moves forward, modulo 2^32, by no more than Clock64 does. No bound on the time between the readings: a
         // thread may be stopped for seconds on a busy machine, and the CPU paths count nanoseconds.
-        // mutant: src/Compiler/Kassyi.GSharp.Compiler/Resources/Prelude/ThreadAndMemory.hpp `std::chrono::steady_clock`
-        // -> a counter that counts down (`0ull - ...count()`); `__gsharp_clock` alone counting down
-        // (`(unsigned int)(0ull - __gsharp_clock64())`) fails the Clock check
+        // mutant: src/Compiler/Kassyi.Curius.Compiler/Resources/Prelude/ThreadAndMemory.hpp `std::chrono::steady_clock`
+        // -> a counter that counts down (`0ull - ...count()`); `__curius_clock` alone counting down
+        // (`(unsigned int)(0ull - __curius_clock64())`) fails the Clock check
         // input: every thread
         verify: static (actual, s) =>
         {
@@ -210,10 +210,10 @@ public class IntrinsicDifferentialTests
         });
 
     // Each column agrees with its .NET definition on boundary pairs and random values.
-    // mutant: src/Compiler/Kassyi.GSharp.Compiler/Resources/Prelude/MathAndBitOps.hpp `& 7u` -> `& 3u` in __byte_perm
+    // mutant: src/Compiler/Kassyi.Curius.Compiler/Resources/Prelude/MathAndBitOps.hpp `& 7u` -> `& 3u` in __byte_perm
     // input: selector 0x7654 (the bytes of y). `& 15u` is no mutant on x64, where a shift by 64 or more wraps; the
     // selectors with high bits (0x89AB) are checked against CUDA itself
-    // mutant: src/Core/Kassyi.GSharp.Core/ManagedIntegerIntrinsics.cs AbsDiff(int, int)
+    // mutant: src/Core/Kassyi.Curius.Core/ManagedIntegerIntrinsics.cs AbsDiff(int, int)
     // -> `checked((int)Math.Abs((long)a - b))`
     // input: a = 0x80000000, b = 0x10000 (int.MinValue - 65536, past the int range)
     [SkippableFact]
@@ -224,10 +224,10 @@ public class IntrinsicDifferentialTests
         DifferentialRunner.Run(s_integer32);
 
     // Each column agrees with its .NET definition, including a carry out of the 64-bit sum and a negative product.
-    // mutant: src/Compiler/Kassyi.GSharp.Compiler/Resources/Prelude/MathAndBitOps.hpp __umul64hi
+    // mutant: src/Compiler/Kassyi.Curius.Compiler/Resources/Prelude/MathAndBitOps.hpp __umul64hi
     // `(cross1 >> 32) + (cross2 >> 32)` -> `(cross2 >> 32)`
     // input: row 2 of seed 0, c = ulong.MaxValue, d = ulong.MaxValue - 1
-    // mutant: src/Core/Kassyi.GSharp.Core/ManagedIntegerIntrinsics.cs MultiplyAddWideWithCarry
+    // mutant: src/Core/Kassyi.Curius.Core/ManagedIntegerIntrinsics.cs MultiplyAddWideWithCarry
     // `carryOut |= result < partial ? 1ul : 0ul;` removed
     // input: row 0 of seed 0, a = b = 0, c = ulong.MaxValue, carry-in 1
     [SkippableFact]
@@ -238,7 +238,7 @@ public class IntrinsicDifferentialTests
         DifferentialRunner.Run(s_integer64);
 
     // A cache hint or a fence changes no value.
-    // mutant: src/Compiler/Kassyi.GSharp.Compiler/Resources/Prelude/ThreadAndMemory.hpp __stcg `*address = value;`
+    // mutant: src/Compiler/Kassyi.Curius.Compiler/Resources/Prelude/ThreadAndMemory.hpp __stcg `*address = value;`
     // -> `*address = value + 1;`
     // input: every thread
     [SkippableFact]

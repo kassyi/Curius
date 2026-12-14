@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 // The shadow memory of the race detector (ManagedRaceDetector): for every element of a registered range, the accesses of
 // the current epoch that later accesses must be ordered after. An element of a page is one RaceEntry; what does not fit

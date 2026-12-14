@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>A C# source file to scan for repeated bodies.</summary>
 /// <param name="Path">The path relative to the scanned root, with <c>/</c> separators; it is the first part of a member label.</param>

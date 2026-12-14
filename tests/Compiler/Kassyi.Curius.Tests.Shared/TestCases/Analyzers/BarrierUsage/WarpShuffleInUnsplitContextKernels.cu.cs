@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
-// A warp shuffle where the CPU state machine does not split (GSH0062), and where it does (no diagnostic)
+// A warp shuffle where the CPU state machine does not split (CURI0062), and where it does (no diagnostic)
 public static partial class WarpShuffleInUnsplitContextKernels
 {
     public sealed class Box

@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.ExceptionServices;
 
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// Runs the C# body of a kernel once per GPU thread of a launch, one thread after another, for
@@ -45,7 +45,7 @@ public static class CSharpKernelRunner
 
     /// <summary>
     /// Runs <paramref name="thread"/> as <see cref="Run"/> does, for the managed path of a kernel that has no generated
-    /// copy because its body names a file-local type (GSH0119): an operation that cannot run one GPU thread at a time
+    /// copy because its body names a file-local type (CURI0119): an operation that cannot run one GPU thread at a time
     /// throws <see cref="CSharpExecutionUnsupportedException"/> with a message about that path, not about
     /// <see cref="KernelExecution.CSharp"/>, which is not the one running. For generated code only.
     /// </summary>
@@ -84,7 +84,7 @@ public static class CSharpKernelRunner
             }
         })
         {
-            Name = "G# C# kernel execution",
+            Name = "Curius C# kernel execution",
             IsBackground = true
         };
         host.Start();
@@ -100,7 +100,7 @@ public static class CSharpKernelRunner
     /// <param name="reason">Why the kernel cannot run as C#, as the end of a sentence.</param>
     /// <returns>The exception to throw.</returns>
     public static CSharpExecutionUnsupportedException CannotRun(string kernel, string reason) =>
-        new($"G#: {kernel} cannot run under KernelExecution.CSharp: {reason}. Launch it under " +
+        new($"Curius: {kernel} cannot run under KernelExecution.CSharp: {reason}. Launch it under " +
             "KernelExecution.Default or KernelExecution.Managed.");
 
     /// <summary>

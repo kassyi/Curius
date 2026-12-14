@@ -1,13 +1,13 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.NativeApi;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>One entry of <c>diagnostics.yml</c>, with the keys the tests read.</summary>
 internal sealed record DiagnosticCatalogEntry(string Name, string Id, string Title, string DefaultSeverity, bool IsObsolete);
 
 /// <summary>
-/// Reads <c>src/Compiler/Kassyi.GSharp.Compiler/Diagnostics/diagnostics.yml</c> with the YAML parser of the compiler,
+/// Reads <c>src/Compiler/Kassyi.Curius.Compiler/Diagnostics/diagnostics.yml</c> with the YAML parser of the compiler,
 /// which rejects a repeated key, as the build's generator does.
 /// </summary>
 internal static class DiagnosticCatalogFile

@@ -1,9 +1,9 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>A delegate with an <c>out</c> argument, the form that <c>Math.DivRem(int, int, out int)</c> converts to.</summary>
 public delegate int DivRemInt32Delegate(int dividend, int divisor, out int remainder);

@@ -1,5 +1,5 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 namespace TestNs;
 public partial class WarningCheckKernels
 {

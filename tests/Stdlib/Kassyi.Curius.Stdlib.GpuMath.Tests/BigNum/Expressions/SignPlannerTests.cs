@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Properties of the sign plan of the signed nodes, without a GPU:
 // - a sign the host can derive from host signs alone is planned on the host, with the C# / BigInteger rule

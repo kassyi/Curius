@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 using static NttPrimeArithmetic;
 
@@ -7,7 +7,7 @@ using static NttPrimeArithmetic;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>[WHY]:</b> Emits device-side kernels transpiled via GSharp source generators for parallel multiplication pipelines.
+/// <b>[WHY]:</b> Emits device-side kernels transpiled via Curius source generators for parallel multiplication pipelines.
 /// </para>
 /// <para>
 /// <b>Execution Target:</b> GPU Device Kernels (<c>[GpuKernel]</c> / <c>[GpuDevice]</c>).

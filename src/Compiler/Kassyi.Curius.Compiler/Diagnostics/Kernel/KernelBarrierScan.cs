@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
 /// The state of one run of <see cref="KernelBarrierValidator"/>: the method and its analysis context, and what the scan
@@ -48,8 +48,8 @@ internal sealed class KernelBarrierScan(
         ImmutableArray.CreateBuilder<LocalFunctionStatementSyntax>();
 
     /// <summary>
-    /// The barriers and barrier-reaching calls that every thread of the block or the grid must reach (GSH0037,
-    /// GSH0083), and whether each is a call.
+    /// The barriers and barrier-reaching calls that every thread of the block or the grid must reach (CURI0037,
+    /// CURI0083), and whether each is a call.
     /// </summary>
     public ImmutableArray<(SyntaxNode Barrier, SyncScope Scope, bool IsCall)>.Builder SyncPoints { get; } =
         ImmutableArray.CreateBuilder<(SyntaxNode Barrier, SyncScope Scope, bool IsCall)>();

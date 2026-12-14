@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
+namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>
 /// Whether operands interfere, by the rule the syntax path uses (<see cref="OperandEvaluationOrder.LastSpilledOperand"/>,

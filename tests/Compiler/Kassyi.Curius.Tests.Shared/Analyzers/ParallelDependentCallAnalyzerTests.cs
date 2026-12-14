@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class ParallelDependentCallAnalyzerTests : TranspilerTestBase
 {
@@ -6,7 +6,7 @@ public class ParallelDependentCallAnalyzerTests : TranspilerTestBase
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("GSH-35-Sad", "Analyzers/ParallelDependentCall_SadPath.cu.txt", new[] { "GSH0035", "GSH0035", "GSH0035", "GSH0035", "GSH0035" })]
+    [InlineData("CURI-35-Sad", "Analyzers/ParallelDependentCall_SadPath.cu.txt", new[] { "CURI0035", "CURI0035", "CURI0035", "CURI0035", "CURI0035" })]
     public async Task ParallelDependentCallAnalyzer_DependentCallsInParallelLoop_ReportsMultipleDiagnostics(
         string featureId,
         string testCasePath,
@@ -18,7 +18,7 @@ public class ParallelDependentCallAnalyzerTests : TranspilerTestBase
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("GSH-35-Happy", "Analyzers/ParallelDependentCall_HappyPath.cu.txt")]
+    [InlineData("CURI-35-Happy", "Analyzers/ParallelDependentCall_HappyPath.cu.txt")]
     public async Task ParallelDependentCallAnalyzer_IndependentCallsInParallelLoop_HasNoErrors(
         string featureId,
         string testCasePath)

@@ -1,6 +1,6 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
-/// <summary>Why a <c>[GpuKernel]</c> declaration cannot have a launcher (GSH0111).</summary>
+/// <summary>Why a <c>[GpuKernel]</c> declaration cannot have a launcher (CURI0111).</summary>
 internal enum KernelPlacement
 {
     /// <summary>An ordinary static method of a class: the generator gives it a launcher.</summary>

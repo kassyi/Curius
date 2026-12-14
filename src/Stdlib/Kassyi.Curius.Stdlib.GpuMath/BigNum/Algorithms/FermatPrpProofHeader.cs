@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Metadata header identifying the modulus <c>N(E) = 2^(2E+1) - 2^E + 11</c>, base <c>a</c>, Pietrzak halving depth

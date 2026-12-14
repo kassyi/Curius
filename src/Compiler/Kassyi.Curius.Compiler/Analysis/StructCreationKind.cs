@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// How <c>new T(args)</c> of a struct reaches the device (<see cref="StructCreationClassifier.Classify"/>).
@@ -6,7 +6,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 internal enum StructCreationKind
 {
     /// <summary>
-    /// A user constructor with a body, or a primary constructor: <c>__gsharp_ctor_...(args)</c>
+    /// A user constructor with a body, or a primary constructor: <c>__curius_ctor_...(args)</c>
     /// (<see cref="StructConstructorEmitter"/>).
     /// </summary>
     Factory,
@@ -23,7 +23,7 @@ internal enum StructCreationKind
     Braces,
 
     /// <summary>
-    /// Neither: reported (GSH0003), since <c>T{args}</c> would store the arguments in the members in order (#499).
+    /// Neither: reported (CURI0003), since <c>T{args}</c> would store the arguments in the members in order (#499).
     /// </summary>
     Unsupported
 }

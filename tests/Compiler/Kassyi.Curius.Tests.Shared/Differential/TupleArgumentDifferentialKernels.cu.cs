@@ -1,8 +1,8 @@
 #nullable enable
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>A struct with a named tuple field, which the launchers carry with the tuple in it.</summary>
 public struct TupleHolder

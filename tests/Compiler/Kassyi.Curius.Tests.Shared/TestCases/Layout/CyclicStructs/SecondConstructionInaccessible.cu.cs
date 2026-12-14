@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // Valid C#: G<int> holds arrays of G<Other.Wrap>, another construction that does not grow; Wrap holds a field of a
 // private type that the launcher cannot name

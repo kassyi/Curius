@@ -1,9 +1,9 @@
 #nullable enable
 using System.Collections.Immutable;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Device code calls <c>Slice</c>, <c>AsSpan</c>, <c>CopyTo</c> and <c>TryCopyTo</c> of <c>Memory&lt;T&gt;</c>,

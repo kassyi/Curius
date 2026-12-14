@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Annotates object creations of <c>SharedMemory&lt;T&gt;</c> with static site keys for runtime storage isolation.
@@ -68,7 +68,7 @@ internal static class SharedMemorySiteKeyAnnotator
         // The callers pass SharedMemory<T> creations only, whose type the model knows
         if (findOnly && semanticModel.GetTypeSymbol(original) is { } type)
         {
-            // global::Kassyi.GSharp.Core.SharedMemory<T>.FindDynamic(<key>)
+            // global::Kassyi.Curius.Core.SharedMemory<T>.FindDynamic(<key>)
             using var typeNameWriter = new SourceWriter();
             typeNameWriter.AppendCsharpTypeName(type);
             var sharedMemoryType = SyntaxFactory.ParseTypeName(typeNameWriter.ToString());

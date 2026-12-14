@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
-// GpuBigIntRef's << and >> name GpuBigIntKernels.ExecuteShiftLeft / ExecuteShiftRight of Kassyi.GSharp.Stdlib.GpuMath,
+// GpuBigIntRef's << and >> name GpuBigIntKernels.ExecuteShiftLeft / ExecuteShiftRight of Kassyi.Curius.Stdlib.GpuMath,
 // each overloaded (#478). The managed fallback expands them into calls of the library's C# methods (#711)
 public static partial class BigIntRefOperatorKernels
 {

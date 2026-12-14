@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0077: on CUDA each thread places the dynamic SharedMemory<T> regions of its block in the order it first reaches
+// CURI0077: on CUDA each thread places the dynamic SharedMemory<T> regions of its block in the order it first reaches
 // them, so a declaration that only some threads reach, or a count that differs between threads, can make the threads
 // disagree on where a region is (#439)
 public static partial class DivergentDynamicSharedMemoryKernels

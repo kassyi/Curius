@@ -1,6 +1,6 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // [CudaImport] declarations whose generated part must repeat the declaration: parameter modifiers, keyword names,
 // nested, generic, struct and record containers, and classes of the same name in other namespaces or types

@@ -1,12 +1,12 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Targets;
+namespace Kassyi.Curius.Tests.Shared.Targets;
 
 /// <summary>
 /// Verifies the emitted launch checks and Prepare calls for kernels with and without
@@ -16,7 +16,7 @@ namespace Kassyi.GSharp.Tests.Shared.Targets;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class OversizedSharedMemoryLimitTests
 {
-    private const string ArchitecturesKey = "build_property.GSharpTargetArchitectures";
+    private const string ArchitecturesKey = "build_property.CuriusTargetArchitectures";
     private const string TestCasePath = "Generator/OversizedSharedMemoryKernelCases.cs";
 
     [Theory]

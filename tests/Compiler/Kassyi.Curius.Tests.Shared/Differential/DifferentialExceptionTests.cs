@@ -5,9 +5,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.DifferentialHarnessFakes;
+using static Kassyi.Curius.Tests.Shared.Differential.DifferentialHarnessFakes;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Tests of the exception side of the differential harness: <see cref="ExceptionPolicy"/>, the CUDA fault seeds,
@@ -83,7 +83,7 @@ public class DifferentialExceptionTests
             new(DiffPath.Managed, static _ =>
             {
                 var ex = new IndexOutOfRangeException("Index was outside the bounds of the array.");
-                ex.Data["GSharp.MemberName"] = "SilentNativeFaultKernel";
+                ex.Data["Curius.MemberName"] = "SilentNativeFaultKernel";
                 throw ex;
             }),
             new(DiffPath.Native, DiffPaths.RunDirect),
@@ -246,7 +246,7 @@ public class DifferentialExceptionTests
             {
                 launches++;
                 var ex = new IndexOutOfRangeException("Index was outside the bounds of the array.");
-                ex.Data["GSharp.MemberName"] = "CudaFaultSeedKernel";
+                ex.Data["Curius.MemberName"] = "CudaFaultSeedKernel";
                 throw ex;
             },
         };
@@ -291,7 +291,7 @@ public class DifferentialExceptionTests
             Launch = static (_, _) =>
             {
                 var ex = new IndexOutOfRangeException("Index was outside the bounds of the array.");
-                ex.Data["GSharp.MemberName"] = "CudaFaultSeedKernel";
+                ex.Data["Curius.MemberName"] = "CudaFaultSeedKernel";
                 throw ex;
             },
         };
@@ -414,8 +414,8 @@ public class DifferentialExceptionTests
     {
         // When MemberName, SourceFile, Line, or Column is specified on the policy, an exception without that metadata
         // must fail Matches instead of passing silently
-        // mutant: ExceptionPolicy.cs Matches skips MemberName check when actual.Data["GSharp.MemberName"] is not a string
-        // mutant: ExceptionPolicy.cs Matches skips SourceLocation check when actual.Data["GSharp.SourceLocation"] is not a string
+        // mutant: ExceptionPolicy.cs Matches skips MemberName check when actual.Data["Curius.MemberName"] is not a string
+        // mutant: ExceptionPolicy.cs Matches skips SourceLocation check when actual.Data["Curius.SourceLocation"] is not a string
         var bareEx = new IndexOutOfRangeException("bounds fault");
 
         var memberPolicy = new ExceptionPolicy(typeof(IndexOutOfRangeException)) { MemberName = "MyKernel" };
@@ -441,8 +441,8 @@ public class DifferentialExceptionTests
             Line = 42,
             Column = 9,
         };
-        bareEx.Data["GSharp.MemberName"] = "MyKernel";
-        bareEx.Data["GSharp.SourceLocation"] = "MyKernels.cu.cs(42,9)";
+        bareEx.Data["Curius.MemberName"] = "MyKernel";
+        bareEx.Data["Curius.SourceLocation"] = "MyKernels.cu.cs(42,9)";
         Assert.True(fullPolicy.Matches(bareEx, DiffPath.Managed, out string? fullReason), fullReason);
     }
 
@@ -452,11 +452,11 @@ public class DifferentialExceptionTests
     [Scenario(TestScenario.Boundary)]
     public void CudaTrapSubprocessRunner_ProtocolAndTimeout_HandlesExecution()
     {
-        // (1) Child target protocol writes the structured exception to the file in GSHARP_DIFF_CUDA_TRAP_RESULT_FILE
+        // (1) Child target protocol writes the structured exception to the file in CURIUS_DIFF_CUDA_TRAP_RESULT_FILE
         //     (surviving TestConsole.Silence()), and preserves the original inner exception type name for RequireCudaInnerException
         // mutant: CudaTrapSubprocessRunner.cs WriteChildResult writes only to Console.Out instead of the result file
         // mutant: ExceptionPolicy.cs Matches checks actual.InnerException.GetType().Name instead of SubprocessCudaInnerException.OriginalTypeName
-        string tempResultFile = Path.Combine(Path.GetTempPath(), $"gsharp-harness-test-{Guid.NewGuid():N}.txt");
+        string tempResultFile = Path.Combine(Path.GetTempPath(), $"curius-harness-test-{Guid.NewGuid():N}.txt");
 
         try
         {
@@ -489,8 +489,8 @@ public class DifferentialExceptionTests
                 {
                     Assert.Equal(3, b.GetScalar<int>("seed"));
                     var ex = new IndexOutOfRangeException("device trap at seed 3", new FakeCudaException("CUDA_ERROR_ILLEGAL_INSTRUCTION"));
-                    ex.Data["GSharp.MemberName"] = "ChildTrapKernel";
-                    ex.Data["GSharp.SourceLocation"] = "ChildTrap.cu.cs(17,13)";
+                    ex.Data["Curius.MemberName"] = "ChildTrapKernel";
+                    ex.Data["Curius.SourceLocation"] = "ChildTrap.cu.cs(17,13)";
                     throw ex;
                 },
             };
@@ -511,8 +511,8 @@ public class DifferentialExceptionTests
 
             // If the inner exception is not a CudaException, RequireCudaInnerException rejects the reconstructed exception
             var nonCudaEx = new IndexOutOfRangeException("non-cuda inner", new InvalidOperationException("not cuda"));
-            nonCudaEx.Data["GSharp.MemberName"] = "ChildTrapKernel";
-            nonCudaEx.Data["GSharp.SourceLocation"] = "ChildTrap.cu.cs(17,13)";
+            nonCudaEx.Data["Curius.MemberName"] = "ChildTrapKernel";
+            nonCudaEx.Data["Curius.SourceLocation"] = "ChildTrap.cu.cs(17,13)";
             CudaTrapSubprocessRunner.WriteChildResult(nonCudaEx, tempResultFile);
             Assert.True(CudaTrapSubprocessRunner.TryReadChildResult(tempResultFile, out var nonCudaReconstructed));
             Assert.NotNull(nonCudaReconstructed);

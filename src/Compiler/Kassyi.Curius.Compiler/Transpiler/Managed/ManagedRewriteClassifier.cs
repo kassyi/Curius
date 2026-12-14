@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
+using Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
-/// The managed-only semantic rewrites: the constructs whose meaning on the managed path comes from code that G# writes,
+/// The managed-only semantic rewrites: the constructs whose meaning on the managed path comes from code that Curius writes,
 /// not from the C# the user wrote. <see cref="ManagedExecutionRewriter"/> rewrites a node only after this class says it
 /// is one, and <c>ManagedVersionAnalysis</c> gives a device function a managed version exactly when its body (or a
 /// function it calls) holds one, so the two cannot disagree (#711).
@@ -20,7 +20,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <item><description>a <c>Gpu.InlinePtx</c> statement (#581), which the managed path replaces with a
 /// <see cref="NotSupportedException"/> throw instead of the stub's <c>GpuOnlyException</c>;</description></item>
 /// <item><description>an int or long <c>/</c>, <c>%</c>, <c>/=</c> or <c>%=</c> that may divide the minimum by -1
-/// (<see cref="ManagedDivision"/>, #718), where .NET throws <see cref="OverflowException"/> and G# gives the GPU
+/// (<see cref="ManagedDivision"/>, #718), where .NET throws <see cref="OverflowException"/> and Curius gives the GPU
 /// result;</description></item>
 /// <item><description><c>Math.DivRem</c> named as a method group, which the managed path replaces with the
 /// <c>ManagedGpuContext</c> function of the same signature (<see cref="ManagedDivision.PlanDivRemMethodGroup"/>), so
@@ -30,7 +30,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <para>
 /// Not on the list, because the user's C# already gives the GPU result: the respellings of <c>ManagedNameQualifier</c>,
 /// the site key of a <c>SharedMemory&lt;T&gt;</c> (its caller-info constructor computes the same key), the body macros
-/// (<c>Gpu.ForUnroll</c>, <c>Gpu.GridStrideLoop</c>, <c>Gpu.SingleThread</c>, which Kassyi.GSharp.Core runs), intrinsics
+/// (<c>Gpu.ForUnroll</c>, <c>Gpu.GridStrideLoop</c>, <c>Gpu.SingleThread</c>, which Kassyi.Curius.Core runs), intrinsics
 /// whose stub forwards through the <c>managed:</c> key of the native API YAML, and barriers and warp exchanges, which
 /// make a function suspend and give it a state machine. A new managed-only rewrite of the rewriter must be added here;
 /// <c>ManagedRewriteConsistencyTests</c> fails otherwise.
@@ -38,7 +38,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </remarks>
 internal static class ManagedRewriteClassifier
 {
-    /// <summary>Whether the managed path rewrites <paramref name="node"/> into code that G# writes.</summary>
+    /// <summary>Whether the managed path rewrites <paramref name="node"/> into code that Curius writes.</summary>
     public static bool IsSemanticRewrite(SyntaxNode node, SemanticModel semanticModel) =>
         Describe(node, semanticModel) is not null;
 
@@ -63,7 +63,7 @@ internal static class ManagedRewriteClassifier
     /// <summary>
     /// The operator macro that the managed path expands at <paramref name="assignment"/>: a simple assignment statement
     /// whose right side is an operator macro with a target (<see cref="OperatorMacroResolver.TryResolve"/>). A macro
-    /// that cannot be expanded (GSH0003) is left as written.
+    /// that cannot be expanded (CURI0003) is left as written.
     /// </summary>
     public static bool TryGetOperatorMacro(AssignmentExpressionSyntax assignment, SemanticModel semanticModel,
         out OperatorMacroResolver.OperatorMacro macro)

@@ -1,7 +1,7 @@
 #nullable enable
 using System.Text;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>A GPU method of the IR corpus: its file, relative to the shared test project, and its type and name.</summary>
 internal readonly record struct IrCorpusMethod(string File, string Method);

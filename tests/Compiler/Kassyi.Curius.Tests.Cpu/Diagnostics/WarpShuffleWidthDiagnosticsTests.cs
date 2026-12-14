@@ -1,10 +1,10 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A constant width of a warp shuffle that is not 1, 2, 4, 8, 16 or 32 is undefined on CUDA; the analyzer reports it as
-/// GSH0095 at the width argument (#666). A width known only at run time is checked by the CPU paths when they run.
+/// CURI0095 at the width argument (#666). A width known only at run time is checked by the CPU paths when they run.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class WarpShuffleWidthDiagnosticsTests
@@ -14,7 +14,7 @@ public class WarpShuffleWidthDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task ConstantWidthNotAPowerOfTwoUpTo32_InvalidWidthArgument_ReportsGsh0095AtWidth(string dialect)
+    public async Task ConstantWidthNotAPowerOfTwoUpTo32_InvalidWidthArgument_ReportsCuri0095AtWidth(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/WarpShuffleWidthSadPath.cs", dialect);
 
@@ -26,7 +26,7 @@ public class WarpShuffleWidthDiagnosticsTests
                 (Analyzer, 17, 52, 17, 54),
                 (Analyzer, 18, 56, 18, 62)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.WarpShuffleWidthNotPowerOfTwo.Id));
+            diagnostics.Ranges(CuriusDiagnostics.WarpShuffleWidthNotPowerOfTwo.Id));
     }
 
     [Theory]
@@ -37,7 +37,7 @@ public class WarpShuffleWidthDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/WarpShuffleWidthSadPath.cs", dialect);
 
-        Assert.Single(diagnostics.Ranges(GSharpDiagnostics.WarpShuffleWidthNotPowerOfTwo.Id, "The width of Warp.ShuffleDownSync is 3"));
-        Assert.Single(diagnostics.Ranges(GSharpDiagnostics.WarpShuffleWidthNotPowerOfTwo.Id, "The width of Warp.ShuffleSync is 12"));
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.WarpShuffleWidthNotPowerOfTwo.Id, "The width of Warp.ShuffleDownSync is 3"));
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.WarpShuffleWidthNotPowerOfTwo.Id, "The width of Warp.ShuffleSync is 12"));
     }
 }

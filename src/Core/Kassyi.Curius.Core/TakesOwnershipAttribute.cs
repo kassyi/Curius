@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Indicates that a parameter takes ownership of a disposable resource, requiring the callee/container to manage its lifecycle.

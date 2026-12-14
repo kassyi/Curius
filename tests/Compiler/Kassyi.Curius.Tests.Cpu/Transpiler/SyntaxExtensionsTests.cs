@@ -1,8 +1,8 @@
 using Microsoft.CodeAnalysis.CSharp;
-using Kassyi.GSharp.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Extensions;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 public class SyntaxExtensionsTests
 {

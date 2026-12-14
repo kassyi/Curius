@@ -3,13 +3,13 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 [Category(TestCategory.Compiler)]
 public class HoistedFieldTypeResolverTests
@@ -29,7 +29,7 @@ public class HoistedFieldTypeResolverTests
         Assert.Contains("not mapped", ex.Message);
         Assert.Contains("Lookup 1, declared local symbol: not found", ex.Message);
         Assert.Contains("Initializer: <none>", ex.Message);
-        Assert.Contains("https://github.com/kassyi/GSharp/issues", ex.Message);
+        Assert.Contains("https://github.com/kassyi/Curius/issues", ex.Message);
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public class HoistedFieldTypeResolverTests
     public void Resolve_SpilledThisTemporaryFromImplicitThisCall_ResolvesContainingStructType()
     {
         const string source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ImplicitThisSpill;
 

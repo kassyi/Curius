@@ -1,10 +1,10 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using Kassyi.GSharp.Cryptography;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Cryptography;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class CpuKernelLoaderTests
@@ -93,7 +93,7 @@ public class CpuKernelLoaderTests
     public void CpuLoader_LoadPtrAndDelegateForSameExport_DoesNotCollide()
     {
         var ext = OperatingSystem.IsWindows() ? "*.dll" : "*.so";
-        var candidates = Directory.GetFiles(AppContext.BaseDirectory, $"Kassyi.GSharp.Kernels_*{ext}");
+        var candidates = Directory.GetFiles(AppContext.BaseDirectory, $"Kassyi.Curius.Kernels_*{ext}");
         if (candidates.Length == 0)
         {
             return;
@@ -101,14 +101,14 @@ public class CpuKernelLoaderTests
 
         var aotDll = candidates[0];
 
-        var ptr = CpuKernelLoader.LoadAotKernelPtr("__gsharp_consume_last_error", aotDll);
+        var ptr = CpuKernelLoader.LoadAotKernelPtr("__curius_consume_last_error", aotDll);
         Assert.NotEqual(IntPtr.Zero, ptr);
 
-        var del = CpuKernelLoader.LoadAotKernel<ConsumeLastErrorDelegate>("__gsharp_consume_last_error", aotDll);
+        var del = CpuKernelLoader.LoadAotKernel<ConsumeLastErrorDelegate>("__curius_consume_last_error", aotDll);
         Assert.NotNull(del);
         _ = del(out _);
 
-        var ptrAgain = CpuKernelLoader.LoadAotKernelPtr("__gsharp_consume_last_error", aotDll);
+        var ptrAgain = CpuKernelLoader.LoadAotKernelPtr("__curius_consume_last_error", aotDll);
         Assert.Equal(ptr, ptrAgain);
     }
 
@@ -121,8 +121,8 @@ public class CpuKernelLoaderTests
         var architecture = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "_arm64" : "_x64";
 
         Assert.Equal(
-            Path.Combine(AppContext.BaseDirectory, "Kassyi.GSharp.Kernels_My_x00002eLib" + architecture + ".dll"),
-            CpuKernelLoader.ModulePath("Kassyi.GSharp.Kernels_My_x00002eLib"));
+            Path.Combine(AppContext.BaseDirectory, "Kassyi.Curius.Kernels_My_x00002eLib" + architecture + ".dll"),
+            CpuKernelLoader.ModulePath("Kassyi.Curius.Kernels_My_x00002eLib"));
     }
 
     // The managed CPU path does not run a pointer launcher yet: the launcher throws before it loads the library

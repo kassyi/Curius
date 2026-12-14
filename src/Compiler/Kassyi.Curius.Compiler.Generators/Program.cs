@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 public static class Program
 {
@@ -10,7 +10,7 @@ public static class Program
 
     private const string Usage =
         """
-        Usage: Kassyi.GSharp.Compiler.Generators <mode> <arguments>
+        Usage: Kassyi.Curius.Compiler.Generators <mode> <arguments>
           diagnostics <diagnostics.yml> <output directory>
           dialects <dialect YAML directory> <output directory>
           native-api <native API YAML directory> <output directory>

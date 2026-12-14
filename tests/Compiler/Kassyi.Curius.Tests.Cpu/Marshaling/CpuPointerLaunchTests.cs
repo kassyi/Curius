@@ -1,10 +1,10 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 using Xunit;
-using Kernels = Kassyi.GSharp.Tests.Shared.Marshaling.CpuPointerLaunchKernels;
+using Kernels = Kassyi.Curius.Tests.Shared.Marshaling.CpuPointerLaunchKernels;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Calls <c>Launch{Kernel}Ptr</c> of the CPU dialect through the unmanaged function pointer, so a wrong width of a
@@ -16,12 +16,12 @@ namespace Kassyi.GSharp.Tests.Shared.Marshaling;
 [Collection(TestCollections.GlobalStateSequential)]
 public sealed unsafe class CpuPointerLaunchTests
 {
-    private static GSharpArrayProxy Proxy<T>(T* data, int length) where T : unmanaged =>
+    private static CuriusArrayProxy Proxy<T>(T* data, int length) where T : unmanaged =>
         new() { Data = (IntPtr)data, Length = length };
 
     // An empty array on the CPU path: no address to read, but not the null array of an optional parameter
-    private static GSharpArrayProxy EmptyProxy() =>
-        new() { Data = (IntPtr)GSharpArrayProxy.EmptyArrayData, Length = 0 };
+    private static CuriusArrayProxy EmptyProxy() =>
+        new() { Data = (IntPtr)CuriusArrayProxy.EmptyArrayData, Length = 0 };
 
     [Theory]
     [InlineData(true, '\u0101', PointerLaunchLevel.Deep)]
@@ -166,9 +166,9 @@ public sealed unsafe class CpuPointerLaunchTests
         fixed (int* memoryData = memoryBuffer)
         fixed (int* output = ptrOutput)
         {
-            GSharpArrayProxy optionalProxy = optional is null ? default
+            CuriusArrayProxy optionalProxy = optional is null ? default
                 : optional.Length == 0 ? EmptyProxy() : Proxy(optionalData, optional.Length);
-            GSharpArrayProxy? memoryProxy = !memory.HasValue ? null
+            CuriusArrayProxy? memoryProxy = !memory.HasValue ? null
                 : memory.Value.Length == 0 ? EmptyProxy() : Proxy(memoryData, memory.Value.Length);
             Kernels.LaunchOptionalKernelPtr(optionalProxy, memoryProxy, Proxy(output, ptrOutput.Length));
         }

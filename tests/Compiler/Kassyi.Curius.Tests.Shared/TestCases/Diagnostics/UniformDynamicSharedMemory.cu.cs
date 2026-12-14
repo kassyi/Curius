@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0077 boundary: every thread of the block reaches these dynamic SharedMemory<T> declarations with the same count
+// CURI0077 boundary: every thread of the block reaches these dynamic SharedMemory<T> declarations with the same count
 // (also after an exhaustive switch expression on the thread index), and the fixed-size declaration and the call in
 // thread-variant branches do not use the dynamic buffer
 public static partial class UniformDynamicSharedMemoryKernels

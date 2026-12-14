@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>The boundary null check planned for a device function argument (#1561).</summary>
 /// <param name="Kind">Whether the argument needs no check, an array check, or struct field checks.</param>

@@ -1,12 +1,12 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
-/// <summary>Warns about a call to <c>Gpu.Unsafe.Malloc</c> in a kernel or device function (GSH0029).</summary>
+/// <summary>Warns about a call to <c>Gpu.Unsafe.Malloc</c> in a kernel or device function (CURI0029).</summary>
 internal sealed class ManualUnmanagedAllocationRule : ISyntaxValidationRule<InvocationExpressionSyntax>
 {
     public static readonly ManualUnmanagedAllocationRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.ManualUnmanagedAllocation);
+        ImmutableArray.Create(CuriusDiagnostics.ManualUnmanagedAllocation);
 
     private ManualUnmanagedAllocationRule()
     {
@@ -22,7 +22,7 @@ internal sealed class ManualUnmanagedAllocationRule : ISyntaxValidationRule<Invo
             } method &&
             method.ContainingNamespace.IsCoreNamespace())
         {
-            context.ReportDiagnostic(GSharpDiagnostics.ManualUnmanagedAllocation, node);
+            context.ReportDiagnostic(CuriusDiagnostics.ManualUnmanagedAllocation, node);
         }
     }
 }

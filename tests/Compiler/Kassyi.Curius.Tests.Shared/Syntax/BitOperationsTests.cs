@@ -3,10 +3,10 @@ using System.Linq;
 using System.Numerics;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public class BitOperationsTests : TranspilerTestBase
 {
@@ -60,17 +60,17 @@ public class BitOperationsTests : TranspilerTestBase
     [Category(TestCategory.Syntax)]
     public void Transpile_Rotate32Kernel_EmitsPtxFunnelShiftIntrinsics()
     {
-        // 1. Verify wrapper source uses G# rotation prelude intrinsics
+        // 1. Verify wrapper source uses Curius rotation prelude intrinsics
         string source = BitOperationsKernels.Rotate32Kernel_Source;
-        Assert.Contains("__gsharp_rotl32", source);
-        Assert.Contains("__gsharp_rotr32", source);
+        Assert.Contains("__curius_rotl32", source);
+        Assert.Contains("__curius_rotr32", source);
 
-        // 2. Verify MethodTranspiler generates __gsharp_rotl32 and __gsharp_rotr32 from AST
+        // 2. Verify MethodTranspiler generates __curius_rotl32 and __curius_rotr32 from AST
         var (cudaSource, diagnostics) = TranspileTestRunner.TranspileMethod(typeof(BitOperationsKernels), "Rotate32Kernel");
 
         Assert.Empty(diagnostics);
-        Assert.Contains("__gsharp_rotl32", cudaSource);
-        Assert.Contains("__gsharp_rotr32", cudaSource);
+        Assert.Contains("__curius_rotl32", cudaSource);
+        Assert.Contains("__curius_rotr32", cudaSource);
     }
 
     [SkippableFact]

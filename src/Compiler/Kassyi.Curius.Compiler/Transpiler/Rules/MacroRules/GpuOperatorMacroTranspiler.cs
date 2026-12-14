@@ -1,8 +1,8 @@
-using static Kassyi.GSharp.Compiler.OperatorMacroCallPlanner;
-using static Kassyi.GSharp.Compiler.OperatorMacroContext;
-using static Kassyi.GSharp.Compiler.OperatorMacroResolver;
+using static Kassyi.Curius.Compiler.OperatorMacroCallPlanner;
+using static Kassyi.Curius.Compiler.OperatorMacroContext;
+using static Kassyi.Curius.Compiler.OperatorMacroResolver;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
 
 /// <summary>
 /// Intercepts and transpiles expressions decorated with <c>[GpuOperatorMacro]</c> into specialized device function calls.
@@ -23,7 +23,7 @@ internal static class GpuOperatorMacroTranspiler
         {
             if (macro.Failure is { } targetFailure)
             {
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, assignment, targetFailure);
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, assignment, targetFailure);
             }
 
             return false;
@@ -73,7 +73,7 @@ internal static class GpuOperatorMacroTranspiler
         return true;
     }
 
-    // { auto __gsharp_seq_0 = <operand>; <T> __gsharp_seq_1{}; <inner target>(&__gsharp_seq_1, <inner operands>); <target>(<result>, __gsharp_seq_0, __gsharp_seq_1); }
+    // { auto __curius_seq_0 = <operand>; <T> __curius_seq_1{}; <inner target>(&__curius_seq_1, <inner operands>); <target>(<result>, __curius_seq_0, __curius_seq_1); }
     // The call of <macro> with <result> (or <resultSlot>, the temporary or the declared variable that receives the result)
     // as the result, after its operands: each operator macro among them is computed into a temporary of its own, and
     // the operands before the last one that interferes with a later one (an inner call included) are evaluated into
@@ -109,9 +109,9 @@ internal static class GpuOperatorMacroTranspiler
         return true;
     }
 
-    // [auto&& __gsharp_seq_0 = <target>;] <T> __gsharp_seq_1 = <left>;
-    // if(<test>(__gsharp_seq_1)) { <target>=__gsharp_seq_1; }
-    // else { <right temporaries> <target>(<result>, __gsharp_seq_1, <right>); }
+    // [auto&& __curius_seq_0 = <target>;] <T> __curius_seq_1 = <left>;
+    // if(<test>(__curius_seq_1)) { <target>=__curius_seq_1; }
+    // else { <right temporaries> <target>(<result>, __curius_seq_1, <right>); }
     // A && or || over <macro> (OperatorMacroCallPlanner.PlanConditional): the left operand is evaluated once and
     // tested, and the target is called with the right operand only when the test fails. <result> or <resultSlot> (the
     // temporary or the declared variable that receives the result) receives the left operand or the target's result
@@ -160,7 +160,7 @@ internal static class GpuOperatorMacroTranspiler
         return true;
     }
 
-    // <T> __gsharp_seq_<n> = <left>; the left operand of a && or || into the temporary <temp>: an operator macro
+    // <T> __curius_seq_<n> = <left>; the left operand of a && or || into the temporary <temp>: an operator macro
     // computed into its own temporary, or the value of the operand
     private static bool TryDeclareLeftOperand(in MacroCall call, OperatorMacro macro,
         SyntaxNode site, ref TranspileContext context, out int temp)
@@ -199,7 +199,7 @@ internal static class GpuOperatorMacroTranspiler
         }
     }
 
-    // if(<test>(__gsharp_seq_1)) { <target>=__gsharp_seq_1; }
+    // if(<test>(__curius_seq_1)) { <target>=__curius_seq_1; }
     // The test of the left operand in its temporary (temps[Left]) and the assignment of it to the target
     // (temps[Result], <resultSlot>, or <result>) when the test holds
     private static void AppendTest(ExpressionSyntax? result, MacroResultSlot resultSlot, in MacroConditionalPlan plan,
@@ -228,7 +228,7 @@ internal static class GpuOperatorMacroTranspiler
         }
     }
 
-    // <T> __gsharp_seq_<n> = <operand>; the value of <operand> as the operator's operand type <type>
+    // <T> __curius_seq_<n> = <operand>; the value of <operand> as the operator's operand type <type>
     private static int DeclareValue(ExpressionSyntax operand, ITypeSymbol type, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
@@ -263,7 +263,7 @@ internal static class GpuOperatorMacroTranspiler
     }
 
     // The expansion calls the target of <macro> without the barrier frame it needs to suspend (on any dialect, or
-    // inside a struct member); report GSH0062 at macro.OperatorCall before any of the call is written
+    // inside a struct member); report CURI0062 at macro.OperatorCall before any of the call is written
     private static bool FailIfSuspendingTarget(in OperatorMacro macro, ref TranspileContext context)
     {
         if (macro.TargetMethod is not { } target ||
@@ -279,7 +279,7 @@ internal static class GpuOperatorMacroTranspiler
             ? StructMemberSuspendingCall.DescribeMember(macro.OperatorCall, context.Query.SemanticModel)
             : "through an operator macro";
         context.Reporter.Fail(
-            GSharpDiagnostics.SuspendingCallInUnsupportedContext,
+            CuriusDiagnostics.SuspendingCallInUnsupportedContext,
             macro.OperatorCall,
             target.Name,
             locationContext,
@@ -300,15 +300,15 @@ internal static class GpuOperatorMacroTranspiler
 
         if (failure != null)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, site, failure);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, site, failure);
         }
 
         return false;
     }
 
-    // In the order of the arguments (PlanArguments): an operator macro among them as <T> __gsharp_seq_<n>{}; and its
-    // own expansion, which computes it into that temporary; an operand that spills as auto&& __gsharp_seq_<n> =
-    // <operand passed by reference>; or auto __gsharp_seq_<n> = <operand>; (-1 in <temps>, indexed by MacroOperandRole:
+    // In the order of the arguments (PlanArguments): an operator macro among them as <T> __curius_seq_<n>{}; and its
+    // own expansion, which computes it into that temporary; an operand that spills as auto&& __curius_seq_<n> =
+    // <operand passed by reference>; or auto __curius_seq_<n> = <operand>; (-1 in <temps>, indexed by MacroOperandRole:
     // emitted in place)
     private static bool DeclareOperandTemps(ImmutableArray<MacroArgument> arguments, int operandCount,
         SyntaxNode site, ref TranspileContext context, out int[] temps)
@@ -336,7 +336,7 @@ internal static class GpuOperatorMacroTranspiler
         return true;
     }
 
-    // <T> __gsharp_seq_<n>{}; and the expansion of the operator macro that <operand> is, which computes it into that
+    // <T> __curius_seq_<n>{}; and the expansion of the operator macro that <operand> is, which computes it into that
     // temporary <temp>; -1 when the operand is not an operator macro
     private static bool TryDeclareNestedTemp(ExpressionSyntax operand, OperatorMacro macro,
         SyntaxNode site, ref TranspileContext context, out int temp)
@@ -346,7 +346,7 @@ internal static class GpuOperatorMacroTranspiler
                DeclareNestedTemp(inner, site, ref context, out temp);
     }
 
-    // <T> __gsharp_seq_<n>{}; and the expansion of the inner operator macro <inner>, which computes it into that
+    // <T> __curius_seq_<n>{}; and the expansion of the inner operator macro <inner>, which computes it into that
     // temporary <temp>
     private static bool DeclareNestedTemp(OperatorMacro inner, SyntaxNode site,
         ref TranspileContext context, out int temp)

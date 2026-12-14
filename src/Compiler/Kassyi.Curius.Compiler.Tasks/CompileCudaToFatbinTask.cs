@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 /// <summary>MSBuild task that compiles CUDA C++ (.cu) kernel sources into GPU fatbin binaries using NVCC.</summary>
 public class CompileCudaToFatbinTask : CompileKernelTaskBase
@@ -11,7 +11,7 @@ public class CompileCudaToFatbinTask : CompileKernelTaskBase
 
     /// <summary>
     /// The architectures compiled when <see cref="TargetArchitectures"/> is not set (an empty
-    /// <c>GSharpTargetArchitectures</c> MSBuild property passes nothing): sm_86 SASS, and compute_86 PTX that the driver
+    /// <c>CuriusTargetArchitectures</c> MSBuild property passes nothing): sm_86 SASS, and compute_86 PTX that the driver
     /// JIT-compiles on GPUs the SASS cannot run on (compute capability 9.0 and newer). Both are generated from the same
     /// compute_86 PTX, so the PTX costs only its space in the fatbin. 7.5 and 8.0 GPUs need their own entries.
     /// </summary>
@@ -21,7 +21,7 @@ public class CompileCudaToFatbinTask : CompileKernelTaskBase
     /// Gets or sets the target GPU architectures separated by <c>;</c>. An <c>arch,code</c> pair becomes
     /// <c>-gencode arch=&lt;arch&gt;,code=&lt;code&gt;</c> (e.g. <c>compute_86,sm_86;compute_86,compute_86</c>);
     /// <c>sm_XY</c> alone means SASS for sm_XY and PTX for compute_XY, and <c>compute_XY</c> alone PTX for compute_XY,
-    /// as nvcc's <c>-arch</c> does. Any other entry fails the task with error GS0004.
+    /// as nvcc's <c>-arch</c> does. Any other entry fails the task with error CURI5004.
     /// </summary>
     public string TargetArchitectures { get; set; } = DefaultTargetArchitectures;
 
@@ -99,7 +99,7 @@ public class CompileCudaToFatbinTask : CompileKernelTaskBase
 
     private bool TryCompileCombined(ITaskItem[] sources)
     {
-        var outputName = Path.ChangeExtension(CombinedFatbinName, ".gfatbin") ?? $"{CombinedFatbinName}.gfatbin";
+        var outputName = Path.ChangeExtension(CombinedFatbinName, ".cfatbin") ?? $"{CombinedFatbinName}.cfatbin";
         var outputFatbinPath = Path.Combine(OutputDirectory, outputName);
 
         if (MockCompilation)
@@ -217,7 +217,7 @@ public class CompileCudaToFatbinTask : CompileKernelTaskBase
     private static TaskItem CreateOutputItem(string fatbinPath, string? commandFilePath)
     {
         var item = new TaskItem(fatbinPath);
-        item.SetMetadata("LogicalName", $"Kassyi.GSharp.Kernels.{Path.GetFileName(fatbinPath)}");
+        item.SetMetadata("LogicalName", $"Kassyi.Curius.Kernels.{Path.GetFileName(fatbinPath)}");
         if (commandFilePath is not null)
         {
             item.SetMetadata("NvccCommandFile", commandFilePath);
@@ -242,9 +242,9 @@ public class CompileCudaToFatbinTask : CompileKernelTaskBase
             return true;
         }
 
-        if (Environment.GetEnvironmentVariable("GSHARP_TEST_NO_CUDA") == "1")
+        if (Environment.GetEnvironmentVariable("CURIUS_TEST_NO_CUDA") == "1")
         {
-            Log.LogMessage(MessageImportance.High, "GSHARP_TEST_NO_CUDA is set. Skipping CUDA fatbin compilation.");
+            Log.LogMessage(MessageImportance.High, "CURIUS_TEST_NO_CUDA is set. Skipping CUDA fatbin compilation.");
             _skipCompilation = true;
             return true;
         }
@@ -252,7 +252,7 @@ public class CompileCudaToFatbinTask : CompileKernelTaskBase
         if (!IsNvccAvailable())
         {
             Log.LogWarning(
-                $"CUDA compiler (nvcc) was not found at '{NvccPath}'. Skipping CUDA fatbin compilation. Set GSHARP_TEST_NO_CUDA=1 to suppress this warning in non-CUDA environments.");
+                $"CUDA compiler (nvcc) was not found at '{NvccPath}'. Skipping CUDA fatbin compilation. Set CURIUS_TEST_NO_CUDA=1 to suppress this warning in non-CUDA environments.");
             _skipCompilation = true;
             return true;
         }
@@ -319,7 +319,7 @@ public class CompileCudaToFatbinTask : CompileKernelTaskBase
 
         var sourcePath = sourceItem.GetMetadata("FullPath");
         var fileName = ArtifactHelper.GetCleanKernelFileName(sourcePath);
-        var outputFatbinPath = Path.Combine(OutputDirectory, $"{fileName}.gfatbin");
+        var outputFatbinPath = Path.Combine(OutputDirectory, $"{fileName}.cfatbin");
 
         if (MockCompilation)
         {

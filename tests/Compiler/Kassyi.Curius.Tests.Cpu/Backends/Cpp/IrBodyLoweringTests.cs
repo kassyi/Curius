@@ -1,13 +1,13 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The two-stage IR pipeline (<see cref="IrBodyFronts.Create"/> and
@@ -164,7 +164,7 @@ public class IrBodyLoweringTests
         var compilation = IrTestCases.Compile(DeviceFunctionCases);
         var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, "Declarations");
         var front = IrBodyFronts.Create(method, compilation, CancellationToken.None);
-        ITranspilerDialect[] dialects = [new StandardCppDialect(), new StackCppDialect(), new GSharpCudaDialect()];
+        ITranspilerDialect[] dialects = [new StandardCppDialect(), new StackCppDialect(), new CuriusCudaDialect()];
 
         foreach (var dialect in dialects)
         {
@@ -216,7 +216,7 @@ public class IrBodyLoweringTests
     {
         var plain = CppBodyProfile.For(new StandardCppDialect());
         var stack = CppBodyProfile.For(new StackCppDialect());
-        var cuda = CppBodyProfile.For(new GSharpCudaDialect());
+        var cuda = CppBodyProfile.For(new CuriusCudaDialect());
 
         Assert.Equal(IrBodyRoute.NativePlain, plain.Route);
         Assert.Equal(IrBodyRoute.NativeStack, stack.Route);
@@ -235,7 +235,7 @@ public class IrBodyLoweringTests
     [Scenario(TestScenario.SadPath)]
     public void TryLower_CudaRoute_DoesNotStopAtASplitCall(string name, string reason, string detail)
     {
-        var result = Lower(ReasonCases, ReasonType, name, new GSharpCudaDialect());
+        var result = Lower(ReasonCases, ReasonType, name, new CuriusCudaDialect());
 
         Assert.Equal(reason, result.Reason.ToString());
         Assert.StartsWith(detail, result.Detail, StringComparison.Ordinal);

@@ -1,12 +1,12 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 #pragma warning disable SA1402 // The stack forms of a compilation, their entries and their collector live together
 /// <summary>
 /// The stack forms of the kernels and suspending device functions of one compilation: kernels are made only when
-/// <c>GSharpManagedBarrierModel=Stack</c>, and suspending device functions are made whenever
-/// <c>GSharpManagedBarrierModel=Stack</c> or <c>GSharpExportDeviceCode</c> is enabled.
+/// <c>CuriusManagedBarrierModel=Stack</c>, and suspending device functions are made whenever
+/// <c>CuriusManagedBarrierModel=Stack</c> or <c>CuriusExportDeviceCode</c> is enabled.
 /// </summary>
 /// <param name="Kernels">The stack form of each kernel that has one, by its entry point name.</param>
 /// <param name="Devices">The stack forms of the suspending device functions, in declaration order.</param>
@@ -179,7 +179,7 @@ internal static class ManagedStackFormCollector
                 if (fallbacks is not null && isKernel &&
                     KernelDeclaration.IsLaunchable(method, compilation, cancellationToken))
                 {
-                    // Kernels whose ManagedMode is Unavailable (GSH0119) or UserMethod do not run as a managed state machine
+                    // Kernels whose ManagedMode is Unavailable (CURI0119) or UserMethod do not run as a managed state machine
                     if (IsManagedCopyExcluded(method, compilation))
                     {
                         continue;

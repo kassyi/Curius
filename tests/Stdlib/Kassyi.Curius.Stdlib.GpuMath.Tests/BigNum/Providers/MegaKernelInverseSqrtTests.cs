@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 /// <summary>
 /// Verifies that cooperative mega-kernel results for <c>InverseSqrtMega</c> are bit-for-bit identical across
@@ -131,7 +131,7 @@ public class MegaKernelInverseSqrtTests
     // Kept1 (from the start of the iteration) is stale when the final floor correction runs; refreshing
     // Kept1 = T(ResultBuffer) is required before computing a * x^2 and a * x, otherwise CorrectInverseSqrtSlack sees
     // the stale slack and fails to converge.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtFinal
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtFinal
     //   `GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(core, ops.ResultBuffer, xWords, nttScratch.Kept1);`
     //   -> removed
     // input: numWords = 4, marginWords = 4, iterations = 1, bottom 3 words of exact floor cleared
@@ -154,7 +154,7 @@ public class MegaKernelInverseSqrtTests
         initialGuessWords[1] = 0u;
         initialGuessWords[2] = 0u;
 
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuOperand = new GpuBigUInt(workspace, operandWords);
         using var gpuResult = new GpuBigUInt(workspace, initialGuessWords);
 
@@ -174,7 +174,7 @@ public class MegaKernelInverseSqrtTests
     // count is 6 iterations. For a = 0xB0000001, iteration 5 leaves floor(x*) - x5 = 10 and iteration 6 moves x to
     // floor(x*), so Kept1 = T(x5) is stale when CorrectInverseSqrtFinal runs. Without the final Kept1 refresh, the
     // correction computes delta = +10 from the stale slack and returns floor(x*) + 10.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtFinal
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtFinal
     //   `GpuBigIntDivRemKernels.ExecuteNttTransformOperand32(core, ops.ResultBuffer, xWords, nttScratch.Kept1);`
     //   -> removed
     // input: numWords = 1, marginWords = 30, a = 0xB0000001 (default 6 iterations)
@@ -190,7 +190,7 @@ public class MegaKernelInverseSqrtTests
         uint[] operandWords = [0xB0000001u];
         var operand = MegaKernelBlockSizeInvarianceTests.FromWords(operandWords);
 
-        using var workspace = new GpuWorkspace((NumWords + MarginWords) * 8, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace((NumWords + MarginWords) * 8, GpuExecutionEngine.CuriusAot);
         using var gpuOperand = new GpuBigUInt(workspace, operandWords);
         using var gpuResult = new GpuBigUInt(workspace, NumWords + MarginWords);
 
@@ -248,7 +248,7 @@ public class MegaKernelInverseSqrtTests
     {
         using (CpuFallbackScope.Enter())
         {
-            using var cpuWorkspace = new GpuWorkspace(workspaceWords, GpuExecutionEngine.GSharpAot);
+            using var cpuWorkspace = new GpuWorkspace(workspaceWords, GpuExecutionEngine.CuriusAot);
             using var cpuOperand = new GpuBigUInt(cpuWorkspace, operandWords);
             using var cpuResult = new GpuBigUInt(cpuWorkspace, operandWords.Length + marginWords);
             GpuBigIntDivRem.InverseSqrt(cpuOperand, cpuResult, marginWords);
@@ -267,7 +267,7 @@ public class MegaKernelInverseSqrtTests
         var cpuWords = ComputeInverseSqrtCpuOracle(operandWords, marginWords, resultWords * 8);
 
         // Algebraic defining inequality: floor(2^B / sqrt(a)) satisfies a * x^2 <= 2^(2B) < a * (x + 1)^2.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:PrepareInverseSqrt
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:PrepareInverseSqrt
         //         `ComputeInitialGuess(targetOperand, resultBuffer, targetBits, isSquareRoot: true);` -> removed
         // input: (16, 4)
         var cpuValue = MegaKernelBlockSizeInvarianceTests.FromWords(cpuWords);

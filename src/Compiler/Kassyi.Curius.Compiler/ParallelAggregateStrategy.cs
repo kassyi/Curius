@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>How the CUDA dialect evaluates one <c>AsParallel()</c> aggregate. The CPU dialects run it in each thread.</summary>
 internal enum ParallelAggregateStrategy

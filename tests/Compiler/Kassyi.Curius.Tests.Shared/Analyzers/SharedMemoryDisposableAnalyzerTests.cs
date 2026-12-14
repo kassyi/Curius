@@ -1,15 +1,15 @@
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class SharedMemoryDisposableAnalyzerTests : TranspilerTestBase
 {
-    private const string DisposableId = "GSH0069";
-    private const string ObjectCreationId = "GSH0001";
+    private const string DisposableId = "CURI0069";
+    private const string ObjectCreationId = "CURI0001";
     private static readonly GpuKernelAnalyzer s_analyzer = new();
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task SharedMemory_DisposableElementType_ReportsGSH0069AtCreation()
+    public async Task SharedMemory_DisposableElementType_ReportsCURI0069AtCreation()
     {
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/SharedMemoryDisposable_SadPath.cs", s_analyzer)
@@ -28,7 +28,7 @@ public class SharedMemoryDisposableAnalyzerTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task ObjectCreation_NewListInKernel_ReportsGSH0001WithCreationRange()
+    public async Task ObjectCreation_NewListInKernel_ReportsCURI0001WithCreationRange()
     {
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/NewList_SadPath.cs", s_analyzer)

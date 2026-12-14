@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.Macros;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.Macros;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>Diagnostic rule that verifies required arguments to GPU macro methods are compile-time constants.</summary>
 /// <remarks>
@@ -12,16 +12,16 @@ internal sealed class GpuMacroArgumentRule : ISyntaxValidationRule<InvocationExp
     public static readonly GpuMacroArgumentRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
-        GSharpDiagnostics.IntrinsicNotImplementedByDialect,
-        GSharpDiagnostics.InlinePtxArgumentMustBeStringLiteral,
-        GSharpDiagnostics.MacroArgumentMustBeConstant,
-        GSharpDiagnostics.MacroLambdaRequiresParameter,
-        GSharpDiagnostics.UnrollFactorMustBeNonNegativeConstant,
-        GSharpDiagnostics.UnrollHintMustPrecedeLoop,
-        GSharpDiagnostics.UnrolledLoopMustBeStatic,
-        GSharpDiagnostics.UnrolledLoopMayBeIgnored,
-        GSharpDiagnostics.UnsupportedSyntax,
-        GSharpDiagnostics.SyncGridRequiresCooperativeKernel);
+        CuriusDiagnostics.IntrinsicNotImplementedByDialect,
+        CuriusDiagnostics.InlinePtxArgumentMustBeStringLiteral,
+        CuriusDiagnostics.MacroArgumentMustBeConstant,
+        CuriusDiagnostics.MacroLambdaRequiresParameter,
+        CuriusDiagnostics.UnrollFactorMustBeNonNegativeConstant,
+        CuriusDiagnostics.UnrollHintMustPrecedeLoop,
+        CuriusDiagnostics.UnrolledLoopMustBeStatic,
+        CuriusDiagnostics.UnrolledLoopMayBeIgnored,
+        CuriusDiagnostics.UnsupportedSyntax,
+        CuriusDiagnostics.SyncGridRequiresCooperativeKernel);
 
     private GpuMacroArgumentRule()
     {

@@ -2,9 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A collection type that a device function builds from the elements of a collection expression: the sum of each

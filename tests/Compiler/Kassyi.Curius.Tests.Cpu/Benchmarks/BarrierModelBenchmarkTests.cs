@@ -8,18 +8,18 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
-using Kassyi.GSharp.Tests.Shared.Differential;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Cpu.Benchmarks;
+namespace Kassyi.Curius.Tests.Cpu.Benchmarks;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Collection(TestCollections.GlobalStateSequential)]
 public class BarrierModelBenchmarkTests
 {
-    private const string BenchOutEnvVar = "GSHARP_BARRIER_BENCH_OUT";
-    private const string BenchLabelEnvVar = "GSHARP_BARRIER_BENCH_LABEL";
+    private const string BenchOutEnvVar = "CURIUS_BARRIER_BENCH_OUT";
+    private const string BenchLabelEnvVar = "CURIUS_BARRIER_BENCH_LABEL";
     private const string TsvHeader = "label\tpath\tkernel\tblock\trounds\twork\tgrid\tfirstMs\tminMs\tmedianMs";
 
     private static readonly JsonSerializerOptions s_jsonOptions = new() { WriteIndented = true };
@@ -187,7 +187,7 @@ public class BarrierModelBenchmarkTests
             [$"managed|{name}|{Block}|{Rounds}|{Work}|{Grid}"] = managedOutput,
         };
 
-        string tempDir = Path.Combine(Path.GetTempPath(), $"gsharp-bench-smoke-{Guid.NewGuid():N}");
+        string tempDir = Path.Combine(Path.GetTempPath(), $"curius-bench-smoke-{Guid.NewGuid():N}");
         try
         {
             Directory.CreateDirectory(tempDir);
@@ -304,12 +304,12 @@ public class BarrierModelBenchmarkTests
         bool managedStack = false;
         foreach (var attr in typeof(BarrierModelBenchmarkTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>())
         {
-            if (string.Equals(attr.Key, "GSharpNativeBarrierModel", StringComparison.OrdinalIgnoreCase) &&
+            if (string.Equals(attr.Key, "CuriusNativeBarrierModel", StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(attr.Value, "Stack", StringComparison.OrdinalIgnoreCase))
             {
                 nativeStack = true;
             }
-            else if (string.Equals(attr.Key, "GSharpManagedBarrierModel", StringComparison.OrdinalIgnoreCase) &&
+            else if (string.Equals(attr.Key, "CuriusManagedBarrierModel", StringComparison.OrdinalIgnoreCase) &&
                      string.Equals(attr.Value, "Stack", StringComparison.OrdinalIgnoreCase))
             {
                 managedStack = true;

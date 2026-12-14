@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.NativeUnits;
+namespace Kassyi.Curius.Compiler.Tasks.NativeUnits;
 
 /// <summary>
 /// Decides, without compiling anything, which native translation units need compiling and which objects each

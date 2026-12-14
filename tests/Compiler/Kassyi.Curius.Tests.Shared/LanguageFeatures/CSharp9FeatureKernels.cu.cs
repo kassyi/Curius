@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using System.Runtime.CompilerServices;
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures;
 
 // C# 9 lambda discard parameters ((_, _) => ...)
 public static partial class LambdaDiscardParametersKernels

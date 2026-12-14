@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
 /// <summary>How the receiver of a <c>GetPinnableReference</c> that a <c>fixed</c> statement calls is passed.</summary>
 internal enum PinnableReceiverForm

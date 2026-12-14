@@ -3,13 +3,13 @@
     public void LoweredMethod()
 {
     {
-        var __gsharp_switch_temp_0 = flag;
-        if (__gsharp_switch_temp_0 == 0)
-            goto __gsharp_SwitchSection_0_0;
-        goto __gsharp_SwitchSection_0_1;
+        var __curius_switch_temp_0 = flag;
+        if (__curius_switch_temp_0 == 0)
+            goto __curius_SwitchSection_0_0;
+        goto __curius_SwitchSection_0_1;
     }
 
-    __gsharp_SwitchSection_0_0:
+    __curius_SwitchSection_0_0:
         ;
     for (int i = 0; i < 2; i++)
     {
@@ -28,12 +28,12 @@
     }
 
     Gpu.SyncThreads();
-    goto __gsharp_SwitchEnd_0;
-    __gsharp_SwitchSection_0_1:
+    goto __curius_SwitchEnd_0;
+    __curius_SwitchSection_0_1:
         ;
     value = 1;
-    goto __gsharp_SwitchEnd_0;
-    __gsharp_SwitchEnd_0:
+    goto __curius_SwitchEnd_0;
+    __curius_SwitchEnd_0:
         ;
 }
 }

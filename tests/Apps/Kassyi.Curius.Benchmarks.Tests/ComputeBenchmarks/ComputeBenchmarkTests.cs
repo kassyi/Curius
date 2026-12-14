@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.Tests.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.Tests.ComputeBenchmarks;
 
 [Category(TestCategory.Benchmark)]
 [Collection(TestCollections.GlobalStateSequential)]
@@ -13,7 +13,7 @@ public class ComputeBenchmarkTests
         bench.Initialize();
         bench.RunReferenceCpu();
         bench.RunNativeCuda();
-        bench.RunGSharp();
+        bench.RunCurius();
         Assert.Null(Record.Exception(bench.Verify));
     }
 
@@ -26,7 +26,7 @@ public class ComputeBenchmarkTests
         bench.Initialize();
         bench.RunReferenceCpu();
         bench.RunNativeCuda();
-        bench.RunGSharp();
+        bench.RunCurius();
         Assert.Null(Record.Exception(bench.Verify));
     }
 
@@ -39,7 +39,7 @@ public class ComputeBenchmarkTests
         bench.Initialize();
         bench.RunReferenceCpu();
         bench.RunNativeCuda();
-        bench.RunGSharp();
+        bench.RunCurius();
         Assert.Null(Record.Exception(bench.Verify));
     }
 
@@ -52,7 +52,7 @@ public class ComputeBenchmarkTests
         bench.Initialize();
         bench.RunReferenceCpu();
         bench.RunNativeCuda();
-        bench.RunGSharp();
+        bench.RunCurius();
         Assert.Null(Record.Exception(bench.Verify));
     }
 

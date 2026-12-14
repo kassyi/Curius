@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>Whether the syntax of an opaque node holds a call that splits the state machine of the CPU paths.</summary>
 /// <remarks>

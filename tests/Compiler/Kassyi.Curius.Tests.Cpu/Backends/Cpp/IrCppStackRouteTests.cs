@@ -1,16 +1,16 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
-using static Kassyi.GSharp.Tests.Cpu.Backends.Cpp.IrSplitPolicyTests;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
+using static Kassyi.Curius.Tests.Cpu.Backends.Cpp.IrSplitPolicyTests;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The C++ of a kernel written for the native stack model from the IR (<see cref="MethodEmissionPlan.GetIrBodyFor"/>)
@@ -25,7 +25,7 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
 
     private static readonly CppBodyProfile s_stack = CppBodyProfile.For(new StackCppDialect());
     private static readonly CppBodyProfile s_plain = CppBodyProfile.For(new StandardCppDialect());
-    private static readonly CppBodyProfile s_cuda = CppBodyProfile.For(new GSharpCudaDialect());
+    private static readonly CppBodyProfile s_cuda = CppBodyProfile.For(new CuriusCudaDialect());
 
     private static readonly Lazy<StackCorpus> s_corpus = new(ScanCorpus);
 

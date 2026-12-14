@@ -1,5 +1,5 @@
-using Kassyi.GSharp.Generated;
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+using Kassyi.Curius.Generated;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 public interface IComputeBenchmark
 {
@@ -9,8 +9,8 @@ public interface IComputeBenchmark
     }
     void Initialize();
     void RunReferenceCpu();
-    void RunGSharp();
-    void RunGSharpCpu() => RunGSharp();
+    void RunCurius();
+    void RunCuriusCpu() => RunCurius();
     void RunNativeCuda();
     void Verify();
 
@@ -21,16 +21,16 @@ public interface IComputeBenchmark
     double TheoreticalBytes => 0;
 
     IntPtr GetNativeFunction() => IntPtr.Zero;
-    IntPtr GetGSharpFunction()
+    IntPtr GetCuriusFunction()
     {
-        if (string.IsNullOrEmpty(GSharpKernelName))
+        if (string.IsNullOrEmpty(CuriusKernelName))
         {
             return IntPtr.Zero;
         }
 
-        var hModule = GSharpModuleContext_Henicos_x00002eBenchmarks.GetOrLoadModule();
-        return GpuKernelLoader.GetFunction(hModule, GSharpKernelName);
+        var hModule = CuriusModuleContext_Kassyi_x00002eCurius_x00002eBenchmarks.GetOrLoadModule();
+        return GpuKernelLoader.GetFunction(hModule, CuriusKernelName);
     }
     string NativeKernelName => "";
-    string GSharpKernelName => "";
+    string CuriusKernelName => "";
 }

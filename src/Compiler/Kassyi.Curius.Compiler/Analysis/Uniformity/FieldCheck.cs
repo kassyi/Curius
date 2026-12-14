@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// What <see cref="FieldAttachment.Check"/> finds: whether the fields detach, whether a struct leaves the method, and

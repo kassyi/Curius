@@ -1,9 +1,9 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// A user-defined operator in GPU code that no dialect defines (GSH0060), whatever the namespace of its type: the
+/// A user-defined operator in GPU code that no dialect defines (CURI0060), whatever the namespace of its type: the
 /// binary, compound assignment and unary operators of <c>System.Numerics</c> types and the increment and decrement of a
 /// struct of the project. Built-in operators and an operator in the arguments of a call that C# removes are not
 /// reported; <c>[GpuOperatorMacro]</c> operators are covered by
@@ -20,7 +20,7 @@ public class UnmappedOperatorDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task UnmappedOperator_OperatorWithoutDeviceDefinition_ReportsGsh0060AtOperator(string dialect)
+    public async Task UnmappedOperator_OperatorWithoutDeviceDefinition_ReportsCuri0060AtOperator(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -35,7 +35,7 @@ public class UnmappedOperatorDiagnosticsTests
                 (Analyzer, 47, 14, 47, 16),
                 (Analyzer, 48, 13, 48, 15)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UserDefinedOperatorNotSupported.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UserDefinedOperatorNotSupported.Id));
     }
 
     // The operator method and the type that declares it
@@ -53,7 +53,7 @@ public class UnmappedOperatorDiagnosticsTests
 
         var message = Assert.Single(
             diagnostics,
-            d => d.Id == GSharpDiagnostics.UserDefinedOperatorNotSupported.Id && d.Message.Contains(named)).Message;
+            d => d.Id == CuriusDiagnostics.UserDefinedOperatorNotSupported.Id && d.Message.Contains(named)).Message;
         Assert.Equal(
             $"The user-defined operator {named} is not supported in GPU code. " +
             "Call a [GpuDeviceFunction] method instead.",
@@ -72,7 +72,7 @@ public class UnmappedOperatorDiagnosticsTests
 
         Assert.DoesNotContain(
             diagnostics,
-            static d => d.Id == GSharpDiagnostics.UserDefinedOperatorNotSupported.Id && d.StartLine >= 52);
+            static d => d.Id == CuriusDiagnostics.UserDefinedOperatorNotSupported.Id && d.StartLine >= 52);
     }
 
     // Without the analyzers, as in the projects under tests/ (#463), the generator states each operator it cannot write
@@ -81,7 +81,7 @@ public class UnmappedOperatorDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task UnmappedOperator_GeneratedSource_StatesGsh0060WithLocation(string dialect)
+    public async Task UnmappedOperator_GeneratedSource_StatesCuri0060WithLocation(string dialect)
     {
         var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(TestCase));
 
@@ -89,27 +89,27 @@ public class UnmappedOperatorDiagnosticsTests
 
         Assert.Equal(
             [
-                ("(31,25): GSH0060", true),
-                ("(32,25): GSH0060", true),
-                ("(33,25): GSH0060", true),
-                ("(34,25): GSH0060", true),
-                ("(36,15): GSH0060", true),
-                ("(37,20): GSH0060", true),
-                ("(47,14): GSH0060", true),
-                ("(48,13): GSH0060", true)
+                ("(31,25): CURI0060", true),
+                ("(32,25): CURI0060", true),
+                ("(33,25): CURI0060", true),
+                ("(34,25): CURI0060", true),
+                ("(36,15): CURI0060", true),
+                ("(37,20): CURI0060", true),
+                ("(47,14): CURI0060", true),
+                ("(48,13): CURI0060", true)
             ],
             KernelDiagnostics.FindStatedFailures(run)
-                .Where(static f => f.Failure.EndsWith(GSharpDiagnostics.UserDefinedOperatorNotSupported.Id))
+                .Where(static f => f.Failure.EndsWith(CuriusDiagnostics.UserDefinedOperatorNotSupported.Id))
                 .Order());
     }
 
-    // C# 14 user-defined compound assignment (void operator +=) and its paired binary operator + report GSH0060 at the
+    // C# 14 user-defined compound assignment (void operator +=) and its paired binary operator + report CURI0060 at the
     // operator token with the synthesized method name ('op_AdditionAssignment' and 'op_Addition')
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task UserDefinedCompoundAssignment_CSharp14CompoundOperator_ReportsGsh0060AtOperator(string dialect)
+    public async Task UserDefinedCompoundAssignment_CSharp14CompoundOperator_ReportsCuri0060AtOperator(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
             "Diagnostics/CSharp14And15UnsupportedForms.cs",
@@ -121,10 +121,10 @@ public class UnmappedOperatorDiagnosticsTests
                 (Analyzer, 74, 15, 74, 17)
             ],
             diagnostics.Ranges(
-                GSharpDiagnostics.UserDefinedOperatorNotSupported.Id,
+                CuriusDiagnostics.UserDefinedOperatorNotSupported.Id,
                 "'op_AdditionAssignment' of 'Acc'"));
         Assert.Equal(
             [(Analyzer, 75, 23, 75, 24)],
-            diagnostics.Ranges(GSharpDiagnostics.UserDefinedOperatorNotSupported.Id, "'op_Addition' of 'Acc'"));
+            diagnostics.Ranges(CuriusDiagnostics.UserDefinedOperatorNotSupported.Id, "'op_Addition' of 'Acc'"));
     }
 }

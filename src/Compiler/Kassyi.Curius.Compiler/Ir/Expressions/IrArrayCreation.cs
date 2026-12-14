@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>
 /// The creation of a one-dimensional array, <c>new T[n]</c> or <c>new T[] { ... }</c>, which device code keeps on the

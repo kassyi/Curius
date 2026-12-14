@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>What an accessor member function of a struct property runs.</summary>
 internal enum PropertyAccessorBody : byte

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 internal struct SyntaxTokenListEnumerator(SyntaxTokenList source) : IStackEnumerator<SyntaxToken>
 {

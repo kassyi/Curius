@@ -1,11 +1,11 @@
 using Microsoft.CodeAnalysis;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The instance methods of <c>Memory&lt;T&gt;</c>, <c>ReadOnlyMemory&lt;T&gt;</c>, <c>ArraySegment&lt;T&gt;</c> and
 /// <c>ImmutableArray&lt;T&gt;</c> that device code calls as the member of the same name of its array view
-/// (<c>GSharpArray&lt;T&gt;</c> of the Prelude), which gives them the meaning C# gives them: the same bounds checks,
+/// (<c>CuriusArray&lt;T&gt;</c> of the Prelude), which gives them the meaning C# gives them: the same bounds checks,
 /// the same exception and the same return value.
 /// </summary>
 /// <remarks>
@@ -13,7 +13,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// which names the view's member. A member of the same name with another meaning
 /// (<c>ImmutableArray&lt;T&gt;.Clear()</c> returns an empty array, where the view's <c>Clear()</c> zeroes the
 /// elements), or an overload the view does not define (<c>CopyTo(T[], int)</c>, <c>ToArray()</c>), is not listed and
-/// is reported as a call the dialect does not implement (GSH0109). The members of <c>Span&lt;T&gt;</c>,
+/// is reported as a call the dialect does not implement (CURI0109). The members of <c>Span&lt;T&gt;</c>,
 /// <c>ReadOnlySpan&lt;T&gt;</c>, arrays and <c>ImmutableArray&lt;T&gt;.AsSpan()</c> are written by
 /// <see cref="SpanWriteClassifier"/>.
 /// </remarks>

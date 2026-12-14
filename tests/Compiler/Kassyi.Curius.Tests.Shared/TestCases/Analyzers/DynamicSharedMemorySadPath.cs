@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public static partial class GEN29_DynamicSharedMemorySadPathCase
 {
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void DynamicSharedMemoryKernel(int dynamicSize, int[] result)
     {
         // Sad Path: SharedMemory<T> requires compile-time constant size (or static array size)

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Frames;
+namespace Kassyi.Curius.Compiler.Transpiler.Frames;
 
 /// <summary>A hoisted local of a CPU state machine, decided before the frame is written.</summary>
 /// <param name="Kind">Where it is kept.</param>

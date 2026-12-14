@@ -1,23 +1,23 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Literals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Literals;
 
 /// <summary>
 /// Writes an element of a constant string (<c>"\u00e9"[0]</c>, <c>Text[i]</c> of a <c>const string</c>,
 /// <c>nameof(T)[0]</c>) as the UTF-16 code unit C# reads: a constant index is the <see langword="char"/> value itself,
-/// a run-time index reads a <c>char16_t</c> literal of the string through <c>__gsharp_string_char</c>, which throws
+/// a run-time index reads a <c>char16_t</c> literal of the string through <c>__curius_string_char</c>, which throws
 /// <see cref="IndexOutOfRangeException"/> outside the string. A narrow C++ string would hold UTF-8 bytes, so a
 /// non-ASCII character would read as one of its bytes (<c>"\u00e9"[0]</c> as -61).
 /// </summary>
 /// <remarks>
 /// A constant index outside the string takes the run-time path and throws where it runs: the access may sit in a
 /// branch that never runs (<c>if (T.Length &gt; 10) r[0] = T[10];</c>, where <c>T.Length</c> is not a C# constant),
-/// which is correct C#. Any index of a constant that is <see langword="null"/> is a failure (GSH0003), as
+/// which is correct C#. Any index of a constant that is <see langword="null"/> is a failure (CURI0003), as
 /// <see cref="ConstantStringLength"/> reports for <c>Length</c>.
 /// </remarks>
 internal static class ConstantStringElement
 {
-    /// <summary>The GSH0003 text for an element of a constant string that is <see langword="null"/>.</summary>
+    /// <summary>The CURI0003 text for an element of a constant string that is <see langword="null"/>.</summary>
     public const string NullConstant = "Element of a null constant string (it throws NullReferenceException)";
 
     private enum Shape : byte
@@ -52,7 +52,7 @@ internal static class ConstantStringElement
             case Shape.None:
                 return false;
             case Shape.NullConstant:
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, NullConstant);
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, NullConstant);
                 context.Visitor.AppendUnsupportedPlaceholder(node);
                 return true;
             case Shape.ConstantElement:
@@ -62,8 +62,8 @@ internal static class ConstantStringElement
                 ConstantAtUseEmitter.Append(node, type, plan.Value, ref context);
                 return true;
             case Shape.RuntimeIndex when plan.Index is { } index:
-                // __gsharp_string_char(u"<text>", <index>)
-                writer.Append(GSharpInternalNames.Prelude.StringChar);
+                // __curius_string_char(u"<text>", <index>)
+                writer.Append(CuriusInternalNames.Prelude.StringChar);
                 using (writer.Parentheses())
                 {
                     CppStringLiteral.AppendUtf16(writer, plan.Text);

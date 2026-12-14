@@ -1,9 +1,9 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.DeviceLibrary;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential kernels exercising cross-assembly <c>[GpuDeviceExport]</c> structs, explicit/packed layouts,
@@ -180,7 +180,7 @@ public static partial class CrossAssemblyDifferentialKernels
         int o = tid * 10;
 
         uint mu1 = LibMath.Mu(odd);
-        uint mu2 = Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Mu(odd);
+        uint mu2 = Kassyi.Curius.Tests.DeviceLibrary.LibMath.Mu(odd);
 
         var pair = new Pair { A = x, B = y };
         int sumPair = LibMath.SumPair(pair);

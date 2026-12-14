@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Henicos.Benchmarks.Comparison;
+namespace Kassyi.Curius.Benchmarks.Comparison;
 
 /// <summary>
 /// The <c>bench-compare &lt;base&gt; &lt;head&gt;</c> command: compares the BenchmarkDotNet full JSON reports of a base

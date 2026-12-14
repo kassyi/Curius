@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The context of a <c>[GpuKernel]</c> or <c>[GpuDeviceFunction]</c> method together with the native stack switch

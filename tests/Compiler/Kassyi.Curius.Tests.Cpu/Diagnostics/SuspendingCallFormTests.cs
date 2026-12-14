@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// The plan of how a managed context or frame holds the frame of a device function it calls that waits at a barrier
@@ -11,7 +11,7 @@ namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
 [Category(TestCategory.Compiler)]
 public class SuspendingCallFormTests
 {
-    private const string Namespace = "Kassyi.GSharp.Tests.TestCases.Analyzers.";
+    private const string Namespace = "Kassyi.Curius.Tests.TestCases.Analyzers.";
 
     private static readonly Compilation s_compilation = RoslynTestUtility.CreateCompilation(
         RoslynTestUtility.ReadTestCase("Analyzers/SuspendingCallFrameSadPath.cs")

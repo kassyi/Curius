@@ -1,8 +1,8 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// The kernels that the static initializers of the same class launch (StaticInitializerLaunchState.cs). <c>CountKernel</c>

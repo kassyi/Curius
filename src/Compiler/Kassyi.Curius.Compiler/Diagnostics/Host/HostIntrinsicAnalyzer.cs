@@ -1,20 +1,20 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
 /// Reports host code that calls, reads or names a GPU-only member (<see cref="GpuOnlyMembers"/>): a call, a property or
-/// indexer access, or a method group (a delegate or a function pointer) (GSH0018).
+/// indexer access, or a method group (a delegate or a function pointer) (CURI0018).
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class HostIntrinsicAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.HostIntrinsicCallError);
+        ImmutableArray.Create(CuriusDiagnostics.HostIntrinsicCallError);
 
     public override void Initialize(AnalysisContext context)
     {
-        // Generated code is analyzed too; HostReferences skips only G#'s own output
+        // Generated code is analyzed too; HostReferences skips only Curius's own output
         context.ConfigureGeneratedCodeAnalysis(
             GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics
         );
@@ -37,7 +37,7 @@ public class HostIntrinsicAnalyzer : DiagnosticAnalyzer
         }
 
         context.ReportDiagnostic(
-            GSharpDiagnostics.HostIntrinsicCallError,
+            CuriusDiagnostics.HostIntrinsicCallError,
             operation.Syntax,
             GpuOnlyMembers.GetDisplayName(member.OriginalDefinition)
         );

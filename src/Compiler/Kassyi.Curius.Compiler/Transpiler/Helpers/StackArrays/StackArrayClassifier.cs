@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.StackArrays;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.StackArrays;
 
 /// <summary>
 /// Classifies the <c>stackalloc</c> and collection expressions that need a storage of their own, which the statement
@@ -8,10 +8,10 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.StackArrays;
 /// </summary>
 internal static class StackArrayClassifier
 {
-    /// <summary>The GSH0003 text for a <c>stackalloc</c> that no statement prelude declared a storage for.</summary>
+    /// <summary>The CURI0003 text for a <c>stackalloc</c> that no statement prelude declared a storage for.</summary>
     public const string OutsideStatement = "stackalloc outside a statement";
 
-    /// <summary>The GSH0003 text for a spread element (<c>[.. values]</c>), whose length is not a constant.</summary>
+    /// <summary>The CURI0003 text for a spread element (<c>[.. values]</c>), whose length is not a constant.</summary>
     public const string SpreadElement = "spread element in a collection expression";
 
     /// <summary>
@@ -36,7 +36,7 @@ internal static class StackArrayClassifier
 
     /// <summary>
     /// The element type, constant length and initializer of <paramref name="node"/>; when it cannot be a stack array, the
-    /// node and the GSH0003 text to report (a size that is not a constant, a spread element, a zero-length array).
+    /// node and the CURI0003 text to report (a size that is not a constant, a spread element, a zero-length array).
     /// </summary>
     public static bool TryClassify(SyntaxNode node, SemanticModel model, out StackAllocation allocation,
         out SyntaxNode problemNode, out string problem)
@@ -55,7 +55,7 @@ internal static class StackArrayClassifier
             return false;
         }
 
-        // A C# array of length zero is not null, which the G# null representation cannot tell apart (Z5); an empty
+        // A C# array of length zero is not null, which the Curius null representation cannot tell apart (Z5); an empty
         // span or a null pointer is what C# gives for the others
         if (length == 0 && target is IArrayTypeSymbol)
         {
@@ -78,7 +78,7 @@ internal static class StackArrayClassifier
                     ? element
                     : null;
 
-    // The constant length and the initializer of the node; false with the node and the GSH0003 text to report for a
+    // The constant length and the initializer of the node; false with the node and the CURI0003 text to report for a
     // size that is not a constant or a spread element
     private static bool TryReadElements(SyntaxNode node, SemanticModel model, out int length,
         out SyntaxNode? elements, out SyntaxNode problemNode, out string problem)

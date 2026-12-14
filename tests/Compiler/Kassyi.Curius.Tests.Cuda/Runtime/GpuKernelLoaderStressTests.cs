@@ -1,10 +1,10 @@
 using System.Text;
-using Kassyi.GSharp.Cryptography;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Cryptography;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuKernelLoaderStressTests

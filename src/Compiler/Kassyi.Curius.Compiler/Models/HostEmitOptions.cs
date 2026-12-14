@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Models;
+namespace Kassyi.Curius.Compiler.Models;
 
 /// <summary>What the host outputs take from the compilation and the build options.</summary>
 /// <remarks>

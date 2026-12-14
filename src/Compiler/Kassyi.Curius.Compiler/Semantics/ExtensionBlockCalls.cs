@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 using Microsoft.CodeAnalysis.Operations;
 
@@ -60,8 +60,8 @@ internal static class ExtensionBlockCalls
         if (arguments.Count != node.ArgumentList.Arguments.Count)
         {
             throw new InvalidOperationException(
-                $"G#: internal error: the call of {MessageText.Name(method)} was rewritten from " +
-                $"{node.ArgumentList.Arguments.Count} to {arguments.Count} arguments (please report this G# bug)");
+                $"Curius: internal error: the call of {MessageText.Name(method)} was rewritten from " +
+                $"{node.ArgumentList.Arguments.Count} to {arguments.Count} arguments (please report this Curius bug)");
         }
 
         var typeArguments = method.ContainingType.TypeArguments.AddRange(method.TypeArguments);

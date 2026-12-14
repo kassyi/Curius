@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 // The shared memory of the managed execution context: the static regions of each block and the dynamic regions placed in
 // the launch's sharedMemBytes (#544)
@@ -320,7 +320,7 @@ public static partial class ManagedGpuContext
     /// For generated code only.
     /// </summary>
     /// <typeparam name="T">The unmanaged element type of the shared memory buffer.</typeparam>
-    /// <param name="siteKey">The key that identifies the declaration. The G# compiler computes it for generated code.</param>
+    /// <param name="siteKey">The key that identifies the declaration. The Curius compiler computes it for generated code.</param>
     /// <param name="count">The number of elements to allocate.</param>
     /// <returns>A contiguous <see cref="Span{T}"/> pointing to the shared memory region of the declaration.</returns>
     /// <exception cref="InvalidOperationException">
@@ -361,7 +361,7 @@ public static partial class ManagedGpuContext
         var bytes = (long)count * Unsafe.SizeOf<T>();
         if (bytes > Array.MaxLength)
         {
-            throw new InvalidOperationException("G#: the static shared memory of a declaration could not be allocated");
+            throw new InvalidOperationException("Curius: the static shared memory of a declaration could not be allocated");
         }
 
         var byteCount = (int)bytes;
@@ -414,7 +414,7 @@ public static partial class ManagedGpuContext
     /// For generated code only.
     /// </summary>
     /// <typeparam name="T">The unmanaged element type of the shared memory buffer.</typeparam>
-    /// <param name="siteKey">The key that identifies the declaration. The G# compiler computes it for generated code.</param>
+    /// <param name="siteKey">The key that identifies the declaration. The Curius compiler computes it for generated code.</param>
     /// <param name="count">The number of elements of the declaration.</param>
     /// <param name="place">The declaration in the C# source, for the error messages.</param>
     /// <returns>A span over the declaration's region, of <paramref name="count"/> elements.</returns>
@@ -476,14 +476,14 @@ public static partial class ManagedGpuContext
         {
             if (region.Offset + region.Size != block.Cursor)
             {
-                throw new InvalidOperationException($"G#: a shared memory declaration grew after a later declaration ({place})");
+                throw new InvalidOperationException($"Curius: a shared memory declaration grew after a later declaration ({place})");
             }
 
             ulong limit = state.SharedMemBytes;
             if (bytes > limit || region.Offset + bytes > limit)
             {
                 throw new ArgumentOutOfRangeException(null,
-                    $"G#: dynamic shared memory exceeds sharedMemBytes ({place} needs {bytes} bytes at offset {region.Offset}; sharedMemBytes is {limit})");
+                    $"Curius: dynamic shared memory exceeds sharedMemBytes ({place} needs {bytes} bytes at offset {region.Offset}; sharedMemBytes is {limit})");
             }
 
             region.Size = bytes;
@@ -494,11 +494,11 @@ public static partial class ManagedGpuContext
         return MemoryMarshal.Cast<byte, T>(block.Bytes.AsSpan((int)region.Offset, (int)bytes));
     }
 
-    // The message of every path (the native prelude and CUDA's __gsharp_dsmem_place); CUDA has no count or place to add
+    // The message of every path (the native prelude and CUDA's __curius_dsmem_place); CUDA has no count or place to add
     private static void ThrowNegativeCount(int count, string? place) =>
         throw new ArgumentOutOfRangeException(null, place == null
-            ? $"G#: the count of a shared memory declaration is negative ({count})"
-            : $"G#: the count of a shared memory declaration is negative ({count}, {place})");
+            ? $"Curius: the count of a shared memory declaration is negative ({count})"
+            : $"Curius: the count of a shared memory declaration is negative ({count}, {place})");
 
     /// <summary>
     /// Returns the region of a dynamic <see cref="SharedMemory{T}"/> declaration that the current block has already placed,
@@ -506,7 +506,7 @@ public static partial class ManagedGpuContext
     /// For generated code only.
     /// </summary>
     /// <typeparam name="T">The unmanaged element type of the shared memory buffer.</typeparam>
-    /// <param name="siteKey">The key that identifies the declaration. The G# compiler computes it for generated code.</param>
+    /// <param name="siteKey">The key that identifies the declaration. The Curius compiler computes it for generated code.</param>
     /// <returns>A span over the placed region (the size it was placed with), or an empty span.</returns>
     /// <remarks>
     /// [WHY] A state machine declares its <see cref="SharedMemory{T}"/> locals again at the start of every resume (a span
@@ -600,7 +600,7 @@ public static partial class ManagedGpuContext
     }
 
     // [WHY] The generated code declares a SharedMemory<T> again on every resume and a span cannot live across a barrier
-    // (GSH0039), so a span into the old array is not read once the region moves. A buffer kept from an earlier grid that
+    // (CURI0039), so a span into the old array is not read once the region moves. A buffer kept from an earlier grid that
     // already fits is used in place.
     private static void GrowRegion(SharedRegion region, int byteCount)
     {

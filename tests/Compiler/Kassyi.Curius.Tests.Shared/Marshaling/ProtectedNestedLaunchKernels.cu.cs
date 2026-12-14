@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 // A protected nested kernel class and a protected kernel method taking a protected struct: generated launchers and
 // AotContexts keep protected-domain accessibility so derived classes can call them (#1845).

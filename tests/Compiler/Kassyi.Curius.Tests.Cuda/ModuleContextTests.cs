@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Generated;
-using ModuleContext = Kassyi.GSharp.Generated.GSharpModuleContext_Kassyi_x00002eGSharp_x00002eTests_x00002eCuda;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Generated;
+using ModuleContext = Kassyi.Curius.Generated.CuriusModuleContext_Kassyi_x00002eCurius_x00002eTests_x00002eCuda;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// CUDA modules and functions belong to the context they were loaded in: a launch uses the module of the context that

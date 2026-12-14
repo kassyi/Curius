@@ -1,10 +1,10 @@
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
-using Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
+using Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
+using Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// <see cref="StackLinqOperators"/> is the one list of the StackLinq operator names that a fused device chain can contain;
@@ -91,7 +91,7 @@ public class StackLinqOperatorTests
         }
     }
 
-    // The operators that the device header does not implement; a kernel reports GSH0003 for them
+    // The operators that the device header does not implement; a kernel reports CURI0003 for them
     private static readonly string[] s_unsupportedOnDevice = ["ToArray", "CopyTo"];
 
     private static readonly string[] s_hostOnly =
@@ -105,7 +105,7 @@ public class StackLinqOperatorTests
         // An unfused call names a function of struct StackLinq; one the header lacks fails the C++ build (#1081)
         // mutant: StackLinq.cuh without TakeLast
         var header = File.ReadAllText(
-            RepositoryPaths.Combine("src", "Compiler", "Kassyi.GSharp.Compiler", "Resources", "StackLinq.cuh"));
+            RepositoryPaths.Combine("src", "Compiler", "Kassyi.Curius.Compiler", "Resources", "StackLinq.cuh"));
 #pragma warning disable RS0030 // The StackLinq.cuh header has no syntax tree; it must define every DeviceOperators name
         var defined = Regex.Matches(header, @"__device__ static inline [\w:<>]+ (\w+)\(")
             .Select(static m => m.Groups[1].Value)

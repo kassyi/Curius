@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class GpuBigIntMatrix2x2Tests : IDisposable
@@ -9,7 +9,7 @@ public class GpuBigIntMatrix2x2Tests : IDisposable
     public GpuBigIntMatrix2x2Tests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Context => _testWorkspace.Workspace;
@@ -167,7 +167,7 @@ public class GpuBigIntMatrix2x2Tests : IDisposable
 
         Assert.Throws<ObjectDisposedException>(() => disposedMatrix.Apply(a, b, outA, outB));
 
-        using var otherWorkspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var otherWorkspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         using var foreignA = new GpuBigUInt(otherWorkspace, [1u]);
         Assert.Throws<ArgumentException>(() => validMatrix.Apply(foreignA, b, outA, outB));
     }

@@ -1,11 +1,11 @@
 #nullable enable
 
-using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Lowering;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>The gate of a branch of a loop: the first statement the lanes reach, through nested blocks.</summary>
 [Category(TestCategory.Compiler)]

@@ -1,6 +1,6 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Marshaling;
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+using Kassyi.Curius.Compiler.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// Verifies which kernels wait at a barrier that counts a fixed number of arrivals

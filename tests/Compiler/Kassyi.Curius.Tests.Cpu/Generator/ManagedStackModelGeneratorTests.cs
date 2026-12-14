@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using VerifyXunit;
 
-namespace Kassyi.GSharp.Tests.Cpu.Generator;
+namespace Kassyi.Curius.Tests.Cpu.Generator;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -94,16 +94,16 @@ public class ManagedStackModelGeneratorTests
                      "PassesSuspendingGroupKernel", "BarrierStep", "CallsChainKernel", "Outer", "Middle", "Inner"
                  })
         {
-            var formName = GSharpInternalNames.StackModel.MethodPrefix +
+            var formName = CuriusInternalNames.StackModel.MethodPrefix +
                            "ManagedStackFallbackGeneratorCases__FallbackKernels__" + name + "(";
             Assert.DoesNotContain(stack, s => s.SourceText.Contains(formName, StringComparison.Ordinal));
         }
 
         const string AddShuffledForm =
-            GSharpInternalNames.StackModel.MethodPrefix + "ManagedStackFallbackGeneratorCases__FallbackKernels__AddShuffled(";
+            CuriusInternalNames.StackModel.MethodPrefix + "ManagedStackFallbackGeneratorCases__FallbackKernels__AddShuffled(";
         Assert.Contains(stack, static s => s.SourceText.Contains(AddShuffledForm, StringComparison.Ordinal));
         const string UsingAfterContinueForm =
-            GSharpInternalNames.StackModel.MethodPrefix +
+            CuriusInternalNames.StackModel.MethodPrefix +
             "ManagedStackFallbackGeneratorCases__FallbackKernels__UsingAfterContinueKernel(";
         Assert.Contains(stack, static s => s.SourceText.Contains(UsingAfterContinueForm, StringComparison.Ordinal));
 
@@ -125,7 +125,7 @@ public class ManagedStackModelGeneratorTests
     public void StackScopeKernels_ManagedStackBuild_RunOnStacksWithoutFailures()
     {
         var path = RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "Differential", "StackScopeKernels.cu.cs");
+            "tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Differential", "StackScopeKernels.cu.cs");
         var (_, tree) = RoslynTestUtility.GetCallerSourceContext(path);
         var stack = Run(barrierModel: "Stack", tree);
 
@@ -166,7 +166,7 @@ public class ManagedStackModelGeneratorTests
     {
         const string Source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace LocalFunctionFallbackCases;
 
@@ -371,7 +371,7 @@ public class ManagedStackModelGeneratorTests
     {
         const string Source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace LocalFunctionStackCases;
 
@@ -520,7 +520,7 @@ public class ManagedStackModelGeneratorTests
     {
         var tree = CSharpSyntaxTree.ParseText(
             File.ReadAllText(RepositoryPaths.Combine(
-                "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Runtime", "StackBodyLocalsKernels.cu.cs")),
+                "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Runtime", "StackBodyLocalsKernels.cu.cs")),
             s_parseOptions,
             "StackBodyLocalsKernels.cu.cs");
 
@@ -561,13 +561,13 @@ public class ManagedStackModelGeneratorTests
                 additionalTexts: null,
                 parseOptions: s_parseOptions,
                 optionsProvider: new TestAnalyzerConfigOptionsProvider("Cpu",
-                    new Dictionary<string, string> { ["build_property.GSharpManagedBarrierModel"] = "Stack" }))
+                    new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = "Stack" }))
             .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
 
         var form = output.SyntaxTrees
             .SelectMany(static t => t.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
             .Single(static m => m.Identifier.ValueText ==
-                                GSharpInternalNames.StackModel.MethodPrefix +
+                                CuriusInternalNames.StackModel.MethodPrefix +
                                 "StackBodyScopedCases__ScopedKernels__ScopedSpanKernel");
         var declaration = form.DescendantNodes()
             .OfType<VariableDeclaratorSyntax>()
@@ -581,7 +581,7 @@ public class ManagedStackModelGeneratorTests
 
     // A device function whose own stack form fails (passes a warp-reaching function as a method group) cannot be
     // called or passed as a method group from another stack form: the caller keeps its state machine with the failure
-    // line instead of emitting a call to the missing stack form (CS0117), while GSH0003 on the non-lambda macro body
+    // line instead of emitting a call to the missing stack form (CS0117), while CURI0003 on the non-lambda macro body
     // stays
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -593,9 +593,9 @@ public class ManagedStackModelGeneratorTests
         var stackRun = await KernelDiagnostics.RunCompilationAsync(
             compilation,
             "Cpu",
-            new Dictionary<string, string> { ["build_property.GSharpManagedBarrierModel"] = "Stack" });
+            new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = "Stack" });
 
-        Assert.Equal(2, stackRun.Analyzer.Count(static d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id));
+        Assert.Equal(2, stackRun.Analyzer.Count(static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id));
         Assert.Empty(defaultRun.Output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
         Assert.DoesNotContain(stackRun.Output.GetDiagnostics(), static d => d.Id == "CS0117");
         Assert.Empty(stackRun.Output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
@@ -620,7 +620,7 @@ public class ManagedStackModelGeneratorTests
             .GetText().ToString();
         Assert.Equal(defaultKernelText, stackKernelText);
         Assert.DoesNotContain(
-            GSharpInternalNames.StackModel.MethodPrefix +
+            CuriusInternalNames.StackModel.MethodPrefix +
             "ManagedStackMethodGroupFallbackCases__MethodGroupFallbackKernels__PassesFailedGroupKernel(",
             stackKernelText,
             StringComparison.Ordinal);
@@ -630,12 +630,12 @@ public class ManagedStackModelGeneratorTests
                 StringComparison.Ordinal))
             .GetText().ToString();
         Assert.DoesNotContain(
-            GSharpInternalNames.StackModel.MethodPrefix +
+            CuriusInternalNames.StackModel.MethodPrefix +
             "ManagedStackMethodGroupFallbackCases__MethodGroupFallbackKernels__InnerStep(",
             deviceText,
             StringComparison.Ordinal);
         Assert.Contains(
-            GSharpInternalNames.StackModel.MethodPrefix +
+            CuriusInternalNames.StackModel.MethodPrefix +
             "ManagedStackMethodGroupFallbackCases__MethodGroupFallbackKernels__ShuffleStep(",
             deviceText,
             StringComparison.Ordinal);
@@ -646,14 +646,14 @@ public class ManagedStackModelGeneratorTests
     public async Task MethodGroupCyclesGenericPartialAndUserNameof_StackModel_CompileWithoutCrashOrCs0117()
     {
         var source = File.ReadAllText(RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Generator", "Cases",
+            "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Generator", "Cases",
             "ManagedStackMethodGroupEdgeCases.cs"));
         var compilation = RoslynTestUtility.CreateCompilation(source);
         var defaultRun = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
         var stackRun = await KernelDiagnostics.RunCompilationAsync(
             compilation,
             "Cpu",
-            new Dictionary<string, string> { ["build_property.GSharpManagedBarrierModel"] = "Stack" });
+            new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = "Stack" });
 
         Assert.Empty(defaultRun.Output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
         Assert.DoesNotContain(stackRun.Output.GetDiagnostics(), static d => d.Id == "CS0117");
@@ -691,14 +691,14 @@ public class ManagedStackModelGeneratorTests
         foreach (var omitted in new[] { "SelfGroup", "GenericStep", "PartialStep" })
         {
             Assert.DoesNotContain(
-                GSharpInternalNames.StackModel.MethodPrefix +
+                CuriusInternalNames.StackModel.MethodPrefix +
                 "ManagedStackMethodGroupEdgeCases__MethodGroupEdgeKernels__" + omitted,
                 deviceText,
                 StringComparison.Ordinal);
         }
 
         Assert.Contains(
-            GSharpInternalNames.StackModel.MethodPrefix +
+            CuriusInternalNames.StackModel.MethodPrefix +
             "ManagedStackMethodGroupEdgeCases__MethodGroupEdgeKernels__ShuffleStep(",
             deviceText,
             StringComparison.Ordinal);
@@ -710,7 +710,7 @@ public class ManagedStackModelGeneratorTests
     {
         var library = DeviceLibraryBuilder.Build(
             "XasmLib",
-            new Dictionary<string, string> { ["build_property.GSharpExportDeviceCode"] = "false" },
+            new Dictionary<string, string> { ["build_property.CuriusExportDeviceCode"] = "false" },
             RoslynTestUtility.ReadTestCase("Diagnostics/CrossAssembly/Library.cs"),
             HandWrittenExportRecords.Read("Diagnostics/CrossAssembly/HandWrittenSuspendingRecord.cs"));
         var consumer = DeviceLibraryBuilder.CreateConsumer(
@@ -722,7 +722,7 @@ public class ManagedStackModelGeneratorTests
                 additionalTexts: null,
                 parseOptions: s_parseOptions,
                 optionsProvider: new TestAnalyzerConfigOptionsProvider("Cpu",
-                    new Dictionary<string, string> { ["build_property.GSharpManagedBarrierModel"] = "Stack" }))
+                    new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = "Stack" }))
             .RunGenerators(consumer);
 
         var result = driver.GetRunResult().Results.Single();
@@ -756,7 +756,7 @@ public class ManagedStackModelGeneratorTests
     {
         var options = barrierModel is null
             ? null
-            : new Dictionary<string, string> { ["build_property.GSharpManagedBarrierModel"] = barrierModel };
+            : new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = barrierModel };
 
         var driver = CSharpGeneratorDriver.Create(
                 generators: [new GpuKernelGenerator().AsSourceGenerator()],

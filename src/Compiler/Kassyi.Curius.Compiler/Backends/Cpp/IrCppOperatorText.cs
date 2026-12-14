@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>The C++ spelling of the operators of the IR, which hold the kind of an operator, not its token.</summary>
 internal static class IrCppOperatorText

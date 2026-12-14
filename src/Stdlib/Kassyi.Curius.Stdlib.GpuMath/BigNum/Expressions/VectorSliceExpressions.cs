@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 internal class VectorTakeExpression([TakesOwnership] IGpuBigIntVectorExpression source, int count)
     : IGpuBigIntVectorExpression, IIntVectorOperator

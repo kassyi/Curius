@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// A borrowed view of an arbitrary-precision unsigned integer in GPU device memory: an element of a
@@ -143,7 +143,7 @@ public readonly ref struct GpuBigUIntView
     /// proxy, and the raw pointer would leave the call without the generation check.
     /// </remarks>
     /// <returns>A native array proxy struct.</returns>
-    public GSharpArrayProxy ToProxy() => new() { Data = DevicePointer, Length = NumWords };
+    public CuriusArrayProxy ToProxy() => new() { Data = DevicePointer, Length = NumWords };
 
     /// <inheritdoc cref="GpuBigUInt.ToHostArray"/>
     public uint[] ToHostArray() => AsBorrowedBigUInt().ToHostArray();

@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigIntegerTests
@@ -14,7 +14,7 @@ public class GpuBigIntegerTests
     public void ConstructorAndProperties_StoreCorrectValues()
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         // Each GpuBigInt takes ownership of its magnitude, so each gets its own
         var posMagnitude = new GpuBigUInt(context, 4);
@@ -50,7 +50,7 @@ public class GpuBigIntegerTests
         uint valA, bool negA, uint valB, bool negB, int expectedCmp)
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var uA = valA == 0 ? new GpuBigUInt(context, 4) : GpuBigUInt.FromBigInteger(context, valA, 4);
         using var uB = valB == 0 ? new GpuBigUInt(context, 4) : GpuBigUInt.FromBigInteger(context, valB, 4);
@@ -102,7 +102,7 @@ public class GpuBigIntegerTests
     public void SignedMultiplicationAndDivisionExpressions_SignRules(bool negA, bool negB, bool expectedNeg)
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var uA = GpuBigUInt.FromBigInteger(context, 100, 4);
         using var uB = GpuBigUInt.FromBigInteger(context, 20, 4);
@@ -129,7 +129,7 @@ public class GpuBigIntegerTests
     public void SignedAdditionExpression_SameSigns_Succeeds(bool negA, bool negB, bool expectedNeg)
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var uA = GpuBigUInt.FromBigInteger(context, 10, 4);
         using var uB = GpuBigUInt.FromBigInteger(context, 5, 4);
@@ -166,7 +166,7 @@ public class GpuBigIntegerTests
         bool expectedNeg)
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var uA = valA == 0 ? new GpuBigUInt(context, 4) : GpuBigUInt.FromBigInteger(context, valA, 4);
         using var uB = valB == 0 ? new GpuBigUInt(context, 4) : GpuBigUInt.FromBigInteger(context, valB, 4);
@@ -194,7 +194,7 @@ public class GpuBigIntegerTests
     public void SignedSubtractionExpression_DifferentSigns_Succeeds(bool negA, bool negB, bool expectedNeg)
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var uA = GpuBigUInt.FromBigInteger(context, 10, 4);
         using var uB = GpuBigUInt.FromBigInteger(context, 5, 4);
@@ -232,7 +232,7 @@ public class GpuBigIntegerTests
         bool expectedNeg)
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var uA = valA == 0 ? new GpuBigUInt(context, 4) : GpuBigUInt.FromBigInteger(context, valA, 4);
         using var uB = valB == 0 ? new GpuBigUInt(context, 4) : GpuBigUInt.FromBigInteger(context, valB, 4);
@@ -257,7 +257,7 @@ public class GpuBigIntegerTests
     public void UnaryOperators_NegationAndBitwiseNot()
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var uA = new GpuBigUInt(context, 4);
         var a = new GpuBigInt(uA, isNegative: false);
@@ -282,7 +282,7 @@ public class GpuBigIntegerTests
     public void Evaluate_InvalidDestinationOrDivideByZero_ThrowsAndReleasesBuffers()
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var uA_4 = GpuBigUInt.FromBigInteger(context, 10, 4);
         using var uB_4 = GpuBigUInt.FromBigInteger(context, 0, 4); // For division by zero

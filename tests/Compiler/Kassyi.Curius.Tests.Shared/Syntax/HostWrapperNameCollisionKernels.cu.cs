@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax.HostWrapperCollision;
+namespace Kassyi.Curius.Tests.Shared.Syntax.HostWrapperCollision;
 
 // Adversarial user types in the same namespace as the kernel class (#406)
 public struct IntPtr

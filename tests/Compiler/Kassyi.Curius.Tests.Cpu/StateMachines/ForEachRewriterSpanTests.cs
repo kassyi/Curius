@@ -1,14 +1,14 @@
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// Checks that every node <see cref="ForEachRewriter"/> builds for an array <c>foreach</c> maps back to the user's
@@ -26,7 +26,7 @@ public class ForEachRewriterSpanTests
         var source = rewritten.Statements
             .OfType<LocalDeclarationStatementSyntax>()
             .Single(static s => s.Declaration.Variables[0].Identifier.ValueText
-                .StartsWith(GSharpInternalNames.Lowering.ForEachSourcePrefix, System.StringComparison.Ordinal));
+                .StartsWith(CuriusInternalNames.Lowering.ForEachSourcePrefix, System.StringComparison.Ordinal));
         var item = Assert.IsType<LocalDeclarationStatementSyntax>(
             Assert.IsType<BlockSyntax>(loop.Statement).Statements[0]
         );

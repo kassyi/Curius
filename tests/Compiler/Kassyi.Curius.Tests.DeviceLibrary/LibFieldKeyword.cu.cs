@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.DeviceLibrary;
+namespace Kassyi.Curius.Tests.DeviceLibrary;
 
 /// <summary>
 /// A struct with a property whose setter uses the <c>field</c> keyword and an auto-property: a consumer reads the

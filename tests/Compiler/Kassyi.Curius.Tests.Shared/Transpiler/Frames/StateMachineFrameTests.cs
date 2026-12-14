@@ -2,26 +2,26 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Frames;
-using Kassyi.GSharp.Compiler.Transpiler.Managed;
-using Kassyi.GSharp.Tests.Infrastructure;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Frames;
+using Kassyi.Curius.Compiler.Transpiler.Managed;
+using Kassyi.Curius.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Frames;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Frames;
 
 [Category(TestCategory.Compiler)]
 public class StateMachineFrameTests
 {
     private static readonly Lazy<CSharpCompilation> s_compilation = new(static () =>
     {
-        var path = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "TestCases", "Transpiler",
+        var path = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases", "Transpiler",
             "Frames", "StateMachineFrameSource.cs");
         var source = RoslynTestUtility.ReadTestCase("Transpiler/Frames/StateMachineFrameSource.cs");
         return RoslynTestUtility.CreateCompilationAt(path, source);

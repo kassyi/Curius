@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Tests.Infrastructure.Tests;
+namespace Kassyi.Curius.Tests.Infrastructure.Tests;
 
 /// <summary>
 /// The fixture of <see cref="MemoryBudgetBreachTests"/>: allocates and touches native memory, 16 MB in a normal run and
@@ -13,7 +13,7 @@ public class MemoryBudgetFixtureTests
     /// <summary>
     /// The environment variable with the size to allocate, in MB.
     /// </summary>
-    public const string AllocationVariable = "GSHARP_MEMORY_FIXTURE_MB";
+    public const string AllocationVariable = "CURIUS_MEMORY_FIXTURE_MB";
 
     private const int DefaultMegabytes = 16;
     private const int PageSize = 4096;

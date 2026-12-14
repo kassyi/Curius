@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.OperatorMacroResolver;
+using static Kassyi.Curius.Compiler.OperatorMacroResolver;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// One argument of the call of an operator macro's target, as <see cref="OperatorMacroCallPlanner.PlanArguments"/>

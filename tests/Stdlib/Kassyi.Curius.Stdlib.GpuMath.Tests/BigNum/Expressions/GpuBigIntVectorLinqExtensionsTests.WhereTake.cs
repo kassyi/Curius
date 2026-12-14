@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Take after Where runs source and predicate projections only up to the k-th selected element (Skip after Where runs
 // them for skipped elements as well), matching System.Linq. Every expected value or exception type comes from the same

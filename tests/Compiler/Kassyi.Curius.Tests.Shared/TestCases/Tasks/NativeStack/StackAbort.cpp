@@ -2,24 +2,24 @@
 // must not be kept: a later launch on the same OpenMP threads would resume the old kernel body on them.
 #include <cstdio>
 
-static void RunAbortBlock(__gsharp_stack_block& block, uint32_t tpb, uint32_t bx, uint32_t blocks) {
-    __gsharp_stack_thread* contexts = block.threads.data();
+static void RunAbortBlock(__curius_stack_block& block, uint32_t tpb, uint32_t bx, uint32_t blocks) {
+    __curius_stack_thread* contexts = block.threads.data();
     bool anyActive = true;
     while (anyActive) {
         anyActive = false;
         for (uint32_t t = 0; t < tpb; ++t) {
-            if (contexts[t].__gsharp_state != -1 && !contexts[t].__gsharp_yielded_for_block_barrier) {
-                __gsharp_set_thread_idx(t, 0, 0, bx, 0, 0, tpb, 1, 1, blocks, 1, 1);
-                __gsharp_stack_resume(contexts[t]);
-                if (contexts[t].__gsharp_state != -1 && !contexts[t].__gsharp_yielded_for_block_barrier) {
+            if (contexts[t].__curius_state != -1 && !contexts[t].__curius_yielded_for_block_barrier) {
+                __curius_set_thread_idx(t, 0, 0, bx, 0, 0, tpb, 1, 1, blocks, 1, 1);
+                __curius_stack_resume(contexts[t]);
+                if (contexts[t].__curius_state != -1 && !contexts[t].__curius_yielded_for_block_barrier) {
                     anyActive = true;
                 }
             }
         }
         if (!anyActive) {
             for (uint32_t t = 0; t < tpb; ++t) {
-                if (contexts[t].__gsharp_yielded_for_block_barrier) {
-                    contexts[t].__gsharp_yielded_for_block_barrier = false;
+                if (contexts[t].__curius_yielded_for_block_barrier) {
+                    contexts[t].__curius_yielded_for_block_barrier = false;
                     anyActive = true;
                 }
             }
@@ -37,9 +37,9 @@ extern "C" __declspec(dllexport) int ProbeAbortLaunch(int mode, int threads, uin
     uint64_t createdSum = 0;
 #pragma omp parallel num_threads(threads) reduction(+ : aborted, createdSum)
     {
-        uint64_t before = __gsharp_stack_get_created_count();
+        uint64_t before = __curius_stack_get_created_count();
         {
-            __gsharp_stack_pool stacks;
+            __curius_stack_pool stacks;
 #pragma omp for schedule(dynamic)
             for (int64_t b = 0; b < (int64_t)blocks; b++) {
                 try {
@@ -50,26 +50,26 @@ extern "C" __declspec(dllexport) int ProbeAbortLaunch(int mode, int threads, uin
                         for (int i = 0; i < 64; i++) {
                             local[i] = (int)gid * 7 + i + salt;
                         }
-                        __gsharp_stack_barrier();
+                        __curius_stack_barrier();
                         int sum = 0;
                         for (int i = 0; i < 64; i++) {
                             sum += local[i];
                         }
-                        __gsharp_stack_barrier();
+                        __curius_stack_barrier();
                         if (mode == 1 && tid == 0 && (int)blockIdx.x == abortBlock) {
                             throw std::bad_alloc();
                         }
                         out[gid] = sum + salt;
                         ends.fetch_add(1);
                     };
-                    __gsharp_stack_block block(stacks, tpb, body, "Probe.Abort");
+                    __curius_stack_block block(stacks, tpb, body, "Probe.Abort");
                     RunAbortBlock(block, tpb, (uint32_t)b, blocks);
                 } catch (const std::bad_alloc&) {
                     aborted++;
                 }
             }
         }
-        createdSum += __gsharp_stack_get_created_count() - before;
+        createdSum += __curius_stack_get_created_count() - before;
     }
     *created = createdSum;
     *endsOut = ends.load();
@@ -81,7 +81,7 @@ extern "C" __declspec(dllexport) int ProbeAbortLaunch(int mode, int threads, uin
 extern "C" __declspec(dllexport) void ProbeAbortDropKept(int threads) {
 #pragma omp parallel num_threads(threads)
     {
-        __gsharp_stack_drop_kept();
+        __curius_stack_drop_kept();
     }
-    __gsharp_stack_drop_kept();
+    __curius_stack_drop_kept();
 }

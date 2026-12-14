@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
-/// The generic declarations of device functions that G# does not compile as they are written: a type parameter has no
+/// The generic declarations of device functions that Curius does not compile as they are written: a type parameter has no
 /// C++ type, and the lowering of a function that reaches a barrier cannot type the fields of its frame. Each instance
 /// is to be compiled from its own closed copy instead (<see cref="GenericCopies"/>).
 /// </summary>
@@ -9,11 +9,11 @@ namespace Kassyi.GSharp.Compiler.Instantiation;
 /// Only a declaration that names one of its own type parameters is left out. One whose type parameters appear in
 /// neither its signature nor its body means the same for every type argument: it is compiled once, as before. A method
 /// that declares no type parameter of its own but is a member of a generic type is not left out either; when it uses
-/// the type's parameter, the transpiler reports each use (GSH0003).
+/// the type's parameter, the transpiler reports each use (CURI0003).
 /// </remarks>
 internal static class GenericDefinitions
 {
-    /// <summary>The reason that GSH0123 gives for the generic declaration of a device function.</summary>
+    /// <summary>The reason that CURI0123 gives for the generic declaration of a device function.</summary>
     public const string NotSupportedReason = "generic device functions are not supported yet";
 
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_leftOut = new();
@@ -21,9 +21,9 @@ internal static class GenericDefinitions
     private static readonly PerCompilationSymbolCache<IMethodSymbol, TypeParameterUses> s_uses = new();
 
     /// <summary>
-    /// Whether the generator leaves out the device function <paramref name="method"/> and the analyzer reports GSH0123
+    /// Whether the generator leaves out the device function <paramref name="method"/> and the analyzer reports CURI0123
     /// for it: it declares type parameters, names one of them in a parameter type, its return type or its body, and is
-    /// not an iterator, whose generic form GSH0070 reports. A type argument of a call to a generic method of the
+    /// not an iterator, whose generic form CURI0070 reports. A type argument of a call to a generic method of the
     /// compilation that is not left out itself does not count.
     /// </summary>
     /// <remarks>

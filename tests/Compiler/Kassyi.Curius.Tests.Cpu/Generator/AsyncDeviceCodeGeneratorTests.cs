@@ -3,11 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Cpu.Generator;
+namespace Kassyi.Curius.Tests.Cpu.Generator;
 
 /// <summary>
 /// The kernels and device functions that are async, or hold an async local function or lambda, get no copy in any
@@ -20,7 +20,7 @@ public class AsyncDeviceCodeGeneratorTests
     private const string TestCase = "Generator/Cases/AsyncDeviceCodeCases.cs";
 
     private static string ReadCases() =>
-        File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Generator", "Cases",
+        File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Generator", "Cases",
             "AsyncDeviceCodeCases.cs"));
 
     // The device functions and kernels that are left out, by name
@@ -49,12 +49,12 @@ public class AsyncDeviceCodeGeneratorTests
         var options = new Dictionary<string, string>();
         if (managedModel is not null)
         {
-            options["build_property.GSharpManagedBarrierModel"] = managedModel;
+            options["build_property.CuriusManagedBarrierModel"] = managedModel;
         }
 
         if (nativeModel is not null)
         {
-            options["build_property.GSharpNativeBarrierModel"] = nativeModel;
+            options["build_property.CuriusNativeBarrierModel"] = nativeModel;
         }
 
         var source = ReadCases();
@@ -98,15 +98,15 @@ public class AsyncDeviceCodeGeneratorTests
 
         // Positive control: the same search finds the declaration and the body of a function that is not async, in the
         // native and CUDA text (a search in the wrong place would pass every DoesNotContain below)
-        Assert.Contains("__PlainFunction(int __gsharp_id_0_t){", generated, StringComparison.Ordinal);
-        Assert.Contains("__PlainFunction(int __gsharp_id_0_t);", generated, StringComparison.Ordinal);
+        Assert.Contains("__PlainFunction(int __curius_id_0_t){", generated, StringComparison.Ordinal);
+        Assert.Contains("__PlainFunction(int __curius_id_0_t);", generated, StringComparison.Ordinal);
         Assert.Contains("__PlainFunction(int ", generated, StringComparison.Ordinal);
         Assert.DoesNotContain("PlainKernel_Source = @\"#error", generated, StringComparison.Ordinal);
 
         foreach (var name in s_leftOut)
         {
-            Assert.DoesNotContain($"__gsharp_stackmodel_{name}", generated, StringComparison.Ordinal);
-            Assert.DoesNotContain($"__gsharp_managed_{name}", generated, StringComparison.Ordinal);
+            Assert.DoesNotContain($"__curius_stackmodel_{name}", generated, StringComparison.Ordinal);
+            Assert.DoesNotContain($"__curius_managed_{name}", generated, StringComparison.Ordinal);
             Assert.DoesNotContain($"{name}StateMachine", generated, StringComparison.Ordinal);
             // A declaration or a definition starts with the type of the first parameter; a call site passes a name. A
             // suspending signature appends the frame and root after t, so the closing parenthesis is not matched
@@ -119,14 +119,14 @@ public class AsyncDeviceCodeGeneratorTests
     [Theory]
     [MemberData(nameof(Configurations))]
     [Scenario(TestScenario.SadPath)]
-    public async Task AsyncForms_AnyConfiguration_StateGsh0046AsError(
+    public async Task AsyncForms_AnyConfiguration_StateCuri0046AsError(
         string dialect, string? managedModel, string? nativeModel)
     {
         var (run, generated) = await RunAsync(dialect, managedModel, nativeModel);
 
-        Assert.Contains(": GSH0046:", generated, StringComparison.Ordinal);
+        Assert.Contains(": CURI0046:", generated, StringComparison.Ordinal);
         var failures = KernelDiagnostics.FindStatedFailures(run)
-            .Where(static f => f.Failure.EndsWith("GSH0046", StringComparison.Ordinal))
+            .Where(static f => f.Failure.EndsWith("CURI0046", StringComparison.Ordinal))
             .Select(static f => f.Failure.Substring(f.Failure.LastIndexOf('(')))
             .Distinct()
             .Order()
@@ -172,7 +172,7 @@ public class AsyncDeviceCodeGeneratorTests
         var source = ReadCases();
         var compilation = RoslynTestUtility.CreateCompilationAt(TestCase, source);
         var type = Assert.IsAssignableFrom<INamedTypeSymbol>(
-            compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.TestCases.AsyncDeviceCodeCases"));
+            compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.TestCases.AsyncDeviceCodeCases"));
         var definition = Assert.Single(type.GetMembers(name).OfType<IMethodSymbol>());
         var implementation = Assert.IsAssignableFrom<IMethodSymbol>(definition.PartialImplementationPart);
 

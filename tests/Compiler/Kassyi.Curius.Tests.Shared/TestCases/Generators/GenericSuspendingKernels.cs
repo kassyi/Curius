@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A suspending device function of a generic class: its frame types go into a generated part of G<T>, which a kernel
 // of another class names as G<int>.<frame>

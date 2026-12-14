@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Statements;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir.Reconverging;
+namespace Kassyi.Curius.Compiler.Ir.Reconverging;
 
 /// <summary>
 /// Decides the <see cref="IrUniformity"/> of every <see cref="IrIf"/> and <see cref="IrWhile"/> in a split-lowered

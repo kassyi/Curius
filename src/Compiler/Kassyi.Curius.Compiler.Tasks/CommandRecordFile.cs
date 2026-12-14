@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 /// <summary>
 /// Shared file I/O helpers for native build command records (deleting stale records before compilation, verifying

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Defines a contract for discovering the NVIDIA CUDA Toolkit installation paths.

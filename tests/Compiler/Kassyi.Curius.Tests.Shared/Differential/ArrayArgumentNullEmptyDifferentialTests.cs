@@ -5,7 +5,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// An array-like kernel argument means what it means in a C# call: a null array is null and an empty one is empty, a

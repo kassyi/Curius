@@ -1,8 +1,8 @@
 using System.Threading.Tasks;
 using Xunit;
-using Kassyi.GSharp.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class SideEffectAnalyzerTests : AnalyzerTestBase
 {

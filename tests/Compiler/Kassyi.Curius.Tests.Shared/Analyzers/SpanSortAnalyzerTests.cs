@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+using Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
-/// The forms of <c>MemoryExtensions.Sort</c> that device code cannot run are reported as GSH0003 at the argument (or the
+/// The forms of <c>MemoryExtensions.Sort</c> that device code cannot run are reported as CURI0003 at the argument (or the
 /// call) that causes them (#625); the only other report is the call of <c>Comparer&lt;T&gt;.Create</c>, which no
-/// dialect implements (GSH0109).
+/// dialect implements (CURI0109).
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class SpanSortAnalyzerTests : TranspilerTestBase
@@ -14,7 +14,7 @@ public class SpanSortAnalyzerTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Sort_UnsupportedForms_ReportGSH0003AtTheirArgument()
+    public async Task Sort_UnsupportedForms_ReportCURI0003AtTheirArgument()
     {
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/SpanSort/SpanSortUnsupported.cs", s_analyzer)
@@ -32,7 +32,7 @@ public class SpanSortAnalyzerTests : TranspilerTestBase
             (59, 18, 59, 38, MemoryExtensionsTranspilerRule.SeveralComparerInterfaces), // IComparer<int> and IComparer<long>
         ];
         var actual = diagnostics
-            .Where(static d => d.Id != GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id)
+            .Where(static d => d.Id != CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id)
             .Select(static d => (d.Id, Span: d.Location.GetLineSpan(), Message: d.GetMessage()))
             .OrderBy(static d => d.Span.StartLinePosition.Line)
             .Select(static d => (d.Id, Start: (d.Span.StartLinePosition.Line, d.Span.StartLinePosition.Character),
@@ -43,7 +43,7 @@ public class SpanSortAnalyzerTests : TranspilerTestBase
         for (var i = 0; i < expected.Length; i++)
         {
             var (startLine, startColumn, endLine, endColumn, reason) = expected[i];
-            Assert.Equal(GSharpDiagnostics.UnsupportedSyntax.Id, actual[i].Id);
+            Assert.Equal(CuriusDiagnostics.UnsupportedSyntax.Id, actual[i].Id);
             Assert.Equal((startLine, startColumn), actual[i].Start);
             Assert.Equal((endLine, endColumn), actual[i].End);
             Assert.Contains(reason, actual[i].Message);
@@ -51,7 +51,7 @@ public class SpanSortAnalyzerTests : TranspilerTestBase
 
         var unmapped = Assert.Single(
             diagnostics,
-            static d => d.Id == GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id);
+            static d => d.Id == CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id);
         var unmappedSpan = unmapped.Location.GetLineSpan();
         Assert.Equal((22, 18), (unmappedSpan.StartLinePosition.Line, unmappedSpan.StartLinePosition.Character));
         Assert.Equal((22, 55), (unmappedSpan.EndLinePosition.Line, unmappedSpan.EndLinePosition.Character));

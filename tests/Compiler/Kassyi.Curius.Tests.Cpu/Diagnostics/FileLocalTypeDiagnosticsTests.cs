@@ -1,16 +1,16 @@
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// Verifies GSH0119: a file-local type named in a body that the managed path has to copy into a generated file, where
+/// Verifies CURI0119: a file-local type named in a body that the managed path has to copy into a generated file, where
 /// the type is not visible (#427). A body that is not copied may name one; only the dialect that emits managed bodies
 /// warns; and the generated code compiles whatever the dialect.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class FileLocalTypeDiagnosticsTests
 {
-    private static readonly string s_id = GSharpDiagnostics.FileLocalTypeInManagedCopy.Id;
+    private static readonly string s_id = CuriusDiagnostics.FileLocalTypeInManagedCopy.Id;
 
     private static readonly string s_source =
         RoslynTestUtility.ReadTestCase("Analyzers/FileLocalType_ManagedBody.cu.cs");
@@ -19,7 +19,7 @@ public class FileLocalTypeDiagnosticsTests
     [Scenario(TestScenario.Boundary)]
     public void FileLocalTypeInManagedCopy_Descriptor_IsAWarning()
     {
-        Assert.Equal(DiagnosticSeverity.Warning, GSharpDiagnostics.FileLocalTypeInManagedCopy.DefaultSeverity);
+        Assert.Equal(DiagnosticSeverity.Warning, CuriusDiagnostics.FileLocalTypeInManagedCopy.DefaultSeverity);
     }
 
     // The bodies that need a copy: a kernel that waits at a barrier (names at 109), a suspending function (121), a
@@ -51,7 +51,7 @@ public class FileLocalTypeDiagnosticsTests
                 (DiagnosticOrigin.Analyzer, 213, 28, 213, 31)
             ],
             diagnostics.Ranges(s_id));
-        Assert.DoesNotContain(diagnostics, static d => d.Id == "GSH0048");
+        Assert.DoesNotContain(diagnostics, static d => d.Id == "CURI0048");
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class FileLocalTypeDiagnosticsTests
                 (DiagnosticOrigin.Analyzer, 41, 42, 41, 47)
             ],
             diagnostics.Ranges(s_id));
-        Assert.DoesNotContain(diagnostics, static d => d.Id == "GSH0048");
+        Assert.DoesNotContain(diagnostics, static d => d.Id == "CURI0048");
         var (_, output, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
         Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
     }
@@ -115,7 +115,7 @@ public class FileLocalTypeDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunAsync(s_source, "Cuda");
 
         Assert.Empty(diagnostics.Ranges(s_id));
-        Assert.DoesNotContain(diagnostics, static d => d.Id == "GSH0048");
+        Assert.DoesNotContain(diagnostics, static d => d.Id == "CURI0048");
     }
 
     [Theory]

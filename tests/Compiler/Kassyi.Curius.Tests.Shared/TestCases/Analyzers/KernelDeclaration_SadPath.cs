@@ -1,11 +1,11 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
-// Every [GpuKernel] here is on a declaration that cannot be a kernel (GSH0111), except the ones after the comment below
+// Every [GpuKernel] here is on a declaration that cannot be a kernel (CURI0111), except the ones after the comment below
 public partial struct KernelDeclarationValue
 {
     public int X;
@@ -106,7 +106,7 @@ public struct KernelDeclarationCollection
     public readonly ReadOnlySpan<int>.Enumerator GetEnumerator() => default;
 }
 
-// Ordinary static methods of a class: no GSH0111
+// Ordinary static methods of a class: no CURI0111
 public static partial class KernelDeclarationValid
 {
     [GpuKernel]

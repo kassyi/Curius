@@ -1,8 +1,8 @@
 using System.Globalization;
-using Kassyi.GSharp.Cuda;
-using Kassyi.GSharp.Hashing;
+using Kassyi.Curius.Cuda;
+using Kassyi.Curius.Hashing;
 
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
 /// Resolves and embeds <c>Prelude.cu</c> and <c>Prelude.cpp</c> (including relative <c>#include</c> directives) into
@@ -16,7 +16,7 @@ public static class PreludeGenerator
         OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
     /// <summary>
-    /// Reads prelude resource files from <paramref name="resourcesDir"/> and writes <c>GSharpPreludeResources.g.cs</c>
+    /// Reads prelude resource files from <paramref name="resourcesDir"/> and writes <c>CuriusPreludeResources.g.cs</c>
     /// to <paramref name="outputDir"/>, with the hash of the preludes and of <c>InternalNames.yml</c> in the same
     /// directory.
     /// </summary>
@@ -42,7 +42,7 @@ public static class PreludeGenerator
 
         var internalNames = File.ReadAllText(Path.Combine(resourcesDir, "InternalNames.yml"), Encoding.UTF8);
         var source = GenerateSource(cudaPrelude, cppPrelude, cppStackThreads, stringView, valueTuple, internalNames);
-        File.WriteAllText(Path.Combine(outputDir, "GSharpPreludeResources.g.cs"), source, Encoding.UTF8);
+        File.WriteAllText(Path.Combine(outputDir, "CuriusPreludeResources.g.cs"), source, Encoding.UTF8);
     }
 
     private static string LoadAndResolvePrelude(string resourcesDir, string rootFileName, bool isCuda)
@@ -64,10 +64,10 @@ public static class PreludeGenerator
     {
         using var writer = new SourceWriter();
         writer.Append("#if !defined(__CUDACC_VER_MAJOR__)\n");
-        writer.Append("#error \"The G# CUDA prelude must be compiled by nvcc ");
+        writer.Append("#error \"The Curius CUDA prelude must be compiled by nvcc ");
         writer.Append("(__CUDACC_VER_MAJOR__ is not defined).\"\n");
         writer.Append($"#elif __CUDACC_VER_MAJOR__ < {NvccMinimum.MajorRelease}\n");
-        writer.Append($"#error \"G# needs the CUDA Toolkit {NvccMinimum.MajorRelease}.0 or later ");
+        writer.Append($"#error \"Curius needs the CUDA Toolkit {NvccMinimum.MajorRelease}.0 or later ");
         writer.Append($"(nvcc __CUDACC_VER_MAJOR__ is below {NvccMinimum.MajorRelease}). Install a newer nvcc.\"\n");
         writer.Append("#endif\n");
         writer.Append(cudaPrelude);
@@ -256,10 +256,10 @@ public static class PreludeGenerator
         using var writer = new SourceWriter();
         writer.AppendGeneratedFileHeader();
         writer.Line();
-        writer.Line("namespace Kassyi.GSharp.Compiler;");
+        writer.Line("namespace Kassyi.Curius.Compiler;");
         writer.Line();
         writer.AppendExcludeFromCodeCoverageAttribute();
-        writer.Line("internal static class GSharpPreludeResources");
+        writer.Line("internal static class CuriusPreludeResources");
         using (writer.Scope())
         {
             writer.AppendLine($"public const string Cuda = {CSharpStringLiteral.Quote(cudaPrelude)};");
@@ -268,7 +268,7 @@ public static class PreludeGenerator
             writer.Line();
             writer.AppendLine($"public const string CppStackThreads = {CSharpStringLiteral.Quote(cppStackThreads)};");
             writer.Line();
-            writer.Line("/// <summary>The string view header, which a module gets when its device code names <c>__gsharp_string</c>.</summary>");
+            writer.Line("/// <summary>The string view header, which a module gets when its device code names <c>__curius_string</c>.</summary>");
             writer.AppendLine($"public const string StringView = {CSharpStringLiteral.Quote(stringView)};");
             writer.Line();
             writer.Line("/// <summary>The ValueTuple header, which a module gets when its device code names <c>System_ValueTuple</c>.</summary>");
@@ -290,7 +290,7 @@ public static class PreludeGenerator
     // [WHY] A device code export records this hash with its record layout (GpuDeviceExportAttribute.PreludeHash),
     // and a consumer compares it with its own: an imported text calls the prelude's helpers and spells the generated
     // names as InternalNames.yml does. The stack threads header is part of the C++ prelude of a
-    // GSharpNativeBarrierModel=Stack build, so it counts as well. Carriage returns are skipped, so a Windows checkout
+    // CuriusNativeBarrierModel=Stack build, so it counts as well. Carriage returns are skipped, so a Windows checkout
     // (CRLF) and a WSL one (LF) give the same hash.
     private static string ComputeHash(string cudaPrelude, string cppPrelude, string cppStackThreads, string onDemand,
         string internalNames)

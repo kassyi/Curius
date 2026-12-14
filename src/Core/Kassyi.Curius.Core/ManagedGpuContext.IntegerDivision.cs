@@ -2,12 +2,12 @@ using System.ComponentModel;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 public static partial class ManagedGpuContext
 {
     // The managed path of an int or long division that may divide the minimum by -1 (#718): the GPU gives MinValue for
-    // MinValue / -1 and 0 for MinValue % -1, where .NET throws OverflowException, and G# gives the GPU result on every
+    // MinValue / -1 and 0 for MinValue % -1, where .NET throws OverflowException, and Curius gives the GPU result on every
     // path. Any other divisor is the C# operator, which throws DivideByZeroException for 0. The generated managed code
     // calls these only where the compiler cannot rule the case out; every other division stays the C# operator.
 
@@ -19,7 +19,7 @@ public static partial class ManagedGpuContext
     /// <returns>The quotient, rounded toward zero.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int __gsharp_div_i32(int a, int b) => b == -1 ? unchecked(-a) : a / b;
+    public static int __curius_div_i32(int a, int b) => b == -1 ? unchecked(-a) : a / b;
 
     /// <summary>
     /// The quotient of <paramref name="a"/> by <paramref name="b"/>, <c>MinValue / -1</c> giving MinValue.
@@ -29,7 +29,7 @@ public static partial class ManagedGpuContext
     /// <returns>The quotient, rounded toward zero.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static long __gsharp_div_i64(long a, long b) => b == -1 ? unchecked(-a) : a / b;
+    public static long __curius_div_i64(long a, long b) => b == -1 ? unchecked(-a) : a / b;
 
     /// <summary>
     /// The remainder of <paramref name="a"/> by <paramref name="b"/>, <c>MinValue % -1</c> giving 0.
@@ -39,7 +39,7 @@ public static partial class ManagedGpuContext
     /// <returns>The remainder, with the sign of the dividend.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int __gsharp_rem_i32(int a, int b) => b == -1 ? 0 : a % b;
+    public static int __curius_rem_i32(int a, int b) => b == -1 ? 0 : a % b;
 
     /// <summary>
     /// The remainder of <paramref name="a"/> by <paramref name="b"/>, <c>MinValue % -1</c> giving 0.
@@ -49,7 +49,7 @@ public static partial class ManagedGpuContext
     /// <returns>The remainder, with the sign of the dividend.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static long __gsharp_rem_i64(long a, long b) => b == -1 ? 0 : a % b;
+    public static long __curius_rem_i64(long a, long b) => b == -1 ? 0 : a % b;
 
     /// <summary>
     /// <c>Math.DivRem(a, b, out result)</c> where <c>MinValue / -1</c> gives MinValue and the remainder 0, as the GPU
@@ -62,7 +62,7 @@ public static partial class ManagedGpuContext
     /// <returns>The quotient, rounded toward zero.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int __gsharp_divrem_out_i32(int a, int b, out int result)
+    public static int __curius_divrem_out_i32(int a, int b, out int result)
     {
         if (b == -1)
         {
@@ -84,7 +84,7 @@ public static partial class ManagedGpuContext
     /// <returns>The quotient, rounded toward zero.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static long __gsharp_divrem_out_i64(long a, long b, out long result)
+    public static long __curius_divrem_out_i64(long a, long b, out long result)
     {
         if (b == -1)
         {
@@ -101,7 +101,7 @@ public static partial class ManagedGpuContext
     /// <returns>The value assigned.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int __gsharp_div_assign_i32(ref int target, int b) => target = __gsharp_div_i32(target, b);
+    public static int __curius_div_assign_i32(ref int target, int b) => target = __curius_div_i32(target, b);
 
     /// <summary><c>target /= b</c>, <c>MinValue / -1</c> giving MinValue.</summary>
     /// <param name="target">The variable divided and assigned.</param>
@@ -109,7 +109,7 @@ public static partial class ManagedGpuContext
     /// <returns>The value assigned.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static long __gsharp_div_assign_i64(ref long target, long b) => target = __gsharp_div_i64(target, b);
+    public static long __curius_div_assign_i64(ref long target, long b) => target = __curius_div_i64(target, b);
 
     /// <summary><c>target %= b</c>, <c>MinValue % -1</c> giving 0.</summary>
     /// <param name="target">The variable divided and assigned.</param>
@@ -117,7 +117,7 @@ public static partial class ManagedGpuContext
     /// <returns>The value assigned.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int __gsharp_rem_assign_i32(ref int target, int b) => target = __gsharp_rem_i32(target, b);
+    public static int __curius_rem_assign_i32(ref int target, int b) => target = __curius_rem_i32(target, b);
 
     /// <summary><c>target %= b</c>, <c>MinValue % -1</c> giving 0.</summary>
     /// <param name="target">The variable divided and assigned.</param>
@@ -125,12 +125,12 @@ public static partial class ManagedGpuContext
     /// <returns>The value assigned.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static long __gsharp_rem_assign_i64(ref long target, long b) => target = __gsharp_rem_i64(target, b);
+    public static long __curius_rem_assign_i64(ref long target, long b) => target = __curius_rem_i64(target, b);
 
     // A compound assignment of a location in memory whose value writes it (a[i] /= f(), where f writes a[i]): C# reads
     // the target before it evaluates the value. The reader finds the location once and reads it; the store then divides
     // the value read and stores into the same location:
-    // __gsharp_div_store_i32(ref __gsharp_read_ref_i32(ref a[i], out var c), c, f())
+    // __curius_div_store_i32(ref __curius_read_ref_i32(ref a[i], out var c), c, f())
 
     /// <summary>Reads <paramref name="target"/> into <paramref name="current"/> and returns the same
     /// location.</summary>
@@ -139,7 +139,7 @@ public static partial class ManagedGpuContext
     /// <returns><paramref name="target"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ref int __gsharp_read_ref_i32(ref int target, out int current)
+    public static ref int __curius_read_ref_i32(ref int target, out int current)
     {
         current = target;
         return ref target;
@@ -152,7 +152,7 @@ public static partial class ManagedGpuContext
     /// <returns><paramref name="target"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ref long __gsharp_read_ref_i64(ref long target, out long current)
+    public static ref long __curius_read_ref_i64(ref long target, out long current)
     {
         current = target;
         return ref target;
@@ -167,8 +167,8 @@ public static partial class ManagedGpuContext
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int __gsharp_div_store_i32(ref int target, int current, int b) =>
-        target = __gsharp_div_i32(current, b);
+    public static int __curius_div_store_i32(ref int target, int current, int b) =>
+        target = __curius_div_i32(current, b);
 
     /// <summary>
     /// Stores <c>current / b</c> into <paramref name="target"/>, <c>MinValue / -1</c> giving MinValue.
@@ -179,8 +179,8 @@ public static partial class ManagedGpuContext
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static long __gsharp_div_store_i64(ref long target, long current, long b) =>
-        target = __gsharp_div_i64(current, b);
+    public static long __curius_div_store_i64(ref long target, long current, long b) =>
+        target = __curius_div_i64(current, b);
 
     /// <summary>Stores <c>current % b</c> into <paramref name="target"/>, <c>MinValue % -1</c> giving 0.</summary>
     /// <param name="target">The location of the compound assignment.</param>
@@ -189,8 +189,8 @@ public static partial class ManagedGpuContext
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int __gsharp_rem_store_i32(ref int target, int current, int b) =>
-        target = __gsharp_rem_i32(current, b);
+    public static int __curius_rem_store_i32(ref int target, int current, int b) =>
+        target = __curius_rem_i32(current, b);
 
     /// <summary>Stores <c>current % b</c> into <paramref name="target"/>, <c>MinValue % -1</c> giving 0.</summary>
     /// <param name="target">The location of the compound assignment.</param>
@@ -199,8 +199,8 @@ public static partial class ManagedGpuContext
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static long __gsharp_rem_store_i64(ref long target, long current, long b) =>
-        target = __gsharp_rem_i64(current, b);
+    public static long __curius_rem_store_i64(ref long target, long current, long b) =>
+        target = __curius_rem_i64(current, b);
 
     // nint is a 64-bit integer in device code and takes the long result: the same functions for a nint operand, so that
     // the generated managed code of a nint division calls them without a conversion
@@ -213,7 +213,7 @@ public static partial class ManagedGpuContext
     /// <returns>The quotient, rounded toward zero.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static nint __gsharp_div_i64(nint a, nint b) => b == -1 ? unchecked(-a) : a / b;
+    public static nint __curius_div_i64(nint a, nint b) => b == -1 ? unchecked(-a) : a / b;
 
     /// <summary>
     /// The remainder of <paramref name="a"/> by <paramref name="b"/>, <c>MinValue % -1</c> giving 0.
@@ -223,7 +223,7 @@ public static partial class ManagedGpuContext
     /// <returns>The remainder, with the sign of the dividend.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static nint __gsharp_rem_i64(nint a, nint b) => b == -1 ? 0 : a % b;
+    public static nint __curius_rem_i64(nint a, nint b) => b == -1 ? 0 : a % b;
 
     /// <summary><c>target /= b</c>, <c>MinValue / -1</c> giving MinValue.</summary>
     /// <param name="target">The variable divided and assigned.</param>
@@ -231,7 +231,7 @@ public static partial class ManagedGpuContext
     /// <returns>The value assigned.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static nint __gsharp_div_assign_i64(ref nint target, nint b) => target = __gsharp_div_i64(target, b);
+    public static nint __curius_div_assign_i64(ref nint target, nint b) => target = __curius_div_i64(target, b);
 
     /// <summary><c>target %= b</c>, <c>MinValue % -1</c> giving 0.</summary>
     /// <param name="target">The variable divided and assigned.</param>
@@ -239,7 +239,7 @@ public static partial class ManagedGpuContext
     /// <returns>The value assigned.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static nint __gsharp_rem_assign_i64(ref nint target, nint b) => target = __gsharp_rem_i64(target, b);
+    public static nint __curius_rem_assign_i64(ref nint target, nint b) => target = __curius_rem_i64(target, b);
 
     /// <summary>Reads <paramref name="target"/> into <paramref name="current"/> and returns the same
     /// location.</summary>
@@ -248,7 +248,7 @@ public static partial class ManagedGpuContext
     /// <returns><paramref name="target"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ref nint __gsharp_read_ref_i64(ref nint target, out nint current)
+    public static ref nint __curius_read_ref_i64(ref nint target, out nint current)
     {
         current = target;
         return ref target;
@@ -263,8 +263,8 @@ public static partial class ManagedGpuContext
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static nint __gsharp_div_store_i64(ref nint target, nint current, nint b) =>
-        target = __gsharp_div_i64(current, b);
+    public static nint __curius_div_store_i64(ref nint target, nint current, nint b) =>
+        target = __curius_div_i64(current, b);
 
     /// <summary>Stores <c>current % b</c> into <paramref name="target"/>, <c>MinValue % -1</c> giving 0.</summary>
     /// <param name="target">The location of the compound assignment.</param>
@@ -273,13 +273,13 @@ public static partial class ManagedGpuContext
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static nint __gsharp_rem_store_i64(ref nint target, nint current, nint b) =>
-        target = __gsharp_rem_i64(current, b);
+    public static nint __curius_rem_store_i64(ref nint target, nint current, nint b) =>
+        target = __curius_rem_i64(current, b);
 
     // The compound assignment of a property whose receiver is found once and read before the value (the receiver or an
     // argument writes, may throw, or the value writes what it reads): the getter and the setter take the receiver,
     // which the reader hands on. A value type goes through a reference to its variable, a reference type by its object.
-    // __gsharp_div_property_store(ref __gsharp_read_property(ref h, static (ref H r) => r.P, out var c), c, v,
+    // __curius_div_property_store(ref __curius_read_property(ref h, static (ref H r) => r.P, out var c), c, v,
     //     static (ref H r, int x) => r.P = x)
 
     /// <summary>Reads a property of the variable <paramref name="receiver"/>; the getter of a value type.</summary>
@@ -290,7 +290,7 @@ public static partial class ManagedGpuContext
     /// <param name="current">The value of the property before the value of the assignment runs.</param>
     /// <returns><paramref name="receiver"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static ref TReceiver __gsharp_read_property<TReceiver, TValue>(
+    public static ref TReceiver __curius_read_property<TReceiver, TValue>(
         ref TReceiver receiver, ManagedRefGetter<TReceiver, TValue> get, out TValue current)
     {
         current = get(ref receiver);
@@ -305,7 +305,7 @@ public static partial class ManagedGpuContext
     /// <param name="current">The value of the property before the value of the assignment runs.</param>
     /// <returns><paramref name="receiver"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static TReceiver __gsharp_read_property_of<TReceiver, TValue>(
+    public static TReceiver __curius_read_property_of<TReceiver, TValue>(
         TReceiver receiver, Func<TReceiver, TValue> get, out TValue current)
     {
         current = get(receiver);
@@ -321,7 +321,7 @@ public static partial class ManagedGpuContext
     /// <param name="set">The setter.</param>
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static TValue __gsharp_div_property_store<TReceiver, TValue>(
+    public static TValue __curius_div_property_store<TReceiver, TValue>(
         ref TReceiver receiver, TValue current, TValue b, ManagedRefSetter<TReceiver, TValue> set)
         where TValue : IBinaryInteger<TValue>, ISignedNumber<TValue>
     {
@@ -339,7 +339,7 @@ public static partial class ManagedGpuContext
     /// <param name="set">The setter.</param>
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static TValue __gsharp_rem_property_store<TReceiver, TValue>(
+    public static TValue __curius_rem_property_store<TReceiver, TValue>(
         ref TReceiver receiver, TValue current, TValue b, ManagedRefSetter<TReceiver, TValue> set)
         where TValue : IBinaryInteger<TValue>, ISignedNumber<TValue>
     {
@@ -357,7 +357,7 @@ public static partial class ManagedGpuContext
     /// <param name="set">The setter.</param>
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static TValue __gsharp_div_property_store_of<TReceiver, TValue>(
+    public static TValue __curius_div_property_store_of<TReceiver, TValue>(
         TReceiver receiver, TValue current, TValue b, Action<TReceiver, TValue> set)
         where TValue : IBinaryInteger<TValue>, ISignedNumber<TValue>
     {
@@ -375,7 +375,7 @@ public static partial class ManagedGpuContext
     /// <param name="set">The setter.</param>
     /// <returns>The value stored.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static TValue __gsharp_rem_property_store_of<TReceiver, TValue>(
+    public static TValue __curius_rem_property_store_of<TReceiver, TValue>(
         TReceiver receiver, TValue current, TValue b, Action<TReceiver, TValue> set)
         where TValue : IBinaryInteger<TValue>, ISignedNumber<TValue>
     {

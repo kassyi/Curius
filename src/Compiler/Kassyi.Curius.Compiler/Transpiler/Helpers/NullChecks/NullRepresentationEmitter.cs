@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 
 /// <summary>
 /// Writes C++ null tests, coalesce (<c>??</c>), and coalesce assignments (<c>??=</c>) using
@@ -12,8 +12,8 @@ internal static class NullRepresentationEmitter
     /// </summary>
     /// <remarks>
     /// A non-empty stack array local is a C++ array, which has no <c>data</c> member; C# never gives null for it either
-    /// (it is created by its declaration and cannot be reassigned, GSH0091), so the test is the constant. An empty stack
-    /// span (<c>stackalloc T[0]</c>, <c>[]</c>) is emitted as <c>GSharpArray&lt;T&gt;{}</c> whose <c>data</c> is
+    /// (it is created by its declaration and cannot be reassigned, CURI0091), so the test is the constant. An empty stack
+    /// span (<c>stackalloc T[0]</c>, <c>[]</c>) is emitted as <c>CuriusArray&lt;T&gt;{}</c> whose <c>data</c> is
     /// <c>nullptr</c>, matching C# where an empty span equals <c>null</c>.
     /// </remarks>
     public static void AppendNullTest(ExpressionSyntax operand, bool isNull, ref TranspileContext context)
@@ -56,7 +56,7 @@ internal static class NullRepresentationEmitter
     }
 
     /// <summary>
-    /// Emits <c>(__gsharp_delegate_is_null(&lt;operand&gt;))</c> for the null test of a delegate (the negated
+    /// Emits <c>(__curius_delegate_is_null(&lt;operand&gt;))</c> for the null test of a delegate (the negated
     /// test when <paramref name="isNull"/> is false): a closure is never null, a function pointer is when it is
     /// <c>nullptr</c>, and the null literal of a delegate type is a tag type that is.
     /// </summary>
@@ -65,7 +65,7 @@ internal static class NullRepresentationEmitter
         using (context.Emitter.Writer.Parentheses())
         {
             context.Emitter.Writer.AppendIf(!isNull, "!");
-            context.Emitter.Writer.Append(GSharpInternalNames.Prelude.DelegateIsNull);
+            context.Emitter.Writer.Append(CuriusInternalNames.Prelude.DelegateIsNull);
             using (context.Emitter.Writer.Parentheses())
             {
                 context.Visitor.Visit(operand);
@@ -82,7 +82,7 @@ internal static class NullRepresentationEmitter
     public static void AppendCoalesce(ExpressionSyntax left, ExpressionSyntax right, ref TranspileContext context,
         ITypeSymbol? resultType = null)
     {
-        const string temp = GSharpInternalNames.Lowering.CoalesceTemp;
+        const string temp = CuriusInternalNames.Lowering.CoalesceTemp;
         var model = context.Query.SemanticModel;
         var leftType = model.GetTypeSymbol(left);
         var rightType = model.GetTypeSymbol(right);
@@ -123,7 +123,7 @@ internal static class NullRepresentationEmitter
     // null (AppendNullTest), so it is the result and the right side is not evaluated, as in C#
     private static void AppendArrayCoalesce(ExpressionSyntax left, ExpressionSyntax right, ref TranspileContext context)
     {
-        const string temp = GSharpInternalNames.Lowering.CoalesceTemp;
+        const string temp = CuriusInternalNames.Lowering.CoalesceTemp;
         var model = context.Query.SemanticModel;
         var operand = NullRepresentation.SkipNullPreservingConversions(left, model);
         if (StackArrayLocals.NeedsView(operand, model))
@@ -164,7 +164,7 @@ internal static class NullRepresentationEmitter
     /// </remarks>
     public static void AppendCoalesceAssignment(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
-        const string target = GSharpInternalNames.Lowering.CoalesceTarget;
+        const string target = CuriusInternalNames.Lowering.CoalesceTarget;
         var model = context.Query.SemanticModel;
         // No type, no shape: writing the nullable form for an unresolved type would fail the C++ build far from the cause
         var targetType = model.GetTypeSymbol(node.Left) ?? throw new InvalidOperationException(

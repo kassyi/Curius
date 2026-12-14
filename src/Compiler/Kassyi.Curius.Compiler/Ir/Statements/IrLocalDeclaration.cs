@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Statements;
+namespace Kassyi.Curius.Compiler.Ir.Statements;
 
 /// <summary>
 /// The declaration of one local, with its initializer; a declaration of several locals becomes one statement each.

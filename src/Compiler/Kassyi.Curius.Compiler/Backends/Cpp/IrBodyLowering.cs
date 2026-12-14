@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp.Support;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Sequencing;
+using Kassyi.Curius.Compiler.Backends.Cpp.Support;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Sequencing;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// Per-route lowering of an <see cref="IrBodyFront"/>: evaluates the scan under the profile's split policy, runs

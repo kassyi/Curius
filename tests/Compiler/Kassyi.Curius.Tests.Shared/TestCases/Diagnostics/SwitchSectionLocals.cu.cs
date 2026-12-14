@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // A local that one switch section declares and another uses is declared before the first case label in the C++, and its
 // declaration becomes an assignment (#795). A span and a ref local cannot be declared first and assigned later.

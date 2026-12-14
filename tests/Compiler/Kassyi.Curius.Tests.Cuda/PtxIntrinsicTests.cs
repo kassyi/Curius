@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 public class PtxIntrinsicTests : TranspilerTestBase
 {

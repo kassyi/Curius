@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>Where a failing check reports: the node the check is at, the kind of the trap and the text.</summary>
 /// <param name="Source">The source node where the check is located.</param>

@@ -1,22 +1,22 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
 /// Decides whether an operation is a reference that host code makes and C# runs, the common condition of the host rules
-/// (GSH0018, GSH0031).
+/// (CURI0018, CURI0031).
 /// </summary>
 internal static class HostReferences
 {
     /// <summary>
     /// Whether <paramref name="operation"/> runs on the host: it is outside kernels and device functions (lambdas and
-    /// local functions inside them included), outside G#'s own generated output, not the argument of <c>nameof</c>,
+    /// local functions inside them included), outside Curius's own generated output, not the argument of <c>nameof</c>,
     /// and not in a call that C# removes (<c>[Conditional]</c> without its symbol, a partial method without a body).
     /// </summary>
     public static bool IsHostReference(IOperation operation, CancellationToken cancellationToken)
     {
         var syntax = operation.Syntax;
-        if (GSharpGeneratedTrees.IsOwnOutput(syntax.SyntaxTree) || IsInNameOf(operation) ||
+        if (CuriusGeneratedTrees.IsOwnOutput(syntax.SyntaxTree) || IsInNameOf(operation) ||
             operation.SemanticModel is not { } model)
         {
             return false;

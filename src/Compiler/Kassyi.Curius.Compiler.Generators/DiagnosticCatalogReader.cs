@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
 /// Reads <c>diagnostics.yml</c>: a YAML list with one mapping per diagnostic (the keys are described at the top of the

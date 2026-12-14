@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [Collection("GpuWorkspace")]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -268,13 +268,13 @@ public class FermatTrialFactoringTests
         Assert.Equal("maxResults", tooMany.ParamName);
 
         var pointer = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            FermatTrialFactoringKernels.SearchFactors32(3u, 14u, default(GSharpArrayProxy), default, int.MinValue, 8, 256));
+            FermatTrialFactoringKernels.SearchFactors32(3u, 14u, default(CuriusArrayProxy), default, int.MinValue, 8, 256));
         Assert.Equal("maxResults", pointer.ParamName);
 
         // The device buffers carry their lengths, so the pointer entry point rejects too many results as well
         var pointerTooMany = Assert.Throws<ArgumentOutOfRangeException>(() =>
             FermatTrialFactoringKernels.SearchFactors32(
-                3u, 14u, new GSharpArrayProxy(new IntPtr(0x1000), 1), new GSharpArrayProxy(new IntPtr(0x2000), 1), 2, 8, 256));
+                3u, 14u, new CuriusArrayProxy(new IntPtr(0x1000), 1), new CuriusArrayProxy(new IntPtr(0x2000), 1), 2, 8, 256));
         Assert.Equal("maxResults", pointerTooMany.ParamName);
 
         // Nothing ran: the count is untouched.

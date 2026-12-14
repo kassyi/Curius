@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using VAlias = Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec;
+using Kassyi.Curius.Core;
+using VAlias = Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec;
 using MathAlias = System.Math;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
 {
     // EscapedIdentifiers
     public static partial class EscapedIdentifiersKernels
@@ -325,7 +325,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         [GpuDeviceFunction]
         public static int NamespaceGlobalQualifier(int t, int[] a)
         {
-            global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 w = new global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 { X = 2 };
+            global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 w = new global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 { X = 2 };
 
             int r = w.X * 10 + global::System.Math.Max(t, 3) + System.Math.Min(t, 9);
             return r;
@@ -335,7 +335,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         public static void NamespaceGlobalQualifierKernel(int[] o, int[] a)
         {
             int t = ThreadIndex.X;
-            global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 w = new global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 { X = 2 };
+            global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 w = new global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 { X = 2 };
 
             int r = w.X * 10 + global::System.Math.Max(t, 3) + System.Math.Min(t, 9);
             o[t] = r;
@@ -344,7 +344,7 @@ namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
         [GpuDeviceFunction]
         public static int NamespaceGlobalQualifierAfterBarrier(int t, int[] a)
         {
-            global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 w = new global::Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 { X = 2 };
+            global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 w = new global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.NsVec3 { X = 2 };
             Gpu.SyncThreads();
             int r = w.X * 10 + global::System.Math.Max(t, 3) + System.Math.Min(t, 9);
             return r;

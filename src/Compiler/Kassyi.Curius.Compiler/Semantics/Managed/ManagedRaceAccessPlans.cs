@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>How the code uses a location that the managed path reports (<see cref="ManagedRaceAccess"/>).</summary>
 internal enum RaceUse
@@ -23,7 +23,7 @@ internal enum RaceUse
 
 /// <summary>
 /// What an access site does to its memory, as the table of sites records it. The members and their values are those of
-/// <c>ManagedRaceAccessKind</c> of Kassyi.GSharp.Core.
+/// <c>ManagedRaceAccessKind</c> of Kassyi.Curius.Core.
 /// </summary>
 internal enum RaceSiteKind
 {
@@ -42,7 +42,7 @@ internal enum RaceSiteKind
 
 /// <summary>
 /// Whether the race detector checks an access site. The members and their values are those of
-/// <c>ManagedRaceSiteCheck</c> of Kassyi.GSharp.Core, whose documentation says why a site is not checked.
+/// <c>ManagedRaceSiteCheck</c> of Kassyi.Curius.Core, whose documentation says why a site is not checked.
 /// </summary>
 internal enum RaceSiteCheck
 {
@@ -61,7 +61,7 @@ internal enum RaceSiteCheck
 
 /// <summary>
 /// The family of an atomic operation. The members and their values are those of <c>ManagedRaceAtomicFamily</c> of
-/// Kassyi.GSharp.Core, whose documentation says what each one commutes with.
+/// Kassyi.Curius.Core, whose documentation says what each one commutes with.
 /// </summary>
 internal enum RaceAtomicFamily
 {

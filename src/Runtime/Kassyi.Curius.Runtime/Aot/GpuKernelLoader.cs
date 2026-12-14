@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// Manages CUDA thread contexts, module loading, and function pointer caches for compiled GPU kernels.
@@ -19,13 +19,13 @@ public static unsafe class GpuKernelLoader
     private static int s_deviceMinor;
 
     /// <summary>
-    /// Gets the global CUDA context handle: the primary context of device 0, which G# retains until the process ends.
+    /// Gets the global CUDA context handle: the primary context of device 0, which Curius retains until the process ends.
     /// </summary>
     /// <remarks>
     /// The primary context is the one the CUDA Runtime and the libraries built on it (cuBLAS, cuFFT) use, so streams
     /// and events of the global context can be passed to them directly. A library that resets the device
     /// (<c>cudaDeviceReset</c>, <c>cuDevicePrimaryCtxReset</c>) destroys this context as well: the device memory,
-    /// modules and page-locked memory of G# go with it, and every later G# call that makes the global context current
+    /// modules and page-locked memory of Curius go with it, and every later Curius call that makes the global context current
     /// throws <see cref="InvalidOperationException"/>, also after the CUDA Runtime has initialized the primary context
     /// again.
     /// </remarks>
@@ -278,14 +278,14 @@ public static unsafe class GpuKernelLoader
     }
 
     /// <summary>
-    /// Throws when the primary context that G# initialized as its global context was reset since (by
+    /// Throws when the primary context that Curius initialized as its global context was reset since (by
     /// <c>cudaDeviceReset</c> or <c>cuDevicePrimaryCtxReset</c> in another component of the process).
     /// </summary>
     /// <exception cref="InvalidOperationException">The global context was reset.</exception>
     /// <remarks>
     /// <b>[WHY]:</b> a reset frees the device error slot and the staging buffers, which are page-locked host memory
     /// of the global context. The primary context keeps its handle when the CUDA Runtime initializes it again, so
-    /// <c>cuCtxSetCurrent</c> succeeds and G# would read freed host memory (an access violation). The context ID
+    /// <c>cuCtxSetCurrent</c> succeeds and Curius would read freed host memory (an access violation). The context ID
     /// changes on every initialization (<c>cuCtxGetId</c>), and the call fails while the context is destroyed. One
     /// driver call per check; it runs once per context scope (a launch, a copy), never per element.
     /// </remarks>
@@ -298,10 +298,10 @@ public static unsafe class GpuKernelLoader
         }
 
         throw new InvalidOperationException(
-            "The primary CUDA context of device 0, which G# uses as its global context, was reset by another " +
+            "The primary CUDA context of device 0, which Curius uses as its global context, was reset by another " +
             "component of the process (cudaDeviceReset or cuDevicePrimaryCtxReset; context ID check returned " +
-            $"{result}). The device memory, modules and page-locked memory of G# went with it, so G# cannot be used " +
-            "in this process any more. Do not reset the device while G# is in use.");
+            $"{result}). The device memory, modules and page-locked memory of Curius went with it, so Curius cannot be used " +
+            "in this process any more. Do not reset the device while Curius is in use.");
     }
 
     /// <summary>
@@ -309,7 +309,7 @@ public static unsafe class GpuKernelLoader
     /// </summary>
     /// <param name="aotFatbin">The raw byte span of the AOT Fatbin binary.</param>
     /// <param name="sites">The 1-based error site table.</param>
-    public static void RegisterErrorSites(ReadOnlySpan<byte> aotFatbin, ReadOnlySpan<GSharpErrorSite> sites) =>
+    public static void RegisterErrorSites(ReadOnlySpan<byte> aotFatbin, ReadOnlySpan<CuriusErrorSite> sites) =>
         DeviceErrorSlot.RegisterErrorSites(aotFatbin, sites);
 
     /// <summary>
@@ -333,7 +333,7 @@ public static unsafe class GpuKernelLoader
     public static Exception CreateExceptionForDriverError(CUresult result, string? fallbackMessage = null) =>
         DeviceErrorSlot.CreateExceptionForDriverError(result, fallbackMessage);
 
-    internal static bool TryConsumeDeviceErrorSlot(out GSharpDeviceErrorSlot slot) =>
+    internal static bool TryConsumeDeviceErrorSlot(out CuriusDeviceErrorSlot slot) =>
         DeviceErrorSlot.TryConsumeSlot(out slot);
 
 #pragma warning disable IDE0051 // Justification: Public API for library
@@ -523,7 +523,7 @@ public static unsafe class GpuKernelLoader
     // The default entries stay in the list: setting the property replaces the default instead of adding to it
     private static void AppendArchitectureHint(StringBuilder message, int deviceMajor, int deviceMinor) =>
         message.Append(
-            $" Add this architecture to the GSharpTargetArchitectures MSBuild property and keep the default entries (for example compute_86,sm_86;compute_86,compute_86;compute_{deviceMajor}{deviceMinor},sm_{deviceMajor}{deviceMinor}).");
+            $" Add this architecture to the CuriusTargetArchitectures MSBuild property and keep the default entries (for example compute_86,sm_86;compute_86,compute_86;compute_{deviceMajor}{deviceMinor},sm_{deviceMajor}{deviceMinor}).");
 
     /// <summary>
     /// Retrieves a function pointer from a loaded CUDA module.

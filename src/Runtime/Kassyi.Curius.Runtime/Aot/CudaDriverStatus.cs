@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// The decisions of the driver initialization, apart from the driver calls, so that they can be tested without a GPU.

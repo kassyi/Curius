@@ -1,8 +1,8 @@
 using System.Threading;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// Holds a CUDA stream in a pending state on the device via <see cref="CudaStreamGate"/> until a thread-pool timer opens it.

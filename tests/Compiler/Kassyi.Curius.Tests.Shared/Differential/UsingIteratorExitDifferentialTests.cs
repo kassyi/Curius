@@ -3,7 +3,7 @@ using System;
 using System.Runtime.CompilerServices;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for jumps leaving a <c>using</c> statement or declaration from inside an inlined iterator

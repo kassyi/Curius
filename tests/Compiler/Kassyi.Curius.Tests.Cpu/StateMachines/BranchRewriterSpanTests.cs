@@ -1,14 +1,14 @@
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// Checks the flat goto sequence <see cref="BranchRewriter"/> makes of an if / else that holds a barrier: the labels in
@@ -18,7 +18,7 @@ namespace Kassyi.GSharp.Tests.Generators.StateMachines;
 [Category(TestCategory.Compiler)]
 public class BranchRewriterSpanTests
 {
-    private const string Prefix = GSharpInternalNames.Lowering.LabelPrefix;
+    private const string Prefix = CuriusInternalNames.Lowering.LabelPrefix;
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]

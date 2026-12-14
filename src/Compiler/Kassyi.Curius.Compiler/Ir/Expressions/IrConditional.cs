@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Decisions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>A conditional expression <c>c ? a : b</c>, or <c>c ? ref a : ref b</c>.</summary>
 /// <remarks>Both branches are converted to the type of the expression, which is the type of each branch.</remarks>

@@ -1,18 +1,18 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-#if GSHARP_CUDA
-using Kassyi.GSharp.Generated;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+#if CURIUS_CUDA
+using Kassyi.Curius.Generated;
+using Kassyi.Curius.Runtime.Interop;
 #endif
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
-/// Per-block shared memory against the target GPU limit (<c>GSharpTargetArchitectures</c>, default <c>sm_86</c> =
+/// Per-block shared memory against the target GPU limit (<c>CuriusTargetArchitectures</c>, default <c>sm_86</c> =
 /// 101376 bytes) on the CPU paths (native, managed and C# execution) and on the C# execution path of a CUDA build
 /// (#799).
 /// </summary>
@@ -27,9 +27,9 @@ public sealed class TargetSharedMemoryDifferentialTests : TranspilerTestBase
     private const string FillAndSumKernelName = "TargetSharedMemoryDifferentialKernels.FillAndSumKernel";
     private const string WriteThreadRankKernelName = "TargetSharedMemoryDifferentialKernels.WriteThreadRankKernel";
 
-#if GSHARP_CUDA
+#if CURIUS_CUDA
     private const string KernelPrefix =
-        "__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__TargetSharedMemoryDifferentialKernels__";
+        "__curius_k_Kassyi__Curius__Tests__Shared__Differential__TargetSharedMemoryDifferentialKernels__";
 
     private static int GetOptInLimit()
     {
@@ -42,7 +42,7 @@ public sealed class TargetSharedMemoryDifferentialTests : TranspilerTestBase
 
     private static int StaticBytes(string kernel)
     {
-        var module = GSharpModuleContext_Kassyi_x00002eGSharp_x00002eTests_x00002eCuda.GetOrLoadModule();
+        var module = CuriusModuleContext_Kassyi_x00002eCurius_x00002eTests_x00002eCuda.GetOrLoadModule();
         var hfunc = GpuKernelLoader.GetFunction(module, KernelPrefix + kernel);
         using var scope = new GpuKernelLoader.CudaContextScope();
         CudaException.ThrowIfError(CudaDriverApi.cuFuncGetAttribute(out var value,
@@ -53,7 +53,7 @@ public sealed class TargetSharedMemoryDifferentialTests : TranspilerTestBase
 
     private static void SkipIfDeviceLimitDiffersFromTarget()
     {
-#if GSHARP_CUDA
+#if CURIUS_CUDA
         var optIn = GetOptInLimit();
         var staticBytes = StaticBytes(nameof(TargetSharedMemoryDifferentialKernels.FillAndSumKernel));
         Skip.If(optIn != (int)TargetOptInBytes || staticBytes != 0,
@@ -121,12 +121,12 @@ public sealed class TargetSharedMemoryDifferentialTests : TranspilerTestBase
             Assert.Contains("the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE", exception.Message);
             Assert.Contains(FillAndSumKernelName, exception.Message);
             const string limit =
-                "G#: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared " +
+                "Curius: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared " +
                 "memory per block of ";
             const string rejection = "the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE";
             var expectedPrefix = IsCudaDialect
                 ? $"{limit}this GPU (sm_86); {rejection} ({FillAndSumKernelName})."
-                : $"{limit}the target GPU sm_86 (GSharpTargetArchitectures); {rejection} ({FillAndSumKernelName}).";
+                : $"{limit}the target GPU sm_86 (CuriusTargetArchitectures); {rejection} ({FillAndSumKernelName}).";
             Assert.StartsWith(expectedPrefix, exception.Message);
             Assert.All(output, static value => Assert.Equal(0u, value));
         }
@@ -183,8 +183,8 @@ public sealed class TargetSharedMemoryDifferentialTests : TranspilerTestBase
 
             Assert.Equal("sharedMemBytes", exception.ParamName);
             Assert.StartsWith(
-                "G#: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared " +
-                "memory per block of the target GPU sm_86 (GSharpTargetArchitectures); the GPU rejects the launch " +
+                "Curius: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared " +
+                "memory per block of the target GPU sm_86 (CuriusTargetArchitectures); the GPU rejects the launch " +
                 $"with CUDA_ERROR_INVALID_VALUE ({WriteThreadRankKernelName}).",
                 exception.Message);
             Assert.All(output, static value => Assert.Equal(0, value));

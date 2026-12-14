@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.DeviceLibrary;
+namespace Kassyi.Curius.Tests.DeviceLibrary;
 
 /// <summary>A pair of integers, defined on the device from metadata alone (fields only).</summary>
 public struct Pair
@@ -69,7 +69,7 @@ public struct Vec2
     public float Sum => X + Y;
 }
 
-/// <summary>A particle at a Core vector position, which no G# assembly records (#538 review B1).</summary>
+/// <summary>A particle at a Core vector position, which no Curius assembly records (#538 review B1).</summary>
 public struct Particle
 {
     public Float3 Position;

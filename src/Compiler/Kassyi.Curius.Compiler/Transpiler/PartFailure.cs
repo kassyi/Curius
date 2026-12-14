@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Whether a part met a construct that could not be emitted, set by an intercepting reporter.</summary>
 internal sealed class PartFailure

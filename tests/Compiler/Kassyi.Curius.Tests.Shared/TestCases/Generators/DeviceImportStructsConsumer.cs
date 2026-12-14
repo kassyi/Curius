@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using DeviceImportStructsCase;
 
 // Kernels that use the structs and functions of DeviceImportStructsLibrary.cs, built as another assembly

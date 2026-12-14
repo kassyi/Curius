@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public partial class ContractsAndPtxTests : TranspilerTestBase
 {
@@ -35,7 +35,7 @@ public partial class ContractsAndPtxTests : TranspilerTestBase
         Assert.Empty(diagnostics);
         // TileSize * 2 is a constant, written as its value (#722); the target is not a [GpuKernel], so its array
         // parameter may be null and the write is checked (#706)
-        Assert.Matches(@"__gsharp_array_at\(\w*output, 0, ""[^""]*""\)=64;", cudaSource);
+        Assert.Matches(@"__curius_array_at\(\w*output, 0, ""[^""]*""\)=64;", cudaSource);
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public partial class ContractsAndPtxTests : TranspilerTestBase
         }
         else
         {
-            Assert.Contains("__gsharp_unsupported(", cudaSource);
+            Assert.Contains("__curius_unsupported(", cudaSource);
             Assert.DoesNotContain("wmma.mma", cudaSource);
         }
     }
@@ -68,13 +68,13 @@ public class ContractsAndPtxTarget
         output[0] = TileSize * 2;
     }
 
-#pragma warning disable GSH0018 // Roslyn TranspileMethod input (not invoked on host or compiled by nvcc)
+#pragma warning disable CURI0018 // Roslyn TranspileMethod input (not invoked on host or compiled by nvcc)
     public static void WmmaTensorCores(uint[] output)
     {
         Gpu.InlinePtx("// wmma.mma.sync.aligned.row.col.m16n16k16.f32.f32");
         output[0] = 16u;
     }
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
 }
 
 

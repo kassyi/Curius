@@ -1,5 +1,5 @@
 using System.Threading;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace ManagedRaceAtomicRewriteCases;
 

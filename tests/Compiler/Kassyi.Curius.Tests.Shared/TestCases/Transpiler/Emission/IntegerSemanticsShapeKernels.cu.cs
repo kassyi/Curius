@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 // C# int and long arithmetic wraps, a shift uses the low bits of its count and >>> shifts in zeros (#722); a float
 // converted to an integer saturates (#724); the thread built-ins are int (#521). C++ leaves all of them undefined.

@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using System.Runtime.InteropServices;
 
 // A [CudaImport] class in a namespace whose name is a keyword: the generated part reopens it as @event.Imports

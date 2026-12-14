@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.PendingBugs;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.PendingBugs;
 
 // #1083: StackLinq chains deeper than 50 stages containing StackEnumerable.OfType<T>() or static StackLinqExtensions.Where(...).
 [SkipSnapshotConsistency("Pending bug verification")]

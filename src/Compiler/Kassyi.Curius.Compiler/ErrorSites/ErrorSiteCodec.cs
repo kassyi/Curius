@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.ErrorSites;
+namespace Kassyi.Curius.Compiler.ErrorSites;
 
 /// <summary>
 /// Writes an <see cref="ErrorSiteEntry"/> as one string and reads it back: the error sites of a device function travel

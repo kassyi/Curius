@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using System.Numerics;
 
-namespace Kassyi.GSharp.Tests.TestCases;
+namespace Kassyi.Curius.Tests.TestCases;
 
 public partial struct BclIntrinsicMapTestKernel : IKernel
 {

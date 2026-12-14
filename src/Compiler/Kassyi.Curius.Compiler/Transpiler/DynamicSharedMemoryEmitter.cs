@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Emits the CUDA placement of dynamic <c>SharedMemory&lt;T&gt;</c> declarations: the table type of a kernel, the table
@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </summary>
 /// <remarks>
 /// [WHY] A dynamic declaration is one region per block, as a <c>__shared__</c> variable is, whichever function declares
-/// it (#439). The regions are carved out of the one dynamic buffer of the Prelude (<c>__gsharp_dynamic_smem</c>) in the
+/// it (#439). The regions are carved out of the one dynamic buffer of the Prelude (<c>__curius_dynamic_smem</c>) in the
 /// order a thread first reaches them, so a device function cannot compute its offsets alone. Each thread keeps a table
 /// with one slot per declaration that the kernel reaches (<see cref="DynamicSharedMemoryAnalysis.GetReachableSites"/>);
 /// the slot is a compile-time constant, so no lookup happens at run time. The CPU dialects keep the site-key lookup of
@@ -18,8 +18,8 @@ internal static class DynamicSharedMemoryEmitter
     // The type of the table that a device function receives: the table type of the kernel that calls it
     internal const string TableTypeParameter = "TDsmem";
 
-    // [WHY] A Prelude macro, upper case like the other C++ macros; InternalNames.yml holds only __gsharp_ names.
-    private const string AlignMacro = "__GSHARP_DSMEM_ALIGN";
+    // [WHY] A Prelude macro, upper case like the other C++ macros; InternalNames.yml holds only __curius_ names.
+    private const string AlignMacro = "__CURIUS_DSMEM_ALIGN";
 
     /// <summary>
     /// Whether <paramref name="method"/> is emitted for <paramref name="dialect"/> with the hidden table parameter: a
@@ -65,7 +65,7 @@ internal static class DynamicSharedMemoryEmitter
 
     /// <summary>
     /// Writes the first lines of the body of a CUDA kernel that reaches dynamic declarations:
-    /// <c>__gsharp_dsmem_&lt;kernel&gt; __gsharp_dsmem_storage; __gsharp_dsmem_&lt;kernel&gt;* __gsharp_dsmem = &amp;__gsharp_dsmem_storage; __gsharp_dsmem_init(__gsharp_dsmem);</c>
+    /// <c>__curius_dsmem_&lt;kernel&gt; __curius_dsmem_storage; __curius_dsmem_&lt;kernel&gt;* __curius_dsmem = &amp;__curius_dsmem_storage; __curius_dsmem_init(__curius_dsmem);</c>
     /// </summary>
     public static void WriteKernelPrologue(in MethodEmissionPlan plan, ref TranspileContext context)
     {
@@ -76,23 +76,23 @@ internal static class DynamicSharedMemoryEmitter
         }
 
         var tableType = GetTableTypeName(kernel);
-        context.Emitter.Writer.AppendLine($"{tableType} {GSharpInternalNames.DynamicSharedMemory.TableStorage};");
+        context.Emitter.Writer.AppendLine($"{tableType} {CuriusInternalNames.DynamicSharedMemory.TableStorage};");
         context.Emitter.Writer.AppendLine(
-            $"{tableType}* {GSharpInternalNames.DynamicSharedMemory.Table} = &{GSharpInternalNames.DynamicSharedMemory.TableStorage};");
+            $"{tableType}* {CuriusInternalNames.DynamicSharedMemory.Table} = &{CuriusInternalNames.DynamicSharedMemory.TableStorage};");
         context.Emitter.Writer.AppendLine(
-            $"{GSharpInternalNames.Prelude.DynamicSharedMemoryInit}({GSharpInternalNames.DynamicSharedMemory.Table});");
+            $"{CuriusInternalNames.Prelude.DynamicSharedMemoryInit}({CuriusInternalNames.DynamicSharedMemory.Table});");
     }
 
-    /// <summary>Appends <c>TDsmem* __gsharp_dsmem</c>, the hidden last parameter of a device function that takes the table.</summary>
+    /// <summary>Appends <c>TDsmem* __curius_dsmem</c>, the hidden last parameter of a device function that takes the table.</summary>
     public static void AppendTableParameter(bool hasParameters, ref TranspileContext context)
     {
         context.Emitter.Writer.AppendIf(hasParameters, ", ");
-        context.Emitter.Writer.Append($"{TableTypeParameter}* {GSharpInternalNames.DynamicSharedMemory.Table}");
+        context.Emitter.Writer.Append($"{TableTypeParameter}* {CuriusInternalNames.DynamicSharedMemory.Table}");
     }
 
     /// <summary>
-    /// Appends <c>__gsharp_dsmem</c> as the last argument of a call to <paramref name="callee"/> when the callee takes
-    /// the table. The call fails (GSH0003) when the calling code has no table to pass: a struct member, for example.
+    /// Appends <c>__curius_dsmem</c> as the last argument of a call to <paramref name="callee"/> when the callee takes
+    /// the table. The call fails (CURI0003) when the calling code has no table to pass: a struct member, for example.
     /// </summary>
     public static void AppendTableArgument(InvocationExpressionSyntax call, IMethodSymbol callee, ref TranspileContext context)
     {
@@ -103,16 +103,16 @@ internal static class DynamicSharedMemoryEmitter
 
         if (context.Emitter.DynamicSharedMemorySlotScope == null)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, call, DynamicSharedMemoryAnalysis.ReachedWithoutTable);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, call, DynamicSharedMemoryAnalysis.ReachedWithoutTable);
             return;
         }
 
         context.Emitter.Writer.AppendIf(!callee.IsStatic || callee.Parameters.Length > 0, ",");
-        context.Emitter.Writer.Append(GSharpInternalNames.DynamicSharedMemory.Table);
+        context.Emitter.Writer.Append(CuriusInternalNames.DynamicSharedMemory.Table);
     }
 
     /// <summary>
-    /// Records a failure (GSH0003) when <paramref name="reference"/> names <paramref name="method"/> without calling it
+    /// Records a failure (CURI0003) when <paramref name="reference"/> names <paramref name="method"/> without calling it
     /// (a method group) and the method takes the table: the hidden argument cannot be passed through a delegate.
     /// </summary>
     public static void FailIfReferencedWithoutCall(ExpressionSyntax reference, IMethodSymbol method,
@@ -121,17 +121,17 @@ internal static class DynamicSharedMemoryEmitter
         if (!CallTargetClassifier.IsCalledReference(reference) &&
             TakesTable(method, context.Emitter.Dialect, context.Query.SemanticModel.Compilation))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, reference, DynamicSharedMemoryAnalysis.PassedAsDelegate);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, reference, DynamicSharedMemoryAnalysis.PassedAsDelegate);
         }
     }
 
     /// <summary>
     /// Writes the CUDA declaration of a dynamic <c>SharedMemory&lt;T&gt;</c>:
-    /// <c>&lt;T&gt;* &lt;name&gt; = (&lt;T&gt;*)__gsharp_dsmem_place&lt;&lt;scope&gt;Slot&lt;&lt;site key&gt;&gt;&gt;(__gsharp_dsmem, (unsigned long long)(long long)(&lt;n&gt;) * sizeof(&lt;T&gt;), __GSHARP_DSMEM_ALIGN(&lt;T&gt;));</c>
+    /// <c>&lt;T&gt;* &lt;name&gt; = (&lt;T&gt;*)__curius_dsmem_place&lt;&lt;scope&gt;Slot&lt;&lt;site key&gt;&gt;&gt;(__curius_dsmem, (unsigned long long)(long long)(&lt;n&gt;) * sizeof(&lt;T&gt;), __CURIUS_DSMEM_ALIGN(&lt;T&gt;));</c>
     /// </summary>
     /// <remarks>
     /// [WHY] The count is widened through <c>long long</c>, so a negative count becomes a size of at least 2^63 bytes,
-    /// beyond any <c>sharedMemBytes</c>. <c>__gsharp_dsmem_place</c> compares that size with <c>sharedMemBytes</c>
+    /// beyond any <c>sharedMemBytes</c>. <c>__curius_dsmem_place</c> compares that size with <c>sharedMemBytes</c>
     /// before it adds the offset, which could otherwise wrap past 2^64 to a small end, and traps.
     /// </remarks>
     internal static void WritePlacement(SharedMemoryName name, BaseObjectCreationExpressionSyntax creation,
@@ -139,7 +139,7 @@ internal static class DynamicSharedMemoryEmitter
     {
         if (context.Emitter.DynamicSharedMemorySlotScope is not { } slotScope)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, (SyntaxNode?)name.Declarator ?? creation,
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, (SyntaxNode?)name.Declarator ?? creation,
                 DynamicSharedMemoryAnalysis.ReachedWithoutTable);
             return;
         }
@@ -156,11 +156,11 @@ internal static class DynamicSharedMemoryEmitter
         }
 
         context.Emitter.Writer.Append(
-            $"{GSharpInternalNames.Prelude.DynamicSharedMemoryPlace}<{slotScope}Slot<{siteKey}>>");
+            $"{CuriusInternalNames.Prelude.DynamicSharedMemoryPlace}<{slotScope}Slot<{siteKey}>>");
         using (context.Emitter.Writer.Parentheses())
         {
             context.Emitter.Writer.Append(
-                $"{GSharpInternalNames.DynamicSharedMemory.Table}, (unsigned long long)(long long)");
+                $"{CuriusInternalNames.DynamicSharedMemory.Table}, (unsigned long long)(long long)");
             using (context.Emitter.Writer.Parentheses())
             {
                 context.Visitor.Visit(count);
@@ -183,7 +183,7 @@ internal static class DynamicSharedMemoryEmitter
     }
 
     private static string GetTableTypeName(IMethodSymbol kernel) =>
-        GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.DynamicSharedMemory.TableTypePrefix, kernel);
+        GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.DynamicSharedMemory.TableTypePrefix, kernel);
 
     // struct <table type> { static constexpr int Slots = <n>; template <unsigned long long Key> static constexpr int Slot = Key == <site 0> ? 0 : ... : -1; unsigned int cursor; unsigned int offset[<n>]; unsigned int size[<n>]; };
     private static void WriteTableType(string kernelName, string tableType, ImmutableArray<ulong> sites,

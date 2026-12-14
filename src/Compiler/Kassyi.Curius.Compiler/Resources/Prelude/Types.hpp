@@ -6,7 +6,7 @@ struct uint3 { uint32_t x, y, z; };
 struct dim3 { uint32_t x, y, z; };
 
 #include "Prelude/StandardTypes.hpp"
-enum class GSharpErrorCode : int32_t {
+enum class CuriusErrorCode : int32_t {
     None = 0,
     NotSupported = 1,
     InvalidOperation = 2,
@@ -26,29 +26,29 @@ enum class GSharpErrorCode : int32_t {
 // the first declaration, so that every check below already knows that the call does not return. inline and the cold
 // attributes are on the definition only: GCC warns when a declaration that is not a definition combines inline and
 // noinline
-[[noreturn]] void __gsharp_trap(GSharpErrorCode code, const char* message);
+[[noreturn]] void __curius_trap(CuriusErrorCode code, const char* message);
 // The same with the place of the check in the kernel's error site table (ErrorChannel.hpp). Declared here as well:
-// the calls of GSharpArray below have a non-dependent argument type, which g++ binds where it reads them
-[[noreturn]] void __gsharp_trap(GSharpErrorCode code, uint32_t site_id);
+// the calls of CuriusArray below have a non-dependent argument type, which g++ binds where it reads them
+[[noreturn]] void __curius_trap(CuriusErrorCode code, uint32_t site_id);
 
-template <GSharpErrorCode ErrorCode>
-inline const char* __gsharp_range_message() {
-    if (ErrorCode == GSharpErrorCode::IndexOutOfRange) {
+template <CuriusErrorCode ErrorCode>
+inline const char* __curius_range_message() {
+    if (ErrorCode == CuriusErrorCode::IndexOutOfRange) {
         return "Index was outside the bounds of the array.";
     }
-    if (ErrorCode == GSharpErrorCode::Argument) {
+    if (ErrorCode == CuriusErrorCode::Argument) {
         return "Offset and length were out of bounds for the array or count is greater than the number of elements from index to the end of the source collection.";
     }
     return "Index was out of range.";
 }
 
 // The message of a view without an array (CheckedSlice, CheckedCopyTo), as .NET words it
-template <GSharpErrorCode ErrorCode>
-inline const char* __gsharp_view_message() {
-    if (ErrorCode == GSharpErrorCode::InvalidOperation) {
+template <CuriusErrorCode ErrorCode>
+inline const char* __curius_view_message() {
+    if (ErrorCode == CuriusErrorCode::InvalidOperation) {
         return "The underlying array is null.";
     }
-    if (ErrorCode == GSharpErrorCode::ArgumentNull) {
+    if (ErrorCode == CuriusErrorCode::ArgumentNull) {
         return "Value cannot be null. (Parameter 'destinationArray')";
     }
     return "Object reference not set to an instance of an object.";
@@ -57,9 +57,9 @@ inline const char* __gsharp_view_message() {
 // text[index] of a constant C# string, written as a UTF-16 literal (u"..."): the code unit C# reads, and
 // IndexOutOfRangeException outside the string. N counts the terminating zero, which C# does not have
 template <int N>
-inline char16_t __gsharp_string_char(const char16_t (&text)[N], int index) {
+inline char16_t __curius_string_char(const char16_t (&text)[N], int index) {
     if (static_cast<unsigned int>(index) >= static_cast<unsigned int>(N - 1)) {
-        __gsharp_trap(GSharpErrorCode::IndexOutOfRange, "Index was outside the bounds of the array.");
+        __curius_trap(CuriusErrorCode::IndexOutOfRange, "Index was outside the bounds of the array.");
         return 0;
     }
     return text[index];
@@ -68,49 +68,49 @@ inline char16_t __gsharp_string_char(const char16_t (&text)[N], int index) {
 // A C# array or span: data is nullptr for a null array (and the default span), and never nullptr for an array that
 // exists, also an empty one (#706). flags is the reserved padding after length (16 bytes), always 0
 template <typename T>
-struct GSharpArray {
+struct CuriusArray {
     T* data;
     int length;
     int flags;
 
-    inline GSharpArray() : data(nullptr), length(0), flags(0) {}
-    inline GSharpArray(T* d, int l) : data(d), length(l), flags(0) {}
-    // A stack array (T name[N]) viewed as a span or array argument; T may be const for a ReadOnlySpan. G# reports the
-    // uses that would keep the view beyond the array's scope (GSH0091)
+    inline CuriusArray() : data(nullptr), length(0), flags(0) {}
+    inline CuriusArray(T* d, int l) : data(d), length(l), flags(0) {}
+    // A stack array (T name[N]) viewed as a span or array argument; T may be const for a ReadOnlySpan. Curius reports the
+    // uses that would keep the view beyond the array's scope (CURI0091)
     template <int N>
-    inline GSharpArray(T (&storage)[N]) : data(storage), length(N), flags(0) {}
+    inline CuriusArray(T (&storage)[N]) : data(storage), length(N), flags(0) {}
 
     // The span members that C# calls on a span or an array (Span<T>.Slice, Span<T>.Fill, MemoryExtensions.AsSpan)
-    template <GSharpErrorCode ErrorCode = GSharpErrorCode::ArgumentOutOfRange>
-    inline GSharpArray<T> Slice(int start, const char* message = nullptr) const {
+    template <CuriusErrorCode ErrorCode = CuriusErrorCode::ArgumentOutOfRange>
+    inline CuriusArray<T> Slice(int start, const char* message = nullptr) const {
         if (static_cast<unsigned int>(start) > static_cast<unsigned int>(length)) {
-            __gsharp_trap(ErrorCode, message != nullptr ? message : __gsharp_range_message<ErrorCode>());
+            __curius_trap(ErrorCode, message != nullptr ? message : __curius_range_message<ErrorCode>());
         }
-        return GSharpArray<T>(data + start, length - start);
+        return CuriusArray<T>(data + start, length - start);
     }
-    template <GSharpErrorCode ErrorCode = GSharpErrorCode::ArgumentOutOfRange>
-    inline GSharpArray<T> Slice(int start, int count, const char* message = nullptr, const char* countMessage = nullptr) const {
+    template <CuriusErrorCode ErrorCode = CuriusErrorCode::ArgumentOutOfRange>
+    inline CuriusArray<T> Slice(int start, int count, const char* message = nullptr, const char* countMessage = nullptr) const {
         if (static_cast<unsigned int>(start) > static_cast<unsigned int>(length)) {
-            __gsharp_trap(ErrorCode, message != nullptr ? message : __gsharp_range_message<ErrorCode>());
+            __curius_trap(ErrorCode, message != nullptr ? message : __curius_range_message<ErrorCode>());
         }
         if (static_cast<unsigned int>(count) > static_cast<unsigned int>(length - start)) {
-            __gsharp_trap(ErrorCode, countMessage != nullptr ? countMessage : message != nullptr ? message : __gsharp_range_message<ErrorCode>());
+            __curius_trap(ErrorCode, countMessage != nullptr ? countMessage : message != nullptr ? message : __curius_range_message<ErrorCode>());
         }
-        return GSharpArray<T>(data + start, count);
+        return CuriusArray<T>(data + start, count);
     }
     // The same with error sites (ErrorSiteTable) that carry the message and the parameter name C# gives each failure: a
     // start outside the array reports startSite, a count past its end countSite (startSite when countSite is 0)
-    template <GSharpErrorCode ErrorCode = GSharpErrorCode::ArgumentOutOfRange>
-    inline GSharpArray<T> Slice(int start, int count, uint32_t startSite, uint32_t countSite = 0u) const {
+    template <CuriusErrorCode ErrorCode = CuriusErrorCode::ArgumentOutOfRange>
+    inline CuriusArray<T> Slice(int start, int count, uint32_t startSite, uint32_t countSite = 0u) const {
         if (static_cast<unsigned int>(start) > static_cast<unsigned int>(length)) {
-            __gsharp_trap(ErrorCode, startSite);
-            return GSharpArray<T>();
+            __curius_trap(ErrorCode, startSite);
+            return CuriusArray<T>();
         }
         if (static_cast<unsigned int>(count) > static_cast<unsigned int>(length - start)) {
-            __gsharp_trap(ErrorCode, countSite != 0u ? countSite : startSite);
-            return GSharpArray<T>();
+            __curius_trap(ErrorCode, countSite != 0u ? countSite : startSite);
+            return CuriusArray<T>();
         }
-        return GSharpArray<T>(data + start, count);
+        return CuriusArray<T>(data + start, count);
     }
     // One side of Array.Copy, in the order of CopyImpl of .NET 10 (the source side first: length, source index, source
     // range; then the destination side: destination index, destination range; .NET 8 and 9 check both indexes before
@@ -118,20 +118,20 @@ struct GSharpArray {
     // or destinationIndex), a range past the end Argument (sourceArray or destinationArray). Each failure is an error
     // site (uint32_t) or a message (const char*)
     template <typename S>
-    inline GSharpArray<T> CopySlice(int start, int count, S lengthSite, S indexSite, S longSite) const {
+    inline CuriusArray<T> CopySlice(int start, int count, S lengthSite, S indexSite, S longSite) const {
         if (count < 0) {
-            __gsharp_trap(GSharpErrorCode::ArgumentOutOfRange, lengthSite);
-            return GSharpArray<T>();
+            __curius_trap(CuriusErrorCode::ArgumentOutOfRange, lengthSite);
+            return CuriusArray<T>();
         }
         if (start < 0) {
-            __gsharp_trap(GSharpErrorCode::ArgumentOutOfRange, indexSite);
-            return GSharpArray<T>();
+            __curius_trap(CuriusErrorCode::ArgumentOutOfRange, indexSite);
+            return CuriusArray<T>();
         }
         if (start > length || count > length - start) {
-            __gsharp_trap(GSharpErrorCode::Argument, longSite);
-            return GSharpArray<T>();
+            __curius_trap(CuriusErrorCode::Argument, longSite);
+            return CuriusArray<T>();
         }
-        return GSharpArray<T>(data + start, count);
+        return CuriusArray<T>(data + start, count);
     }
     inline void Fill(const T& value) const { for (int i = 0; i < length; i++) { data[i] = value; } }
     inline void Clear() const { for (int i = 0; i < length; i++) { data[i] = T{}; } }
@@ -148,7 +148,7 @@ struct GSharpArray {
     // (MIT License, commit e750854de9ad6a2ced72feb9b8008e506f04608f):
     // CopyTo / TryCopyTo check (uint)length <= (uint)destination.length and copy with memmove overlap semantics.
     template <typename U>
-    inline bool TryCopyTo(GSharpArray<U> destination) const {
+    inline bool TryCopyTo(CuriusArray<U> destination) const {
         if (static_cast<unsigned int>(length) > static_cast<unsigned int>(destination.length)) {
             return false;
         }
@@ -172,44 +172,44 @@ struct GSharpArray {
         return true;
     }
     template <typename U>
-    inline void CopyTo(GSharpArray<U> destination) const {
+    inline void CopyTo(CuriusArray<U> destination) const {
         if (!TryCopyTo(destination)) {
-            __gsharp_trap(GSharpErrorCode::Argument, "Destination is too short. (Parameter 'destination')");
+            __curius_trap(CuriusErrorCode::Argument, "Destination is too short. (Parameter 'destination')");
         }
     }
     // Slice and CopyTo of an ArraySegment<T> or ImmutableArray<T> (ArrayViewMethods.GetChecks): a default value has no
     // array (data is nullptr; an empty one has an array), which C# reports first (IfDefault); CopyTo then reports a
     // destination without an array (IfDestinationNull, None for a span) before it compares the lengths
-    template <GSharpErrorCode IfDefault>
-    inline GSharpArray<T> CheckedSlice(int start) const {
+    template <CuriusErrorCode IfDefault>
+    inline CuriusArray<T> CheckedSlice(int start) const {
         if (data == nullptr) {
-            __gsharp_trap(IfDefault, __gsharp_view_message<IfDefault>());
-            return GSharpArray<T>();
+            __curius_trap(IfDefault, __curius_view_message<IfDefault>());
+            return CuriusArray<T>();
         }
         return Slice(start);
     }
-    template <GSharpErrorCode IfDefault>
-    inline GSharpArray<T> CheckedSlice(int start, int count) const {
+    template <CuriusErrorCode IfDefault>
+    inline CuriusArray<T> CheckedSlice(int start, int count) const {
         if (data == nullptr) {
-            __gsharp_trap(IfDefault, __gsharp_view_message<IfDefault>());
-            return GSharpArray<T>();
+            __curius_trap(IfDefault, __curius_view_message<IfDefault>());
+            return CuriusArray<T>();
         }
         return Slice(start, count);
     }
-    template <GSharpErrorCode IfDefault, GSharpErrorCode IfDestinationNull, typename U>
-    inline void CheckedCopyTo(GSharpArray<U> destination) const {
-        if (IfDefault != GSharpErrorCode::None && data == nullptr) {
-            __gsharp_trap(IfDefault, __gsharp_view_message<IfDefault>());
+    template <CuriusErrorCode IfDefault, CuriusErrorCode IfDestinationNull, typename U>
+    inline void CheckedCopyTo(CuriusArray<U> destination) const {
+        if (IfDefault != CuriusErrorCode::None && data == nullptr) {
+            __curius_trap(IfDefault, __curius_view_message<IfDefault>());
             return;
         }
-        if (IfDestinationNull != GSharpErrorCode::None && destination.data == nullptr) {
-            __gsharp_trap(IfDestinationNull, __gsharp_view_message<IfDestinationNull>());
+        if (IfDestinationNull != CuriusErrorCode::None && destination.data == nullptr) {
+            __curius_trap(IfDestinationNull, __curius_view_message<IfDestinationNull>());
             return;
         }
-        if (IfDestinationNull == GSharpErrorCode::ArgumentNull) {
+        if (IfDestinationNull == CuriusErrorCode::ArgumentNull) {
             // The destination is an array, which C# copies into through Array.Copy and names destinationArray
             if (!TryCopyTo(destination)) {
-                __gsharp_trap(GSharpErrorCode::Argument, "Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')");
+                __curius_trap(CuriusErrorCode::Argument, "Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')");
             }
             return;
         }
@@ -217,31 +217,31 @@ struct GSharpArray {
     }
     // The range of Array.Reverse(array, index, count): .NET throws ArgumentOutOfRangeException for a negative start or
     // count and ArgumentException when the range passes the end
-    inline GSharpArray<T> AsSpanOfArray(
+    inline CuriusArray<T> AsSpanOfArray(
         int start,
         int count,
         const char* outOfRangeMessage,
         const char* argumentMessage) const {
         if (start < 0 || count < 0) {
-            __gsharp_trap(GSharpErrorCode::ArgumentOutOfRange, outOfRangeMessage);
+            __curius_trap(CuriusErrorCode::ArgumentOutOfRange, outOfRangeMessage);
         }
-        return Slice<GSharpErrorCode::Argument>(start, count, argumentMessage);
+        return Slice<CuriusErrorCode::Argument>(start, count, argumentMessage);
     }
-    inline GSharpArray<T> AsSpan() const { return *this; }
-    template <GSharpErrorCode ErrorCode = GSharpErrorCode::ArgumentOutOfRange>
-    inline GSharpArray<T> AsSpan(int start, const char* message = nullptr) const { return Slice<ErrorCode>(start, message); }
-    template <GSharpErrorCode ErrorCode = GSharpErrorCode::ArgumentOutOfRange>
-    inline GSharpArray<T> AsSpan(int start, int count, const char* message = nullptr, const char* countMessage = nullptr) const { return Slice<ErrorCode>(start, count, message, countMessage); }
-    template <GSharpErrorCode ErrorCode = GSharpErrorCode::ArgumentOutOfRange>
-    inline GSharpArray<T> AsSpan(int start, int count, uint32_t startSite, uint32_t countSite = 0u) const { return Slice<ErrorCode>(start, count, startSite, countSite); }
+    inline CuriusArray<T> AsSpan() const { return *this; }
+    template <CuriusErrorCode ErrorCode = CuriusErrorCode::ArgumentOutOfRange>
+    inline CuriusArray<T> AsSpan(int start, const char* message = nullptr) const { return Slice<ErrorCode>(start, message); }
+    template <CuriusErrorCode ErrorCode = CuriusErrorCode::ArgumentOutOfRange>
+    inline CuriusArray<T> AsSpan(int start, int count, const char* message = nullptr, const char* countMessage = nullptr) const { return Slice<ErrorCode>(start, count, message, countMessage); }
+    template <CuriusErrorCode ErrorCode = CuriusErrorCode::ArgumentOutOfRange>
+    inline CuriusArray<T> AsSpan(int start, int count, uint32_t startSite, uint32_t countSite = 0u) const { return Slice<ErrorCode>(start, count, startSite, countSite); }
     inline bool IsEmpty() const { return length <= 0; }
     
-    // Implicit conversion from GSharpArray<U> to GSharpArray<T> where U and T differ only in const: T to const T, and
+    // Implicit conversion from CuriusArray<U> to CuriusArray<T> where U and T differ only in const: T to const T, and
     // const T back to T. C# converts a [GpuReadOnly] array (const elements here) to every array and span type of its
     // element, so the const is removed here and the code that only reads builds. [GpuReadOnly] promises that no
-    // thread writes the array during the launch, through any alias; G# reports the writes it sees (GSH0118)
+    // thread writes the array during the launch, through any alias; Curius reports the writes it sees (CURI0118)
     template <typename U>
-    inline GSharpArray(const GSharpArray<U>& other)
+    inline CuriusArray(const CuriusArray<U>& other)
         : data(const_cast<T*>(other.data)), length(other.length), flags(other.flags) {}
     inline T* begin() { return data; }
     inline T* end() { return data + length; }
@@ -266,13 +266,13 @@ struct GSharpArray {
     // IndexOutOfRangeException outside the array, as C# throws it at ldelem / stelem; a negative index is a large unsigned one
     inline int ElementIndex(long long index) const {
         if (static_cast<unsigned long long>(index) >= static_cast<unsigned long long>(static_cast<unsigned int>(length))) {
-            __gsharp_trap(GSharpErrorCode::IndexOutOfRange, "Index was outside the bounds of the array.");
+            __curius_trap(CuriusErrorCode::IndexOutOfRange, "Index was outside the bounds of the array.");
         }
         return static_cast<int>(index);
     }
     inline int ElementIndex(unsigned long long index) const {
         if (index >= static_cast<unsigned long long>(static_cast<unsigned int>(length))) {
-            __gsharp_trap(GSharpErrorCode::IndexOutOfRange, "Index was outside the bounds of the array.");
+            __curius_trap(CuriusErrorCode::IndexOutOfRange, "Index was outside the bounds of the array.");
         }
         return static_cast<int>(index);
     }
@@ -283,55 +283,55 @@ struct GSharpArray {
 // The checked conversion of a ulong array index to long before the array is checked for null or bounds (#1988): C#
 // converts the index with conv.ovf.i.un when it is evaluated, so an index above long.MaxValue throws OverflowException
 // before a null check or the right side of an assignment
-inline long long __gsharp_array_index_u64(unsigned long long index) {
+inline long long __curius_array_index_u64(unsigned long long index) {
     if (index > 0x7FFFFFFFFFFFFFFFull) {
-        __gsharp_trap(GSharpErrorCode::Overflow, "Arithmetic operation resulted in an overflow.");
+        __curius_trap(CuriusErrorCode::Overflow, "Arithmetic operation resulted in an overflow.");
     }
     return static_cast<long long>(index);
 }
 
-// A stack array (T name[N]) viewed as a span, for a receiver or a template argument that deduces GSharpArray<T>
+// A stack array (T name[N]) viewed as a span, for a receiver or a template argument that deduces CuriusArray<T>
 template <typename T, int N>
-inline GSharpArray<T> __gsharp_stackalloc_span(T (&storage)[N]) { return GSharpArray<T>(storage, N); }
+inline CuriusArray<T> __curius_stackalloc_span(T (&storage)[N]) { return CuriusArray<T>(storage, N); }
 // The array operand of a System.Array method (Array.Fill, Clear, Reverse): ArgumentNullException for a null array,
 // before any other check of the call, as .NET throws it
 template <typename T>
-inline GSharpArray<T> __gsharp_array_argument(GSharpArray<T> array) {
+inline CuriusArray<T> __curius_array_argument(CuriusArray<T> array) {
     if (array.data == nullptr) {
-        __gsharp_trap(GSharpErrorCode::ArgumentNull, "Value cannot be null. (Parameter 'array')");
-        return GSharpArray<T>();
+        __curius_trap(CuriusErrorCode::ArgumentNull, "Value cannot be null. (Parameter 'array')");
+        return CuriusArray<T>();
     }
     return array;
 }
 // The source operand of Array.Copy, checked with its destination first: ArgumentNullException for a null source, then
 // for a null destination, before the lengths, as .NET checks them
 template <typename T, typename U>
-inline GSharpArray<T> __gsharp_copy_arguments(GSharpArray<T> source, GSharpArray<U> destination) {
+inline CuriusArray<T> __curius_copy_arguments(CuriusArray<T> source, CuriusArray<U> destination) {
     if (source.data == nullptr) {
-        __gsharp_trap(GSharpErrorCode::ArgumentNull, "Value cannot be null. (Parameter 'sourceArray')");
-        return GSharpArray<T>();
+        __curius_trap(CuriusErrorCode::ArgumentNull, "Value cannot be null. (Parameter 'sourceArray')");
+        return CuriusArray<T>();
     }
     if (destination.data == nullptr) {
-        __gsharp_trap(GSharpErrorCode::ArgumentNull, "Value cannot be null. (Parameter 'destinationArray')");
-        return GSharpArray<T>();
+        __curius_trap(CuriusErrorCode::ArgumentNull, "Value cannot be null. (Parameter 'destinationArray')");
+        return CuriusArray<T>();
     }
     return source;
 }
 // The storage of a stackalloc outside a declaration, declared before the statement: zeroed where the stackalloc is
 // evaluated (every evaluation, as C# allocates a new block each time), then viewed as a span
 template <typename T, int N>
-inline GSharpArray<T> __gsharp_stackalloc_zero(T (&storage)[N]) {
+inline CuriusArray<T> __curius_stackalloc_zero(T (&storage)[N]) {
     for (int i = 0; i < N; i++) { storage[i] = T{}; }
-    return GSharpArray<T>(storage, N);
+    return CuriusArray<T>(storage, N);
 }
 
 template <typename T>
-struct Kassyi_GSharp_Core_SharedMemory {
+struct Kassyi_Curius_Core_SharedMemory {
     T* data;
     inline T& operator[](int index) { return data[index]; }
     inline const T& operator[](int index) const { return data[index]; }
     // The frame of a state machine keeps a SharedMemory<T> local, which a device function result or a copy assigns
-    inline Kassyi_GSharp_Core_SharedMemory<T>& operator=(T* pointer) { data = pointer; return *this; }
+    inline Kassyi_Curius_Core_SharedMemory<T>& operator=(T* pointer) { data = pointer; return *this; }
     inline operator T*() { return data; }
     inline operator const T*() const { return data; }
 };

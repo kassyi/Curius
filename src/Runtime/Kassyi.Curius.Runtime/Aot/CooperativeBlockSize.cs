@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// Pure selector that picks the largest candidate block size for a cooperative kernel launch that fits at least one
@@ -76,7 +76,7 @@ public static class CooperativeBlockSize
         var kernelName = string.IsNullOrWhiteSpace(kernelInfo.KernelName) ? "<unknown>" : kernelInfo.KernelName;
         var totalSharedBytes = (long)kernelInfo.StaticSharedMemBytes + kernelInfo.DynamicSharedMemBytes;
         var regEstimateAtMin = (long)kernelInfo.NumRegs * minCandidate;
-        return $"G#: cooperative kernel '{kernelName}' cannot fit even the smallest candidate block size " +
+        return $"Curius: cooperative kernel '{kernelName}' cannot fit even the smallest candidate block size " +
                $"({minCandidate} threads) on sm_{kernelInfo.DeviceMajor}{kernelInfo.DeviceMinor}: " +
                $"requires {kernelInfo.NumRegs} registers/thread (~{regEstimateAtMin} registers/block) and " +
                $"{totalSharedBytes} bytes shared memory ({kernelInfo.StaticSharedMemBytes} static + " +

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>What an <see cref="IrVariable"/> stands for.</summary>
 internal enum IrVariableKind

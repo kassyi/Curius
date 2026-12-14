@@ -1,16 +1,16 @@
 #nullable enable
 using System.Collections.Immutable;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Transpiler.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
-using static Kassyi.GSharp.Compiler.OperatorMacroCallPlanner;
+using static Kassyi.Curius.Compiler.OperatorMacroCallPlanner;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// The call plan of an operator macro (<see cref="OperatorMacroCallPlanner.PlanArguments"/>) that the C++ emitter and

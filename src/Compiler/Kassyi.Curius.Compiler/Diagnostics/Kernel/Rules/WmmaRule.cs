@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.Wmma;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.Wmma;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Validates Tensor Core warp matrix (<c>Wmma</c>) fragment types, marker types, and operations (GSH0076).
+/// Validates Tensor Core warp matrix (<c>Wmma</c>) fragment types, marker types, and operations (CURI0076).
 /// </summary>
 /// <remarks>
 /// Where a type may be used is checked by <see cref="WmmaTypeUsage"/>, the supported fragment shapes by
@@ -20,7 +20,7 @@ internal sealed class WmmaRule :
     public static readonly WmmaRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.UnsupportedWarpMatrixOperation);
+        ImmutableArray.Create(CuriusDiagnostics.UnsupportedWarpMatrixOperation);
 
     private WmmaRule()
     {
@@ -64,7 +64,7 @@ internal sealed class WmmaRule :
             ? initTypeSyntax
             : node.Type;
 
-        context.ReportDiagnostic(GSharpDiagnostics.UnsupportedWarpMatrixOperation, reportNode, targetName, reason);
+        context.ReportDiagnostic(CuriusDiagnostics.UnsupportedWarpMatrixOperation, reportNode, targetName, reason);
     }
 
     public void Analyze(BaseObjectCreationExpressionSyntax node, ref ValidationContext context)
@@ -106,7 +106,7 @@ internal sealed class WmmaRule :
                     out var reason
                 ))
             {
-                context.ReportDiagnostic(GSharpDiagnostics.UnsupportedWarpMatrixOperation, node, targetName, reason);
+                context.ReportDiagnostic(CuriusDiagnostics.UnsupportedWarpMatrixOperation, node, targetName, reason);
                 break;
             }
         }
@@ -122,7 +122,7 @@ internal sealed class WmmaRule :
         var type = context.SemanticModel.GetTypeSymbol(node);
         if (!WmmaTypeUsage.IsAllowed(type, allowDirectFragment, isKernelParameter, out var targetName, out var reason))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedWarpMatrixOperation, node, targetName, reason);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedWarpMatrixOperation, node, targetName, reason);
         }
     }
 

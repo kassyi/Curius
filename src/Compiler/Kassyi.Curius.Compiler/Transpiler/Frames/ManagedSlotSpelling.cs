@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Frames;
+namespace Kassyi.Curius.Compiler.Transpiler.Frames;
 
 /// <summary>The text the managed writer needs for a slot, beyond its type symbol.</summary>
 /// <param name="WrittenType">

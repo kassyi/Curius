@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Represents a 3-dimensional coordinate vector used for grid and block dimensions in GPU kernels.
 /// </summary>
 /// <remarks>
-/// This struct is a marker intercepted by the GSharp Transpiler and mapped to CUDA <c>dim3</c>.
+/// This struct is a marker intercepted by the Curius Transpiler and mapped to CUDA <c>dim3</c>.
 /// </remarks>
 // ReSharper disable once UnusedType.Global -- Public API exposed for GPU kernels
 // ReSharper disable once UnusedMember.Global -- Public API exposed for GPU kernels

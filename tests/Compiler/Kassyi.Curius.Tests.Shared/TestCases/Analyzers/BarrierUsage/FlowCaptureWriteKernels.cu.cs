@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 // A value that the control flow graph builds through flow captures (a conditional, a switch expression, a with
 // expression, an object initializer) is followed to the variable the capture stands for: an element write whose value

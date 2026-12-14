@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>What kind of C# conversion an <see cref="Expressions.IrConversion"/> performs.</summary>
 internal enum IrConversionKind

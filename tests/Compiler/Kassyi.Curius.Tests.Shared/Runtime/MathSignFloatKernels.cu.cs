@@ -1,8 +1,8 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>Kernels for <see cref="MathSignFloatTests"/>: each thread takes the sign of one value in every form.</summary>
 public static partial class MathSignFloatKernels

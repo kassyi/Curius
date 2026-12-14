@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.Diagnostics;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms.Diagnostics;
 
 /// <summary>
 /// Provides verification functionality for computed Pi digits.

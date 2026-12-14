@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionInterceptors;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionInterceptors;
 
 /// <summary>
 /// Writes an expression that C# converts implicitly with a user-defined struct conversion operator as a call of that

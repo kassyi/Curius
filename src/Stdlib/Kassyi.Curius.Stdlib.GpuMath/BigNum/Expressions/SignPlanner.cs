@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // The sign rules of the signed nodes (C# and BigInteger semantics), with the host deciding only what it knows without
 // reading the device. A sign that depends on the values, or on an operand's device sign, is planned as a kernel that

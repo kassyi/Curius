@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// <c>Math.DivRem(a, b, out remainder)</c> of <c>int</c> and <c>long</c> gives the quotient and the remainder of C# on
@@ -22,7 +22,7 @@ namespace Kassyi.GSharp.Tests.Shared.Runtime;
 [Collection(TestCollections.DeviceExclusive)]
 public class MathDivRemTests : TranspilerTestBase
 {
-    // mutant: __gsharp_divrem_out_i32 with the remainder a - (a / b + 1) * b
+    // mutant: __curius_divrem_out_i32 with the remainder a - (a / b + 1) * b
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(false)]
@@ -62,7 +62,7 @@ public class MathDivRemTests : TranspilerTestBase
         }
     }
 
-    // mutant: IntegerDivision.hpp without the b == -1 branch of __gsharp_divrem_out_i32 (the native process ends on x86
+    // mutant: IntegerDivision.hpp without the b == -1 branch of __curius_divrem_out_i32 (the native process ends on x86
     // idiv); ManagedDivision.PlanDivRem answering null (the managed path throws OverflowException)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
@@ -115,7 +115,7 @@ public class MathDivRemTests : TranspilerTestBase
         }
     }
 
-    // mutant: __gsharp_divrem_out_i32 without the __GSHARP_DIVISOR_CHECK line
+    // mutant: __curius_divrem_out_i32 without the __CURIUS_DIVISOR_CHECK line
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(false)]

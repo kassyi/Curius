@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Threading;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>An element of the struct arrays of <see cref="ManagedRaceEntryKernels"/>.</summary>
 public struct RaceEntryPair

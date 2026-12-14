@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Flattens a <c>switch</c> statement whose sections hold a split point (a barrier, a warp shuffle, a call that may
@@ -12,13 +12,13 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// jumps to the break label at the end, and <c>goto case</c> / <c>goto default</c> jump to the label of the section
 /// that holds that case (<c>SwitchBinder.BindGotoCaseOrDefault</c>).
 /// <code>
-/// { var __gsharp_switch_temp_N = &lt;expr&gt;; if (__gsharp_switch_temp_N == &lt;c&gt;) goto __gsharp_SwitchSection_N_&lt;i&gt;; ... goto &lt;default section or end&gt;; }
-/// __gsharp_SwitchSection_N_0: ; &lt;section 0&gt;
+/// { var __curius_switch_temp_N = &lt;expr&gt;; if (__curius_switch_temp_N == &lt;c&gt;) goto __curius_SwitchSection_N_&lt;i&gt;; ... goto &lt;default section or end&gt;; }
+/// __curius_SwitchSection_N_0: ; &lt;section 0&gt;
 /// ...
-/// __gsharp_SwitchEnd_N: ;
+/// __curius_SwitchEnd_N: ;
 /// </code>
 /// The dispatch is a chain of <c>if</c> statements, not a nested switch: a goto to a label that starts a state becomes
-/// <c>goto case &lt;state&gt;</c>, which inside a nested switch would bind to that switch. G# supports only constant
+/// <c>goto case &lt;state&gt;</c>, which inside a nested switch would bind to that switch. Curius supports only constant
 /// case labels and <c>default</c>, so <c>==</c> against the constant is the C# match; a switch with a pattern label is
 /// left as it is, and the transpiler reports the label. The dispatch is a block of its own, so its temporary stays a
 /// local of the state that dispatches instead of a context field. C# requires the end of every section to be
@@ -63,8 +63,8 @@ internal static class SwitchStatementFlattener
     private static SwitchDispatch BuildDispatch(SwitchStatementSyntax node, int id, ExpressionSyntax expression,
         SemanticModel? semanticModel)
     {
-        var endLabel = $"{GSharpInternalNames.Lowering.LabelPrefix}SwitchEnd_{id}";
-        var temp = SyntaxFactory.IdentifierName($"{GSharpInternalNames.Lowering.SwitchTempPrefix}{id}");
+        var endLabel = $"{CuriusInternalNames.Lowering.LabelPrefix}SwitchEnd_{id}";
+        var temp = SyntaxFactory.IdentifierName($"{CuriusInternalNames.Lowering.SwitchTempPrefix}{id}");
         var sectionLabels = new string[node.Sections.Count];
         var caseTargets = ImmutableArray.CreateBuilder<SwitchCaseTarget>();
         string? defaultLabel = null;
@@ -74,7 +74,7 @@ internal static class SwitchStatementFlattener
         dispatch.Add(LoweringSyntax.DeclareLocal(temp.Identifier.ValueText, expression.WithoutTrivia()));
         for (var i = 0; i < node.Sections.Count; i++)
         {
-            sectionLabels[i] = $"{GSharpInternalNames.Lowering.LabelPrefix}SwitchSection_{id}_{i}";
+            sectionLabels[i] = $"{CuriusInternalNames.Lowering.LabelPrefix}SwitchSection_{id}_{i}";
             foreach (var label in node.Sections[i].Labels)
             {
                 if (label is not CaseSwitchLabelSyntax caseLabel)

@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// Verifies which kernels cannot run as C# one GPU thread at a time (<see cref="CSharpExecutionAnalysis"/>) and the
@@ -69,20 +69,20 @@ public class CSharpExecutionAnalysisTests
         Assert.Equal(
             new[]
             {
-                new CSharpArgument("a", CSharpArgumentKind.Value, "global::System.Int32", "__gsharp_csharp_arg_0"),
+                new CSharpArgument("a", CSharpArgumentKind.Value, "global::System.Int32", "__curius_csharp_arg_0"),
                 // An in parameter beside a ref parameter of its type is the caller's variable, as the ref one is
                 new CSharpArgument("b", CSharpArgumentKind.InReference, "global::System.Int32",
-                    "__gsharp_csharp_arg_1", "__gsharp_csharp_pin_1"),
-                new CSharpArgument("c", CSharpArgumentKind.Ref, "global::System.Int32", "__gsharp_csharp_arg_2",
-                    "__gsharp_csharp_pin_2"),
-                new CSharpArgument("d", CSharpArgumentKind.Out, "global::System.Int32", "__gsharp_csharp_arg_3",
-                    "__gsharp_csharp_pin_3"),
-                new CSharpArgument("e", CSharpArgumentKind.Span, "global::System.Int32", "__gsharp_csharp_arg_4",
-                    "__gsharp_csharp_pin_4", "__gsharp_csharp_len_4"),
+                    "__curius_csharp_arg_1", "__curius_csharp_pin_1"),
+                new CSharpArgument("c", CSharpArgumentKind.Ref, "global::System.Int32", "__curius_csharp_arg_2",
+                    "__curius_csharp_pin_2"),
+                new CSharpArgument("d", CSharpArgumentKind.Out, "global::System.Int32", "__curius_csharp_arg_3",
+                    "__curius_csharp_pin_3"),
+                new CSharpArgument("e", CSharpArgumentKind.Span, "global::System.Int32", "__curius_csharp_arg_4",
+                    "__curius_csharp_pin_4", "__curius_csharp_len_4"),
                 new CSharpArgument(
-                    "f", CSharpArgumentKind.ReadOnlySpan, "global::System.Int32", "__gsharp_csharp_arg_5",
-                    "__gsharp_csharp_pin_5", "__gsharp_csharp_len_5"),
-                new CSharpArgument("g", CSharpArgumentKind.Value, "global::System.Single[]?", "__gsharp_csharp_arg_6")
+                    "f", CSharpArgumentKind.ReadOnlySpan, "global::System.Int32", "__curius_csharp_arg_5",
+                    "__curius_csharp_pin_5", "__curius_csharp_len_5"),
+                new CSharpArgument("g", CSharpArgumentKind.Value, "global::System.Single[]?", "__curius_csharp_arg_6")
             },
             plan.Arguments.ToArray());
     }
@@ -95,7 +95,7 @@ public class CSharpExecutionAnalysisTests
         var plan = CSharpExecutionPlan.Create(Host("InParameter"), isDevicePtr: false);
 
         Assert.Equal(
-            new CSharpArgument("b", CSharpArgumentKind.In, "global::System.Int32", "__gsharp_csharp_arg_0"),
+            new CSharpArgument("b", CSharpArgumentKind.In, "global::System.Int32", "__curius_csharp_arg_0"),
             plan.Arguments[0]);
     }
 

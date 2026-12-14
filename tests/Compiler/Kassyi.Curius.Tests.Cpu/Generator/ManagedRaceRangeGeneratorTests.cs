@@ -1,10 +1,10 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Cpu.Generator;
+namespace Kassyi.Curius.Tests.Cpu.Generator;
 
 /// <summary>
 /// What the managed launch of a kernel hands to the race detector, and how the generated code marks the accesses it does
@@ -32,18 +32,18 @@ public class ManagedRaceRangeGeneratorTests
         var launcher = GetKernelFile(barrierModel: null);
         var body = GetLauncherBody(launcher, "ArgumentsKernel");
 
-        Assert.Contains("fixed (global::System.Int32* __gsharp_race_pin_0 = a)", body, StringComparison.Ordinal);
-        Assert.Contains("new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), \"a\")", body,
+        Assert.Contains("fixed (global::System.Int32* __curius_race_pin_0 = a)", body, StringComparison.Ordinal);
+        Assert.Contains("new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), \"a\")", body,
             StringComparison.Ordinal);
         Assert.Contains("\"s\"", body, StringComparison.Ordinal);
         Assert.Contains("\"r\"", body, StringComparison.Ordinal);
         Assert.Contains("\"total\"", body, StringComparison.Ordinal);
         Assert.Contains("\"h.Data\"", body, StringComparison.Ordinal);
         Assert.Contains("\"h.Weights\"", body, StringComparison.Ordinal);
-        Assert.Contains("InitializeGrid(__gsharp_total_blocks, sharedMemBytes, false, __gsharp_race_ranges);", body,
+        Assert.Contains("InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);", body,
             StringComparison.Ordinal);
         // The pins stay in scope from the start of the grid to its end
-        var pin = body.IndexOf("fixed (global::System.Int32* __gsharp_race_pin_0", StringComparison.Ordinal);
+        var pin = body.IndexOf("fixed (global::System.Int32* __curius_race_pin_0", StringComparison.Ordinal);
         var initialize = body.IndexOf("InitializeGrid(", StringComparison.Ordinal);
         Assert.True(pin >= 0, "no pin of the first array");
         Assert.True(initialize >= 0, "no InitializeGrid");
@@ -67,9 +67,9 @@ public class ManagedRaceRangeGeneratorTests
     {
         var kernelFile = GetKernelFile(barrierModel: null);
 
-        Assert.Contains("ManagedGpuContext.ResetWarpExchange();\nglobal::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_race_begin_block();",
+        Assert.Contains("ManagedGpuContext.ResetWarpExchange();\nglobal::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();",
             kernelFile.Replace("\r\n", "\n"), StringComparison.Ordinal);
-        Assert.Contains("__gsharp_race_barrier();", kernelFile, StringComparison.Ordinal);
+        Assert.Contains("__curius_race_barrier();", kernelFile, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -78,13 +78,13 @@ public class ManagedRaceRangeGeneratorTests
     {
         var body = GetLauncherBody(GetKernelFile(barrierModel: "Stack"), "ArgumentsKernel");
 
-        Assert.Contains("fixed (global::System.Int32* __gsharp_race_pin_0 = __gsharp_csharp_arg_0)", body, StringComparison.Ordinal);
+        Assert.Contains("fixed (global::System.Int32* __curius_race_pin_0 = __curius_csharp_arg_0)", body, StringComparison.Ordinal);
         Assert.Contains("\"s\"", body, StringComparison.Ordinal);
         Assert.Contains("\"total\"", body, StringComparison.Ordinal);
         Assert.Contains("\"h.Data\"", body, StringComparison.Ordinal);
-        Assert.Contains("sharedMemBytes, \"RangeKernels.ArgumentsKernel\", false, false, __gsharp_race_ranges, ",
+        Assert.Contains("sharedMemBytes, \"RangeKernels.ArgumentsKernel\", false, false, __curius_race_ranges, ",
             body, StringComparison.Ordinal);
-        AssertFixedScopeOpenAt(body, "sharedMemBytes, \"RangeKernels.ArgumentsKernel\", false, false, __gsharp_race_ranges, ");
+        AssertFixedScopeOpenAt(body, "sharedMemBytes, \"RangeKernels.ArgumentsKernel\", false, false, __curius_race_ranges, ");
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public class ManagedRaceRangeGeneratorTests
 
         Assert.Contains("\"a\"", body, StringComparison.Ordinal);
         // The kernel reaches no warp collective and is not cooperative: both flags are false, and the ranges follow them
-        Assert.Contains("\"RangeKernels.BarrierKernel\", false, false, __gsharp_race_ranges, ", body,
+        Assert.Contains("\"RangeKernels.BarrierKernel\", false, false, __curius_race_ranges, ", body,
             StringComparison.Ordinal);
     }
 
@@ -108,15 +108,15 @@ public class ManagedRaceRangeGeneratorTests
 
         Assert.Contains("\"a\"", body, StringComparison.Ordinal);
         Assert.Contains("\"s\"", body, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_race_ranges, ", body, StringComparison.Ordinal);
-        AssertFixedScopeOpenAt(body, "__gsharp_race_ranges, ");
+        Assert.Contains("__curius_race_ranges, ", body, StringComparison.Ordinal);
+        AssertFixedScopeOpenAt(body, "__curius_race_ranges, ");
     }
 
     // The array of a ref parameter is registered by both paths, from the variable the launch pins
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(null, "fixed (global::System.Int32* __gsharp_race_pin_0 = a)")]
-    [InlineData("Stack", "fixed (global::System.Int32* __gsharp_race_pin_0 = (*__gsharp_csharp_pin_0))")]
+    [InlineData(null, "fixed (global::System.Int32* __curius_race_pin_0 = a)")]
+    [InlineData("Stack", "fixed (global::System.Int32* __curius_race_pin_0 = (*__curius_csharp_pin_0))")]
     public void Launcher_RefArray_RegistersTheArrayItHolds(string? barrierModel, string pin)
     {
         var body = GetLauncherBody(GetKernelFile(barrierModel), "RefArrayKernel");
@@ -134,8 +134,8 @@ public class ManagedRaceRangeGeneratorTests
         var text = string.Join("\n", sources.Select(static s => s.SourceText));
 
         // cells[t].Prop = ... (receiver of a property of a struct), cells[t].Flag (volatile field), Volatile.Read and Write
-        Assert.Equal(1, Count(text, "ManagedRaceAccessKind.Write, global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.AccessorReceiver"));
-        Assert.Equal(3, Count(text, "global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.Volatile"));
+        Assert.Equal(1, Count(text, "ManagedRaceAccessKind.Write, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver"));
+        Assert.Equal(3, Count(text, "global::Kassyi.Curius.Core.ManagedRaceSiteCheck.Volatile"));
         // The plain accesses of the same kernel are checked: no argument
         Assert.Contains("ManagedRaceAccessKind.Read),", text, StringComparison.Ordinal);
     }
@@ -148,9 +148,9 @@ public class ManagedRaceRangeGeneratorTests
 
         // s[t] = Warp.ShuffleSync(...) of a span: the write is reported with the value; s[t + 1] = a[t] has no wait; the
         // array element is stored with its value as before
-        Assert.Equal(6, Count(kernelFile, "__gsharp_race_assign<"));
-        Assert.Contains("__gsharp_race_write_ref(ref s[t + 1]", kernelFile, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_race_store<", kernelFile, StringComparison.Ordinal);
+        Assert.Equal(6, Count(kernelFile, "__curius_race_assign<"));
+        Assert.Contains("__curius_race_write_ref(ref s[t + 1]", kernelFile, StringComparison.Ordinal);
+        Assert.Contains("__curius_race_store<", kernelFile, StringComparison.Ordinal);
     }
 
     // A compound assignment of a field and of an element, a deconstruction (two targets) and an out parameter, whose value
@@ -164,8 +164,8 @@ public class ManagedRaceRangeGeneratorTests
     {
         var kernelFile = GetKernelFile("Stack", "WaitingValueKernels", s_waitingTree);
 
-        Assert.Equal(9, Count(kernelFile, "global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.WaitingValue"));
-        Assert.Equal(1, Count(kernelFile, "__gsharp_race_assign<"));
+        Assert.Equal(9, Count(kernelFile, "global::Kassyi.Curius.Core.ManagedRaceSiteCheck.WaitingValue"));
+        Assert.Equal(1, Count(kernelFile, "__curius_race_assign<"));
     }
 
     // The state machine puts a call that waits into a temporary before the statement: every write is reported after it
@@ -182,7 +182,7 @@ public class ManagedRaceRangeGeneratorTests
     // memory is still pinned there
     private static void AssertFixedScopeOpenAt(string body, string marker)
     {
-        var lastPin = body.LastIndexOf("* __gsharp_race_pin_", StringComparison.Ordinal);
+        var lastPin = body.LastIndexOf("* __curius_race_pin_", StringComparison.Ordinal);
         Assert.True(lastPin >= 0, "no pin of the race detector");
         var open = body.IndexOf('{', lastPin);
         var at = body.IndexOf(marker, open, StringComparison.Ordinal);
@@ -206,12 +206,12 @@ public class ManagedRaceRangeGeneratorTests
 
         // The generated file is compiled by the run, so a type argument that cannot be inferred (CS0411) fails there; the
         // target type is written for the constants that only convert to it
-        Assert.Contains("__gsharp_race_assign<short>(ref s[t]", kernelFile, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_race_assign<byte>(ref s[t]", kernelFile, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_race_assign<int?>(ref s[t]", kernelFile,
+        Assert.Contains("__curius_race_assign<short>(ref s[t]", kernelFile, StringComparison.Ordinal);
+        Assert.Contains("__curius_race_assign<byte>(ref s[t]", kernelFile, StringComparison.Ordinal);
+        Assert.Contains("__curius_race_assign<int?>(ref s[t]", kernelFile,
             StringComparison.Ordinal);
-        Assert.Contains("__gsharp_race_assign<long>(ref s[t]", kernelFile, StringComparison.Ordinal);
-        Assert.Equal(6, Count(kernelFile, "__gsharp_race_assign<"));
+        Assert.Contains("__curius_race_assign<long>(ref s[t]", kernelFile, StringComparison.Ordinal);
+        Assert.Equal(6, Count(kernelFile, "__curius_race_assign<"));
     }
 
     // A reference parameter (out, in) is pinned and has the range of its one element; a scalar passed by value has none (the
@@ -224,7 +224,7 @@ public class ManagedRaceRangeGeneratorTests
     {
         var kernelFile = GetKernelFile(barrierModel);
         const string Entry =
-            "new((global::System.IntPtr)__gsharp_race_pin_0, (global::System.IntPtr)1 * sizeof(global::System.Int32), " +
+            "new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)1 * sizeof(global::System.Int32), " +
             "sizeof(global::System.Int32), \"x\")";
 
         Assert.Contains(Entry, GetLauncherBody(kernelFile, "OutScalarKernel"), StringComparison.Ordinal);
@@ -249,7 +249,7 @@ public class ManagedRaceRangeGeneratorTests
     {
         var body = GetLauncherBody(GetKernelFile(barrierModel), kernel);
 
-        Assert.Contains("fixed (global::ManagedRaceRangeGeneratorCases.Cell* __gsharp_race_pin_0 = &c)", body,
+        Assert.Contains("fixed (global::ManagedRaceRangeGeneratorCases.Cell* __curius_race_pin_0 = &c)", body,
             StringComparison.Ordinal);
         Assert.Contains("(global::System.IntPtr)1 * sizeof(global::ManagedRaceRangeGeneratorCases.Cell), " +
             "sizeof(global::ManagedRaceRangeGeneratorCases.Cell), \"c\")", body, StringComparison.Ordinal);
@@ -268,7 +268,7 @@ public class ManagedRaceRangeGeneratorTests
         // The stack row reaches the stack launch: the ranges follow the two flags of ManagedStackRunner.Run
         if (barrierModel is not null)
         {
-            Assert.Contains("\"RangeKernels.InAliasKernel\", false, false, __gsharp_race_ranges, ", body,
+            Assert.Contains("\"RangeKernels.InAliasKernel\", false, false, __curius_race_ranges, ", body,
                 StringComparison.Ordinal);
         }
 
@@ -285,7 +285,7 @@ public class ManagedRaceRangeGeneratorTests
     {
         var sources = Run("Stack");
 
-        var listed = sources.Where(static s => s.HintName == "GSharp.StateMachineFallbacks.g.cs")
+        var listed = sources.Where(static s => s.HintName == "Curius.StateMachineFallbacks.g.cs")
             .Select(static s => s.SourceText)
             .ToArray();
         Assert.DoesNotContain(listed, static text => text.Contains("StackFormGenerationFailed", StringComparison.Ordinal));
@@ -299,7 +299,7 @@ public class ManagedRaceRangeGeneratorTests
     {
         var sources = Run("Stack", s_fallbackTree);
 
-        var listed = Assert.Single(sources, static s => s.HintName == "GSharp.StateMachineFallbacks.g.cs");
+        var listed = Assert.Single(sources, static s => s.HintName == "Curius.StateMachineFallbacks.g.cs");
         Assert.Contains("StackFormGenerationFailed", listed.SourceText, StringComparison.Ordinal);
     }
 
@@ -338,7 +338,7 @@ public class ManagedRaceRangeGeneratorTests
             .AddSyntaxTrees(tree ?? s_tree);
         var options = barrierModel is null
             ? null
-            : new Dictionary<string, string> { ["build_property.GSharpManagedBarrierModel"] = barrierModel };
+            : new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = barrierModel };
 
         var driver = CSharpGeneratorDriver.Create(
                 generators: [new GpuKernelGenerator().AsSourceGenerator()],

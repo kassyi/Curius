@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.Toolchains;
+namespace Kassyi.Curius.Compiler.Tasks.Toolchains;
 
 /// <summary>
 /// Specifies the native C++ sanitizers to enable when compiling host shadow kernels.

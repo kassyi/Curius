@@ -1,7 +1,7 @@
 using System;
-using static Kassyi.GSharp.Tests.Shared.Syntax.SpanSortTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Syntax.SpanSortTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// <c>MemoryExtensions.Sort</c> for primitive types in device code (#625).
@@ -21,7 +21,7 @@ public class SpanSortPrimitiveTests : SpanKernelPathTestBase
 
         Run(managed, () => SpanSortKernels.LaunchSortIntKernel(data, gridDimX: GridDimX, blockDimX: BlockDimX));
 
-        // mutant: Sort.hpp __gsharp_sort_insertion `j >= 0` -> `j > 0`
+        // mutant: Sort.hpp __curius_sort_insertion `j >= 0` -> `j > 0`
         // (the first element never moves; descending, length 4)
         AssertSameAsDotNet(input, data, $"int length {length} {pattern}");
     }
@@ -43,7 +43,7 @@ public class SpanSortPrimitiveTests : SpanKernelPathTestBase
 
         Run(managed, () => SpanSortKernels.LaunchSortIntKernel(data, gridDimX: GridDimX, blockDimX: BlockDimX));
 
-        // mutant: Sort.hpp __gsharp_sort_down_heap `child < n` -> `child <= n` (reads past the heap; order breaks)
+        // mutant: Sort.hpp __curius_sort_down_heap `child < n` -> `child <= n` (reads past the heap; order breaks)
         AssertSameAsDotNet(input, data, $"heap sort input of length {length}");
     }
 
@@ -143,7 +143,7 @@ public class SpanSortPrimitiveTests : SpanKernelPathTestBase
 
         Run(managed, () => SpanSortKernels.LaunchSortFloatKernel(data, gridDimX: GridDimX, blockDimX: BlockDimX));
 
-        // mutant: Sort.hpp __gsharp_sort_default without __gsharp_sort_move_nans_to_front (NaN is not first)
+        // mutant: Sort.hpp __curius_sort_default without __curius_sort_move_nans_to_front (NaN is not first)
         AssertSameBits(input, data, BitConverter.SingleToInt32Bits, $"float length {length}");
     }
 

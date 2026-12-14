@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Building;
-using Kassyi.GSharp.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Building;
+using Kassyi.Curius.Compiler.Semantics;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// The inputs of the IR tests that cover every GPU method: each file under <c>TestCases/</c> in a compilation of its
@@ -21,7 +21,7 @@ internal static class IrCoverageInputs
         "global using System.Linq;" +
         "global using System.Runtime.CompilerServices;" +
         "global using System.Runtime.InteropServices;" +
-        "global using Kassyi.GSharp.Core;",
+        "global using Kassyi.Curius.Core;",
         new CSharpParseOptions(LanguageVersion.Preview),
         path: "__GlobalUsings.g.cs");
 #pragma warning restore RS0030
@@ -39,7 +39,7 @@ internal static class IrCoverageInputs
         bool everyKernelFile = false)
     {
         var testCases = Directory.GetFiles(
-                RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "TestCases"), "*.cs",
+                RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases"), "*.cs",
                 SearchOption.AllDirectories)
             .Where(static path => !path.EndsWith(".verified.cs", StringComparison.OrdinalIgnoreCase))
             .OrderBy(static path => path, StringComparer.Ordinal)
@@ -96,7 +96,7 @@ internal static class IrCoverageInputs
         symbol.IsGenericMethod && SuspensionAnalysis.RequiresStateMachine(symbol, compilation);
 
     /// <summary>
-    /// The bodies of the members of the structs that G# emits for the device, declared in <paramref name="trees"/>:
+    /// The bodies of the members of the structs that Curius emits for the device, declared in <paramref name="trees"/>:
     /// property and indexer accessors (also an expression-bodied property), constructors, operators and conversions.
     /// These are where a member reads its own struct through the implicit <see langword="this"/>.
     /// </summary>
@@ -145,7 +145,7 @@ internal static class IrCoverageInputs
     /// </summary>
     public static IrCorpusMethod Locate(SyntaxTree tree, IMethodSymbol symbol)
     {
-        var shared = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared");
+        var shared = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared");
         var relative = Path.GetRelativePath(shared, tree.FilePath);
         if (relative.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(relative))
         {

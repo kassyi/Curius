@@ -1,14 +1,14 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
-/// Classifies user-defined struct types whose C++ definitions G# emits itself.
+/// Classifies user-defined struct types whose C++ definitions Curius emits itself.
 /// </summary>
 internal static class EmittedUserTypes
 {
     /// <summary>
-    /// Whether <paramref name="type"/> is a user struct whose definition G# emits itself. Other types
+    /// Whether <paramref name="type"/> is a user struct whose definition Curius emits itself. Other types
     /// (<c>System_Nullable</c>, shared memory) are defined by the prelude under their legacy spelling, and every
-    /// array-like type, <c>ImmutableArray&lt;T&gt;</c> included, is the prelude's <c>GSharpArray&lt;T&gt;</c>.
+    /// array-like type, <c>ImmutableArray&lt;T&gt;</c> included, is the prelude's <c>CuriusArray&lt;T&gt;</c>.
     /// </summary>
     /// <remarks>
     /// Used for the definition: collecting the structs to define and naming the definition. References use

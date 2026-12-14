@@ -1,7 +1,7 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 // GC.GetGCMemoryInfo counts the pinned objects of the whole process, so no other test may run beside these
 [Collection(TestCollections.DeviceExclusive)]

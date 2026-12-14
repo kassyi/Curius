@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 [SkipSnapshotConsistency("Pointer launcher shapes checked line by line by EmissionShapeTests")]
 public static partial class PointerLaunchShapeKernels

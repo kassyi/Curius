@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.GpuKernel;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.GpuKernel;
 
 public static class SYN_01_NonExhaustiveSwitch_InGpuKernel
 {
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void NonExhaustiveSwitchKernel(int[] val)
     {
         int tid = ThreadIndex.X;

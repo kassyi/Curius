@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003 for a finalizer marked as GPU code, which the generator does not emit
+// CURI0003 for a finalizer marked as GPU code, which the generator does not emit
 public class GpuFinalizerResource
 {
     private int _released;

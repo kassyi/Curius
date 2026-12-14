@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>Represents a CUDA resource descriptor (<c>CUDA_RESOURCE_DESC</c>).</summary>
 /// <remarks>

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Tests.Shared.Generator.AotContextName;
+using Kassyi.Curius.Tests.Shared.Generator.AotContextName;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// Verifies that two structs which would share one <c>AotContexts</c> name are reported instead of failing in the
@@ -19,7 +19,7 @@ public class AotContextNameTests
     [InlineData("AotContextName_ContextSuffix.cs", "Cuda", 7, 19, 7, 22)]
     [InlineData("AotContextName_GenericConstructions.cs", "Cpu", 5, 19, 5, 22)]
     [InlineData("AotContextName_GenericConstructions.cs", "Cuda", 5, 19, 5, 22)]
-    public async Task AotContext_StructsWithSameName_ReportsGSH0058(
+    public async Task AotContext_StructsWithSameName_ReportsCURI0058(
         string file,
         string dialect,
         int startLine,
@@ -31,7 +31,7 @@ public class AotContextNameTests
         var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
         Assert.Equal(
             [(DiagnosticOrigin.Analyzer, startLine, startColumn, endLine, endColumn)],
-            diagnostics.Ranges(GSharpDiagnostics.DuplicateAotContextName.Id));
+            diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
 
         // The second struct gets no helper, so the generated code does not add CS0102 on top of the report.
         var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);

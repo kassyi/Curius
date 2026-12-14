@@ -1,6 +1,6 @@
 using System;
 using Xunit;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Infrastructure;
 
 // Compiled beside WindowsPlatformSkipGeneratorOutput.cs, which the test gives a generator path (*.g.cs)
 [Category(TestCategory.Compiler)]

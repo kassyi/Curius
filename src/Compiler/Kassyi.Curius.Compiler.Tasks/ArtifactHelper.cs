@@ -1,26 +1,26 @@
-using Kassyi.GSharp.Cryptography;
+using Kassyi.Curius.Cryptography;
 
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 public static class ArtifactHelper
 {
     /// <summary>
     /// Diagnostic warning code emitted when an artifact is signed using the default development signing key.
     /// </summary>
-    public const string DefaultSigningKeyWarningCode = "GS0002";
+    public const string DefaultSigningKeyWarningCode = "CURI5002";
 
     /// <summary>
-    /// Diagnostic error code emitted when GSHARP_SIGNING_KEY is set but is invalid.
+    /// Diagnostic error code emitted when CURIUS_SIGNING_KEY is set but is invalid.
     /// </summary>
-    public const string InvalidSigningKeyErrorCode = "GS0003";
+    public const string InvalidSigningKeyErrorCode = "CURI5003";
 
     /// <summary>
     /// Signs the file at <paramref name="outputFilePath"/> in place: appends the Ed25519 signature made with the key in
-    /// <c>GSHARP_SIGNING_KEY</c>, or with the development key (after warning GS0002) when the variable is not set.
+    /// <c>CURIUS_SIGNING_KEY</c>, or with the development key (after warning CURI5002) when the variable is not set.
     /// </summary>
     /// <returns>
-    /// <see langword="true"/> when the file was signed; <see langword="false"/> after error GS0003 when
-    /// <c>GSHARP_SIGNING_KEY</c> holds no valid key, with the file left unchanged.
+    /// <see langword="true"/> when the file was signed; <see langword="false"/> after error CURI5003 when
+    /// <c>CURIUS_SIGNING_KEY</c> holds no valid key, with the file left unchanged.
     /// </returns>
     /// <exception cref="IOException">The file cannot be read or written.</exception>
     public static bool TrySignArtifact(string outputFilePath, TaskLoggingHelper log)
@@ -42,12 +42,12 @@ public static class ArtifactHelper
 
     /// <summary>
     /// Returns the public key that <see cref="TrySignArtifact"/> signs with (the key in
-    /// <c>GSHARP_SIGNING_KEY</c>, or the development key) as lowercase hex, or <c>invalid</c> when the variable
+    /// <c>CURIUS_SIGNING_KEY</c>, or the development key) as lowercase hex, or <c>invalid</c> when the variable
     /// holds no valid key. A build records it, so that changing the key signs the artifacts again.
     /// </summary>
     public static string GetSigningKeyFingerprint()
     {
-        var envKey = Environment.GetEnvironmentVariable("GSHARP_SIGNING_KEY");
+        var envKey = Environment.GetEnvironmentVariable("CURIUS_SIGNING_KEY");
         byte[] publicKey;
         if (string.IsNullOrWhiteSpace(envKey))
         {
@@ -75,7 +75,7 @@ public static class ArtifactHelper
 
     private static bool TryResolveSigningKey(TaskLoggingHelper log, out byte[] keySeed)
     {
-        var envKey = Environment.GetEnvironmentVariable("GSHARP_SIGNING_KEY");
+        var envKey = Environment.GetEnvironmentVariable("CURIUS_SIGNING_KEY");
         if (string.IsNullOrWhiteSpace(envKey))
         {
             log.LogWarning(
@@ -87,7 +87,7 @@ public static class ArtifactHelper
                 columnNumber: 0,
                 endLineNumber: 0,
                 endColumnNumber: 0,
-                message: "FATBIN artifact signed using the default G# development key. Do NOT use this binary in production environments; specify 'GSHARP_SIGNING_KEY' to sign with a private key.");
+                message: "FATBIN artifact signed using the default Curius development key. Do NOT use this binary in production environments; specify 'CURIUS_SIGNING_KEY' to sign with a private key.");
             keySeed = Ed25519.DefaultDevKeySeed.ToArray();
             return true;
         }
@@ -107,7 +107,7 @@ public static class ArtifactHelper
             columnNumber: 0,
             endLineNumber: 0,
             endColumnNumber: 0,
-            message: $"GSHARP_SIGNING_KEY is set but is not a valid signing key: {reason}. Expected 64 hex characters or 44 Base64 characters ending with '='.");
+            message: $"CURIUS_SIGNING_KEY is set but is not a valid signing key: {reason}. Expected 64 hex characters or 44 Base64 characters ending with '='.");
         keySeed = [];
         return false;
     }

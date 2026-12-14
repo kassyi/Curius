@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // The first part of a struct split across two files; the other part (PrimaryConstructorPartialPart.cs) reads the
 // captured parameter a and declares Y

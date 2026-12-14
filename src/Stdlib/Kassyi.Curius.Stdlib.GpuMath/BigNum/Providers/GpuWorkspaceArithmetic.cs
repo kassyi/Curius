@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
 /// The big-float arithmetic and the execution context of a <see cref="GpuWorkspace"/>, chosen in one place.
@@ -10,15 +10,15 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
 internal static class GpuWorkspaceArithmetic
 {
     /// <summary>
-    /// Gets the big-float arithmetic of a workspace: the G# kernels (<see cref="GSharpKernelFloatProvider"/>) for the
-    /// <see cref="GpuExecutionEngine.GSharpAot"/> engine, the C# reference (<see cref="CSharpCpuBigFloatArithmetic"/>)
+    /// Gets the big-float arithmetic of a workspace: the Curius kernels (<see cref="CuriusKernelFloatProvider"/>) for the
+    /// <see cref="GpuExecutionEngine.CuriusAot"/> engine, the C# reference (<see cref="CSharpCpuBigFloatArithmetic"/>)
     /// otherwise.
     /// </summary>
     /// <param name="workspace">The workspace.</param>
     /// <returns>The arithmetic provider.</returns>
     internal static IGpuBigFloatArithmetic FloatArithmetic(GpuWorkspace workspace) =>
-        workspace.Engine == GpuExecutionEngine.GSharpAot
-            ? GSharpKernelFloatProvider.Instance
+        workspace.Engine == GpuExecutionEngine.CuriusAot
+            ? CuriusKernelFloatProvider.Instance
             : CSharpCpuBigFloatArithmetic.Instance;
 
     /// <summary>

@@ -5,28 +5,28 @@ __noinline__ static uint8_t ProbeOverflowStackFrame(volatile uint8_t seed) {
     return static_cast<uint8_t>(buffer[0] ^ buffer[sizeof(buffer) - 1u]);
 }
 
-static void RunProbeBlock(__gsharp_stack_block& block, uint32_t threadsPerBlock) {
-    __gsharp_stack_thread* contexts = block.threads.data();
+static void RunProbeBlock(__curius_stack_block& block, uint32_t threadsPerBlock) {
+    __curius_stack_thread* contexts = block.threads.data();
     bool anyActive = true;
     while (anyActive) {
         anyActive = false;
         for (uint32_t t = 0; t < threadsPerBlock; ++t) {
-            if (contexts[t].__gsharp_state != -1 &&
-                !contexts[t].__gsharp_yielded_for_block_barrier &&
-                !contexts[t].__gsharp_yielded_for_grid_sync) {
-                __gsharp_set_thread_idx(t, 0, 0, 0, 0, 0, threadsPerBlock, 1, 1, 1, 1, 1);
-                __gsharp_stack_resume(contexts[t]);
-                if (contexts[t].__gsharp_state != -1 &&
-                    !contexts[t].__gsharp_yielded_for_block_barrier &&
-                    !contexts[t].__gsharp_yielded_for_grid_sync) {
+            if (contexts[t].__curius_state != -1 &&
+                !contexts[t].__curius_yielded_for_block_barrier &&
+                !contexts[t].__curius_yielded_for_grid_sync) {
+                __curius_set_thread_idx(t, 0, 0, 0, 0, 0, threadsPerBlock, 1, 1, 1, 1, 1);
+                __curius_stack_resume(contexts[t]);
+                if (contexts[t].__curius_state != -1 &&
+                    !contexts[t].__curius_yielded_for_block_barrier &&
+                    !contexts[t].__curius_yielded_for_grid_sync) {
                     anyActive = true;
                 }
             }
         }
         if (!anyActive) {
             for (uint32_t t = 0; t < threadsPerBlock; ++t) {
-                if (contexts[t].__gsharp_yielded_for_block_barrier) {
-                    contexts[t].__gsharp_yielded_for_block_barrier = false;
+                if (contexts[t].__curius_yielded_for_block_barrier) {
+                    contexts[t].__curius_yielded_for_block_barrier = false;
                     anyActive = true;
                 }
             }
@@ -41,17 +41,17 @@ extern "C" __declspec(dllexport) void ProbeOverflowReuse(
     uint64_t* block1CreatedDelta,
     uint64_t* block2CreatedDelta) {
     constexpr uint32_t Threads = 2;
-    // A prior generated kernel launch on this OS thread leaves __gsharp_active_error_slot (TLS UNIQUE across DSOs on
-    // Linux) pointing at its stack-local GSharpErrorSlot; clear it so __gsharp_record_failure writes to
-    // __gsharp_host_last_error.
-    __gsharp_active_error_slot = nullptr;
-    __gsharp_consume_last_error(nullptr);
+    // A prior generated kernel launch on this OS thread leaves __curius_active_error_slot (TLS UNIQUE across DSOs on
+    // Linux) pointing at its stack-local CuriusErrorSlot; clear it so __curius_record_failure writes to
+    // __curius_host_last_error.
+    __curius_active_error_slot = nullptr;
+    __curius_consume_last_error(nullptr);
     // Start from no kept stacks: the launches of an earlier call on this thread would leave some, and the created
     // counts below would not be the ones of a first launch
-    __gsharp_stack_drop_kept();
-    __gsharp_stack_pool stacks;
+    __curius_stack_drop_kept();
+    __curius_stack_pool stacks;
 
-    uint64_t before1 = __gsharp_stack_get_created_count();
+    uint64_t before1 = __curius_stack_get_created_count();
     {
         auto body1 = [&]() {
             uint32_t tid = threadIdx.x;
@@ -61,23 +61,23 @@ extern "C" __declspec(dllexport) void ProbeOverflowReuse(
                 block1Outputs[1] = 101;
             }
         };
-        __gsharp_stack_block block1(stacks, Threads, body1, "Probe.Overflow");
+        __curius_stack_block block1(stacks, Threads, body1, "Probe.Overflow");
         RunProbeBlock(block1, Threads);
     }
-    *block1CreatedDelta = __gsharp_stack_get_created_count() - before1;
-    *block1ErrorCode = __gsharp_consume_last_error(nullptr);
+    *block1CreatedDelta = __curius_stack_get_created_count() - before1;
+    *block1ErrorCode = __curius_consume_last_error(nullptr);
 
-    uint64_t before2 = __gsharp_stack_get_created_count();
+    uint64_t before2 = __curius_stack_get_created_count();
     {
         auto body2 = [&]() {
             uint32_t tid = threadIdx.x;
-            __gsharp_stack_barrier();
+            __curius_stack_barrier();
             block2Outputs[tid] = static_cast<int>(tid + 200u);
         };
-        __gsharp_stack_block block2(stacks, Threads, body2, "Probe.Reuse");
+        __curius_stack_block block2(stacks, Threads, body2, "Probe.Reuse");
         RunProbeBlock(block2, Threads);
     }
-    *block2CreatedDelta = __gsharp_stack_get_created_count() - before2;
+    *block2CreatedDelta = __curius_stack_get_created_count() - before2;
 }
 
 #if defined(__linux__) && defined(__x86_64__)
@@ -93,10 +93,10 @@ extern "C" __declspec(dllexport) void ProbeSignalStack(int* outputs) {
     outputs[2] = -1;
 #if defined(__linux__) && defined(__x86_64__)
     auto runOne = []() {
-        __gsharp_stack_pool stacks;
+        __curius_stack_pool stacks;
         int value = 0;
         auto body = [&]() { value = 1; };
-        __gsharp_stack_block block(stacks, 1, body, "Probe.SignalStack");
+        __curius_stack_block block(stacks, 1, body, "Probe.SignalStack");
         RunProbeBlock(block, 1);
     };
     stack_t before{};

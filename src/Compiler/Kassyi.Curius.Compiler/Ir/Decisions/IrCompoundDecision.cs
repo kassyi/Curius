@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>What the decision pass decided for an <see cref="Expressions.IrCompoundAssignment"/>.</summary>
 /// <param name="floatingRemainder">

@@ -10,19 +10,19 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
-/// Writes one JSON Lines record per differential path launch when <c>GSHARP_DIFF_RECORD</c> names an output
+/// Writes one JSON Lines record per differential path launch when <c>CURIUS_DIFF_RECORD</c> names an output
 /// directory (or a test scope is active), so two barrier-model builds can be compared key by key.
 /// Inactive runs return immediately with zero allocation.
 /// </summary>
 internal sealed class DiffRecordWriter
 {
-    internal const string EnvironmentVariableName = "GSHARP_DIFF_RECORD";
-    private const string NativeGetLaunchCountExport = "__gsharp_stack_get_launch_count";
+    internal const string EnvironmentVariableName = "CURIUS_DIFF_RECORD";
+    private const string NativeGetLaunchCountExport = "__curius_stack_get_launch_count";
     private const uint CanonicalSingleNaNBits = 0x7FC0_0000u;
     private const ulong CanonicalDoubleNaNBits = 0x7FF8_0000_0000_0000UL;
     private const ushort CanonicalHalfNaNBits = 0x7E00;

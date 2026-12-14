@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Writes the managed copy of the null-conditional accesses that need the pattern variable of
@@ -119,5 +119,5 @@ internal sealed class ManagedConditionalAccessWriter(SemanticModel semanticModel
         throw new InvalidOperationException($"The access '{node}' did not rewrite.");
 
     private string NextReceiverName() =>
-        GSharpInternalNames.Lowering.ConditionalReceiverPrefix + _nextReceiverId++;
+        CuriusInternalNames.Lowering.ConditionalReceiverPrefix + _nextReceiverId++;
 }

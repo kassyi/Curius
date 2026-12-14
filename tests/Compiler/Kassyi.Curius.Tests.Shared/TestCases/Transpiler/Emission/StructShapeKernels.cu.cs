@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 // B is declared first at offset 8, A second at offset 0: 4 bytes of gap before B and 16 bytes after it up to Size
 [StructLayout(LayoutKind.Explicit, Size = 32)]

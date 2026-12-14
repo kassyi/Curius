@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// <c>Math.BigMul</c> gives the full product on every path (#2124 (Math.DivRem, BigMul, MaxMagnitude, MinMagnitude,
@@ -47,7 +47,7 @@ public class MathBigMulTests : TranspilerTestBase
         return (left.ToArray(), right.ToArray());
     }
 
-    // mutant: __gsharp_bigmul_i64 with __umul64hi instead of __mul64hi (the high half of every negative operand is off)
+    // mutant: __curius_bigmul_i64 with __umul64hi instead of __mul64hi (the high half of every negative operand is off)
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(false)]
@@ -65,7 +65,7 @@ public class MathBigMulTests : TranspilerTestBase
         Assert.Equal([-15L, -15L], low);
     }
 
-    // mutant: __gsharp_bigmul_i64 writing *low = 0 (the low half of (MinValue, -1) is MinValue)
+    // mutant: __curius_bigmul_i64 writing *low = 0 (the low half of (MinValue, -1) is MinValue)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
@@ -108,7 +108,7 @@ public class MathBigMulTests : TranspilerTestBase
         Assert.True(mismatches.Count == 0, string.Join(Environment.NewLine, mismatches));
     }
 
-    // mutant: __gsharp_bigmul_u64 with a high half of a * b >> 32
+    // mutant: __curius_bigmul_u64 with a high half of a * b >> 32
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
@@ -153,7 +153,7 @@ public class MathBigMulTests : TranspilerTestBase
         Assert.True(mismatches.Count == 0, string.Join(Environment.NewLine, mismatches));
     }
 
-    // mutant: __gsharp_bigmul_i32 as (long long)(a * b) (the product wraps in 32 bits)
+    // mutant: __curius_bigmul_i32 as (long long)(a * b) (the product wraps in 32 bits)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]

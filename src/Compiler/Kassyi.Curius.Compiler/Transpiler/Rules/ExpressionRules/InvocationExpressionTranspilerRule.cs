@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles method invocation syntax nodes into target dialect function calls,
@@ -12,14 +12,14 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 /// </remarks>
 public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<InvocationExpressionSyntax>
 {
-    /// <summary>The GSH0003 text for an extension method call of a device function that suspends at a barrier.</summary>
+    /// <summary>The CURI0003 text for an extension method call of a device function that suspends at a barrier.</summary>
     public const string SuspendingExtensionCall = "extension method call of a device function that reaches a barrier";
 
     /// <summary>
     /// Reports <see cref="SuspendingExtensionCall"/> and returns <see langword="true"/> when <paramref name="extension"/>
     /// reaches a barrier: a suspending call passes its frame after the arguments of the static call (lowering, both
-    /// dialects alike), which the reduced form does not have. Only a call is decided here (GSH0003); a reduced
-    /// extension method group without a call is GSH0062 (<c>SuspendingCallReference.FailIfReferencedWithoutCall</c>).
+    /// dialects alike), which the reduced form does not have. Only a call is decided here (CURI0003); a reduced
+    /// extension method group without a call is CURI0062 (<c>SuspendingCallReference.FailIfReferencedWithoutCall</c>).
     /// </summary>
     internal static bool FailIfSuspendingExtension(SyntaxNode node, IMethodSymbol extension, ref TranspileContext context)
     {
@@ -28,25 +28,25 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             return false;
         }
 
-        context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, SuspendingExtensionCall);
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, SuspendingExtensionCall);
         return true;
     }
 
     /// <inheritdoc />
     public override void Transpile(InvocationExpressionSyntax node, ref TranspileContext context)
     {
-        if (node.Expression is IdentifierNameSyntax { Identifier.ValueText: GSharpInternalNames.SuspendingCall.ResumeCall })
+        if (node.Expression is IdentifierNameSyntax { Identifier.ValueText: CuriusInternalNames.SuspendingCall.ResumeCall })
         {
             TranspileResumeCall(node, ref context);
             return;
         }
 
         // The test of a lowered user-defined && or ||: <operator false or true>([&]<left temporary>)
-        if (node.Expression is IdentifierNameSyntax { Identifier.ValueText: GSharpInternalNames.Lowering.TruthTest })
+        if (node.Expression is IdentifierNameSyntax { Identifier.ValueText: CuriusInternalNames.Lowering.TruthTest })
         {
             var test = OperatorMacroSyntax.GetTruthTest(node, context.Query.SemanticModel)
                        ?? throw new InvalidOperationException(
-                           "G#: internal error: a truth test without its operator (please report this G# bug).");
+                           "Curius: internal error: a truth test without its operator (please report this Curius bug).");
             MacroRules.GpuOperatorMacroTranspiler.AppendTruthTestCall(
                 test,
                 OperatorMacroCallPlanner.IsPassedByReference(test.Parameters[0]),
@@ -165,7 +165,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             if (delegateSite is not null)
             {
                 // The delegate that may be null is tested in the call, after its arguments (C# throws at the call)
-                context.Emitter.Writer.Append(GSharpInternalNames.Prelude.DelegateCall);
+                context.Emitter.Writer.Append(CuriusInternalNames.Prelude.DelegateCall);
                 using (context.Emitter.Writer.Parentheses())
                 {
                     AppendDelegate(in sequence, in delegateOperand, delegateExpression, ref context);
@@ -297,7 +297,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             ? access.Expression
             : null;
 
-    // __gsharp_resume(Foo(args), n[, target]) becomes Foo(args, &__gsharp_ctx->__gsharp_call_frame_n, __gsharp_root[, &target]):
+    // __curius_resume(Foo(args), n[, target]) becomes Foo(args, &__curius_ctx->__curius_call_frame_n, __curius_root[, &target]):
     // the callee resumes from its frame and returns whether it completed.
     private static void TranspileResumeCall(InvocationExpressionSyntax node, ref TranspileContext context)
     {
@@ -309,11 +309,11 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             throw new InvalidOperationException("A lowered resume call does not wrap a call to a device function.");
         }
 
-        // The frame and the resume protocol follow the static call. A reduced extension call is unsupported (GSH0003);
-        // a suspending instance [GpuDeviceFunction] is already reported with GSH0066 at its declaration.
+        // The frame and the resume protocol follow the static call. A reduced extension call is unsupported (CURI0003);
+        // a suspending instance [GpuDeviceFunction] is already reported with CURI0066 at its declaration.
         if (callee.ReducedFrom != null)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, call, SuspendingExtensionCall);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, call, SuspendingExtensionCall);
             context.Visitor.AppendUnsupportedPlaceholder(call);
             return;
         }
@@ -337,9 +337,9 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
             }
 
             context.Emitter.Writer.Append(
-                $"&{GSharpInternalNames.StateMachine.Context}->{GSharpInternalNames.SuspendingCall.CallFramePrefix}{frameIndex.Token.ValueText}");
+                $"&{CuriusInternalNames.StateMachine.Context}->{CuriusInternalNames.SuspendingCall.CallFramePrefix}{frameIndex.Token.ValueText}");
             context.Emitter.Writer.Append(',');
-            context.Emitter.Writer.Append(GSharpInternalNames.SuspendingCall.Root);
+            context.Emitter.Writer.Append(CuriusInternalNames.SuspendingCall.Root);
 
             if (arguments.Count > 2)
             {

@@ -1,19 +1,19 @@
 # Compiler Helper Catalog
 
-Read this before adding code to `src/Compiler/Kassyi.GSharp.Compiler`. The catalog maps an intent to the helper that
+Read this before adding code to `src/Compiler/Kassyi.Curius.Compiler`. The catalog maps an intent to the helper that
 already implements it. If a row fits, use the helper; do not write the logic again. Paths are relative to the compiler
 project.
 
-Do not read the whole catalog. Either grep the folder `.agents/skills/gsharp-transpiler-guidelines/references/helpers/`
+Do not read the whole catalog. Either grep the folder `.agents/skills/curius-transpiler-guidelines/references/helpers/`
 (from the repository root) for a word of your intent (a table row is one line, so a hit is the whole row), or pick the
 file from the table below and read only that file.
 
 | File | Look here for | Example intents |
 | ----- | ----- | ----- |
-| [symbols.md](helpers/symbols.md) | Questions about symbols and G# attributes: kernel or device function, G# attributes, `Gpu` macros and grid barriers, removed and `[Conditional]` calls (`RemovedCalls`), execution space | Is this a kernel? Does a symbol carry a G# attribute? Does C# remove this call? Which `Gpu` macro is this call? |
+| [symbols.md](helpers/symbols.md) | Questions about symbols and Curius attributes: kernel or device function, Curius attributes, `Gpu` macros and grid barriers, removed and `[Conditional]` calls (`RemovedCalls`), execution space | Is this a kernel? Does a symbol carry a Curius attribute? Does C# remove this call? Which `Gpu` macro is this call? |
 | [layout.md](helpers/layout.md) | Struct layout: native and host offsets and sizes, struct ABI members, shadow structs and host mirrors, how a value crosses the host-device boundary | Does a struct need a shadow struct? Native offset of a field. Host size and alignment of a type |
 | [analysis.md](helpers/analysis.md) | Program analysis: control flow graphs, uniformity and barrier divergence, effects and traps, uninitialized reads, suspension and reach, eligibility of the stack models | Does a device function reach a barrier? What does an expression read and write? May it trap? |
-| [roslyn.md](helpers/roslyn.md) | Roslyn-only queries with no G# meaning: node to symbol or type, original-span locations, syntax and operation helpers, collection queries | Symbol of a node. Location for a diagnostic after lowering. Strip outer parentheses |
+| [roslyn.md](helpers/roslyn.md) | Roslyn-only queries with no Curius meaning: node to symbol or type, original-span locations, syntax and operation helpers, collection queries | Symbol of a node. Location for a diagnostic after lowering. Strip outer parentheses |
 | [semantics.md](helpers/semantics.md) | Language decisions: integer semantics, numeric conversions, constant at use, null proofs, stack arrays, evaluation order (the `Semantics/` rows other than calls and the managed path) | Does this division need a check? The C# result of an integer operator. Is an array read proven non-null? |
 | [calls.md](helpers/calls.md) | Which method a call reaches (`CallTargetClassifier`), operator macros, implicit calls, argument matching, caller-info values, iterators, StackLinq chains, and the decisions of the managed path (routing, file-local names, call forms) | What does this call reach? Match arguments to parameters. Which bodies does the managed path copy? Is this a StackLinq method? |
 | [ir.md](helpers/ir.md) | The intermediate representation (IR): building, classifying, the spill plan, sequencing, reconvergence, decisions on IR nodes | Build the IR of a body. Spill an argument across a split. The effects of an IR expression |
@@ -22,7 +22,7 @@ file from the table below and read only that file.
 | [marshaling.md](helpers/marshaling.md) | Host launchers: parameter transfer, array sharing, launch plans and the emitters of the host wrapper | How a kernel parameter crosses to the device. Which parameters may hold one array |
 | [host-names.md](helpers/host-names.md) | The names a generated launcher writes, host runtime type names, and what the generated code may name | The host wrapper member names. Fully qualified runtime type names. Is a generated member visible enough? |
 | [modules.md](helpers/modules.md) | Native modules and artifacts: `Aot/`, `NativeApi/`, `[CudaImport]` modules, module names, generic copies, device exports | Name of a module. Split a native module into units. Closed copy of a generic kernel |
-| [diagnostics.md](helpers/diagnostics.md) | Defining and reporting a diagnostic from an analyzer, the transpiler or a kernel validation rule; restrictions shared by the analyzer and the transpiler; barrier divergence | Define a diagnostic. Report from an analyzer. Decide a G# restriction. Is a barrier divergent |
+| [diagnostics.md](helpers/diagnostics.md) | Defining and reporting a diagnostic from an analyzer, the transpiler or a kernel validation rule; restrictions shared by the analyzer and the transpiler; barrier divergence | Define a diagnostic. Report from an analyzer. Decide a Curius restriction. Is a barrier divergent |
 | [generator-models.md](helpers/generator-models.md) | Models of the incremental generator pipeline: arrays in models, stable hashes, launch limits | An array field in a pipeline model. A stable hash across processes |
 
 ### Legacy files
@@ -49,10 +49,10 @@ Script conventions and the catalog of agent scripts are in [agent-scripts.md](..
 - Add one when the third copy of the same logic appears, or when one definition must stay consistent across analyzers and
   emitters (as `GpuExecutionSpace` and `GpuMacroClassifier` do). Two similar lines in one file are not a reason.
 - Where it goes:
-  - Roslyn-only queries with no G# meaning: `Extensions/`.
+  - Roslyn-only queries with no Curius meaning: `Extensions/`.
   - Language decisions (pure queries returning a value from a type, symbol, `IOperation`, or analysis result, without
     writing C++ or taking `TranspileContext`): `Semantics/`. Keep every type in the single namespace
-    `Kassyi.GSharp.Compiler.Semantics`; subfolders under `Semantics/` (`Numeric/`, `Calls/`, `Managed/`) are for
+    `Kassyi.Curius.Compiler.Semantics`; subfolders under `Semantics/` (`Numeric/`, `Calls/`, `Managed/`) are for
     organization only.
   - IR writers and context-free C++ spelling helpers (shared formatting functions that write to `SourceWriter` without
     `TranspileContext`): `Backends/`.
@@ -66,7 +66,7 @@ Script conventions and the catalog of agent scripts are in [agent-scripts.md](..
     `Transpiler/Helpers/` itself for emission helpers used across features; rule-local emission next to its rule under
     `Transpiler/Rules/`), and its row then goes into the legacy file of that code. Never add a language decision to
     `Transpiler/Helpers/` or `Transpiler/Rules/`. `GlobalUsings.cs` opens
-    `Kassyi.GSharp.Compiler.Semantics` once its first type exists; add no new `Kassyi.GSharp.Compiler.*` namespace to it
+    `Kassyi.Curius.Compiler.Semantics` once its first type exists; add no new `Kassyi.Curius.Compiler.*` namespace to it
     beyond that (`scripts/agent/update_usings.js` never promotes one). `CompilerLayerArchitectureTests` counts references by symbol,
     so a global using does not hide a layer violation from it.
   - Generator plumbing: `Helpers/`.

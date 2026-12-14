@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Maps a Base Class Library (BCL) method to a CUDA C++ or PTX intrinsic instruction during source generation.
 /// </summary>
 /// <remarks>
-/// <para>This assembly-level attribute enables the GSharp Transpiler to translate standard .NET API calls (e.g., <c>BitOperations.PopCount</c>) into optimal GPU hardware instructions without runtime reflection.</para>
+/// <para>This assembly-level attribute enables the Curius Transpiler to translate standard .NET API calls (e.g., <c>BitOperations.PopCount</c>) into optimal GPU hardware instructions without runtime reflection.</para>
 /// <para><b>Target:</b> Assembly declaration.</para>
 /// </remarks>
 [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]

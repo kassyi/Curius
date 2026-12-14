@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Runtime;
+namespace Kassyi.Curius.Tests.Runtime;
 
 public partial class NestedVectorAlignmentTests
 {

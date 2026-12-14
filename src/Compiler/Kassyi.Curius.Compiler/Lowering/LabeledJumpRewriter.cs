@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Lowers a labeled <c>break</c> or <c>continue</c> whose target loop or <c>switch</c> holds a split point (marked by
@@ -9,8 +9,8 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// A jump that names the innermost loop (or <c>switch</c>, for <c>break</c>) loses its name and is the plain
 /// <c>break;</c> / <c>continue;</c> that <see cref="LoopRewriter"/> and <see cref="SwitchJumpRewriter"/> rewrite. Any
 /// other one becomes a <c>goto</c> that keeps the original span of the jump: a <c>break</c> to
-/// <c>__gsharp_LabeledBreak_&lt;n&gt;</c>, placed right after the target statement, and a <c>continue</c> to
-/// <c>__gsharp_LabeledContinue_&lt;n&gt;</c>, placed at the end of the body of the target loop, so that the increment
+/// <c>__curius_LabeledBreak_&lt;n&gt;</c>, placed right after the target statement, and a <c>continue</c> to
+/// <c>__curius_LabeledContinue_&lt;n&gt;</c>, placed at the end of the body of the target loop, so that the increment
 /// and the condition run after it. The target is flattened later and its own labels land next to these (the continue
 /// label before the continue label of the flattened loop, the break label after its end label), so the state labels
 /// and the jumps between states are decided as for any other <c>goto</c>.
@@ -139,8 +139,8 @@ internal sealed class LabeledJumpRewriter : CSharpSyntaxRewriter, IBlockLowering
         }
 
         var prefix = jump is BreakStatementSyntax
-            ? GSharpInternalNames.Lowering.LabeledBreakLabelPrefix
-            : GSharpInternalNames.Lowering.LabeledContinueLabelPrefix;
+            ? CuriusInternalNames.Lowering.LabeledBreakLabelPrefix
+            : CuriusInternalNames.Lowering.LabeledContinueLabelPrefix;
         // goto <label>;
         return LoweringSyntax.Goto(prefix + number.ToString(CultureInfo.InvariantCulture))
             .WithTriviaFrom(jump)
@@ -168,7 +168,7 @@ internal sealed class LabeledJumpRewriter : CSharpSyntaxRewriter, IBlockLowering
                 _placedBreakLabels.Add(number);
                 statements.Add(
                     LoweringSyntax.EmptyLabel(
-                        GSharpInternalNames.Lowering.LabeledBreakLabelPrefix + number.ToString(CultureInfo.InvariantCulture)
+                        CuriusInternalNames.Lowering.LabeledBreakLabelPrefix + number.ToString(CultureInfo.InvariantCulture)
                     )
                 );
             }
@@ -187,7 +187,7 @@ internal sealed class LabeledJumpRewriter : CSharpSyntaxRewriter, IBlockLowering
 
         _placedContinueLabels.Add(number);
         var label = LoweringSyntax.EmptyLabel(
-            GSharpInternalNames.Lowering.LabeledContinueLabelPrefix + number.ToString(CultureInfo.InvariantCulture)
+            CuriusInternalNames.Lowering.LabeledContinueLabelPrefix + number.ToString(CultureInfo.InvariantCulture)
         );
         return body is BlockSyntax block ? block.AddStatements(label) : SyntaxFactory.Block(body, label);
     }

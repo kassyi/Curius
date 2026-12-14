@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Literals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Literals;
 
 /// <summary>
 /// Writes a constant expression as a C++ literal of the type chosen by <see cref="ConstantAtUse"/> (#859).

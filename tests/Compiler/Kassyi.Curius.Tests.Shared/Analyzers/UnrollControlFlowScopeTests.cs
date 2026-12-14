@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class UnrollControlFlowScopeTests : TranspilerTestBase
 {
@@ -24,9 +24,9 @@ public class UnrollControlFlowScopeTests : TranspilerTestBase
         await GeneratorTestRunner.TestAnalyzer("Analyzers/UnrollControlFlowScope_SadPath.cs", s_analyzer)
                                .ReportsDiagnosticsAsync(new[]
                                {
-                                   GSharpDiagnostics.UnrolledLoopMayBeIgnored.Id,
-                                   GSharpDiagnostics.UnrolledLoopMayBeIgnored.Id,
-                                   GSharpDiagnostics.UnrolledLoopMayBeIgnored.Id
+                                   CuriusDiagnostics.UnrolledLoopMayBeIgnored.Id,
+                                   CuriusDiagnostics.UnrolledLoopMayBeIgnored.Id,
+                                   CuriusDiagnostics.UnrolledLoopMayBeIgnored.Id
                                });
     }
 
@@ -38,7 +38,7 @@ public class UnrollControlFlowScopeTests : TranspilerTestBase
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/UnrollControlFlowScope_LabeledJump.cs", s_analyzer)
             .GetDiagnosticsAsync();
-        var warning = Assert.Single(diagnostics, d => d.Id == GSharpDiagnostics.UnrolledLoopMayBeIgnored.Id);
+        var warning = Assert.Single(diagnostics, d => d.Id == CuriusDiagnostics.UnrolledLoopMayBeIgnored.Id);
         var lineSpan = warning.Location.GetLineSpan();
         Assert.Equal(14, lineSpan.StartLinePosition.Line);
         Assert.Equal(12, lineSpan.StartLinePosition.Character);
@@ -54,9 +54,9 @@ public class UnrollControlFlowScopeTests : TranspilerTestBase
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/UnrollControlFlowScope_LabeledLoop.cs", s_analyzer)
             .GetDiagnosticsAsync();
-        Assert.DoesNotContain(diagnostics, d => d.Id == GSharpDiagnostics.UnrollHintMustPrecedeLoop.Id);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CuriusDiagnostics.UnrollHintMustPrecedeLoop.Id);
         var warning = Assert.Single(diagnostics);
-        Assert.Equal(GSharpDiagnostics.UnrolledLoopMayBeIgnored.Id, warning.Id);
+        Assert.Equal(CuriusDiagnostics.UnrolledLoopMayBeIgnored.Id, warning.Id);
         var lineSpan = warning.Location.GetLineSpan();
         Assert.Equal(49, lineSpan.StartLinePosition.Line);
         Assert.Equal(8, lineSpan.StartLinePosition.Character);

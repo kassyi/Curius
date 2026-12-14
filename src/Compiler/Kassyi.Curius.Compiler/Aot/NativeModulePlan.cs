@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
 /// The partition plan for ahead-of-time native compilation of an assembly.

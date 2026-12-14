@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
-using Kassyi.GSharp.Stdlib.GpuMath.Tests.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.Tests.Kernels;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -11,7 +11,7 @@ public class NttMultiplyMacroTests
 {
     // Exercises the public ExecuteNttMultiplyMacro at both a single-row transform (M = 1024 <= 1024) and a
     // transpose-backed six-step transform (M = 131072 > 65536), comparing against BigInteger multiplication.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ExecuteNttMultiplyMacro
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ExecuteNttMultiplyMacro
     //   `ExecuteNttTransformOperand16(core, opB, numWordsB, nttScratch.Kept1);` -> removed
     // input: (200, 200) and (20000, 20000)
     [SkippableTheory]
@@ -32,7 +32,7 @@ public class NttMultiplyMacroTests
         var expected = FromWords(wordsA) * FromWords(wordsB);
 
         var handler = new KernelAdvancedMathHandler();
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWordsResult * 4), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWordsResult * 4), GpuExecutionEngine.CuriusAot);
         using var gpuA = new GpuBigUInt(workspace, wordsA);
         using var gpuB = new GpuBigUInt(workspace, wordsB);
         using var gpuResult = new GpuBigUInt(workspace, numWordsResult);

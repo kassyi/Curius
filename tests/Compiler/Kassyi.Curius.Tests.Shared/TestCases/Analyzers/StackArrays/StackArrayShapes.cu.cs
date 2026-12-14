@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.StackArrays;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.StackArrays;
 
-// GSH0003 for the arrays G# cannot keep as a stack array, GSH0001 for an array created outside a declaration
+// CURI0003 for the arrays Curius cannot keep as a stack array, CURI0001 for an array created outside a declaration
 [SkipSnapshotConsistency("Analyzer test case: StackArrayDiagnosticsTests")]
 public static partial class StackArrayShapeKernels
 {
@@ -18,7 +18,7 @@ public static partial class StackArrayShapeKernels
         output[0] = m[1, 2];
     }
 
-    // X6: zero length (a C# array of length 0 is not null, which G# cannot tell apart)
+    // X6: zero length (a C# array of length 0 is not null, which Curius cannot tell apart)
     [GpuKernel]
     public static void ZeroLengthKernel(int[] output)
     {

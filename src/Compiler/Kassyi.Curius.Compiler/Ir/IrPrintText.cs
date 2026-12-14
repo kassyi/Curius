@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>The words and literals that <see cref="IrPrinter"/> writes for operators, constants and reasons.</summary>
 internal static class IrPrintText

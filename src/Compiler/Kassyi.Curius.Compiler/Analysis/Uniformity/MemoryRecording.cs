@@ -1,8 +1,8 @@
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
-using static Kassyi.GSharp.Compiler.Analysis.MemoryOperations;
+using static Kassyi.Curius.Compiler.Analysis.MemoryOperations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The walks of <see cref="MemoryUniformity"/> while the graph is recorded: what a local refers to, what a call may

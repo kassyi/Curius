@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
-/// GPU implementation of the big-float transcendental functions of <see cref="GSharpKernelFloatProvider"/>.
+/// GPU implementation of the big-float transcendental functions of <see cref="CuriusKernelFloatProvider"/>.
 /// </summary>
 /// <remarks>
 /// <para>

@@ -1,10 +1,10 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Cpu.Generator;
+namespace Kassyi.Curius.Tests.Cpu.Generator;
 
 // Every kernel and device function of the shared test sources with Warp.ActiveMask() put in front of its body, built
 // with the managed stack model: the stack form of each writes the body lowered for the stacks (the state machine's
@@ -17,7 +17,7 @@ namespace Kassyi.GSharp.Tests.Cpu.Generator;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class StackBodySweepTests
 {
-    private const string StackFormPrefix = "__gsharp_stackmodel_";
+    private const string StackFormPrefix = "__curius_stackmodel_";
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -68,13 +68,13 @@ public class StackBodySweepTests
                 additionalTexts: null,
                 parseOptions: (CSharpParseOptions)compilation.SyntaxTrees.First().Options,
                 optionsProvider: new TestAnalyzerConfigOptionsProvider("Cpu",
-                    new Dictionary<string, string> { ["build_property.GSharpManagedBarrierModel"] = "Stack" }))
+                    new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = "Stack" }))
             .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
         exception = driver.GetRunResult().Results.Single().Exception;
         return output;
     }
 
-    // The compilation with global::Kassyi.GSharp.Core.Warp.ActiveMask(); first in the block body of every kernel and
+    // The compilation with global::Kassyi.Curius.Core.Warp.ActiveMask(); first in the block body of every kernel and
     // device function of a .cu.cs file, and the number of such functions
     private static (CSharpCompilation Compilation, int Functions) WithActiveMaskInEveryFunction(
         CSharpCompilation shared)
@@ -103,7 +103,7 @@ public class StackBodySweepTests
             }
 
             count += kernels.Length;
-            var call = SyntaxFactory.ParseStatement("global::Kassyi.GSharp.Core.Warp.ActiveMask();");
+            var call = SyntaxFactory.ParseStatement("global::Kassyi.Curius.Core.Warp.ActiveMask();");
             var newRoot = root.ReplaceNodes(kernels, (_, rewritten) => rewritten.Body is { } body
                 ? rewritten.WithBody(body.WithStatements(body.Statements.Insert(0, call)))
                 : rewritten);

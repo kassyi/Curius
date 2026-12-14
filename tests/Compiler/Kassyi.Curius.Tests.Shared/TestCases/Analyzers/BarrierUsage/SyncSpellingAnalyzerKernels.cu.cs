@@ -1,15 +1,15 @@
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
-using static Kassyi.GSharp.Core.Gpu;
-using G = Kassyi.GSharp.Core.Gpu;
-using W = Kassyi.GSharp.Core.Warp;
+using Kassyi.Curius.Core;
+using static Kassyi.Curius.Core.Gpu;
+using G = Kassyi.Curius.Core.Gpu;
+using W = Kassyi.Curius.Core.Warp;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 // The barrier is recognized by its symbol however it is spelled (#503)
 public static partial class SyncSpellingAnalyzerKernels
 {
-    // GSH0042: a barrier through using static in a method that is not a kernel or device function
+    // CURI0042: a barrier through using static in a method that is not a kernel or device function
     public static void HostHelper()
     {
         SyncThreads();
@@ -21,7 +21,7 @@ public static partial class SyncSpellingAnalyzerKernels
     {
         if (ThreadIndex.X < 16)
         {
-            SyncThreads(); // GSH0037
+            SyncThreads(); // CURI0037
         }
 
         // The threads that skip the barrier above meet the others here
@@ -34,7 +34,7 @@ public static partial class SyncSpellingAnalyzerKernels
     {
         if (ThreadIndex.X < 16)
         {
-            G.SyncThreads(); // GSH0037
+            G.SyncThreads(); // CURI0037
         }
 
         // The threads that skip the barrier above meet the others here
@@ -42,7 +42,7 @@ public static partial class SyncSpellingAnalyzerKernels
     }
 
     [GpuDeviceFunction]
-    public static void SyncQualified() => Kassyi.GSharp.Core.Gpu.SyncThreads();
+    public static void SyncQualified() => Kassyi.Curius.Core.Gpu.SyncThreads();
 
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
@@ -50,7 +50,7 @@ public static partial class SyncSpellingAnalyzerKernels
     {
         if (ThreadIndex.X < 16)
         {
-            SyncQualified(); // GSH0037: the callee reaches a block barrier
+            SyncQualified(); // CURI0037: the callee reaches a block barrier
         }
 
         // The threads that skip the barrier above meet the others here
@@ -62,7 +62,7 @@ public static partial class SyncSpellingAnalyzerKernels
     {
         for (int i = 0; i < count; i++)
         {
-            yield return W.ShuffleDownSync(0xFFFFFFFFu, i, 1u); // GSH0072: a shuffle splits the state machine
+            yield return W.ShuffleDownSync(0xFFFFFFFFu, i, 1u); // CURI0072: a shuffle splits the state machine
         }
     }
 
@@ -75,7 +75,7 @@ public static partial class SyncSpellingAnalyzerKernels
     {
         if (ThreadIndex.X < 16)
         {
-            GridSync(); // GSH0037: the callee reaches a grid barrier, which every thread must reach as well
+            GridSync(); // CURI0037: the callee reaches a grid barrier, which every thread must reach as well
         }
 
         // The threads that skip the barrier above meet the others here

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>Represents <c>cublasStatus_t</c> return codes of the cuBLAS library.</summary>
 public enum CuBlasStatus

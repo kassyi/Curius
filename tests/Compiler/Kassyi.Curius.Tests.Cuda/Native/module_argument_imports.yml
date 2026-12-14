@@ -1,9 +1,9 @@
 # A YAML binding into ModuleArgumentImports, the class that also holds [CudaImport] methods of the same module
 # (ModuleArgumentTests): both kinds of binding share one module field. The parameter names are C# keywords, which the
 # launcher writes as @params, @checked and @base.
-namespace: Kassyi.GSharp.Tests.Cuda
+namespace: Kassyi.Curius.Tests.Cuda
 className: ModuleArgumentImports
-moduleName: module_arguments.gfatbin
+moduleName: module_arguments.cfatbin
 methods:
   - name: ScaleWithKeywordNames
     entryPoint: Scale

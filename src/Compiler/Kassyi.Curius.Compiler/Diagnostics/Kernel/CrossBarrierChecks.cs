@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
-/// <summary>What must not cross a barrier: recursion into it (GSH0045), jumps (GSH0040) and locals (GSH0039, GSH0041, GSH0072) (<see cref="KernelBarrierValidator"/>).</summary>
+/// <summary>What must not cross a barrier: recursion into it (CURI0045), jumps (CURI0040) and locals (CURI0039, CURI0041, CURI0072) (<see cref="KernelBarrierValidator"/>).</summary>
 internal static class CrossBarrierChecks
 {
-    /// <summary>Validates that local functions containing barriers are not recursive (GSH0045).</summary>
+    /// <summary>Validates that local functions containing barriers are not recursive (CURI0045).</summary>
     internal static void ValidateRecursiveLocalFunctions(KernelBarrierScan scan)
     {
         foreach (var localFunc in scan.LocalFunctionsWithBarrier)
@@ -13,14 +13,14 @@ internal static class CrossBarrierChecks
             if (SuspensionAnalysis.IsRecursiveLocalFunction(localFunc, scan.SemanticModel))
             {
                 scan.Context.ReportDiagnostic(
-                    GSharpDiagnostics.RecursiveBarrierProhibited,
+                    CuriusDiagnostics.RecursiveBarrierProhibited,
                     localFunc.Identifier.GetLocation(),
                     localFunc.Identifier.ValueText);
             }
         }
     }
 
-    /// <summary>Validates that goto statements do not jump across barriers (GSH0040).</summary>
+    /// <summary>Validates that goto statements do not jump across barriers (CURI0040).</summary>
     internal static void ValidateCrossBarrierGotos(KernelBarrierScan scan)
     {
         if (scan.Gotos.Count == 0 || scan.Labels.Count == 0)
@@ -34,7 +34,7 @@ internal static class CrossBarrierChecks
                 IsCrossBarrierGoto(scan.Barriers, gotoStmt, targetLabel))
             {
                 scan.Context.ReportDiagnostic(
-                    GSharpDiagnostics.CrossBarrierGotoProhibited,
+                    CuriusDiagnostics.CrossBarrierGotoProhibited,
                     gotoStmt.GetLocation());
             }
         }
@@ -46,7 +46,7 @@ internal static class CrossBarrierChecks
     /// <c>goto default</c>.
     /// </summary>
     /// <remarks>
-    /// The one lookup of GSH0040 (the analyzer) and of GSH0121 (<see cref="ChainedLabelJumpChecks.FindReported"/>).
+    /// The one lookup of CURI0040 (the analyzer) and of CURI0121 (<see cref="ChainedLabelJumpChecks.FindReported"/>).
     /// </remarks>
     internal static LabeledStatementSyntax? FindTargetLabel(IReadOnlyList<LabeledStatementSyntax> labels,
         GotoStatementSyntax gotoStmt, SemanticModel semanticModel) =>
@@ -61,7 +61,7 @@ internal static class CrossBarrierChecks
             : null;
 
     /// <summary>
-    /// Whether a goto to <paramref name="targetLabel"/> crosses one of <paramref name="barriers"/> (GSH0040): one that
+    /// Whether a goto to <paramref name="targetLabel"/> crosses one of <paramref name="barriers"/> (CURI0040): one that
     /// starts inside the range from the earlier of the two to the later one and ends before the range does.
     /// </summary>
     /// <param name="barriers">
@@ -69,8 +69,8 @@ internal static class CrossBarrierChecks
     /// (<see cref="KernelConstructChecks.IsBarrierCall"/>).
     /// </param>
     /// <remarks>
-    /// The one test of GSH0040 and of GSH0121 (<see cref="ChainedLabelJumpChecks.FindReported"/>): a goto that GSH0040
-    /// reports, from the analyzer alone, is left out of GSH0121 (the generator's), so each goto gets one of them.
+    /// The one test of CURI0040 and of CURI0121 (<see cref="ChainedLabelJumpChecks.FindReported"/>): a goto that CURI0040
+    /// reports, from the analyzer alone, is left out of CURI0121 (the generator's), so each goto gets one of them.
     /// </remarks>
     internal static bool IsCrossBarrierGoto(IReadOnlyList<InvocationExpressionSyntax> barriers,
         GotoStatementSyntax gotoStmt, LabeledStatementSyntax targetLabel)
@@ -89,10 +89,10 @@ internal static class CrossBarrierChecks
 
     /// <summary>
     /// Validates that ref structs, local pointers, and iterator locals are not live across a point where the state machine
-    /// splits (GSH0039, GSH0041, GSH0072): some path from the split uses them before assigning them again
+    /// splits (CURI0039, CURI0041, CURI0072): some path from the split uses them before assigning them again
     /// (<see cref="CrossBarrierLiveness"/>). The state machine cannot keep such a local in the thread's frame.
     /// A by-value ref struct parameter cannot be kept there either; it is passed again on resume, so it is reported
-    /// only when it is changed before a split and used after it (GSH0039, #965).
+    /// only when it is changed before a split and used after it (CURI0039, #965).
     /// </summary>
     internal static void ValidateCrossBarrierLocals(KernelBarrierScan scan)
     {
@@ -105,7 +105,7 @@ internal static class CrossBarrierChecks
         var hasLiftedCandidate = false;
         foreach (var local in locals)
         {
-            if (local.Descriptor.Id == GSharpDiagnostics.IteratorBodyConstructNotSupported.Id)
+            if (local.Descriptor.Id == CuriusDiagnostics.IteratorBodyConstructNotSupported.Id)
             {
                 scan.Context.ReportDiagnostic(local.Descriptor, local.Location, local.Name);
             }
@@ -128,7 +128,7 @@ internal static class CrossBarrierChecks
 
         foreach (var local in locals)
         {
-            if (local.Descriptor.Id == GSharpDiagnostics.CrossBarrierRefStructProhibited.Id)
+            if (local.Descriptor.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id)
             {
                 scan.Context.ReportDiagnostic(
                     local.Descriptor,
@@ -136,7 +136,7 @@ internal static class CrossBarrierChecks
                     local.Name,
                     StackOnlyExecution.FormatRefStructReason(method, reason, models));
             }
-            else if (local.Descriptor.Id == GSharpDiagnostics.CrossBarrierLocalPointerProhibited.Id)
+            else if (local.Descriptor.Id == CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id)
             {
                 scan.Context.ReportDiagnostic(
                     local.Descriptor,

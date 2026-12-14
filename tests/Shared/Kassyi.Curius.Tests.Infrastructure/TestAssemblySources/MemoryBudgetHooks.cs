@@ -1,9 +1,9 @@
 #nullable enable
 using System.Runtime.CompilerServices;
 
-// Compiled into every test assembly by tests/Directory.Build.props (not part of Kassyi.GSharp.Tests.Infrastructure):
+// Compiled into every test assembly by tests/Directory.Build.props (not part of Kassyi.Curius.Tests.Infrastructure):
 // xUnit only discovers tests and collection definitions inside the test assembly itself.
-namespace Kassyi.GSharp.Tests.Infrastructure.MemoryBudgetHooks;
+namespace Kassyi.Curius.Tests.Infrastructure.MemoryBudgetHooks;
 
 internal static class MemoryBudgetModuleInitializer
 {

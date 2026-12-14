@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // C# removes a call of a [Conditional] method when none of its symbols is defined in the file of the call, its
 // arguments included. CONDITIONAL_CALL_NEVER_DEFINED is defined nowhere; NETCOREAPP is defined by the target framework

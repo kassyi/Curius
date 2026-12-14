@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler.PendingBugs;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler.PendingBugs;
 
 // #1085: SharedMemory<T> locals not initialized by a direct `new SharedMemory<T>(...)` (parenthesized creation,
 // alias copy, or helper return value) are skipped by LocalDeclarationStatementTranspilerRule and omitted in C++.

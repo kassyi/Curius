@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// Classifies the synchronization intrinsics of <c>Kassyi.GSharp.Core</c> (<c>Gpu</c>, <c>Warp</c>, <c>Wmma</c>) and
+/// Classifies the synchronization intrinsics of <c>Kassyi.Curius.Core</c> (<c>Gpu</c>, <c>Warp</c>, <c>Wmma</c>) and
 /// <see cref="System.Threading.Interlocked"/> by symbol, so that the analyzers, the uniformity analysis and the
 /// lowering share one definition of which calls are barriers, which split the state machine and which return
 /// thread-variant values.
@@ -54,7 +54,7 @@ internal static class SyncIntrinsicClassifier
         };
     }
 
-    /// <summary>Whether <paramref name="method"/> is <c>Warp.ActiveMask()</c> of <c>Kassyi.GSharp.Core</c>.</summary>
+    /// <summary>Whether <paramref name="method"/> is <c>Warp.ActiveMask()</c> of <c>Kassyi.Curius.Core</c>.</summary>
     public static bool IsWarpActiveMask(IMethodSymbol method) =>
         method is { Name: TypeConstants.ActiveMaskMethod, ContainingType: { Name: TypeConstants.WarpType, ContainingType: null } type } &&
         type.ContainingNamespace.IsCoreNamespace();

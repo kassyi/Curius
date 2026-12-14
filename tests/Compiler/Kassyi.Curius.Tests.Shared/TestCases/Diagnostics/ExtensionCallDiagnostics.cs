@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics.ExtensionCalls
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics.ExtensionCalls
 {
     public static partial class DeviceExtensions
     {
@@ -16,7 +16,7 @@ namespace Kassyi.GSharp.Tests.TestCases.Diagnostics.ExtensionCalls
         }
     }
 
-    // GSH0003 for an extension call of a device function that suspends
+    // CURI0003 for an extension call of a device function that suspends
     public static partial class ExtensionCallKernels
     {
         [GpuKernel]

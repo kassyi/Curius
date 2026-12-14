@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
-/// Warning A (GSH0099, #624): an <c>AsParallel()</c> aggregate that runs sequentially in each thread is reported once,
+/// Warning A (CURI0099, #624): an <c>AsParallel()</c> aggregate that runs sequentially in each thread is reported once,
 /// at its terminal call, with the reason; an aggregate that the threads of a block can share is not reported.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -11,7 +11,7 @@ public class ParallelAggregateAnalyzerTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task PerThreadAggregates_ReportGSH0099WithTheirReason()
+    public async Task PerThreadAggregates_ReportCURI0099WithTheirReason()
     {
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", s_analyzer)
@@ -65,7 +65,7 @@ public class ParallelAggregateAnalyzerTests : TranspilerTestBase
             (332, 62, 67, ParallelAggregateFallback.DivergentCall),
         ];
         var actual = diagnostics
-            .Where(static d => d.Id == GSharpDiagnostics.ParallelAggregateRunsSequentially.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.ParallelAggregateRunsSequentially.Id)
             .OrderBy(static d => d.Location.GetLineSpan().StartLinePosition.Line)
             .ToArray();
 
@@ -73,26 +73,26 @@ public class ParallelAggregateAnalyzerTests : TranspilerTestBase
         for (var i = 0; i < expected.Length; i++)
         {
             var span = actual[i].Location.GetLineSpan();
-            Assert.Equal(GSharpDiagnostics.ParallelAggregateRunsSequentially.Id, actual[i].Id);
+            Assert.Equal(CuriusDiagnostics.ParallelAggregateRunsSequentially.Id, actual[i].Id);
             Assert.Equal((expected[i].Line, expected[i].Start), (span.StartLinePosition.Line, span.StartLinePosition.Character));
             Assert.Equal((expected[i].Line, expected[i].End), (span.EndLinePosition.Line, span.EndLinePosition.Character));
             Assert.Contains(ParallelAggregatePlanner.Describe(expected[i].Reason), actual[i].GetMessage());
         }
     }
 
-    // Warning B (GSH0100): an aggregate whose inputs are the same in the whole grid, in a kernel that is not cooperative,
+    // Warning B (CURI0100): an aggregate whose inputs are the same in the whole grid, in a kernel that is not cooperative,
     // is read in full by every block. The cooperative kernel (Grid strategy) and the block-dependent input have none.
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task GridUniformAggregateInNonCooperativeKernel_ReportsGSH0100()
+    public async Task GridUniformAggregateInNonCooperativeKernel_ReportsCURI0100()
     {
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", s_analyzer)
             .GetDiagnosticsAsync();
 
-        // mutant: ParallelAggregateRule reports GSH0100 without checking IsGridUniform (BlockDependentKernel is reported);
+        // mutant: ParallelAggregateRule reports CURI0100 without checking IsGridUniform (BlockDependentKernel is reported);
         // LambdaBlockIndexKernel (a lambda that reads BlockIndex) gets none either (second review, B1)
-        var warning = Assert.Single(diagnostics, static d => d.Id == GSharpDiagnostics.ParallelAggregateNotCooperative.Id);
+        var warning = Assert.Single(diagnostics, static d => d.Id == CuriusDiagnostics.ParallelAggregateNotCooperative.Id);
         var span = warning.Location.GetLineSpan();
         Assert.Equal((12, 115), (span.StartLinePosition.Line, span.StartLinePosition.Character));
         Assert.Equal((12, 120), (span.EndLinePosition.Line, span.EndLinePosition.Character));

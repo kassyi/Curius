@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.ResumeLocals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.ResumeLocals;
 
 /// <summary>How a resume local (<see cref="ResumeLocals"/>) gets its storage and its value.</summary>
 internal enum ResumeLocalKind
@@ -17,7 +17,7 @@ internal enum ResumeLocalKind
 
     /// <summary>
     /// Initialized with a stackalloc whose size is not a constant, or that is not the initializer itself (a cast): reported
-    /// as a dynamic array size (GSH0003), as the declaration rule reports it without a barrier.
+    /// as a dynamic array size (CURI0003), as the declaration rule reports it without a barrier.
     /// </summary>
     Unsupported,
 

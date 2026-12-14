@@ -1,6 +1,6 @@
 #nullable enable
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Calls of device functions from a method without a GPU attribute, read by IrNullDecisionTests: the error site of an
 // argument check is the argument as written, and a removed call plans no check and no conversion (#1561).

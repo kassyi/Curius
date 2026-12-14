@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends;
+namespace Kassyi.Curius.Compiler.Backends;
 
 /// <summary>
 /// Whether a method takes an IR route: a test asks for routes in its flow of execution, or a project asks for them
@@ -8,13 +8,13 @@ namespace Kassyi.GSharp.Compiler.Backends;
 internal static class IrRouteSwitch
 {
     /// <summary>The feature of the parse options that asks for the native C++ IR routes.</summary>
-    public const string NativeFeature = "gsharp-ir-cpp";
+    public const string NativeFeature = "curius-ir-cpp";
 
     /// <summary>The feature of the parse options that asks for the CUDA C++ IR route.</summary>
-    public const string CudaFeature = "gsharp-ir-cuda";
+    public const string CudaFeature = "curius-ir-cuda";
 
     /// <summary>The feature of the parse options that asks for the managed C# IR route.</summary>
-    public const string ManagedFeature = "gsharp-ir-managed";
+    public const string ManagedFeature = "curius-ir-managed";
 
     private static readonly AsyncLocal<IrRouteRequest> s_requested = new();
 

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Models;
+namespace Kassyi.Curius.Compiler.Models;
 
 #pragma warning disable SA1402 // ManagedBarrierModel enum and its MSBuild property reader live together
 /// <summary>The execution model for block barriers on the managed CPU path.</summary>
@@ -11,11 +11,11 @@ internal enum ManagedBarrierModel
     Stack
 }
 
-/// <summary>Reads the MSBuild property <c>GSharpManagedBarrierModel</c> for the generator.</summary>
+/// <summary>Reads the MSBuild property <c>CuriusManagedBarrierModel</c> for the generator.</summary>
 internal static class ManagedBarrierModels
 {
-    /// <summary>The analyzer config key of <c>GSharpManagedBarrierModel</c>.</summary>
-    public const string Property = "build_property.GSharpManagedBarrierModel";
+    /// <summary>The analyzer config key of <c>CuriusManagedBarrierModel</c>.</summary>
+    public const string Property = "build_property.CuriusManagedBarrierModel";
 
     /// <summary>
     /// Reads <see cref="Property"/> from <paramref name="options"/>: <see cref="ManagedBarrierModel.Stack"/> when the

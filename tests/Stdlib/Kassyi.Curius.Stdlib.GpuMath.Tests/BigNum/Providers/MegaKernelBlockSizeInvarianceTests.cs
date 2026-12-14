@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 /// <summary>
 /// Verifies that cooperative mega-kernel results for <c>Sqrt</c> and <c>ReciprocalMega</c> are bit-for-bit identical
@@ -45,7 +45,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         uint[] cpuWords;
         using (CpuFallbackScope.Enter())
         {
-            using var cpuWorkspace = new GpuWorkspace(numWords * 6, GpuExecutionEngine.GSharpAot);
+            using var cpuWorkspace = new GpuWorkspace(numWords * 6, GpuExecutionEngine.CuriusAot);
             using var cpuOperand = new GpuBigUInt(cpuWorkspace, operandWords);
             using var cpuResult = new GpuBigUInt(cpuWorkspace, numWords);
             GpuBigIntDivRem.Sqrt(cpuOperand, cpuResult);
@@ -53,7 +53,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         }
 
         // Algebraic defining inequality: floor(sqrt(a)) satisfies r^2 <= a < (r + 1)^2.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:SqrtThroughSqrtFloor
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.Sqrt.cs:SqrtThroughSqrtFloor
         //         `(actualBits + 63) / 64` -> `actualBits / 64`
         // input: 33
         var cpuRoot = FromWords(cpuWords);
@@ -66,7 +66,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
             {
                 CooperativeMegaKernelLauncher.CandidateBlockSizesOverride = [blockSize];
                 // Every root of this test goes to the mega-kernel whose block size it checks, at any default threshold
-                using var gpuWorkspace = new GpuWorkspace(numWords * 6, GpuExecutionEngine.GSharpAot)
+                using var gpuWorkspace = new GpuWorkspace(numWords * 6, GpuExecutionEngine.CuriusAot)
                 {
                     SqrtPrecisionDoublingThresholdWords = int.MaxValue,
                 };
@@ -78,7 +78,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
                 // The operand has 32 * numWords bits, so SqrtFloor takes a root of r = ceil(numWords / 2) words and
                 // launches the inverse square root of its top r + 1 words with SqrtFloorMarginWords(r) margin words;
                 // the active override must match blockSize for that kernel invocation.
-                // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+                // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
                 //         CooperativeMegaKernelLauncher.cs:ResolveCooperativeBlockDim
                 //         `var overrideState = s_candidateBlockSizesOverride.Value;` -> `null`
                 // input: 4 with blockSize = 512
@@ -91,7 +91,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
                 Assert.Equal(blockSize, chosenBlockSize);
 
                 // Integer sqrt must stay bit-for-bit invariant across candidate block sizes and match CPU oracle.
-                // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+                // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
                 //         NttWorkspaceBuffers.cs:NttWorkspaceBuffers `ChunkSize = carryChunkSize;` -> `ChunkSize = 1024;`
                 // input: 512 with blockSize = 768
                 Assert.Equal(cpuWords, gpuWords);
@@ -210,12 +210,12 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         uint[] cpuWords;
         using (CpuFallbackScope.Enter())
         {
-            using var cpuWorkspace = new GpuWorkspace(resultWords * 4, GpuExecutionEngine.GSharpAot);
+            using var cpuWorkspace = new GpuWorkspace(resultWords * 4, GpuExecutionEngine.CuriusAot);
             cpuWords = RunOnWorkspace(cpuWorkspace);
         }
 
         // Algebraic defining inequality: floor(2^T / b) satisfies b * x <= 2^T < b * (x + 1).
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ReciprocalCore
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ReciprocalCore
         //         `var iterations = CalculateNewtonRaphsonIterationCount(currentBits, targetBits);` -> `1`
         // input: (16, 1024)
         var cpuReciprocal = FromWords(cpuWords);
@@ -248,7 +248,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
             {
                 CooperativeMegaKernelLauncher.CandidateBlockSizesOverride =
                     blockSize == BlockSizeOfTheRule ? null : [blockSize];
-                using var gpuWorkspace = new GpuWorkspace(workspaceWords, GpuExecutionEngine.GSharpAot);
+                using var gpuWorkspace = new GpuWorkspace(workspaceWords, GpuExecutionEngine.CuriusAot);
                 if (smCount > 0)
                 {
                     gpuWorkspace.DeviceSmCount = smCount;
@@ -260,7 +260,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
                 {
                     // Active CandidateBlockSizesOverride must govern the block size chosen by
                     // ResolveCooperativeBlockDim.
-                    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+                    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
                     //         CooperativeMegaKernelLauncher.cs:ResolveCooperativeBlockDim
                     //         `var overrideState = s_candidateBlockSizesOverride.Value;` -> `null`
                     // input: InverseSqrt (16, 4) or Reciprocal (16, 1024) with blockSize = 512
@@ -275,7 +275,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
 
                 // Kernel carry chunking follows BlockDimension.X, so every candidate block size must agree bit-for-bit
                 // with the CPU oracle across single-block and multi-block (>1024 words) inputs.
-                // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+                // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
                 //         NttWorkspaceBuffers.cs:NttWorkspaceBuffers
                 //         `ChunkSize = carryChunkSize;` -> `ChunkSize = 1024;`
                 // input: InverseSqrt (1024, 16) or Reciprocal (1024, 66048) with blockSize = 768
@@ -292,11 +292,11 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     // words (M = 512 <= 2 * 3 * 256) runs 256 threads on min(max(3, ceil(3 * 512 / 256)), 3) = 3 blocks, one of 2430
     // words (M = 4096 <= 2 * 3 * 768, not <= 2 * 3 * 512) 768 threads, and one of 4860 words (M = 8192 > 2 * 3 * 1024)
     // the largest block that fits, on 3 blocks.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
     //         `var blockDim = ChooseBlockDim(transformLength, effectiveSmCount, largestFitting, candidates);`
     //         -> `largestFitting`
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
     //         `var transformLength = TransformLengthFor(residueCount, requiredLen);`
     //         -> `var transformLength = TransformLengthFor16(requiredLen);` (258 words: M = 1024, 256 threads still;
@@ -314,7 +314,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         bool isReciprocal, int requiredLen, int expectedBlockSize)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot) { DeviceSmCount = 3 };
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot) { DeviceSmCount = 3 };
         var (resolveKernel, kernelName) = KernelTarget(isReciprocal);
 
         var shape = CooperativeMegaKernelLauncher.PrepareLaunchShape(
@@ -340,7 +340,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     // rule (on 258 words with 3 SMs, the default rule takes 256 threads on 3 blocks for every override). The grid is
     // min(max(3, ceil(1536 / c)), 3) = 3 for the 1536 points of the three residue columns (at 1024 threads the points
     // alone would give 2 blocks: the column count lifts it to 3).
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
     //         `var overrideCandidates = CandidateBlockSizesOverride;` -> `null`
     // input: candidateBlockSize = 512 (or 768 / 1024) on 258 words, 3 SMs
@@ -358,7 +358,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         bool isReciprocal, int candidateBlockSize, uint expectedGridDim)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot) { DeviceSmCount = 3 };
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot) { DeviceSmCount = 3 };
         var (resolveKernel, kernelName) = KernelTarget(isReciprocal);
 
         try
@@ -383,7 +383,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     // On 8 SMs a product of 1500 words (M = 2048, 6144 points of the three residue columns) runs min(max(3, ceil(6144
     // / c)), 8) blocks of c threads: 6 at 1024, and 8 at 768, 512 and 256, where the points alone would give 8, 12 and
     // 24.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:PrepareLaunchShape
     //         `var gridDim = ComputeClampedGridDim(residueCount, transformLength, blockDim, effectiveSmCount);`
     //         -> `ComputeClampedGridDim(1, transformLength, blockDim, effectiveSmCount)` (1024 threads: 2 blocks
@@ -401,7 +401,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         bool isReciprocal, int candidateBlockSize, uint expectedGridDim)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot) { DeviceSmCount = 8 };
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot) { DeviceSmCount = 8 };
         var (resolveKernel, kernelName) = KernelTarget(isReciprocal);
 
         try
@@ -434,7 +434,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     {
         CudaCapability.EnsureGpuAvailable();
 
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         var words = CreateNormalizedWords(seed: 7400, numWords: 16);
         using var operand = new GpuBigUInt(workspace, words);
         using var invSqrt = new GpuBigUInt(workspace, 20);
@@ -453,7 +453,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
             CooperativeMegaKernelLauncher.TransformLengthFor32(16 + 2 * 32));
 
         // Default launches without override must populate the default occupancy cache with a valid candidate.
-        // mutant: src/Runtime/Kassyi.GSharp.Runtime/Aot/CooperativeLaunchOccupancy.cs:GetOrChooseBlockSize
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/CooperativeLaunchOccupancy.cs:GetOrChooseBlockSize
         //         `s_blockSizes.TryAdd(key, chosen);` -> removed
         // input: 16-word InverseSqrt + Reciprocal on device 0
         Assert.True(CooperativeMegaKernelLauncher.TryGetCachedDefaultBlockSize(
@@ -473,7 +473,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
     {
         CudaCapability.EnsureGpuAvailable();
 
-        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         const int RequiredLen = 76;
         var sharedMemBytes = CooperativeMegaKernelLauncher.ComputeMegaKernelSharedMemoryBytes(
             CooperativeMegaKernelLauncher.TransformLengthFor32(RequiredLen));
@@ -527,7 +527,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
 
             // Each async flow must keep its own override cache so Flow B ([768]) cannot poison Flow A ([512]), and
             // Flow A cannot clear or overwrite Flow B's cached choice.
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+            // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
             //         CooperativeMegaKernelLauncher.cs:CandidateBlockSizesOverride `new OverrideState(value)` -> shared static dictionary
             // input: Flow A [512] overlapping Flow B [768]
             Assert.Equal(768u, resolvedBFirst);

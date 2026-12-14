@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Core;
-using ClassDelegate = System.Func<Kassyi.GSharp.Tests.TestCases.Diagnostics.NeighbourFormsClass, int>;
+using Kassyi.Curius.Core;
+using ClassDelegate = System.Func<Kassyi.Curius.Tests.TestCases.Diagnostics.NeighbourFormsClass, int>;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public class NeighbourFormsClass
 {
@@ -10,7 +10,7 @@ public class NeighbourFormsClass
 
 public delegate int DelegateOnNeighbourClass(NeighbourFormsClass value);
 
-// GSH0003 forms next to the reported ones: the declaration of a for statement, a span of delegates as a parameter, the
+// CURI0003 forms next to the reported ones: the declaration of a for statement, a span of delegates as a parameter, the
 // Invoke method group of a closure returned from a lambda, a delegate type with a class named by an alias or by its own
 // name outside a declaration; and a copy of an outer closure returned from a lambda, which is not reported
 [SkipSnapshotConsistency("Diagnostics case")]

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// The body lambda of a <c>Gpu.ForUnroll</c> or <c>Gpu.GridStrideLoop</c> call that

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.Kernels;
 
 [Category(TestCategory.Stdlib)]
 public class GpuBigIntNttReciprocalTests
@@ -73,7 +73,7 @@ public class GpuBigIntNttReciprocalTests
         // Require actual GPU
         CudaCapability.EnsureGpuAvailable();
         using var _scope = new GpuKernelLoader.CudaContextScope();
-        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         int kBits = 512;
         int kWords = 16;

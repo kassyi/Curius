@@ -1,12 +1,12 @@
 #nullable enable
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// GSH0118 through the variables that hold a <c>[GpuReadOnly]</c> array: nested struct fields, tuple deconstruction,
+/// CURI0118 through the variables that hold a <c>[GpuReadOnly]</c> array: nested struct fields, tuple deconstruction,
 /// struct copies and object initializers. A write is reported when every value the body gives the variable is a
 /// read-only array, and not when one of them is another array. The limits of that analysis are in
 /// <c>ReadOnlyArrayWriteLimits.cu.cs</c>.
@@ -552,7 +552,7 @@ public class ReadOnlyArrayWriteAliasDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(AliasTestCase, dialect);
 
-        Assert.Equal(20, diagnostics.Ranges(GSharpDiagnostics.ReadOnlyArrayWritten.Id).Count);
+        Assert.Equal(20, diagnostics.Ranges(CuriusDiagnostics.ReadOnlyArrayWritten.Id).Count);
     }
 
     private static IReadOnlyList<(DiagnosticOrigin Origin, int StartLine, int StartColumn, int EndLine, int EndColumn)>

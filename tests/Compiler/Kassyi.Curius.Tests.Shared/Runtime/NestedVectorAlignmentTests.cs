@@ -1,10 +1,10 @@
 using System.Runtime.InteropServices;
 using System.Linq;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Tests.Runtime;
+namespace Kassyi.Curius.Tests.Runtime;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public partial class NestedVectorAlignmentTests

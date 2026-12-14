@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>Per-method C++ emission counters advanced by the IR writer.</summary>
 internal enum IrCppCounter

@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// AOT binary digital signature validation logic using Ed25519 and pinned public keys.

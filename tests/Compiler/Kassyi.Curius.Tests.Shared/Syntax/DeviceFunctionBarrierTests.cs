@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>Barriers inside device functions must suspend every thread on the CPU dialect exactly as they do on CUDA.</summary>
 [TestTarget(ExecutionTarget.GpuExecution)]

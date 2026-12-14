@@ -1,5 +1,5 @@
-using Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames;
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Tests.Shared.Syntax.GlobalNames;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Verifies that kernel entry points whose C# paths used to share one exported name, and overloaded kernels, each run

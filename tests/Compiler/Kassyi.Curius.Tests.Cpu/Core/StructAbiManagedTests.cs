@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Tests.Shared.Helpers;
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// The computed property kernels of <see cref="StructAbiKernels"/> on the managed fallback, which runs the C# body: the

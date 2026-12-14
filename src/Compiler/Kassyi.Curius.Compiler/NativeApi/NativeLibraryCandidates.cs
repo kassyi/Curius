@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>The candidates the generated resolver probes for one library name, per platform.</summary>
 /// <param name="LibraryName">The name the bindings pass to <c>[DllImport]</c>, which the resolver is asked for.</param>

@@ -1,29 +1,29 @@
 using System.Diagnostics;
 using System.Text;
-using Kassyi.GSharp.Compiler.Tasks;
-using Kassyi.GSharp.Compiler.Tasks.Helpers;
-using Kassyi.GSharp.Tests.Shared.Tasks;
+using Kassyi.Curius.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks.Helpers;
+using Kassyi.Curius.Tests.Shared.Tasks;
 using Microsoft.Build.Utilities;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// Compiles the CUDA prelude with nvcc (no GPU launch) and checks the register spill of its failure path against a
-/// fixed budget, so that a change to the prelude that makes it spill shows up as a test failure, not only as a GS0001
+/// fixed budget, so that a change to the prelude that makes it spill shows up as a test failure, not only as a CURI5001
 /// build warning of the modules that contain a recursive device function.
 /// </summary>
 /// <remarks>
-/// [WHY] Sequential: the other tests of the compile tasks set and clear <c>GSHARP_TEST_NO_CUDA</c>, which would make
+/// [WHY] Sequential: the other tests of the compile tasks set and clear <c>CURIUS_TEST_NO_CUDA</c>, which would make
 /// this compilation skip.
 /// </remarks>
 [Collection(TestCollections.GlobalStateSequential)]
 [Category(TestCategory.Compiler)]
 public sealed class PreludeSpillBudgetTests
 {
-    // The spill stores ptxas reports for __gsharp_trap_site in a module compiled with the call ABI
+    // The spill stores ptxas reports for __curius_trap_site in a module compiled with the call ABI
     private const int TrapSiteSpillBudgetBytes = 0;
 
-    private const string TrapSiteFunction = "_Z18__gsharp_trap_site15GSharpErrorCodej";
+    private const string TrapSiteFunction = "_Z18__curius_trap_site15CuriusErrorCodej";
 
     static PreludeSpillBudgetTests()
     {
@@ -31,13 +31,13 @@ public sealed class PreludeSpillBudgetTests
     }
 
     // [WHY] A recursive device function makes ptxas compile every function that is not inlined with the call ABI, which
-    // is when __gsharp_trap_site saved its return address on the stack (8 bytes) for the __syncwarp it called
+    // is when __curius_trap_site saved its return address on the stack (8 bytes) for the __syncwarp it called
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void TrapSite_ModuleWithRecursiveFunction_StaysWithinSpillBudget()
     {
-        Skip.If(Environment.GetEnvironmentVariable("GSHARP_TEST_NO_CUDA") == "1", "GSHARP_TEST_NO_CUDA=1 skips nvcc.");
-        var directory = Path.Combine(Path.GetTempPath(), "gsharp-prelude-spill-" + Path.GetRandomFileName());
+        Skip.If(Environment.GetEnvironmentVariable("CURIUS_TEST_NO_CUDA") == "1", "CURIUS_TEST_NO_CUDA=1 skips nvcc.");
+        var directory = Path.Combine(Path.GetTempPath(), "curius-prelude-spill-" + Path.GetRandomFileName());
         Directory.CreateDirectory(directory);
         try
         {
@@ -49,7 +49,7 @@ public sealed class PreludeSpillBudgetTests
                 "nvcc is not available.");
             Assert.True(succeeded, string.Join(Environment.NewLine, engine.LoggedErrors));
             // [WHY] Read from the process output: ptxas writes its -v report to standard output on Windows, which the
-            // task passes to the log only as a GS0001 warning
+            // task passes to the log only as a CURI5001 warning
             string ptxasOutput = runner.Output;
             Assert.True(TryReadSpillStores(ptxasOutput, TrapSiteFunction, out int spillStores),
                 $"ptxas reported no properties for {TrapSiteFunction}:{Environment.NewLine}{ptxasOutput}");
@@ -82,7 +82,7 @@ public sealed class PreludeSpillBudgetTests
     private static string WriteProbeSource(string directory)
     {
         string prelude = RepositoryPaths.Combine(
-            "src", "Compiler", "Kassyi.GSharp.Compiler", "Resources", "Prelude.cu"
+            "src", "Compiler", "Kassyi.Curius.Compiler", "Resources", "Prelude.cu"
         );
         string probe = RoslynTestUtility.ReadTestCase("Tasks/PreludeSpillProbe.cu");
         string source = Path.Combine(directory, "probe.cu");

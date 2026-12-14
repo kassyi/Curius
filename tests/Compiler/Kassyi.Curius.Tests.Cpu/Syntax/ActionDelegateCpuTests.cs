@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// An <c>Action</c> as the parameter of a device function and a reassigned <c>Action</c> local, on the native CPU build

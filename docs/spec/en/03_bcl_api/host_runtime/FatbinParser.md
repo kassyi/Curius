@@ -1,19 +1,19 @@
 ---
-title: "FatbinParser Class (G#)"
-site: "G# Documentation"
+title: "FatbinParser Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
-description: "Provides defensive parsing and inspection for NVIDIA FATBIN binaries (.fatbin, .gfatbin)."
+description: "Provides defensive parsing and inspection for NVIDIA FATBIN binaries (.fatbin, .cfatbin)."
 ---
 
 ## FatbinParser Class
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime.Fatbin`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime.Fatbin`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
-Provides defensive parsing and inspection for NVIDIA FATBIN binaries (`.fatbin`, `.gfatbin`).
+Provides defensive parsing and inspection for NVIDIA FATBIN binaries (`.fatbin`, `.cfatbin`).
 
 ```csharp
 public static class FatbinParser
@@ -23,23 +23,23 @@ public static class FatbinParser
 
 | Name | Description |
 | --- | --- |
-| [GSharpFatbinExtension](#gsharpfatbinextension) | Recommended file extension for G#-signed fatbins (`".gfatbin"`). |
-| [GSharpSignatureSize](#gsharpsignaturesize) | Size of the G# appended Ed25519 digital signature in bytes (`64`). |
+| [CuriusFatbinExtension](#curiusfatbinextension) | Recommended file extension for Curius-signed fatbins (`".cfatbin"`). |
+| [CuriusSignatureSize](#curiussignaturesize) | Size of the Curius appended Ed25519 digital signature in bytes (`64`). |
 
-## GSharpFatbinExtension
+## CuriusFatbinExtension
 
-Recommended file extension for G#-signed fatbins.
+Recommended file extension for Curius-signed fatbins.
 
 ```csharp
-public const string GSharpFatbinExtension = ".gfatbin";
+public const string CuriusFatbinExtension = ".cfatbin";
 ```
 
-## GSharpSignatureSize
+## CuriusSignatureSize
 
-Size of the G# appended Ed25519 digital signature in bytes.
+Size of the Curius appended Ed25519 digital signature in bytes.
 
 ```csharp
-public const int GSharpSignatureSize = 64;
+public const int CuriusSignatureSize = 64;
 ```
 
 ## Methods
@@ -121,7 +121,7 @@ _Boolean_<br>
 
 ## Remarks
 
-`FatbinParser` validates the standard NVIDIA FATBIN ELF magic number (`0xBA55ED50`) and header bounds before enumerating embedded PTX and cuBIN items. If the total buffer length equals the declared FATBIN payload size plus `GSharpSignatureSize` (`64` bytes), `HasGSharpSignature` is set to `true` on the resulting [FatbinImage](FatbinImage.md) and the trailing 64-byte slice is exposed via `FatbinImage.Signature`.
+`FatbinParser` validates the standard NVIDIA FATBIN ELF magic number (`0xBA55ED50`) and header bounds before enumerating embedded PTX and cuBIN items. If the total buffer length equals the declared FATBIN payload size plus `CuriusSignatureSize` (`64` bytes), `HasCuriusSignature` is set to `true` on the resulting [FatbinImage](FatbinImage.md) and the trailing 64-byte slice is exposed via `FatbinImage.Signature`.
 
 When parsing a `ReadOnlyMemory<byte>` or `byte[]`, the resulting `FatbinImage.Payload` and `FatbinImage.Signature` slice the backing memory directly without copying. When parsing a `ReadOnlySpan<byte>`, the payload and signature slices are copied into managed arrays.
 
@@ -130,12 +130,12 @@ When parsing a `ReadOnlyMemory<byte>` or `byte[]`, the resulting `FatbinImage.Pa
 ### Inspecting a FATBIN Payload
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
 using System.Buffers.Binary;
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 
 // Execution Context: Host (CPU)
 // Construct a minimal synthetic 56-byte FATBIN buffer containing a single sm_80 PTX item header

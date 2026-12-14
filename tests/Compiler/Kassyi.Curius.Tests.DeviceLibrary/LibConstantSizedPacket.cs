@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.DeviceLibrary;
+namespace Kassyi.Curius.Tests.DeviceLibrary;
 
 /// <summary>
 /// A struct with only fields, whose <c>fixed</c> buffer is sized by a constant: a consumer defines it on the device

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Transpiles the return statement to CUDA C++.</summary>
 internal static class ReturnStatementTranspilers
@@ -112,10 +112,10 @@ internal static class ReturnStatementTranspilers
     )
     {
         WritePrelude(node, ref context);
-        context.Emitter.Writer.Append(GSharpInternalNames.ReturnValue.Buffer);
+        context.Emitter.Writer.Append(CuriusInternalNames.ReturnValue.Buffer);
         using (context.Emitter.Writer.Brackets())
         {
-            context.Emitter.Writer.Append(GSharpInternalNames.ReturnValue.GlobalThreadIndex);
+            context.Emitter.Writer.Append(CuriusInternalNames.ReturnValue.GlobalThreadIndex);
         }
 
         context.Emitter.Writer.Append(" = ");
@@ -161,7 +161,7 @@ internal static class ReturnStatementTranspilers
     private static void WriteConstructorSelf(ReturnPlan plan, ref TranspileContext context)
     {
         WriteStateTermination(plan, ref context);
-        context.Emitter.Writer.Append($"return {GSharpInternalNames.Lowering.ConstructorSelf};");
+        context.Emitter.Writer.Append($"return {CuriusInternalNames.Lowering.ConstructorSelf};");
     }
 
     // <termination> return;
@@ -175,7 +175,7 @@ internal static class ReturnStatementTranspilers
     {
         if (plan.EmitsStateTermination)
         {
-            context.Emitter.Writer.Append(GSharpInternalNames.StateMachine.Termination);
+            context.Emitter.Writer.Append(CuriusInternalNames.StateMachine.Termination);
         }
     }
 
@@ -196,12 +196,12 @@ internal static class ReturnStatementTranspilers
         if (node.Expression != null)
         {
             WritePrelude(node, ref context);
-            context.Emitter.Writer.Append($"*{GSharpInternalNames.SuspendingCall.Result} = ");
+            context.Emitter.Writer.Append($"*{CuriusInternalNames.SuspendingCall.Result} = ");
             WriteReturnedValue(node, ref context);
             context.Emitter.Writer.AppendLine(";");
         }
 
-        context.Emitter.Writer.Append($"{GSharpInternalNames.StateMachine.State} = 0;");
+        context.Emitter.Writer.Append($"{CuriusInternalNames.StateMachine.State} = 0;");
         context.Emitter.Writer.Append("return true;");
     }
 }

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 // A device function that waits at a barrier and holds a protected type: its frame is protected, so a derived class
 // names it and an unrelated class of the same assembly runs the function through the entries

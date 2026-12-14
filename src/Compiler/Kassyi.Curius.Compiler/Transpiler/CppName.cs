@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>The C++ spelling of a user declaration, produced only by <see cref="CppNameResolver"/>.</summary>
 /// <remarks>

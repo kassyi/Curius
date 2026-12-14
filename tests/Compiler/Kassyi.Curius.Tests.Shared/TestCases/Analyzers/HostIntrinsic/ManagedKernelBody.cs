@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.HostIntrinsic;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.HostIntrinsic;
 
 // The generator's managed body of this kernel reads the GPU-only members inside a managed launch
 public static partial class ManagedKernelBodyKernels

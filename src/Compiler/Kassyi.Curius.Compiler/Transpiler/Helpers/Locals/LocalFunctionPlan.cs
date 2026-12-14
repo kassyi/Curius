@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 
 /// <summary>
 /// What <see cref="LocalFunctionOrder"/> needs to write the local functions of a statement list: which statements use

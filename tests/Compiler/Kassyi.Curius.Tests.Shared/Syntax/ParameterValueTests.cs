@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// An array of structs that hold arrays is marshaled element by element, and a ref struct of plain values launches,

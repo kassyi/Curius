@@ -1,9 +1,9 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Tests.Cpu.Runtime;
-using Kernels = Kassyi.GSharp.Tests.Cpu.Runtime.StaticInitializerLaunchKernels;
+using Kassyi.Curius.Tests.Cpu.Runtime;
+using Kernels = Kassyi.Curius.Tests.Cpu.Runtime.StaticInitializerLaunchKernels;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>
 /// A launcher called from a static initializer of the kernel class sees what it sees anywhere else. The path of the
@@ -45,9 +45,9 @@ public sealed class StaticInitializerLaunchTests
             $"in {nameof(Kernels.OutOfRangeKernel)} at StaticInitializerLaunchKernels.cu.cs",
             failure.Message,
             StringComparison.Ordinal);
-        Assert.Equal(nameof(Kernels.OutOfRangeKernel), failure.Data["GSharp.MemberName"]);
+        Assert.Equal(nameof(Kernels.OutOfRangeKernel), failure.Data["Curius.MemberName"]);
         Assert.StartsWith(
-            "StaticInitializerLaunchKernels.cu.cs(", failure.Data["GSharp.SourceLocation"]?.ToString(),
+            "StaticInitializerLaunchKernels.cu.cs(", failure.Data["Curius.SourceLocation"]?.ToString(),
             StringComparison.Ordinal);
     }
 

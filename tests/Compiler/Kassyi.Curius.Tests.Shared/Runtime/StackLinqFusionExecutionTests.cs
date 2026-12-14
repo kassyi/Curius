@@ -1,7 +1,7 @@
 using System.Linq;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public class StackLinqFusionExecutionTests
 {

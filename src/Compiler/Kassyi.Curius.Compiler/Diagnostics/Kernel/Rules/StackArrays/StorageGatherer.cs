@@ -1,8 +1,8 @@
 using ChildList = System.Collections.Immutable.ImmutableArray<
     (Microsoft.CodeAnalysis.CSharp.Syntax.ExpressionSyntax Child,
-     Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays.Carry Carry)>.Builder;
+     Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays.Carry Carry)>.Builder;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 
 /// <summary>
 /// What an expression may refer to: the stack array storages reachable through the positions that carry a reference.

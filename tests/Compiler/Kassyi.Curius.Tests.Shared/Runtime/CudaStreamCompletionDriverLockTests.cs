@@ -1,9 +1,9 @@
 using System.Threading;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Validates <see cref="CudaStreamCompletion"/> against a watchdog tick that is held inside the CUDA driver, as when

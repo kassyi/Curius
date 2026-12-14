@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2;
 
 /// <summary>
 /// The thread count and the input array shared by the C# 1 and 2 feature tests. The values include the extremes of

@@ -1,14 +1,14 @@
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>Emits helper methods for tracking, copying, and comparing managed array references within structs.</summary>
 internal static class StructArrayHelperEmitter
 {
     /// <summary>The runtime type that the CUDA launcher passes to <c>Marshal_</c> as <c>deviceArrays</c>.</summary>
-    internal const string DeviceArrayRegionsType = "global::Kassyi.GSharp.Runtime.Interop.DeviceArrayRegions";
+    internal const string DeviceArrayRegionsType = "global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions";
 
     /// <summary>The runtime type that the CPU launcher passes to <c>CopyArrays_</c>: one copy per host array.</summary>
-    internal const string HostArrayCopiesType = "global::Kassyi.GSharp.Runtime.Interop.HostArrayCopies";
+    internal const string HostArrayCopiesType = "global::Kassyi.Curius.Runtime.Interop.HostArrayCopies";
 
     // The CopyArrays_ parameter that holds the copies of the launch
     internal const string CopiesParameter = "copies";
@@ -72,7 +72,7 @@ internal static class StructArrayHelperEmitter
     }
 
     /// <summary>The runtime type that the launcher passes to <c>AliasHeldArrays_</c>.</summary>
-    internal const string HeldArraysType = "global::Kassyi.GSharp.Runtime.Interop.HostAliasHeldArrays";
+    internal const string HeldArraysType = "global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays";
 
     // The AliasHeldArrays_ parameter that collects the arrays
     internal const string HeldParameter = "held";
@@ -363,7 +363,7 @@ internal static class StructArrayHelperEmitter
     private static void WriteMember<TAction>(SourceWriter writer, StructAbiMember member, TAction action)
         where TAction : struct, IMemberAction
     {
-        // GSH0078 reports the member; a fixed buffer holds only primitives
+        // CURI0078 reports the member; a fixed buffer holds only primitives
         if (NativeStructEmitter.IsOmittedFromShadow(member) ||
             member.Kind == StructAbiMemberKind.FixedBuffer ||
             !action.Holds(member.Type))

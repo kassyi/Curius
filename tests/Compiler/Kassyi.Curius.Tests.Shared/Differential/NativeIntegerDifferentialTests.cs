@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>Differential tests of <c>nint</c> and <c>nuint</c> in device code.</summary>
 public class NativeIntegerDifferentialTests

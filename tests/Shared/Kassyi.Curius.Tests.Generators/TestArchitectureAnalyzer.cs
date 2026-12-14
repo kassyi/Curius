@@ -5,39 +5,39 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Generators;
+namespace Kassyi.Curius.Tests.Generators;
 
 /// <summary>
 /// Enforces this repository's own test conventions. Repository-internal: it is not part of the shipped
-/// <c>Kassyi.GSharp.Compiler</c> analyzer assembly, so it never runs in user projects (issue #460).
+/// <c>Kassyi.Curius.Compiler</c> analyzer assembly, so it never runs in user projects (issue #460).
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class TestArchitectureAnalyzer : DiagnosticAnalyzer
 {
 #pragma warning disable RS2008 // Repository-internal analyzer; not shipped, so analyzer release tracking does not apply.
-    // Title and severity are carried over from the former diagnostics.yml entry (formerly in the GSH range); the
-    // message names the attributes that count. IDs use the repository-internal HNT prefix.
+    // Title and severity are carried over from the former diagnostics.yml entry (formerly in the CURI range); the
+    // message names the attributes that count. IDs use the repository-internal CDEV prefix.
     public static readonly DiagnosticDescriptor TestMethodMustHaveCategoryTrait = new(
-        id: "HNT0002",
+        id: "CDEV0002",
         title: "Test methods must have a Category trait",
         messageFormat: "Test method '{0}' has no category. Add [Category(TestCategory.X)], [TestTarget(ExecutionTarget.X)] or [Scenario(TestScenario.X)] to the method or its class.",
-        category: "GSharpTestArchitecture",
+        category: "CuriusTestArchitecture",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor RawTraitAttributeNotAllowed = new(
-        id: "HNT0008",
+        id: "CDEV0008",
         title: "Raw [Trait] attribute in a test assembly",
         messageFormat: "[Trait] on '{0}' is not allowed. Use [Category(TestCategory.X)], [TestTarget(ExecutionTarget.X)] or [Scenario(TestScenario.X)] instead.",
-        category: "GSharpTestArchitecture",
+        category: "CuriusTestArchitecture",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor WindowsOnlyTestMustHavePlatformAttribute = new(
-        id: "HNT0011",
+        id: "CDEV0011",
         title: "Windows-only test must declare [Platform(TestPlatform.Windows)]",
         messageFormat: "Test method '{0}' skips on Linux, or returns there before it checks anything. Add [Platform(TestPlatform.Windows)] to the method or to the concrete class that runs it.",
-        category: "GSharpTestArchitecture",
+        category: "CuriusTestArchitecture",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         customTags: WellKnownDiagnosticTags.CompilationEnd);

@@ -2,16 +2,16 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// A <c>ref</c> local that no state after a split reads stays a local of the state that declares it (#1640): the
@@ -19,7 +19,7 @@ namespace Kassyi.GSharp.Tests.Generators.StateMachines;
 /// </summary>
 /// <remarks>
 /// The kernels run from an in-memory build of the generated managed C#: the C++ of both dialects does not translate a
-/// ref local yet (GSH0003 at the <c>ref</c> initializer), so a project with these kernels does not build.
+/// ref local yet (CURI0003 at the <c>ref</c> initializer), so a project with these kernels does not build.
 /// </remarks>
 [Category(TestCategory.Compiler)]
 [Collection(TestCollections.GlobalStateSequential)]
@@ -27,7 +27,7 @@ public class RefLocalAcrossSplitTests
 {
     private const string TestCase = "Diagnostics/RefLocalAcrossSplit.cu.cs";
     private const string HeldTestCase = "Diagnostics/RefLocalHeldByCpuStateMachine.cu.cs";
-    private const string KernelsType = "Kassyi.GSharp.Tests.TestCases.Diagnostics.RefLocalAcrossSplitKernels";
+    private const string KernelsType = "Kassyi.Curius.Tests.TestCases.Diagnostics.RefLocalAcrossSplitKernels";
     private const int ThreadCount = 4;
 
     private static readonly Lazy<Assembly> s_managedAssembly = new(() => CompileManagedAssembly(TestCase));
@@ -48,7 +48,7 @@ public class RefLocalAcrossSplitTests
     {
         var lowered = Lower(testCase, method);
 
-        // The held ref locals, with whether GSH0039 reports them (live); the others stay locals of their state
+        // The held ref locals, with whether CURI0039 reports them (live); the others stay locals of their state
         // mutant: RefLocalLiveness.Analyze `if (live[i])` -> `if (!live[i])` -> the held locals stay locals and the
         // others are held
         // mutant: RefLocalLiveness.Analyze without `!local.IsRebound` -> the rebound locals stay locals (CS0103)
@@ -109,7 +109,7 @@ public class RefLocalAcrossSplitTests
         }
     }
 
-    // The generated managed C# of a test case, built in memory; the errors that the generator reports (GSH0003) do not
+    // The generated managed C# of a test case, built in memory; the errors that the generator reports (CURI0003) do not
     // stop the managed build
     private static Assembly CompileManagedAssembly(string testCase)
     {

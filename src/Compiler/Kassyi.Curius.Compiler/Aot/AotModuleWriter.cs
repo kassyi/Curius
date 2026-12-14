@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
 /// Builds the native module of the assembly (<c>.g.cu</c> / <c>.g.cpp</c>, which the build compiles ahead of time)
@@ -54,7 +54,7 @@ internal static class AotModuleWriter
             symbolSites, partitionJson);
     }
 
-    // The CUDA module (one unit) with the line that names the functions whose spills ptxas reports without GS0001
+    // The CUDA module (one unit) with the line that names the functions whose spills ptxas reports without CURI5001
     private static NativeModuleFiles AddSpillSuppressionLine(NativeModuleFiles moduleFiles,
         ImmutableArray<TranspiledKernelResult> kernelMethods, ImportedDeviceCode imports)
     {
@@ -93,7 +93,7 @@ internal static class AotModuleWriter
         var preludeSource = NativeModuleAssembler.GetPreludeSource(in config, deviceSource);
         if (config.IsCuda && config.IsCheckedBuild)
         {
-            preludeSource = "#define GSHARP_CHECKED 1\n" + preludeSource;
+            preludeSource = "#define CURIUS_CHECKED 1\n" + preludeSource;
         }
 
         return preludeSource;
@@ -103,11 +103,11 @@ internal static class AotModuleWriter
     /// Gathers the error sites of all kernels into the symbol file records, and reports a collision of two different
     /// sites that share an ID. A collision leaves the symbol file without error sites.
     /// </summary>
-    private static ImmutableArray<GSharpNameEncoding.SymbolErrorSiteRecord> CollectSymbolSites(
+    private static ImmutableArray<CuriusNameEncoding.SymbolErrorSiteRecord> CollectSymbolSites(
         SourceProductionContext context,
         ImmutableArray<TranspiledKernelResult> kernelMethods)
     {
-        var symbolSites = ImmutableArray.CreateBuilder<GSharpNameEncoding.SymbolErrorSiteRecord>();
+        var symbolSites = ImmutableArray.CreateBuilder<CuriusNameEncoding.SymbolErrorSiteRecord>();
         var rawSites = ImmutableArray.CreateBuilder<ErrorSiteEntry>();
         foreach (var method in kernelMethods)
         {
@@ -123,7 +123,7 @@ internal static class AotModuleWriter
         if (!ErrorSiteTable.TryBuildModuleSites(rawSites, out var moduleSites, out var c1, out var c2))
         {
             context.ReportDiagnostic(Diagnostic.Create(
-                GSharpDiagnostics.ErrorSiteIdCollision,
+                CuriusDiagnostics.ErrorSiteIdCollision,
                 Location.None,
                 c1.SiteId,
                 c1.MemberName, c1.File, c1.Line, c1.Column,
@@ -133,7 +133,7 @@ internal static class AotModuleWriter
         {
             foreach (var site in moduleSites)
             {
-                symbolSites.Add(new GSharpNameEncoding.SymbolErrorSiteRecord(
+                symbolSites.Add(new CuriusNameEncoding.SymbolErrorSiteRecord(
                     site.SiteId,
                     site.File,
                     site.Line,

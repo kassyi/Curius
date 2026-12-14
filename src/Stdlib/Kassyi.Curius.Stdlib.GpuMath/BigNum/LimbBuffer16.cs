@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// A 512-bit (16 limbs $\times$ 32-bit words) zero-allocation inline array buffer used for <see cref="GpuUInt512"/>.

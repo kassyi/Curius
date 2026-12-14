@@ -1,7 +1,7 @@
 #nullable enable
 using System.Text.Json;
 
-namespace Kassyi.GSharp.Tools.CollectEnv.Tests;
+namespace Kassyi.Curius.Tools.CollectEnv.Tests;
 
 /// <summary>
 /// Runs tools/collect-env/collect-env.cs with a fake <c>nvidia-smi</c> and <c>nvcc</c> first on <c>PATH</c>, so that

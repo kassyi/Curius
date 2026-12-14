@@ -1,12 +1,12 @@
 #nullable enable
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// GSH0118 when the sources of a variable form a cycle (a swap of two <c>[GpuReadOnly]</c> arrays, a copy back) or a
+/// CURI0118 when the sources of a variable form a cycle (a swap of two <c>[GpuReadOnly]</c> arrays, a copy back) or a
 /// chain of copies longer than the depth limit of the walk from a write to the array it reaches. The fixed point has
 /// already proved that every source is read-only, so a walk that stops at the limit still reports the write.
 /// </summary>
@@ -114,7 +114,7 @@ public class ReadOnlyArrayWriteCycleDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Equal(7, diagnostics.Ranges(GSharpDiagnostics.ReadOnlyArrayWritten.Id).Count);
+        Assert.Equal(7, diagnostics.Ranges(CuriusDiagnostics.ReadOnlyArrayWritten.Id).Count);
     }
 
     private static IReadOnlyList<(DiagnosticOrigin Origin, int StartLine, int StartColumn, int EndLine, int EndColumn)>

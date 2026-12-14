@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles postfix unary expressions (<c>x++</c>, <c>x--</c>, <c>x!</c>) into target dialect syntax.
@@ -31,7 +31,7 @@ public sealed class PostfixUnaryExpressionTranspilerRule : SyntaxNodeTranspilerR
             return;
         }
 
-        // A user-defined ++ or -- has no C++ operator (GSH0060)
+        // A user-defined ++ or -- has no C++ operator (CURI0060)
         if (CallTargetEmitter.TryFailOperator(node, ref context))
         {
             return;

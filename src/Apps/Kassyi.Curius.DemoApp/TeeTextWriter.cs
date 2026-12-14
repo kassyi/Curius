@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Henicos.Cli;
+namespace Kassyi.Curius.DemoApp;
 
 /// <summary>TextWriter that duplicates console standard output simultaneously to a persistent file stream.</summary>
 public class TeeTextWriter(TextWriter originalOut, string filePath) : TextWriter

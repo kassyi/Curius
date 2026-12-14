@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Diagnostics;
 
 public static partial class UnsafeMallocWarningKernels
 {
@@ -22,7 +22,7 @@ public static partial class UnsafeMallocWarningKernels
         return value;
     }
 
-#pragma warning disable GSH0029 // Verified: freed right below
+#pragma warning disable CURI0029 // Verified: freed right below
     [GpuKernel]
     public static unsafe void SuppressedMalloc(int[] output)
     {
@@ -30,5 +30,5 @@ public static partial class UnsafeMallocWarningKernels
         Gpu.Unsafe.Free(block);
         output[ThreadIndex.X] = 2;
     }
-#pragma warning restore GSH0029
+#pragma warning restore CURI0029
 }

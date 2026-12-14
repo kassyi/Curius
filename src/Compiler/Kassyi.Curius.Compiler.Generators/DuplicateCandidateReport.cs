@@ -1,7 +1,7 @@
 #nullable enable
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
 /// The <c>duplicate-candidates</c> mode: for the pull request that went from <c>--base</c> to <c>--head</c>, lists the
@@ -14,7 +14,7 @@ namespace Kassyi.GSharp.Compiler.Generators;
 /// </summary>
 public static class DuplicateCandidateReport
 {
-    private const string CompilerFolder = "src/Compiler/Kassyi.GSharp.Compiler/";
+    private const string CompilerFolder = "src/Compiler/Kassyi.Curius.Compiler/";
     private const int MaximumLines = 60;
     private const string Usage =
         "error : duplicate-candidates --base <rev> --head <rev> --out <dir> [--pr <number>] [--title <text>]";

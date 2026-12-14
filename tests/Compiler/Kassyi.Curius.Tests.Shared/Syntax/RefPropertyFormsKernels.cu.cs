@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 #pragma warning disable CS0436 // The compiler assemblies also define UnscopedRefAttribute; the source definition below wins
 using System.Diagnostics.CodeAnalysis;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>A struct with ref-returning properties of several element types, some with a side effect.</summary>
 public partial struct RefPropertyMixedHolder

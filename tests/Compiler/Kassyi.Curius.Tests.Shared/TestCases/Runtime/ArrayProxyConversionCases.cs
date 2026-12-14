@@ -1,16 +1,16 @@
 using System;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.TestCases.Runtime;
+namespace Kassyi.Curius.Tests.TestCases.Runtime;
 
 // A raw pointer carries no length, so it must not become a kernel array argument without one (CS0029 on each line)
 public static class ArrayProxyConversionCases
 {
-    public static GSharpArrayProxy FromPointer(IntPtr pointer)
+    public static CuriusArrayProxy FromPointer(IntPtr pointer)
     {
-        GSharpArrayProxy proxy = pointer;
+        CuriusArrayProxy proxy = pointer;
         return proxy;
     }
 
-    public static GSharpArrayProxy FromZero() => IntPtr.Zero;
+    public static CuriusArrayProxy FromZero() => IntPtr.Zero;
 }

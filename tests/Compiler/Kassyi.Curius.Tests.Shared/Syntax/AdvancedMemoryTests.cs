@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public class AdvancedMemoryTests : TranspilerTestBase
 {
@@ -84,7 +84,7 @@ public class AdvancedMemoryTests : TranspilerTestBase
             nameof(AdvancedMemoryTarget.UnsafeAsPointer), dialect: CurrentDialect);
 
         // No dialect defines Unsafe.AsPointer; its bare name would not build
-        diagnostics.AssertFails(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode, "'Unsafe.AsPointer");
+        diagnostics.AssertFails(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode, "'Unsafe.AsPointer");
         Assert.DoesNotContain(")AsPointer(", cudaSource.WithCSharpNames());
         Assert.Contains("*ptr=777;", cudaSource.WithCSharpNames());
     }
@@ -97,7 +97,7 @@ public class AdvancedMemoryTests : TranspilerTestBase
             nameof(AdvancedMemoryTarget.MemoryMarshalCast), dialect: CurrentDialect);
 
         // No dialect defines MemoryMarshal.Cast; its bare name would not build
-        diagnostics.AssertFails(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode, "'MemoryMarshal.Cast(");
+        diagnostics.AssertFails(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode, "'MemoryMarshal.Cast(");
         Assert.DoesNotContain("= Cast(", cudaSource.WithCSharpNames());
     }
 
@@ -109,7 +109,7 @@ public class AdvancedMemoryTests : TranspilerTestBase
             nameof(AdvancedMemoryTarget.RefFieldsUpdate), isDevice: true, dialect: CurrentDialect);
 
         Assert.Empty(diagnostics);
-        Assert.Contains("struct Kassyi.GSharp.Tests.Shared.Syntax.RefWrapper", cudaSource.WithCSharpNames());
+        Assert.Contains("struct Kassyi.Curius.Tests.Shared.Syntax.RefWrapper", cudaSource.WithCSharpNames());
         Assert.Contains("wrapper.Value=123;", cudaSource.WithCSharpNames());
     }
 
@@ -124,11 +124,11 @@ public class AdvancedMemoryTests : TranspilerTestBase
         if (IsCudaDialect)
         {
             // The target is not a [GpuKernel], so its array parameter may be null and each read is checked (#706)
-            Assert.Matches(@"float4 v = __gsharp_array_at\(vectors, 0, ""[^""]*""\);", cudaSource.WithCSharpNames());
+            Assert.Matches(@"float4 v = __curius_array_at\(vectors, 0, ""[^""]*""\);", cudaSource.WithCSharpNames());
         }
         else
         {
-            Assert.Matches(@"Kassyi\.GSharp\.Core\.Float4 v = __gsharp_array_at\(vectors, 0, ""[^""]*""\);", cudaSource.WithCSharpNames());
+            Assert.Matches(@"Kassyi\.Curius\.Core\.Float4 v = __curius_array_at\(vectors, 0, ""[^""]*""\);", cudaSource.WithCSharpNames());
         }
     }
 
@@ -152,7 +152,7 @@ public class AdvancedMemoryTests : TranspilerTestBase
             nameof(AdvancedMemoryTarget.FixedSizeBuffers), isDevice: false, dialect: CurrentDialect);
 
         Assert.Empty(diagnostics);
-        Assert.Contains("struct Kassyi.GSharp.Tests.Shared.Syntax.FixedBufferStruct_AdvMem", cudaSource.WithCSharpNames());
+        Assert.Contains("struct Kassyi.Curius.Tests.Shared.Syntax.FixedBufferStruct_AdvMem", cudaSource.WithCSharpNames());
         Assert.Contains("Data[16];", cudaSource.WithCSharpNames());
     }
 }

@@ -1,6 +1,6 @@
 using System.Buffers;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Writes a deconstruction assignment (<c>(a, (b, c)) = (x, (y, z))</c>, <c>var (p, q) = f ? (x, y) : (y, x)</c>) and
@@ -11,15 +11,15 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 /// C# finds the locations of the targets from left to right, then evaluates the right side (only one branch of a
 /// conditional), then assigns the elements from left to right (C# spec §12.21.2, #996, #1102). Nested tuples on both
 /// sides are flattened into one list of targets and one list of values in source order; the values are evaluated into
-/// <c>__gsharp_tuple_&lt;i&gt;</c> inside an immediately invoked lambda, so that a swap reads every value before it
+/// <c>__curius_tuple_&lt;i&gt;</c> inside an immediately invoked lambda, so that a swap reads every value before it
 /// writes. A conditional value declares the temporaries of its elements with the types of its tuple type and assigns
 /// them in an <c>if</c>:
 /// </para>
 /// <code>
 /// (a, b) = f ? (b, a) : (a, b);
-/// ([&amp;]() { int __gsharp_tuple_0{}; int __gsharp_tuple_1{};
-///   if (f) { __gsharp_tuple_0 = b; __gsharp_tuple_1 = a; } else { __gsharp_tuple_0 = a; __gsharp_tuple_1 = b; }
-///   a = __gsharp_tuple_0; b = __gsharp_tuple_1; }());
+/// ([&amp;]() { int __curius_tuple_0{}; int __curius_tuple_1{};
+///   if (f) { __curius_tuple_0 = b; __curius_tuple_1 = a; } else { __curius_tuple_0 = a; __curius_tuple_1 = b; }
+///   a = __curius_tuple_0; b = __curius_tuple_1; }());
 /// </code>
 /// <para>
 /// A target whose location evaluation writes something, reads a variable that an earlier target writes, or interferes
@@ -30,14 +30,14 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 /// </remarks>
 internal static class DeconstructionAssignment
 {
-    /// <summary>The GSH0003 text for a deconstruction whose right side has no tuple literal to take the elements from.</summary>
+    /// <summary>The CURI0003 text for a deconstruction whose right side has no tuple literal to take the elements from.</summary>
     public const string ValueNotATuple =
         "deconstruction of a value that is not a tuple literal or a conditional of tuple literals";
 
-    /// <summary>The GSH0003 text for a deconstruction assignment whose value (a tuple) is used.</summary>
+    /// <summary>The CURI0003 text for a deconstruction assignment whose value (a tuple) is used.</summary>
     public const string ValueUsed = "deconstruction assignment whose value is used";
 
-    /// <summary>The GSH0003 text for a conditional whose element type C++ cannot declare before the branches.</summary>
+    /// <summary>The CURI0003 text for a conditional whose element type C++ cannot declare before the branches.</summary>
     public const string UndeclarableElementType = "deconstruction of a conditional whose element type is generic";
 
     // A target of the flattened left side: an expression or a designation that names the location, or null for a discard
@@ -316,7 +316,7 @@ internal static class DeconstructionAssignment
         }
     }
 
-    // A target is bound to a reference (auto&& __gsharp_seq_<n> = <target>); a property whose setter is called cannot
+    // A target is bound to a reference (auto&& __curius_seq_<n> = <target>); a property whose setter is called cannot
     // be, so its
     // receiver is, and the setter is called on it. Returns the temporary, or ReceiverBound for a receiver (the store
     // visits the target, which writes the receiver's temporary)
@@ -340,7 +340,7 @@ internal static class DeconstructionAssignment
         return ReceiverBound;
     }
 
-    // <target> = __gsharp_tuple_<i>; (<target>(__gsharp_tuple_<i>); for a setter call); nothing for a discard
+    // <target> = __curius_tuple_<i>; (<target>(__curius_tuple_<i>); for a setter call); nothing for a discard
     private static void EmitStore(SyntaxNode? target, int bound, UnalignedMemberPath? path, int index,
         ref TranspileContext context)
     {
@@ -356,7 +356,7 @@ internal static class DeconstructionAssignment
             context.Visitor.Visit(expression);
             using (writer.Parentheses())
             {
-                writer.Append($"{GSharpInternalNames.Lowering.TupleTempPrefix}{index}");
+                writer.Append($"{CuriusInternalNames.Lowering.TupleTempPrefix}{index}");
             }
 
             writer.AppendLine(";");
@@ -373,11 +373,11 @@ internal static class DeconstructionAssignment
         }
 
         writer
-            .Append($" = {GSharpInternalNames.Lowering.TupleTempPrefix}{index}")
+            .Append($" = {CuriusInternalNames.Lowering.TupleTempPrefix}{index}")
             .AppendLine(";");
     }
 
-    // auto __gsharp_tuple_<i> = <value>; in order, (void)(<value>); for a discard, and the if of a conditional
+    // auto __curius_tuple_<i> = <value>; in order, (void)(<value>); for a discard, and the if of a conditional
     private static void EmitValue(Value value, in Plan plan, bool declared, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
@@ -395,8 +395,8 @@ internal static class DeconstructionAssignment
                 else
                 {
                     writer.Append(declared
-                        ? $"{GSharpInternalNames.Lowering.TupleTempPrefix}{leaf.TargetIndex} = "
-                        : $"auto {GSharpInternalNames.Lowering.TupleTempPrefix}{leaf.TargetIndex} = ");
+                        ? $"{CuriusInternalNames.Lowering.TupleTempPrefix}{leaf.TargetIndex} = "
+                        : $"auto {CuriusInternalNames.Lowering.TupleTempPrefix}{leaf.TargetIndex} = ");
                     context.Visitor.Visit(leaf.Expression);
                 }
 
@@ -437,7 +437,7 @@ internal static class DeconstructionAssignment
         }
     }
 
-    // <T> __gsharp_tuple_<i>{}; for each target that the conditional assigns
+    // <T> __curius_tuple_<i>{}; for each target that the conditional assigns
     private static void DeclareElements(ConditionalValue conditional, in Plan plan, ref TranspileContext context)
     {
         for (var k = 0; k < conditional.ElementTypes.Length; k++)
@@ -449,7 +449,7 @@ internal static class DeconstructionAssignment
             }
 
             context.Emitter.Dialect.AppendType(ref context, conditional.ElementTypes[k]);
-            context.Emitter.Writer.AppendLine($" {GSharpInternalNames.Lowering.TupleTempPrefix}{index}{{}};");
+            context.Emitter.Writer.AppendLine($" {CuriusInternalNames.Lowering.TupleTempPrefix}{index}{{}};");
         }
     }
 
@@ -525,7 +525,7 @@ internal static class DeconstructionAssignment
 
     private static void Fail(SyntaxNode node, string message, ref TranspileContext context)
     {
-        context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, message);
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, message);
         context.Visitor.AppendUnsupportedPlaceholder(node);
     }
 }

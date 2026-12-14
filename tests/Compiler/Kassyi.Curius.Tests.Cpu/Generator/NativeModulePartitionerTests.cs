@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Aot;
+using Kassyi.Curius.Compiler.Aot;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 [Category(TestCategory.Compiler)]
 public class NativeModulePartitionerTests

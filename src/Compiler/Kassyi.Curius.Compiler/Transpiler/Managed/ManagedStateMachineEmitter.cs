@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler.Frames;
+using Kassyi.Curius.Compiler.Transpiler.Frames;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Emits C# context classes and state machine methods for managed host execution.
@@ -23,9 +23,9 @@ internal static class ManagedStateMachineEmitter
     // The storage of a local declared again on every resume (ResumeLocals), before the state switch:
     // <type> <name> <initializer>;                                   (a SharedMemory<T>)
     // scoped <type> <name> = default;                                (assigned where it is declared)
-    // Span<E> __gsharp_resume_storage_<name> = stackalloc E[<length>];
+    // Span<E> __curius_resume_storage_<name> = stackalloc E[<length>];
     // scoped <type> <name> = default;                                (a stackalloc span, bound where it is declared)
-    // E* __gsharp_resume_storage_<name> = stackalloc E[<length>];
+    // E* __curius_resume_storage_<name> = stackalloc E[<length>];
     // E* <name> = default;                                           (a stackalloc pointer)
     private static void AppendResumeLocal(SourceWriter writer, FrameSlot slot)
     {
@@ -99,7 +99,7 @@ internal static class ManagedStateMachineEmitter
     /// (<see cref="ManagedStateMachineAvailability.GetFrameAccessibility"/>). A frame that this class cannot name
     /// (a private frame of a class that does not contain it, or a protected one of a class it does not derive from)
     /// is an <see cref="object"/>, which the callee's entries create on first use. Every
-    /// context numbers its frames for the warp collectives (<c>__gsharp_number_warp_paths</c>), which is public because
+    /// context numbers its frames for the warp collectives (<c>__curius_number_warp_paths</c>), which is public because
     /// a frame of a public device function may belong to a caller in another assembly.
     /// </remarks>
     public static void EmitContextClass(
@@ -118,8 +118,8 @@ internal static class ManagedStateMachineEmitter
         var type = GeneratedMemberAccessibility.ToKeyword(accessibility);
         using (writer.Scope($"{type} {typeKeyword} {contextName}{warpFrame} {{"))
         {
-            writer.AppendLine($"{members} int {GSharpInternalNames.StateMachine.State};");
-            writer.AppendLine($"{members} uint {GSharpInternalNames.StateMachine.WarpPath};");
+            writer.AppendLine($"{members} int {CuriusInternalNames.StateMachine.State};");
+            writer.AppendLine($"{members} uint {CuriusInternalNames.StateMachine.WarpPath};");
 
             foreach (var parameter in frame.CopiedParameters)
             {
@@ -147,13 +147,13 @@ internal static class ManagedStateMachineEmitter
     }
 
     // Each call that may suspend keeps the callee's frame, which is declared in the callee's class:
-    // internal <frame type> __gsharp_call_frame_<i>[ = new()];  or  internal object? __gsharp_call_frame_<i>;
+    // internal <frame type> __curius_call_frame_<i>[ = new()];  or  internal object? __curius_call_frame_<i>;
     private static void EmitCallFrameFields(SourceWriter writer, ImmutableArray<ManagedCallFrame> callFrames,
         bool isUnsafe)
     {
         for (var i = 0; i < callFrames.Length; i++)
         {
-            var frameField = GSharpInternalNames.SuspendingCall.CallFramePrefix + i;
+            var frameField = CuriusInternalNames.SuspendingCall.CallFramePrefix + i;
             if (callFrames[i].ThroughEntry)
             {
                 writer.AppendLine($"internal object? {frameField};");
@@ -162,12 +162,12 @@ internal static class ManagedStateMachineEmitter
 
             writer.Append("internal ");
             AppendDeviceFunctionMember(writer, callFrames[i].Callee,
-                GSharpInternalNames.SuspendingCall.FrameTypePrefix);
+                CuriusInternalNames.SuspendingCall.FrameTypePrefix);
             writer.AppendLine(isUnsafe ? $" {frameField};" : $" {frameField} = new();");
         }
     }
 
-    private const string ManagedWarpFrameInterface = "global::Kassyi.GSharp.Core.IManagedWarpFrame";
+    private const string ManagedWarpFrameInterface = "global::Kassyi.Curius.Core.IManagedWarpFrame";
 
     // The visit counts of the warp collectives of the body and the frame's side of IManagedWarpFrame, which the managed
     // warp collectives read (#1468)
@@ -179,11 +179,11 @@ internal static class ManagedStateMachineEmitter
             return;
         }
 
-        var visits = GSharpInternalNames.StateMachine.WarpVisits;
+        var visits = CuriusInternalNames.StateMachine.WarpVisits;
         writer.AppendLine(isUnsafe
             ? $"{memberAccessibility} fixed uint {visits}[{warpSiteCount}];"
             : $"{memberAccessibility} uint[] {visits} = new uint[{warpSiteCount}];");
-        writer.AppendLine($"uint {ManagedWarpFrameInterface}.WarpPath => {GSharpInternalNames.StateMachine.WarpPath};");
+        writer.AppendLine($"uint {ManagedWarpFrameInterface}.WarpPath => {CuriusInternalNames.StateMachine.WarpPath};");
         writer.AppendLine($"uint {ManagedWarpFrameInterface}.AdvanceWarpVisit(int site) => ++{visits}[site];");
         writer.AppendLine($"uint {ManagedWarpFrameInterface}.GetWarpVisit(int site) => {visits}[site];");
     }
@@ -191,18 +191,18 @@ internal static class ManagedStateMachineEmitter
     // [WHY] The lanes of a warp meet at the same call only when they reach it through the same device function calls.
     // The launcher numbers the frames of every thread in the same order, so a frame has the same number in every lane and
     // a different one from any other frame of the thread (the native path uses the frame's offset in the context).
-    // public uint __gsharp_number_warp_paths(uint next) { __gsharp_warp_path = next++; next = __gsharp_call_frame_<i>.__gsharp_number_warp_paths(next); ... return next; }
-    // A frame held through the entries: next = <callee class>.__gsharp_number_frame_<callee>(ref
-    // __gsharp_call_frame_<i>, next);
+    // public uint __curius_number_warp_paths(uint next) { __curius_warp_path = next++; next = __curius_call_frame_<i>.__curius_number_warp_paths(next); ... return next; }
+    // A frame held through the entries: next = <callee class>.__curius_number_frame_<callee>(ref
+    // __curius_call_frame_<i>, next);
     private static void EmitWarpPathNumbering(SourceWriter writer, ImmutableArray<ManagedCallFrame> callFrames)
     {
-        var number = GSharpInternalNames.StateMachine.NumberWarpPaths;
+        var number = CuriusInternalNames.StateMachine.NumberWarpPaths;
         using (writer.Scope($"public uint {number}(uint next) {{"))
         {
-            writer.AppendLine($"{GSharpInternalNames.StateMachine.WarpPath} = next++;");
+            writer.AppendLine($"{CuriusInternalNames.StateMachine.WarpPath} = next++;");
             for (var i = 0; i < callFrames.Length; i++)
             {
-                var frameField = GSharpInternalNames.SuspendingCall.CallFramePrefix + i;
+                var frameField = CuriusInternalNames.SuspendingCall.CallFramePrefix + i;
                 if (!callFrames[i].ThroughEntry)
                 {
                     writer.AppendLine($"next = {frameField}.{number}(next);");
@@ -211,7 +211,7 @@ internal static class ManagedStateMachineEmitter
 
                 writer.Append("next = ");
                 AppendDeviceFunctionMember(writer, callFrames[i].Callee,
-                    GSharpInternalNames.SuspendingCall.NumberFramePrefix);
+                    CuriusInternalNames.SuspendingCall.NumberFramePrefix);
                 writer.AppendLine($"(ref {frameField}, next);");
             }
 
@@ -219,7 +219,7 @@ internal static class ManagedStateMachineEmitter
         }
     }
 
-    /// <summary>Writes the qualified name of a member that G# emits next to <paramref name="function"/>.</summary>
+    /// <summary>Writes the qualified name of a member that Curius emits next to <paramref name="function"/>.</summary>
     public static void AppendDeviceFunctionMember(SourceWriter writer, IMethodSymbol function, string prefix)
     {
         writer.AppendFullyQualifiedCsharpName(function.ContainingType);
@@ -248,7 +248,7 @@ internal static class ManagedStateMachineEmitter
         using (writer.WarningSuppressed(ManagedPointerWarning.Id, ManagedPointerWarning.PinnedContext, isUnsafe))
         {
             writer.AppendLine(EditorBrowsableNever);
-            var context = GSharpInternalNames.StateMachine.Context;
+            var context = CuriusInternalNames.StateMachine.Context;
             AppendDeviceStateMachineSignature(writer, isUnsafe ? $"{frameName}* {context}" : $"{frameName} {context}",
                 stateMachineName, methodSymbol, frame.CopiedParameters,
                 GeneratedMemberAccessibility.ToKeyword(accessibility), isUnsafe);
@@ -309,27 +309,27 @@ internal static class ManagedStateMachineEmitter
         Accessibility accessibility,
         bool isUnsafe)
     {
-        var context = GSharpInternalNames.StateMachine.Context;
+        var context = CuriusInternalNames.StateMachine.Context;
         var keyword = ToEntryKeyword(accessibility);
-        // ((<frame>)(__gsharp_ctx ??= new <frame>()))  or  ((<frame>[])(__gsharp_ctx ??= GC.AllocateArray<<frame>>(1,
+        // ((<frame>)(__curius_ctx ??= new <frame>()))  or  ((<frame>[])(__curius_ctx ??= GC.AllocateArray<<frame>>(1,
         // pinned: true)))[0]
         var frame = isUnsafe
             ? $"(({frameName}[])({context} ??= {PinnedArray}<{frameName}>(1, pinned: true)))[0]"
             : $"(({frameName})({context} ??= new {frameName}()))";
         using (writer.WarningSuppressed(ManagedPointerWarning.Id, ManagedPointerWarning.PinnedContext, isUnsafe))
         {
-            // <accessibility> static uint __gsharp_number_frame_<path>(ref object? __gsharp_ctx, uint next) =>
-            // <frame>.__gsharp_number_warp_paths(next);
-            var number = GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.SuspendingCall.NumberFramePrefix,
+            // <accessibility> static uint __curius_number_frame_<path>(ref object? __curius_ctx, uint next) =>
+            // <frame>.__curius_number_warp_paths(next);
+            var number = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.SuspendingCall.NumberFramePrefix,
                 methodSymbol);
             writer.AppendLine(EditorBrowsableNever);
             writer.AppendLine(
                 $"{keyword} static uint {number}(ref object? {context}, uint next) => " +
-                $"{frame}.{GSharpInternalNames.StateMachine.NumberWarpPaths}(next);");
+                $"{frame}.{CuriusInternalNames.StateMachine.NumberWarpPaths}(next);");
 
             writer.AppendLine(EditorBrowsableNever);
             AppendDeviceStateMachineSignature(writer, $"ref object? {context}",
-                GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.SuspendingCall.EnterPrefix, methodSymbol),
+                GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.SuspendingCall.EnterPrefix, methodSymbol),
                 methodSymbol, copiedParameters, keyword, isUnsafe);
             AppendEnterBody(writer, frameName, stateMachineName, methodSymbol, copiedParameters, frame, isUnsafe);
         }
@@ -338,9 +338,9 @@ internal static class ManagedStateMachineEmitter
     }
 
     // The body of the entry that runs the state machine on <frame>, after its signature:
-    //  => <state machine>(<arguments>, <frame>[, ref __gsharp_result]);
+    //  => <state machine>(<arguments>, <frame>[, ref __curius_result]);
     // or, for an unsafe frame (the array never moves; fixed only lets C# take the address of its element):
-    //  { fixed (<frame type>* __gsharp_frame = &<frame>) { return <state machine>(<arguments>, __gsharp_frame[, ...]);
+    //  { fixed (<frame type>* __curius_frame = &<frame>) { return <state machine>(<arguments>, __curius_frame[, ...]);
     // } }
     private static void AppendEnterBody(SourceWriter writer, string frameName, string stateMachineName,
         IMethodSymbol methodSymbol, ImmutableArray<IParameterSymbol> copiedParameters, string frame, bool isUnsafe)
@@ -379,9 +379,9 @@ internal static class ManagedStateMachineEmitter
     private const string PinnedArray = "global::System.GC.AllocateArray";
 
     // The pointer to the pinned frame in the entry of an unsafe frame; a local of the entry, which has no other
-    private const string EntryFramePointer = "__gsharp_frame";
+    private const string EntryFramePointer = "__curius_frame";
 
-    // <state machine>(<ref kind> <parameter>, ..., <frame>[, ref __gsharp_result]): the entry's parameters passed on as
+    // <state machine>(<ref kind> <parameter>, ..., <frame>[, ref __curius_result]): the entry's parameters passed on as
     // the state machine declares them
     private static void AppendStateMachineCall(SourceWriter writer, string stateMachineName, IMethodSymbol methodSymbol,
         ImmutableArray<IParameterSymbol> copiedParameters, string frame)
@@ -398,17 +398,17 @@ internal static class ManagedStateMachineEmitter
                     _ => ""
                 });
                 writer.Append(IsCopied(copiedParameters, p)
-                    ? $"{GSharpInternalNames.StateMachine.CopiedParameterPrefix}{p.Name}, "
+                    ? $"{CuriusInternalNames.StateMachine.CopiedParameterPrefix}{p.Name}, "
                     : $"{p.Name.ToCSharpIdentifier()}, ");
             }
 
             writer.Append(frame);
-            writer.AppendIf(!methodSymbol.ReturnsVoid, $", ref {GSharpInternalNames.SuspendingCall.Result}");
+            writer.AppendIf(!methodSymbol.ReturnsVoid, $", ref {CuriusInternalNames.SuspendingCall.Result}");
         }
     }
 
-    // <accessibility> static [unsafe] bool <name>(<parameters>, <frame parameter type> __gsharp_ctx[, ref <result>
-    // __gsharp_result]) with <frame parameter type> the frame, a pointer to an unsafe frame, or what the caller passes
+    // <accessibility> static [unsafe] bool <name>(<parameters>, <frame parameter type> __curius_ctx[, ref <result>
+    // __curius_result]) with <frame parameter type> the frame, a pointer to an unsafe frame, or what the caller passes
     // it as. Out parameters become ref: a suspended call returns before it assigns them, which C# rejects for out
     // parameters
     private static void AppendDeviceStateMachineSignature(SourceWriter writer, string frameParameter, string name,
@@ -425,12 +425,12 @@ internal static class ManagedStateMachineEmitter
             {
                 writer.Append(", ref ");
                 writer.AppendCsharpTypeName(methodSymbol.ReturnType);
-                writer.Append($" {GSharpInternalNames.SuspendingCall.Result}");
+                writer.Append($" {CuriusInternalNames.SuspendingCall.Result}");
             }
         }
     }
 
-    // <ref kind> <type> <name or __gsharp_in_name>, ... (each followed by ", "; the context parameter comes last). A
+    // <ref kind> <type> <name or __curius_in_name>, ... (each followed by ", "; the context parameter comes last). A
     // parameter that the body writes is renamed, because the frame keeps its copy under the plain name
     private static void AppendParameterList(SourceWriter writer, IMethodSymbol methodSymbol,
         ImmutableArray<IParameterSymbol> copiedParameters)
@@ -446,7 +446,7 @@ internal static class ManagedStateMachineEmitter
             });
             writer.AppendCsharpTypeName(p.Type);
             writer.Append(IsCopied(copiedParameters, p)
-                ? $" {GSharpInternalNames.StateMachine.CopiedParameterPrefix}{p.Name}, "
+                ? $" {CuriusInternalNames.StateMachine.CopiedParameterPrefix}{p.Name}, "
                 : $" {p.Name.ToCSharpIdentifier()}, ");
         }
     }
@@ -461,12 +461,12 @@ internal static class ManagedStateMachineEmitter
         }
 
         var op = isUnsafe ? "->" : ".";
-        using (writer.Scope($"if ({GSharpInternalNames.StateMachine.Context}{op}{GSharpInternalNames.StateMachine.State} == 0) {{"))
+        using (writer.Scope($"if ({CuriusInternalNames.StateMachine.Context}{op}{CuriusInternalNames.StateMachine.State} == 0) {{"))
         {
             foreach (var parameter in copiedParameters)
             {
                 writer.AppendLine(
-                    $"{GSharpInternalNames.StateMachine.Context}{op}{parameter.Name.ToCSharpIdentifier()} = {GSharpInternalNames.StateMachine.CopiedParameterPrefix}{parameter.Name};");
+                    $"{CuriusInternalNames.StateMachine.Context}{op}{parameter.Name.ToCSharpIdentifier()} = {CuriusInternalNames.StateMachine.CopiedParameterPrefix}{parameter.Name};");
             }
         }
     }
@@ -544,13 +544,13 @@ internal static class ManagedStateMachineEmitter
         {
             AppendParameterList(writer, methodSymbol, copiedParameters);
             writer.Append(isUnsafe
-                ? $"{contextName}* {GSharpInternalNames.StateMachine.Context}"
-                : $"{contextName} {GSharpInternalNames.StateMachine.Context}");
+                ? $"{contextName}* {CuriusInternalNames.StateMachine.Context}"
+                : $"{contextName} {CuriusInternalNames.StateMachine.Context}");
             if (hasAutoResult)
             {
                 writer.Append(", ref ");
                 writer.AppendCsharpTypeName(methodSymbol.ReturnType);
-                writer.Append(" " + GSharpInternalNames.ReturnValue.Buffer);
+                writer.Append(" " + CuriusInternalNames.ReturnValue.Buffer);
             }
         }
     }

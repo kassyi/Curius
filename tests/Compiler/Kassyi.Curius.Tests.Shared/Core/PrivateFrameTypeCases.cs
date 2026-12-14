@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// One run of a kernel of <see cref="PrivateFrameTypeKernels"/> on the input <c>[1, 2, 3, 4]</c> with one block of four

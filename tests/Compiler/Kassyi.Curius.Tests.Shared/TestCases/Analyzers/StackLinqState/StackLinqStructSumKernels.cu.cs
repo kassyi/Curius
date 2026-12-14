@@ -1,5 +1,5 @@
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
 public struct StackLinqMoney : IAdditionOperators<StackLinqMoney, StackLinqMoney, StackLinqMoney>,

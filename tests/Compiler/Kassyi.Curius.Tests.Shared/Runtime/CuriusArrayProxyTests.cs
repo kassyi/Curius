@@ -1,13 +1,13 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// The ways to build the array argument of a <c>Launch{Kernel}Ptr</c> launcher: each carries the length the kernel sees,
@@ -15,29 +15,29 @@ namespace Kassyi.GSharp.Tests.Shared.Runtime;
 /// </summary>
 [Category(TestCategory.Runtime)]
 [TestTarget(ExecutionTarget.CpuExecution)]
-public class GSharpArrayProxyTests
+public class CuriusArrayProxyTests
 {
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Constructor_KeepsTheAddressAndTheLength()
     {
-        var proxy = new GSharpArrayProxy(new IntPtr(0x1000), 8);
+        var proxy = new CuriusArrayProxy(new IntPtr(0x1000), 8);
 
         Assert.Equal(new IntPtr(0x1000), proxy.Data);
         Assert.Equal(8, proxy.Length);
         Assert.Equal(0, proxy.Flags);
     }
 
-    // A Memory<T>? kernel argument goes to the device as System_Nullable<GSharpArray<T>> (bool HasValue, then the array
-    // at byte 8, 24 bytes): the launchers pass a Nullable<GSharpArrayProxy> as it is, so its layout must be that one
+    // A Memory<T>? kernel argument goes to the device as System_Nullable<CuriusArray<T>> (bool HasValue, then the array
+    // at byte 8, 24 bytes): the launchers pass a Nullable<CuriusArrayProxy> as it is, so its layout must be that one
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public unsafe void NullableProxy_HasTheLayoutOfTheDeviceNullable()
     {
-        GSharpArrayProxy? value = new GSharpArrayProxy(new IntPtr(0x1000), 3);
+        CuriusArrayProxy? value = new CuriusArrayProxy(new IntPtr(0x1000), 3);
         byte* bytes = (byte*)&value;
 
-        Assert.Equal(24, sizeof(GSharpArrayProxy?));
+        Assert.Equal(24, sizeof(CuriusArrayProxy?));
         Assert.Equal(1, bytes[0]);
         Assert.Equal(new IntPtr(0x1000), *(IntPtr*)(bytes + 8));
         Assert.Equal(3, *(int*)(bytes + 16));
@@ -47,14 +47,14 @@ public class GSharpArrayProxyTests
     [Scenario(TestScenario.Boundary)]
     public void Constructor_ANullArrayOfNoElementsIsTheDefault()
     {
-        Assert.Equal(default, new GSharpArrayProxy(IntPtr.Zero, 0));
+        Assert.Equal(default, new CuriusArrayProxy(IntPtr.Zero, 0));
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Constructor_RejectsANegativeLength()
     {
-        var error = Assert.Throws<ArgumentOutOfRangeException>(() => new GSharpArrayProxy(new IntPtr(0x1000), -1));
+        var error = Assert.Throws<ArgumentOutOfRangeException>(() => new CuriusArrayProxy(new IntPtr(0x1000), -1));
         Assert.Equal("length", error.ParamName);
     }
 
@@ -62,7 +62,7 @@ public class GSharpArrayProxyTests
     [Scenario(TestScenario.SadPath)]
     public void Constructor_RejectsANullArrayWithElements()
     {
-        var error = Assert.Throws<ArgumentException>(() => new GSharpArrayProxy(IntPtr.Zero, 3));
+        var error = Assert.Throws<ArgumentException>(() => new CuriusArrayProxy(IntPtr.Zero, 3));
         Assert.Equal("length", error.ParamName);
     }
 
@@ -75,7 +75,7 @@ public class GSharpArrayProxyTests
 
         var proxy = buffer.ToProxy();
 
-        Assert.Equal(GSharpArrayProxy.EmptyArrayData, proxy.Data);
+        Assert.Equal(CuriusArrayProxy.EmptyArrayData, proxy.Data);
         Assert.Equal(0, proxy.Length);
     }
 
@@ -95,7 +95,7 @@ public class GSharpArrayProxyTests
     {
         GpuBuffer<int>? buffer = null;
 
-        GSharpArrayProxy proxy = buffer;
+        CuriusArrayProxy proxy = buffer;
 
         Assert.Equal(default, proxy);
     }
@@ -105,7 +105,7 @@ public class GSharpArrayProxyTests
     public void IntPtr_DoesNotConvertToAProxy()
     {
         var (_, tree, _) = RoslynTestUtility.GetTestCaseContext("Runtime/ArrayProxyConversionCases.cs");
-        var runtime = MetadataReference.CreateFromFile(typeof(GSharpArrayProxy).Assembly.Location);
+        var runtime = MetadataReference.CreateFromFile(typeof(CuriusArrayProxy).Assembly.Location);
         var compilation = CSharpCompilation.Create(
             "ArrayProxyConversionCases",
             [tree],
@@ -129,9 +129,9 @@ public class GSharpArrayProxyTests
     [InlineData(0x1000L, 8)]
     public void ThrowIfInvalid_ProxyOfAnArrayOrNoArray_DoesNotThrow(long data, int length)
     {
-        var proxy = new GSharpArrayProxy { Data = new IntPtr(data), Length = length };
+        var proxy = new CuriusArrayProxy { Data = new IntPtr(data), Length = length };
 
-        Assert.Null(Record.Exception(() => GSharpArrayProxy.ThrowIfInvalid(proxy, "values")));
+        Assert.Null(Record.Exception(() => CuriusArrayProxy.ThrowIfInvalid(proxy, "values")));
     }
 
     [Theory]
@@ -141,9 +141,9 @@ public class GSharpArrayProxyTests
     [InlineData(0x1000L, int.MinValue)]
     public void ThrowIfInvalid_NegativeLength_ThrowsWithTheNameAndTheLength(long data, int length)
     {
-        var proxy = new GSharpArrayProxy { Data = new IntPtr(data), Length = length };
+        var proxy = new CuriusArrayProxy { Data = new IntPtr(data), Length = length };
 
-        var error = Assert.Throws<ArgumentOutOfRangeException>(() => GSharpArrayProxy.ThrowIfInvalid(proxy, "values"));
+        var error = Assert.Throws<ArgumentOutOfRangeException>(() => CuriusArrayProxy.ThrowIfInvalid(proxy, "values"));
         Assert.Equal("values", error.ParamName);
         Assert.Equal(length, error.ActualValue);
         Assert.StartsWith("The array length must not be negative.", error.Message, StringComparison.Ordinal);
@@ -153,9 +153,9 @@ public class GSharpArrayProxyTests
     [Scenario(TestScenario.SadPath)]
     public void ThrowIfInvalid_NoDataAndALength_ThrowsWithTheName()
     {
-        var proxy = new GSharpArrayProxy { Data = IntPtr.Zero, Length = 3 };
+        var proxy = new CuriusArrayProxy { Data = IntPtr.Zero, Length = 3 };
 
-        var error = Assert.Throws<ArgumentException>(() => GSharpArrayProxy.ThrowIfInvalid(proxy, "extra"));
+        var error = Assert.Throws<ArgumentException>(() => CuriusArrayProxy.ThrowIfInvalid(proxy, "extra"));
         Assert.IsNotType<ArgumentOutOfRangeException>(error);
         Assert.Equal("extra", error.ParamName);
         Assert.StartsWith(

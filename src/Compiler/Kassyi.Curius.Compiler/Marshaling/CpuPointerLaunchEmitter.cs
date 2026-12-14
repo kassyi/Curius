@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Targets;
+using Kassyi.Curius.Compiler.Targets;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Emits the CPU <c>Launch{Kernel}Ptr</c> launcher, which has the signature of the CUDA one
@@ -9,15 +9,15 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// </summary>
 internal static class CpuPointerLaunchEmitter
 {
-    private const string FunctionHandle = GSharpInternalNames.Launcher.FunctionHandle;
+    private const string FunctionHandle = CuriusInternalNames.Launcher.FunctionHandle;
     private const string ModulePath = CpuHostLaunchEmitter.ModulePathExpression;
     private const string CpuKernelLoader = HostTypeNames.CpuKernelLoader;
 
     // <checks of the proxies>; <launch check>; <auto result>; <C# execution: ThrowIfCSharp>;
     // CpuKernelLoader.ThrowIfManagedForPointer(<dll path>, <pointer launcher>, <launcher>);
-    // <function pointer> __gsharp_hfunc =
+    // <function pointer> __curius_hfunc =
     //     (<function pointer>)CpuKernelLoader.LoadAotKernelPtr(<export>, <dll path>[, <error sites>]);
-    // [fixed (<result>* p = <auto result>)] { <nullable proxies>; __gsharp_hfunc(...); <error check> }
+    // [fixed (<result>* p = <auto result>)] { <nullable proxies>; __curius_hfunc(...); <error check> }
     /// <summary>Emits the CPU pointer launcher of <paramref name="kernel"/>.</summary>
     public static void Write(SourceWriter writer, in KernelEmission kernel, Accessibility accessibility,
         in TargetLimits targetLimits)
@@ -39,7 +39,7 @@ internal static class CpuPointerLaunchEmitter
         }
     }
 
-    // CpuKernelLoader.ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, "<pointer launcher>", "<launcher>");
+    // CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "<pointer launcher>", "<launcher>");
     private static void WriteManagedExecutionCheck(SourceWriter writer, in CpuPointerLaunchPlan plan)
     {
         var pointerLauncher = SymbolDisplay.FormatLiteral(plan.PointerLauncherName, quote: true);
@@ -48,7 +48,7 @@ internal static class CpuPointerLaunchEmitter
             $"{CpuKernelLoader}.ThrowIfManagedForPointer({ModulePath}, {pointerLauncher}, {launcher});");
     }
 
-    // <function pointer> __gsharp_hfunc =
+    // <function pointer> __curius_hfunc =
     //     (<function pointer>)CpuKernelLoader.LoadAotKernelPtr("<export>", <dll path>[, <error sites>]);
     // [WHY] The type is written out rather than var: a user type named var would take the declaration
     private static void WriteFunctionPointer(SourceWriter writer, in KernelEmission kernel,
@@ -106,7 +106,7 @@ internal static class CpuPointerLaunchEmitter
         AutoResultEmitter.WriteReturn(writer, kernel);
     }
 
-    // [fixed (<result>* p___gsharp_auto_result = <auto result or its shadow>)] { <nullable proxies>; <call> }
+    // [fixed (<result>* p___curius_auto_result = <auto result or its shadow>)] { <nullable proxies>; <call> }
     // [WHY] Only the auto result is a managed array; every other argument is the caller's address or value
     private static void WritePinnedCall(SourceWriter writer, in KernelHostModel kernel,
         in CpuNativeArgumentPlan arguments)

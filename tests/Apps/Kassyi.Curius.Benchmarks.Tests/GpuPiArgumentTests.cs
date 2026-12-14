@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.Tests;
+namespace Kassyi.Curius.Benchmarks.Tests;
 
 // The arguments of the gpu-pi command (Program.TryParseGpuPiArgs)
 [Category(TestCategory.Unit)]

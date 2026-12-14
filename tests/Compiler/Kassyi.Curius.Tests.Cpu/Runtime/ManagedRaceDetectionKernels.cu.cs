@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Threading;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>An element with one volatile field, which the detector does not check.</summary>
 public struct RaceVolatileCell
@@ -356,9 +356,9 @@ public static partial class ManagedRaceDetectionKernels
     public static unsafe void HeapReuseKernel(int[] output)
     {
         int t = ThreadIndex.X;
-#pragma warning disable GSH0029 // The block is freed below
+#pragma warning disable CURI0029 // The block is freed below
         int* block = (int*)Gpu.Unsafe.Malloc(16);
-#pragma warning restore GSH0029
+#pragma warning restore CURI0029
         block[0] = t;
         output[t] = block[0];
         Gpu.Unsafe.Free(block);

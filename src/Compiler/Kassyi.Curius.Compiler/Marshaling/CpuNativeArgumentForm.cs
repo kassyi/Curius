@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>How the CPU launcher writes one kernel parameter in the call of the native launcher.</summary>
 internal enum CpuNativeArgumentForm
@@ -8,22 +8,22 @@ internal enum CpuNativeArgumentForm
 
     /// <summary>
     /// A proxy built from the pinned data and the length:
-    /// <c>new GSharpArrayProxy { Data = (IntPtr)__gsharp_p_&lt;n&gt;, Length = &lt;length&gt; }</c>.
+    /// <c>new CuriusArrayProxy { Data = (IntPtr)__curius_p_&lt;n&gt;, Length = &lt;length&gt; }</c>.
     /// </summary>
     ArrayProxy,
 
     /// <summary>
-    /// The address of the nullable proxy declared before the call: <c>&amp;__gsharp_nullable_&lt;n&gt;</c>.
+    /// The address of the nullable proxy declared before the call: <c>&amp;__curius_nullable_&lt;n&gt;</c>.
     /// </summary>
     NullableProxyAddress,
 
     /// <summary>
     /// The address of the slot of a <c>ref</c> / <c>out</c> array that the kernel may assign, which the launcher reads
-    /// back after the call: <c>&amp;__gsharp_slot_&lt;n&gt;</c> (<see cref="ArrayReferenceWriteBack"/>).
+    /// back after the call: <c>&amp;__curius_slot_&lt;n&gt;</c> (<see cref="ArrayReferenceWriteBack"/>).
     /// </summary>
     SlotAddress,
 
-    /// <summary>The address of the native shadow struct: <c>&amp;__gsharp_native_&lt;n&gt;</c>.</summary>
+    /// <summary>The address of the native shadow struct: <c>&amp;__curius_native_&lt;n&gt;</c>.</summary>
     ShadowAddress,
 
     /// <summary>The pointer of the <c>fixed</c> statement that pins a <c>ref</c> / <c>out</c> parameter.</summary>
@@ -34,7 +34,7 @@ internal enum CpuNativeArgumentForm
 
     /// <summary>
     /// A copy of the caller's proxy without its reserved flags:
-    /// <c>new GSharpArrayProxy { Data = &lt;name&gt;.Data, Length = &lt;name&gt;.Length }</c>.
+    /// <c>new CuriusArrayProxy { Data = &lt;name&gt;.Data, Length = &lt;name&gt;.Length }</c>.
     /// </summary>
     ProxyCopy,
 

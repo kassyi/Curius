@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.NativeApi.NativeApiYamlValues;
+using static Kassyi.Curius.Compiler.NativeApi.NativeApiYamlValues;
 
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Maps a YAML native API definition onto <see cref="NativeApiDefinition"/> and validates its schema.
@@ -14,7 +14,7 @@ namespace Kassyi.GSharp.Compiler.NativeApi;
 /// <c>libraryName</c> nor <c>moduleName</c>) can also declare a generic method and a nested class:</para>
 /// <code>
 /// - name: CopyAsync
-///   nativeName: __gsharp_cp_async
+///   nativeName: __curius_cp_async
 ///   className: Gpu.Unsafe          # dotted path: a static class nested in Gpu
 ///   typeParameters:
 ///     - name: T
@@ -28,8 +28,8 @@ namespace Kassyi.GSharp.Compiler.NativeApi;
 /// escaped <c>summary</c> and <c>description</c> keys) and, for a nested class, in the top-level <c>classes</c> list.
 /// <c>isUnsafe: true</c> declares an intrinsic <c>unsafe</c>; one that returns a pointer throws through
 /// <c>GpuOnlyException.Throw&lt;nint&gt;().ToPointer()</c>.</para>
-/// <para><c>managed: ManagedAtomics.Add</c> names the member of <c>Kassyi.GSharp.Core</c> that runs an intrinsic on the
-/// managed CPU path: the stub forwards its arguments to it (<c>=&gt; Kassyi.GSharp.Core.ManagedAtomics.Add(ref address, val);</c>)
+/// <para><c>managed: ManagedAtomics.Add</c> names the member of <c>Kassyi.Curius.Core</c> that runs an intrinsic on the
+/// managed CPU path: the stub forwards its arguments to it (<c>=&gt; Kassyi.Curius.Core.ManagedAtomics.Add(ref address, val);</c>)
 /// instead of throwing.</para>
 /// <code>
 /// classes:

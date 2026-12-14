@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0002: a string argument that the device cannot make. A constant, a constant interpolation, nameof and a conditional
+// CURI0002: a string argument that the device cannot make. A constant, a constant interpolation, nameof and a conditional
 // of constants are device strings.
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class DeviceStringValueKernels

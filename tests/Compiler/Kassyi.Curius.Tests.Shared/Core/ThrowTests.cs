@@ -3,10 +3,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// <c>throw</c> in device code ends the launch with an exception of the same type, on the managed and native paths and
@@ -35,7 +35,7 @@ public class ThrowTests
         Action<int[], int> Launch,
         bool CompareMessage = true);
 
-#pragma warning disable GSH0031 // The kernel body run as plain C# is the oracle
+#pragma warning disable CURI0031 // The kernel body run as plain C# is the oracle
     private static readonly Dictionary<string, ThrowCase> s_forms = new()
     {
         ["Literal"] = new("LiteralKernel", ThrowKernels.LiteralKernel, (o, f) => ThrowKernels.LaunchLiteralKernel(o, f)),
@@ -100,7 +100,7 @@ public class ThrowTests
             },
             (o, f) => ThrowKernels.LaunchSuspendingKernel(o, f))
     };
-#pragma warning restore GSH0031
+#pragma warning restore CURI0031
 
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
@@ -215,14 +215,14 @@ public class ThrowTests
     [InlineData("UsingLoop")]
     public void Using_ThrowInTheBody_DisposesAsCSharpDoes(string form)
     {
-#pragma warning disable GSH0031 // The kernel body run as plain C# is the oracle
+#pragma warning disable CURI0031 // The kernel body run as plain C# is the oracle
         Action<int[], int[], int> oracle = form switch
         {
             "UsingBody" => ThrowKernels.UsingBodyKernel,
             "UsingNested" => ThrowKernels.UsingNestedKernel,
             _ => ThrowKernels.UsingLoopKernel
         };
-#pragma warning restore GSH0031
+#pragma warning restore CURI0031
         Action<int[], int[], int> launch = form switch
         {
             "UsingBody" => (l, o, f) => ThrowKernels.LaunchUsingBodyKernel(l, o, f),
@@ -237,11 +237,11 @@ public class ThrowTests
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void Using_ThrowInACallee_DisposesAsCSharpDoes() =>
-#pragma warning disable GSH0031 // The kernel body run as plain C# is the oracle
+#pragma warning disable CURI0031 // The kernel body run as plain C# is the oracle
         AssertUsing("UsingCallee", ThrowKernels.UsingCalleeKernel,
             (l, o, f) => ThrowKernels.LaunchUsingCalleeKernel(l, o, f),
             DiffPaths.Available.Where(p => (p.Path & CpuPaths) != 0).ToArray());
-#pragma warning restore GSH0031
+#pragma warning restore CURI0031
 
     private static void AssertUsing(string form, Action<int[], int[], int> oracle, Action<int[], int[], int> launch,
         DiffPathRunner[] selected)
@@ -344,7 +344,7 @@ public class ThrowTests
     }
 
     private static string ReadKernelLine(int line) =>
-        File.ReadLines(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "Core", KernelFile))
+        File.ReadLines(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Core", KernelFile))
             .ElementAt(line - 1);
 
     // The message names the file and the line of a throw: a kernel's statement, or the throw of a device function

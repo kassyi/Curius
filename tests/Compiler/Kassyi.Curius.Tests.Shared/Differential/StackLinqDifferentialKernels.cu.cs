@@ -1,9 +1,9 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential matrix kernels for <c>StackLinq</c> (<c>Kassyi.ZeroAlloc.Linq</c>) fused and unfused device pipelines.

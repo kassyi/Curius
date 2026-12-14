@@ -2,7 +2,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Threading;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// The managed CPU path of the <c>Gpu.Atomic*</c> and <c>Gpu.ReductionAdd</c> intrinsics (#728). The stubs generated
@@ -104,7 +104,7 @@ internal static class ManagedAtomics
         return ref address;
     }
 
-    // A compare-and-swap loop, as __gsharp_atomic_update / __gsharp_atomic_min / __gsharp_atomic_max of the prelude
+    // A compare-and-swap loop, as __curius_atomic_update / __curius_atomic_min / __curius_atomic_max of the prelude
     private static T Update<T>(ref T address, T val, Func<T, T, T> update) where T : unmanaged, IBinaryInteger<T>
     {
         var old = address;

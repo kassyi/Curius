@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// The body of a kernel or device function for the CPU stack models (<see cref="AstLoweringPipeline.LowerForStack"/>):
@@ -15,7 +15,7 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// machine: the same calls, region numbers and places. Its locals are declared where every use sees them, with their
 /// types written out and a value (<see cref="StackBodyLocals"/>), so that the body can be written as it is.
 /// </remarks>
-/// <param name="Body">The body, with the region calls of the stack form (<c>__gsharp_stack_warp_*</c>).</param>
+/// <param name="Body">The body, with the region calls of the stack form (<c>__curius_stack_warp_*</c>).</param>
 /// <param name="RegionCount">
 /// The reconvergence regions of <paramref name="Body"/>, numbered from 0; 0 when the method does not reach
 /// <c>Warp.ActiveMask()</c>.

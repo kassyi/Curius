@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// A <c>new SharedMemory&lt;T&gt;(n)</c> that is not the initializer of a local (<c>return new ...</c>, an expression
 /// body, an argument, an operand of <c>?:</c>) cannot be written in place: CUDA declares the region with a statement
 /// (<c>__shared__ T name[n];</c>), and a braced allocation is no operand of <c>?:</c> or of a call. The statement
-/// prelude declares it before the statement, as <c>__gsharp_smem_&lt;n&gt;</c>, and the creation is written as that
+/// prelude declares it before the statement, as <c>__curius_smem_&lt;n&gt;</c>, and the creation is written as that
 /// name.
 /// </summary>
 /// <remarks>
@@ -14,9 +14,9 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 internal static class SharedMemoryCreationLift
 {
     // Only this helper spells the names
-    private const string NamePrefix = "__gsharp_smem_";
+    private const string NamePrefix = "__curius_smem_";
 
-    /// <summary>The GSH0003 text for a creation that no statement can declare.</summary>
+    /// <summary>The CURI0003 text for a creation that no statement can declare.</summary>
     public const string NoStatement = "shared memory creation outside a statement that can declare its memory";
 
     /// <summary>

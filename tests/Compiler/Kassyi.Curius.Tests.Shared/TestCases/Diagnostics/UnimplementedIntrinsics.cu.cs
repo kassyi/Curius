@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace UnimplementedIntrinsicsTest
 {
     public static partial class Kernels
     {
         // mbarrier, WMMA and the shared window address are declared unsupported on the CPU dialect (ptx_intrinsics.yml,
-        // wmma_intrinsics.yml): each call is a GSH0054 warning there and a runtime failure, and nothing on CUDA
+        // wmma_intrinsics.yml): each call is a CURI0054 warning there and a runtime failure, and nothing on CUDA
         [GpuDeviceFunction]
         public static void ArriveAndWait(ref ulong barrier)
         {

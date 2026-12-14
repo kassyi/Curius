@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
+using Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 internal sealed partial class ManagedExecutionRewriter
 {
@@ -97,7 +97,7 @@ internal sealed partial class ManagedExecutionRewriter
             : node;
 
     // Gpu.SyncGrid(body) in a stack body becomes:
-    // { <statement 1> ManagedGpuContext.__gsharp_stack_grid_barrier(); <statement 2> ... }
+    // { <statement 1> ManagedGpuContext.__curius_stack_grid_barrier(); <statement 2> ... }
     private StatementSyntax ExpandSyncGridBody(ExpressionStatementSyntax node)
     {
         var annotated = BindCopiesToSource(node);
@@ -118,8 +118,8 @@ internal sealed partial class ManagedExecutionRewriter
     // if (<six indices are 0>) <body>
     // and, when the body has a return (not one of a lambda or local function of the body), which leaves the body as in
     // C# (#693):
-    // { if (<six indices are 0>) <body with each return as goto __gsharp_st_end_<n>;> __gsharp_st_end_<n>: ; }
-    // A body that is not a lambda (a method group) stays a call of the implementation in Kassyi.GSharp.Core, which
+    // { if (<six indices are 0>) <body with each return as goto __curius_st_end_<n>;> __curius_st_end_<n>: ; }
+    // A body that is not a lambda (a method group) stays a call of the implementation in Kassyi.Curius.Core, which
     // checks the same condition
     private StatementSyntax? RewriteSingleThread(InvocationExpressionSyntax invocation, HashSet<string> namesInScope)
     {
@@ -130,7 +130,7 @@ internal sealed partial class ManagedExecutionRewriter
         }
 
         string? endLabel = SyncGridBody.ContainsBodyReturn(lambda.Body)
-            ? $"{GSharpInternalNames.Lowering.SingleThreadEndLabelPrefix}{_nextSingleThreadId++}"
+            ? $"{CuriusInternalNames.Lowering.SingleThreadEndLabelPrefix}{_nextSingleThreadId++}"
             : null;
         var outerLabel = _singleThreadEndLabel;
         var outerDepth = _singleThreadDepth;
@@ -160,12 +160,12 @@ internal sealed partial class ManagedExecutionRewriter
 
     // Gpu.GridStrideLoop([ref ctx,] count, body) becomes:
     // {
-    //     uint __gsharp_gsl_n_<n> = ManagedGpuContext.GridStrideCount(<count>);
-    //     uint __gsharp_gsl_s_<n> = ManagedGpuContext.GridStrideStep();
-    //     for (uint __gsharp_gsl_<n> = ManagedGpuContext.GridStrideStart(); __gsharp_gsl_<n> < __gsharp_gsl_n_<n>;
-    //          __gsharp_gsl_<n> += __gsharp_gsl_s_<n>)
+    //     uint __curius_gsl_n_<n> = ManagedGpuContext.GridStrideCount(<count>);
+    //     uint __curius_gsl_s_<n> = ManagedGpuContext.GridStrideStep();
+    //     for (uint __curius_gsl_<n> = ManagedGpuContext.GridStrideStart(); __curius_gsl_<n> < __curius_gsl_n_<n>;
+    //          __curius_gsl_<n> += __curius_gsl_s_<n>)
     //     {
-    //         int __gsharp_unroll_<n> = (int)__gsharp_gsl_<n>;
+    //         int __curius_unroll_<n> = (int)__curius_gsl_<n>;
     //         <body>
     //     }
     // }
@@ -186,9 +186,9 @@ internal sealed partial class ManagedExecutionRewriter
         var number = _nextUnrollId;
         var names = new GridStrideNames(
             NextLoopVariableName(),
-            $"{GSharpInternalNames.Lowering.GridStrideIndexPrefix}{number}",
-            $"{GSharpInternalNames.Lowering.GridStrideCountPrefix}{number}",
-            $"{GSharpInternalNames.Lowering.GridStrideStepPrefix}{number}"
+            $"{CuriusInternalNames.Lowering.GridStrideIndexPrefix}{number}",
+            $"{CuriusInternalNames.Lowering.GridStrideCountPrefix}{number}",
+            $"{CuriusInternalNames.Lowering.GridStrideStepPrefix}{number}"
         );
         // Visit the count so that context accesses in it are rewritten like the rest of the body
         var countExpr = Visit(countArg) as ExpressionSyntax ?? countArg;
@@ -280,10 +280,10 @@ internal sealed partial class ManagedExecutionRewriter
             )
         );
 
-    // The names of every local that G# declares start with it; a user name cannot (GSH0055)
-    private const string InternalNamePrefix = "__gsharp_";
+    // The names of every local that Curius declares start with it; a user name cannot (CURI0055)
+    private const string InternalNamePrefix = "__curius_";
 
-    // var __gsharp_<name> = <value>, a temporary that lowering declared, becomes <type> __gsharp_<name> = <value>: the
+    // var __curius_<name> = <value>, a temporary that lowering declared, becomes <type> __curius_<name> = <value>: the
     // body is emitted into the user's namespace, where a type named var would capture var
     public override SyntaxNode? VisitVariableDeclaration(VariableDeclarationSyntax node)
     {
@@ -317,7 +317,7 @@ internal sealed partial class ManagedExecutionRewriter
         _ => null
     };
 
-    // using (<variable>) <body> becomes using (<type> __gsharp_using_resource_<n> = <variable>) <body>: the hidden
+    // using (<variable>) <body> becomes using (<type> __curius_using_resource_<n> = <variable>) <body>: the hidden
     // variable of the C# specification written out, as the C++ output does (UsingTranspiler). C# disposes the copy
     // either way, and the declaration form keeps the copied body from raising CS0728 a second time, in the generated
     // file, for an assignment to the variable that the user's source already reports
@@ -330,7 +330,7 @@ internal sealed partial class ManagedExecutionRewriter
             return rewritten;
         }
 
-        var name = GSharpInternalNames.Using.ResourcePrefix + _nextUsingResourceId++;
+        var name = CuriusInternalNames.Using.ResourcePrefix + _nextUsingResourceId++;
         var type = semanticModel.GetTypeSymbol(node.Expression ?? variable) ??
             throw new InvalidOperationException(
                 $"The resource of 'using ({variable.Identifier.ValueText})' has no type.");
@@ -345,8 +345,8 @@ internal sealed partial class ManagedExecutionRewriter
         SyntaxFactory.LocalDeclarationStatement(DeclareVariable(type, name, value));
 
     // Gpu.ForUnroll([ref ctx,] start, count, body) becomes:
-    // for (int __gsharp_unroll_<n> = <start>; __gsharp_unroll_<n> < unchecked(<start> + <count>);
-    //      __gsharp_unroll_<n>++) <body>
+    // for (int __curius_unroll_<n> = <start>; __curius_unroll_<n> < unchecked(<start> + <count>);
+    //      __curius_unroll_<n>++) <body>
     // The loop variable has a name of its own, so that it never meets a local that the lambda parameter is named like.
     // The sum is unchecked, as in the C# method and in the C++ loop: a sum beyond int.MaxValue wraps around and the
     // loop runs no iteration, where a constant sum would not compile
@@ -403,7 +403,7 @@ internal sealed partial class ManagedExecutionRewriter
 
     // The numbers continue from the loops that PreLoweringExpander made, so that every loop variable of the kernel
     // differs
-    private string NextLoopVariableName() => $"{GSharpInternalNames.Lowering.UnrollIndexPrefix}{_nextUnrollId++}";
+    private string NextLoopVariableName() => $"{CuriusInternalNames.Lowering.UnrollIndexPrefix}{_nextUnrollId++}";
 
     private static bool TryGetLoopMacroBody(
         SeparatedSyntaxList<ArgumentSyntax> arguments,
@@ -500,12 +500,12 @@ internal sealed partial class ManagedExecutionRewriter
 
         var statements = ImmutableArray.CreateBuilder<StatementSyntax>(3);
 
-        // { [__gsharp_auto_result = <value>;] __gsharp_ctx.__gsharp_state = -1; return; }
+        // { [__curius_auto_result = <value>;] __curius_ctx.__curius_state = -1; return; }
         if (node.Expression != null)
         {
             statements.Add(
                 CreateAssignment(
-                    SyntaxFactory.IdentifierName(GSharpInternalNames.ReturnValue.Buffer),
+                    SyntaxFactory.IdentifierName(CuriusInternalNames.ReturnValue.Buffer),
                     Visit(node.Expression) as ExpressionSyntax ?? node.Expression
                 )
             );
@@ -528,13 +528,13 @@ internal sealed partial class ManagedExecutionRewriter
                 .WithTriviaFrom(node);
         }
 
-        // { [__gsharp_result = <value>;] __gsharp_ctx.__gsharp_state = 0; return true; }
+        // { [__curius_result = <value>;] __curius_ctx.__curius_state = 0; return true; }
         var statements = ImmutableArray.CreateBuilder<StatementSyntax>(3);
         if (node.Expression != null)
         {
             statements.Add(
                 CreateAssignment(
-                    SyntaxFactory.IdentifierName(GSharpInternalNames.SuspendingCall.Result),
+                    SyntaxFactory.IdentifierName(CuriusInternalNames.SuspendingCall.Result),
                     Visit(node.Expression) as ExpressionSyntax ?? node.Expression
                 )
             );
@@ -553,13 +553,13 @@ internal sealed partial class ManagedExecutionRewriter
             SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression, target, value)
         );
 
-    // __gsharp_ctx->__gsharp_state = <state>;
+    // __curius_ctx->__curius_state = <state>;
     private ExpressionStatementSyntax CreateContextStateAssignment(int state) =>
         CreateAssignment(
             SyntaxFactory.MemberAccessExpression(
                 _isUnsafe ? SyntaxKind.PointerMemberAccessExpression : SyntaxKind.SimpleMemberAccessExpression,
-                SyntaxFactory.IdentifierName(GSharpInternalNames.StateMachine.Context),
-                SyntaxFactory.IdentifierName(GSharpInternalNames.StateMachine.State)
+                SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context),
+                SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.State)
             ),
             SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(state))
         );

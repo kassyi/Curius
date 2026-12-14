@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// The call of a delegate. <c>f(x)</c> and <c>f.Invoke(x)</c> are one operation: Roslyn binds both to the

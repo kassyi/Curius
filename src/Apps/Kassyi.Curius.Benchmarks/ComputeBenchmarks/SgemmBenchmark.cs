@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 public class SgemmBenchmark : IComputeBenchmark
 {
@@ -8,7 +8,7 @@ public class SgemmBenchmark : IComputeBenchmark
     private float[] _a = [];
     private float[] _b = [];
     private float[] _cCpu = [];
-    private float[] _cGsharp = [];
+    private float[] _cCurius = [];
     private float[] _cNative = [];
 
     public string Name => "SGEMM (512x512)";
@@ -18,7 +18,7 @@ public class SgemmBenchmark : IComputeBenchmark
         _a = new float[N * N];
         _b = new float[N * N];
         _cCpu = new float[N * N];
-        _cGsharp = new float[N * N];
+        _cCurius = new float[N * N];
         _cNative = new float[N * N];
 
         var rand = new Random(42);
@@ -46,7 +46,7 @@ public class SgemmBenchmark : IComputeBenchmark
         }
     }
 
-    public void RunGSharp()
+    public void RunCurius()
     {
         uint gridDimX = (N + TileSize - 1) / TileSize;
         uint gridDimY = (N + TileSize - 1) / TileSize;
@@ -54,7 +54,7 @@ public class SgemmBenchmark : IComputeBenchmark
         uint blockDimY = TileSize;
 
         SgemmKernels.LaunchSgemmKernel(
-            _a, _b, _cGsharp, N,
+            _a, _b, _cCurius, N,
             gridDimX: gridDimX, gridDimY: gridDimY, blockDimX: blockDimX, blockDimY: blockDimY);
     }
 
@@ -74,9 +74,9 @@ public class SgemmBenchmark : IComputeBenchmark
     {
         for (var i = 0; i < N * N; i++)
         {
-            if (Math.Abs(_cCpu[i] - _cGsharp[i]) > 1e-2f)
+            if (Math.Abs(_cCpu[i] - _cCurius[i]) > 1e-2f)
             {
-                throw new Exception($"Mismatch at index {i}: CPU={_cCpu[i]}, G#={_cGsharp[i]}");
+                throw new Exception($"Mismatch at index {i}: CPU={_cCpu[i]}, Curius={_cCurius[i]}");
             }
 
             if (Math.Abs(_cCpu[i] - _cNative[i]) > 1e-2f)
@@ -88,5 +88,5 @@ public class SgemmBenchmark : IComputeBenchmark
 
     public IntPtr GetNativeFunction() => NativeKernelInvoker.FunctionSgemm;
     public string NativeKernelName => "SgemmKernel_Native";
-    public string GSharpKernelName => "__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__SgemmKernels__SgemmKernel";
+    public string CuriusKernelName => "__curius_k_Kassyi__Curius__Benchmarks__ComputeBenchmarks__SgemmKernels__SgemmKernel";
 }

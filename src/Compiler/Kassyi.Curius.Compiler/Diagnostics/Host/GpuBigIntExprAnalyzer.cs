@@ -1,9 +1,9 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
-/// Roslyn analyzer that reports <see cref="GSharpDiagnostics.GpuBigIntExprDirectAssignment"/> (GSH0005) when a
+/// Roslyn analyzer that reports <see cref="CuriusDiagnostics.GpuBigIntExprDirectAssignment"/> (CURI0005) when a
 /// <c>GpuBigIntExpr</c> local is discarded without being evaluated or disposed, or when a <c>GpuBigIntExpr</c> is
 /// assigned directly to a non-local target such as a field.
 /// </summary>
@@ -11,7 +11,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
 public class GpuBigIntExprAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.GpuBigIntExprDirectAssignment);
+        ImmutableArray.Create(CuriusDiagnostics.GpuBigIntExprDirectAssignment);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -123,7 +123,7 @@ public class GpuBigIntExprAnalyzer : DiagnosticAnalyzer
             assignment.Target is not IParameterReferenceOperation { Parameter.RefKind: RefKind.Out or RefKind.Ref })
         {
             context.ReportDiagnostic(Diagnostic.Create(
-                GSharpDiagnostics.GpuBigIntExprDirectAssignment,
+                CuriusDiagnostics.GpuBigIntExprDirectAssignment,
                 assignment.Syntax.GetLocation(),
                 GetAssignmentTargetName(assignment.Target)));
         }

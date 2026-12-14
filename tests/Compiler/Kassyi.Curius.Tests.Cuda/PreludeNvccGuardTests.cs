@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Tasks;
-using Kassyi.GSharp.Tests.Shared.Tasks;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Tasks;
+using Kassyi.Curius.Tests.Shared.Tasks;
 using Microsoft.Build.Utilities;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// Compiles the guard at the start of the generated CUDA prelude through <see cref="CompileCudaToFatbinTask"/> with
@@ -12,7 +12,7 @@ namespace Kassyi.GSharp.Tests.Cuda;
 /// (or a compiler that does not define the macro) produces.
 /// </summary>
 /// <remarks>
-/// [WHY] Sequential: the other tests of the compile tasks set and clear <c>GSHARP_TEST_NO_CUDA</c>, which would make
+/// [WHY] Sequential: the other tests of the compile tasks set and clear <c>CURIUS_TEST_NO_CUDA</c>, which would make
 /// this compilation skip. The thresholds 12 and 13 are written out on purpose: derived from
 /// <c>NvccMinimum.MajorRelease</c>, a lowered constant would move the test with it and survive.
 /// </remarks>
@@ -32,7 +32,7 @@ public sealed class PreludeNvccGuardTests
         var (succeeded, errors) = Compile("#undef __CUDACC_VER_MAJOR__\n#define __CUDACC_VER_MAJOR__ 12\n");
 
         Assert.False(succeeded, "The build must stop with the guard's #error for release 12.");
-        Assert.Contains(errors, static e => e.Contains("G# needs the CUDA Toolkit 13.0", StringComparison.Ordinal));
+        Assert.Contains(errors, static e => e.Contains("Curius needs the CUDA Toolkit 13.0", StringComparison.Ordinal));
     }
 
     [SkippableFact]
@@ -58,13 +58,13 @@ public sealed class PreludeNvccGuardTests
     // has device code to put into the fatbin. Skips the test when nvcc is not available.
     private static (bool Succeeded, List<string> Errors) Compile(string versionLines)
     {
-        Skip.If(Environment.GetEnvironmentVariable("GSHARP_TEST_NO_CUDA") == "1", "GSHARP_TEST_NO_CUDA=1 skips nvcc.");
-        var directory = Path.Combine(Path.GetTempPath(), "gsharp-prelude-nvcc-guard-" + Path.GetRandomFileName());
+        Skip.If(Environment.GetEnvironmentVariable("CURIUS_TEST_NO_CUDA") == "1", "CURIUS_TEST_NO_CUDA=1 skips nvcc.");
+        var directory = Path.Combine(Path.GetTempPath(), "curius-prelude-nvcc-guard-" + Path.GetRandomFileName());
         Directory.CreateDirectory(directory);
         try
         {
             var source = Path.Combine(directory, "guard_probe.cu");
-            File.WriteAllText(source, versionLines + ExtractGuard(GSharpPreludeResources.Cuda) + "\n" + ProbeKernel);
+            File.WriteAllText(source, versionLines + ExtractGuard(CuriusPreludeResources.Cuda) + "\n" + ProbeKernel);
             var engine = new MockBuildEngine();
             var task = new CompileCudaToFatbinTask
             {

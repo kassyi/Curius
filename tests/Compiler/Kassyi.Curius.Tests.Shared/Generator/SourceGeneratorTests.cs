@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 public class SourceGeneratorTests(ITestOutputHelper output)
 {

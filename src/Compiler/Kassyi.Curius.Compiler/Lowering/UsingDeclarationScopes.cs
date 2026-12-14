@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Rewrites every <c>using</c> declaration of a block into a <c>using</c> statement over the rest of its block, in a

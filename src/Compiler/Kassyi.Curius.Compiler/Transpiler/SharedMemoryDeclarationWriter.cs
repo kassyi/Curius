@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Writes the declaration of the memory that a <c>new SharedMemory&lt;T&gt;(n)</c> creates, under the name of a local

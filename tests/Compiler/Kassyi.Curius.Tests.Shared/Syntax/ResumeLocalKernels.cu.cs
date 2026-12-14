@@ -1,9 +1,9 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Ref struct locals and stackalloc pointers that a barrier follows but that no state after the barrier uses: the CPU
@@ -233,7 +233,7 @@ public static partial class ResumeLocalKernels
     }
 
     // A delegate that reads the stackalloc pointer runs only before the barrier (PR #771 item 1); the analyzer reports
-    // the same kernel when the delegate runs after the barrier (GSH0041): result[t] = t + 11
+    // the same kernel when the delegate runs after the barrier (CURI0041): result[t] = t + 11
     [GpuKernel]
     public static unsafe void LambdaBeforeBarrierKernel(int[] result)
     {

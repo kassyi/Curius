@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Verifies the plan of a struct field whose array-like type is not an array (#1267) and the shadow of its Nullable
@@ -54,11 +54,11 @@ public class ArrayFieldViewTests
         var plan = NullableShadowPlan.Create(nullable, HostDialects.Cpu);
 
         Assert.Equal(NullableValueForm.ArrayView, plan.ValueForm);
-        Assert.Equal("__gsharp_nullable_of_Memory_Int32", plan.ShadowName);
+        Assert.Equal("__curius_nullable_of_Memory_Int32", plan.ShadowName);
         Assert.Equal(8, plan.ValueOffset);
         Assert.Equal(24, plan.DeviceSize);
         Assert.Equal(ArrayContainerKind.Memory, plan.ArrayValue?.Container);
-        Assert.Equal("CopyArrays___gsharp_nullable_of_Memory_Int32", plan.ArrayHelpers?.CopyArraysMethodName);
+        Assert.Equal("CopyArrays___curius_nullable_of_Memory_Int32", plan.ArrayHelpers?.CopyArraysMethodName);
         Assert.Null(plan.ArrayHelpers?.HoldsArrayMethodName);
         Assert.True(HostShadowStructs.IsConverted(nullable, HostDialects.Cpu));
     }

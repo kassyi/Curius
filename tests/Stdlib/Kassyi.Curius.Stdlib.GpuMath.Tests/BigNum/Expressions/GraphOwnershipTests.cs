@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 /// <summary>
 /// Ownership of the buffers a CUDA graph uses: the graph owns its result and the buffers freed
@@ -34,7 +34,7 @@ public sealed class GraphOwnershipTests : IDisposable
     public GraphOwnershipTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(64, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(64, GpuExecutionEngine.CuriusAot);
         GpuBigInt a = default;
         GpuBigInt b = default;
         GpuBigInt c = default;
@@ -196,7 +196,7 @@ public sealed class GraphOwnershipTests : IDisposable
         // resort of J8); disposing the graph afterwards frees nothing twice (G5).
         // mutant: DefaultGpuMemoryManager.Dispose does not free the deferred buffers (DeferredBuffers stays above 0)
         // mutant: ReturnDeferred without the TryRemove (the late graph Dispose frees again)
-        var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var a = Create(workspace, s_a);
         var b = Create(workspace, s_b);
         var c = Create(workspace, s_c);
@@ -222,7 +222,7 @@ public sealed class GraphOwnershipTests : IDisposable
         // operands and the workspace must give every driver allocation back exactly once: a buffer left in the deferred
         // set by mistake would be freed by the workspace a second time (cuMemFree_v2 does not reject that).
         // mutant: DefaultGpuMemoryManager.Allocate without `_deferred.TryRemove(reused, out _)` (DriverFrees 7, allocations 6)
-        var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var a = Create(workspace, s_a);
         var b = Create(workspace, s_b);
         var c = Create(workspace, s_c);
@@ -284,7 +284,7 @@ public sealed class GraphOwnershipTests : IDisposable
         // workspace disposal frees it.
         // mutant: DefaultGpuMemoryManager.TryDefer returns false for a capture it did not start (the buffer is pooled and
         // the next allocation of its size receives it)
-        var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var buffer = new GpuBigUInt(workspace, Words);
         var pointer = buffer.DevicePointer;
         var start = workspace.GetMemoryStatistics();

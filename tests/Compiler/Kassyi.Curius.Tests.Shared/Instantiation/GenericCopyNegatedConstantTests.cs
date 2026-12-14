@@ -1,8 +1,8 @@
 #nullable enable
 
-using static Kassyi.GSharp.Tests.Shared.Instantiation.GenericCopyTestSupport;
+using static Kassyi.Curius.Tests.Shared.Instantiation.GenericCopyTestSupport;
 
-namespace Kassyi.GSharp.Tests.Shared.Instantiation;
+namespace Kassyi.Curius.Tests.Shared.Instantiation;
 
 /// <summary>
 /// The closed copy of an operator on a constant that overflows or divides by zero: C# folds a constant expression and

@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 internal sealed class StaticMemberAccessRule : ISyntaxValidationRule<MemberAccessExpressionSyntax>, ISyntaxValidationRule<IdentifierNameSyntax>
 {
     public static readonly StaticMemberAccessRule Instance = new();
 
-    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(GSharpDiagnostics.StaticMemberAccessNotSupported);
+    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(CuriusDiagnostics.StaticMemberAccessNotSupported);
 
     private StaticMemberAccessRule()
     {
@@ -36,6 +36,6 @@ internal sealed class StaticMemberAccessRule : ISyntaxValidationRule<MemberAcces
         }
 
         var containingTypeName = ExtensionBlocks.GetHostTypeName(symbol);
-        context.ReportDiagnostic(GSharpDiagnostics.StaticMemberAccessNotSupported, location, containingTypeName, symbol.Name);
+        context.ReportDiagnostic(CuriusDiagnostics.StaticMemberAccessNotSupported, location, containingTypeName, symbol.Name);
     }
 }

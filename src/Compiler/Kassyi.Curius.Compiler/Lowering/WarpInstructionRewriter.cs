@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Hoists nested warp-level primitives and calls to device functions that may suspend into standalone statements, so that
@@ -174,9 +174,9 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 case ExpressionStatementSyntax:
                 // If it's already perfectly hoisted, skip
                 case EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax vd } when
-                    vd.Identifier.Text.StartsWith(GSharpInternalNames.Lowering.WarpTempPrefix,
+                    vd.Identifier.Text.StartsWith(CuriusInternalNames.Lowering.WarpTempPrefix,
                         StringComparison.Ordinal) ||
-                    vd.Identifier.Text.StartsWith(GSharpInternalNames.Lowering.CallTempPrefix,
+                    vd.Identifier.Text.StartsWith(CuriusInternalNames.Lowering.CallTempPrefix,
                         StringComparison.Ordinal):
 
                     return visitedNode;
@@ -292,8 +292,8 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 .WithArgumentList(call.ArgumentList.WithArguments(arguments));
         }
 
-        // var __gsharp_arg_temp_<n> = <receiver>; __gsharp_arg_temp_<n>.<method>(...)   (value or copy receiver)
-        // <location with __gsharp_arg_temp_<n> parts>.<method>(...)                        (address receiver)
+        // var __curius_arg_temp_<n> = <receiver>; __curius_arg_temp_<n>.<method>(...)   (value or copy receiver)
+        // <location with __curius_arg_temp_<n> parts>.<method>(...)                        (address receiver)
         // <spilled ptr>-><method>(...)                                                     (pointer-arrow receiver)
         private ExpressionSyntax VisitStructReceiver(
             ExpressionSyntax expression,
@@ -310,7 +310,7 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                                            ReadOnlyReceivers.IsReadOnlyVariable(op.Instance) &&
                                            !op.TargetMethod.IsReadOnly:
                 {
-                    // var __gsharp_arg_temp_<n> = this; __gsharp_arg_temp_<n>.<method>(...)
+                    // var __curius_arg_temp_<n> = this; __curius_arg_temp_<n>.<method>(...)
                     var spilledThis = Spill(SyntaxFactory.ThisExpression().WithOriginalSpanFrom(expression));
                     return SyntaxFactory.MemberAccessExpression(
                         SyntaxKind.SimpleMemberAccessExpression,

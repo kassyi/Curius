@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler.Rules.DeclarationRules;
+using Kassyi.Curius.Compiler.Transpiler.Rules.DeclarationRules;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Transpiles a <c>using</c> statement and a <c>using</c> declaration of device code into C++ that disposes the resource
@@ -12,16 +12,16 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// C++ has no <c>finally</c>; its equivalent is a destructor, which runs on every exit of the enclosing block (the end,
 /// <c>return</c>, <c>break</c>, <c>continue</c>, <c>goto</c>, also the <c>goto case</c> and <c>return</c> of a lowered
 /// state machine) and in reverse order of declaration, as C# disposes nested usings. So each resource gets a guard
-/// (<c>__gsharp_using_scope&lt;T&gt;</c>, Prelude) instead of a call written before each exit, which would have to
+/// (<c>__curius_using_scope&lt;T&gt;</c>, Prelude) instead of a call written before each exit, which would have to
 /// track which usings every jump leaves. On CUDA device code has no exceptions, so <c>finally</c> has no other path to
 /// cover. On the CPU a failed check ends the step with an exception, and a destructor that disposes while it unwinds
 /// could not let a failure of <c>Dispose</c> leave; the CPU dialect writes the <c>finally</c> out instead
 /// (<see cref="UsingCpuEmitter"/>).
 /// </para>
 /// <para>
-/// A resource is a value of a user struct: device code cannot hold a class (GSH0001), and a struct that implements
+/// A resource is a value of a user struct: device code cannot hold a class (CURI0001), and a struct that implements
 /// <see cref="IDisposable"/>, or a <c>ref struct</c> with a <c>Dispose()</c> method (the pattern C# accepts), is
-/// disposed as the variable itself, without a copy, as C# does. The struct declares <c>__gsharp_dispose()</c>
+/// disposed as the variable itself, without a copy, as C# does. The struct declares <c>__curius_dispose()</c>
 /// (<see cref="StructTranspiler"/>); its definition is emitted only by the methods that dispose the struct
 /// (<see cref="WriteDisposeDefinitions"/>), so that a <c>Dispose</c> written for the host is never transpiled unless
 /// device code calls it.
@@ -29,13 +29,13 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </remarks>
 internal static class UsingTranspiler
 {
-    /// <summary>The GSH0003 text for a <c>using</c> whose resource is not a struct that G# defines on the device.</summary>
+    /// <summary>The CURI0003 text for a <c>using</c> whose resource is not a struct that Curius defines on the device.</summary>
     public const string ResourceNotStruct = "using of a resource that is not a user struct";
 
-    /// <summary>The GSH0003 text for a <c>using</c> whose <c>Dispose</c> has no body in the compilation.</summary>
+    /// <summary>The CURI0003 text for a <c>using</c> whose <c>Dispose</c> has no body in the compilation.</summary>
     public const string DisposeWithoutBody = "using of a struct whose Dispose has no body in this compilation";
 
-    /// <summary>The GSH0003 text for <c>await using</c>.</summary>
+    /// <summary>The CURI0003 text for <c>await using</c>.</summary>
     public const string AwaitUsing = "await using";
 
     /// <summary>Whether <paramref name="statement"/> is a <c>using</c> declaration (<c>using var x = ...;</c>).</summary>
@@ -63,15 +63,15 @@ internal static class UsingTranspiler
     }
 
     // {
-    // <declaration or T __gsharp_using_resource_<n> = <expression>;>
-    // __gsharp_using_scope<T> __gsharp_using_guard_<n>{<resource>};
+    // <declaration or T __curius_using_resource_<n> = <expression>;>
+    // __curius_using_scope<T> __curius_using_guard_<n>{<resource>};
     // <body>
     // }
     public static void TranspileUsingStatement(UsingStatementSyntax node, ref TranspileContext context)
     {
         if (node.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, AwaitUsing);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, AwaitUsing);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
         }
@@ -118,7 +118,7 @@ internal static class UsingTranspiler
     {
         if (node.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, AwaitUsing);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, AwaitUsing);
             WriteDeclaration(node, node.Declaration, ref context);
             return;
         }
@@ -133,7 +133,7 @@ internal static class UsingTranspiler
         WriteResourcesWithGuards(node.Declaration, ref context);
     }
 
-    // <type> <name> = <init>; __gsharp_using_scope<T> __gsharp_using_guard_<n>{<name>}; for each variable
+    // <type> <name> = <init>; __curius_using_scope<T> __curius_using_guard_<n>{<name>}; for each variable
     // [WHY] C# treats several declarators as nested usings: each variable is protected before the next initializer
     // runs, so a failure there disposes the variables before it.
     private static void WriteResourcesWithGuards(VariableDeclarationSyntax declaration, ref TranspileContext context)
@@ -169,8 +169,8 @@ internal static class UsingTranspiler
         context.Emitter.Writer.AppendLine(";");
     }
 
-    // T __gsharp_using_resource_<n> = <expression>;
-    // __gsharp_using_scope<T> __gsharp_using_guard_<n>{__gsharp_using_resource_<n>};
+    // T __curius_using_resource_<n> = <expression>;
+    // __curius_using_scope<T> __curius_using_guard_<n>{__curius_using_resource_<n>};
     // [WHY] C# disposes a copy of the expression's value, which a later assignment to its source does not change.
     private static void WriteExpressionResource(ExpressionSyntax expression, ref TranspileContext context)
     {
@@ -184,25 +184,25 @@ internal static class UsingTranspiler
 
         var number = context.Emitter.UsingCounter;
         context.Emitter.Dialect.AppendType(ref context, resourceType);
-        context.Emitter.Writer.Append($" {GSharpInternalNames.Using.ResourcePrefix}{number} = ");
+        context.Emitter.Writer.Append($" {CuriusInternalNames.Using.ResourcePrefix}{number} = ");
         context.Visitor.Visit(expression);
         context.Emitter.Writer.AppendLine(";");
 
         WriteGuardHead(resourceType, ref context);
         using (context.Emitter.Writer.Braces())
         {
-            context.Emitter.Writer.Append($"{GSharpInternalNames.Using.ResourcePrefix}{number}");
+            context.Emitter.Writer.Append($"{CuriusInternalNames.Using.ResourcePrefix}{number}");
         }
 
         context.Emitter.Writer.AppendLine(";");
     }
 
-    // __gsharp_using_scope<T> __gsharp_using_guard_<n>
+    // __curius_using_scope<T> __curius_using_guard_<n>
     private static void WriteGuardHead(INamedTypeSymbol resourceType, ref TranspileContext context)
     {
-        context.Emitter.Writer.Append($"{GSharpInternalNames.Using.ScopeGuard}<");
+        context.Emitter.Writer.Append($"{CuriusInternalNames.Using.ScopeGuard}<");
         context.Emitter.Dialect.AppendType(ref context, resourceType);
-        var name = GSharpInternalNames.Using.GuardPrefix + context.Emitter.UsingCounter++;
+        var name = CuriusInternalNames.Using.GuardPrefix + context.Emitter.UsingCounter++;
         context.Emitter.Writer.Append($"> {name}");
         context.Emitter.ActiveGuards.Add(name);
     }
@@ -224,7 +224,7 @@ internal static class UsingTranspiler
         if (type is not INamedTypeSymbol named || !GlobalCppNames.IsEncodedUserType(named, context.Emitter.Dialect) ||
             UsingDisposeLookup.Find(named, compilation) is not { } dispose)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, ResourceNotStruct);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, ResourceNotStruct);
             return false;
         }
 
@@ -233,7 +233,7 @@ internal static class UsingTranspiler
             !HasImportedDispose(named, compilation, context.Emitter.Dialect) &&
             !HasUnusableRecord(named, compilation, context.Emitter.Dialect))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, DisposeWithoutBody);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, DisposeWithoutBody);
             return false;
         }
 
@@ -255,8 +255,8 @@ internal static class UsingTranspiler
         DeviceExportTable.IsOutside(type, compilation) && DeviceExportTable.TryFind(type, out var imported) &&
         imported.Record.GetDialect(dialect.IsCuda).Dispose.Length > 0;
 
-    // A struct of another assembly whose record failed in the dialect or was written by another G#: the analyzer reports
-    // the using (GSH0089, ImportedDeviceCodeRule), not a Dispose without a body
+    // A struct of another assembly whose record failed in the dialect or was written by another Curius: the analyzer reports
+    // the using (CURI0089, ImportedDeviceCodeRule), not a Dispose without a body
     private static bool HasUnusableRecord(INamedTypeSymbol type, Compilation compilation, ITranspilerDialect dialect) =>
         DeviceExportTable.IsOutside(type, compilation) && DeviceExportTable.TryFind(type, out var imported) &&
         (!imported.IsCompatible || imported.FailedFor(dialect.IsCuda));
@@ -278,7 +278,7 @@ internal static class UsingTranspiler
     }
 
     /// <summary>
-    /// Writes the definition of <c>__gsharp_dispose()</c> for each struct that a <c>using</c> of the method disposes
+    /// Writes the definition of <c>__curius_dispose()</c> for each struct that a <c>using</c> of the method disposes
     /// (<see cref="Emitter.DisposedStructs"/>), each under an include guard of its own.
     /// </summary>
     /// <remarks>
@@ -348,18 +348,18 @@ internal static class UsingTranspiler
         }
     }
 
-    // #ifndef __GSHARP_DISPOSE_<type>__
-    // #define __GSHARP_DISPOSE_<type>__
-    // __device__ inline void <type>::__gsharp_dispose() { <body> }
+    // #ifndef __CURIUS_DISPOSE_<type>__
+    // #define __CURIUS_DISPOSE_<type>__
+    // __device__ inline void <type>::__curius_dispose() { <body> }
     // #endif
     private static void WriteDisposeDefinition(INamedTypeSymbol type, MethodDeclarationSyntax declaration,
         BlockSyntax? block, ExpressionSyntax? expression, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
-        writer.Append("#ifndef __GSHARP_DISPOSE_").AppendFullyQualifiedCppName(type).AppendLine("__");
-        writer.Append("#define __GSHARP_DISPOSE_").AppendFullyQualifiedCppName(type).AppendLine("__");
+        writer.Append("#ifndef __CURIUS_DISPOSE_").AppendFullyQualifiedCppName(type).AppendLine("__");
+        writer.Append("#define __CURIUS_DISPOSE_").AppendFullyQualifiedCppName(type).AppendLine("__");
         writer.Append("__device__ inline void ").AppendFullyQualifiedCppName(type);
-        writer.Append($"::{GSharpInternalNames.Using.Dispose}() ");
+        writer.Append($"::{CuriusInternalNames.Using.Dispose}() ");
 
         // [WHY] The struct may be declared in another file than the method, so its body is bound with a model of its own tree.
         var saved = SemanticModelSwitch.Enter(ref context, declaration.SyntaxTree);

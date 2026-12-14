@@ -3,23 +3,23 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Targets;
+namespace Kassyi.Curius.Tests.Shared.Targets;
 
 /// <summary>
-/// Diagnostic GSH0116: reports a warning when a kernel enables <c>[GpuKernel(AllowOversizedSharedMemory = true)]</c>
-/// but no target GPU in <c>GSharpTargetArchitectures</c> has an oversized shared memory configuration.
+/// Diagnostic CURI0116: reports a warning when a kernel enables <c>[GpuKernel(AllowOversizedSharedMemory = true)]</c>
+/// but no target GPU in <c>CuriusTargetArchitectures</c> has an oversized shared memory configuration.
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class OversizedSharedMemoryDiagnosticTests
 {
-    private const string Id = "GSH0116";
-    private const string ArchitecturesKey = "build_property.GSharpTargetArchitectures";
+    private const string Id = "CURI0116";
+    private const string ArchitecturesKey = "build_property.CuriusTargetArchitectures";
     private const string TestCasePath = "Diagnostics/OversizedSharedMemoryDiagnosticCases.cs";
 
     [Fact]

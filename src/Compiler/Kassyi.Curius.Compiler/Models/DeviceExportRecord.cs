@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Models;
+namespace Kassyi.Curius.Compiler.Models;
 
 /// <summary>
 /// One <c>[assembly: GpuDeviceExport]</c> record: the transpiled text of a device function or struct, with what a
 /// consuming assembly needs to place it (names, flags, the names it refers to). Values only, so the pipeline caches it.
 /// </summary>
-/// <remarks>The members mirror <c>Kassyi.GSharp.Core.GpuDeviceExportAttribute</c>; see there for each one.</remarks>
+/// <remarks>The members mirror <c>Kassyi.Curius.Core.GpuDeviceExportAttribute</c>; see there for each one.</remarks>
 internal readonly record struct DeviceExportRecord(
     string Kind,
     string Id,
@@ -112,16 +112,16 @@ internal readonly record struct DeviceExportRecord(
     /// <summary>The version of the record layout (<c>GpuDeviceExportAttribute.FormatVersion</c>).</summary>
     /// <remarks>
     /// Raise it with every change of the record layout, and with every change of the rules that spell the names a text
-    /// refers to (<c>GSharpNameEncoding.Encode</c>, <c>GlobalCppNames.Shorten</c>, the overload ordinals): a consumer
+    /// refers to (<c>CuriusNameEncoding.Encode</c>, <c>GlobalCppNames.Shorten</c>, the overload ordinals): a consumer
     /// finds the records by those names. A change of <c>InternalNames.yml</c> or of a prelude changes
     /// <see cref="CurrentPreludeHash"/> by itself.
     /// </remarks>
     public const int CurrentFormatVersion = 7;
 
     /// <summary>
-    /// The hash that this G# writes into its records and requires of the records it imports
+    /// The hash that this Curius writes into its records and requires of the records it imports
     /// (<c>GpuDeviceExportAttribute.PreludeHash</c>): the preludes and the internal names
-    /// (<see cref="GSharpPreludeResources.Hash"/>) with <see cref="CurrentFormatVersion"/>.
+    /// (<see cref="CuriusPreludeResources.Hash"/>) with <see cref="CurrentFormatVersion"/>.
     /// </summary>
     /// <remarks>
     /// [WHY] The text of a record is only valid for the prelude it was written for and for the spelling of the
@@ -130,7 +130,7 @@ internal readonly record struct DeviceExportRecord(
     /// or of the internal names that keeps the layout.
     /// </remarks>
     public static readonly string CurrentPreludeHash =
-        HashHelper.ComputeFnv1A64($"{GSharpPreludeResources.Hash}/{CurrentFormatVersion}")
+        HashHelper.ComputeFnv1A64($"{CuriusPreludeResources.Hash}/{CurrentFormatVersion}")
             .ToString("x16", CultureInfo.InvariantCulture);
 
     /// <summary>Whether the record holds a usable native stack C++ form.</summary>

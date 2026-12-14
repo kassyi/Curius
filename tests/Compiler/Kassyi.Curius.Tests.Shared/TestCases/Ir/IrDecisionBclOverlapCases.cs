@@ -1,5 +1,5 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A [BclIntrinsicMap] that the dialect maps as well, read by IrNullDecisionTests: the BCL map claims the call (#1561).
 [assembly: BclIntrinsicMap("System.Math", "Abs", ["System.Single"], "user_fabsf")]

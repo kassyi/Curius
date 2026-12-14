@@ -1,12 +1,12 @@
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
+using Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Scans a method body to discover delegate carrier locals and inspect delegate creation bodies.

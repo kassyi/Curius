@@ -2,11 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.MarshalingDifferentialTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Differential.MarshalingDifferentialTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for parameter direction attributes ([In] array mutation isolation

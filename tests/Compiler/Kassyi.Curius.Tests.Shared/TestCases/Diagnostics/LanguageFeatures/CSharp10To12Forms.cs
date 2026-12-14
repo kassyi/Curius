@@ -3,10 +3,10 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using FeatureTuplePair = (int A, int B);
 
-namespace Kassyi.GSharp.Tests.TestCases
+namespace Kassyi.Curius.Tests.TestCases
 {
     public record struct FeatureRecordPoint(int X, int Y);
 

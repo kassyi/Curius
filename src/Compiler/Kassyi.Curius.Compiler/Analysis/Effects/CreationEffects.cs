@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The effects of creating a value for <see cref="ExpressionEffects"/>: object creation, <c>with</c> expressions and

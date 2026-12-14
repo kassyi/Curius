@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 /// <summary>
 /// A reusable, host-signaled gate that holds CUDA streams on the device via <c>cuStreamWaitValue32_v2</c>

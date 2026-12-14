@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003: a kernel named as a method group, and delegate combination
+// CURI0003: a kernel named as a method group, and delegate combination
 public static partial class KernelMethodGroupKernels
 {
     [GpuDeviceFunction]

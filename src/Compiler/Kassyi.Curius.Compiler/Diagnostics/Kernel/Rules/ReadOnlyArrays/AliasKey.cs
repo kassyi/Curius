@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
 
 /// <summary>
 /// A variable that can hold an array: a local or a parameter, or a chain of fields of one (<c>w.Inner.Data</c>, where

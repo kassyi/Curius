@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Provides hardware intrinsics, synchronization primitives, atomic operations, and macro markers for GPU kernels.
@@ -20,7 +20,7 @@ public static partial class Gpu
     public static class Hint
     {
         /// <summary>
-        /// Instructs the GSharp Transpiler to emit a <c>#pragma unroll</c> directive immediately preceding the target loop.
+        /// Instructs the Curius Transpiler to emit a <c>#pragma unroll</c> directive immediately preceding the target loop.
         /// </summary>
         /// <param name="factor">
         /// The unroll factor, emitted as <c>#pragma unroll factor</c>. 0 emits a bare <c>#pragma unroll</c>: NVCC
@@ -66,11 +66,11 @@ public static partial class Gpu
     /// first. The native CPU build and the managed path treat both modes alike.
     /// </param>
     /// <remarks>
-    /// Only a <c>[GpuKernel(Cooperative = true)]</c> kernel may reach it (GSH0030), and every thread of the grid must
+    /// Only a <c>[GpuKernel(Cooperative = true)]</c> kernel may reach it (CURI0030), and every thread of the grid must
     /// reach it.
     /// </remarks>
     /// <exception cref="GpuOnlyException">Thrown when evaluated on the host CPU outside of a kernel.</exception>
-    [CudaIntrinsic("__gsharp_grid_sync")]
+    [CudaIntrinsic("__curius_grid_sync")]
     public static void SyncGrid(GridSyncMode mode = GridSyncMode.Deterministic)
     {
         ManagedGpuContext.ThrowIfCSharpExecution("Gpu.SyncGrid()");
@@ -143,7 +143,7 @@ public static partial class Gpu
     public static T[] NotNull<T>([System.Diagnostics.CodeAnalysis.NotNull] T[]? array) =>
         array ?? throw new NullReferenceException(NotNullMessage);
 
-    // The message of the host and managed exception; the device reports the same text after "G#: ", with the place
+    // The message of the host and managed exception; the device reports the same text after "Curius: ", with the place
     private const string NotNullMessage = "Gpu.NotNull was given a null array";
 
     /// <summary>

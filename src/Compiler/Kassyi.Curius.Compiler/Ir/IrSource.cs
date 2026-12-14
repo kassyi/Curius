@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>Where an IR node comes from in the user's source: a span of a tree of the compilation.</summary>
 /// <param name="TreeOrdinal">The index of the tree in <see cref="Compilation.SyntaxTrees"/>.</param>

@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Tests.Cpu.Backends.Cpp;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends;
+namespace Kassyi.Curius.Tests.Cpu.Backends;
 
 /// <summary>
 /// The switch of the IR routes (<see cref="IrRouteSwitch"/>): off by default, on inside a request of a test, and on for

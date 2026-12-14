@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>A discard, <c>out _</c> or the target of <c>_ = x</c>.</summary>
 /// <param name="type">The type of the discarded value.</param>

@@ -1,6 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace TestNamespace;
 
@@ -46,7 +46,7 @@ public static unsafe partial class ImportedKernels
     public static partial void Called(delegate* unmanaged<int, void> callback, delegate*<ref int, float> compute);
 
     [CudaImport("k.fatbin")]
-    public static partial void Many(int __gsharp_d_count, params float[] values);
+    public static partial void Many(int __curius_d_count, params float[] values);
 
     [CudaImport("k.fatbin")]
     public static partial void ByReference(ref float[] data, out string label, ref int* counts, ref uint gridDimX,

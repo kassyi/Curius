@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// The single source of the names that the generated host C# uses for the native shadow structs, their marshaling
@@ -122,13 +122,13 @@ internal static class AotHostNames
 
     /// <summary>Appends the key of a struct in the marshaling method names: <c>Parent_Child</c> for a nested type.</summary>
     /// <remarks>
-    /// A <c>Nullable&lt;T&gt;</c> is keyed <c>__gsharp_nullable_of_{key of T}</c>, which also names its shadow struct.
+    /// A <c>Nullable&lt;T&gt;</c> is keyed <c>__curius_nullable_of_{key of T}</c>, which also names its shadow struct.
     /// </remarks>
     public static ref readonly SourceWriter AppendMarshalTypeKey(this in SourceWriter writer, ISymbol symbol)
     {
         if (symbol is ITypeSymbol type && HostShadowStructs.TryGetNullableValue(type, out var value))
         {
-            writer.Append(GSharpInternalNames.Launcher.NullableShadowPrefix);
+            writer.Append(CuriusInternalNames.Launcher.NullableShadowPrefix);
             return ref writer.AppendMarshalTypeKey(value);
         }
 
@@ -138,7 +138,7 @@ internal static class AotHostNames
         if (symbol is INamedTypeSymbol { IsTupleType: true } tuple)
         {
             var elements = tuple.TupleElements;
-            writer.Append($"{GSharpInternalNames.Launcher.TupleShadowPrefix}{elements.Length}_");
+            writer.Append($"{CuriusInternalNames.Launcher.TupleShadowPrefix}{elements.Length}_");
             for (var i = 0; i < elements.Length; i++)
             {
                 writer.AppendIf(i > 0, "_");

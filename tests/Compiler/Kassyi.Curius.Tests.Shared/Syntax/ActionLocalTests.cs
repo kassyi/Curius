@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// A local of type <c>Action</c> runs its lambda or local function on every execution path; before, the native CPU

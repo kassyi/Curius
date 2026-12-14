@@ -1,8 +1,8 @@
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Marshaling;
 
 public struct EscapePoint
 {
@@ -174,7 +174,7 @@ public static unsafe partial class PointerEscapeCases
 
     public static int AutoPropertyRead(EscapeAutoProperty p) => p.Tag;
 
-    // A property with a body of a type that the library owns (Kassyi.GSharp.Core) does not pin
+    // A property with a body of a type that the library owns (Kassyi.Curius.Core) does not pin
     public static int LibraryPropertyRead(ReadOnlySpan<Dim3> p) => p[0].X;
 
     public static int NestedGenericCopy(EscapeBox<EscapeBox<int>> p)

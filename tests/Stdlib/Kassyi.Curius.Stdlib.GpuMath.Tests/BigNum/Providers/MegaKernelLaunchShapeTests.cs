@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 /// <summary>
 /// Verifies the block and grid size that <c>InverseSqrtMega</c> and <c>ReciprocalMega</c> launch with, by default
@@ -30,7 +30,7 @@ public class MegaKernelLaunchShapeTests
 
     // InverseSqrtMega must launch with the rule-clamped GridDim (up to DeviceSmCount), not a single block;
     // otherwise numerical output still matches via grid-stride loops while multi-SM parallelism is lost.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:InverseSqrtMega
     //         `gridDimX: shape.GridDim` -> `gridDimX: 1u`
     // input: numWords = 60, marginWords = 6, smCount = 3, override [256] (or [768] / [512])
@@ -68,7 +68,7 @@ public class MegaKernelLaunchShapeTests
 
     // ReciprocalMega must launch with the rule-clamped GridDim (up to DeviceSmCount), not a single block;
     // otherwise numerical output still matches via grid-stride loops while multi-SM parallelism is lost.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/
     //         CooperativeMegaKernelLauncher.cs:ReciprocalMega
     //         `gridDimX: shape.GridDim` -> `gridDimX: 1u`
     // input: numWords = 58, targetBits = 3200, smCount = 3, override [256] (or [768] / [512])
@@ -104,7 +104,7 @@ public class MegaKernelLaunchShapeTests
         uint[] cpuWords;
         using (CpuFallbackScope.Enter())
         {
-            using var cpuWorkspace = new GpuWorkspace(resultWords * 8, GpuExecutionEngine.GSharpAot);
+            using var cpuWorkspace = new GpuWorkspace(resultWords * 8, GpuExecutionEngine.CuriusAot);
             using var cpuOperand = new GpuBigUInt(cpuWorkspace, operandWords);
             using var cpuResult = new GpuBigUInt(cpuWorkspace, resultWords);
             GpuBigIntDivRem.InverseSqrt(cpuOperand, cpuResult, marginWords);
@@ -115,7 +115,7 @@ public class MegaKernelLaunchShapeTests
         {
             CooperativeMegaKernelLauncher.CandidateBlockSizesOverride =
                 candidateOverride.Length == 0 ? null : candidateOverride;
-            using var gpuWorkspace = new GpuWorkspace(resultWords * 8, GpuExecutionEngine.GSharpAot)
+            using var gpuWorkspace = new GpuWorkspace(resultWords * 8, GpuExecutionEngine.CuriusAot)
             {
                 DeviceSmCount = smCount,
             };
@@ -146,7 +146,7 @@ public class MegaKernelLaunchShapeTests
         uint[] cpuWords;
         using (CpuFallbackScope.Enter())
         {
-            using var cpuWorkspace = new GpuWorkspace(resultWords * 4, GpuExecutionEngine.GSharpAot);
+            using var cpuWorkspace = new GpuWorkspace(resultWords * 4, GpuExecutionEngine.CuriusAot);
             using var cpuDivisor = new GpuBigUInt(cpuWorkspace, divisorWords);
             using var cpuResult = new GpuBigUInt(cpuWorkspace, resultWords);
             GpuBigIntDivRem.Reciprocal(cpuDivisor, cpuResult, targetBits);
@@ -157,7 +157,7 @@ public class MegaKernelLaunchShapeTests
         {
             CooperativeMegaKernelLauncher.CandidateBlockSizesOverride =
                 candidateOverride.Length == 0 ? null : candidateOverride;
-            using var gpuWorkspace = new GpuWorkspace(resultWords * 4, GpuExecutionEngine.GSharpAot)
+            using var gpuWorkspace = new GpuWorkspace(resultWords * 4, GpuExecutionEngine.CuriusAot)
             {
                 DeviceSmCount = smCount,
             };

@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Targets;
+namespace Kassyi.Curius.Compiler.Targets;
 
 /// <summary>
-/// The launch limits of the GPUs the project's fatbin may run on (<c>GSharpTargetArchitectures</c>): the strictest
+/// The launch limits of the GPUs the project's fatbin may run on (<c>CuriusTargetArchitectures</c>): the strictest
 /// value over every compute capability of <see cref="Architectures"/>, so that a launch passes only when every one
 /// of those GPUs accepts it.
 /// </summary>
@@ -64,7 +64,7 @@ internal readonly record struct TargetLimits(
 
     /// <summary>
     /// Whether at least one compute capability is known, no unknown architecture is present, and no target GPU has an
-    /// oversized shared memory configuration (for diagnostic GSH0116).
+    /// oversized shared memory configuration (for diagnostic CURI0116).
     /// </summary>
     public bool HasNoOversizedTarget =>
         IsKnown &&

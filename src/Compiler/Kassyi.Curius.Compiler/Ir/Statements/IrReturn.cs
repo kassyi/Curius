@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Statements;
+namespace Kassyi.Curius.Compiler.Ir.Statements;
 
 /// <summary>A <see langword="return"/>, with or without a value.</summary>
 /// <param name="value">The value, or for a method that returns by reference the location; <see langword="null"/> in a

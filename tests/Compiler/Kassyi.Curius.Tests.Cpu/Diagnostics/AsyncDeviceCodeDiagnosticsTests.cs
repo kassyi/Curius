@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// An async kernel or device function, or an async local function or lambda in one, is reported once at its name (at the
@@ -13,10 +13,10 @@ public class AsyncDeviceCodeDiagnosticsTests
     private const string TestCase = "Generator/Cases/AsyncDeviceCodeCases.cs";
 
     private static string ReadCases() =>
-        File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Generator", "Cases",
+        File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Generator", "Cases",
             "AsyncDeviceCodeCases.cs"));
 
-    // Every form in the file that G# leaves out, in order: a method at its name, a local function at its name and a
+    // Every form in the file that Curius leaves out, in order: a method at its name, a local function at its name and a
     // lambda at its async keyword (a function that suspends and awaits has one more, at its await: the scan of a suspending
     // function reports it as it did before). Nothing for the pragma forms (the analyzer's diagnostic is hidden), the host
     // method and its lambda, and the kernels that only call
@@ -53,57 +53,57 @@ public class AsyncDeviceCodeDiagnosticsTests
     }
 
     // The empty-builder form of the issue, the value-returning builder, async void, local functions, lambdas, async
-    // kernels, partial methods and the forms that suspend all give one GSH0046 at their own place, whether or not the
+    // kernels, partial methods and the forms that suspend all give one CURI0046 at their own place, whether or not the
     // function suspends (the validator of suspending functions reports none of its own any more)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task AsyncForms_EachPlace_ReportsGsh0046OnceAtItsName(string dialect)
+    public async Task AsyncForms_EachPlace_ReportsCuri0046OnceAtItsName(string dialect)
     {
         AssertValidCSharp();
 
         var diagnostics = await KernelDiagnostics.RunAsync(ReadCases(), dialect);
 
-        Assert.Equal(s_expected, diagnostics.Ranges(GSharpDiagnostics.AsyncYieldInKernelProhibited.Id));
+        Assert.Equal(s_expected, diagnostics.Ranges(CuriusDiagnostics.AsyncYieldInKernelProhibited.Id));
     }
 
-    // What the transpiler finds in the body is still reported besides GSH0046: the await using of an async function is
-    // GSH0003 at the statement, and the function is GSH0046 at its name (the analyzer does not stop at the failure)
+    // What the transpiler finds in the body is still reported besides CURI0046: the await using of an async function is
+    // CURI0003 at the statement, and the function is CURI0046 at its name (the analyzer does not stop at the failure)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task AwaitUsingFunction_Async_ReportsGsh0046AtTheNameAndGsh0003AtTheStatement(string dialect)
+    public async Task AwaitUsingFunction_Async_ReportsCuri0046AtTheNameAndCuri0003AtTheStatement(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunAsync(ReadCases(), dialect);
 
         Assert.Equal(
             [(Analyzer, 254, 42, 254, 60)],
-            diagnostics.Ranges(GSharpDiagnostics.AsyncYieldInKernelProhibited.Id)
+            diagnostics.Ranges(CuriusDiagnostics.AsyncYieldInKernelProhibited.Id)
                 .Where(static r => r.StartLine == 254)
                 .ToList());
         Assert.Equal(
             [(Analyzer, 256, 13, 256, 66)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'await using'"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'await using'"));
     }
 
-    // A pragma hides the diagnostic, not the failure: the generator still states GSH0046 as #error for the function
+    // A pragma hides the diagnostic, not the failure: the generator still states CURI0046 as #error for the function
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.Boundary)]
-    public async Task Pragma_DisablingGsh0046_KeepsTheStatedFailure(string dialect)
+    public async Task Pragma_DisablingCuri0046_KeepsTheStatedFailure(string dialect)
     {
         var source = ReadCases();
         var compilation = RoslynTestUtility.CreateCompilationAt(TestCase, source);
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
-        Assert.DoesNotContain(run.Analyzer, static d => d.Id == GSharpDiagnostics.AsyncYieldInKernelProhibited.Id &&
+        Assert.DoesNotContain(run.Analyzer, static d => d.Id == CuriusDiagnostics.AsyncYieldInKernelProhibited.Id &&
                                                         d.Location.GetLineSpan().StartLinePosition.Line is 208 or 212);
 
         var failures = KernelDiagnostics.FindStatedFailures(run)
-            .Where(static f => f.Failure.EndsWith("GSH0046", StringComparison.Ordinal))
+            .Where(static f => f.Failure.EndsWith("CURI0046", StringComparison.Ordinal))
             .ToList();
         Assert.Contains(failures, static f => f.Failure.Contains("(209,39)", StringComparison.Ordinal) && !f.IsReported);
         Assert.Contains(failures, static f => f.Failure.Contains("(213,39)", StringComparison.Ordinal) && !f.IsReported);
@@ -121,7 +121,7 @@ public class AsyncDeviceCodeDiagnosticsTests
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
         var unreported = KernelDiagnostics.FindStatedFailures(run)
-            .Where(static f => f.Failure.EndsWith("GSH0046", StringComparison.Ordinal) && !f.IsReported)
+            .Where(static f => f.Failure.EndsWith("CURI0046", StringComparison.Ordinal) && !f.IsReported)
             .Select(static f => f.Failure.Substring(f.Failure.LastIndexOf('(')).Split(':')[0])
             .Order()
             .ToList();

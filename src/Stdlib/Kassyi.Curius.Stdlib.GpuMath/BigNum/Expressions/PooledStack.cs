@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // A stack in an array rented from ArrayPool, grown by doubling: the walks of an expression tree keep their pending
 // nodes and values here instead of on the call stack

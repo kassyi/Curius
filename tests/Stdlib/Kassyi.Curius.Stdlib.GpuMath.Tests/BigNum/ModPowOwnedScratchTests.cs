@@ -1,8 +1,8 @@
 #nullable enable
 using Xunit.Abstractions;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The zero-sync ModPow ladder owns the NTT scratch of its products: a captured step has no lease and no return of
@@ -32,7 +32,7 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
     {
         CudaCapability.EnsureGpuAvailable();
         var numWords = modulusBits / 32;
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
         using var fixture = LadderFixture.Create(workspace, modulusBits, 0, 17);
         using var buffers = ModPowZeroSyncController.PrepareLadder(fixture.Base, fixture.Mod);
 
@@ -82,7 +82,7 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
     {
         CudaCapability.EnsureGpuAvailable();
         var numWords = modulusBits / 32;
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
         using var fixture = LadderFixture.Create(workspace, modulusBits, 0, modulusBits);
         var exponent = (BigInteger.One << 20) - 1 + (BigInteger.One << 26);
         var expected = BigInteger.ModPow(fixture.BaseValue, exponent, fixture.ModValue);
@@ -128,7 +128,7 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
     {
         CudaCapability.EnsureGpuAvailable();
         var numWords = modulusBits / 32;
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
         using var fixture = LadderFixture.Create(workspace, modulusBits, 0, modulusBits + 1);
 
         // Loads the kernels; a capture may not load modules.
@@ -175,7 +175,7 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
     {
         CudaCapability.EnsureGpuAvailable();
         var numWords = modulusBits / 32;
-        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(Math.Max(4096, numWords * 16), GpuExecutionEngine.CuriusAot);
         using var fixture = LadderFixture.Create(workspace, modulusBits, 0, modulusBits + 2);
         var exponent = (BigInteger.One << 64) - 1;
         var expected = BigInteger.ModPow(fixture.BaseValue, exponent, fixture.ModValue);
@@ -223,7 +223,7 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
         int words, int leadingZeroBits, ModulusKind kind, uint exponent)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         var random = new Random(9100 + words * 7 + leadingZeroBits * 3 + (int)kind * 101 + (int)exponent);
         var bits = words * 32 - leadingZeroBits;
         var modValue = kind == ModulusKind.PowerOfTwoPlusOne
@@ -253,7 +253,7 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
     {
         CudaCapability.EnsureGpuAvailable();
         const int ModulusBits = 2048;
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         using var fixture = LadderFixture.Create(workspace, ModulusBits, 0, 5);
         var before = workspace.GetMemoryStatistics();
 
@@ -270,7 +270,7 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
         // The ladder holds M, r, its result, base, product a, h·r, q·M and remainder (8 buffers), and the buffers of
         // its two NTT scratches (x·y, x² and q·M share one); all of them are released with it.
         // mutant: NWordBarrettLadder.cs:NWordBarrettLadder `_highProductScratch = highProductScratch;`
-        // -> `_highProductScratch = productScratch;` (removing a Dispose call instead is stopped by GSH0022)
+        // -> `_highProductScratch = productScratch;` (removing a Dispose call instead is stopped by CURI0022)
         Assert.Equal(before.LiveBuffers + 8 + scratchBuffers, duringLife);
         Assert.Equal(before.LiveBuffers, after.LiveBuffers);
         Assert.Equal(before.LiveWords, after.LiveWords);
@@ -289,7 +289,7 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
         // limit, whose buffers take gigabytes. The memory manager has no fault injection, so this real limit is the
         // failure; the constants and the base stay with the caller.
         const int NumWords = (1 << 23) + 1;
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         using var constants = new NWordBarrettConstants(
             new GpuBigUInt(workspace, NumWords), new GpuBigUInt(workspace, NumWords + 1), leadingZeroBits: 0);
         using var baseValue = new GpuBigUInt(workspace, NumWords);
@@ -312,7 +312,7 @@ public sealed class ModPowOwnedScratchTests(ITestOutputHelper output)
     public void PrepareLadder_LadderConstructorThrows_ReleasesTheConstants()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         using var modulus = GpuBigUInt.FromBigInteger(workspace, (BigInteger.One << 127) + 1, 4);
         using var baseValue = new GpuBigUInt(workspace, 3);
         var before = workspace.GetMemoryStatistics();

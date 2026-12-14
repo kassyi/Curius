@@ -1,20 +1,20 @@
 #nullable enable
 using System.Diagnostics;
 using System.Text;
-using Kassyi.GSharp.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 /// <summary>
-/// The <c>-gencode</c> options that <see cref="CompileCudaToFatbinTask"/> builds from <c>GSharpTargetArchitectures</c>,
+/// The <c>-gencode</c> options that <see cref="CompileCudaToFatbinTask"/> builds from <c>CuriusTargetArchitectures</c>,
 /// checked on the nvcc command line that the task passes to the process runner.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
 [Category(TestCategory.Compiler)]
 public class CompileCudaToFatbinTaskArchitectureTests
 {
-    private const string InvalidArchitectureErrorCode = "GS0004";
+    private const string InvalidArchitectureErrorCode = "CURI5004";
 
     static CompileCudaToFatbinTaskArchitectureTests()
     {
@@ -83,7 +83,7 @@ public class CompileCudaToFatbinTaskArchitectureTests
         Assert.Equal(InvalidArchitectureErrorCode, code);
         var message = Assert.Single(ctx.BuildEngine.LoggedErrors);
         Assert.Equal(
-            $"GSharpTargetArchitectures entry '{entry.AsSpan().Trim()}' is not a GPU architecture nvcc accepts. " +
+            $"CuriusTargetArchitectures entry '{entry.AsSpan().Trim()}' is not a GPU architecture nvcc accepts. " +
             "Write 'compute_XY,sm_XY' (SASS for X.Y), 'compute_XY,compute_XY' (PTX for X.Y), " +
             "'sm_XY' (SASS and PTX for X.Y, as nvcc -arch=sm_XY) or 'compute_XY' (PTX for X.Y); " +
             "an architecture may end in 'a' or 'f'.",
@@ -115,7 +115,7 @@ public class CompileCudaToFatbinTaskArchitectureTests
     public void TargetArchitectures_MalformedEntryWithoutNvcc_StillFails(bool mockCompilation, string? noCuda)
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.SetEnv("GSHARP_TEST_NO_CUDA", noCuda);
+        ctx.SetEnv("CURIUS_TEST_NO_CUDA", noCuda);
         ctx.CreateDummySource("kernel.cu", "// cuda source");
         var task = ctx.CreateCudaTask(["kernel.cu"], combinedName: null);
         task.MockCompilation = mockCompilation;
@@ -145,7 +145,7 @@ public class CompileCudaToFatbinTaskArchitectureTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void ValidateTask_MalformedEntries_LogsGs0004PerEntry()
+    public void ValidateTask_MalformedEntries_LogsCuri5004PerEntry()
     {
         var engine = new MockBuildEngine();
         var task = new ValidateCudaArchitecturesTask { BuildEngine = engine, TargetArchitectures = "sm89;sm_89;foo" };

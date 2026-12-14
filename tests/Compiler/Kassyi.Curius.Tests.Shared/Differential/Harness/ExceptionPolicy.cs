@@ -3,7 +3,7 @@ using System;
 using System.Globalization;
 using System.Reflection;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Controls how exceptions thrown by <see cref="DifferentialCase.Oracle"/> are handled by <see cref="DifferentialRunner"/>.
@@ -32,7 +32,7 @@ public enum CudaTrapSampling
     /// <summary>Executes at most the first fault seed per case in an isolated child process on CUDA (fast CI default).</summary>
     FirstFaultPerCase = 0,
 
-    /// <summary>Executes every fault seed and launch shape in an isolated child process on CUDA (enabled when <c>GSHARP_DIFF_FULL_CUDA_TRAPS=1</c>).</summary>
+    /// <summary>Executes every fault seed and launch shape in an isolated child process on CUDA (enabled when <c>CURIUS_DIFF_FULL_CUDA_TRAPS=1</c>).</summary>
     AllFaults = 1,
 }
 
@@ -71,7 +71,7 @@ public sealed class ExceptionPolicy
     /// <summary>Gets or initializes the optional expected 1-based source column number.</summary>
     public int? Column { get; init; }
 
-    /// <summary>Gets or initializes the optional enclosing kernel or device method name matched against <c>ex.Data["GSharp.MemberName"]</c>.</summary>
+    /// <summary>Gets or initializes the optional enclosing kernel or device method name matched against <c>ex.Data["Curius.MemberName"]</c>.</summary>
     public string? MemberName { get; init; }
 
     /// <summary>Gets or initializes an optional substring that must appear in <see cref="Exception.Message"/>.</summary>
@@ -172,7 +172,7 @@ public sealed class ExceptionPolicy
 
         if (!string.IsNullOrEmpty(MemberName))
         {
-            if (actual.Data["GSharp.MemberName"] is not string actualMember || string.IsNullOrEmpty(actualMember))
+            if (actual.Data["Curius.MemberName"] is not string actualMember || string.IsNullOrEmpty(actualMember))
             {
                 mismatchReason = $"expected MemberName \"{MemberName}\", got none";
                 return false;
@@ -187,7 +187,7 @@ public sealed class ExceptionPolicy
 
         if (!string.IsNullOrEmpty(SourceFile) || Line is not null || Column is not null)
         {
-            if (actual.Data["GSharp.SourceLocation"] is not string actualLocation || string.IsNullOrEmpty(actualLocation))
+            if (actual.Data["Curius.SourceLocation"] is not string actualLocation || string.IsNullOrEmpty(actualLocation))
             {
                 string expectedDesc = !string.IsNullOrEmpty(SourceFile)
                     ? $"SourceFile \"{SourceFile}\""

@@ -4,36 +4,36 @@
   <PropertyGroup>
     <RunSettingsFilePath>$(MSBuildThisFileDirectory)..\.runsettings</RunSettingsFilePath>
     <!-- Tests may use System.Linq as well as StackLinq: the root props then leave out BannedSymbols.Linq.txt -->
-    <GSharpAllowsSystemLinq>true</GSharpAllowsSystemLinq>
+    <CuriusAllowsSystemLinq>true</CuriusAllowsSystemLinq>
   </PropertyGroup>
 
   <!-- Memory budget of the test host (tests/memory-budgets.yml, one '<project name>: <MB>[, stress <MB>[, large <MB>]]' line per
-       test assembly; see .agents/rules/test-execution.md). The watchdog of Kassyi.GSharp.Tests.Infrastructure
+       test assembly; see .agents/rules/test-execution.md). The watchdog of Kassyi.Curius.Tests.Infrastructure
        (MemoryBudget) reads the same file at run time. As a backstop against growth faster than its sampling, the
-       managed heap is capped at twice the larger budget (System.GC.HeapHardLimit, bytes). GSharpTestHeapHardLimit set
+       managed heap is capped at twice the larger budget (System.GC.HeapHardLimit, bytes). CuriusTestHeapHardLimit set
        from outside, as `just mutate` does, takes precedence. -->
   <PropertyGroup Condition="Exists('$(MSBuildThisFileDirectory)memory-budgets.yml')">
-    <_GSharpBudgetLine>(?m)^$(MSBuildProjectName):[ \t]*(\d+)</_GSharpBudgetLine>
-    <_GSharpStressLine>(?m)^$(MSBuildProjectName):[^\r\n#]*,[ \t]*stress[ \t]+(\d+)</_GSharpStressLine>
-    <_GSharpBudgetMegabytes>$([System.Text.RegularExpressions.Regex]::Match(
+    <_CuriusBudgetLine>(?m)^$(MSBuildProjectName):[ \t]*(\d+)</_CuriusBudgetLine>
+    <_CuriusStressLine>(?m)^$(MSBuildProjectName):[^\r\n#]*,[ \t]*stress[ \t]+(\d+)</_CuriusStressLine>
+    <_CuriusBudgetMegabytes>$([System.Text.RegularExpressions.Regex]::Match(
       $([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)memory-budgets.yml')),
-      $(_GSharpBudgetLine)).Groups[1].Value)</_GSharpBudgetMegabytes>
-    <_GSharpStressMegabytes>$([System.Text.RegularExpressions.Regex]::Match(
+      $(_CuriusBudgetLine)).Groups[1].Value)</_CuriusBudgetMegabytes>
+    <_CuriusStressMegabytes>$([System.Text.RegularExpressions.Regex]::Match(
       $([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)memory-budgets.yml')),
-      $(_GSharpStressLine)).Groups[1].Value)</_GSharpStressMegabytes>
-    <_GSharpLargeLine>(?m)^$(MSBuildProjectName):[^\r\n#]*,[ \t]*large[ \t]+(\d+)</_GSharpLargeLine>
-    <_GSharpLargeMegabytes>$([System.Text.RegularExpressions.Regex]::Match(
+      $(_CuriusStressLine)).Groups[1].Value)</_CuriusStressMegabytes>
+    <_CuriusLargeLine>(?m)^$(MSBuildProjectName):[^\r\n#]*,[ \t]*large[ \t]+(\d+)</_CuriusLargeLine>
+    <_CuriusLargeMegabytes>$([System.Text.RegularExpressions.Regex]::Match(
       $([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)memory-budgets.yml')),
-      $(_GSharpLargeLine)).Groups[1].Value)</_GSharpLargeMegabytes>
-    <_GSharpLargerBudget>$(_GSharpBudgetMegabytes)</_GSharpLargerBudget>
-    <_GSharpLargerBudget Condition="'$(_GSharpStressMegabytes)' != '' and $([MSBuild]::Add($(_GSharpStressMegabytes), 0)) &gt; $([MSBuild]::Add($(_GSharpLargerBudget), 0))">$(_GSharpStressMegabytes)</_GSharpLargerBudget>
-    <_GSharpLargerBudget Condition="'$(_GSharpLargeMegabytes)' != '' and $([MSBuild]::Add($(_GSharpLargeMegabytes), 0)) &gt; $([MSBuild]::Add($(_GSharpLargerBudget), 0))">$(_GSharpLargeMegabytes)</_GSharpLargerBudget>
+      $(_CuriusLargeLine)).Groups[1].Value)</_CuriusLargeMegabytes>
+    <_CuriusLargerBudget>$(_CuriusBudgetMegabytes)</_CuriusLargerBudget>
+    <_CuriusLargerBudget Condition="'$(_CuriusStressMegabytes)' != '' and $([MSBuild]::Add($(_CuriusStressMegabytes), 0)) &gt; $([MSBuild]::Add($(_CuriusLargerBudget), 0))">$(_CuriusStressMegabytes)</_CuriusLargerBudget>
+    <_CuriusLargerBudget Condition="'$(_CuriusLargeMegabytes)' != '' and $([MSBuild]::Add($(_CuriusLargeMegabytes), 0)) &gt; $([MSBuild]::Add($(_CuriusLargerBudget), 0))">$(_CuriusLargeMegabytes)</_CuriusLargerBudget>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(GSharpTestHeapHardLimit)' == '' and '$(_GSharpLargerBudget)' != ''">
-    <GSharpTestHeapHardLimit>$([MSBuild]::Multiply($(_GSharpLargerBudget), 2097152))</GSharpTestHeapHardLimit>
+  <PropertyGroup Condition="'$(CuriusTestHeapHardLimit)' == '' and '$(_CuriusLargerBudget)' != ''">
+    <CuriusTestHeapHardLimit>$([MSBuild]::Multiply($(_CuriusLargerBudget), 2097152))</CuriusTestHeapHardLimit>
   </PropertyGroup>
-  <ItemGroup Condition="'$(GSharpTestHeapHardLimit)' != ''">
-    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimit" Value="$(GSharpTestHeapHardLimit)" />
+  <ItemGroup Condition="'$(CuriusTestHeapHardLimit)' != ''">
+    <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimit" Value="$(CuriusTestHeapHardLimit)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -41,33 +41,33 @@
     <Using Include="System.Linq" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Kassyi.GSharp.Tests.Infrastructure' and '$(IsRoslynComponent)' != 'true' and '$(GSharpTestLibrary)' != 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)Shared\Kassyi.GSharp.Tests.Infrastructure\Kassyi.GSharp.Tests.Infrastructure.csproj" />
-    <Using Include="Kassyi.GSharp.Tests.Infrastructure" />
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Kassyi.Curius.Tests.Infrastructure' and '$(IsRoslynComponent)' != 'true' and '$(CuriusTestLibrary)' != 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Shared\Kassyi.Curius.Tests.Infrastructure\Kassyi.Curius.Tests.Infrastructure.csproj" />
+    <Using Include="Kassyi.Curius.Tests.Infrastructure" />
     <AssemblyAttribute Include="Xunit.TestCaseOrdererAttribute">
-      <_Parameter1>Kassyi.GSharp.Tests.Infrastructure.RandomTestCaseOrderer</_Parameter1>
-      <_Parameter2>Kassyi.GSharp.Tests.Infrastructure</_Parameter2>
+      <_Parameter1>Kassyi.Curius.Tests.Infrastructure.RandomTestCaseOrderer</_Parameter1>
+      <_Parameter2>Kassyi.Curius.Tests.Infrastructure</_Parameter2>
     </AssemblyAttribute>
-    <!-- Test convention analyzers (HNT0002...); severities are set in the tests sections of .editorconfig.
+    <!-- Test convention analyzers (CDEV0002...); severities are set in the tests sections of .editorconfig.
          A project that also uses the analyzer types updates this item with ReferenceOutputAssembly="true". -->
-    <ProjectReference Include="$(MSBuildThisFileDirectory)Shared\Kassyi.GSharp.Tests.Generators\Kassyi.GSharp.Tests.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Shared\Kassyi.Curius.Tests.Generators\Kassyi.Curius.Tests.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <!-- Memory budget watchdog of every test assembly: the module initializer that starts it and the final check that
        runs last (compiled in, since xUnit only discovers tests inside the test assembly), the per-test tracking that
        fails the tests running at a breach, and the collection orderer that puts the final check last -->
   <PropertyGroup>
-    <_GSharpTestsInfra>$(MSBuildThisFileDirectory)Shared\Kassyi.GSharp.Tests.Infrastructure\</_GSharpTestsInfra>
-    <_GSharpMemoryBudgetHooks>$(_GSharpTestsInfra)TestAssemblySources\MemoryBudgetHooks.cs</_GSharpMemoryBudgetHooks>
+    <_CuriusTestsInfra>$(MSBuildThisFileDirectory)Shared\Kassyi.Curius.Tests.Infrastructure\</_CuriusTestsInfra>
+    <_CuriusMemoryBudgetHooks>$(_CuriusTestsInfra)TestAssemblySources\MemoryBudgetHooks.cs</_CuriusMemoryBudgetHooks>
   </PropertyGroup>
   <ItemGroup
-    Condition="'$(IsTestProject)' == 'true' and '$(MSBuildProjectName)' != 'Kassyi.GSharp.Tests.Infrastructure'
-               and '$(IsRoslynComponent)' != 'true' and '$(GSharpTestLibrary)' != 'true'">
-    <Compile Include="$(_GSharpMemoryBudgetHooks)" Link="MemoryBudgetHooks.cs" Visible="false" />
-    <AssemblyAttribute Include="Kassyi.GSharp.Tests.Infrastructure.MemoryBudgetTrackingAttribute" />
+    Condition="'$(IsTestProject)' == 'true' and '$(MSBuildProjectName)' != 'Kassyi.Curius.Tests.Infrastructure'
+               and '$(IsRoslynComponent)' != 'true' and '$(CuriusTestLibrary)' != 'true'">
+    <Compile Include="$(_CuriusMemoryBudgetHooks)" Link="MemoryBudgetHooks.cs" Visible="false" />
+    <AssemblyAttribute Include="Kassyi.Curius.Tests.Infrastructure.MemoryBudgetTrackingAttribute" />
     <AssemblyAttribute Include="Xunit.TestCollectionOrdererAttribute">
-      <_Parameter1>Kassyi.GSharp.Tests.Infrastructure.MemoryBudgetCollectionOrderer</_Parameter1>
-      <_Parameter2>Kassyi.GSharp.Tests.Infrastructure</_Parameter2>
+      <_Parameter1>Kassyi.Curius.Tests.Infrastructure.MemoryBudgetCollectionOrderer</_Parameter1>
+      <_Parameter2>Kassyi.Curius.Tests.Infrastructure</_Parameter2>
     </AssemblyAttribute>
   </ItemGroup>
 

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler.Frames;
+using Kassyi.Curius.Compiler.Transpiler.Frames;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Writes the resume locals (<see cref="ResumeLocals"/>) of a native state machine: takes them out of the frame and
@@ -68,7 +68,7 @@ internal static class ResumeLocalEmitter
     /// <code>
     /// &lt;type&gt; &lt;name&gt;;                                               (assigned there, through the declaration rules)
     /// &lt;element&gt; &lt;name&gt;[&lt;length&gt;];                                  (a stackalloc span: zeroed or filled there)
-    /// &lt;element&gt; __gsharp_stack_&lt;name&gt;[&lt;length&gt;]; &lt;element&gt;* &lt;name&gt;; (a stackalloc pointer: bound, zeroed or filled there)
+    /// &lt;element&gt; __curius_stack_&lt;name&gt;[&lt;length&gt;]; &lt;element&gt;* &lt;name&gt;; (a stackalloc pointer: bound, zeroed or filled there)
     /// &lt;element&gt;* &lt;name&gt;;                                           (a stackalloc pointer of length 0: set to nullptr there)
     /// </code>
     /// </remarks>
@@ -99,7 +99,7 @@ internal static class ResumeLocalEmitter
             {
                 case FrameSlotKind.Unsupported:
                     context.Reporter.Fail(
-                        GSharpDiagnostics.UnsupportedSyntax,
+                        CuriusDiagnostics.UnsupportedSyntax,
                         slot.UnsupportedLocation
                         ?? throw new InvalidOperationException("An unsupported resume local has no location."),
                         GpuCodeConstraints.DynamicArraySize);
@@ -122,7 +122,7 @@ internal static class ResumeLocalEmitter
     }
 
     /// <summary>
-    /// <c>&lt;element&gt; __gsharp_stack_&lt;name&gt;[&lt;length&gt;]&lt;elements or {}&gt;; &lt;element&gt;* &lt;name&gt; = __gsharp_stack_&lt;name&gt;</c>,
+    /// <c>&lt;element&gt; __curius_stack_&lt;name&gt;[&lt;length&gt;]&lt;elements or {}&gt;; &lt;element&gt;* &lt;name&gt; = __curius_stack_&lt;name&gt;</c>,
     /// or <c>&lt;element&gt;* &lt;name&gt; = nullptr</c> for length 0 (a zero-length array is ill-formed in C++), without the
     /// final semicolon: the declaration of a stackalloc pointer, also outside a state machine
     /// (<c>VariableDeclarationTranspilerRule</c>).

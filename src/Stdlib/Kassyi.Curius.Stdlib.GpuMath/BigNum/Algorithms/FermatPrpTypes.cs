@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Options of <see cref="FermatAlgorithm.Run"/>: the Gerbicz-Li block size, the check interval, and how often a check

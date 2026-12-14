@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Writes the declarations of ref locals: a pointer (<c>T* a = &amp;x;</c>), as a <c>ref</c> / <c>out</c> parameter is
@@ -170,7 +170,7 @@ internal static class RefLocals
     }
 
     /// <summary>
-    /// Writes <c>{ &lt;type&gt;* e = &amp;__gsharp_foreach_e_&lt;n&gt;; &lt;body&gt; }</c>, the body of a
+    /// Writes <c>{ &lt;type&gt;* e = &amp;__curius_foreach_e_&lt;n&gt;; &lt;body&gt; }</c>, the body of a
     /// <c>foreach (ref ...)</c> whose loop variable is the pointer to the element.
     /// </summary>
     public static void WriteForEachElementBody(ForEachStatementSyntax node, int rawElement,
@@ -184,7 +184,7 @@ internal static class RefLocals
             }
 
             CppNameResolver.AppendDeclaredName(node, node.Identifier, ref context);
-            context.Emitter.Writer.AppendLine($" = &{GSharpInternalNames.Lowering.ForEachElementPrefix}{rawElement};");
+            context.Emitter.Writer.AppendLine($" = &{CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement};");
             LoopBodyWriter.WriteInOpenScope(node, node.Statement, visitBlockDirectlyWhenUnlabeled: true, ref context);
         }
     }

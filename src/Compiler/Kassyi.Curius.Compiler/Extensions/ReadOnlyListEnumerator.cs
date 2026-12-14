@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 internal struct ReadOnlyListEnumerator<T>(IReadOnlyList<T> source) : IStackEnumerator<T>
 {

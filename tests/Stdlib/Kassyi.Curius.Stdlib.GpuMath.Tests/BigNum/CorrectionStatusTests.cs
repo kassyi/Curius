@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
 // - A device correction (ReduceZeroSync, ReciprocalMega, InverseSqrtMega, SqrtFloor) that does not converge within its step limit
@@ -45,7 +45,7 @@ public class CorrectionStatusTests : IDisposable
         var a = FromWords(RandomWords(seed: 901, DividendWords));
         var b = FromWords(RandomWords(seed: 902, DivisorWords));
 
-        using var workspace = new GpuWorkspace(RecipWords * 4, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(RecipWords * 4, GpuExecutionEngine.CuriusAot);
         using var gpuA = new GpuBigUInt(workspace, ToWords(a, DividendWords));
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, DivisorWords));
         using var zeroReciprocal = new GpuBigUInt(workspace, new uint[RecipWords]);
@@ -55,19 +55,19 @@ public class CorrectionStatusTests : IDisposable
         GpuBigIntDivRem.ReduceZeroSync(gpuA, gpuB, zeroReciprocal, TargetBits, DividendWords, gpuQ, gpuR);
 
         // The unconverged correction is reported at the next read, naming the operation.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
         //         `Gpu.AtomicAdd(ref status[0], 1u);` -> `status[1] = failureCode;` (not counted)
         // input: this test and every ReciprocalMega test
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ReduceZeroSyncCore
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:ReduceZeroSyncCore
         //         `rightOperand.Workspace.CorrectionStatus?.MarkPending();` -> removed
         // input: this test (no read checks the word)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:CopyDeviceToHost `status?.EndRead();` (CopyDeviceToHost) -> removed
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/CuriusKernelProvider.cs:CopyDeviceToHost `status?.EndRead();` (CopyDeviceToHost) -> removed
         // input: this test, ReciprocalMega and InverseSqrtMega tests that read with ToBigInteger
         var exception = Assert.Throws<InvalidOperationException>(() => gpuR.ToBigInteger());
         Assert.Contains("ReduceZeroSync", exception.Message);
 
         // The status was reset: the same workspace reduces correctly with an exact reciprocal.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:Claim `if (count <= current)`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:Claim `if (count <= current)`
         //         -> `if (count <= 0)` (every positive count reported again)
         // input: this test, every read kind, InverseSqrtMega (the read after the exception throws again)
         using var reciprocal = new GpuBigUInt(workspace, ToWords((BigInteger.One << TargetBits) / b, RecipWords));
@@ -89,7 +89,7 @@ public class CorrectionStatusTests : IDisposable
         const int DivisorWords = 2;
         const int TargetBits = DivisorWords * 32 + DividendWords * 32 + 512;
         const int RecipWords = TargetBits / 32 + 2;
-        using var workspace = new GpuWorkspace(RecipWords * 4, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(RecipWords * 4, GpuExecutionEngine.CuriusAot);
         using var gpuA = new GpuBigUInt(workspace, RandomWords(seed: 941, DividendWords));
         using var gpuB = new GpuBigUInt(workspace, RandomWords(seed: 942, DivisorWords));
         using var zeroReciprocal = new GpuBigUInt(workspace, new uint[RecipWords]);
@@ -111,7 +111,7 @@ public class CorrectionStatusTests : IDisposable
 
             workspace.Provider.LaunchGraph(graphExec, workspace.Stream);
 
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:LaunchGraph
+            // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/CuriusKernelProvider.cs:LaunchGraph
             //         `GpuCorrectionStatus.Find(stream)?.MarkPending();` (LaunchGraph) -> removed
             // input: this test
             var exception = Assert.Throws<InvalidOperationException>(() => gpuR.ToBigInteger());
@@ -145,21 +145,21 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 911, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + FarOffset, ReciprocalTargetBits / 32));
 
         RunReciprocalMega(workspace, gpuB, gpuX, iterations: 0);
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:CopyDeviceToHost `status?.EndRead();` (CopyDeviceToHost) -> removed
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/CuriusKernelProvider.cs:CopyDeviceToHost `status?.EndRead();` (CopyDeviceToHost) -> removed
         // input: CopyDeviceToHost
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:ReadWord `status?.EndRead();` (ReadWord) -> removed
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/CuriusKernelProvider.cs:ReadWord `status?.EndRead();` (ReadWord) -> removed
         // input: ReadWord
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelBasicMathHandler.cs:EvaluateKernelResult `status?.EndRead();` -> removed
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelBasicMathHandler.cs:EvaluateKernelResult `status?.EndRead();` -> removed
         // input: KernelResult
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:SynchronizeStream `status?.EndRead();` (SynchronizeStream) -> removed
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/CuriusKernelProvider.cs:SynchronizeStream `status?.EndRead();` (SynchronizeStream) -> removed
         // input: SynchronizeStream
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:OnReadCompleted `owner.EndRead();` (asynchronous
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:OnReadCompleted `owner.EndRead();` (asynchronous
         //         reads) -> removed
         // input: SynchronizeStreamAsync, CopyDeviceToHostAsync
         // mutant: CooperativeMegaKernelLauncher.cs:ReciprocalMega
@@ -210,7 +210,7 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 912, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + offset, ReciprocalTargetBits / 32));
 
@@ -235,14 +235,14 @@ public class CorrectionStatusTests : IDisposable
         var a = FromWords(RandomWords(seed: 921, NumWords));
         var floorY = FloorSqrt((BigInteger.One << (2 * PrecisionBits)) / a);
 
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuA = new GpuBigUInt(workspace, ToWords(a, NumWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + offset, NumWords + MarginWords));
 
         new KernelAdvancedMathHandler().InverseSqrtMega(workspace, gpuA, gpuX, MarginWords,
             actualBits: NumWords * 32, iterations: 0);
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack
         //         `Gpu.AtomicAdd(ref status[0], 1u);` -> `status[1] = failureCode;` (not counted)
         // input: both offsets
         // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtMega
@@ -267,8 +267,8 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 931, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var failing = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
-        using var other = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var failing = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
+        using var other = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(failing, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(failing, ToWords(floorY + FarOffset, ReciprocalTargetBits / 32));
         using var otherB = new GpuBigUInt(other, ToWords(b, ReciprocalWords));
@@ -298,13 +298,13 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 951, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + offset, ReciprocalTargetBits / 32));
 
         RunReciprocalMega(workspace, gpuB, gpuX, iterations: 0);
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
         //         `step <= maxSteps` -> `step < maxSteps` (no check after the last move)
         // input: offsets -1000 and 1000
         Assert.Equal(floorY, gpuX.ToBigInteger());
@@ -320,13 +320,13 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 951, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + offset, ReciprocalTargetBits / 32));
 
         RunReciprocalMega(workspace, gpuB, gpuX, iterations: 0);
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ReciprocalNewtonRaphsonMegaKernel
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:ReciprocalNewtonRaphsonMegaKernel
         //         `CorrectIntoDivisorRange(..., n, 1000,` -> `1001`
         // input: both offsets
         Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
@@ -346,7 +346,7 @@ public class CorrectionStatusTests : IDisposable
         {
             RunInverseSqrtMega(workspace, gpuA, gpuX);
 
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack
+            // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtSlack
             //         `step <= maxSteps` -> `step < maxSteps`
             // input: offsets -1000 and 1000
             Assert.Equal(floorY, gpuX.ToBigInteger());
@@ -368,7 +368,7 @@ public class CorrectionStatusTests : IDisposable
         {
             RunInverseSqrtMega(workspace, gpuA, gpuX);
 
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtFinal
+            // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntSqrtKernels.cu.cs:CorrectInverseSqrtFinal
             //         `slackWords, axWords, n, 1000,` (the step limit of CorrectInverseSqrtSlack) -> `1001`
             // input: both offsets
             Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
@@ -454,7 +454,7 @@ public class CorrectionStatusTests : IDisposable
     [Scenario(TestScenario.SadPath)]
     public void SqrtFloorCorrection_ShortBuffer_ThrowsArgumentException()
     {
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var operand = new GpuBigUInt(workspace, 8);
         using var square = new GpuBigUInt(workspace, 8);
         using var root = new GpuBigUInt(workspace, 4);
@@ -497,7 +497,7 @@ public class CorrectionStatusTests : IDisposable
         var a = floor * floor + (largestRemainder ? 2 * floor : BigInteger.Zero);
         var estimate = floor + offset;
 
-        var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         var buffers = new SqrtFloorBuffers(
             new GpuBigUInt(workspace, ToWords(a, 2 * RootWords)),
             new GpuBigUInt(workspace, ToWords(estimate * estimate, 2 * RootWords)),
@@ -517,7 +517,7 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 961, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + FarOffset, ReciprocalTargetBits / 32));
 
@@ -529,10 +529,10 @@ public class CorrectionStatusTests : IDisposable
             _ = workspace.Provider.CopyDeviceToHostAsync(tooShort, gpuX.DevicePointer, 4, workspace.Stream);
         });
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:AbandonRead `MarkPending();` (in AbandonRead)
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:AbandonRead `MarkPending();` (in AbandonRead)
         //         -> removed
         // input: this test
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:CopyDeviceToHostAsync `status?.AbandonRead();` (CopyDeviceToHostAsync) -> removed
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/CuriusKernelProvider.cs:CopyDeviceToHostAsync `status?.AbandonRead();` (CopyDeviceToHostAsync) -> removed
         // input: this test
         var exception = Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
         Assert.Contains("Reciprocal", exception.Message);
@@ -549,7 +549,7 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 962, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + FarOffset, ReciprocalTargetBits / 32));
         using var canceled = new CancellationTokenSource();
@@ -583,7 +583,7 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 971, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + FarOffset, ReciprocalTargetBits / 32));
 
@@ -604,7 +604,7 @@ public class CorrectionStatusTests : IDisposable
             workspace.Provider.DestroyGraph(graph, IntPtr.Zero);
         }
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:BeginRead `captureStatus != CUstreamCaptureStatus.None) { ... return null;` (stream being
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:BeginRead `captureStatus != CUstreamCaptureStatus.None) { ... return null;` (stream being
         //         captured) -> removed
         // input: this test (the copy goes into the graph and the request is consumed)
         var exception = Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
@@ -625,7 +625,7 @@ public class CorrectionStatusTests : IDisposable
         const int NumWords = 2;
         const int TargetBits = NumWords * 32 + 2 * NumWords * 32 + 512;
         var modulus = FromWords(RandomWords(seed: 981, NumWords));
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuBase = new GpuBigUInt(workspace, ToWords(modulus - 12345, NumWords));
         using var gpuMod = new GpuBigUInt(workspace, ToWords(modulus, NumWords));
         using var gpuRecip = new GpuBigUInt(workspace, ToWords((BigInteger.One << TargetBits) / modulus, TargetBits / 32 + 1));
@@ -646,7 +646,7 @@ public class CorrectionStatusTests : IDisposable
             workspace.Stream);
         status.MarkPending();
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:LaunchModPowChunks
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:LaunchModPowChunks
         //         `status?.EndRead();` -> removed
         // input: this test
         var exception = Assert.Throws<InvalidOperationException>(() =>
@@ -669,7 +669,7 @@ public class CorrectionStatusTests : IDisposable
         const int TargetBits = NumWords * 32 + 2 * NumWords * 32 + 512;
         var modulus = FromWords(RandomWords(seed: 981, NumWords));
         var baseValue = modulus - 12345;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuBase = new GpuBigUInt(workspace, ToWords(baseValue, NumWords));
         using var gpuMod = new GpuBigUInt(workspace, ToWords(modulus, NumWords));
         using var gpuRecip = new GpuBigUInt(
@@ -710,7 +710,7 @@ public class CorrectionStatusTests : IDisposable
         const int NumWords = 2;
         const int TargetBits = NumWords * 32 + 2 * NumWords * 32 + 512;
         var modulus = FromWords(RandomWords(seed: 981, NumWords));
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuBase = new GpuBigUInt(workspace, ToWords(modulus - 12345, NumWords));
         using var gpuMod = new GpuBigUInt(workspace, ToWords(modulus, NumWords));
         using var gpuRecip = new GpuBigUInt(
@@ -742,7 +742,7 @@ public class CorrectionStatusTests : IDisposable
         const int PrecisionBits = (NumWords + MarginWords) * 32;
         var a = FromWords(RandomWords(seed: 991, NumWords));
         var floorY = FloorSqrt((BigInteger.One << (2 * PrecisionBits)) / a);
-        var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         var gpuA = new GpuBigUInt(workspace, ToWords(a, NumWords));
         var gpuX = new GpuBigUInt(workspace, ToWords(floorY + offset, NumWords + MarginWords));
         return (workspace, gpuA, gpuX, floorY);
@@ -763,7 +763,7 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 1001, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + FarOffset, ReciprocalTargetBits / 32));
         var status = workspace.CorrectionStatus ?? throw new InvalidOperationException("The workspace has no status.");
@@ -772,7 +772,7 @@ public class CorrectionStatusTests : IDisposable
         await Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await workspace.Provider.SynchronizeStreamAsync(workspace.Stream));
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:TryStart `_core.Reset();` -> removed
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:TryStart `_core.Reset();` -> removed
         // input: this test (the clean read replays the first exception; the late completion crashes the test host)
         status.MarkPending();
         await workspace.Provider.SynchronizeStreamAsync(workspace.Stream);
@@ -793,7 +793,7 @@ public class CorrectionStatusTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public void CheckedAsyncReads_RepeatedOnOneWorkspace_DoNotAllocateInSteadyState()
     {
-        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var status = workspace.CorrectionStatus ?? throw new InvalidOperationException("The workspace has no status.");
         for (var i = 0; i < 64; i++)
         {
@@ -801,7 +801,7 @@ public class CorrectionStatusTests : IDisposable
             SpinUntilConsumed(workspace.Provider.SynchronizeStreamAsync(workspace.Stream));
         }
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:GetResult `Volatile.Write(ref _busy, 0);`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:GetResult `Volatile.Write(ref _busy, 0);`
         //         -> removed (every later read takes the allocating path)
         // input: this test
         var allocatedPerWindow = new long[3];
@@ -834,7 +834,7 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 1002, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + FarOffset, ReciprocalTargetBits / 32));
         using var cancellation = new CancellationTokenSource();
@@ -850,7 +850,7 @@ public class CorrectionStatusTests : IDisposable
             gate.Open();
         }
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:OnReadCompleted `owner.AbandonRead();` (canceled
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:OnReadCompleted `owner.AbandonRead();` (canceled
         //         read) -> removed
         // input: this test
         var exception = Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
@@ -867,7 +867,7 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 1003, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + FarOffset, ReciprocalTargetBits / 32));
         var status = workspace.CorrectionStatus ?? throw new InvalidOperationException("The workspace has no status.");
@@ -886,7 +886,7 @@ public class CorrectionStatusTests : IDisposable
 
         var outcomes = await Task.WhenAll(Outcome(first), Outcome(second));
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:Claim `if (count <= current)`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:Claim `if (count <= current)`
         //         -> `if (count <= 0)`
         // input: this test (both reads and the later read report the same failure)
         Assert.Equal(1, outcomes.Count(failed => failed));
@@ -921,7 +921,7 @@ public class CorrectionStatusTests : IDisposable
         var b = FromWords(RandomWords(seed: 1004, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
         var farGuess = ToWords(floorY + FarOffset, ReciprocalTargetBits / 32);
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         var status = workspace.CorrectionStatus ?? throw new InvalidOperationException("The workspace has no status.");
         var reports = 0;
 
@@ -985,7 +985,7 @@ public class CorrectionStatusTests : IDisposable
         }
 
         // Every failing launch is counted and reported; a read may report several at once.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
         //         `Gpu.AtomicAdd(ref status[0], 1u);` -> `status[0] = 1u;`
         // input: this test (the count stays at 1)
         Assert.Equal(Threads * Iterations, status.ReportedFailures);
@@ -1008,17 +1008,17 @@ public class CorrectionStatusTests : IDisposable
     {
         var b = FromWords(RandomWords(seed: 951, ReciprocalWords));
         var floorY = (BigInteger.One << ReciprocalTargetBits) / b;
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var gpuB = new GpuBigUInt(workspace, ToWords(b, ReciprocalWords));
         using var gpuX = new GpuBigUInt(workspace, ToWords(floorY + offset, ReciprocalTargetBits / 32));
 
         RunReciprocalMega(workspace, gpuB, gpuX, iterations: 0);
         Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
         //         `if (belowZero || step == maxSteps)` -> `if (belowZero)` (moves on the last pass)
         // input: offset -1001
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntDivRemKernels.cu.cs:CorrectIntoDivisorRange
         //         `if (step == maxSteps)` -> `if (step > maxSteps)` (moves on the last pass)
         // input: offset 1001
         Assert.Equal(floorY + Math.Sign(offset), gpuX.ToBigInteger());
@@ -1031,7 +1031,7 @@ public class CorrectionStatusTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public async Task Dispose_WithAsyncReadInFlight_ReleasesSlotAfterTheRead()
     {
-        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var status = workspace.CorrectionStatus ?? throw new InvalidOperationException("The workspace has no status.");
         status.MarkPending();
         ValueTask read;
@@ -1041,7 +1041,7 @@ public class CorrectionStatusTests : IDisposable
             read = workspace.Provider.SynchronizeStreamAsync(workspace.Stream);
             status.Dispose();
 
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:TryReleaseSlot
+            // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:TryReleaseSlot
             //         `Volatile.Read(ref _readsInFlight) != 0 ||` -> removed (released at Dispose)
             // input: this test
             Assert.False(status.SlotReleased);
@@ -1060,7 +1060,7 @@ public class CorrectionStatusTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public void Dispose_AfterAbandonedRead_DiscardsSlot()
     {
-        var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var status = workspace.CorrectionStatus ?? throw new InvalidOperationException("The workspace has no status.");
         using (var value = new GpuBigUInt(workspace, 4))
         {
@@ -1074,7 +1074,7 @@ public class CorrectionStatusTests : IDisposable
         var discardedBefore = GpuCorrectionStatus.DiscardedSlots;
         workspace.Dispose();
 
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:TryReleaseSlot
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:TryReleaseSlot
         //         `if (Volatile.Read(ref _slotAbandoned) == 0)` -> `if (true)` (an abandoned slot is reused)
         // input: this test
         Assert.True(status.SlotReleased);

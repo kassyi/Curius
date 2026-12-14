@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Reads a fused StackLinq chain in device code (<c>data.AsStackEnumerable().Where(...).Sum()</c>) from its terminal call.

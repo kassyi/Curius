@@ -1,7 +1,7 @@
 #nullable enable
 using System.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Runs the split pass of the IR in front of the syntax passes on every GPU method of the generator snapshot inputs

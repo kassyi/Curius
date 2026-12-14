@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>Represents <c>curandRngType_t</c>, the algorithm used by a cuRAND generator.</summary>
 public enum CuRandRngType

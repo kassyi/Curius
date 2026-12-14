@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>The scenarios of <see cref="VectorConstructorTests"/> on the managed fallback, which runs the C# (#499).</summary>
 [TestTarget(ExecutionTarget.CpuExecution)]

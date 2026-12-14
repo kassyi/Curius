@@ -3,11 +3,11 @@ using System;
 using System.Collections.Immutable;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Interop;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for an array that a struct argument holds in a field and a slice of the same array: one memory,

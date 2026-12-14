@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 // HashSet<T>.Enumerator and Dictionary<TKey, TValue>.Enumerator are structs whose Dispose does nothing, so stopping early
 // loses nothing

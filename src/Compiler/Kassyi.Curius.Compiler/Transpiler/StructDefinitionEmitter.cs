@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Emits the device definition of one struct inside its include guard: the struct with its members and member
@@ -186,7 +186,7 @@ internal static class StructDefinitionEmitter
         // the include guard keeps the first definition of the struct that any method writes.
         if (UsingDisposeLookup.Find(structSym, context.Query.SemanticModel.Compilation) != null)
         {
-            context.Emitter.Writer.AppendLine($"__device__ void {GSharpInternalNames.Using.Dispose}();");
+            context.Emitter.Writer.AppendLine($"__device__ void {CuriusInternalNames.Using.Dispose}();");
         }
 
         // Declared the same way, defined only by the methods that sort with them (SortComparisonMembers)

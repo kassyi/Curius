@@ -3,10 +3,10 @@ using System.Reflection;
 using FluentAssertions;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 /// <summary>
-/// Kassyi.GSharp.Compiler.targets stops a build on a .NET SDK older than 10.0.400 with error GS0005, before the C#
+/// Kassyi.Curius.Compiler.targets stops a build on a .NET SDK older than 10.0.400 with error CURI5005, before the C#
 /// compilation, where the source generator built against Roslyn 5.9 could not load.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -18,7 +18,7 @@ public class MSBuildMinimumSdkTests : IDisposable
     public MSBuildMinimumSdkTests(ITestOutputHelper output)
     {
         _output = output;
-        _projectDir = Path.Combine(Path.GetTempPath(), "GSharpIntegrationTests", Guid.NewGuid().ToString("N"), "Sdk");
+        _projectDir = Path.Combine(Path.GetTempPath(), "CuriusIntegrationTests", Guid.NewGuid().ToString("N"), "Sdk");
         Directory.CreateDirectory(_projectDir);
         WriteProject();
     }
@@ -38,12 +38,12 @@ public class MSBuildMinimumSdkTests : IDisposable
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Build_SdkOlderThanTheMinimum_FailsWithGs0005()
+    public async Task Build_SdkOlderThanTheMinimum_FailsWithCuri5005()
     {
         var result = await BuildAsync("10.0.303");
 
         result.ExitCode.Should().NotBe(0, Describe(result));
-        result.Stdout.Should().Contain("error GS0005: G# needs the .NET SDK 10.0.400 or later");
+        result.Stdout.Should().Contain("error CURI5005: Curius needs the .NET SDK 10.0.400 or later");
         result.Stdout.Should().Contain("this build uses 10.0.303.");
     }
 
@@ -54,23 +54,23 @@ public class MSBuildMinimumSdkTests : IDisposable
         var result = await BuildAsync("10.0.400");
 
         result.ExitCode.Should().Be(0, Describe(result));
-        result.Stdout.Should().NotContain("GS0005");
+        result.Stdout.Should().NotContain("CURI5005");
     }
 
     private void WriteProject()
     {
         var targetsPath = RepositoryPaths.Combine(
-            "src", "Compiler", "Kassyi.GSharp.Compiler", "build", "Kassyi.GSharp.Compiler.targets"
+            "src", "Compiler", "Kassyi.Curius.Compiler", "build", "Kassyi.Curius.Compiler.targets"
         );
         var taskAssemblyPath = Path.Combine(
             Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? AppContext.BaseDirectory,
-            "Kassyi.GSharp.Compiler.Tasks.dll"
+            "Kassyi.Curius.Compiler.Tasks.dll"
         );
         File.WriteAllText(Path.Combine(_projectDir, "Sdk.csproj"), $"""
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup>
                 <TargetFramework>net10.0</TargetFramework>
-                <GSharpCompilerTaskAssembly>{taskAssemblyPath}</GSharpCompilerTaskAssembly>
+                <CuriusCompilerTaskAssembly>{taskAssemblyPath}</CuriusCompilerTaskAssembly>
               </PropertyGroup>
               <Import Project="{targetsPath}" />
             </Project>
@@ -82,7 +82,7 @@ public class MSBuildMinimumSdkTests : IDisposable
         BuildProcessRunner.RunBuildAsync(
             _projectDir,
             "Sdk.csproj",
-            new Dictionary<string, string?> { ["GSHARP_TEST_NO_CUDA"] = "1" },
+            new Dictionary<string, string?> { ["CURIUS_TEST_NO_CUDA"] = "1" },
             [$"-p:NETCoreSdkVersion={sdkVersion}"]
         );
 

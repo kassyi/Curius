@@ -1,12 +1,12 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Lowering;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 [Category(TestCategory.Compiler)]
 public class JumpRegionPlannerTests
@@ -158,9 +158,9 @@ public class JumpRegionPlannerTests
     public void Plan_SyncGridNextLabel_IsExcluded()
     {
         var statements = ParseStatements(@"
-            if (x) goto __gsharp_sg_next_0;
+            if (x) goto __curius_sg_next_0;
             Split();
-        __gsharp_sg_next_0:
+        __curius_sg_next_0:
             int b = 2;");
 
         var plan = JumpRegionPlanner.Plan(statements, HoldsSplit);

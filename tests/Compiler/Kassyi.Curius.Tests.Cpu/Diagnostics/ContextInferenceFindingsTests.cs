@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 [Category(TestCategory.Compiler)]
 public class ContextInferenceFindingsTests

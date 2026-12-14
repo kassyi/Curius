@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 /// <summary>Provides helper extension methods for zero-ceremony diagnostic reporting.</summary>
 internal static class DiagnosticExtensions

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Decides which operands of a C# form interfere in C# evaluation order (C# spec §12.4.1, §12.6.2.3) and therefore

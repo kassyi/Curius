@@ -1,6 +1,6 @@
 using System;
 using Xunit;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Infrastructure;
 
 // Stands for source generator output: the test compiles it at a *.g.cs path
 public static class GeneratedPlatformHelpers

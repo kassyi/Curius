@@ -1,7 +1,7 @@
 #nullable enable
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>Reads the lines a unified diff (<c>git diff -U0</c>) added to each file.</summary>
 internal static class UnifiedDiffLines

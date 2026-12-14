@@ -1,12 +1,12 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Interop;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.MarshalingDifferentialTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Differential.MarshalingDifferentialTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for two-form CUDA kernel emission and dynamic selection (Issue #1940 / #1842).
@@ -166,19 +166,19 @@ public sealed class MarshalingTwoFormsDifferentialTests
         },
     };
 
-#if GSHARP_CUDA
+#if CURIUS_CUDA
     // Only the CUDA launcher has two entry points: an unaliased launch does not resolve the by-address function, an
     // aliased one does. Kills both always-by-address and always-by-value mutants.
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void TwoForms_FormSelection_ObservedViaResolveCount()
     {
-        var beforeUnaliased = MarshalingTwoFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_InAndRefSeparateVariablesKernel__gsharp_by_address.ResolveCount;
+        var beforeUnaliased = MarshalingTwoFormsDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_InAndRefSeparateVariablesKernel__curius_by_address.ResolveCount;
         var first = 5;
         var second = 5;
         var observed = new int[1];
         MarshalingTwoFormsDifferentialKernels.LaunchInAndRefSeparateVariablesKernel(first, ref second, observed);
-        var afterUnaliased = MarshalingTwoFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_InAndRefSeparateVariablesKernel__gsharp_by_address.ResolveCount;
+        var afterUnaliased = MarshalingTwoFormsDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_InAndRefSeparateVariablesKernel__curius_by_address.ResolveCount;
 
         // Unaliased launch must NOT resolve the by-address kernel function (by-value form was launched)
         Assert.Equal(beforeUnaliased, afterUnaliased);
@@ -186,7 +186,7 @@ public sealed class MarshalingTwoFormsDifferentialTests
         // Aliased launch must resolve the by-address kernel function
         var variable = 5;
         MarshalingTwoFormsDifferentialKernels.LaunchInAndRefSeparateVariablesKernel(variable, ref variable, observed);
-        var afterAliased = MarshalingTwoFormsDifferentialKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_InAndRefSeparateVariablesKernel__gsharp_by_address.ResolveCount;
+        var afterAliased = MarshalingTwoFormsDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_InAndRefSeparateVariablesKernel__curius_by_address.ResolveCount;
         Assert.Equal(beforeUnaliased + 1, afterAliased);
     }
 #endif
@@ -226,7 +226,7 @@ public sealed class MarshalingTwoFormsDifferentialTests
     [Scenario(TestScenario.HappyPath)]
     public unsafe void TwoForms_LaunchPtr_AcceptsValueTypeParameter()
     {
-#if GSHARP_CUDA
+#if CURIUS_CUDA
         var buffers = new DiffBuffers()
             .In("second", new int[] { 5 }, OutputPolicy.Exact)
             .Out<int>("observed", 1, OutputPolicy.Exact);
@@ -243,7 +243,7 @@ public sealed class MarshalingTwoFormsDifferentialTests
         fixed (int* pObserved = observed)
         {
             var pSecond = &second;
-            var proxy = new GSharpArrayProxy { Data = (IntPtr)pObserved, Length = 1 };
+            var proxy = new CuriusArrayProxy { Data = (IntPtr)pObserved, Length = 1 };
             // Launch...Ptr compiles with value type int (first: 5), proving signature is T and not IntPtr.
             if (GpuExecution.Current == KernelExecution.Managed)
             {

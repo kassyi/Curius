@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -7,7 +7,7 @@ public class SuspensionAnalysisTests
 {
     private static readonly Compilation s_compilation = RoslynTestUtility.CreateCompilation(
         File.ReadAllText(RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Analysis", "Cases", "SuspensionAnalysisCases.cs")));
+            "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Analysis", "Cases", "SuspensionAnalysisCases.cs")));
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
@@ -439,7 +439,7 @@ public class SuspensionAnalysisTests
     {
         const string LibrarySource = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ImportedStructLib;
 
@@ -524,7 +524,7 @@ public class SuspensionAnalysisTests
 
         const string ConsumerSource = """
             using ImportedStructLib;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ImportedStructConsumer;
 
@@ -586,7 +586,7 @@ public class SuspensionAnalysisTests
 
     private static readonly Compilation s_recursionCompilation = RoslynTestUtility.CreateCompilation("""
         using System;
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
         using Kassyi.ZeroAlloc.Linq;
 
         namespace RecursionReachCases;
@@ -873,7 +873,7 @@ public class SuspensionAnalysisTests
     public void ReachesRecursion_ImportedFunctionWithoutRecord_ReturnsTrue()
     {
         const string LibrarySource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace NoExportRecursionLib;
 
@@ -885,7 +885,7 @@ public class SuspensionAnalysisTests
             """;
 
         const string ConsumerSource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
             using NoExportRecursionLib;
 
             namespace ImportedRecursionConsumer;
@@ -902,7 +902,7 @@ public class SuspensionAnalysisTests
 
         var library = DeviceLibraryBuilder.Build(
             "NoExportRecursionLib",
-            new Dictionary<string, string> { ["build_property.GSharpExportDeviceCode"] = "false" },
+            new Dictionary<string, string> { ["build_property.CuriusExportDeviceCode"] = "false" },
             LibrarySource);
         var consumer = DeviceLibraryBuilder.CreateConsumer(ConsumerSource, library);
 
@@ -918,7 +918,7 @@ public class SuspensionAnalysisTests
     public void ReachesRecursion_ImportedFunctionWithExportRecordLackingRecursionTrait_ReturnsTrue()
     {
         const string LibrarySource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ExportedRecursionLib;
 
@@ -930,7 +930,7 @@ public class SuspensionAnalysisTests
             """;
 
         const string ConsumerSource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
             using ExportedRecursionLib;
 
             namespace ExportedRecursionConsumer;
@@ -1028,7 +1028,7 @@ public class SuspensionAnalysisTests
         // function or struct member of another assembly counts as recursive (the larger stack is the safe side),
         // exported or not
         const string LibASource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TransitiveLibA;
 
@@ -1052,7 +1052,7 @@ public class SuspensionAnalysisTests
             """;
 
         const string LibBSource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
             using TransitiveLibA;
 
             namespace TransitiveLibB;
@@ -1076,7 +1076,7 @@ public class SuspensionAnalysisTests
             """;
 
         const string ConsumerSource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
             using TransitiveLibB;
 
             namespace TransitiveConsumer;
@@ -1100,11 +1100,11 @@ public class SuspensionAnalysisTests
 
         var libAOptions = new Dictionary<string, string>
         {
-            ["build_property.GSharpExportDeviceCode"] = exportLibA ? "true" : "false"
+            ["build_property.CuriusExportDeviceCode"] = exportLibA ? "true" : "false"
         };
         var libBOptions = new Dictionary<string, string>
         {
-            ["build_property.GSharpExportDeviceCode"] = exportLibB ? "true" : "false"
+            ["build_property.CuriusExportDeviceCode"] = exportLibB ? "true" : "false"
         };
 
         var libA = DeviceLibraryBuilder.Build("TransitiveLibA", libAOptions, LibASource);
@@ -1123,7 +1123,7 @@ public class SuspensionAnalysisTests
     private static CSharpCompilation BuildUnexportedStructConsumer()
     {
         const string MacroTargetLibSource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ExportedMacroTargetLib;
 
@@ -1146,7 +1146,7 @@ public class SuspensionAnalysisTests
         const string LibrarySource = """
             using System;
             using ExportedMacroTargetLib;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace NoExportStructLib;
 
@@ -1279,7 +1279,7 @@ public class SuspensionAnalysisTests
             """;
 
         const string ConsumerSource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
             using NoExportStructLib;
 
             namespace NoExportStructConsumer;
@@ -1430,7 +1430,7 @@ public class SuspensionAnalysisTests
         var macroTargetLib = DeviceLibraryBuilder.Build("ExportedMacroTargetLib", null, MacroTargetLibSource);
         var library = DeviceLibraryBuilder.BuildWithReferences(
             "NoExportStructLib",
-            new Dictionary<string, string> { ["build_property.GSharpExportDeviceCode"] = "false" },
+            new Dictionary<string, string> { ["build_property.CuriusExportDeviceCode"] = "false" },
             [macroTargetLib],
             LibrarySource);
         var consumer = DeviceLibraryBuilder.CreateConsumer(ConsumerSource, macroTargetLib, library);
@@ -1441,7 +1441,7 @@ public class SuspensionAnalysisTests
     private static CSharpCompilation BuildExportedStructConsumer()
     {
         const string LibrarySource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ExportedStructLib;
 
@@ -1508,7 +1508,7 @@ public class SuspensionAnalysisTests
 
         const string ConsumerSource = """
             using ExportedStructLib;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ExportedStructConsumer;
 

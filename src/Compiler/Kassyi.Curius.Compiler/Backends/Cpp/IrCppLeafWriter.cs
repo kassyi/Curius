@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>Spells the leaves of an expression: constants and the names of variables.</summary>
 internal static class IrCppLeafWriter
@@ -46,7 +46,7 @@ internal static class IrCppLeafWriter
     }
 
     // The IR holds null, default and default(T) as one constant, so the spelling comes from the type alone: the empty
-    // view <type>() for an array or a span, the zero value __gsharp_type<type>() for any other type. Parentheses, not
+    // view <type>() for an array or a span, the zero value __curius_type<type>() for any other type. Parentheses, not
     // braces: a braced zero value of a type with a user-provided constructor is folded away by nvcc
     private static void WriteNull(IrConstant constant, in IrCppContext context)
     {
@@ -54,7 +54,7 @@ internal static class IrCppLeafWriter
         var isView = constant.Type.IsArrayLikeType();
         if (!isView)
         {
-            environment.Writer.Append(GSharpInternalNames.Prelude.TypedValue).Append('<');
+            environment.Writer.Append(CuriusInternalNames.Prelude.TypedValue).Append('<');
         }
 
         environment.AppendType(constant.Type);

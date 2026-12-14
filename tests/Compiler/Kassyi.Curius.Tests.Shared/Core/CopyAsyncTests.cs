@@ -1,7 +1,7 @@
 using System.Numerics;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class CopyAsyncTests : TranspilerTestBase

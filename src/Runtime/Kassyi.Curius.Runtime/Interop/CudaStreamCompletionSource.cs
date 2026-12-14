@@ -1,6 +1,6 @@
 using System.Threading.Tasks.Sources;
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// A pooled, reusable <see cref="IValueTaskSource"/> that is signaled when all work enqueued on a CUDA stream has completed.

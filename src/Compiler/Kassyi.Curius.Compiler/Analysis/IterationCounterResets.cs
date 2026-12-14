@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 // Where the CUDA iteration counters of Warp.ActiveMask() are reset: the goto edges of a statement list, the
 // statements before a goto loop or after its label, and the place before a structured loop (past the Gpu hints
@@ -22,7 +22,7 @@ internal static class IterationCounterResets
                 if (node is not GotoStatementSyntax gotoStmt ||
                     !gotoStmt.IsKind(SyntaxKind.GotoStatement) ||
                     gotoStmt.Expression is not IdentifierNameSyntax { Identifier.ValueText: var labelName } ||
-                    labelName.StartsWith(GSharpInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal))
+                    labelName.StartsWith(CuriusInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal))
                 {
                     continue;
                 }

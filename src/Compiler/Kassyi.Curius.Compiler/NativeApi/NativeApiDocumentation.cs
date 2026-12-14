@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// XML documentation output shared by <see cref="NativeIntrinsicEmitter"/> and <c>NativeBindingEmitter</c>.

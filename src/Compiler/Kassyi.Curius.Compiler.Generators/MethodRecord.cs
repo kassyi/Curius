@@ -1,7 +1,7 @@
 #nullable enable
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>A method with a body, as <see cref="MethodCatalog"/> reads it from one file.</summary>
 /// <param name="Path">The path of the file, as given to the catalog.</param>

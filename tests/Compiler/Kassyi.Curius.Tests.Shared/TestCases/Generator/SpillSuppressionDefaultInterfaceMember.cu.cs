@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A kernel without the pragma reaches a default interface member through a type parameter: the walk cannot name what
 // it runs, so no function is listed, only the marked kernel
@@ -33,14 +33,14 @@ namespace SpillSuppressionDefaultMember
         [GpuDeviceFunction]
         public static int OnlyMarked(int x) => x + 2;
 
-#pragma warning disable GS0001
+#pragma warning disable CURI5001
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]
         public static void MarkedKernel(int[] d)
         {
             d[0] = ViaDefaultMember(d[1]) + OnlyMarked(d[1]);
         }
-#pragma warning restore GS0001
+#pragma warning restore CURI5001
 
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]

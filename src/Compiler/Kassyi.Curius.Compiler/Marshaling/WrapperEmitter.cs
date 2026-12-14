@@ -1,15 +1,15 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>Generates host-side C# wrapper classes that load and invoke GPU kernels.</summary>
 internal static class WrapperEmitter
 {
     // CS0162 = Lowered state machines emit statements or 'goto case' transitions immediately after unconditional throw or goto
-    // CS0164 = Lowered state machines preserve user labels (e.g. sync:) or synthesized branch targets (__gsharp_sg_next_<n>) that no jump targets
+    // CS0164 = Lowered state machines preserve user labels (e.g. sync:) or synthesized branch targets (__curius_sg_next_<n>) that no jump targets
     // CS0219 = Lowered state machines declare locals (e.g. int unused = 0) that are assigned but never read
     // CS0649 = Internal frame fields are populated by the runtime rather than C# assignment
-    // CS1718 = Lowered switch/pattern dispatch performs __gsharp_switch_temp_<n> != __gsharp_switch_temp_<n> self-comparisons for NaN detection
+    // CS1718 = Lowered switch/pattern dispatch performs __curius_switch_temp_<n> != __curius_switch_temp_<n> self-comparisons for NaN detection
     private const string GeneratedCSharpWarningSuppressions =
         "#pragma warning disable CS0162, CS0164, CS0219, CS0649, CS1718";
 
@@ -73,7 +73,7 @@ internal static class WrapperEmitter
         writer.AppendLine("#nullable enable annotations");
         writer.AppendLine($"""
             using System;
-            using global::Kassyi.GSharp.Core;
+            using global::Kassyi.Curius.Core;
             using static {ManagedNames.Context};
             """);
         writer.AppendLineIf(referencesStackLinq, "using global::Kassyi.ZeroAlloc.Linq;");
@@ -121,8 +121,8 @@ internal static class WrapperEmitter
             #pragma warning disable RS1034
             using System.Text;
             using System.Runtime.InteropServices;
-            using global::Kassyi.GSharp.Core;
-            using global::Kassyi.GSharp.Runtime.Interop;
+            using global::Kassyi.Curius.Core;
+            using global::Kassyi.Curius.Runtime.Interop;
             using static {ManagedNames.Context};
             using global::Kassyi.ZeroAlloc.Linq;
             """);
@@ -139,7 +139,7 @@ internal static class WrapperEmitter
         WriteClassDeclaration(writer, model.Class, config.IsCuda ? model.WarmupRelays : default);
         if (model.OmitsClassMembers)
         {
-            // GSH0059: a kernel is named like a member of every kernel class; the class gets an empty part
+            // CURI0059: a kernel is named like a member of every kernel class; the class gets an empty part
             writer.AppendLine("{}");
         }
         else
@@ -156,8 +156,8 @@ internal static class WrapperEmitter
 
     /// <summary>
     /// Whether the class gets the launchers of <paramref name="kernel"/>: not when the analyzer reports the overload
-    /// or reserved launch parameter name (GSH0059 / GSH0106; the wrappers would not compile) or the field type that the
-    /// launcher cannot name (GSH0108; the launcher then only throws).
+    /// or reserved launch parameter name (CURI0059 / CURI0106; the wrappers would not compile) or the field type that the
+    /// launcher cannot name (CURI0108; the launcher then only throws).
     /// </summary>
     internal static bool GetsLauncher(in KernelEmission kernel) =>
         !kernel.IsIndistinguishable && !kernel.Host.HasReservedLaunchParameterName &&
@@ -190,15 +190,15 @@ internal static class WrapperEmitter
 
         foreach (var kernel in model.Kernels)
         {
-            // GSH0059 / GSH0106: the analyzer reports the overload or reserved launch parameter name; its wrappers
+            // CURI0059 / CURI0106: the analyzer reports the overload or reserved launch parameter name; its wrappers
             // would not compile
             if (kernel.IsIndistinguishable || kernel.Host.HasReservedLaunchParameterName)
             {
                 continue;
             }
 
-            // GSH0108: the analyzer reports the field type the launcher cannot name; a launcher that throws keeps
-            // the callers compiling, so that the build shows GSH0108 rather than errors in generated code
+            // CURI0108: the analyzer reports the field type the launcher cannot name; a launcher that throws keeps
+            // the callers compiling, so that the build shows CURI0108 rather than errors in generated code
             var accessibilities = model.GetLauncherAccessibilities(kernel);
             if (kernel.Host.LauncherUnavailableReason is { } reason)
             {
@@ -287,7 +287,7 @@ internal static class WrapperEmitter
         }
     }
 
-    // private static bool __gsharp_layout_checked_<key>; for a kernel with layout guards
+    // private static bool __curius_layout_checked_<key>; for a kernel with layout guards
     internal static void WriteLayoutCheckedField(SourceWriter writer, EquatableArray<StructLayoutGuard> guards,
         string memberKey) =>
         writer.AppendLineIf(guards.Length > 0, $"private static bool {KernelHostNames.GetLayoutCheckedFieldName(memberKey)};");
@@ -295,7 +295,7 @@ internal static class WrapperEmitter
     // if (!s_layoutChecked_<key>) {
     //   For each block-copied struct:
     //   if (Unsafe.SizeOf<S>() != <predicted host size>) LayoutGuard.ThrowSizeMismatch(...);
-    //   { S __gsharp_layout_probe = default;
+    //   { S __curius_layout_probe = default;
     //     if (Unsafe.ByteOffset(ref Unsafe.As<S, byte>(ref probe), ref Unsafe.As<F, byte>(ref Unsafe.AsRef(in probe.f)))
     //         != <predicted offset>) LayoutGuard.ThrowFieldOffsetMismatch(...); ... }
     //   s_layoutChecked_<key> = true; }
@@ -310,7 +310,7 @@ internal static class WrapperEmitter
         }
 
         const string Unsafe = HostTypeNames.Unsafe;
-        const string Probe = GSharpInternalNames.Launcher.LayoutProbe;
+        const string Probe = CuriusInternalNames.Launcher.LayoutProbe;
         var layoutChecked = KernelHostNames.GetLayoutCheckedFieldName(memberKey);
         writer.AppendLine($"if (!{layoutChecked})");
         using (writer.Scope())
@@ -319,7 +319,7 @@ internal static class WrapperEmitter
             {
                 writer.AppendLine(
                     $"if ({Unsafe}.SizeOf<{guard.FullyQualifiedTypeName}>() != {guard.ExpectedSize}) " +
-                    $"global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowSizeMismatch(\"{guard.DisplayTypeName}\", {guard.ExpectedSize}, " +
+                    $"global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch(\"{guard.DisplayTypeName}\", {guard.ExpectedSize}, " +
                     $"{Unsafe}.SizeOf<{guard.FullyQualifiedTypeName}>());");
                 if (guard.Fields.Length == 0)
                 {
@@ -336,7 +336,7 @@ internal static class WrapperEmitter
                             $"ref {Unsafe}.As<{field.FullyQualifiedTypeName}, byte>(ref {Unsafe}.AsRef(in {Probe}.{field.Name})))";
                         writer.AppendLine(
                             $"if ({offset} != {field.ExpectedOffset}) " +
-                            $"global::Kassyi.GSharp.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch(\"{guard.DisplayTypeName}\", " +
+                            $"global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch(\"{guard.DisplayTypeName}\", " +
                             $"\"{field.Name}\", {field.ExpectedOffset}, (long){offset});");
                     }
                 }
@@ -444,11 +444,11 @@ internal static class WrapperEmitter
     private static string Literal(string value) => SymbolDisplay.FormatLiteral(value, quote: true);
 
     /// <summary>
-    /// Emits the checks of the <c>GSharpArrayProxy</c> arguments of the <c>Launch{Kernel}Ptr</c> launcher, one
-    /// <c>GSharpArrayProxy.ThrowIfInvalid</c> call each: a proxy with a negative length, or with no data and a length
+    /// Emits the checks of the <c>CuriusArrayProxy</c> arguments of the <c>Launch{Kernel}Ptr</c> launcher, one
+    /// <c>CuriusArrayProxy.ThrowIfInvalid</c> call each: a proxy with a negative length, or with no data and a length
     /// other than 0, describes no array and is rejected. Any other
     /// proxy is passed as it is: <c>Data == 0</c> is a null array, and an empty array has a non-null <c>Data</c>
-    /// (<c>GSharpArrayProxy.EmptyArrayData</c>). One proxy variable passed for two <c>ref</c> / <c>out</c> array
+    /// (<c>CuriusArrayProxy.EmptyArrayData</c>). One proxy variable passed for two <c>ref</c> / <c>out</c> array
     /// parameters of different types is rejected as well (<see cref="ArrayReferenceWriteBack.WritePointerProxyAliasChecks"/>).
     /// </summary>
     internal static void WritePointerArrayArgumentChecks(SourceWriter writer, in KernelHostModel kernel)
@@ -480,7 +480,7 @@ internal static class WrapperEmitter
         // user's that calls a launcher would read a null table. A nested class without a static constructor is
         // initialized when its field is first read (ECMA-335 II.10.5.3.2, beforefieldinit), by an initializer that
         // names nothing of the outer class.
-        const string ErrorSiteType = "global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite";
+        const string ErrorSiteType = "global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite";
         writer.AppendLine($"internal static class {KernelHostNames.ErrorSitesClassName}");
         using (writer.Scope())
         {

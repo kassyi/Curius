@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Maps the members of a C# 14 <c>extension(...)</c> block to the class that holds them in emitted code.

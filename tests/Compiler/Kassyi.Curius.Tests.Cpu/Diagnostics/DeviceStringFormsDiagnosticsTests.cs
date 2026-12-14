@@ -1,11 +1,11 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A string parameter is a read-only view of code units, so assigning it (<c>=</c>, <c>??=</c>), taking it by
-/// <c>ref</c>, <c>out</c> or <c>in</c>, matching it with a constant pattern and switching on it are GSH0003, and the
-/// argument of <c>string.IsNullOrEmpty</c> or of a null test that the device cannot make is GSH0002, both from the
+/// <c>ref</c>, <c>out</c> or <c>in</c>, matching it with a constant pattern and switching on it are CURI0003, and the
+/// argument of <c>string.IsNullOrEmpty</c> or of a null test that the device cannot make is CURI0002, both from the
 /// analyzer and, without analyzers, from the generator at the same place.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -19,7 +19,7 @@ public class DeviceStringFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task StringParameter_UnsupportedForms_ReportsGsh0003AtTheForm(string dialect)
+    public async Task StringParameter_UnsupportedForms_ReportsCuri0003AtTheForm(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -33,7 +33,7 @@ public class DeviceStringFormsDiagnosticsTests
                 (Analyzer, 40, 18, 40, 21),
                 (Analyzer, 48, 56, 48, 88)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
     }
 
     // string.IsNullOrEmpty("n" + x) (51) and ("n" + x) is null (54): the concatenation, once each, and no report for
@@ -42,13 +42,13 @@ public class DeviceStringFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task NullTestOrIsNullOrEmpty_ValueTheDeviceCannotMake_ReportsGsh0002AtTheValue(string dialect)
+    public async Task NullTestOrIsNullOrEmpty_ValueTheDeviceCannotMake_ReportsCuri0002AtTheValue(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
             [(Analyzer, 51, 81, 51, 88), (Analyzer, 54, 57, 54, 66)],
-            diagnostics.Ranges(GSharpDiagnostics.StringNotSupported.Id));
+            diagnostics.Ranges(CuriusDiagnostics.StringNotSupported.Id));
     }
 
     // Without the analyzers, as in the projects under tests/ (#463), the generator states each form at the same place
@@ -65,8 +65,8 @@ public class DeviceStringFormsDiagnosticsTests
         var stated = KernelDiagnostics.FindStatedFailures(run);
         Assert.Equal(
             [
-                "(15,9): GSH0003", "(22,9): GSH0003", "(27,37): GSH0003", "(29,9): GSH0003", "(33,55): GSH0003",
-                "(40,18): GSH0003", "(48,56): GSH0003", "(51,81): GSH0002", "(54,57): GSH0002"
+                "(15,9): CURI0003", "(22,9): CURI0003", "(27,37): CURI0003", "(29,9): CURI0003", "(33,55): CURI0003",
+                "(40,18): CURI0003", "(48,56): CURI0003", "(51,81): CURI0002", "(54,57): CURI0002"
             ],
             stated.Select(static f => f.Failure[f.Failure.LastIndexOf('(')..]).Order());
         Assert.All(stated, static f => Assert.True(f.IsReported, f.Failure));

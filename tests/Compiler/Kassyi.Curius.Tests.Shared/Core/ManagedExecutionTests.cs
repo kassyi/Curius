@@ -1,11 +1,11 @@
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Syntax;
 using Xunit;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class ManagedExecutionTests : TranspilerTestBase
@@ -29,7 +29,7 @@ public class ManagedExecutionTests : TranspilerTestBase
             }
 
             // 2. Invoke the kernel wrapper
-            // If Managed Emission is correctly implemented, this will invoke __gsharp_launch_managed_ReverseArrayWithSharedMemoryKernel
+            // If Managed Emission is correctly implemented, this will invoke __curius_launch_managed_ReverseArrayWithSharedMemoryKernel
             // which executes the state machine and shared memory in pure C#.
             SharedMemoryKernels.LaunchReverseArrayWithSharedMemoryKernel(
                 input,
@@ -87,7 +87,7 @@ public class ManagedExecutionTests : TranspilerTestBase
         try
         {
             ManagedThreadContext.Clear();
-            ManagedThreadContext.Set(new Kassyi.GSharp.Core.GpuThreadContext(
+            ManagedThreadContext.Set(new Kassyi.Curius.Core.GpuThreadContext(
                 0, 0, 0, 0, 0, 0, 32, 1, 1, 1, 1, 1
             ));
 
@@ -117,17 +117,17 @@ public class ManagedExecutionTests : TranspilerTestBase
             var frame = new DirectWarpFrame();
             ManagedGpuContext.ResetWarpExchange();
             Assert.True(ManagedGpuContext.WarpCanRun(0, 1));
-            ManagedGpuContext.__gsharp_warp_publish(0, ref frame, 0, 1u, 42, "Warp.ShuffleSync", "ManagedExecutionTests");
+            ManagedGpuContext.__curius_warp_publish(0, ref frame, 0, 1u, 42, "Warp.ShuffleSync", "ManagedExecutionTests");
             Assert.False(ManagedGpuContext.WarpCanRun(0, 1));
             Assert.True(ManagedGpuContext.WarpCanRun(0, 2));
-            Assert.Equal(42, ManagedGpuContext.__gsharp_warp_shuffle_read_sync(0, ref frame, 0, 1u, 0, 0, 32, "ManagedExecutionTests"));
-            Assert.Equal(7, ManagedGpuContext.__gsharp_warp_shuffle_read_up_sync(0, ref frame, 0, 1u, 7, 1u, 32, "ManagedExecutionTests"));
+            Assert.Equal(42, ManagedGpuContext.__curius_warp_shuffle_read_sync(0, ref frame, 0, 1u, 0, 0, 32, "ManagedExecutionTests"));
+            Assert.Equal(7, ManagedGpuContext.__curius_warp_shuffle_read_up_sync(0, ref frame, 0, 1u, 7, 1u, 32, "ManagedExecutionTests"));
             var notTakingPart = Assert.Throws<InvalidOperationException>(() =>
-                ManagedGpuContext.__gsharp_warp_shuffle_read_down_sync(0, ref frame, 0, 1u, 0, 1u, 32, "ManagedExecutionTests"));
+                ManagedGpuContext.__curius_warp_shuffle_read_down_sync(0, ref frame, 0, 1u, 0, 1u, 32, "ManagedExecutionTests"));
             Assert.Contains("reads lane 1 of warp 0, which does not take part", notTakingPart.Message);
             ManagedGpuContext.MarkWarpLaneExited(1);
             var exited = Assert.Throws<InvalidOperationException>(() =>
-                ManagedGpuContext.__gsharp_warp_shuffle_read_xor_sync(0, ref frame, 0, 1u, 0, 1, 32, "ManagedExecutionTests"));
+                ManagedGpuContext.__curius_warp_shuffle_read_xor_sync(0, ref frame, 0, 1u, 0, 1, 32, "ManagedExecutionTests"));
             Assert.Contains("reads lane 1 of warp 0, which has exited", exited.Message);
         }
         finally

@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// The generator reports only its own failures (GSH0000, GSH0048), and every construct it could not transpile, which it
+/// The generator reports only its own failures (CURI0000, CURI0048), and every construct it could not transpile, which it
 /// states as <c>#error</c> in either dialect's output, is also reported by the analyzers at the same place (S-46).
 /// </summary>
 /// <remarks>
@@ -14,8 +14,8 @@ public class KernelDiagnosticsLeakTests
 {
     private static readonly string[] s_generatorIds =
     [
-        GSharpDiagnostics.AotArtifactWriteFailed.Id,
-        GSharpDiagnostics.InternalCompilerError.Id
+        CuriusDiagnostics.AotArtifactWriteFailed.Id,
+        CuriusDiagnostics.InternalCompilerError.Id
     ];
 
     public static TheoryData<string, string> SadPathInputs()
@@ -55,7 +55,7 @@ public class KernelDiagnosticsLeakTests
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
         Assert.Equal(
-            [("(11,13): GSH0002", true), ("(12,26): GSH0001", true)],
+            [("(11,13): CURI0002", true), ("(12,26): CURI0001", true)],
             KernelDiagnostics.FindStatedFailures(run));
     }
 
@@ -90,7 +90,7 @@ public class KernelDiagnosticsLeakTests
     // The project's own sources and the sources of its other generator, without the built Stdlib assembly
     private static Compilation CreateStdlibCompilation()
     {
-        var projectDir = RepositoryPaths.Combine("src", "Stdlib", "Kassyi.GSharp.Stdlib.GpuMath");
+        var projectDir = RepositoryPaths.Combine("src", "Stdlib", "Kassyi.Curius.Stdlib.GpuMath");
         var files = new List<(string Path, string Source)>
         {
             ("ImplicitUsings.g.cs",
@@ -100,7 +100,7 @@ public class KernelDiagnosticsLeakTests
 
         var sources = Directory.EnumerateFiles(projectDir, "*.cs", SearchOption.AllDirectories)
             .Where(static f => !IsBuildOutput(f));
-        var generated = Directory.EnumerateDirectories(Path.Combine(projectDir, "obj"), "Kassyi.GSharp.Stdlib.GpuMath.Generators",
+        var generated = Directory.EnumerateDirectories(Path.Combine(projectDir, "obj"), "Kassyi.Curius.Stdlib.GpuMath.Generators",
                 SearchOption.AllDirectories)
             .Take(1)
             .SelectMany(static d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories));
@@ -114,14 +114,14 @@ public class KernelDiagnosticsLeakTests
 
         var compilation = RoslynTestUtility.CreateCompilationAt(files.ToArray());
         compilation = compilation
-            .WithAssemblyName("Kassyi.GSharp.Stdlib.GpuMath")
+            .WithAssemblyName("Kassyi.Curius.Stdlib.GpuMath")
             .WithOptions(compilation.Options.WithNullableContextOptions(NullableContextOptions.Enable));
 
         // The base compilation references the built library (twice: from the test output and explicitly)
         var referencesToRemove = compilation.References
             .Where(static r => r is PortableExecutableReference pe &&
                                pe.GetMetadata() is AssemblyMetadata metadata &&
-                               metadata.GetModules()[0].Name == "Kassyi.GSharp.Stdlib.GpuMath.dll")
+                               metadata.GetModules()[0].Name == "Kassyi.Curius.Stdlib.GpuMath.dll")
             .ToArray();
 
         return compilation.RemoveReferences(referencesToRemove);

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>What <see cref="DynamicSharedMemoryOptIn"/> does before a launch.</summary>
 internal enum SharedMemoryOptInAction

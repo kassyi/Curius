@@ -1,10 +1,10 @@
 using Microsoft.CodeAnalysis.Operations;
-using Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
-using static Kassyi.GSharp.Compiler.OperatorMacroCallPlanner;
-using static Kassyi.GSharp.Compiler.OperatorMacroContext;
-using static Kassyi.GSharp.Compiler.OperatorMacroResolver;
+using Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
+using static Kassyi.Curius.Compiler.OperatorMacroCallPlanner;
+using static Kassyi.Curius.Compiler.OperatorMacroContext;
+using static Kassyi.Curius.Compiler.OperatorMacroResolver;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Expands an operator macro assignment (<c>c = a + b;</c> with a <c>[GpuOperatorMacro]</c> operator) into the C# call
@@ -37,7 +37,7 @@ internal static class ManagedOperatorMacroExpander
     /// <summary>
     /// The statement that <paramref name="assignment"/> (an operator macro of
     /// <see cref="ManagedRewriteClassifier.TryGetOperatorMacro"/>) becomes, or <see langword="null"/> when its context
-    /// variable cannot be found (GSH0003), and the statement stays as written.
+    /// variable cannot be found (CURI0003), and the statement stays as written.
     /// </summary>
     /// <param name="assignment">The assignment, a node of the tree that <paramref name="visitor"/> rewrites.</param>
     /// <param name="macro">The operator macro on its right side.</param>
@@ -457,7 +457,7 @@ internal static class ManagedOperatorMacroExpander
         private ExpressionSyntax Visit(ExpressionSyntax node) =>
             (visitor.Visit(node) as ExpressionSyntax ?? node).WithoutTrivia();
 
-        private string NextTemp() => GSharpInternalNames.ManagedVersion.MacroTempPrefix +
+        private string NextTemp() => CuriusInternalNames.ManagedVersion.MacroTempPrefix +
                                      _nextTemp++.ToString(CultureInfo.InvariantCulture);
 
         private static IdentifierNameSyntax Temp(string? name) =>

@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 internal struct LabeledJumpLifoRecorder : IDisposable
 {
@@ -1086,7 +1086,7 @@ public static partial class LabeledJumpDifferentialKernels
         result[(t * 8) + 6] = Warp.ActiveMask();
     }
 
-#pragma warning disable GSH0033 // Dynamic control flow inside Gpu.Hint.Unroll is the subject of this test
+#pragma warning disable CURI0033 // Dynamic control flow inside Gpu.Hint.Unroll is the subject of this test
     [GpuKernel]
     public static void UnrolledLabeledLoops(int[] xs, int[] r)
     {
@@ -1197,5 +1197,5 @@ public static partial class LabeledJumpDifferentialKernels
 
         r[tid] = acc;
     }
-#pragma warning restore GSH0033
+#pragma warning restore CURI0033
 }

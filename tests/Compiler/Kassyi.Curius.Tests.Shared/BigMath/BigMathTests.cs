@@ -1,14 +1,14 @@
 using System.Runtime.CompilerServices;
 using Xunit;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.BigMath;
+namespace Kassyi.Curius.Tests.BigMath;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class BigMathTests : TranspilerTestBase
@@ -49,7 +49,7 @@ public class BigMathTests : TranspilerTestBase
     [SkippableFact]
     public void Initialization_DefaultWorkspace_SetsZeroExponentAndNonNegative()
     {
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         var uInt = new GpuBigUInt(context, 4); // 4 words
         var uFloat = new GpuBigUFloat(uInt, 0);
         using var bigFloat = new GpuBigFloat(uFloat, false);
@@ -62,7 +62,7 @@ public class BigMathTests : TranspilerTestBase
     [SkippableFact]
     public void Identity_GpuBigIntMatrix2x2Context_InitializesIdentityMatrix()
     {
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         using var mat = GpuBigIntMatrix2x2.Identity(context, 4);
 
         Assert.NotNull(mat);
@@ -72,7 +72,7 @@ public class BigMathTests : TranspilerTestBase
     [SkippableFact]
     public void Identity_NonPositiveWordCount_ThrowsException()
     {
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         Assert.ThrowsAny<Exception>(() => GpuBigIntMatrix2x2.Identity(context, 0));
         Assert.ThrowsAny<Exception>(() => GpuBigIntMatrix2x2.Identity(context, -1));
     }

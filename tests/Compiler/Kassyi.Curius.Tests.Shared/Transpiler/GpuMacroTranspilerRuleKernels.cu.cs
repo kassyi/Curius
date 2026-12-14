@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler;
 
 [SkipSnapshotConsistency]
 public partial class GpuMacroTranspilerRule_SadPath
@@ -9,7 +9,7 @@ public partial class GpuMacroTranspilerRule_SadPath
     public static void Kernel()
     {
         var ptx = "nop;";
-        // This will trigger GSharpDiagnostics.InlinePtxArgumentMustBeStringLiteral inside GpuMacroTranspilerRule
+        // This will trigger CuriusDiagnostics.InlinePtxArgumentMustBeStringLiteral inside GpuMacroTranspilerRule
         Gpu.InlinePtx(ptx); 
 
         // This will trigger TranspileConstant path inside GpuMacroTranspilerRule

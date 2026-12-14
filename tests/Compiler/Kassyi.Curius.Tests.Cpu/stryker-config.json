@@ -1,7 +1,7 @@
 {
   "stryker-config": {
-    "project": "Kassyi.GSharp.Compiler.csproj",
-    "test-projects": ["Kassyi.GSharp.Tests.Cpu.csproj"],
+    "project": "Kassyi.Curius.Compiler.csproj",
+    "test-projects": ["Kassyi.Curius.Tests.Cpu.csproj"],
     "mutate": ["!**/*.g.cs"],
     "coverage-analysis": "perTest",
     "test-case-filter": "(Category!=Differential)|(FullyQualifiedName~SpillOrderMutatingGetterTests)|(FullyQualifiedName~MathDifferentialTests)",

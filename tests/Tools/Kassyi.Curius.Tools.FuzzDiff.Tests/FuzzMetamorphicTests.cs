@@ -1,7 +1,7 @@
 #nullable enable
-using static Kassyi.GSharp.Tools.FuzzDiff.Tests.MetamorphicTestSupport;
+using static Kassyi.Curius.Tools.FuzzDiff.Tests.MetamorphicTestSupport;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Tests that each metamorphic rewrite of <see cref="FuzzMetamorphicRewriter"/> applies to a kernel that allows it and
@@ -135,7 +135,7 @@ public class FuzzMetamorphicTests
 
         string wrapped = FuzzMetamorphicRewriter.WrapStatementInControlFlow(source, seed: 0x1138_06UL, targetMethodName: "KernelWrap", wrapKind);
 
-        // `__` names are reserved for the compiler (GSH0055); the loop variable is `metaOnce<n>`.
+        // `__` names are reserved for the compiler (CURI0055); the loop variable is `metaOnce<n>`.
         // mutant: MetamorphicControlFlowWrapper writes `< 2` as the loop bound
         // input: `acc = (acc + inB[gid]) ^ inC[gid];`, the only statement that may be wrapped
         Assert.Contains(expected, wrapped.Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
@@ -212,7 +212,7 @@ public class FuzzMetamorphicTests
         VerifyZeroGeneratorAndAnalyzerDiagnostics(batch.KernelsSource, "Cuda");
 
         var asm = FuzzTestCompilationHelper.CompileToInMemoryAssembly("MetaBatchExecAssembly", batch.KernelsSource);
-        var kernelClass = asm.GetType("Kassyi.GSharp.Tests.Shared.Differential.FuzzBatchKernels");
+        var kernelClass = asm.GetType("Kassyi.Curius.Tests.Shared.Differential.FuzzBatchKernels");
         Assert.NotNull(kernelClass);
 
         for (int i = 0; i < 3; i++)

@@ -6,14 +6,14 @@ using System.Runtime.InteropServices;
 using FluentAssertions;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 public sealed class MSBuildSplitNativeBuildTests : IDisposable
 {
-    private const string ManifestFileName = "Kassyi.GSharp.Kernels.artifacts";
+    private const string ManifestFileName = "Kassyi.Curius.Kernels.artifacts";
 
     private readonly ITestOutputHelper _output;
     private readonly string _projectDir;
@@ -27,7 +27,7 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         _output = output;
         _projectDir = Path.Combine(
             Path.GetTempPath(),
-            "GSharpIntegrationTests",
+            "CuriusIntegrationTests",
             Guid.NewGuid().ToString("N"),
             "Producer");
         _objDir = Path.Combine(_projectDir, "obj", "Debug", "net10.0");
@@ -37,12 +37,12 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         _targetsPath = RepositoryPaths.Combine(
             "src",
             "Compiler",
-            "Kassyi.GSharp.Compiler",
+            "Kassyi.Curius.Compiler",
             "build",
-            "Kassyi.GSharp.Compiler.targets");
+            "Kassyi.Curius.Compiler.targets");
         _taskAssemblyPath = Path.Combine(
             Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? AppContext.BaseDirectory,
-            "Kassyi.GSharp.Compiler.Tasks.dll");
+            "Kassyi.Curius.Compiler.Tasks.dll");
     }
 
     public void Dispose()
@@ -69,21 +69,21 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         var arch = HostArchitecture();
 
         WriteObjFile("ModA.g.hpp", "#pragma once\n");
-        WriteObjFile("ModA.g.hpp.gsym.json", "{}");
+        WriteObjFile("ModA.g.hpp.csym.json", "{}");
         WriteObjFile("ModA.g.cpp", "#include \"ModA.g.hpp\"\n");
-        WriteObjFile("ModA.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModA.g.cpp.csym.json", "{}");
         WriteObjFile("ModA.1.g.cpp", "#include \"ModA.g.hpp\"\n");
-        WriteObjFile("ModA.1.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModA.1.g.cpp.csym.json", "{}");
         WriteObjFile("ModA.2.g.cpp", "#include \"ModA.g.hpp\"\n");
-        WriteObjFile("ModA.2.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModA.2.g.cpp.csym.json", "{}");
         WriteObjFile("ModA.partition.json", "{\"dialect\":\"Cpu\",\"B\":3,\"units\":[],\"classes\":[]}");
         WriteObjFile("ModB.g.cpp", "// single unit\n");
-        WriteObjFile("ModB.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModB.g.cpp.csym.json", "{}");
         WriteManifest("ModA.g.cpp", "ModA.1.g.cpp", "ModA.2.g.cpp", "ModB.g.cpp");
 
         await BuildSuccessAsync("-m:2");
 
-        var nativeDllsDir = Path.Combine(_objDir, "GSharpNativeDlls");
+        var nativeDllsDir = Path.Combine(_objDir, "CuriusNativeDlls");
         var dllFiles = Directory.GetFiles(nativeDllsDir, "*.dll")
             .Select(Path.GetFileName)
             .OrderBy(static name => name, StringComparer.Ordinal)
@@ -104,18 +104,18 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         var arch = HostArchitecture();
 
         var headerPath = WriteObjFile("ModA.g.hpp", "#pragma once\n");
-        var headerGsymPath = WriteObjFile("ModA.g.hpp.gsym.json", "{}");
+        var headerCsymPath = WriteObjFile("ModA.g.hpp.csym.json", "{}");
         var unit0Path = WriteObjFile("ModA.g.cpp", "#include \"ModA.g.hpp\"\n");
-        var unit0GsymPath = WriteObjFile("ModA.g.cpp.gsym.json", "{}");
+        var unit0CsymPath = WriteObjFile("ModA.g.cpp.csym.json", "{}");
         var unit1Path = WriteObjFile("ModA.1.g.cpp", "#include \"ModA.g.hpp\"\n");
-        var unit1GsymPath = WriteObjFile("ModA.1.g.cpp.gsym.json", "{}");
+        var unit1CsymPath = WriteObjFile("ModA.1.g.cpp.csym.json", "{}");
         WriteObjFile("ModA.partition.json", "{\"dialect\":\"Cpu\",\"B\":2,\"units\":[],\"classes\":[]}");
         WriteManifest("ModA.g.cpp", "ModA.1.g.cpp");
 
         await BuildSuccessAsync();
-        File.Exists(Path.Combine(_objDir, "GSharpNativeDlls", $"ModA_{arch}.dll")).Should().BeTrue();
+        File.Exists(Path.Combine(_objDir, "CuriusNativeDlls", $"ModA_{arch}.dll")).Should().BeTrue();
 
-        // Build 2: shrink manifest to single unit (ModA.1.g.cpp + companion .gsym.json drop out of FileWrites).
+        // Build 2: shrink manifest to single unit (ModA.1.g.cpp + companion .csym.json drop out of FileWrites).
         WriteObjFile("ModA.g.cpp", "// single unit\n");
         WriteObjFile("ModA.partition.json", "{\"dialect\":\"Cpu\",\"B\":1,\"units\":[],\"classes\":[]}");
         WriteManifest("ModA.g.cpp");
@@ -123,21 +123,21 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         await BuildSuccessAsync();
 
         File.Exists(unit0Path).Should().BeTrue("active unit 0 source must remain");
-        File.Exists(Path.Combine(_objDir, "GSharpNativeDlls", $"ModA_{arch}.dll")).Should().BeTrue();
+        File.Exists(Path.Combine(_objDir, "CuriusNativeDlls", $"ModA_{arch}.dll")).Should().BeTrue();
         File.Exists(unit1Path).Should().BeFalse("IncrementalClean must remove stale unit 1 source");
-        File.Exists(unit1GsymPath).Should().BeFalse("IncrementalClean must remove stale unit 1 symbol map");
+        File.Exists(unit1CsymPath).Should().BeFalse("IncrementalClean must remove stale unit 1 symbol map");
 
-        // Build 3: switch to CUDA / empty .cpp manifest -> .targets drops _GSharpHeaderCandidates, cleaning .g.hpp.
+        // Build 3: switch to CUDA / empty .cpp manifest -> .targets drops _CuriusHeaderCandidates, cleaning .g.hpp.
         WriteObjFile("ModA.g.cu", "// cuda single module\n");
         WriteManifest("ModA.g.cu");
 
         await BuildSuccessAsync();
 
         File.Exists(headerPath).Should().BeFalse("IncrementalClean must remove stale .g.hpp");
-        File.Exists(headerGsymPath).Should().BeFalse("IncrementalClean must remove stale .g.hpp.gsym.json");
+        File.Exists(headerCsymPath).Should().BeFalse("IncrementalClean must remove stale .g.hpp.csym.json");
         File.Exists(unit0Path).Should().BeFalse("IncrementalClean must remove stale unit 0 source");
-        File.Exists(unit0GsymPath).Should().BeFalse("IncrementalClean must remove stale unit 0 symbol map");
-        File.Exists(Path.Combine(_objDir, "GSharpFatbins", "ModA.gfatbin")).Should().BeTrue();
+        File.Exists(unit0CsymPath).Should().BeFalse("IncrementalClean must remove stale unit 0 symbol map");
+        File.Exists(Path.Combine(_objDir, "CuriusFatbins", "ModA.cfatbin")).Should().BeTrue();
     }
 
     [SkippableFact]
@@ -150,18 +150,18 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         var headerPath = WriteObjFile(
             "ModSplit.g.hpp",
             "#pragma once\ninline int shared_mul(int x) { return x * 2; }\n");
-        var headerGsymPath = WriteObjFile("ModSplit.g.hpp.gsym.json", "{}");
+        var headerCsymPath = WriteObjFile("ModSplit.g.hpp.csym.json", "{}");
         var unit0Path = WriteObjFile("ModSplit.g.cpp", FormatUnitSource(0, "shared_mul(x) + 1"));
-        WriteObjFile("ModSplit.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.cpp.csym.json", "{}");
         var unit1Path = WriteObjFile("ModSplit.1.g.cpp", FormatUnitSource(1, "shared_mul(x) + 10"));
-        WriteObjFile("ModSplit.1.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.1.g.cpp.csym.json", "{}");
         var partitionPath = WriteObjFile(
             "ModSplit.partition.json",
             "{\"dialect\":\"Cpu\",\"B\":2,\"units\":[],\"classes\":[]}");
         WriteManifest("ModSplit.g.cpp", "ModSplit.1.g.cpp");
 
         var build1 = await BuildAsync("-m:2");
-        var dllPath = Path.Combine(_objDir, "GSharpNativeDlls", $"ModSplit_{arch}.dll");
+        var dllPath = Path.Combine(_objDir, "CuriusNativeDlls", $"ModSplit_{arch}.dll");
         if (!File.Exists(dllPath) &&
             build1.Stdout.Contains("Skipping native CPU kernel compilation", StringComparison.Ordinal))
         {
@@ -172,8 +172,8 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         File.Exists(headerPath).Should().BeTrue();
         File.Exists(dllPath).Should().BeTrue();
 
-        var nativeObjsDir = Path.Combine(_objDir, "GSharpNativeObjs");
-        Directory.Exists(nativeObjsDir).Should().BeTrue("real C++ build must populate GSharpNativeObjs before Clean");
+        var nativeObjsDir = Path.Combine(_objDir, "CuriusNativeObjs");
+        Directory.Exists(nativeObjsDir).Should().BeTrue("real C++ build must populate CuriusNativeObjs before Clean");
         var objFiles = Directory.GetFiles(nativeObjsDir, "*", SearchOption.AllDirectories)
             .Where(static path =>
                 path.EndsWith(".obj", StringComparison.OrdinalIgnoreCase) ||
@@ -188,12 +188,12 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         await BuildSuccessAsync("-t:Clean");
 
         File.Exists(headerPath).Should().BeFalse();
-        File.Exists(headerGsymPath).Should().BeFalse();
+        File.Exists(headerCsymPath).Should().BeFalse();
         File.Exists(unit0Path).Should().BeFalse();
         File.Exists(unit1Path).Should().BeFalse();
         File.Exists(partitionPath).Should().BeFalse();
 
-        var nativeDllsDir = Path.Combine(_objDir, "GSharpNativeDlls");
+        var nativeDllsDir = Path.Combine(_objDir, "CuriusNativeDlls");
         (Directory.Exists(nativeDllsDir) ? Directory.GetFiles(nativeDllsDir, "*.dll") : []).Should().BeEmpty();
         (Directory.Exists(nativeObjsDir)
             ? Directory.GetFiles(nativeObjsDir, "*", SearchOption.AllDirectories)
@@ -210,11 +210,11 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         var headerPath = WriteObjFile(
             "ModSplit.g.hpp",
             "#pragma once\ninline int shared_mul(int x) { return x * 2; }\n");
-        WriteObjFile("ModSplit.g.hpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.hpp.csym.json", "{}");
         WriteObjFile("ModSplit.g.cpp", FormatUnitSource(0, "shared_mul(x) + 1"));
-        WriteObjFile("ModSplit.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.cpp.csym.json", "{}");
         var unit1Path = WriteObjFile("ModSplit.1.g.cpp", FormatUnitSource(1, "shared_mul(x) + 10"));
-        WriteObjFile("ModSplit.1.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.1.g.cpp.csym.json", "{}");
         WriteObjFile("ModSplit.partition.json", "{\"dialect\":\"Cpu\",\"B\":2,\"units\":[],\"classes\":[]}");
         WriteManifest("ModSplit.g.cpp", "ModSplit.1.g.cpp");
 
@@ -231,7 +231,7 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         File.Exists(dllPath).Should().BeTrue($"Expected linked DLL at '{dllPath}'.");
         AssertExportedValues(dllPath, expectedUnit0: 11, expectedUnit1: 20);
 
-        var objsDir = Path.Combine(_objDir, "GSharpNativeObjs");
+        var objsDir = Path.Combine(_objDir, "CuriusNativeObjs");
         var unit0Obj = FindUnitObject(objsDir, "ModSplit.g", "ModSplit");
         var unit1Obj = FindUnitObject(objsDir, "ModSplit.1.g", "ModSplit.1");
 
@@ -270,11 +270,11 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         var arch = HostArchitecture();
 
         WriteObjFile("ModSplit.g.hpp", "#pragma once\ninline int shared_mul(int x) { return x * 2; }\n");
-        WriteObjFile("ModSplit.g.hpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.hpp.csym.json", "{}");
         WriteObjFile("ModSplit.g.cpp", FormatUnitSource(0, "shared_mul(x) + 1"));
-        WriteObjFile("ModSplit.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.cpp.csym.json", "{}");
         WriteObjFile("ModSplit.1.g.cpp", FormatUnitSource(1, "shared_mul(x) + 10"));
-        WriteObjFile("ModSplit.1.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.1.g.cpp.csym.json", "{}");
         WriteObjFile("ModSplit.partition.json", "{\"dialect\":\"Cpu\",\"B\":2,\"units\":[],\"classes\":[]}");
         WriteManifest("ModSplit.g.cpp", "ModSplit.1.g.cpp");
 
@@ -288,7 +288,7 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
 
         build1.ExitCode.Should().Be(0, $"Build 1 failed.\nSTDOUT:\n{build1.Stdout}\nSTDERR:\n{build1.Stderr}");
 
-        var objsDir = Path.Combine(_objDir, "GSharpNativeObjs");
+        var objsDir = Path.Combine(_objDir, "CuriusNativeObjs");
         var unit0Obj = FindUnitObject(objsDir, "ModSplit.g", "ModSplit");
         var unitObjsSubDir = Path.GetDirectoryName(unit0Obj) ?? objsDir;
 
@@ -296,7 +296,7 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         File.WriteAllText(Path.Combine(unitObjsSubDir, "ModSplit.99.obj"), "CORRUPT_STRAY_OBJECT_BYTES");
         File.WriteAllText(Path.Combine(unitObjsSubDir, "ModSplit.99.o"), "CORRUPT_STRAY_OBJECT_BYTES");
 
-        var objDllPath = Path.Combine(_objDir, "GSharpNativeDlls", $"ModSplit_{arch}.dll");
+        var objDllPath = Path.Combine(_objDir, "CuriusNativeDlls", $"ModSplit_{arch}.dll");
         if (File.Exists(objDllPath))
         {
             File.Delete(objDllPath);
@@ -315,21 +315,21 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Build_InvalidSigningKey_FailsWithGs0003AndOmitsBinOutput()
+    public async Task Build_InvalidSigningKey_FailsWithCuri5003AndOmitsBinOutput()
     {
         WriteProducerProject(mockCompilation: false);
         var arch = HostArchitecture();
 
         WriteObjFile("ModSplit.g.hpp", "#pragma once\ninline int shared_mul(int x) { return x * 2; }\n");
-        WriteObjFile("ModSplit.g.hpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.hpp.csym.json", "{}");
         WriteObjFile("ModSplit.g.cpp", FormatUnitSource(0, "shared_mul(x) + 1"));
-        WriteObjFile("ModSplit.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.cpp.csym.json", "{}");
         WriteObjFile("ModSplit.1.g.cpp", FormatUnitSource(1, "shared_mul(x) + 10"));
-        WriteObjFile("ModSplit.1.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.1.g.cpp.csym.json", "{}");
         WriteObjFile("ModSplit.partition.json", "{\"dialect\":\"Cpu\",\"B\":2,\"units\":[],\"classes\":[]}");
         WriteManifest("ModSplit.g.cpp", "ModSplit.1.g.cpp");
 
-        var env = new Dictionary<string, string?> { ["GSHARP_SIGNING_KEY"] = "badkey" };
+        var env = new Dictionary<string, string?> { ["CURIUS_SIGNING_KEY"] = "badkey" };
         var result = await BuildProcessRunner.RunBuildAsync(
             _projectDir,
             "Producer.csproj",
@@ -343,7 +343,7 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         }
 
         result.ExitCode.Should().NotBe(0);
-        (result.Stdout + "\n" + result.Stderr).Should().Contain("GS0003");
+        (result.Stdout + "\n" + result.Stderr).Should().Contain("CURI5003");
         File.Exists(Path.Combine(_binDir, $"ModSplit_{arch}.dll")).Should().BeFalse();
     }
 
@@ -354,31 +354,31 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         WriteProducerProject(mockCompilation: true);
 
         // Build 1: AssemblyName = ProbeA with B=2 split artifacts.
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeA.g.hpp", "#pragma once\n");
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeA.g.hpp.gsym.json", "{}");
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeA.g.cpp", "#include \"Kassyi.GSharp.Kernels_ProbeA.g.hpp\"\n");
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeA.g.cpp.gsym.json", "{}");
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeA.1.g.cpp", "#include \"Kassyi.GSharp.Kernels_ProbeA.g.hpp\"\n");
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeA.1.g.cpp.gsym.json", "{}");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeA.g.hpp", "#pragma once\n");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeA.g.hpp.csym.json", "{}");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeA.g.cpp", "#include \"Kassyi.Curius.Kernels_ProbeA.g.hpp\"\n");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeA.g.cpp.csym.json", "{}");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeA.1.g.cpp", "#include \"Kassyi.Curius.Kernels_ProbeA.g.hpp\"\n");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeA.1.g.cpp.csym.json", "{}");
         var probeAPartition = WriteObjFile(
-            "Kassyi.GSharp.Kernels_ProbeA.partition.json",
+            "Kassyi.Curius.Kernels_ProbeA.partition.json",
             "{\"dialect\":\"Cpu\",\"B\":2,\"units\":[],\"classes\":[]}");
-        WriteManifest("Kassyi.GSharp.Kernels_ProbeA.g.cpp", "Kassyi.GSharp.Kernels_ProbeA.1.g.cpp");
+        WriteManifest("Kassyi.Curius.Kernels_ProbeA.g.cpp", "Kassyi.Curius.Kernels_ProbeA.1.g.cpp");
 
         await BuildSuccessAsync("-p:AssemblyName=ProbeA");
         File.Exists(probeAPartition).Should().BeTrue();
 
         // Build 2: AssemblyName changes ProbeA -> ProbeB; IncrementalClean must remove ProbeA.partition.json.
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeB.g.hpp", "#pragma once\n");
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeB.g.hpp.gsym.json", "{}");
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeB.g.cpp", "#include \"Kassyi.GSharp.Kernels_ProbeB.g.hpp\"\n");
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeB.g.cpp.gsym.json", "{}");
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeB.1.g.cpp", "#include \"Kassyi.GSharp.Kernels_ProbeB.g.hpp\"\n");
-        WriteObjFile("Kassyi.GSharp.Kernels_ProbeB.1.g.cpp.gsym.json", "{}");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeB.g.hpp", "#pragma once\n");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeB.g.hpp.csym.json", "{}");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeB.g.cpp", "#include \"Kassyi.Curius.Kernels_ProbeB.g.hpp\"\n");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeB.g.cpp.csym.json", "{}");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeB.1.g.cpp", "#include \"Kassyi.Curius.Kernels_ProbeB.g.hpp\"\n");
+        WriteObjFile("Kassyi.Curius.Kernels_ProbeB.1.g.cpp.csym.json", "{}");
         var probeBPartition = WriteObjFile(
-            "Kassyi.GSharp.Kernels_ProbeB.partition.json",
+            "Kassyi.Curius.Kernels_ProbeB.partition.json",
             "{\"dialect\":\"Cpu\",\"B\":2,\"units\":[],\"classes\":[]}");
-        WriteManifest("Kassyi.GSharp.Kernels_ProbeB.g.cpp", "Kassyi.GSharp.Kernels_ProbeB.1.g.cpp");
+        WriteManifest("Kassyi.Curius.Kernels_ProbeB.g.cpp", "Kassyi.Curius.Kernels_ProbeB.1.g.cpp");
 
         await BuildSuccessAsync("-p:AssemblyName=ProbeB");
         File.Exists(probeAPartition).Should().BeFalse("IncrementalClean must remove prior assembly's partition plan");
@@ -399,11 +399,11 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         var arch = HostArchitecture();
 
         WriteObjFile("ModSplit.g.hpp", "#pragma once\ninline int shared_mul(int x) { return x * 2; }\n");
-        WriteObjFile("ModSplit.g.hpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.hpp.csym.json", "{}");
         WriteObjFile("ModSplit.g.cpp", FormatUnitSource(0, "shared_mul(x) + 1"));
-        WriteObjFile("ModSplit.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.g.cpp.csym.json", "{}");
         WriteObjFile("ModSplit.1.g.cpp", FormatUnitSource(1, "shared_mul(x) + 10"));
-        WriteObjFile("ModSplit.1.g.cpp.gsym.json", "{}");
+        WriteObjFile("ModSplit.1.g.cpp.csym.json", "{}");
         WriteObjFile("ModSplit.partition.json", "{\"dialect\":\"Cpu\",\"B\":2,\"units\":[],\"classes\":[]}");
         WriteManifest("ModSplit.g.cpp", "ModSplit.1.g.cpp");
 
@@ -417,7 +417,7 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
 
         build1.ExitCode.Should().Be(0, $"Build 1 failed.\nSTDOUT:\n{build1.Stdout}\nSTDERR:\n{build1.Stderr}");
 
-        var objsDir = Path.Combine(_objDir, "GSharpNativeObjs");
+        var objsDir = Path.Combine(_objDir, "CuriusNativeObjs");
         var unit1Obj = FindUnitObject(objsDir, "ModSplit.1.g", "ModSplit.1");
         File.Exists(unit1Obj + ".record").Should().BeTrue();
 
@@ -434,11 +434,11 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
     private static string FormatUnitSource(int unitIndex, string expression) =>
         "#include \"ModSplit.g.hpp\"\n" +
         "#if !defined(_MSC_VER)\n" +
-        "#define GSHARP_TEST_EXPORT __attribute__((visibility(\"default\")))\n" +
+        "#define CURIUS_TEST_EXPORT __attribute__((visibility(\"default\")))\n" +
         "#else\n" +
-        "#define GSHARP_TEST_EXPORT __declspec(dllexport)\n" +
+        "#define CURIUS_TEST_EXPORT __declspec(dllexport)\n" +
         "#endif\n" +
-        $"extern \"C\" GSHARP_TEST_EXPORT int fn_unit{unitIndex}(int x) {{ return {expression}; }}\n";
+        $"extern \"C\" CURIUS_TEST_EXPORT int fn_unit{unitIndex}(int x) {{ return {expression}; }}\n";
 
     private static unsafe void AssertExportedValues(string dllPath, int expectedUnit0, int expectedUnit1)
     {
@@ -496,8 +496,8 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup>
                 <TargetFramework>net10.0</TargetFramework>
-                <GSharpMockCompilation>{mockLiteral}</GSharpMockCompilation>
-                <GSharpCompilerTaskAssembly>{_taskAssemblyPath}</GSharpCompilerTaskAssembly>
+                <CuriusMockCompilation>{mockLiteral}</CuriusMockCompilation>
+                <CuriusCompilerTaskAssembly>{_taskAssemblyPath}</CuriusCompilerTaskAssembly>
               </PropertyGroup>
               <Import Project="{_targetsPath}" />
             </Project>

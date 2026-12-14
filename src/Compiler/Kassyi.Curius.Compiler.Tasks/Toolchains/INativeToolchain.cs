@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Tasks.Toolchains;
+namespace Kassyi.Curius.Compiler.Tasks.Toolchains;
 
 /// <summary>
 /// Abstracts platform-specific native C++ toolchains (such as MSVC on Windows or GCC/Clang on Linux/POSIX)
-/// used by G# MSBuild tasks to compile host C++ shadow kernels and configure CUDA host compiler environments.
+/// used by Curius MSBuild tasks to compile host C++ shadow kernels and configure CUDA host compiler environments.
 /// </summary>
 public interface INativeToolchain
 {

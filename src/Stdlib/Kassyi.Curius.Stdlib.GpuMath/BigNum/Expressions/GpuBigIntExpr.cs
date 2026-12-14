@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// A lightweight value type wrapper that constructs and manages a lazy expression tree of signed GPU BigInteger arithmetic.
@@ -40,10 +40,10 @@ public readonly struct GpuBigIntExpr : IDisposable
     /// Implicitly wraps a <see cref="GpuBigInt"/> as a signed expression leaf node.
     /// </summary>
     /// <param name="b">The signed big integer instance.</param>
-#pragma warning disable GSH0024 // A leaf expression borrows its operand and allocates no disposable GPU resources.
+#pragma warning disable CURI0024 // A leaf expression borrows its operand and allocates no disposable GPU resources.
     public static implicit operator GpuBigIntExpr(GpuBigInt b)
         => new(new GpuBigIntLeafExpression(b));
-#pragma warning restore GSH0024
+#pragma warning restore CURI0024
 
     /// <summary>
     /// Constructs a lazy multiplication expression between two signed big integer expressions.

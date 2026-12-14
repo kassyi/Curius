@@ -1,7 +1,7 @@
 #nullable enable
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace IrDecisionNullCases;
 

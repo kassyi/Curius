@@ -1,18 +1,18 @@
-using Kassyi.GSharp.Core;
-#if GSHARP_BOTH_STACKS
+using Kassyi.Curius.Core;
+#if CURIUS_BOTH_STACKS
 using System;
 using Kassyi.ZeroAlloc.Linq;
 #endif
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
-// Locals that GSH0039 and GSH0041 reject on the state machine, kept across Gpu.SyncThreads() where both CPU paths run
+// Locals that CURI0039 and CURI0041 reject on the state machine, kept across Gpu.SyncThreads() where both CPU paths run
 // on stacks. Each kernel runs one block of 32 threads; after the barrier a thread reads what it or another thread wrote
 // before it, and no two threads write one element between two barriers
 [SkipSnapshotConsistency("Built only with both CPU paths on stacks, where the state machine would reject it")]
 public static partial class StackLiftedLocalsDifferentialKernels
 {
-#if GSHARP_BOTH_STACKS
+#if CURIUS_BOTH_STACKS
     public const int Threads = 32;
 
     // A span over the two elements of the thread, kept across the barrier, then a read of the neighbor's second element

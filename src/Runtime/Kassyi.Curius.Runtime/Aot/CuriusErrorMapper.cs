@@ -1,23 +1,23 @@
-using Kassyi.GSharp.Errors;
+using Kassyi.Curius.Errors;
 
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// Maps device and native CPU runtime error records to standard .NET exceptions with source location and thread coordinate metadata.
 /// </summary>
-public static class GSharpErrorMapper
+public static class CuriusErrorMapper
 {
-    /// <summary>Completion bit set in <see cref="GSharpDeviceErrorSlot.Code"/> after payload fields are written.</summary>
+    /// <summary>Completion bit set in <see cref="CuriusDeviceErrorSlot.Code"/> after payload fields are written.</summary>
     public const uint CompletionBit = 0x10000u;
 
-    /// <summary>Bit mask for extracting the <see cref="GSharpErrorCode"/> from <see cref="GSharpDeviceErrorSlot.Code"/>.</summary>
+    /// <summary>Bit mask for extracting the <see cref="CuriusErrorCode"/> from <see cref="CuriusDeviceErrorSlot.Code"/>.</summary>
     public const uint ErrorCodeMask = 0xFFFFu;
 
     /// <summary>High bit indicating a builtin prelude error message ID.</summary>
     public const uint BuiltinSiteFlag = 0x80000000u;
 
     private static int s_nextModuleId;
-    private static readonly ConcurrentDictionary<uint, ConcurrentDictionary<uint, GSharpErrorSite>> s_moduleSites = new();
+    private static readonly ConcurrentDictionary<uint, ConcurrentDictionary<uint, CuriusErrorSite>> s_moduleSites = new();
     private static readonly ConcurrentDictionary<string, uint> s_registeredPathIds = new(StringComparer.OrdinalIgnoreCase);
     private static readonly ConcurrentDictionary<uint, string> s_builtinMessages = CreateBuiltinMessages();
 
@@ -31,12 +31,12 @@ public static class GSharpErrorMapper
         dict[0x80000003u] = "Sequence contains no matching element";
         dict[0x80000004u] = "Sequence contains more than one element";
         dict[0x80000005u] = "Sequence contains more than one matching element";
-        dict[0x80000006u] = "G#: a shared memory declaration grew after a later declaration";
-        dict[0x80000007u] = "G#: dynamic shared memory exceeds sharedMemBytes";
+        dict[0x80000006u] = "Curius: a shared memory declaration grew after a later declaration";
+        dict[0x80000007u] = "Curius: dynamic shared memory exceeds sharedMemBytes";
         dict[0x80000008u] = "Unable to sort because the IComparer.Compare() method returns inconsistent results.";
         dict[0x80000009u] = "Length of items must be same as length of keys.";
         dict[0x8000000Au] = "Failed to compare two elements in the array.";
-        dict[0x8000000Bu] = "G#: a null array is read";
+        dict[0x8000000Bu] = "Curius: a null array is read";
         dict[0x8000000Cu] = "mbarrier is not supported by the StandardCpp dialect.";
         dict[0x8000000Du] = "WMMA is not supported by the StandardCpp dialect.";
 
@@ -45,17 +45,17 @@ public static class GSharpErrorMapper
             dict[ComputeBuiltinMessageId(pair.Value)] = pair.Value;
         }
 
-        dict[ComputeBuiltinMessageId("G#: the dynamic shared memory of a block (sharedMemBytes) could not be allocated")] =
-            "G#: the dynamic shared memory of a block (sharedMemBytes) could not be allocated";
-        dict[ComputeBuiltinMessageId("G#: the static shared memory of a declaration could not be allocated")] =
-            "G#: the static shared memory of a declaration could not be allocated";
-        // A dynamic shared memory declaration of a negative count (__gsharp_dsmem_place of the CUDA prelude)
-        dict[ComputeBuiltinMessageId("G#: the count of a shared memory declaration is negative")] =
-            "G#: the count of a shared memory declaration is negative";
+        dict[ComputeBuiltinMessageId("Curius: the dynamic shared memory of a block (sharedMemBytes) could not be allocated")] =
+            "Curius: the dynamic shared memory of a block (sharedMemBytes) could not be allocated";
+        dict[ComputeBuiltinMessageId("Curius: the static shared memory of a declaration could not be allocated")] =
+            "Curius: the static shared memory of a declaration could not be allocated";
+        // A dynamic shared memory declaration of a negative count (__curius_dsmem_place of the CUDA prelude)
+        dict[ComputeBuiltinMessageId("Curius: the count of a shared memory declaration is negative")] =
+            "Curius: the count of a shared memory declaration is negative";
 
         // An ArraySegment<T> or ImmutableArray<T> without an array, and a null CopyTo destination
-        // (__gsharp_view_message of the CUDA prelude); a null array passed to Array.Fill, Clear, Reverse or Copy
-        // (__gsharp_array_argument, __gsharp_copy_arguments); Span.CopyTo into a shorter span
+        // (__curius_view_message of the CUDA prelude); a null array passed to Array.Fill, Clear, Reverse or Copy
+        // (__curius_array_argument, __curius_copy_arguments); Span.CopyTo into a shorter span
         foreach (var message in (ReadOnlySpan<string>)
                  [
                      "The underlying array is null.",
@@ -83,7 +83,7 @@ public static class GSharpErrorMapper
                      "destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')",
                      "Index was out of range. Must be non-negative and less than the size of the collection. " +
                      "(Parameter 'index')",
-                     // A StackLinq query that starts from a null array (__gsharp_source_argument)
+                     // A StackLinq query that starts from a null array (__curius_source_argument)
                      "Value cannot be null. (Parameter 'source')",
                  ])
         {
@@ -135,7 +135,7 @@ public static class GSharpErrorMapper
     /// <param name="moduleKey">A unique key identifying the module or native library.</param>
     /// <param name="sites">The error site table.</param>
     /// <returns>The assigned 1-based module ID.</returns>
-    public static uint RegisterErrorSites(string moduleKey, ReadOnlySpan<GSharpErrorSite> sites)
+    public static uint RegisterErrorSites(string moduleKey, ReadOnlySpan<CuriusErrorSite> sites)
     {
         ArgumentNullException.ThrowIfNull(moduleKey);
         var moduleId = s_registeredPathIds.GetOrAdd(
@@ -149,9 +149,9 @@ public static class GSharpErrorMapper
     /// <summary>
     /// Associates an explicit 1-based module ID with an error site table.
     /// </summary>
-    /// <param name="moduleId">The 1-based module ID written to <c>__gsharp_error_module_id</c>.</param>
+    /// <param name="moduleId">The 1-based module ID written to <c>__curius_error_module_id</c>.</param>
     /// <param name="sites">The error site table.</param>
-    public static void RegisterModuleErrorSites(uint moduleId, ReadOnlySpan<GSharpErrorSite> sites)
+    public static void RegisterModuleErrorSites(uint moduleId, ReadOnlySpan<CuriusErrorSite> sites)
     {
         for (var i = 0; i < sites.Length; i++)
         {
@@ -161,7 +161,7 @@ public static class GSharpErrorMapper
             }
         }
 
-        var table = s_moduleSites.GetOrAdd(moduleId, static _ => new ConcurrentDictionary<uint, GSharpErrorSite>());
+        var table = s_moduleSites.GetOrAdd(moduleId, static _ => new ConcurrentDictionary<uint, CuriusErrorSite>());
         for (var i = 0; i < sites.Length; i++)
         {
             table[sites[i].SiteId] = sites[i];
@@ -177,28 +177,28 @@ public static class GSharpErrorMapper
         var id = (uint)Interlocked.Increment(ref s_nextModuleId);
         if (id == 0u || id == uint.MaxValue)
         {
-            throw new InvalidOperationException("G# error module ID space exhausted.");
+            throw new InvalidOperationException("Curius error module ID space exhausted.");
         }
         return id;
     }
 
     /// <summary>
-    /// Attempts to resolve a site ID to its registered <see cref="GSharpErrorSite"/>.
+    /// Attempts to resolve a site ID to its registered <see cref="CuriusErrorSite"/>.
     /// </summary>
     /// <param name="siteId">The site ID recorded in the error slot.</param>
     /// <param name="site">When this method returns <see langword="true"/>, contains the resolved error site.</param>
     /// <returns><see langword="true"/> if the site was found; otherwise, <see langword="false"/>.</returns>
-    public static bool TryGetSite(uint siteId, out GSharpErrorSite site) =>
+    public static bool TryGetSite(uint siteId, out CuriusErrorSite site) =>
         TryGetSite(siteId, 0u, out site);
 
     /// <summary>
-    /// Attempts to resolve a site ID and module ID to its registered <see cref="GSharpErrorSite"/>.
+    /// Attempts to resolve a site ID and module ID to its registered <see cref="CuriusErrorSite"/>.
     /// </summary>
     /// <param name="siteId">The site ID recorded in the error slot.</param>
     /// <param name="moduleId">The 1-based module ID.</param>
     /// <param name="site">When this method returns <see langword="true"/>, contains the resolved error site.</param>
     /// <returns><see langword="true"/> if the site was found; otherwise, <see langword="false"/>.</returns>
-    public static bool TryGetSite(uint siteId, uint moduleId, out GSharpErrorSite site)
+    public static bool TryGetSite(uint siteId, uint moduleId, out CuriusErrorSite site)
     {
         if (siteId == 0u || (siteId & BuiltinSiteFlag) != 0u)
         {
@@ -255,23 +255,23 @@ public static class GSharpErrorMapper
         ((int)blockX, (int)(blockYZ & 0xFFFFu), (int)((blockYZ >> 16) & 0xFFFFu));
 
     /// <summary>
-    /// Returns the default base message for a <see cref="GSharpErrorCode"/> when neither a site message nor an explicit message is present.
+    /// Returns the default base message for a <see cref="CuriusErrorCode"/> when neither a site message nor an explicit message is present.
     /// </summary>
     /// <param name="code">The runtime error code.</param>
     /// <returns>The default base message string.</returns>
-    public static string GetDefaultMessage(GSharpErrorCode code) =>
+    public static string GetDefaultMessage(CuriusErrorCode code) =>
         ThrowableExceptions.TryFindByCodeName(code.ToString(), out var entry)
             ? entry.DefaultMessage
             : code switch
             {
-                GSharpErrorCode.DataRace => "Shared memory data race detected.",
-                GSharpErrorCode.Throw => "An exception was thrown in device code.",
-                GSharpErrorCode.InsufficientExecutionStack => "Insufficient stack to continue executing the program.",
-                _ => "A G# runtime error occurred."
+                CuriusErrorCode.DataRace => "Shared memory data race detected.",
+                CuriusErrorCode.Throw => "An exception was thrown in device code.",
+                CuriusErrorCode.InsufficientExecutionStack => "Insufficient stack to continue executing the program.",
+                _ => "A Curius runtime error occurred."
             };
 
     /// <summary>
-    /// Creates a standard .NET exception from a <see cref="GSharpDeviceErrorSlot"/>, populating <see cref="Exception.Data"/>.
+    /// Creates a standard .NET exception from a <see cref="CuriusDeviceErrorSlot"/>, populating <see cref="Exception.Data"/>.
     /// </summary>
     /// <param name="slot">The device error slot read from pinned host memory.</param>
     /// <param name="innerException">An optional inner exception (such as <see cref="CudaException"/>).</param>
@@ -279,13 +279,13 @@ public static class GSharpErrorMapper
     /// <param name="preserveRawMessageWhenNoSite">Whether to preserve <paramref name="explicitMessage"/> verbatim when no site metadata is registered.</param>
     /// <returns>The constructed standard .NET exception.</returns>
     public static Exception CreateExceptionFromSlot(
-        in GSharpDeviceErrorSlot slot,
+        in CuriusDeviceErrorSlot slot,
         Exception? innerException = null,
         string? explicitMessage = null,
         bool preserveRawMessageWhenNoSite = false)
     {
         var rawCode = slot.Code;
-        var code = (GSharpErrorCode)(rawCode & ErrorCodeMask);
+        var code = (CuriusErrorCode)(rawCode & ErrorCodeMask);
         var (bx, by, bz) = UnpackBlockIndex(slot.BlockX, slot.BlockYZ);
         return CreateExceptionCore(
             code,
@@ -296,7 +296,7 @@ public static class GSharpErrorMapper
     }
 
     /// <summary>
-    /// Creates a standard .NET exception for the specified <see cref="GSharpErrorCode"/>, explicit site ID, module ID, and block coordinates.
+    /// Creates a standard .NET exception for the specified <see cref="CuriusErrorCode"/>, explicit site ID, module ID, and block coordinates.
     /// </summary>
     /// <param name="code">The runtime error code.</param>
     /// <param name="siteId">The 1-based local error site ID.</param>
@@ -308,7 +308,7 @@ public static class GSharpErrorMapper
     /// <param name="preserveRawMessageWhenNoSite">Whether to preserve explicit message verbatim.</param>
     /// <returns>The constructed standard .NET exception.</returns>
     public static Exception CreateException(
-        GSharpErrorCode code,
+        CuriusErrorCode code,
         uint siteId,
         uint moduleId,
         uint threadLinear,
@@ -324,17 +324,17 @@ public static class GSharpErrorMapper
             preserveRawMessageWhenNoSite);
 
     private static Exception CreateExceptionCore(
-        GSharpErrorCode code,
+        CuriusErrorCode code,
         in ErrorSiteLocation location,
         Exception? innerException,
         string? explicitMessage,
         bool preserveRawMessageWhenNoSite)
     {
-        GSharpErrorSite? site = TryGetSite(location.SiteId, location.ModuleId, out var found) ? found : null;
+        CuriusErrorSite? site = TryGetSite(location.SiteId, location.ModuleId, out var found) ? found : null;
         var baseMessage = ResolveBaseMessage(code, location.SiteId, explicitMessage, site);
         // ArgumentOutOfRangeException and ArgumentNullException have no constructor with both a parameter name and an
         // inner exception: with one, the name stays in the text only
-        var paramName = innerException is null || code == GSharpErrorCode.Argument
+        var paramName = innerException is null || code == CuriusErrorCode.Argument
             ? SplitParameterName(code, ref baseMessage)
             : null;
         var (tx, ty, tz) = UnpackThreadIndex(location.ThreadLinear);
@@ -353,10 +353,10 @@ public static class GSharpErrorMapper
     /// The explicit message, else the message of the site, else the builtin message of the prelude, else the default.
     /// </summary>
     private static string ResolveBaseMessage(
-        GSharpErrorCode code,
+        CuriusErrorCode code,
         uint siteId,
         string? explicitMessage,
-        GSharpErrorSite? site)
+        CuriusErrorSite? site)
     {
         if (!string.IsNullOrEmpty(explicitMessage))
         {
@@ -379,7 +379,7 @@ public static class GSharpErrorMapper
     // rawMessage: the explicit message when the caller keeps it verbatim for an error without a site, else null.
     private static string FormatMessage(
         string baseMessage,
-        GSharpErrorSite? site,
+        CuriusErrorSite? site,
         string threadCoord,
         string blockCoord,
         string? rawMessage)
@@ -402,31 +402,31 @@ public static class GSharpErrorMapper
 
     private static void PopulateExceptionData(
         Exception exception,
-        GSharpErrorCode code,
+        CuriusErrorCode code,
         string threadCoord,
         string blockCoord,
-        GSharpErrorSite? site)
+        CuriusErrorSite? site)
     {
-        exception.Data["GSharp.ErrorCode"] = code.ToString();
-        exception.Data["GSharp.ThreadIndex"] = threadCoord;
-        exception.Data["GSharp.BlockIndex"] = blockCoord;
+        exception.Data["Curius.ErrorCode"] = code.ToString();
+        exception.Data["Curius.ThreadIndex"] = threadCoord;
+        exception.Data["Curius.BlockIndex"] = blockCoord;
 
         if (site is { } knownSite)
         {
-            exception.Data["GSharp.MemberName"] = knownSite.MemberName;
-            exception.Data["GSharp.SourceLocation"] = $"{knownSite.File}({knownSite.Line},{knownSite.Column})";
+            exception.Data["Curius.MemberName"] = knownSite.MemberName;
+            exception.Data["Curius.SourceLocation"] = $"{knownSite.File}({knownSite.Line},{knownSite.Column})";
         }
 
         if (exception.InnerException is CudaException cudaEx)
         {
-            exception.Data["GSharp.CudaError"] = cudaEx.Result.ToString();
+            exception.Data["Curius.CudaError"] = cudaEx.Result.ToString();
         }
     }
 
     // The message of an argument error ends with the name of the parameter as .NET words it, "(Parameter 'x')": the
     // check writes it into its message, so that it reaches the exception through every path (the error record has no
     // field for it). The exception takes the name as ParamName, and its Message appends the same words again
-    private static string? SplitParameterName(GSharpErrorCode code, ref string message)
+    private static string? SplitParameterName(CuriusErrorCode code, ref string message)
     {
         if (!ThrowableExceptions.TryFindByCodeName(code.ToString(), out var entry) || !entry.HasParameterName
             || !message.EndsWith("')", StringComparison.Ordinal))
@@ -454,33 +454,33 @@ public static class GSharpErrorMapper
     }
 
     private static Exception InstantiateException(
-        GSharpErrorCode code,
+        CuriusErrorCode code,
         string message,
         string? paramName,
         Exception? innerException,
-        GSharpErrorSite? site) =>
+        CuriusErrorSite? site) =>
         code switch
         {
-            GSharpErrorCode.Throw => InstantiateThrown(site?.ExceptionType, message, innerException),
-            GSharpErrorCode.NotSupported => new NotSupportedException(message, innerException),
-            GSharpErrorCode.InvalidOperation => new InvalidOperationException(message, innerException),
-            GSharpErrorCode.IndexOutOfRange => new IndexOutOfRangeException(message, innerException),
-            GSharpErrorCode.ArgumentOutOfRange => paramName is null
+            CuriusErrorCode.Throw => InstantiateThrown(site?.ExceptionType, message, innerException),
+            CuriusErrorCode.NotSupported => new NotSupportedException(message, innerException),
+            CuriusErrorCode.InvalidOperation => new InvalidOperationException(message, innerException),
+            CuriusErrorCode.IndexOutOfRange => new IndexOutOfRangeException(message, innerException),
+            CuriusErrorCode.ArgumentOutOfRange => paramName is null
                 ? new ArgumentOutOfRangeException(message, innerException)
                 : new ArgumentOutOfRangeException(paramName, message),
-            GSharpErrorCode.Argument => paramName is null
+            CuriusErrorCode.Argument => paramName is null
                 ? new ArgumentException(message, innerException)
                 : new ArgumentException(message, paramName, innerException),
-            GSharpErrorCode.NullReference => new NullReferenceException(message, innerException),
-            GSharpErrorCode.DivideByZero => new DivideByZeroException(message, innerException),
-            GSharpErrorCode.Overflow => new OverflowException(message, innerException),
-            GSharpErrorCode.DataRace => new InvalidOperationException(message, innerException),
-            GSharpErrorCode.SwitchExpression =>
+            CuriusErrorCode.NullReference => new NullReferenceException(message, innerException),
+            CuriusErrorCode.DivideByZero => new DivideByZeroException(message, innerException),
+            CuriusErrorCode.Overflow => new OverflowException(message, innerException),
+            CuriusErrorCode.DataRace => new InvalidOperationException(message, innerException),
+            CuriusErrorCode.SwitchExpression =>
                 new System.Runtime.CompilerServices.SwitchExpressionException(message, innerException),
-            GSharpErrorCode.ArgumentNull => paramName is null
+            CuriusErrorCode.ArgumentNull => paramName is null
                 ? new ArgumentNullException(message, innerException)
                 : new ArgumentNullException(paramName, message),
-            GSharpErrorCode.InsufficientExecutionStack =>
+            CuriusErrorCode.InsufficientExecutionStack =>
                 new InsufficientExecutionStackException(message, innerException),
             _ => new InvalidOperationException(message, innerException)
         };
@@ -494,16 +494,16 @@ public static class GSharpErrorMapper
         if (string.IsNullOrEmpty(typeName))
         {
             throw new InvalidOperationException(
-                "G# internal error: a throw without an exception type in its error site (code Throw). " + message);
+                "Curius internal error: a throw without an exception type in its error site (code Throw). " + message);
         }
 
         var type = Type.GetType(typeName, throwOnError: false) ??
                    throw new InvalidOperationException(
-                       $"G# internal error: the exception type '{typeName}' of a throw cannot be loaded. {message}");
+                       $"Curius internal error: the exception type '{typeName}' of a throw cannot be loaded. {message}");
         if (!typeof(Exception).IsAssignableFrom(type) || type.IsAbstract)
         {
             throw new InvalidOperationException(
-                $"G# internal error: '{typeName}' of a throw is not a concrete exception type. {message}");
+                $"Curius internal error: '{typeName}' of a throw is not a concrete exception type. {message}");
         }
 
         if (type.GetConstructor([typeof(string), typeof(Exception)]) is { } both)
@@ -522,7 +522,7 @@ public static class GSharpErrorMapper
         }
 
         throw new InvalidOperationException(
-            $"G# internal error: '{typeName}' of a throw has no public (string, Exception), (string) or () constructor. " +
+            $"Curius internal error: '{typeName}' of a throw has no public (string, Exception), (string) or () constructor. " +
             message);
     }
 }

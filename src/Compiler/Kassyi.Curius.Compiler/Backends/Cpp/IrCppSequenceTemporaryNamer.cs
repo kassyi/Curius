@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// Names the temporaries of the sequence pass as the legacy route names its order temporaries: the prefix of
-/// <see cref="GSharpInternalNames.Lowering.SequenceTempPrefix"/> and the number of the temporary in the body.
+/// <see cref="CuriusInternalNames.Lowering.SequenceTempPrefix"/> and the number of the temporary in the body.
 /// </summary>
 /// <remarks>
 /// The names are the plan a writer checks its first spelling against: a writer that spells a target twice takes new
@@ -21,7 +21,7 @@ internal sealed class IrCppSequenceTemporaryNamer : IIrCppTemporaryNamer
             return false;
         }
 
-        cpp = GSharpInternalNames.Lowering.SequenceTempPrefix + number.ToString(CultureInfo.InvariantCulture);
+        cpp = CuriusInternalNames.Lowering.SequenceTempPrefix + number.ToString(CultureInfo.InvariantCulture);
         return true;
     }
 }

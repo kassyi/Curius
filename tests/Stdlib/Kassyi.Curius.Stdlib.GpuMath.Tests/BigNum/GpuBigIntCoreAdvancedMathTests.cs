@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.GpuBigIntCoreTestHelpers;
+using static Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.GpuBigIntCoreTestHelpers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Collection(TestCollections.GlobalStateSequential)]
@@ -18,7 +18,7 @@ public class GpuBigIntCoreAdvancedMathTests
     public void Square_DirectPointwiseKernel_MatchesBigIntegerReference()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         using var a = new GpuBigUInt(ctx, new uint[] { 123456789, 0, 0, 0 });
         using var result = new GpuBigUInt(ctx, 8);
 
@@ -31,7 +31,7 @@ public class GpuBigIntCoreAdvancedMathTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void DivRemModModPow_RandomLargeOperands_MatchesBigIntegerReference(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -65,7 +65,7 @@ public class GpuBigIntCoreAdvancedMathTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void DivRem_SmallerEqualPowerOfTwoAndZeroDividend_ReturnsQuotientAndRemainder(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -137,7 +137,7 @@ public class GpuBigIntCoreAdvancedMathTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void Square_RandomLargeOperands_MatchesBigIntegerReference(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -160,7 +160,7 @@ public class GpuBigIntCoreAdvancedMathTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void ModInverse_CoprimeOperands_MatchesBigIntegerReference(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -196,7 +196,7 @@ public class GpuBigIntCoreAdvancedMathTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void ModInverse_NotCoprimeOperands_ThrowsArithmeticException(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -218,7 +218,7 @@ public class GpuBigIntCoreAdvancedMathTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void Sqrt_RandomLargeOperands_MatchesBigIntegerReference(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -244,7 +244,7 @@ public class GpuBigIntCoreAdvancedMathTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void Sqrt_ZeroAndExtrema_MatchesExpectedRoots(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -280,7 +280,7 @@ public class GpuBigIntCoreAdvancedMathTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void ModPow_RandomLargeOperands_MatchesBigIntegerReference(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -313,7 +313,7 @@ public class GpuBigIntCoreAdvancedMathTests
     }
 
     [SkippableTheory]
-    [InlineData(GpuExecutionEngine.GSharpAot)]
+    [InlineData(GpuExecutionEngine.CuriusAot)]
     public void ModPow_ModulusOneZeroBaseAndZeroExponent_ReturnsExpectedResult(GpuExecutionEngine engine)
     {
         CudaCapability.EnsureGpuAvailable();

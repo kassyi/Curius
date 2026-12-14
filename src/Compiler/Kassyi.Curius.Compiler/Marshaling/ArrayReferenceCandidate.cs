@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// One argument that the value a kernel assigned to a <c>ref</c> / <c>out</c> array parameter may lie within, and how

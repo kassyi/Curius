@@ -1,17 +1,17 @@
 #nullable enable
 using System.IO;
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
-using static Kassyi.GSharp.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
+using static Kassyi.Curius.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The CUDA C++ of a device function written from the IR against the CUDA C++ the syntax route writes: the text and
@@ -25,9 +25,9 @@ public class IrCudaRouteTests(ITestOutputHelper output)
     private const string DifferencesFile = "IrCppRouteDifferences.Cuda.expected.yml";
     private const int SampleSize = 5;
     private const string NullSpellingKind = "NullSpelling";
-    private const string SessionFailure = "// GSharp Transpilation failed for ";
+    private const string SessionFailure = "// Curius Transpilation failed for ";
 
-    private static readonly CppBodyProfile s_cuda = CppBodyProfile.For(new GSharpCudaDialect());
+    private static readonly CppBodyProfile s_cuda = CppBodyProfile.For(new CuriusCudaDialect());
     private static readonly CppBodyProfile s_plain = CppBodyProfile.For(new StandardCppDialect());
     private static readonly CppBodyProfile s_stack = CppBodyProfile.For(new StackCppDialect());
 
@@ -41,7 +41,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
         foreach (var name in EligibleDeviceFunctions)
         {
             var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, name);
-            var comparison = IrCppRouteComparer.Compare(compilation, method, new GSharpCudaDialect());
+            var comparison = IrCppRouteComparer.Compare(compilation, method, new CuriusCudaDialect());
 
             Assert.True(comparison.Ir.UsedIr, name + " did not take the IR route");
             Assert.False(comparison.Legacy.UsedIr, name);
@@ -143,7 +143,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
         var compilation = IrTestCases.Compile(DeviceFunctionCases);
         var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, "NullForms");
 
-        var cuda = IrCppRouteComparer.Compare(compilation, method, new GSharpCudaDialect());
+        var cuda = IrCppRouteComparer.Compare(compilation, method, new CuriusCudaDialect());
         var plain = IrCppRouteComparer.Compare(compilation, method, new StandardCppDialect());
 
         Assert.False(cuda.Ir.UsedIr);
@@ -157,20 +157,20 @@ public class IrCudaRouteTests(ITestOutputHelper output)
     public void Generate_NullSpellingKernels_NullableAndArrayFunctionsTakeTheIrRoute()
     {
         var compilation = RoslynTestUtility.CreateCompilation(File.ReadAllText(RepositoryPaths.Combine("tests",
-            "Compiler", "Kassyi.GSharp.Tests.Cpu", "Backends", "Cpp", "IrNullSpellingKernels.cu.cs")));
-        const string Type = "Kassyi.GSharp.Tests.Cpu.Backends.Cpp.IrNullSpellingKernels";
+            "Compiler", "Kassyi.Curius.Tests.Cpu", "Backends", "Cpp", "IrNullSpellingKernels.cu.cs")));
+        const string Type = "Kassyi.Curius.Tests.Cpu.Backends.Cpp.IrNullSpellingKernels";
 
         foreach (var name in new[] { "NullableInt", "NullableDouble", "NullArrays" })
         {
             var method = IrTestCases.FindMethod(compilation, Type, name);
-            var comparison = IrCppRouteComparer.Compare(compilation, method, new GSharpCudaDialect());
+            var comparison = IrCppRouteComparer.Compare(compilation, method, new CuriusCudaDialect());
 
             Assert.True(comparison.Ir.UsedIr, name + " did not take the IR route");
             Assert.False(comparison.Legacy.UsedIr, name);
         }
 
         var delegates = IrCppRouteComparer.Compare(compilation,
-            IrTestCases.FindMethod(compilation, Type, "NullDelegates"), new GSharpCudaDialect());
+            IrTestCases.FindMethod(compilation, Type, "NullDelegates"), new CuriusCudaDialect());
         Assert.False(delegates.Ir.UsedIr);
     }
 
@@ -226,7 +226,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
         var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, "ConstantForms");
         var (declaration, model) = IrCppRouteComparer.Declaration(compilation, method);
         var legacyPlan = MethodEmissionPlan.Create(declaration, model, isKernel: false);
-        var cudaLegacy = IrCppRouteComparer.Generate(in legacyPlan, new GSharpCudaDialect());
+        var cudaLegacy = IrCppRouteComparer.Generate(in legacyPlan, new CuriusCudaDialect());
         var plainLegacy = IrCppRouteComparer.Generate(in legacyPlan, new StandardCppDialect());
 
         MethodEmissionPlan plan;
@@ -235,9 +235,9 @@ public class IrCudaRouteTests(ITestOutputHelper output)
             plan = MethodEmissionPlan.Create(declaration, model, isKernel: false);
         }
 
-        var cuda = IrCppRouteComparer.Generate(in plan, new GSharpCudaDialect());
+        var cuda = IrCppRouteComparer.Generate(in plan, new CuriusCudaDialect());
         var plain = IrCppRouteComparer.Generate(in plan, new StandardCppDialect());
-        var cudaAgain = IrCppRouteComparer.Generate(in plan, new GSharpCudaDialect());
+        var cudaAgain = IrCppRouteComparer.Generate(in plan, new CuriusCudaDialect());
 
         Assert.True(cuda.UsedIr);
         Assert.True(plain.UsedIr);
@@ -254,7 +254,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
     public void Generate_KernelEntryWithADeviceAttribute_StaysOnTheLegacyRoute(bool generatedAsKernel)
     {
         var compilation = RoslynTestUtility.CreateCompilation(
-            "using Kassyi.GSharp.Core;\n" +
+            "using Kassyi.Curius.Core;\n" +
             "public static class IrBothAttributes\n" +
             "{\n" +
             "    [GpuKernel, GpuDeviceFunction]\n" +
@@ -262,7 +262,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
             "}\n");
         var method = IrTestCases.FindMethod(compilation, "IrBothAttributes", "Entry");
 
-        var comparison = IrCppRouteComparer.Compare(compilation, method, new GSharpCudaDialect(),
+        var comparison = IrCppRouteComparer.Compare(compilation, method, new CuriusCudaDialect(),
             isKernel: generatedAsKernel);
 
         Assert.False(comparison.Ir.UsedIr);
@@ -283,7 +283,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
     public void IsInIrPopulation_DeviceFunctions_FollowTheRoute(string name, bool cuda, bool plain, bool stack)
     {
         var compilation = RoslynTestUtility.CreateCompilation(
-            "using Kassyi.GSharp.Core;\n" +
+            "using Kassyi.Curius.Core;\n" +
             "public static class IrPopulation\n" +
             "{\n" +
             "    [GpuDeviceFunction] public static void Plain(int n) { int x = n; }\n" +
@@ -309,7 +309,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
     public void IsInIrPopulation_Kernel_IsInNoRoute()
     {
         var compilation = RoslynTestUtility.CreateCompilation(
-            "using Kassyi.GSharp.Core;\n" +
+            "using Kassyi.Curius.Core;\n" +
             "public static class IrPopulationKernels\n" +
             "{\n" +
             "    [GpuKernel] public static void Entry(int[] data) { int x = 1; }\n" +
@@ -329,7 +329,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
     public void Generate_SuspendingAndDynamicFunctions_AreWrittenAsBefore()
     {
         var compilation = RoslynTestUtility.CreateCompilation(
-            "using Kassyi.GSharp.Core;\n" +
+            "using Kassyi.Curius.Core;\n" +
             "public static class IrPopulationOutput\n" +
             "{\n" +
             "    [GpuDeviceFunction] public static void Suspends(int n) { Gpu.SyncThreads(); }\n" +
@@ -340,7 +340,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
         foreach (var name in new[] { "Suspends", "ReachesDynamic", "CallsReachingDynamic" })
         {
             var method = IrTestCases.FindMethod(compilation, "IrPopulationOutput", name);
-            var comparison = IrCppRouteComparer.Compare(compilation, method, new GSharpCudaDialect());
+            var comparison = IrCppRouteComparer.Compare(compilation, method, new CuriusCudaDialect());
 
             Assert.False(comparison.Ir.UsedIr, name);
             Assert.Equal(comparison.Legacy.Source, comparison.Ir.Source);
@@ -440,7 +440,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
                             sharedKernels++ < SampleSize)
                         {
                             kernels.Add(new ScanResult(where, false, IrCppRouteComparer.Compare(compilation, symbol,
-                                new GSharpCudaDialect(), isKernel: true)));
+                                new CuriusCudaDialect(), isKernel: true)));
                         }
 
                         continue;
@@ -455,7 +455,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
                         {
                             suspending.Add(scanned.Result with
                             {
-                                Comparison = IrCppRouteComparer.Compare(compilation, symbol, new GSharpCudaDialect())
+                                Comparison = IrCppRouteComparer.Compare(compilation, symbol, new CuriusCudaDialect())
                             });
                         }
 
@@ -487,7 +487,7 @@ public class IrCudaRouteTests(ITestOutputHelper output)
 
         var uses = plan.UsesIr(s_cuda);
         return (plan.Kind, new ScanResult(where, uses,
-            uses ? IrCppRouteComparer.Compare(compilation, symbol, new GSharpCudaDialect()) : null,
+            uses ? IrCppRouteComparer.Compare(compilation, symbol, new CuriusCudaDialect()) : null,
             uses && HoldsNullConstant(symbol, compilation)));
     }
 

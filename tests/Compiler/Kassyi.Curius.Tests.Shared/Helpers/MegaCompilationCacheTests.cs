@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 public class MegaCompilationCacheTests
     : TranspilerTestBase
@@ -87,7 +87,7 @@ public class MegaCompilationCacheTests
     [Category(TestCategory.Unit)]
     public void Compilation_HasNoDuplicateDefinitions()
     {
-        // Guards the isolated-file rules against drift from Kassyi.GSharp.Tests.Shared.projitems:
+        // Guards the isolated-file rules against drift from Kassyi.Curius.Tests.Shared.projitems:
         // a test-case input leaking into the shared compilation shows up as a duplicate definition.
         var duplicates = RoslynTestUtility.SharedCompilation.GetDeclarationDiagnostics()
             .Where(d => d.Id is "CS0101" or "CS0102")

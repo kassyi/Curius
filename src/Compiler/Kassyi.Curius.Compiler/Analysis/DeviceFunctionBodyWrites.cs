@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.Analysis.DeviceFunctionEffects;
+using static Kassyi.Curius.Compiler.Analysis.DeviceFunctionEffects;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// What one node of the body of a function writes, as seen by the caller of the function, for

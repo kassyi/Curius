@@ -2,13 +2,13 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 public partial class GpuNotNullTests
 {
     private const string KernelFile = "GpuNotNullKernels.cu.cs";
-    private const string SiteMessage = "G#: Gpu.NotNull was given a null array in ";
-    private const string DeviceFunctionMessage = "G#: Gpu.NotNull was given a null array at ";
+    private const string SiteMessage = "Curius: Gpu.NotNull was given a null array in ";
+    private const string DeviceFunctionMessage = "Curius: Gpu.NotNull was given a null array at ";
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
@@ -57,7 +57,7 @@ public partial class GpuNotNullTests
     }
 
     // The native CPU build names the place of the call: in a kernel body as the site of the kernel's error site table
-    // (GSharp.SourceLocation), in a device function in the message. The managed path runs the C# method
+    // (Curius.SourceLocation), in a device function in the message. The managed path runs the C# method
     private void AssertNullAtCall(bool forceManaged, string place, Action launch, bool inDeviceFunction = false)
     {
         var exception = Assert.Throws<NullReferenceException>(() => Run(forceManaged, launch));
@@ -73,7 +73,7 @@ public partial class GpuNotNullTests
             return;
         }
 
-        Assert.Equal(KernelFile + place, exception.Data["GSharp.SourceLocation"]);
+        Assert.Equal(KernelFile + place, exception.Data["Curius.SourceLocation"]);
         Assert.StartsWith(SiteMessage, exception.Message, StringComparison.Ordinal);
     }
 }

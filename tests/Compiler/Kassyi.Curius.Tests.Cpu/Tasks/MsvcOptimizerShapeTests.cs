@@ -1,17 +1,17 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Compiler.Tasks.Helpers;
-using Kassyi.GSharp.Compiler.Tasks.Toolchains;
+using Kassyi.Curius.Compiler.Tasks.Helpers;
+using Kassyi.Curius.Compiler.Tasks.Toolchains;
 using Microsoft.Build.Utilities;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 /// <summary>
 /// Builds the integer shapes that MSVC's global optimizer (<c>/Og</c>, part of <c>/O2</c>) miscompiles (#1078) as
 /// standalone C++ (<c>TestCases/Tasks/MsvcOptimizerShapes.cpp</c>) with the flags of <see cref="MsvcToolchain"/>, and
 /// checks the values at run time. The C++ file proves each expected value with a <c>static_assert</c>, so a different
-/// value is a miscompile. This guards the flags themselves, apart from what G# emits and how MSVC inlines it into a
+/// value is a miscompile. This guards the flags themselves, apart from what Curius emits and how MSVC inlines it into a
 /// launcher (the differential cases of <c>NativeOptimizerDifferentialTests</c> depend on both).
 /// </summary>
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -38,7 +38,7 @@ public sealed class MsvcOptimizerShapeTests
             toolchain.PrepareEnvironment(["x64"], log) != ToolchainPreparationResult.Ready,
             "MSVC (vcvarsall.bat) is not available.");
 
-        var directory = Path.Combine(Path.GetTempPath(), "gsharp-msvc-shapes-" + Path.GetRandomFileName());
+        var directory = Path.Combine(Path.GetTempPath(), "curius-msvc-shapes-" + Path.GetRandomFileName());
         Directory.CreateDirectory(directory);
         try
         {
@@ -55,16 +55,16 @@ public sealed class MsvcOptimizerShapeTests
             {
                 var negateThenDivide = (delegate* unmanaged<int, long>)NativeLibrary.GetExport(
                     handle,
-                    "GSharpNegateThenDivide");
+                    "CuriusNegateThenDivide");
                 var shortWidenedTwice = (delegate* unmanaged<int*, int, ulong>)NativeLibrary.GetExport(
                     handle,
-                    "GSharpShortWidenedTwice");
+                    "CuriusShortWidenedTwice");
                 var shortIncrementPicksPointer = (delegate* unmanaged<int, int>)NativeLibrary.GetExport(
                     handle,
-                    "GSharpShortIncrementPicksPointer");
+                    "CuriusShortIncrementPicksPointer");
                 var sbyteSubtractPicksPointer = (delegate* unmanaged<int, int>)NativeLibrary.GetExport(
                     handle,
-                    "GSharpSByteSubtractPicksPointer");
+                    "CuriusSByteSubtractPicksPointer");
 
                 // The expected values are those of the static_asserts in the C++ file
                 Assert.Equal(-(long)0x4000_0000, negateThenDivide(int.MinValue));

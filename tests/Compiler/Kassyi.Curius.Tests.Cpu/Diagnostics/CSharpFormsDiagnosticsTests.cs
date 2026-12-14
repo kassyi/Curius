@@ -1,9 +1,9 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// C# forms that the device cannot run are reported once, at the construct, as GSH0003 and never as a C++ build
+/// C# forms that the device cannot run are reported once, at the construct, as CURI0003 and never as a C++ build
 /// error: an <c>extern</c> local function (it has no body) and a store through the pointer of <c>fixed</c> over a
 /// string, directly or by a pointer that is read from it (it would change the interned string, which the device
 /// holds as a read-only constant).
@@ -16,19 +16,19 @@ public class CSharpFormsDiagnosticsTests
     private const string WriteMessage = "write through the pointer of a fixed statement";
     private const string UseMessage = "use of the pointer of a fixed statement";
 
-    // An extern local function is one GSH0003 at the modifier, wherever it is called from (before its declaration, and
+    // An extern local function is one CURI0003 at the modifier, wherever it is called from (before its declaration, and
     // from another local function)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task LocalFunction_Extern_ReportsGsh0003AtTheModifierOnce(string dialect)
+    public async Task LocalFunction_Extern_ReportsCuri0003AtTheModifierOnce(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
             [(Analyzer, 16, 16, 16, 22), (Analyzer, 147, 16, 147, 22), (Analyzer, 155, 16, 155, 22)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "extern local function"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "extern local function"));
         Assert.Empty(diagnostics.Where(static d => d.StartLine is >= 142 and <= 159 &&
                                                    !d.Message.Contains("extern", StringComparison.Ordinal)));
     }
@@ -39,7 +39,7 @@ public class CSharpFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task Fixed_StoreThroughTheStringPointer_ReportsGsh0003AtTheStore(string dialect)
+    public async Task Fixed_StoreThroughTheStringPointer_ReportsCuri0003AtTheStore(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -55,7 +55,7 @@ public class CSharpFormsDiagnosticsTests
                 (Analyzer, 384, 13, 384, 47), (Analyzer, 395, 13, 395, 24), (Analyzer, 417, 13, 417, 19),
                 (Analyzer, 428, 20, 428, 28), (Analyzer, 439, 20, 439, 28), (Analyzer, 451, 13, 451, 62),
                 (Analyzer, 463, 13, 463, 19), (Analyzer, 504, 13, 504, 21)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, WriteMessage));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, WriteMessage));
     }
 
     private const string MemberAddressTestCase = "Diagnostics/FixedStringMemberAddressUnsupported.cu.cs";
@@ -66,13 +66,13 @@ public class CSharpFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task Fixed_StoreThroughTheAddressOfAnElementMember_ReportsGsh0003AtTheStore(string dialect)
+    public async Task Fixed_StoreThroughTheAddressOfAnElementMember_ReportsCuri0003AtTheStore(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(MemberAddressTestCase, dialect);
 
         Assert.Equal(
             [(Analyzer, 22, 13, 22, 19), (Analyzer, 34, 13, 34, 19)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, WriteMessage));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, WriteMessage));
         Assert.DoesNotContain(diagnostics, static d => d.StartLine >= 38);
     }
 
@@ -88,23 +88,23 @@ public class CSharpFormsDiagnosticsTests
         {
             var diagnostics = await KernelDiagnostics.RunTestCaseAsync(testCase, dialect);
 
-            Assert.DoesNotContain(diagnostics, static d => d.Id == "GSH0048");
+            Assert.DoesNotContain(diagnostics, static d => d.Id == "CURI0048");
         }
     }
 
-    // fixed (char* p = text + text): a string that the device cannot make is GSH0002 at the expression, from the analyzer
+    // fixed (char* p = text + text): a string that the device cannot make is CURI0002 at the expression, from the analyzer
     // (the transpiler's own failure is dropped because the rule reports it); a string parameter is read as it is
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task Fixed_OverAStringTheDeviceCannotMake_ReportsGsh0002AtTheExpression(string dialect)
+    public async Task Fixed_OverAStringTheDeviceCannotMake_ReportsCuri0002AtTheExpression(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/FixedStringConcatUnsupported.cu.cs", dialect);
 
         Assert.Equal(
             [(Analyzer, 13, 26, 13, 37)],
-            diagnostics.Ranges(GSharpDiagnostics.StringNotSupported.Id));
+            diagnostics.Ranges(CuriusDiagnostics.StringNotSupported.Id));
         Assert.DoesNotContain(diagnostics, static d => d.StartLine >= 19);
     }
 
@@ -114,7 +114,7 @@ public class CSharpFormsDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task Fixed_StringPointerPassedToACalleeThatStores_ReportsGsh0003AtTheArgument(string dialect)
+    public async Task Fixed_StringPointerPassedToACalleeThatStores_ReportsCuri0003AtTheArgument(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -122,7 +122,7 @@ public class CSharpFormsDiagnosticsTests
             [(Analyzer, 61, 23, 61, 24),
                 (Analyzer, 329, 23, 329, 28), (Analyzer, 340, 25, 340, 26), (Analyzer, 406, 25, 406, 26),
                 (Analyzer, 474, 39, 474, 40), (Analyzer, 485, 34, 485, 35), (Analyzer, 514, 25, 514, 26)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, UseMessage));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, UseMessage));
     }
 
     // Reads through p, a local derived from it, a cast pointer, the address of an element, a pointer difference and a
@@ -152,7 +152,7 @@ public class CSharpFormsDiagnosticsTests
         Assert.DoesNotContain(diagnostics, static d => d.StartLine >= 519);
     }
 
-    // A ref local of a for statement that a barrier is inside: one GSH0003 from the generator on the CPU dialect, at the
+    // A ref local of a for statement that a barrier is inside: one CURI0003 from the generator on the CPU dialect, at the
     // ref local (the CPU state machine cannot keep it), none on CUDA; the ref local of a for statement over an element
     // of a local array (lines 177 to 198) is supported on both
     [Theory]
@@ -166,7 +166,7 @@ public class CSharpFormsDiagnosticsTests
         IReadOnlyList<(DiagnosticOrigin Origin, int StartLine, int StartColumn, int EndLine, int EndColumn)> expected =
             dialect == "Cpu" ? [(DiagnosticOrigin.Generator, 167, 22, 167, 23)] : [];
         var inKernels = diagnostics.Where(static d => d.StartLine is >= 160 and <= 198).ToImmutableArray();
-        Assert.Equal(expected, inKernels.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id));
+        Assert.Equal(expected, inKernels.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
         Assert.DoesNotContain(inKernels, static d => d.StartLine >= 519);
     }
 }

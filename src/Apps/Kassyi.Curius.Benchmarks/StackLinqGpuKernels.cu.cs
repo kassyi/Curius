@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 [SkipSnapshotConsistency]
 public partial class StackLinqGpuKernels

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Cryptography;
+using Kassyi.Curius.Cryptography;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Incremental source generator that reads trusted_keys.txt from MSBuild AdditionalFiles and inlines public keys.
@@ -80,7 +80,7 @@ public sealed class TrustedKeysGenerator : IIncrementalGenerator
                 var lineNumber = line.LineNumber + 1;
                 var location = Location.Create(path, lineSpan, sourceText.Lines.GetLinePositionSpan(lineSpan));
                 spc.ReportDiagnostic(Diagnostic.Create(
-                    GSharpDiagnostics.MalformedTrustedKey,
+                    CuriusDiagnostics.MalformedTrustedKey,
                     location,
                     path,
                     lineNumber,
@@ -277,7 +277,7 @@ public sealed class TrustedKeysGenerator : IIncrementalGenerator
     {
         using var writer = new SourceWriter();
         writer.AppendGeneratedFileHeader();
-        writer.AppendLine("namespace Kassyi.GSharp.Runtime.Fatbin;");
+        writer.AppendLine("namespace Kassyi.Curius.Runtime.Fatbin;");
         writer.AppendLine("public static partial class GpuSecurityPolicy");
 
         using (writer.Scope())

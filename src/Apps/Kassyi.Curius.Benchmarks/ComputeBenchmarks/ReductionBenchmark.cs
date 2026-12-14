@@ -1,5 +1,5 @@
 
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 public class ReductionBenchmark : IComputeBenchmark
 {
@@ -11,11 +11,11 @@ public class ReductionBenchmark : IComputeBenchmark
 
     private Float4[] _input = [];
     private float[] _outputCpu = [];
-    private float[] _outputGsharp = [];
+    private float[] _outputCurius = [];
     private float[] _outputNative = [];
 
     private float _finalResultCpu;
-    private float _finalResultGsharp;
+    private float _finalResultCurius;
     private float _finalResultNative;
 
     public string Name => "Parallel Reduction";
@@ -24,7 +24,7 @@ public class ReductionBenchmark : IComputeBenchmark
     {
         _input = new Float4[N];
         _outputCpu = new float[Blocks];
-        _outputGsharp = new float[Blocks];
+        _outputCurius = new float[Blocks];
         _outputNative = new float[Blocks];
 
         var rand = new Random(42);
@@ -56,13 +56,13 @@ public class ReductionBenchmark : IComputeBenchmark
         _finalResultCpu = _outputCpu.AsStackEnumerable().Sum();
     }
 
-    public void RunGSharp()
+    public void RunCurius()
     {
         ReductionKernels.LaunchReductionKernel(
-            _input, _outputGsharp, N,
+            _input, _outputCurius, N,
             gridDimX: Blocks, blockDimX: ThreadsPerBlock);
 
-        _finalResultGsharp = _outputGsharp.AsStackEnumerable().Sum();
+        _finalResultCurius = _outputCurius.AsStackEnumerable().Sum();
     }
 
     public void RunNativeCuda()
@@ -78,11 +78,11 @@ public class ReductionBenchmark : IComputeBenchmark
     {
         for (var b = 0; b < Blocks; b++)
         {
-            var blockDiffGsharp = Math.Abs(_outputCpu[b] - _outputGsharp[b]);
-            if (blockDiffGsharp > 1e-1f)
+            var blockDiffCurius = Math.Abs(_outputCpu[b] - _outputCurius[b]);
+            if (blockDiffCurius > 1e-1f)
             {
                 throw new Exception(
-                    $"Mismatch in block {b} G# reduction sum: CPU={_outputCpu[b]}, G#={_outputGsharp[b]}, Diff={blockDiffGsharp}");
+                    $"Mismatch in block {b} Curius reduction sum: CPU={_outputCpu[b]}, Curius={_outputCurius[b]}, Diff={blockDiffCurius}");
             }
 
             var blockDiffNative = Math.Abs(_outputCpu[b] - _outputNative[b]);
@@ -93,13 +93,13 @@ public class ReductionBenchmark : IComputeBenchmark
             }
         }
 
-        var diffGsharp = Math.Abs(_finalResultCpu - _finalResultGsharp);
+        var diffCurius = Math.Abs(_finalResultCpu - _finalResultCurius);
         var threshold = 1.0f;
 
-        if (diffGsharp > threshold)
+        if (diffCurius > threshold)
         {
             throw new Exception(
-                $"Mismatch in final G# reduction sum: CPU={_finalResultCpu}, G#={_finalResultGsharp}, Diff={diffGsharp}");
+                $"Mismatch in final Curius reduction sum: CPU={_finalResultCpu}, Curius={_finalResultCurius}, Diff={diffCurius}");
         }
 
         var diffNative = Math.Abs(_finalResultCpu - _finalResultNative);
@@ -112,5 +112,5 @@ public class ReductionBenchmark : IComputeBenchmark
 
     public IntPtr GetNativeFunction() => NativeKernelInvoker.FunctionReduction;
     public string NativeKernelName => "ReductionKernel_Native";
-    public string GSharpKernelName => "__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel";
+    public string CuriusKernelName => "__curius_k_Kassyi__Curius__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel";
 }

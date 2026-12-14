@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Lowers control flow branches (if/else, switch) that hold a split point into a flat sequence of statements using
@@ -48,8 +48,8 @@ public class BranchRewriter(SemanticModel? semanticModel = null) : SplitPointBlo
         }
 
         var id = _labelCounter++;
-        var endLabelName = $"{GSharpInternalNames.Lowering.LabelPrefix}BranchEnd_{id}";
-        var elseLabelName = $"{GSharpInternalNames.Lowering.LabelPrefix}BranchElse_{id}";
+        var endLabelName = $"{CuriusInternalNames.Lowering.LabelPrefix}BranchEnd_{id}";
+        var elseLabelName = $"{CuriusInternalNames.Lowering.LabelPrefix}BranchElse_{id}";
 
         // !(<condition>)
         var condition = (ExpressionSyntax)Visit(node.Condition);

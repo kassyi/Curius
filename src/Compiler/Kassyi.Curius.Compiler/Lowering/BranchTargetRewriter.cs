@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Rewrites top-level <c>break</c> and <c>continue</c> statements of a consumer <c>foreach</c> body into <c>goto</c>

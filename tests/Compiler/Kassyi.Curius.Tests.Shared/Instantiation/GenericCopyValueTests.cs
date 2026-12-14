@@ -1,9 +1,9 @@
 #nullable enable
 
-using Kassyi.GSharp.Compiler.Instantiation;
-using static Kassyi.GSharp.Tests.Shared.Instantiation.GenericCopyValueSupport;
+using Kassyi.Curius.Compiler.Instantiation;
+using static Kassyi.Curius.Tests.Shared.Instantiation.GenericCopyValueSupport;
 
-namespace Kassyi.GSharp.Tests.Shared.Instantiation;
+namespace Kassyi.Curius.Tests.Shared.Instantiation;
 
 /// <summary>
 /// Runs the closed copies of generic declarations: an assembly compiled from the derived compilation computes the same

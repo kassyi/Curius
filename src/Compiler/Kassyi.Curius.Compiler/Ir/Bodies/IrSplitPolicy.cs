@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Bodies;
+namespace Kassyi.Curius.Compiler.Ir.Bodies;
 
 /// <summary>How a backend route treats split calls found during the IR body scan.</summary>
 internal enum IrSplitPolicy

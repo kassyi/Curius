@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Provides access to the current thread block coordinates (<c>blockIdx</c>) within the grid.

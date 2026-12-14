@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Marks a class or struct as a GPU resource whose lifecycle must be managed via <see cref="IGpuResourceScope"/>.

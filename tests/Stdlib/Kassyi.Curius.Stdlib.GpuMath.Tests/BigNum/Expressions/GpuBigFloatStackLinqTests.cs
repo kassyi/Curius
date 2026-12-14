@@ -1,14 +1,14 @@
 #nullable enable
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
-using static Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions.GpuBigFloatTestHelpers;
+using static Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions.GpuBigFloatTestHelpers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigFloatStackLinqTests : GpuBigFloatWorkspaceTestBase

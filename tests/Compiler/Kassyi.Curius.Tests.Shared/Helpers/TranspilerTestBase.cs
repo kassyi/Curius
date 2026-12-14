@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using VerifyTests;
 using VerifyXunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 public abstract class TranspilerTestBase
 {

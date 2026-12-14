@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
-public static class GSH_34_ParamsProhibited_SadPath
+public static class CURI_34_ParamsProhibited_SadPath
 {
     [GpuKernel]
     public static void KernelWithParams(params int[] items)

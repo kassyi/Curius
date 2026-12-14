@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>How a launcher finds the parameters of one launch that hold the same array.</summary>
 internal enum ArraySharingMode

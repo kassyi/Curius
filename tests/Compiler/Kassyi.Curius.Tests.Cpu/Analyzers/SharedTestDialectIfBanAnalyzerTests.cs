@@ -3,19 +3,19 @@ using System;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Tests.Generators;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Generators;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class SharedTestDialectIfBanAnalyzerTests
 {
-    private const string SharedDirectory = "tests/Compiler/Kassyi.GSharp.Tests.Shared/";
+    private const string SharedDirectory = "tests/Compiler/Kassyi.Curius.Tests.Shared/";
 
     // Analyzes the test case as if it were the file at the given path
     private static async Task<ImmutableArray<Diagnostic>> RunAnalyzerAsync(string filePath, string testCase)
@@ -34,7 +34,7 @@ public class SharedTestDialectIfBanAnalyzerTests
     private static Task<ImmutableArray<Diagnostic>> RunInSharedAsync(string testCase) =>
         RunAnalyzerAsync(SharedDirectory + testCase, testCase);
 
-    // Asserts an HNT0010 error on the symbol at the given line and columns (all zero-based)
+    // Asserts an CDEV0010 error on the symbol at the given line and columns (all zero-based)
     private static void AssertReported(Diagnostic diagnostic, string symbol, int line, int startColumn, int endColumn)
     {
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
@@ -49,47 +49,47 @@ public class SharedTestDialectIfBanAnalyzerTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task IfGsharpCpu_InShared_ReportsErrorAtSymbol()
+    public async Task IfCuriusCpu_InShared_ReportsErrorAtSymbol()
     {
         var diagnostics = await RunInSharedAsync("IfCpu.cs");
 
-        AssertReported(Assert.Single(diagnostics), "GSHARP_CPU", line: 0, startColumn: 4, endColumn: 14);
+        AssertReported(Assert.Single(diagnostics), "CURIUS_CPU", line: 0, startColumn: 4, endColumn: 14);
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task IfGsharpCuda_InShared_ReportsErrorAtSymbol()
+    public async Task IfCuriusCuda_InShared_ReportsErrorAtSymbol()
     {
         var diagnostics = await RunInSharedAsync("IfCuda.cs");
 
-        AssertReported(Assert.Single(diagnostics), "GSHARP_CUDA", line: 0, startColumn: 4, endColumn: 15);
+        AssertReported(Assert.Single(diagnostics), "CURIUS_CUDA", line: 0, startColumn: 4, endColumn: 15);
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task IfNegatedGsharpCpu_InShared_ReportsErrorAtSymbol()
+    public async Task IfNegatedCuriusCpu_InShared_ReportsErrorAtSymbol()
     {
         var diagnostics = await RunInSharedAsync("IfNotCpu.cs");
 
-        AssertReported(Assert.Single(diagnostics), "GSHARP_CPU", line: 0, startColumn: 5, endColumn: 15);
+        AssertReported(Assert.Single(diagnostics), "CURIUS_CPU", line: 0, startColumn: 5, endColumn: 15);
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task ElifGsharpCuda_InShared_ReportsErrorAtSymbol()
+    public async Task ElifCuriusCuda_InShared_ReportsErrorAtSymbol()
     {
         var diagnostics = await RunInSharedAsync("ElifCuda.cs");
 
-        AssertReported(Assert.Single(diagnostics), "GSHARP_CUDA", line: 2, startColumn: 6, endColumn: 17);
+        AssertReported(Assert.Single(diagnostics), "CURIUS_CUDA", line: 2, startColumn: 6, endColumn: 17);
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task IfGsharpCpuAndOtherSymbol_InShared_ReportsErrorOnlyAtDialectSymbol()
+    public async Task IfCuriusCpuAndOtherSymbol_InShared_ReportsErrorOnlyAtDialectSymbol()
     {
         var diagnostics = await RunInSharedAsync("IfCpuAndOther.cs");
 
-        AssertReported(Assert.Single(diagnostics), "GSHARP_CPU", line: 0, startColumn: 4, endColumn: 14);
+        AssertReported(Assert.Single(diagnostics), "CURIUS_CPU", line: 0, startColumn: 4, endColumn: 14);
     }
 
     [Fact]
@@ -99,24 +99,24 @@ public class SharedTestDialectIfBanAnalyzerTests
         var diagnostics = await RunInSharedAsync("IfCpuOrCuda.cs");
 
         Assert.Equal(2, diagnostics.Length);
-        AssertReported(diagnostics[0], "GSHARP_CPU", line: 0, startColumn: 5, endColumn: 15);
-        AssertReported(diagnostics[1], "GSHARP_CUDA", line: 0, startColumn: 19, endColumn: 30);
+        AssertReported(diagnostics[0], "CURIUS_CPU", line: 0, startColumn: 5, endColumn: 15);
+        AssertReported(diagnostics[1], "CURIUS_CUDA", line: 0, startColumn: 19, endColumn: 30);
     }
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public async Task IfGsharpCpu_InCpuAssemblyFile_ReportsNothing()
+    public async Task IfCuriusCpu_InCpuAssemblyFile_ReportsNothing()
     {
-        var diagnostics = await RunAnalyzerAsync("tests/Compiler/Kassyi.GSharp.Tests.Cpu/CpuTests.cs", "IfCpu.cs");
+        var diagnostics = await RunAnalyzerAsync("tests/Compiler/Kassyi.Curius.Tests.Cpu/CpuTests.cs", "IfCpu.cs");
 
         Assert.Empty(diagnostics);
     }
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public async Task IfGsharpCuda_InCudaAssemblyFile_ReportsNothing()
+    public async Task IfCuriusCuda_InCudaAssemblyFile_ReportsNothing()
     {
-        var diagnostics = await RunAnalyzerAsync("tests/Compiler/Kassyi.GSharp.Tests.Cuda/CudaTests.cs", "IfCuda.cs");
+        var diagnostics = await RunAnalyzerAsync("tests/Compiler/Kassyi.Curius.Tests.Cuda/CudaTests.cs", "IfCuda.cs");
 
         Assert.Empty(diagnostics);
     }

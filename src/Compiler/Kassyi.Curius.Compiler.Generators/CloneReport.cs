@@ -1,13 +1,13 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
 /// The <c>clones</c> mode: lists the groups of <see cref="CloneGroupFinder"/> for the compiler sources as YAML.
-/// <c>clones [--root &lt;dir&gt;] [--out &lt;file&gt;]</c>; the root defaults to <c>src/Compiler/Kassyi.GSharp.Compiler</c>
+/// <c>clones [--root &lt;dir&gt;] [--out &lt;file&gt;]</c>; the root defaults to <c>src/Compiler/Kassyi.Curius.Compiler</c>
 /// of the checkout that contains the current directory, the output to standard output.
 /// </summary>
 public static class CloneReport
 {
-    private const string RootMarker = "Henicos.slnx";
+    private const string RootMarker = "Curius.slnx";
 
     /// <summary>Runs the mode; <paramref name="args"/> excludes the mode name. Returns the exit code.</summary>
     public static int Run(string[] args, TextWriter error)
@@ -58,7 +58,7 @@ public static class CloneReport
         {
             if (File.Exists(Path.Combine(dir.FullName, RootMarker)))
             {
-                return Path.Combine(dir.FullName, "src", "Compiler", "Kassyi.GSharp.Compiler");
+                return Path.Combine(dir.FullName, "src", "Compiler", "Kassyi.Curius.Compiler");
             }
         }
 

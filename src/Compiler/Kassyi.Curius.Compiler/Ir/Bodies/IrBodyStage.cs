@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Bodies;
+namespace Kassyi.Curius.Compiler.Ir.Bodies;
 
 /// <summary>A stage of the IR body pipeline, as a benchmark measures it.</summary>
 internal enum IrBodyStage

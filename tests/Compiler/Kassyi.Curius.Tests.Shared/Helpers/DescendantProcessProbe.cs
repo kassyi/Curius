@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// A uniquely named copy of a program that waits (<c>ping.exe</c> on Windows; elsewhere <c>/bin/sh</c> running
@@ -33,7 +33,7 @@ internal sealed class DescendantProcessProbe : IDisposable
     public static DescendantProcessProbe Create()
     {
         var name = string.Concat("gst", Guid.NewGuid().ToString("N").AsSpan(0, 11));
-        var directory = Path.Combine(Path.GetTempPath(), "gsharp-process-tree-" + name);
+        var directory = Path.Combine(Path.GetTempPath(), "curius-process-tree-" + name);
         Directory.CreateDirectory(directory);
         return new DescendantProcessProbe(directory, name);
     }

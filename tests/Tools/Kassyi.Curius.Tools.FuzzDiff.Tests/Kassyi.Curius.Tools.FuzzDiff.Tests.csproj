@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <DefineConstants>$(DefineConstants);GSHARP_CPU</DefineConstants>
+    <DefineConstants>$(DefineConstants);CURIUS_CPU</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,19 +18,19 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
-    <Using Include="Kassyi.GSharp.Tests.Shared.Helpers" />
-    <Compile Include="..\..\Compiler\Kassyi.GSharp.Tests.Shared\Differential\Harness\*.cs" Exclude="..\..\Compiler\Kassyi.GSharp.Tests.Shared\Differential\Harness\KnownDivergences.cs" />
-    <Compile Include="..\..\Compiler\Kassyi.GSharp.Tests.Cpu\Differential\Harness\*.Cpu.cs" />
-    <Compile Include="..\..\Compiler\Kassyi.GSharp.Tests.Shared\Helpers\ManagedKernelRun.cs" />
+    <Using Include="Kassyi.Curius.Tests.Shared.Helpers" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Tests.Shared\Differential\Harness\*.cs" Exclude="..\..\Compiler\Kassyi.Curius.Tests.Shared\Differential\Harness\KnownDivergences.cs" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Tests.Cpu\Differential\Harness\*.Cpu.cs" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Tests.Shared\Helpers\ManagedKernelRun.cs" />
     <!-- Kernel sources that the tests read as input; they are not compiled into the test assembly -->
     <Compile Remove="TestCases\**\*.cs" />
     <None Include="TestCases\**\*.cs" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\tools\fuzz-diff\Kassyi.GSharp.Tools.FuzzDiff.csproj" />
-    <ProjectReference Include="..\..\..\src\Core\Kassyi.GSharp.Core\Kassyi.GSharp.Core.csproj" />
-    <ProjectReference Include="..\..\..\src\Runtime\Kassyi.GSharp.Runtime\Kassyi.GSharp.Runtime.csproj" />
-    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler\Kassyi.GSharp.Compiler.csproj" />
+    <ProjectReference Include="..\..\..\tools\fuzz-diff\Kassyi.Curius.Tools.FuzzDiff.csproj" />
+    <ProjectReference Include="..\..\..\src\Core\Kassyi.Curius.Core\Kassyi.Curius.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Runtime\Kassyi.Curius.Runtime\Kassyi.Curius.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.csproj" />
   </ItemGroup>
 </Project>

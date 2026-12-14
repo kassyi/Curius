@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Generators.NativeApiGeneratorTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Generators.NativeApiGeneratorTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 [Category(TestCategory.Compiler)]
 public class NativeApiLibraryGeneratorTests
@@ -92,7 +92,7 @@ public class NativeApiLibraryGeneratorTests
         var result = RunGenerator(Api("local.yml", Yaml));
 
         Assert.Empty(result.Diagnostics);
-        var resolver = FindSource(result, "GSharpNativeLibraryResolver");
+        var resolver = FindSource(result, "CuriusNativeLibraryResolver");
         Assert.Contains("case \"./native/locallib.dll\":", resolver);
     }
 
@@ -115,7 +115,7 @@ public class NativeApiLibraryGeneratorTests
         Assert.Empty(result.Diagnostics);
         var resolvers = result.GeneratedTrees.Count(t => t.ToString().Contains("SetDllImportResolver"));
         Assert.Equal(1, resolvers);
-        var resolver = FindSource(result, "GSharpNativeLibraryResolver");
+        var resolver = FindSource(result, "CuriusNativeLibraryResolver");
         Assert.Contains("case \"myblas\":", resolver);
         Assert.Contains("case \"myrand\":", resolver);
     }

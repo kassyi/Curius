@@ -1,11 +1,11 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public static partial class MathMemberKernels
 {
-    // Every overload and generic-math alias that the dialect maps: no GSH0109
+    // Every overload and generic-math alias that the dialect maps: no CURI0109
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void MappedBigMulKernel(int[] a, uint[] b, long[] wide, ulong[] unsignedWide)
@@ -35,7 +35,7 @@ public static partial class MathMemberKernels
         exponents[i] = Math.ILogB(x[i]) + double.ILogB(x[i]) + MathF.ILogB(y[i]) + float.ILogB(y[i]);
     }
 
-    // BigMul that returns Int128 / UInt128 has no device type: GSH0109, one per call
+    // BigMul that returns Int128 / UInt128 has no device type: CURI0109, one per call
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void Int128BigMulKernel(long[] a, ulong[] b, long[] result)

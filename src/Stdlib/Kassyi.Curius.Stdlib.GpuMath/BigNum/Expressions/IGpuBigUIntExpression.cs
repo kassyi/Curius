@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// Defines the contract for an abstract syntax tree (AST) node representing a lazily evaluated unsigned GPU BigInteger expression.

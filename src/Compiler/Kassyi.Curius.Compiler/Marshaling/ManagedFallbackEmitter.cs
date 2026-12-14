@@ -1,6 +1,6 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
-using static GSharpInternalNames.Launcher;
+using static CuriusInternalNames.Launcher;
 
 /// <summary>
 /// Emits the managed fallback of the CPU launcher, which runs the kernel's C# state machine thread by thread when the
@@ -19,17 +19,17 @@ using static GSharpInternalNames.Launcher;
 internal static class ManagedFallbackEmitter
 {
     // The pointer to the context array that an unsafe context's launch pins once for the whole grid
-    private const string PinnedContexts = "__gsharp_pinned_contexts";
+    private const string PinnedContexts = "__curius_pinned_contexts";
 
     private const string ExceptionDispatchInfo = "global::System.Runtime.ExceptionServices.ExceptionDispatchInfo";
 
     // The managed launcher's context slot for the thread currently being stepped.
     private const string LinearContext =
-        $"{GSharpInternalNames.Launcher.Contexts}[{GSharpInternalNames.Launcher.LinearThreadIndex}]";
+        $"{CuriusInternalNames.Launcher.Contexts}[{CuriusInternalNames.Launcher.LinearThreadIndex}]";
 
     // The same slot through the pinned pointer (unsafe contexts)
     private const string PinnedLinearContext =
-        $"{PinnedContexts}[{GSharpInternalNames.Launcher.LinearThreadIndex}]";
+        $"{PinnedContexts}[{CuriusInternalNames.Launcher.LinearThreadIndex}]";
 
     /// <summary>
     /// Emits <c>if (CpuKernelLoader.ShouldUseManagedExecution(&lt;module path&gt;))
@@ -40,7 +40,7 @@ internal static class ManagedFallbackEmitter
         in ArraySharingPlan sharing, bool useStack = false)
     {
         writer.AppendLine(
-            "if (global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(" +
+            "if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(" +
             $"{CpuHostLaunchEmitter.ModulePathExpression}))");
         using (writer.Scope())
         {
@@ -72,7 +72,7 @@ internal static class ManagedFallbackEmitter
     }
 
     // The body names a file-local type, so there is no copy: the user's method runs one GPU thread after another as in
-    // the C# execution, on the arguments after the copies that the launcher made (GSH0119). A kernel that the C#
+    // the C# execution, on the arguments after the copies that the launcher made (CURI0119). A kernel that the C#
     // execution cannot run (a ref struct parameter) throws
     private static void WriteUserMethodRun(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
     {
@@ -116,7 +116,7 @@ internal static class ManagedFallbackEmitter
             using (writer.Scope())
             {
                 writer.AppendLine(
-                    $"{Contexts}[{ContextIndex}].{GSharpInternalNames.StateMachine.NumberWarpPaths}(0u);");
+                    $"{Contexts}[{ContextIndex}].{CuriusInternalNames.StateMachine.NumberWarpPaths}(0u);");
             }
         }
 
@@ -129,7 +129,7 @@ internal static class ManagedFallbackEmitter
         }
     }
 
-    // [fixed (<element>* __gsharp_race_pin_<n> = <data>)...] { [<ranges>] <initialize the grid> <grid loop> }
+    // [fixed (<element>* __curius_race_pin_<n> = <data>)...] { [<ranges>] <initialize the grid> <grid loop> }
     // [WHY] The data of the array, span and reference arguments is pinned from before the grid starts until it ends, so
     // that the race detector can key its records by address; the ranges are handed over where the grid is initialized
     private static void WriteManagedGrid(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
@@ -146,7 +146,7 @@ internal static class ManagedFallbackEmitter
             // A cooperative kernel's blocks run in grid phases and keep their dynamic shared memory for the grid; the
             // blocks of any other kernel run to their end one after another and use one array in turn
             var cooperativeLiteral = kernel.IsCooperative ? "true" : "false";
-            var rangesArgument = ranges.IsEmpty ? string.Empty : $", {GSharpInternalNames.RaceAccess.Ranges}";
+            var rangesArgument = ranges.IsEmpty ? string.Empty : $", {CuriusInternalNames.RaceAccess.Ranges}";
             writer.AppendLine(
                 $"{ManagedNames.Context}.InitializeGrid({TotalBlocks}, sharedMemBytes, {cooperativeLiteral}" +
                 $"{rangesArgument});");
@@ -154,7 +154,7 @@ internal static class ManagedFallbackEmitter
         }
     }
 
-    // [fixed (<context>* __gsharp_pinned_contexts = __gsharp_contexts)] { <grid loop> }
+    // [fixed (<context>* __curius_pinned_contexts = __curius_contexts)] { <grid loop> }
     private static void WriteManagedGridLoop(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
     {
         if (kernel.IsUnsafeContext)
@@ -171,9 +171,9 @@ internal static class ManagedFallbackEmitter
         }
     }
 
-    // ExceptionDispatchInfo? __gsharp_first_failure = null; bool __gsharp_any_grid_active = true; try { while
-    // (__gsharp_any_grid_active) { <grid phase> } } catch (Exception) when (<a thread failed>) { <throw the first> }
-    // finally { EndGrid(); } __gsharp_first_failure?.Throw();
+    // ExceptionDispatchInfo? __curius_first_failure = null; bool __curius_any_grid_active = true; try { while
+    // (__curius_any_grid_active) { <grid phase> } } catch (Exception) when (<a thread failed>) { <throw the first> }
+    // finally { EndGrid(); } __curius_first_failure?.Throw();
     private static void WriteManagedGridLoopBody(SourceWriter writer, in KernelHostModel kernel,
         in ArraySharingPlan sharing)
     {
@@ -293,7 +293,7 @@ internal static class ManagedFallbackEmitter
         using (writer.Scope())
         {
             writer.AppendLine(
-                $"if ({contextSlot}[{BlockLoopIndex} * {ThreadsPerBlock} + {ThreadLoopIndex}].{GSharpInternalNames.StateMachine.State} == -1)");
+                $"if ({contextSlot}[{BlockLoopIndex} * {ThreadsPerBlock} + {ThreadLoopIndex}].{CuriusInternalNames.StateMachine.State} == -1)");
             using (writer.Scope())
             {
                 writer.AppendLine($"{ManagedNames.Context}.MarkWarpLaneExited({ThreadLoopIndex});");
@@ -315,7 +315,7 @@ internal static class ManagedFallbackEmitter
         writer.AppendLine($"{ManagedNames.Context}.GridDimZ = (int)gridDimZ;");
         writer.AppendLine($"{ManagedNames.Context}.ResetWarpExchange();");
         // The race detector starts a new epoch for the block, whichever grid phase it runs in
-        writer.AppendLine($"{ManagedNames.Context}.{GSharpInternalNames.RaceAccess.BeginBlock}();");
+        writer.AppendLine($"{ManagedNames.Context}.{CuriusInternalNames.RaceAccess.BeginBlock}();");
     }
 
     // [WHY] A thread that reached a barrier waits there while the other threads of the block go on to it: they may need
@@ -362,9 +362,9 @@ internal static class ManagedFallbackEmitter
         }
     }
 
-    // if (!__gsharp_any_block_active) { [<the check for a split block>] for (<threads of the block>) { if (<waits at the
-    // block barrier>) { <release it>; __gsharp_any_block_active = true; } }
-    //     if (__gsharp_any_block_active) { <the race detector's barrier>; } }
+    // if (!__curius_any_block_active) { [<the check for a split block>] for (<threads of the block>) { if (<waits at the
+    // block barrier>) { <release it>; __curius_any_block_active = true; } }
+    //     if (__curius_any_block_active) { <the race detector's barrier>; } }
     private static void WriteManagedBlockBarrierRelease(SourceWriter writer, in KernelHostModel kernel)
     {
         writer.AppendLine($"if (!{AnyBlockActive})");
@@ -391,7 +391,7 @@ internal static class ManagedFallbackEmitter
             writer.AppendLine($"if ({AnyBlockActive})");
             using (writer.Scope())
             {
-                writer.AppendLine($"{ManagedNames.Context}.{GSharpInternalNames.RaceAccess.Barrier}();");
+                writer.AppendLine($"{ManagedNames.Context}.{CuriusInternalNames.RaceAccess.Barrier}();");
             }
         }
     }
@@ -420,7 +420,7 @@ internal static class ManagedFallbackEmitter
             var contextSlot = kernel.IsUnsafeContext ? PinnedContexts : Contexts;
             var representative = $"{contextSlot}[{BlockLoopIndex} * {ThreadsPerBlock}]";
             writer.AppendLine(
-                $"if ({FirstFailure} is null && {representative}.{GSharpInternalNames.StateMachine.State} == -1)");
+                $"if ({FirstFailure} is null && {representative}.{CuriusInternalNames.StateMachine.State} == -1)");
             using (writer.Scope())
             {
                 var messageName = SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true);
@@ -497,8 +497,8 @@ internal static class ManagedFallbackEmitter
     // The exception ends the step of the thread, which has finished and waits nowhere; the first one is thrown at the
     // end of the launch. An exception that left a generic struct constructor left its type-key salt set, which the next
     // thread would use for its shared memory sites.
-    // catch (Exception __gsharp_failure) { __gsharp_first_failure ??= ExceptionDispatchInfo.Capture(__gsharp_failure);
-    // ManagedGpuContext.ResetTypeKeyScope(); <context>.__gsharp_state = -1; <its waits> = false; }
+    // catch (Exception __curius_failure) { __curius_first_failure ??= ExceptionDispatchInfo.Capture(__curius_failure);
+    // ManagedGpuContext.ResetTypeKeyScope(); <context>.__curius_state = -1; <its waits> = false; }
     private static void WriteManagedThreadFailureCatch(SourceWriter writer, in KernelHostModel kernel)
     {
         writer.AppendLine($"catch (global::System.Exception {Failure})");
@@ -507,7 +507,7 @@ internal static class ManagedFallbackEmitter
             writer.AppendLine($"{FirstFailure} ??= {ExceptionDispatchInfo}.Capture({Failure});");
             writer.AppendLine($"{ManagedNames.Context}.ResetTypeKeyScope();");
             var contextSlot = kernel.IsUnsafeContext ? PinnedLinearContext : LinearContext;
-            writer.AppendLine($"{contextSlot}.{GSharpInternalNames.StateMachine.State} = -1;");
+            writer.AppendLine($"{contextSlot}.{CuriusInternalNames.StateMachine.State} = -1;");
             writer.AppendLine($"{ThreadAtBlockBarrier}[{LinearThreadIndex}] = false;");
             if (kernel.IsCooperative)
             {
@@ -516,15 +516,15 @@ internal static class ManagedFallbackEmitter
         }
     }
 
-    // <context>.__gsharp_state != -1 && !__gsharp_thread_at_block_barrier[<thread>]
+    // <context>.__curius_state != -1 && !__curius_thread_at_block_barrier[<thread>]
     private const string RunnableCondition =
-        $"{LinearContext}.{GSharpInternalNames.StateMachine.State} != -1 && !{ThreadAtBlockBarrier}[{LinearThreadIndex}]";
+        $"{LinearContext}.{CuriusInternalNames.StateMachine.State} != -1 && !{ThreadAtBlockBarrier}[{LinearThreadIndex}]";
 
     // The same through the pinned pointer (unsafe contexts)
     private const string PinnedRunnableCondition =
-        $"{PinnedLinearContext}.{GSharpInternalNames.StateMachine.State} != -1 && !{ThreadAtBlockBarrier}[{LinearThreadIndex}]";
+        $"{PinnedLinearContext}.{CuriusInternalNames.StateMachine.State} != -1 && !{ThreadAtBlockBarrier}[{LinearThreadIndex}]";
 
-    // ... && !__gsharp_thread_at_grid_sync[<thread>]
+    // ... && !__curius_thread_at_grid_sync[<thread>]
     private const string CooperativeRunnableCondition = $"{RunnableCondition} && !{ThreadAtGridSync}[{LinearThreadIndex}]";
 
     private const string PinnedCooperativeRunnableCondition =
@@ -541,18 +541,18 @@ internal static class ManagedFallbackEmitter
         };
 
     // A thread that has exited no longer takes part in a warp collective
-    // if (<context>.__gsharp_state == -1) { ManagedGpuContext.MarkWarpLaneExited(<thread>); }
+    // if (<context>.__curius_state == -1) { ManagedGpuContext.MarkWarpLaneExited(<thread>); }
     private static void WriteManagedExitCheck(SourceWriter writer, in KernelHostModel kernel)
     {
         var contextSlot = kernel.IsUnsafeContext ? PinnedLinearContext : LinearContext;
-        writer.AppendLine($"if ({contextSlot}.{GSharpInternalNames.StateMachine.State} == -1)");
+        writer.AppendLine($"if ({contextSlot}.{CuriusInternalNames.StateMachine.State} == -1)");
         using (writer.Scope())
         {
             writer.AppendLine($"{ManagedNames.Context}.MarkWarpLaneExited({ThreadLoopIndex});");
         }
     }
 
-    // <state machine>(<arguments>, __gsharp_contexts[<thread>][, ref __gsharp_auto_result[<thread>]]);
+    // <state machine>(<arguments>, __curius_contexts[<thread>][, ref __curius_auto_result[<thread>]]);
     private static void WriteStateMachineCall(SourceWriter writer, in KernelHostModel kernel,
         in ArraySharingPlan sharing)
     {
@@ -584,7 +584,7 @@ internal static class ManagedFallbackEmitter
 
         if (kernel.ReturnsValue)
         {
-            writer.Append($", ref {GSharpInternalNames.ReturnValue.Buffer}[{LinearThreadIndex}]");
+            writer.Append($", ref {CuriusInternalNames.ReturnValue.Buffer}[{LinearThreadIndex}]");
         }
 
         writer.AppendLine(");");

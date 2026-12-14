@@ -1,6 +1,6 @@
 using System;
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace IrClassifierCases;
 
@@ -165,7 +165,7 @@ public static class Cases
     }
 
     // A barrier that never runs: C# removes every call of it, so neither kernel below splits
-    [Conditional("GSHARP_PROBE_NEVER_DEFINED")]
+    [Conditional("CURIUS_PROBE_NEVER_DEFINED")]
     [GpuDeviceFunction]
     public static void RemovedBarrier() => Gpu.SyncThreads();
 

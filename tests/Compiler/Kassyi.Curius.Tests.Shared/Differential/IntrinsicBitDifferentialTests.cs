@@ -2,9 +2,9 @@
 using System;
 using System.Numerics;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.IntrinsicDifferentialTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Differential.IntrinsicDifferentialTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests of the bit, carry, asynchronous copy, sleep and device heap intrinsics of <c>Gpu</c>, which the
@@ -228,12 +228,12 @@ public class IntrinsicBitDifferentialTests
 
     // Each column agrees with the PTX definition, written bit by bit, on boundary values, bit positions and lengths
     // outside 0-31 and 0-255, and random values.
-    // mutant: src/Compiler/Kassyi.GSharp.Compiler/Resources/Prelude/MathAndBitOps.hpp __gsharp_bfe
+    // mutant: src/Compiler/Kassyi.Curius.Compiler/Resources/Prelude/MathAndBitOps.hpp __curius_bfe
     // `(unsigned int)pos & 0xFFu` -> `(unsigned int)pos`
     // input: pos = 256 (0 modulo 256)
-    // mutant: src/Core/Kassyi.GSharp.Core/ManagedBitIntrinsics.cs InsertField `len & 0xFF` -> `len`
+    // mutant: src/Core/Kassyi.Curius.Core/ManagedBitIntrinsics.cs InsertField `len & 0xFF` -> `len`
     // input: len = 256 (0 modulo 256)
-    // mutant: src/Core/Kassyi.GSharp.Core/ManagedIntegerIntrinsics.cs DotProduct4(int, int, int)
+    // mutant: src/Core/Kassyi.Curius.Core/ManagedIntegerIntrinsics.cs DotProduct4(int, int, int)
     // `(sbyte)` -> `(byte)` on b
     // input: b = 0xFFFFFFFF (bytes -1)
     [SkippableFact]
@@ -246,7 +246,7 @@ public class IntrinsicBitDifferentialTests
     // The 64-bit forms, also with positions and lengths past 63, which the device code does not take modulo 256 (measured
     // over every pos and len from -70 to 600 on the GPU: modulo 256 for 32 bits, unsigned values for 64 bits, because
     // ptxas lowers the 64-bit forms to shifts without the modulo).
-    // mutant: src/Core/Kassyi.GSharp.Core/ManagedBitIntrinsics.cs ExtractField `start >= bits` -> `start > bits`
+    // mutant: src/Core/Kassyi.Curius.Core/ManagedBitIntrinsics.cs ExtractField `start >= bits` -> `start > bits`
     // input: pos = 64 (a shift by 64 is a shift by 0 in C#)
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
@@ -257,7 +257,7 @@ public class IntrinsicBitDifferentialTests
 
     // The sum, the difference and the carry and borrow out of 32 bits, with carry-ins and borrow-ins whose low half
     // decides.
-    // mutant: src/Core/Kassyi.GSharp.Core/ManagedIntegerIntrinsics.cs AddWithCarry
+    // mutant: src/Core/Kassyi.Curius.Core/ManagedIntegerIntrinsics.cs AddWithCarry
     // `(uint)carry != 0u` -> `carry != 0ul`
     // input: carry-in 0x1_0000_0000 (low half zero)
     [SkippableFact]
@@ -268,7 +268,7 @@ public class IntrinsicBitDifferentialTests
         DifferentialRunner.Run(s_carryChain);
 
     // The copies are visible after their wait, and the sleep changes nothing.
-    // mutant: src/Core/Kassyi.GSharp.Core/ManagedIntrinsics.cs CopyAsync `sharedDst = globalSrc;` removed
+    // mutant: src/Core/Kassyi.Curius.Core/ManagedIntrinsics.cs CopyAsync `sharedDst = globalSrc;` removed
     // input: every thread
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
@@ -278,7 +278,7 @@ public class IntrinsicBitDifferentialTests
         DifferentialRunner.Run(s_copyAsyncAndSleep);
 
     // A block of each size holds what the thread wrote until it is freed.
-    // mutant: src/Core/Kassyi.GSharp.Core/ManagedIntrinsics.cs Malloc `return NativeMemory.Alloc(...)`
+    // mutant: src/Core/Kassyi.Curius.Core/ManagedIntrinsics.cs Malloc `return NativeMemory.Alloc(...)`
     // -> `return null;`
     // input: every size
     [SkippableFact]

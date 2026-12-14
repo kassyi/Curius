@@ -2,18 +2,18 @@
 #nullable enable
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 namespace MyApp.Native;
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 public static partial class DefaultedKernels
 {
-internal static partial class __gsharp_host
+internal static partial class __curius_host
 {
-internal static partial class __gsharp_modules
+internal static partial class __curius_modules
 {
-internal static readonly global::System.Lazy<byte[]> __gsharp_module__x00002e_x00002fnative_x00002fdefaulted_x00002efatbin = new(() => global::System.IO.File.ReadAllBytes(global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, "./native/defaulted.fatbin")));
+internal static readonly global::System.Lazy<byte[]> __curius_module__x00002e_x00002fnative_x00002fdefaulted_x00002efatbin = new(() => global::System.IO.File.ReadAllBytes(global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, "./native/defaulted.fatbin")));
 }
 }
 public static void Scale(float[] data, float factor = 2.0f)
@@ -21,24 +21,24 @@ public static void Scale(float[] data, float factor = 2.0f)
 if (data is null){
 throw new global::System.ArgumentNullException("data");
 }
-using global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.CudaContextScope __gsharp_cuda_context_scope = new();
-global::System.IntPtr __gsharp_hfunc = global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::MyApp.Native.DefaultedKernels.__gsharp_host.__gsharp_modules.__gsharp_module__x00002e_x00002fnative_x00002fdefaulted_x00002efatbin.Value, "Scale");
-using global::Kassyi.GSharp.Runtime.GpuBuffer<float> __gsharp_d_0 = new(data.Length);
-__gsharp_d_0.CopyToDevice(data);
+using global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new();
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::MyApp.Native.DefaultedKernels.__curius_host.__curius_modules.__curius_module__x00002e_x00002fnative_x00002fdefaulted_x00002efatbin.Value, "Scale");
+using global::Kassyi.Curius.Runtime.GpuBuffer<float> __curius_d_0 = new(data.Length);
+__curius_d_0.CopyToDevice(data);
 unsafe
 {
-global::System.IntPtr __gsharp_karg_0 = __gsharp_d_0.DevicePointer;
-float __gsharp_karg_1 = factor;
-void** __gsharp_kernel_params = stackalloc void*[2];
-__gsharp_kernel_params[0] = global::Kassyi.GSharp.Runtime.Aot.ModuleKernelArguments.AddressOf<global::System.IntPtr>(ref __gsharp_karg_0);
-__gsharp_kernel_params[1] = global::Kassyi.GSharp.Runtime.Aot.ModuleKernelArguments.AddressOf<float>(ref __gsharp_karg_1);
-global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
-__gsharp_hfunc,
+global::System.IntPtr __curius_karg_0 = __curius_d_0.DevicePointer;
+float __curius_karg_1 = factor;
+void** __curius_kernel_params = stackalloc void*[2];
+__curius_kernel_params[0] = global::Kassyi.Curius.Runtime.Aot.ModuleKernelArguments.AddressOf<global::System.IntPtr>(ref __curius_karg_0);
+__curius_kernel_params[1] = global::Kassyi.Curius.Runtime.Aot.ModuleKernelArguments.AddressOf<float>(ref __curius_karg_1);
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
 1, 1, 1,
 1, 1, 1,
-0, global::System.IntPtr.Zero, __gsharp_kernel_params, global::System.IntPtr.Zero));
+0, global::System.IntPtr.Zero, __curius_kernel_params, global::System.IntPtr.Zero));
 }
-global::Kassyi.GSharp.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi.cuCtxSynchronize());
-__gsharp_d_0.CopyToHost(data);
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuCtxSynchronize());
+__curius_d_0.CopyToHost(data);
 }
 }

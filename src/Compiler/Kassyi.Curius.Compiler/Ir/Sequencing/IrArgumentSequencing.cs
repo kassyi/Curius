@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
 
-namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
+namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>
 /// The sequence of the arguments of a call or a constructor, as <see cref="EvaluationOrder.BeginCall"/> writes them:
@@ -14,7 +14,7 @@ namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
 /// <remarks>
 /// <para>
 /// The operands are the receiver of an extension method called on it in the reduced form of a device function that
-/// G# emits (the first argument of the static call), then the written arguments by
+/// Curius emits (the first argument of the static call), then the written arguments by
 /// <see cref="IrArgument.EvaluationIndex"/>; default values are not operands. An argument passed as a location is
 /// counted by what evaluating the location reads (a call does not write it before the others run), and an argument
 /// the call checks for null (a non-nullable array or a struct that holds one, not proven) may throw.

@@ -3,7 +3,7 @@ using System;
 using System.Runtime.CompilerServices;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for prefix and postfix <c>++</c> and <c>--</c> on narrow integer types

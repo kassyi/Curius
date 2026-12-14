@@ -1,20 +1,20 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
-using Kassyi.GSharp.Compiler.Transpiler.Managed;
-using Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
-using Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
+using Kassyi.Curius.Compiler.Transpiler.Managed;
+using Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
+using Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Compares <see cref="IrCallDecision"/> against legacy call classification, argument checks, conversions, and

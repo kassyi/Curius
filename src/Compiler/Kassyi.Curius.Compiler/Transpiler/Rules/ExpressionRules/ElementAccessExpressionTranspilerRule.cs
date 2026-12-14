@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles array or pointer indexing and element access expressions into target dialect bracket notation (<c>expr[index]</c>).
@@ -25,11 +25,11 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
             var reason = context.Query.SemanticModel.GetTypeSymbol(node.Expression) is IArrayTypeSymbol { Rank: > 1 }
                 ? GpuCodeConstraints.MultidimensionalArray
                 : GpuCodeConstraints.MultiArgumentIndexer;
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, reason);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, reason);
             return;
         }
 
-        // A vector has no C++ subscript (GSH0109)
+        // A vector has no C++ subscript (CURI0109)
         if (UnmappedVectorIndexer.Classify(node, context.Query.SemanticModel, context.Emitter.Dialect) is { } plan)
         {
             context.Reporter.Fail(plan.Descriptor, node, plan.MessageArgs);

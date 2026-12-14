@@ -1,17 +1,17 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.ErrorSites;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.ErrorSites;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
 /// <summary>
 /// Writes <c>Math.Sign</c> of a <c>float</c> or <c>double</c> as a call of a Prelude function that throws
 /// <see cref="ArithmeticException"/> for NaN, as .NET does (#2124 (Math.DivRem, BigMul, MaxMagnitude, MinMagnitude,
-/// CopySign, ILogB and Math.Sign of float and double have no device mapping)): <c>__gsharp_sign_f64(x, site)</c>. The
+/// CopySign, ILogB and Math.Sign of float and double have no device mapping)): <c>__curius_sign_f64(x, site)</c>. The
 /// native CPU build and the checked CUDA build test for NaN; the release CUDA build does not (semantics charter
 /// section 3), and a NaN gives 0 there.
 /// </summary>
 /// <remarks>
-/// The site records the exception type and the text of the throw (<c>GSharpErrorCode::Throw</c>), as the site of a
+/// The site records the exception type and the text of the throw (<c>CuriusErrorCode::Throw</c>), as the site of a
 /// <c>throw new ArithmeticException(...)</c> does, so the host builds the exception from it.
 /// </remarks>
 internal sealed class MathSignFloatTranspilerRule : IInvocationTranspilerRule
@@ -35,8 +35,8 @@ internal sealed class MathSignFloatTranspilerRule : IInvocationTranspilerRule
 
         var writer = context.Emitter.Writer;
         writer.Append(parameterType.SpecialType == SpecialType.System_Single
-            ? GSharpInternalNames.IntegerSemantics.SignSingle
-            : GSharpInternalNames.IntegerSemantics.SignDouble);
+            ? CuriusInternalNames.IntegerSemantics.SignSingle
+            : CuriusInternalNames.IntegerSemantics.SignDouble);
         using (writer.Parentheses())
         {
             ArithmeticConversionsEmitter.AppendArgument(argument, parameterType, ref context);

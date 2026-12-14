@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// <see cref="OverrideScopeStack"/> resolves the name pushed last, restores the earlier entries on <c>Pop</c>,

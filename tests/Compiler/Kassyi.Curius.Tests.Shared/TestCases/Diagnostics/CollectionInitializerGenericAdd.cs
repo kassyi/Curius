@@ -1,5 +1,5 @@
 using System.Collections;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace CollectionInitializerGenericAddTest
 {

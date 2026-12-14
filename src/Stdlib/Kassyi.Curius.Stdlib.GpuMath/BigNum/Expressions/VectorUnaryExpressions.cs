@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 internal abstract class VectorUnaryExpressionBase(
     [TakesOwnership] IGpuBigIntVectorExpression vector) : IGpuBigIntVectorExpression, IIntVectorOperator

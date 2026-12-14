@@ -1,10 +1,10 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 using Xunit;
-using Kassyi.GSharp.Compiler.Helpers;
-using Kassyi.GSharp.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 public class EquatableDiagnosticTests
 {
@@ -18,8 +18,8 @@ public class EquatableDiagnosticTests
     [Category(TestCategory.Unit)]
     public void Equals_ReturnsTrue_ForSameDiagnostics()
     {
-        var diag1 = CreateDiagnostic("GSH0001", "Test message").AsEquatable();
-        var diag2 = CreateDiagnostic("GSH0001", "Test message").AsEquatable();
+        var diag1 = CreateDiagnostic("CURI0001", "Test message").AsEquatable();
+        var diag2 = CreateDiagnostic("CURI0001", "Test message").AsEquatable();
 
         Assert.True(diag1.Equals(diag2));
         Assert.True(diag1.Equals((object)diag2));
@@ -32,8 +32,8 @@ public class EquatableDiagnosticTests
     [Category(TestCategory.Unit)]
     public void Equals_ReturnsFalse_ForDifferentDiagnostics()
     {
-        var diag1 = CreateDiagnostic("GSH0001", "Test message").AsEquatable();
-        var diag2 = CreateDiagnostic("GSH0002", "Different message").AsEquatable();
+        var diag1 = CreateDiagnostic("CURI0001", "Test message").AsEquatable();
+        var diag2 = CreateDiagnostic("CURI0002", "Different message").AsEquatable();
 
         Assert.False(diag1.Equals(diag2));
         Assert.False(diag1.Equals((object)diag2));
@@ -46,7 +46,7 @@ public class EquatableDiagnosticTests
     [Category(TestCategory.Unit)]
     public void ToString_ReturnsDiagnosticToString()
     {
-        var diag = CreateDiagnostic("GSH0001", "Test message");
+        var diag = CreateDiagnostic("CURI0001", "Test message");
         var equatable = diag.AsEquatable();
 
         Assert.Equal(diag.ToString(), equatable.ToString());

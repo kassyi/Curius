@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>Whether a call splits the state machine of the CPU paths, and at which kind of synchronization.</summary>
 internal enum IrSplitKind

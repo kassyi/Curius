@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Generates native bindings from YAML definitions supplied as
-/// <c>&lt;AdditionalFiles Include="*.yml" GSharpApi="true" /&gt;</c>.
+/// <c>&lt;AdditionalFiles Include="*.yml" CuriusApi="true" /&gt;</c>.
 /// </summary>
 /// <remarks>
 /// <para>A definition with <c>libraryName</c> produces <c>[DllImport]</c> bindings; one with <c>moduleName</c>
@@ -14,7 +14,7 @@ namespace Kassyi.GSharp.Compiler.NativeApi;
 [Generator]
 public sealed class NativeApiGenerator : IIncrementalGenerator
 {
-    public const string GSharpApiMetadataKey = "build_metadata.AdditionalFiles.GSharpApi";
+    public const string CuriusApiMetadataKey = "build_metadata.AdditionalFiles.CuriusApi";
 
     public const string TrackingName = "NativeApiFiles";
 
@@ -22,13 +22,13 @@ public sealed class NativeApiGenerator : IIncrementalGenerator
         context.RegisterSourceOutput(GetSourceFiles(context).WithTrackingName(TrackingName), Emit);
 
     /// <summary>
-    /// The native API definition files of the compilation (<c>GSharpApi="true"</c>), in the build's order.
+    /// The native API definition files of the compilation (<c>CuriusApi="true"</c>), in the build's order.
     /// </summary>
     internal static IncrementalValueProvider<ImmutableArray<NativeApiSourceFile>> GetSourceFiles(
         IncrementalGeneratorInitializationContext context) =>
         context.AdditionalTextsProvider
             .Combine(context.AnalyzerConfigOptionsProvider)
-            .Where(static pair => IsGSharpApi(pair.Right.GetOptions(pair.Left)))
+            .Where(static pair => IsCuriusApi(pair.Right.GetOptions(pair.Left)))
             .Select(static (pair, cancellationToken) =>
                 new NativeApiSourceFile(pair.Left.Path, pair.Left.GetText(cancellationToken)?.ToString() ?? string.Empty))
             .Collect();
@@ -53,8 +53,8 @@ public sealed class NativeApiGenerator : IIncrementalGenerator
         return classes.ToImmutable().AsEquatableArray();
     }
 
-    private static bool IsGSharpApi(AnalyzerConfigOptions options) =>
-        options.TryGetValue(GSharpApiMetadataKey, out var value) &&
+    private static bool IsCuriusApi(AnalyzerConfigOptions options) =>
+        options.TryGetValue(CuriusApiMetadataKey, out var value) &&
         string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
 
     private static void Emit(SourceProductionContext context, ImmutableArray<NativeApiSourceFile> files)
@@ -125,8 +125,8 @@ public sealed class NativeApiGenerator : IIncrementalGenerator
     private static void Report(SourceProductionContext context, NativeApiSourceFile file, NativeApiReadError error)
     {
         var descriptor = error.Kind == NativeApiReadErrorKind.Syntax
-            ? GSharpDiagnostics.NativeApiYamlSyntaxError
-            : GSharpDiagnostics.NativeApiSchemaViolation;
+            ? CuriusDiagnostics.NativeApiYamlSyntaxError
+            : CuriusDiagnostics.NativeApiSchemaViolation;
 
         var position = new LinePosition(Math.Max(0, error.Line - 1), 0);
         var location = Location.Create(file.Path, default, new LinePositionSpan(position, position));

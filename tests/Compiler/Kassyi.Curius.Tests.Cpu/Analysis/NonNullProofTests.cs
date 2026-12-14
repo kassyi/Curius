@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// Verifies which array reads <see cref="NonNullProof"/> proves non-null (#1409 (Reading an element of a null array in a

@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Cuda;
+using Kassyi.Curius.Cuda;
 
-namespace Kassyi.GSharp.Compiler.Targets;
+namespace Kassyi.Curius.Compiler.Targets;
 
 /// <summary>
 /// The shared memory limit per block of each compute capability, and the limit of the GPUs a
-/// <c>GSharpTargetArchitectures</c> setting may run on.
+/// <c>CuriusTargetArchitectures</c> setting may run on.
 /// </summary>
 /// <remarks>
 /// The values are those of the CUDA Programming Guide ("Compute Capabilities", the maximum amount of shared memory per
@@ -16,7 +16,7 @@ internal static class GpuArchitectureLimits
 {
     private const int KiB = 1024;
 
-    /// <summary>The compute capabilities whose limits G# knows, oldest first.</summary>
+    /// <summary>The compute capabilities whose limits Curius knows, oldest first.</summary>
     public static ImmutableArray<GpuArchitecture> Table { get; } = ImmutableArray.Create<GpuArchitecture>(
         new(7, 5, 64 * KiB),
         new(8, 0, 163 * KiB),
@@ -38,7 +38,7 @@ internal static class GpuArchitectureLimits
     /// <summary>
     /// The limits of every GPU the fatbin built from <paramref name="targetArchitectures"/> may run on; an empty
     /// setting stands for <see cref="CudaArchitectureList.DefaultTargetArchitectures"/>. Invalid entries are skipped
-    /// (the build reports them as GS0004).
+    /// (the build reports them as CURI5004).
     /// </summary>
     /// <remarks>Which GPUs run each <c>-gencode</c> code: <see cref="GencodeTarget.Runs"/>.</remarks>
     public static TargetLimits Resolve(string? targetArchitectures)

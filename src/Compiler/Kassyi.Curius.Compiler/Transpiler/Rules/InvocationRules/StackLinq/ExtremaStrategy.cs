@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.GSharpInternalNames.StackLinq;
+using static Kassyi.Curius.Compiler.CuriusInternalNames.StackLinq;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules.StackLinq;
 
 /// <summary>
 /// Terminal strategy for <c>Max</c> and <c>Min</c>.

@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 /// <summary>A struct used to test <c>Fill</c>, <c>Clear</c>, <c>Reverse</c>, and <c>CopyTo</c> on non-primitive elements.</summary>
 public struct SpanWritePair : IEquatable<SpanWritePair>

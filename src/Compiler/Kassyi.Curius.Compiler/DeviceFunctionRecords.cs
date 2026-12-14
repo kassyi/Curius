@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The export records of a transpiled device function: the record of the function, which other assemblies place, and
@@ -11,11 +11,11 @@ internal static class DeviceFunctionRecords
 {
     /// <summary>
     /// The records of the device function of <paramref name="plan"/>. An iterator has no function record: it is
-    /// expanded where it is enumerated, and another assembly gets GSH0003 for it.
+    /// expanded where it is enumerated, and another assembly gets CURI0003 for it.
     /// </summary>
     /// <remarks>
     /// The records are built apart from the transpilation: an exception here fails the records (with the message,
-    /// which a consumer states in GSH0089) and leaves the library's own text as it is.
+    /// which a consumer states in CURI0089) and leaves the library's own text as it is.
     /// </remarks>
     public static (DeviceExportRecord Function, EquatableArray<DeviceExportRecord> Structs) Create(
         in MethodEmissionPlan plan, IMethodSymbol method, Compilation compilation, DeviceFunctionTexts texts,
@@ -155,7 +155,7 @@ internal static class DeviceFunctionRecords
             ReachesDynamicSharedMemory: DynamicSharedMemoryAnalysis.ReachesDynamicSharedMemory(method, compilation),
             DynamicSharedMemorySites: siteNames.MoveToImmutable().AsEquatableArray(),
             Effect: DeviceExportEmitter.FormatEffect(DeviceFunctionEffects.Classify(method, compilation)),
-            // The records and the state machines are emitted together (GSharpExportDeviceCode)
+            // The records and the state machines are emitted together (CuriusExportDeviceCode)
             ManagedStateMachine: forms.Managed.StateMachine,
             ManagedVersion: forms.Managed.Version,
             DivergentConditionParameters: divergence.ConditionParameters,

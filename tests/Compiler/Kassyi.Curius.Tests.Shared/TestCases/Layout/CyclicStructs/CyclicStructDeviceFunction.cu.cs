@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // A cyclic struct (CS0523) as the parameter of a device function only
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

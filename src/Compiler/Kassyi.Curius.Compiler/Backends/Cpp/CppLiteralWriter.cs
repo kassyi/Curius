@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// Context-free C++ spelling helpers for numeric literals and empty array-view expressions.
@@ -9,7 +9,7 @@ internal static class CppLiteralWriter
     private static readonly char[] s_fractionMarks = ['.', 'e', 'E'];
 
     /// <summary>
-    /// Writes the empty view of the array-like <paramref name="type"/>, <c>GSharpArray&lt;int&gt;()</c>: its <c>data</c>
+    /// Writes the empty view of the array-like <paramref name="type"/>, <c>CuriusArray&lt;int&gt;()</c>: its <c>data</c>
     /// is <c>nullptr</c>, which is how a null array is represented.
     /// </summary>
     public static void AppendEmptyView<TServices>(in CppTypeContext<TServices> context, ITypeSymbol type)

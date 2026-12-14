@@ -1,13 +1,13 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// A span parameter of a device function that changes before a split and is overwritten through an <c>out</c> argument
 /// after it, before any read: the value from before the split is never read again, so the state machine does not keep
-/// it (no GSH0039, #1003).
+/// it (no CURI0039, #1003).
 /// </summary>
 public static partial class OutSpanParameterKernels
 {

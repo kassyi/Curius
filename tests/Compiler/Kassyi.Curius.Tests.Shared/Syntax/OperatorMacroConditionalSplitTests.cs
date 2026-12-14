@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Differential tests for user-defined <c>&amp;&amp;</c> and <c>||</c> over operator macros whose right (or left)

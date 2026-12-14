@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Classifying;
+namespace Kassyi.Curius.Compiler.Ir.Classifying;
 
 /// <summary>
 /// Whether the trap rules of <see cref="IrTraps"/> and <see cref="IrEffects"/> read the decisions of the nodes.

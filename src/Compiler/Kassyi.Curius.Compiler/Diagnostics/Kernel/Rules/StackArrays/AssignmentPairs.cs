@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 
 /// <summary>
 /// The targets and values of an assignment: a tuple or a deconstructing declaration on the left pairs element by element,

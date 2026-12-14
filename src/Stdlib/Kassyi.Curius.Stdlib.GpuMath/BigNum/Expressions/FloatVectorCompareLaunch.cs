@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>The kernel arguments and the launch of the floating-point vector comparisons.</summary>
 internal static class FloatVectorCompareLaunch

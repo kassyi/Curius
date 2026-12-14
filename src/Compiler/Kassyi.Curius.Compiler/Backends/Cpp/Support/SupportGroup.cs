@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp.Support;
+namespace Kassyi.Curius.Compiler.Backends.Cpp.Support;
 
 /// <summary>
 /// Whether a family of C++ writer support rules covers <paramref name="node"/> on the route of

@@ -1,8 +1,8 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>The result of a launch that a static initializer made, and the exception it threw if it did.</summary>
 /// <param name="Values">The array that the kernel wrote.</param>
@@ -51,7 +51,7 @@ public static partial class StaticInitializerLaunchKernels
             fixed (int* data = values)
             {
                 LaunchCountKernelPtr(
-                    new GSharpArrayProxy { Data = (IntPtr)data, Length = values.Length }, blockDimX: Count);
+                    new CuriusArrayProxy { Data = (IntPtr)data, Length = values.Length }, blockDimX: Count);
             }
         }
         catch (NotSupportedException failure)

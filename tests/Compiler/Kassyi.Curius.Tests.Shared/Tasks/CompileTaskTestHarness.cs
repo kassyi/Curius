@@ -1,14 +1,14 @@
 #nullable enable
 using System.Collections;
 using System.Diagnostics;
-using Kassyi.GSharp.Compiler.Tasks;
-using Kassyi.GSharp.Compiler.Tasks.Helpers;
-using Kassyi.GSharp.Compiler.Tasks.Toolchains;
+using Kassyi.Curius.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks.Helpers;
+using Kassyi.Curius.Compiler.Tasks.Toolchains;
 using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 using Task = System.Threading.Tasks.Task;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 internal class MockBuildEngine : IBuildEngine9
 {
@@ -201,7 +201,7 @@ internal sealed class CompileTaskTestContext : IDisposable
         File.WriteAllText(FakeVswherePath, "");
         BuildEngine = new MockBuildEngine();
         Runner = new MockProcessRunner(TempDir) { NextExitCode = 0, NextStandardOutput = "Success" };
-        SetEnv("GSHARP_TEST_NO_CUDA", null);
+        SetEnv("CURIUS_TEST_NO_CUDA", null);
     }
 
     public void SetEnv(string key, string? value)
@@ -278,7 +278,7 @@ internal sealed class CompileTaskTestContext : IDisposable
             Toolchain = toolchain ?? CreateMsvcToolchain(disableCache: true),
             MockCompilation = false,
             DisableVcvarsCache = true,
-            GSharpMultiTarget = false
+            CuriusMultiTarget = false
         };
     }
 
@@ -458,7 +458,7 @@ internal sealed class MockProcessRunner : IProcessRunner
             Directory.CreateDirectory(dir);
         }
 
-        if (path.EndsWith(".gfatbin", StringComparison.OrdinalIgnoreCase))
+        if (path.EndsWith(".cfatbin", StringComparison.OrdinalIgnoreCase))
         {
             File.WriteAllText(path, "Mock Fatbin Content from MockProcessRunner");
         }

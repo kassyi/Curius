@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles explicit C# type cast expressions into C-style parenthesized casts in target dialect code.
@@ -49,7 +49,7 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
 
         // A float or double converted to an integer saturates and NaN gives 0, as .NET converts it; C++ leaves an
         // out-of-range conversion undefined (#724). A type narrower than int is the int result truncated:
-        // (unsigned char)__gsharp_to_i32(x). A cast synthesized by foreach lowering (#995) has no bound conversion
+        // (unsigned char)__curius_to_i32(x). A cast synthesized by foreach lowering (#995) has no bound conversion
         // operation and resolves its source and target types from the expressions.
         var sourceType = operation is IConversionOperation convOp
             ? convOp.Operand.Type
@@ -82,7 +82,7 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
                 if (sourceType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } &&
                     targetType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T })
                 {
-                    const string temp = GSharpInternalNames.Lowering.CoalesceTemp;
+                    const string temp = CuriusInternalNames.Lowering.CoalesceTemp;
                     using (context.Emitter.Writer.ImmediatelyInvokedLambda())
                     {
                         context.Emitter.Writer.Append($"auto {temp} = ");
@@ -210,7 +210,7 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
     }
 
     // (int[])null, (int[])null! and (int[]?)default: the null array, the empty view of the target type (data is
-    // nullptr); the view has no constructor from nullptr and no cast from {}, so (GSharpArray<int>)nullptr would not
+    // nullptr); the view has no constructor from nullptr and no cast from {}, so (CuriusArray<int>)nullptr would not
     // compile
     private static bool TryAppendNullArrayCast(CastExpressionSyntax node, ITypeSymbol? targetType, SemanticModel model,
         ref TranspileContext context)

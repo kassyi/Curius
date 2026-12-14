@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// What <see cref="IrSpillRewriter.Apply"/> made of a plan: the rewritten statement, or why it was skipped.

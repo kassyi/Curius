@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // G<T> holds G<G<T>> (CS0523); Outer<T> holds G<T>, and Outer<Outer<int>> holds Outer<int>: the by-value search of
 // Outer meets G<T>, G<G<T>>, ... and must stop where G grows

@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
-// A kernel in a class that is not partial, or in a partial class inside a type that is not (GSH0036), gets nothing from
-// the generator, so CS0260 in the generated C# does not hide the diagnostics; the direct call is the witness (GSH0031)
+// A kernel in a class that is not partial, or in a partial class inside a type that is not (CURI0036), gets nothing from
+// the generator, so CS0260 in the generated C# does not hide the diagnostics; the direct call is the witness (CURI0031)
 public static class NonPartialKernels
 {
     [GpuKernel]

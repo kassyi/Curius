@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Marshaling;
 
 public static class TestKernels
 {

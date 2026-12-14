@@ -2,13 +2,13 @@
 using System;
 using System.IO;
 using System.Numerics;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Layout.TransferPlannerTestHelper;
+using static Kassyi.Curius.Tests.Shared.Layout.TransferPlannerTestHelper;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 public class HostLeafLayoutsTests
 {
@@ -49,7 +49,7 @@ public class HostLeafLayoutsTests
     public void HostLeafLayouts_StructsAndDeviceVectors_AreNotLeaves()
     {
         var (compilation, _, _) = GetContext(Path.Combine("Layout", "HostLayoutCases.cs"));
-        foreach (var name in new[] { "Kassyi.GSharp.Core.Float2", "System.Decimal", "System.IntPtr" })
+        foreach (var name in new[] { "Kassyi.Curius.Core.Float2", "System.Decimal", "System.IntPtr" })
         {
             var symbol = compilation.GetTypeByMetadataName(name) ?? throw new InvalidOperationException(name);
             Assert.False(HostLeafLayouts.TryGet(symbol, out _), name);

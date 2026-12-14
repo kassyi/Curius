@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Dialects;
+namespace Kassyi.Curius.Compiler.Dialects;
 
 /// <summary>
 /// Maps C# WMMA fragment and marker types (<c>WmmaMatrixA</c>, <c>WmmaMatrixB</c>, <c>WmmaAccumulator</c>,
-/// <c>IWmmaShape</c>, <c>IWmmaLayout</c>) to their C++ <c>__gsharp_wmma_*</c> spellings.
+/// <c>IWmmaShape</c>, <c>IWmmaLayout</c>) to their C++ <c>__curius_wmma_*</c> spellings.
 /// </summary>
 internal static class WmmaTypeSyntaxHelper
 {
@@ -44,10 +44,10 @@ internal static class WmmaTypeSyntaxHelper
             switch (named.Name)
             {
                 case TypeConstants.WmmaTypes.RowMajor:
-                    cppName = GSharpInternalNames.Wmma.RowMajor;
+                    cppName = CuriusInternalNames.Wmma.RowMajor;
                     return true;
                 case TypeConstants.WmmaTypes.ColumnMajor:
-                    cppName = GSharpInternalNames.Wmma.ColMajor;
+                    cppName = CuriusInternalNames.Wmma.ColMajor;
                     return true;
             }
         }

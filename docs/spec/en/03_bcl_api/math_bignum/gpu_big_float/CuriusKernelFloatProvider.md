@@ -1,22 +1,22 @@
 ---
-title: "GSharpKernelFloatProvider Class (G#)"
-site: "G# Documentation"
+title: "CuriusKernelFloatProvider Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
-description: "Execution provider implementing arbitrary-precision floating-point arithmetic via native CUDA kernels, GSharp AOT kernels, and CPU fallback strategies."
+description: "Execution provider implementing arbitrary-precision floating-point arithmetic via native CUDA kernels, Curius AOT kernels, and CPU fallback strategies."
 ---
 
-## GSharpKernelFloatProvider Class
+## CuriusKernelFloatProvider Class
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Execution provider implementing [`IGpuBigFloatArithmetic`](IGpuBigFloatArithmetic.md) by executing high-precision floating-point operations natively on the GPU via compiled G# device kernels (`GpuBigFloatKernels`, `GpuBigIntMath`, `GpuBigIntDivRem`), with CPU fallback orchestration ([`CSharpCpuBigFloatArithmetic`](CSharpCpuBigFloatArithmetic.md)).
+Execution provider implementing [`IGpuBigFloatArithmetic`](IGpuBigFloatArithmetic.md) by executing high-precision floating-point operations natively on the GPU via compiled Curius device kernels (`GpuBigFloatKernels`, `GpuBigIntMath`, `GpuBigIntDivRem`), with CPU fallback orchestration ([`CSharpCpuBigFloatArithmetic`](CSharpCpuBigFloatArithmetic.md)).
 
 ```csharp
-public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStrategy)
+public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStrategy)
     : IGpuBigFloatArithmetic
 ```
 
@@ -24,18 +24,18 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
 
 | Name | Description |
 | --- | --- |
-| `Instance` | `public static readonly GSharpKernelFloatProvider Instance`: gets the default singleton instance of `GSharpKernelFloatProvider` using `CSharpCpuBigFloatArithmetic.Instance` as fallback. |
+| `Instance` | `public static readonly CuriusKernelFloatProvider Instance`: gets the default singleton instance of `CuriusKernelFloatProvider` using `CSharpCpuBigFloatArithmetic.Instance` as fallback. |
 
 ## Methods
 
 | Name | Description |
 | --- | --- |
-| [CreateGSharpKernel()](#creategsharpkernel) | Gets the singleton instance of `GSharpKernelFloatProvider`. |
+| [CreateCuriusKernel()](#createcuriuskernel) | Gets the singleton instance of `CuriusKernelFloatProvider`. |
 | `Normalize(...)` | Normalizes a floating-point significand so that its most significant bit is aligned to the target word width. |
 | `Add(...)` | Computes $\mathrm{RZ}_p(x + y)$ from the exact sum of the significands aligned at the smaller exponent; an operand far below the other is reduced to a sticky bit (see [Far-Apart Exponents](#far-apart-exponents)). |
 | `Multiply(...)` | Computes normalized multiplication of two arbitrary-precision floating-point numbers. |
 | `Divide(...)` | Computes $\mathrm{RZ}_p(x / y)$: the exact quotient of the dividend scaled to at least $p + 1$ quotient bits, truncated to $p$ bits; a divisor much wider than the result is truncated and the quotient corrected (see [Wide Divisors and Radicands](#wide-divisors-and-radicands)). |
-| `Reciprocal(...)` | Computes the normalized reciprocal ($1 / x$) via G# device kernels. |
+| `Reciprocal(...)` | Computes the normalized reciprocal ($1 / x$) via Curius device kernels. |
 | `Sqrt(...)` | Computes $\mathrm{RZ}_p(\sqrt{x})$: the exact integer square root of the value scaled to $2p$ bits, from an inverse square root estimate and a correction on the device. |
 | `Rsqrt(...)` | Computes $\mathrm{RZ}_p(1 / \sqrt{x})$: the exact $\lfloor 2^B / \sqrt{A} \rfloor$ of the value scaled to whole words without truncation, with enough margin words for $p + 1$ bits, truncated to $p$ bits; a radicand much wider than the result is truncated and the root corrected (see [Wide Divisors and Radicands](#wide-divisors-and-radicands)). |
 | `Exp(...)` | Computes $\mathrm{RZ}_p(e^x)$ on the GPU: reduction by $k \ln 2$ and $2^s$, a Paterson–Stockmeyer Taylor polynomial, $s$ squarings and the rounding check (see [Transcendental Functions](#transcendental-functions)). |
@@ -43,40 +43,40 @@ public sealed class GSharpKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
 | `Pow(...)` | Computes $\mathrm{RZ}_p(x^y)$ for $x > 0$: an exact power directly, every other power as $e^{y \cdot L}$ on the GPU with the rounding check. |
 | `DivideByUInt32(...)` | Divides the significand by a 32-bit unsigned integer scalar and outputs the remainder. |
 
-## CreateGSharpKernel()
+## CreateCuriusKernel()
 
-Creates an AOT-compiled provider that uses G# kernels for high-precision floating-point operations.
+Creates an AOT-compiled provider that uses Curius kernels for high-precision floating-point operations.
 
 ```csharp
-public static GSharpKernelFloatProvider CreateGSharpKernel();
+public static CuriusKernelFloatProvider CreateCuriusKernel();
 ```
 
 #### Returns
 
-_GSharpKernelFloatProvider_  
-A new `GSharpKernelFloatProvider` instance configured for G# kernel operations.
+_CuriusKernelFloatProvider_  
+A new `CuriusKernelFloatProvider` instance configured for Curius kernel operations.
 
 ## Examples
 
-### Creating a GSharpKernelFloatProvider Instance
+### Creating a CuriusKernelFloatProvider Instance
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
-IGpuBigFloatArithmetic provider = GSharpKernelFloatProvider.CreateGSharpKernel();
+IGpuBigFloatArithmetic provider = CuriusKernelFloatProvider.CreateCuriusKernel();
 Console.WriteLine($"Created float provider: {provider.GetType().Name}");
 ```
 
 ## Remarks
 
-`GSharpKernelFloatProvider` manages temporary device scratch buffers deterministically using `context.GpuWorkspace.RentTemp(...)` without managed heap allocations on the GPU hot path. A rented buffer is owned by the caller and goes back to the workspace pool when it is disposed (`using`).
+`CuriusKernelFloatProvider` manages temporary device scratch buffers deterministically using `context.GpuWorkspace.RentTemp(...)` without managed heap allocations on the GPU hot path. A rented buffer is owned by the caller and goes back to the workspace pool when it is disposed (`using`).
 
-In CPU fallback mode (no `GSharpKernelProvider`, or `GpuKernelLoader.IsCpuFallbackMode`) every operation, `Pow` included, is forwarded once to the fallback strategy.
+In CPU fallback mode (no `CuriusKernelProvider`, or `GpuKernelLoader.IsCpuFallbackMode`) every operation, `Pow` included, is forwarded once to the fallback strategy.
 
 ### Far-Apart Exponents
 
@@ -99,7 +99,7 @@ The cut pays off only when it moves the work out of the slow size range of the G
 | `Divide` | $n \le 30$ and a divisor of at least 33 words | The cut divisor of $n + 2$ words stays in the fast range; a divisor of up to 32 words is in it already |
 | `Rsqrt` | $n \le 44$ | The inverse square root of the top words stays in its fast range |
 
-Measured with `Henicos.Benchmarks arithmetic wide` on an RTX 3070 Ti (time with the cut / time without, operands of $w$ words):
+Measured with `Kassyi.Curius.Benchmarks arithmetic wide` on an RTX 3070 Ti (time with the cut / time without, operands of $w$ words):
 
 | $n$ | $w$ | `Divide` | `Rsqrt` |
 | ---: | ---: | ---: | ---: |

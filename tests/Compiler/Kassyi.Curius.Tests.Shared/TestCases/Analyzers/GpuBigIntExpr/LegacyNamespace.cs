@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.GpuBigInt.Expressions
+namespace Kassyi.Curius.GpuBigInt.Expressions
 {
     public struct GpuBigIntExpr {}
 }
 
 public class TestClass
 {
-    public void Method(Kassyi.GSharp.GpuBigInt.Expressions.GpuBigIntExpr expr)
+    public void Method(Kassyi.Curius.GpuBigInt.Expressions.GpuBigIntExpr expr)
     {
         var local = expr;
     }

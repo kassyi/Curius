@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The statements of a <c>Gpu.SyncGrid(body)</c>, the gaps between them that get a grid sync, and the lowering of a
@@ -165,7 +165,7 @@ internal static class SyncGridBody
     /// Whether <paramref name="statement"/>, when it is guarded, declares a local that cannot stay visible to the later
     /// statements: a local declaration that <see cref="CanSplit"/> rejects, or a pattern or deconstruction variable of an
     /// expression statement, an <c>if</c> condition or a <c>switch</c> expression, whose scope is the enclosing block
-    /// (GSH0003). Rewriting those as assignments to a variable declared earlier could change their meaning.
+    /// (CURI0003). Rewriting those as assignments to a variable declared earlier could change their meaning.
     /// </summary>
     public static bool IsUnsplittable(CSharpSyntaxNode statement, SemanticModel? model) => statement switch
     {
@@ -231,7 +231,7 @@ internal static class SyncGridBody
 
     /// <summary>
     /// The <c>goto</c> statements of <paramref name="statement"/> whose label is outside it: they would jump across a
-    /// gap of the body, past the grid sync and the guards (GSH0003).
+    /// gap of the body, past the grid sync and the guards (CURI0003).
     /// </summary>
     public static void AddGotosLeaving(CSharpSyntaxNode statement, ICollection<GotoStatementSyntax> gotos)
     {

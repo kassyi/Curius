@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Classifying;
+namespace Kassyi.Curius.Compiler.Ir.Classifying;
 
 /// <summary>
 /// The implicit numeric conversions of C# (C# spec §10.2.3), which never overflow, so a checked context cannot make

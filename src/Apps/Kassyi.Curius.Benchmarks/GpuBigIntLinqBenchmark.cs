@@ -3,12 +3,12 @@ using System.Numerics;
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Toolchains.InProcess.Emit;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 #nullable disable
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 /// <summary>
 /// Comprehensive Benchmark Suite for LINQ to GPU operators across CPU/GPU and execution modes.
@@ -237,7 +237,7 @@ public class GpuBigIntLinqBenchmark : IDisposable
     {
         Logger<GpuBigIntLinqBenchmark>.Info(
             "================================================================================");
-        Logger<GpuBigIntLinqBenchmark>.Info(" Henicos LINQ to GPU Comprehensive Benchmark Suite");
+        Logger<GpuBigIntLinqBenchmark>.Info(" Curius LINQ to GPU Comprehensive Benchmark Suite");
         Logger<GpuBigIntLinqBenchmark>.Info(
             "================================================================================");
         Logger<GpuBigIntLinqBenchmark>.Info($"Elements    : {elementCount:N0}");

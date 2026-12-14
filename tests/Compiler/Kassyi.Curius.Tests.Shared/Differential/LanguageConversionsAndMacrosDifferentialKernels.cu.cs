@@ -1,13 +1,13 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
-using static Kassyi.GSharp.Core.Gpu;
-using static Kassyi.GSharp.Core.Warp;
+using Kassyi.Curius.Core;
+using static Kassyi.Curius.Core.Gpu;
+using static Kassyi.Curius.Core.Warp;
 using static System.Math;
 using static System.Numerics.BitOperations;
-using GpuAlias = Kassyi.GSharp.Core.Gpu;
+using GpuAlias = Kassyi.Curius.Core.Gpu;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A wrapper struct whose <c>implicit operator</c> is an identity copy of its first field.
@@ -340,13 +340,13 @@ public static partial class LanguageConversionsAndMacrosDifferentialKernels
 
         int suspendedVal = SuspendAndCombineMacro(scratch, localTid, x, y, out int macroCalls);
 
-        // Unqualified SyncThreads() from `using static Kassyi.GSharp.Core.Gpu;`
+        // Unqualified SyncThreads() from `using static Kassyi.Curius.Core.Gpu;`
         scratch[localTid] = x + localTid;
         SyncThreads();
         int neighbor = scratch[(localTid + 3) % (int)BlockDimension.X];
         SyncThreads();
 
-        // Unqualified ShuffleSync() from `using static Kassyi.GSharp.Core.Warp;`, LeadingZeroCount() from `using static System.Numerics.BitOperations;`, and Abs/Clamp from `using static System.Math;`
+        // Unqualified ShuffleSync() from `using static Kassyi.Curius.Core.Warp;`, LeadingZeroCount() from `using static System.Numerics.BitOperations;`, and Abs/Clamp from `using static System.Math;`
         int laneZeroX = ShuffleSync(0xFFFF_FFFFu, x, 0);
         int lzc = LeadingZeroCount((uint)x | 1u);
         int clamped = Clamp(Abs(x - y), 0, 500);

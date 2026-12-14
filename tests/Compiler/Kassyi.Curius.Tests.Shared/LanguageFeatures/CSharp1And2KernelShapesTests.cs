@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2;
 
 /// <summary>
 /// Kernel parameters and kernel classes of C# 1 and 2 (fixed-size buffers, nullable values, arrays of structs, a

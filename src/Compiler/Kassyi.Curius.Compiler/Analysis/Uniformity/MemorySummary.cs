@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// What <see cref="MemoryUniformity.Summarize"/> gives a device function's summary (<see cref="CalleeVariance"/>).

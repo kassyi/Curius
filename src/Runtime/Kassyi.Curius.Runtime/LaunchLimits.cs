@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 /// <summary>
 /// Checks the dimensions of a kernel launch against the limits that every GPU enforces. The generated launch
@@ -11,7 +11,7 @@ namespace Kassyi.GSharp.Runtime;
 /// The CPU paths accept every launch that the GPU accepts and reject what any of the declared target GPUs rejects:
 /// <see cref="CheckLaunch"/> checks the dimension limits shared by every GPU, and
 /// <see cref="CheckTargetSharedMemory(uint, int, int, string, string)"/> checks the per-block shared memory limit of
-/// the target GPUs from <c>GSharpTargetArchitectures</c> (on CUDA, <see cref="Aot.DynamicSharedMemoryOptIn"/> checks
+/// the target GPUs from <c>CuriusTargetArchitectures</c> (on CUDA, <see cref="Aot.DynamicSharedMemoryOptIn"/> checks
 /// the real device). The run time or the memory of the machine never adds a limit. The managed path still keeps a
 /// context for every thread of the grid in one array (<see cref="GetManagedContextCount"/>), a limit of that
 /// implementation, not of the launch.
@@ -74,7 +74,7 @@ public static class LaunchLimits
         if (threadsPerBlock > MaxThreadsPerBlock)
         {
             throw new ArgumentOutOfRangeException(nameof(blockDimX),
-                $"G#: a block of {blockDimX} x {blockDimY} x {blockDimZ} threads exceeds the " +
+                $"Curius: a block of {blockDimX} x {blockDimY} x {blockDimZ} threads exceeds the " +
                 $"{MaxThreadsPerBlock} threads per block of every GPU ({kernelName}).");
         }
 
@@ -115,7 +115,7 @@ public static class LaunchLimits
 
     /// <summary>
     /// Checks the shared memory of a launch against the smallest per-block shared memory limit (with opt-in) of the
-    /// target GPUs from <c>GSharpTargetArchitectures</c>. For generated code only.
+    /// target GPUs from <c>CuriusTargetArchitectures</c>. For generated code only.
     /// </summary>
     /// <param name="sharedMemBytes">The dynamic shared memory requested by the launch, in bytes.</param>
     /// <param name="staticSharedBytes">The static shared memory of the kernel, in bytes.</param>
@@ -135,7 +135,7 @@ public static class LaunchLimits
 
     /// <summary>
     /// Checks that the dynamic and static shared memory of a launch does not exceed the limit of the strictest target
-    /// GPU of <c>GSharpTargetArchitectures</c>, with a hint when an oversized shared memory configuration is available.
+    /// GPU of <c>CuriusTargetArchitectures</c>, with a hint when an oversized shared memory configuration is available.
     /// </summary>
     /// <param name="sharedMemBytes">The dynamic shared memory per block that the launch requests.</param>
     /// <param name="staticSharedBytes">The static shared memory per block of the kernel, in bytes.</param>
@@ -162,9 +162,9 @@ public static class LaunchLimits
                   "[GpuKernel(AllowOversizedSharedMemory = true)]"
                 : "";
             throw new ArgumentOutOfRangeException(nameof(sharedMemBytes),
-                $"G#: sharedMemBytes {sharedMemBytes} plus {staticSharedBytes} bytes of static shared memory exceeds " +
+                $"Curius: sharedMemBytes {sharedMemBytes} plus {staticSharedBytes} bytes of static shared memory exceeds " +
                 $"the {maxSharedMemoryPerBlock} bytes of shared memory per block of the target GPU {architecture} " +
-                $"(GSharpTargetArchitectures); the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE{hint} " +
+                $"(CuriusTargetArchitectures); the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE{hint} " +
                 $"({kernelName}).");
         }
     }
@@ -191,11 +191,11 @@ public static class LaunchLimits
         if (totalBlocks > Array.MaxLength / threadsPerBlock)
         {
             throw new NotSupportedException(
-                $"G#: the launch has {totalBlocks} blocks of {threadsPerBlock} threads, more than the " +
+                $"Curius: the launch has {totalBlocks} blocks of {threadsPerBlock} threads, more than the " +
                 $"{Array.MaxLength} threads that the managed CPU path can run in one launch ({kernelName}). " +
                 "This is a limit of the managed path, which keeps a context for every thread of the grid in one " +
                 "array; the native CPU path and the GPU run the launch. " +
-                "See https://github.com/kassyi/GSharp/issues/1443 .");
+                "See https://github.com/kassyi/Curius/issues/1443 .");
         }
 
         return (int)(totalBlocks * threadsPerBlock);
@@ -206,13 +206,13 @@ public static class LaunchLimits
         if (value == 0)
         {
             throw new ArgumentOutOfRangeException(name,
-                $"G#: {name} is 0; every launch dimension must be at least 1 ({kernelName}).");
+                $"Curius: {name} is 0; every launch dimension must be at least 1 ({kernelName}).");
         }
 
         if (value > max)
         {
             throw new ArgumentOutOfRangeException(name,
-                $"G#: {name} is {value}; {limit} on every GPU ({kernelName}).");
+                $"Curius: {name} is {value}; {limit} on every GPU ({kernelName}).");
         }
     }
 }

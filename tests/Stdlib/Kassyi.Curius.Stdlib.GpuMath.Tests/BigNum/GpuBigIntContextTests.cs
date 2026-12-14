@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigIntContextTests
@@ -10,7 +10,7 @@ public class GpuBigIntContextTests
     {
         CudaCapability.EnsureGpuAvailable();
         // Arrange
-        var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         // Act & Assert
         var exception = Record.Exception(() =>
@@ -41,18 +41,18 @@ public class GpuBigIntContextTests
     [MethodImpl(MethodImplOptions.NoInlining)]
     private WeakReference CreateAndDropContext()
     {
-        var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         return new WeakReference(context);
     }
 
     [SkippableFact]
-    public void Dispose_WithGSharpAotEngine_PreservesSharedProviderCaches()
+    public void Dispose_WithCuriusAotEngine_PreservesSharedProviderCaches()
     {
         CudaCapability.EnsureGpuAvailable();
         // Arrange
         const int TransformLength = 64;
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
-        var advancedMath = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
+        var advancedMath = CuriusKernelProvider.Instance.KernelAdvancedMath;
 
         // Populate the shared twiddle cache through the first workspace
         var cached = advancedMath.Twiddles.GetOrCreate(
@@ -62,7 +62,7 @@ public class GpuBigIntContextTests
         context.Dispose();
 
         // Assert - Shared provider caches must not be cleared on individual context disposal
-        using var next = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var next = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         Assert.Same(
             cached,
             advancedMath.Twiddles.GetOrCreate(
@@ -79,7 +79,7 @@ public class GpuBigIntContextTests
         Parallel.For(0, ParallelIterations, i =>
         {
             using var scope = new GpuKernelLoader.CudaContextScope();
-            using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+            using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
             using var temp1 = ctx.RentTemp(16);
             using var temp2 = ctx.RentTemp(32);
             threadAllocatedWords[i] = temp1.NumWords + temp2.NumWords;
@@ -88,7 +88,7 @@ public class GpuBigIntContextTests
         Assert.All(threadAllocatedWords, static words => Assert.Equal(48, words));
 
         // Verify that workspace allocation and caches remain uncorrupted after concurrent disposals
-        using var verifyCtx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var verifyCtx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var verifyTemp = verifyCtx.RentTemp(64);
         Assert.Equal(64, verifyTemp.NumWords);
     }
@@ -98,7 +98,7 @@ public class GpuBigIntContextTests
     {
         CudaCapability.EnsureGpuAvailable();
         // Arrange
-        var context = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        var context = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         var expectedEx1 = new InvalidOperationException("Resource 1 failed to dispose.");
         var expectedEx2 = new InvalidOperationException("Resource 2 failed to dispose.");
 
@@ -191,9 +191,9 @@ public class GpuBigIntContextTests
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-#pragma warning disable GSH0067 // The finalizer is what this test checks
+#pragma warning disable CURI0067 // The finalizer is what this test checks
     private static void CreateAndDropProbe() => _ = new FinalizerProbeWorkspace();
-#pragma warning restore GSH0067
+#pragma warning restore CURI0067
 
     [SkippableFact]
     [Category(TestCategory.Stdlib)]
@@ -275,7 +275,7 @@ public class GpuBigIntContextTests
         CudaCapability.EnsureGpuAvailable();
         var raised = Record.Exception(() =>
         {
-            using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+            using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
             using var value = new GpuBigUInt(workspace, 4);
             workspace.Provider.BeginCapture(workspace.Stream);
             workspace.Provider.ReadWord(value.DevicePointer, 0, workspace.Stream);

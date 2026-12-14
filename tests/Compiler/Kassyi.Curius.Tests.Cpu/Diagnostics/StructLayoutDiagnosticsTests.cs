@@ -1,11 +1,11 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// The struct layout diagnostics: a struct the device cannot lay out (GSH0078), a field type without a device
-/// representation (GSH0079), an array converted element by element (GSH0080) and an array whose elements allocate their
-/// array fields one by one (GSH0081). Each is reported once by the analyzer at the type of the kernel parameter or
+/// The struct layout diagnostics: a struct the device cannot lay out (CURI0078), a field type without a device
+/// representation (CURI0079), an array converted element by element (CURI0080) and an array whose elements allocate their
+/// array fields one by one (CURI0081). Each is reported once by the analyzer at the type of the kernel parameter or
 /// local.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -19,7 +19,7 @@ public class StructLayoutDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task StructWithoutDeviceLayout_MissingLayout_ReportsGsh0078AtType(string dialect)
+    public async Task StructWithoutDeviceLayout_MissingLayout_ReportsCuri0078AtType(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -32,7 +32,7 @@ public class StructLayoutDiagnosticsTests
                 (Analyzer, 52, 13, 52, 20),
                 (Analyzer, 123, 45, 123, 55)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.StructLayoutNotRepresentable.Id));
+            diagnostics.Ranges(CuriusDiagnostics.StructLayoutNotRepresentable.Id));
     }
 
     [Theory]
@@ -57,33 +57,33 @@ public class StructLayoutDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         var messages = diagnostics
-            .Where(d => d.Id == GSharpDiagnostics.StructLayoutNotRepresentable.Id && d.Message.Contains(structName))
+            .Where(d => d.Id == CuriusDiagnostics.StructLayoutNotRepresentable.Id && d.Message.Contains(structName))
             .Select(static d => d.Message)
             .ToList();
         Assert.NotEmpty(messages);
         Assert.All(messages, message => Assert.Contains(reason, message));
     }
 
-    // Priced by value (line 57), and Priced nested in Wrapper (line 98) with the path of the field; GSH0078 does not
+    // Priced by value (line 57), and Priced nested in Wrapper (line 98) with the path of the field; CURI0078 does not
     // repeat the field
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task FieldWithoutDeviceType_UnsupportedField_ReportsGsh0079AtType(string dialect)
+    public async Task FieldWithoutDeviceType_UnsupportedField_ReportsCuri0079AtType(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
             [(Analyzer, 57, 41, 57, 47)],
-            diagnostics.Ranges(GSharpDiagnostics.FieldTypeHasNoDeviceRepresentation.Id, "'decimal' of field 'Price'"));
+            diagnostics.Ranges(CuriusDiagnostics.FieldTypeHasNoDeviceRepresentation.Id, "'decimal' of field 'Price'"));
         Assert.Equal(
             [(Analyzer, 98, 42, 98, 49)],
             diagnostics.Ranges(
-                GSharpDiagnostics.FieldTypeHasNoDeviceRepresentation.Id,
+                CuriusDiagnostics.FieldTypeHasNoDeviceRepresentation.Id,
                 "'decimal' of field 'Inner.Price'"));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.StructLayoutNotRepresentable.Id, "Priced"));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.StructLayoutNotRepresentable.Id, "Wrapper"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.StructLayoutNotRepresentable.Id, "Priced"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.StructLayoutNotRepresentable.Id, "Wrapper"));
     }
 
     // A kernel's returned struct is checked like an array parameter's element (#704): Overlap cannot be laid out
@@ -93,7 +93,7 @@ public class StructLayoutDiagnosticsTests
     [InlineData("Cpu", false)]
     [InlineData("Cuda", true)]
     [Scenario(TestScenario.SadPath)]
-    public async Task ReturnedStruct_InvalidStructReturn_ReportsGsh0078Gsh0079AndGsh0080AtReturnType(
+    public async Task ReturnedStruct_InvalidStructReturn_ReportsCuri0078Curi0079AndCuri0080AtReturnType(
         string dialect,
         bool isCuda)
     {
@@ -101,36 +101,36 @@ public class StructLayoutDiagnosticsTests
             dialect);
 
         Assert.Equal([(Analyzer, 23, 23, 23, 30), (Analyzer, 38, 23, 38, 40)],
-            diagnostics.Ranges(GSharpDiagnostics.StructLayoutNotRepresentable.Id));
+            diagnostics.Ranges(CuriusDiagnostics.StructLayoutNotRepresentable.Id));
         Assert.Equal([(Analyzer, 38, 23, 38, 40)],
-            diagnostics.Ranges(GSharpDiagnostics.StructLayoutNotRepresentable.Id,
+            diagnostics.Ranges(CuriusDiagnostics.StructLayoutNotRepresentable.Id,
                 "field 'Shifted' at offset 0 overlaps field 'RawBits', and 'Shifted' has different host and device layouts"));
         Assert.Equal([(Analyzer, 26, 23, 26, 29)],
-            diagnostics.Ranges(GSharpDiagnostics.FieldTypeHasNoDeviceRepresentation.Id, "'decimal' of field 'Price'"));
+            diagnostics.Ranges(CuriusDiagnostics.FieldTypeHasNoDeviceRepresentation.Id, "'decimal' of field 'Price'"));
         IEnumerable<(DiagnosticOrigin, int, int, int, int)> converted = isCuda
             ? [(Analyzer, 29, 23, 29, 32), (Analyzer, 32, 23, 32, 31)]
             : [(Analyzer, 32, 23, 32, 31)];
-        Assert.Equal(converted, diagnostics.Ranges(GSharpDiagnostics.StructArrayConvertedPerElement.Id));
+        Assert.Equal(converted, diagnostics.Ranges(CuriusDiagnostics.StructArrayConvertedPerElement.Id));
         // The user wrote no array: the message names the values of the struct, as for an array parameter (#889 review)
-        Assert.Equal(converted, diagnostics.Ranges(GSharpDiagnostics.StructArrayConvertedPerElement.Id, "The values of '"));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.StructArrayConvertedPerElement.Id, "The array of"));
+        Assert.Equal(converted, diagnostics.Ranges(CuriusDiagnostics.StructArrayConvertedPerElement.Id, "The values of '"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.StructArrayConvertedPerElement.Id, "The array of"));
     }
 
-    // An unmapped BCL struct returned directly from a kernel or device function reports GSH0004 instead of emitting
+    // An unmapped BCL struct returned directly from a kernel or device function reports CURI0004 instead of emitting
     // an undefined C++ type (#1007)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task ReturnedUnmappedBclStruct_UnmappedReturn_ReportsGsh0004AndEmitsError(string dialect)
+    public async Task ReturnedUnmappedBclStruct_UnmappedReturn_ReportsCuri0004AndEmitsError(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/StructLayoutReturnDiagnostics.cs", dialect);
 
         Assert.Equal(
             [(Analyzer, 41, 39, 41, 53), (Analyzer, 44, 42, 44, 65)],
-            diagnostics.Ranges(GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id));
-        Assert.Single(diagnostics.Ranges(GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id, "System.DateTime"));
-        Assert.Single(diagnostics.Ranges(GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id, "(int, System.Guid)"));
+            diagnostics.Ranges(CuriusDiagnostics.KernelReturnMustBeVoidOrBlittable.Id));
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.KernelReturnMustBeVoidOrBlittable.Id, "System.DateTime"));
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.KernelReturnMustBeVoidOrBlittable.Id, "(int, System.Guid)"));
     }
 
     // VecHolder[] (line 60) and the inline array of Elem in InlineOuter (line 63), where Vector2 and Float2 move to
@@ -140,7 +140,7 @@ public class StructLayoutDiagnosticsTests
     [InlineData("Cpu", false)]
     [InlineData("Cuda", true)]
     [Scenario(TestScenario.SadPath)]
-    public async Task ArrayOfDivergentStruct_DivergentLayout_ReportsGsh0080AtType(string dialect, bool isCuda)
+    public async Task ArrayOfDivergentStruct_DivergentLayout_ReportsCuri0080AtType(string dialect, bool isCuda)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -159,7 +159,7 @@ public class StructLayoutDiagnosticsTests
                 (Analyzer, 101, 44, 101, 54),
                 (Analyzer, 110, 51, 110, 63)
             ];
-        Assert.Equal(expected, diagnostics.Ranges(GSharpDiagnostics.StructArrayConvertedPerElement.Id));
+        Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.StructArrayConvertedPerElement.Id));
     }
 
     [Theory]
@@ -183,7 +183,7 @@ public class StructLayoutDiagnosticsTests
 
         var diagnostic = Assert.Single(
             diagnostics,
-            d => d.Id == GSharpDiagnostics.StructArrayConvertedPerElement.Id && d.Message.Contains(structName));
+            d => d.Id == CuriusDiagnostics.StructArrayConvertedPerElement.Id && d.Message.Contains(structName));
         Assert.Contains(difference, diagnostic.Message);
     }
 
@@ -192,14 +192,14 @@ public class StructLayoutDiagnosticsTests
     [InlineData("Cpu", false)]
     [InlineData("Cuda", true)]
     [Scenario(TestScenario.SadPath)]
-    public async Task ArrayOfStructWithArrayField_NestedArrayField_ReportsGsh0081AtType(string dialect, bool isCuda)
+    public async Task ArrayOfStructWithArrayField_NestedArrayField_ReportsCuri0081AtType(string dialect, bool isCuda)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         IEnumerable<(DiagnosticOrigin, int, int, int, int)> expected = isCuda ? [(Analyzer, 66, 43, 66, 48)] : [];
         Assert.Equal(
             expected,
-            diagnostics.Ranges(GSharpDiagnostics.StructArrayFieldAllocatedPerElement.Id, "array field 'Data'"));
+            diagnostics.Ranges(CuriusDiagnostics.StructArrayFieldAllocatedPerElement.Id, "array field 'Data'"));
     }
 
     // A union, arrays of a union and of an identical struct, a divergent struct by value (line 69), adjacent explicit
@@ -214,10 +214,10 @@ public class StructLayoutDiagnosticsTests
 
         string[] ids =
         [
-            GSharpDiagnostics.StructLayoutNotRepresentable.Id,
-            GSharpDiagnostics.FieldTypeHasNoDeviceRepresentation.Id,
-            GSharpDiagnostics.StructArrayConvertedPerElement.Id,
-            GSharpDiagnostics.StructArrayFieldAllocatedPerElement.Id
+            CuriusDiagnostics.StructLayoutNotRepresentable.Id,
+            CuriusDiagnostics.FieldTypeHasNoDeviceRepresentation.Id,
+            CuriusDiagnostics.StructArrayConvertedPerElement.Id,
+            CuriusDiagnostics.StructArrayFieldAllocatedPerElement.Id
         ];
         Assert.DoesNotContain(diagnostics, d => d.StartLine is 69 or 95 or 113 && ids.Contains(d.Id));
     }
@@ -249,16 +249,16 @@ public class StructLayoutDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task InlineArrayWithStructLayoutSize_ExplicitSize_ReportsGsh0078AtType(string dialect)
+    public async Task InlineArrayWithStructLayoutSize_ExplicitSize_ReportsCuri0078AtType(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/StructLayoutSizeDiagnostics.cs", dialect);
 
         Assert.Equal(
             [(Analyzer, 19, 46, 19, 57)],
-            diagnostics.Ranges(GSharpDiagnostics.StructLayoutNotRepresentable.Id));
+            diagnostics.Ranges(CuriusDiagnostics.StructLayoutNotRepresentable.Id));
         var diagnostic = Assert.Single(
             diagnostics,
-            static d => d.Id == GSharpDiagnostics.StructLayoutNotRepresentable.Id);
+            static d => d.Id == CuriusDiagnostics.StructLayoutNotRepresentable.Id);
         Assert.Contains("'StructLayoutSizeDiagnosticsTest.SizedInline'", diagnostic.Message);
         Assert.Contains("an [InlineArray] struct cannot have StructLayout.Size", diagnostic.Message);
     }
@@ -271,7 +271,7 @@ public class StructLayoutDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task StructWithFieldLikeEvent_EventDeclaration_ReportsGsh0078AtType(string dialect)
+    public async Task StructWithFieldLikeEvent_EventDeclaration_ReportsCuri0078AtType(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(EventTestCase, dialect);
 
@@ -281,8 +281,8 @@ public class StructLayoutDiagnosticsTests
                 (Analyzer, 23, 45, 23, 56),
                 (Analyzer, 28, 13, 28, 22)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.StructLayoutNotRepresentable.Id));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.StructLayoutNotRepresentable.Id, "WithAccessorEvent"));
+            diagnostics.Ranges(CuriusDiagnostics.StructLayoutNotRepresentable.Id));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.StructLayoutNotRepresentable.Id, "WithAccessorEvent"));
     }
 
     [Theory]
@@ -294,7 +294,7 @@ public class StructLayoutDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(EventTestCase, dialect);
 
         var messages = diagnostics
-            .Where(static d => d.Id == GSharpDiagnostics.StructLayoutNotRepresentable.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.StructLayoutNotRepresentable.Id)
             .Select(static d => d.Message)
             .ToList();
         Assert.Equal(3, messages.Count);
@@ -310,7 +310,7 @@ public class StructLayoutDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task StructWithFieldLikeEventFromMetadata_MetadataImport_ReportsGsh0078AtType(string dialect)
+    public async Task StructWithFieldLikeEventFromMetadata_MetadataImport_ReportsCuri0078AtType(string dialect)
     {
         var library = DeviceLibraryBuilder.Build(
             "EventLib",
@@ -327,10 +327,10 @@ public class StructLayoutDiagnosticsTests
 
         Assert.Equal(
             [(Analyzer, 9, 47, 9, 63)],
-            diagnostics.Ranges(GSharpDiagnostics.StructLayoutNotRepresentable.Id));
+            diagnostics.Ranges(CuriusDiagnostics.StructLayoutNotRepresentable.Id));
         var diagnostic = Assert.Single(
             diagnostics,
-            static d => d.Id == GSharpDiagnostics.StructLayoutNotRepresentable.Id);
+            static d => d.Id == CuriusDiagnostics.StructLayoutNotRepresentable.Id);
         Assert.Contains("field 'Changed' has the reference type 'System.Action'", diagnostic.Message);
     }
 

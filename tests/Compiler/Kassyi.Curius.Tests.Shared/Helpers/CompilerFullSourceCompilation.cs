@@ -1,10 +1,10 @@
 #nullable enable
 using System.Xml.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
-/// Builds the compilation of every source file compiled into <c>Kassyi.GSharp.Compiler</c> for
+/// Builds the compilation of every source file compiled into <c>Kassyi.Curius.Compiler</c> for
 /// <see cref="RoslynTestUtility.CreateCompilerFullSourceCompilation"/>.
 /// </summary>
 internal static class CompilerFullSourceCompilation
@@ -18,7 +18,7 @@ internal static class CompilerFullSourceCompilation
         {
             throw new InvalidOperationException(
                 $"Embedded StackLinq sources were not found under {stackLinqEmbeddedDir}. " +
-                "Build Kassyi.GSharp.Compiler first.");
+                "Build Kassyi.Curius.Compiler first.");
         }
 
         var pathSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -27,7 +27,7 @@ internal static class CompilerFullSourceCompilation
         AddGeneratedSources(ResolveCompilerIntermediateOutputDirectory(compilerRoot), pathSet);
 
         var sortedPaths = pathSet.Order(StringComparer.Ordinal).ToArray();
-        var parseOptions = new CSharpParseOptions(LanguageVersion.Preview, preprocessorSymbols: ["GSHARP_COMPILER"]);
+        var parseOptions = new CSharpParseOptions(LanguageVersion.Preview, preprocessorSymbols: ["CURIUS_COMPILER"]);
         var trees = new SyntaxTree[sortedPaths.Length];
         Parallel.For(0, sortedPaths.Length, i =>
         {
@@ -42,12 +42,12 @@ internal static class CompilerFullSourceCompilation
                 var fileName = Path.GetFileName(reference.Display);
                 return fileName is null ||
                     (!fileName.StartsWith("Kassyi.", StringComparison.OrdinalIgnoreCase) &&
-                     !fileName.StartsWith("Henicos.", StringComparison.OrdinalIgnoreCase));
+                     !fileName.StartsWith("Curius.", StringComparison.OrdinalIgnoreCase));
             })
             .ToArray();
 
         return CSharpCompilation.Create(
-            "Kassyi.GSharp.Compiler.FullSourceAnalysis",
+            "Kassyi.Curius.Compiler.FullSourceAnalysis",
             trees,
             references,
             new CSharpCompilationOptions(
@@ -81,7 +81,7 @@ internal static class CompilerFullSourceCompilation
     // The src/Shared files the project links with <Compile Include>
     private static void AddLinkedSharedSources(string compilerRoot, HashSet<string> pathSet)
     {
-        var csprojPath = Path.Combine(compilerRoot, "Kassyi.GSharp.Compiler.csproj");
+        var csprojPath = Path.Combine(compilerRoot, "Kassyi.Curius.Compiler.csproj");
         var csproj = XDocument.Load(csprojPath);
         var separator = Path.DirectorySeparatorChar;
         var sharedPrefix = $"..{separator}..{separator}Shared{separator}";
@@ -155,10 +155,10 @@ internal static class CompilerFullSourceCompilation
         if (configDir is not null && outputDir is not null)
         {
             var configName = Path.GetFileName(configDir);
-            var gsharpOutputDir = Path.GetFileName(outputDir);
-            if (!string.IsNullOrEmpty(configName) && !string.IsNullOrEmpty(gsharpOutputDir))
+            var curiusOutputDir = Path.GetFileName(outputDir);
+            if (!string.IsNullOrEmpty(configName) && !string.IsNullOrEmpty(curiusOutputDir))
             {
-                var candidate = Path.Combine(compilerRoot, "obj", gsharpOutputDir, configName, "netstandard2.0");
+                var candidate = Path.Combine(compilerRoot, "obj", curiusOutputDir, configName, "netstandard2.0");
                 if (HasRequiredGeneratedDirectories(candidate))
                 {
                     return candidate;

@@ -1,14 +1,14 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Tests of the split kernels of <see cref="ScalarFuzzGenerator"/> (<see cref="FuzzSplitKernelEmitter"/>): determinism,
-/// the share in the default mix, valid G#, oracle twins that do not depend on the thread order, the known-issue
+/// the share in the default mix, valid Curius, oracle twins that do not depend on the thread order, the known-issue
 /// switches, and that a lowering which hoists a split point out of its statement is caught.
 /// </summary>
 public class FuzzSplitKernelGeneratorTests
@@ -125,12 +125,12 @@ public class FuzzSplitKernelGeneratorTests
     [InlineData(FuzzSwarmFocus.Iterator)]
     [InlineData(FuzzSwarmFocus.SuspendingCall)]
     [InlineData(FuzzSwarmFocus.SplitPoints)]
-    public void SplitFocus_Batch_ProducesZeroRoslynAndGSharpDiagnostics(FuzzSwarmFocus focus)
+    public void SplitFocus_Batch_ProducesZeroRoslynAndCuriusDiagnostics(FuzzSwarmFocus focus)
     {
         var batch = new ScalarFuzzGenerator(new FuzzOptions { FuzzSeed = 11UL, BatchSize = 12, SwarmFocus = focus })
             .GenerateBatch();
 
-        // Every generated split kernel, its helpers and its oracle twins must build without a C# error or a G# error or
+        // Every generated split kernel, its helpers and its oracle twins must build without a C# error or a Curius error or
         // warning on both dialects: a batch with one bad kernel fails to build as a whole.
         // mutant: FuzzSplitKernelEmitter.RenderKernelMethod: emit "if (gid >= checksum.Length) { return; }" before the
         // body (barrier after a divergent return)

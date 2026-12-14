@@ -1,22 +1,22 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Fully qualified type and member names of the runtime and BCL emitted into host launch wrappers.
 /// </summary>
 internal static class HostTypeNames
 {
-    public const string CudaDriverApi = "global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi";
-    public const string CudaException = "global::Kassyi.GSharp.Runtime.Interop.CudaException";
-    public const string GpuKernelLoader = "global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader";
+    public const string CudaDriverApi = "global::Kassyi.Curius.Runtime.Interop.CudaDriverApi";
+    public const string CudaException = "global::Kassyi.Curius.Runtime.Interop.CudaException";
+    public const string GpuKernelLoader = "global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader";
     public const string CudaContextScope = GpuKernelLoader + ".CudaContextScope";
-    public const string GpuBuffer = "global::Kassyi.GSharp.Runtime.GpuBuffer";
-    public const string LaunchErrorRecords = "global::Kassyi.GSharp.Runtime.Aot.LaunchErrorRecords";
+    public const string GpuBuffer = "global::Kassyi.Curius.Runtime.GpuBuffer";
+    public const string LaunchErrorRecords = "global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords";
     public const string IntPtr = "global::System.IntPtr";
     public const string ArgumentNullException = "global::System.ArgumentNullException";
-    public const string CpuKernelLoader = "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader";
-    public const string ArrayProxy = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy";
-    public const string ArrayPinning = "global::Kassyi.GSharp.Runtime.Interop.ArrayPinning";
-    public const string ArrayReferenceMatch = "global::Kassyi.GSharp.Runtime.Interop.ArrayReferenceMatch";
+    public const string CpuKernelLoader = "global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader";
+    public const string ArrayProxy = "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy";
+    public const string ArrayPinning = "global::Kassyi.Curius.Runtime.Interop.ArrayPinning";
+    public const string ArrayReferenceMatch = "global::Kassyi.Curius.Runtime.Interop.ArrayReferenceMatch";
     public const string MemoryExtensions = "global::System.MemoryExtensions";
     public const string Unsafe = "global::System.Runtime.CompilerServices.Unsafe";
     public const string GCHandle = "global::System.Runtime.InteropServices.GCHandle";
@@ -28,7 +28,7 @@ internal static class HostTypeNames
     public const string ArrayPoolShared = "global::System.Buffers.ArrayPool<byte>.Shared";
     public const string Span = "global::System.Span";
     public const string ReadOnlySpan = "global::System.ReadOnlySpan";
-    public const string ModuleKernelArguments = "global::Kassyi.GSharp.Runtime.Aot.ModuleKernelArguments";
+    public const string ModuleKernelArguments = "global::Kassyi.Curius.Runtime.Aot.ModuleKernelArguments";
     public const string Lazy = "global::System.Lazy";
     public const string File = "global::System.IO.File";
     public const string Path = "global::System.IO.Path";

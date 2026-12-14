@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Helpers;
+namespace Kassyi.Curius.Compiler.Helpers;
 
 internal readonly struct EquatableDiagnostic(Diagnostic diagnostic) : IEquatable<EquatableDiagnostic>
 {

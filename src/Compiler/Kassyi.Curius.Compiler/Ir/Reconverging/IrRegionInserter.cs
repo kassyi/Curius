@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
-namespace Kassyi.GSharp.Compiler.Ir.Reconverging;
+namespace Kassyi.Curius.Compiler.Ir.Reconverging;
 
 /// <summary>
 /// Inserts reconvergence regions (<c>enter</c>, <c>arrive</c>, and device-function <c>leave</c>) around split-holding

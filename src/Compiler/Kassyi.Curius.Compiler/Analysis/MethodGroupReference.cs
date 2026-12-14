@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// A method named without being called (<c>U.F</c>, <c>F</c>), outside <c>nameof</c>: a method group that device

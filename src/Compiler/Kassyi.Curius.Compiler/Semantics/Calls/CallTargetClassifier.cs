@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Decides what a call in GPU code, or a method group that device code names, calls (<see cref="CallTargetPlan"/>):
 /// the target must be removed by C#, synthesized by lowering, emitted, mapped by the dialect or written by a rule; any
-/// other target is a failure, GSH0107 for a method of the compilation and GSH0109 for a method of another assembly. An
-/// intrinsic that the dialect declares it does not implement is a warning (GSH0054) and a runtime failure.
+/// other target is a failure, CURI0107 for a method of the compilation and CURI0109 for a method of another assembly. An
+/// intrinsic that the dialect declares it does not implement is a warning (CURI0054) and a runtime failure.
 /// An invocation that binds to no method is decided by <see cref="ClassifyUntyped"/>.
 /// </summary>
 /// <remarks>[WHY] A closed list; see <see cref="ClassifyMethod"/> and <see cref="Classify"/>.</remarks>
@@ -19,13 +19,13 @@ internal static class CallTargetClassifier
         "calls through an interface or an abstract method are not supported in GPU code; call a static " +
         "[GpuDeviceFunction] method of the concrete type instead";
 
-    /// <summary>The GSH0003 text for an invocation that binds to no method (<see cref="ClassifyUntyped"/>).</summary>
+    /// <summary>The CURI0003 text for an invocation that binds to no method (<see cref="ClassifyUntyped"/>).</summary>
     public const string UnboundCall = "call that binds to no method at compile time";
 
-    /// <summary>The GSH0003 text for a call through a function pointer (<see cref="ClassifyUntyped"/>).</summary>
+    /// <summary>The CURI0003 text for a call through a function pointer (<see cref="ClassifyUntyped"/>).</summary>
     public const string FunctionPointerCall = "call through a function pointer";
 
-    private const string InternalNamePrefix = "__gsharp_";
+    private const string InternalNamePrefix = "__curius_";
 
     private const string NameofKeyword = "nameof";
 
@@ -34,14 +34,14 @@ internal static class CallTargetClassifier
         ["System." + TypeConstants.MathType, "System." + TypeConstants.MathFType];
 
     /// <summary>
-    /// The GSH0003 text for an instance <c>[GpuDeviceFunction]</c> method of a struct used as a method group.
+    /// The CURI0003 text for an instance <c>[GpuDeviceFunction]</c> method of a struct used as a method group.
     /// </summary>
     public const string InstanceDeviceFunctionMethodGroup =
         "method group of an instance method of a struct (the delegate would hold a boxed copy of the receiver)";
 
     /// <summary>
     /// Whether <paramref name="method"/> is an unreduced instance device function emitted as a global C++ function,
-    /// which cannot form a delegate without boxing a copy of the struct receiver (GSH0003).
+    /// which cannot form a delegate without boxing a copy of the struct receiver (CURI0003).
     /// </summary>
     public static bool IsUnsupportedInstanceMethodGroup(IMethodSymbol method, ITranspilerDialect dialect) =>
         method is { IsStatic: false, ReducedFrom: null } &&
@@ -56,7 +56,7 @@ internal static class CallTargetClassifier
     /// intrinsics and methods with source: the standard call emission writes the C# name of the callee, which no
     /// dialect defines for a method it does not map, and the native build would fail without a location in the user's
     /// source. The transpiler fails the calls that reach the standard emission from this plan, and the analyzer
-    /// (<c>CallTargetRule</c>) reports GSH0109 from the same plan for the project's dialect, so the decision exists
+    /// (<c>CallTargetRule</c>) reports CURI0109 from the same plan for the project's dialect, so the decision exists
     /// once. The rules that write a call before the standard emission are classified here as well, by the test each
     /// rule claims its calls with, so that the analyzer, which sees the calls as written, does not report them.
     /// </remarks>
@@ -173,10 +173,10 @@ internal static class CallTargetClassifier
 
     /// <summary>
     /// What <paramref name="call"/>, an invocation that binds to no method, is in the tree of <paramref name="model"/>
-    /// or a lowered copy of it: a call that lowering synthesized (a prelude helper, <c>__gsharp_*</c>), which is
-    /// written as it is; <c>nameof</c>, whose value reaches here only where it stays a string (GSH0002); a call C#
+    /// or a lowered copy of it: a call that lowering synthesized (a prelude helper, <c>__curius_*</c>), which is
+    /// written as it is; <c>nameof</c>, whose value reaches here only where it stays a string (CURI0002); a call C#
     /// cannot bind, which C# reports; any other (a call through a function pointer, a call bound at run time) is a
-    /// failure (GSH0003), never a name written as it is.
+    /// failure (CURI0003), never a name written as it is.
     /// </summary>
     /// <remarks>
     /// [WHY] In the user's code only <c>nameof</c> binds to no method, and its value is a constant: where the value is
@@ -186,7 +186,7 @@ internal static class CallTargetClassifier
     public static CallTargetPlan ClassifyUntyped(InvocationExpressionSyntax call, SemanticModel model)
     {
         // A call copied into a lowered tree is decided on the call written in the user's file; a call that lowering
-        // synthesized (a prelude helper, __gsharp_*) has no original span, or one that is not an invocation
+        // synthesized (a prelude helper, __curius_*) has no original span, or one that is not an invocation
         if (!model.TryGetOriginalNode(call, out var original, out var writtenModel) ||
             original is not InvocationExpressionSyntax written)
         {
@@ -222,7 +222,7 @@ internal static class CallTargetClassifier
         (reference.Parent is MemberAccessExpressionSyntax access && access.Name == reference &&
          access.Parent is InvocationExpressionSyntax outer && outer.Expression == access);
 
-    /// <summary>The name of <paramref name="called"/> in the GSH0107 message: <c>Type.Method</c>.</summary>
+    /// <summary>The name of <paramref name="called"/> in the CURI0107 message: <c>Type.Method</c>.</summary>
     public static string GetDisplayName(IMethodSymbol called)
     {
         var method = (called.ReducedFrom ?? called).OriginalDefinition;

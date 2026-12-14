@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// Process-wide pool of <see cref="PinnedStagingBuffer"/> instances for non-blocking device-to-host copies.

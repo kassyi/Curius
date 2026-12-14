@@ -1,12 +1,12 @@
 #nullable enable
 using System.Globalization;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
-/// GCNR0001: transpiles every kernel and device function in the shared test sources on both dialects and fails when a
+/// CDEV0013: transpiles every kernel and device function in the shared test sources on both dialects and fails when a
 /// user-declared parameter, local, label or local function reaches the generated code without going through
 /// <c>CppNameResolver</c>.
 /// </summary>
@@ -15,8 +15,8 @@ namespace Kassyi.GSharp.Tests.Shared.Generator;
 /// A name written past the resolver leaves no record, so the test finds it by renaming: every user name declared in a
 /// GPU method is renamed at the symbol level to a unique probe name (<see cref="UserNameProbeRenamer"/>) before the
 /// transpilation. Each probe in the output must be the end of the spelling that <see cref="CppNameResolver"/> gives its
-/// symbol: <c>__gsharp_id_{ordinal}_</c>, or <c>__gsharp_il_{region}_{ordinal}_</c> in a copy that an expansion
-/// stamped with a region. Any other text in front of it, a compiler prefix such as <c>__gsharp_in_</c> included, means
+/// symbol: <c>__curius_id_{ordinal}_</c>, or <c>__curius_il_{region}_{ordinal}_</c> in a copy that an expansion
+/// stamped with a region. Any other text in front of it, a compiler prefix such as <c>__curius_in_</c> included, means
 /// that an emission site wrote the name itself.
 /// </para>
 /// <para>
@@ -34,9 +34,9 @@ namespace Kassyi.GSharp.Tests.Shared.Generator;
 [Collection(TestCollections.CorpusScan)]
 public class GeneratedNameLeakTests
 {
-    private const string LeakId = "GCNR0001";
+    private const string LeakId = "CDEV0013";
 
-    private static readonly ITranspilerDialect[] s_dialects = [new GSharpCudaDialect(), new StandardCppDialect()];
+    private static readonly ITranspilerDialect[] s_dialects = [new CuriusCudaDialect(), new StandardCppDialect()];
 
     [Fact]
     [Category(TestCategory.Compiler)]
@@ -147,7 +147,7 @@ public class GeneratedNameLeakTests
             return true;
         }
 
-        var prefix = GSharpInternalNames.Renamed.InlinedIdentifierPrefix;
+        var prefix = CuriusInternalNames.Renamed.InlinedIdentifierPrefix;
         var prefixStart = source.LastIndexOf(prefix, probeStart, StringComparison.Ordinal);
         if (prefixStart < 0)
         {

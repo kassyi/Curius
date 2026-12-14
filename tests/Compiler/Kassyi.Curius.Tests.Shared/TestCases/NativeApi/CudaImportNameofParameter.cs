@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A parameter named nameof, which a nameof(...) in the launcher would bind to
 namespace NameofParameter;

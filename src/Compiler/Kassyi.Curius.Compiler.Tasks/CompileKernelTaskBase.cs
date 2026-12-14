@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 /// <summary>Base MSBuild task providing parallel compilation, native toolchain resolution, and artifact dispatching for kernel sources.</summary>
 public abstract class CompileKernelTaskBase : Microsoft.Build.Utilities.Task, ICancelableTask

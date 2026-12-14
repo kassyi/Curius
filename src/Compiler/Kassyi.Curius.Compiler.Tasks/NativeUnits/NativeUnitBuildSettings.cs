@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.NativeUnits;
+namespace Kassyi.Curius.Compiler.Tasks.NativeUnits;
 
 /// <summary>The task settings that the build plan depends on, decided before planning starts.</summary>
 /// <param name="ObjectRoot">The root directory of the per-architecture object directories.</param>

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// Represents a 1-based or deterministic 31-bit error site recorded by the transpiler (#729).
@@ -9,7 +9,7 @@ namespace Kassyi.GSharp.Runtime.Aot;
 /// <param name="Column">The 1-based source column number.</param>
 /// <param name="MemberName">The enclosing kernel or device method name.</param>
 /// <param name="DefaultMessage">The base diagnostic message for this site.</param>
-public readonly record struct GSharpErrorSite(
+public readonly record struct CuriusErrorSite(
     uint SiteId,
     string File,
     int Line,

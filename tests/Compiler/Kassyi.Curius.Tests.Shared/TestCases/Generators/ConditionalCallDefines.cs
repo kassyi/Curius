@@ -1,6 +1,6 @@
 #define CONDITIONAL_FILE_ON
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace ConditionalCallCase;
 

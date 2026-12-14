@@ -1,12 +1,12 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.IntegerTrapAndCheckedDifferentialTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Differential.IntegerTrapAndCheckedDifferentialTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for <see cref="Math.Abs(int)"/>, <see cref="Math.Abs(float)"/>,

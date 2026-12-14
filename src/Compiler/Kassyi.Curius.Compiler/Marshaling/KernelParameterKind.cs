@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>How a kernel parameter crosses from the host to the device.</summary>
 internal enum KernelParameterKind
@@ -12,14 +12,14 @@ internal enum KernelParameterKind
     RefScalar,
 
     /// <summary>
-    /// An array-like parameter (see <see cref="ArrayContainerKind"/>): copied as a <c>GSharpArray</c>.
+    /// An array-like parameter (see <see cref="ArrayContainerKind"/>): copied as a <c>CuriusArray</c>.
     /// </summary>
     Array,
 
     /// <summary>
     /// An array-like <c>ref</c> or <c>out</c> parameter that the kernel may assign
     /// (<c>ArrayReferenceParameters.IsWritten</c>): marshaled as <see cref="Array"/>, and passed as the address of a
-    /// slot that holds its <c>GSharpArray</c>, which the launcher reads back and resolves to one of the launch's arrays.
+    /// slot that holds its <c>CuriusArray</c>, which the launcher reads back and resolves to one of the launch's arrays.
     /// </summary>
     ArrayReference,
 

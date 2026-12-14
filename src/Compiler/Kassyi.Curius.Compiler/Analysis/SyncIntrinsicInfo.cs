@@ -1,6 +1,6 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
-/// <summary>How the analyzers and the lowering treat a call to an intrinsic of <c>Kassyi.GSharp.Core</c>.</summary>
+/// <summary>How the analyzers and the lowering treat a call to an intrinsic of <c>Kassyi.Curius.Core</c>.</summary>
 /// <param name="kind">What the intrinsic synchronizes.</param>
 /// <param name="scope">The threads that must all reach it.</param>
 /// <param name="splitsStateMachine">

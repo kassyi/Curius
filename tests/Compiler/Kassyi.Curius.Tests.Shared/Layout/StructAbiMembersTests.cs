@@ -4,15 +4,15 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
 /// <c>StructAbiMembers.Get</c> lists every field that has storage (#621): the number of members, computed properties
@@ -27,7 +27,7 @@ namespace Kassyi.GSharp.Tests.Shared.Layout;
 public class StructAbiMembersTests
 {
     private static readonly string s_testCasesDirectory =
-        RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "TestCases");
+        RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases");
 
     // Every test case on its own, against the fields in the metadata of its compilation (method bodies are not
     // compiled, so a body that refers to generated launchers does not matter). A test case whose declarations need
@@ -191,7 +191,7 @@ public class StructAbiMembersTests
             RoslynTestUtility.ReadTestCase("Layout/FieldKeywordPropertyCases.cs"));
         var consumer = DeviceLibraryBuilder.CreateConsumer("class Consumer { }", library);
         var structType = consumer.GetTypeByMetadataName(
-            "Kassyi.GSharp.Tests.Shared.TestCases.Layout.FieldKeywordLayout"
+            "Kassyi.Curius.Tests.Shared.TestCases.Layout.FieldKeywordLayout"
         );
 
         Assert.NotNull(structType);

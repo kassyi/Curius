@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// A <see cref="VectorResult"/> as plain data, for the stacks of the walked levels of <see cref="VectorWalk"/>, where a

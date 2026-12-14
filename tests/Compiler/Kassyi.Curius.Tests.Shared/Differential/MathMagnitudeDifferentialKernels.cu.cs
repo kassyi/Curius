@@ -1,8 +1,8 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Kernels of <see cref="MathMagnitudeDifferentialTests"/>: <c>MaxMagnitude</c>, <c>MinMagnitude</c> and <c>CopySign</c>

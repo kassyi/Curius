@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Provides code emission services for method signatures, parameter qualifiers, and target-specific function prefixes.
@@ -21,7 +21,7 @@ internal static class MethodSignatureTranspiler
     /// <param name="context">The transpile context.</param>
     /// <param name="copiedParameters">
     /// The parameters of a kernel with a state machine that the body reads from its context; their incoming value gets the
-    /// <c>__gsharp_in_</c> prefix.
+    /// <c>__curius_in_</c> prefix.
     /// </param>
     public static void WriteMethodSignature(in MethodEmissionPlan plan, bool hasContext, ref TranspileContext context,
         IReadOnlyCollection<string>? copiedParameters = null)
@@ -36,7 +36,7 @@ internal static class MethodSignatureTranspiler
                              methodSymbol, context.Query.SemanticModel.Compilation) ??
                          GpuCodeConstraints.InstanceSuspendingReason;
             context.Reporter.Fail(
-                GSharpDiagnostics.InstanceDeviceFunctionNotSupported,
+                CuriusDiagnostics.InstanceDeviceFunctionNotSupported,
                 method.Identifier.GetLocation(),
                 ExtensionBlocks.GetHostTypeName(methodSymbol),
                 methodSymbol.Name,
@@ -80,7 +80,7 @@ internal static class MethodSignatureTranspiler
                 : GlobalCppNames.GetKernelName(methodSymbol);
             if (hasContext)
             {
-                contextName = GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.Kernel.ContextPrefix, methodSymbol);
+                contextName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.Kernel.ContextPrefix, methodSymbol);
             }
         }
 
@@ -92,7 +92,7 @@ internal static class MethodSignatureTranspiler
                 StructOrdering.RegisterUsedStructIfApplicable(receiverType, ref context);
                 context.Emitter.Writer.AppendIf(receiver.IsConst, "const ");
                 context.Emitter.Dialect.AppendType(ref context, receiverType);
-                context.Emitter.Writer.Append($"* {GSharpInternalNames.Lowering.ReceiverParameter}");
+                context.Emitter.Writer.Append($"* {CuriusInternalNames.Lowering.ReceiverParameter}");
                 context.Emitter.Writer.AppendIf(method.ParameterList.Parameters.Count > 0, ", ");
             }
 
@@ -126,7 +126,7 @@ internal static class MethodSignatureTranspiler
 
                 context.Emitter.Writer
                     .Append(contextName)
-                    .Append("* ").Append(GSharpInternalNames.StateMachine.Context);
+                    .Append("* ").Append(CuriusInternalNames.StateMachine.Context);
             }
 
             // A plan with an auto result always has a symbol
@@ -142,7 +142,7 @@ internal static class MethodSignatureTranspiler
             {
                 context.Emitter.Writer.AppendIf(written, ", ");
                 context.Emitter.Dialect.AppendType(ref context, methodSymbol.ReturnType);
-                context.Emitter.Writer.Append($"* __restrict__ {GSharpInternalNames.ReturnValue.Buffer}");
+                context.Emitter.Writer.Append($"* __restrict__ {CuriusInternalNames.ReturnValue.Buffer}");
                 written = true;
             }
 
@@ -151,23 +151,23 @@ internal static class MethodSignatureTranspiler
             if (hidden.GridScratch)
             {
                 context.Emitter.Writer.AppendIf(written, ", ");
-                context.Emitter.Writer.Append($"unsigned char* __restrict__ {GSharpInternalNames.StackLinq.GridScratch}");
+                context.Emitter.Writer.Append($"unsigned char* __restrict__ {CuriusInternalNames.StackLinq.GridScratch}");
                 written = true;
             }
 
             // The epoch of the launch, last: the record and the abort word of a failing thread (Prelude.cu,
-            // __gsharp_launch_epoch), which the CUDA launcher passes (KernelLaunchEmitter)
+            // __curius_launch_epoch), which the CUDA launcher passes (KernelLaunchEmitter)
             if (hidden.LaunchEpoch)
             {
                 context.Emitter.Writer.AppendIf(written, ", ");
-                context.Emitter.Writer.Append($"unsigned int {GSharpInternalNames.Launcher.Epoch}");
+                context.Emitter.Writer.Append($"unsigned int {CuriusInternalNames.Launcher.Epoch}");
             }
         }
     }
 
     /// <summary>
     /// Writes the signature of a device function that may suspend (CPU dialects):
-    /// <c>template &lt;typename TRoot&gt; bool f(params, Frame* __gsharp_ctx, TRoot* __gsharp_root[, R* __gsharp_result])</c>.
+    /// <c>template &lt;typename TRoot&gt; bool f(params, Frame* __curius_ctx, TRoot* __curius_root[, R* __curius_result])</c>.
     /// It returns whether the call completed; the root is the kernel context that owns the warp exchange.
     /// </summary>
     public static void WriteSuspendingDeviceSignature(MethodDeclarationSyntax method, IMethodSymbol methodSymbol,
@@ -177,7 +177,7 @@ internal static class MethodSignatureTranspiler
                 methodSymbol, context.Query.SemanticModel.Compilation) is { } reason)
         {
             context.Reporter.Fail(
-                GSharpDiagnostics.InstanceDeviceFunctionNotSupported,
+                CuriusDiagnostics.InstanceDeviceFunctionNotSupported,
                 method.Identifier.GetLocation(),
                 ExtensionBlocks.GetHostTypeName(methodSymbol),
                 methodSymbol.Name,
@@ -201,14 +201,14 @@ internal static class MethodSignatureTranspiler
             }
 
             context.Emitter.Writer
-                .Append(GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.SuspendingCall.FrameTypePrefix, methodSymbol))
-                .Append($"* {GSharpInternalNames.StateMachine.Context}, TRoot* {GSharpInternalNames.SuspendingCall.Root}");
+                .Append(GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.SuspendingCall.FrameTypePrefix, methodSymbol))
+                .Append($"* {CuriusInternalNames.StateMachine.Context}, TRoot* {CuriusInternalNames.SuspendingCall.Root}");
 
             if (!methodSymbol.ReturnsVoid)
             {
                 context.Emitter.Writer.Append(", ");
                 context.Emitter.Dialect.AppendType(ref context, methodSymbol.ReturnType);
-                context.Emitter.Writer.Append($"* {GSharpInternalNames.SuspendingCall.Result}");
+                context.Emitter.Writer.Append($"* {CuriusInternalNames.SuspendingCall.Result}");
             }
         }
     }
@@ -229,13 +229,13 @@ internal static class MethodSignatureTranspiler
             if (!isKernel && parameter.RefKind != RefKind.None && GpuCodeConstraints.IsString(parameter.Type) &&
                 parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var stringRefSyntax))
             {
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, stringRefSyntax,
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, stringRefSyntax,
                     DeviceStringEmitter.ReferenceParameter);
                 continue;
             }
 
-            // A device function parameter that holds a reference to a managed object has no C++ type (GSH0112, which the
-            // analyzer reports as well; object, Delegate and dynamic are GSH0003)
+            // A device function parameter that holds a reference to a managed object has no C++ type (CURI0112, which the
+            // analyzer reports as well; object, Delegate and dynamic are CURI0003)
             if (!isKernel &&
                 KernelDeclaration.FindDeviceFunctionManagedReference(parameter.Type) is { } reference &&
                 GpuCodeConstraints.GetRuntimeOnlyTypeName(reference) is null &&
@@ -243,7 +243,7 @@ internal static class MethodSignatureTranspiler
                 parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var referenceSyntax))
             {
                 context.Reporter.Fail(
-                    GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation,
+                    CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation,
                     referenceSyntax,
                     parameter.Name,
                     $"device function '{ExtensionBlocks.GetHostTypeName(methodSymbol)}.{methodSymbol.Name}'",
@@ -258,7 +258,7 @@ internal static class MethodSignatureTranspiler
                 continue;
             }
 
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, typeSyntax, typeSyntax.Kind().ToString());
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, typeSyntax, typeSyntax.Kind().ToString());
         }
     }
 
@@ -304,7 +304,7 @@ internal static class MethodSignatureTranspiler
     /// <param name="isDevice">Whether the parameters belong to a device function.</param>
     /// <param name="context">The transpile context.</param>
     /// <param name="copiedParameters">
-    /// Parameters that the body reads from its frame; their incoming value gets the <c>__gsharp_in_</c> prefix.
+    /// Parameters that the body reads from its frame; their incoming value gets the <c>__curius_in_</c> prefix.
     /// </param>
     public static void WriteParameters(SeparatedSyntaxList<ParameterSyntax> parameters, bool isDevice,
         ref TranspileContext context, IReadOnlyCollection<string>? copiedParameters = null)
@@ -354,7 +354,7 @@ internal static class MethodSignatureTranspiler
         context.Emitter.Writer.Append(' ');
         if (isCopied)
         {
-            context.Emitter.Writer.Append(GSharpInternalNames.StateMachine.CopiedParameterPrefix);
+            context.Emitter.Writer.Append(CuriusInternalNames.StateMachine.CopiedParameterPrefix);
         }
 
         context.Emitter.Writer.AppendCppName(

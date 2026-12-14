@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Models;
-using AttributeNames = Kassyi.GSharp.Compiler.Models.DeviceExportAttributeNames;
+using Kassyi.Curius.Compiler.Models;
+using AttributeNames = Kassyi.Curius.Compiler.Models.DeviceExportAttributeNames;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The device code export records (<c>[assembly: GpuDeviceExport]</c>) of one referenced assembly, read from its

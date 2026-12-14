@@ -1,12 +1,12 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Runs <see cref="SharedMemoryLimitKernels"/> on CUDA and on both CPU paths, native and managed (#544). A dynamic
@@ -19,9 +19,9 @@ namespace Kassyi.GSharp.Tests.Shared.Core;
 [Collection(TestCollections.GlobalStateSequential)]
 public partial class SharedMemoryLimitTests : TranspilerTestBase
 {
-    private const string LimitMessage = "G#: dynamic shared memory exceeds sharedMemBytes";
+    private const string LimitMessage = "Curius: dynamic shared memory exceeds sharedMemBytes";
 
-    private const string NegativeCountMessage = "G#: the count of a shared memory declaration is negative";
+    private const string NegativeCountMessage = "Curius: the count of a shared memory declaration is negative";
 
     // A negative count is reported as such on every path, before anything is placed, with the same exception (#1790);
     // the CPU paths add the count and the declaration. CUDA runs these cells too: every thread computes the same count,

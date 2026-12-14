@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Frames;
+namespace Kassyi.Curius.Compiler.Transpiler.Frames;
 
 /// <summary>Where a hoisted local of a CPU state machine is kept between two resumes.</summary>
 internal enum FrameSlotKind
@@ -23,7 +23,7 @@ internal enum FrameSlotKind
     /// </summary>
     SharedMemory,
 
-    /// <summary>A stackalloc whose length is not a constant: reported (GSH0003) by the native writer.</summary>
+    /// <summary>A stackalloc whose length is not a constant: reported (CURI0003) by the native writer.</summary>
     Unsupported,
 
     /// <summary>

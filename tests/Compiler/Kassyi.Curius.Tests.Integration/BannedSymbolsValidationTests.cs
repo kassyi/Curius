@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Tests.Integration
+namespace Kassyi.Curius.Tests.Integration
 {
     [Category(TestCategory.Compiler)]
     public class BannedSymbolsValidationTests
@@ -37,7 +37,7 @@ namespace Kassyi.GSharp.Tests.Integration
         [Scenario(TestScenario.Boundary)]
         public void FindLocalBannedSymbolFiles_NestedWorktreeTmpAndBuildOutput_AreSkipped()
         {
-            var root = Path.Combine(Path.GetTempPath(), "gsharp-banned-symbols-" + Guid.NewGuid().ToString("N"));
+            var root = Path.Combine(Path.GetTempPath(), "curius-banned-symbols-" + Guid.NewGuid().ToString("N"));
             try
             {
                 WriteBannedSymbols(root);

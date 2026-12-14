@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 [SkipSnapshotConsistency("Analyzer negative test cases")]
 public static partial class ChainedLabelGotoValidKernels
@@ -63,7 +63,7 @@ public static partial class ChainedLabelGotoValidKernels
         result[t] = v;
     }
 
-    // The unroll hint stays right before the chained labels of its loop on the CPU paths (no GSH0017)
+    // The unroll hint stays right before the chained labels of its loop on the CPU paths (no CURI0017)
     [GpuKernel]
     public static void UnrolledChainedLabelLoopKernel(int[] result)
     {

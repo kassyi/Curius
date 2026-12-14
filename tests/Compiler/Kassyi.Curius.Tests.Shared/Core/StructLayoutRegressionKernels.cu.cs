@@ -1,9 +1,9 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 public struct LayoutReproVecHolder
 {
@@ -158,7 +158,7 @@ public static partial class StructLayoutRegressionKernels
         h[0].B = 42f;
     }
 
-    // R2: array of structs holding Kassyi.GSharp.Core vectors (#498)
+    // R2: array of structs holding Kassyi.Curius.Core vectors (#498)
     [GpuKernel]
     public static void CoreArrayKernel(LayoutReproCoreHolder[] h, float[] o)
     {
@@ -240,7 +240,7 @@ public static partial class StructLayoutRegressionKernels
         hs[0].Elems[0].Items[0] = 5;
     }
 
-    // R4g: a construct the CPU dialect cannot run (inline PTX, GSH0054 where analyzers run), which the native code
+    // R4g: a construct the CPU dialect cannot run (inline PTX, CURI0054 where analyzers run), which the native code
     // reports as an error after the marshaling; the PTX is a comment, so CUDA runs it as nothing
     [GpuKernel]
     public static void BagNativeErrorKernel(LayoutReproBag b, int[] o)

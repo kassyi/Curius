@@ -2,11 +2,11 @@
 
 using System;
 using System.Linq;
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Runtime.FatbinParserTests;
+using static Kassyi.Curius.Tests.Shared.Runtime.FatbinParserTests;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public class FatbinSignatureTests
 {
@@ -23,13 +23,13 @@ public class FatbinSignatureTests
             "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155"
                 + "5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b");
 
-        byte[] actualPublicKey = Kassyi.GSharp.Cryptography.Ed25519.GetPublicKey(secretKeySeed);
+        byte[] actualPublicKey = Kassyi.Curius.Cryptography.Ed25519.GetPublicKey(secretKeySeed);
         Assert.Equal(expectedPublicKey, actualPublicKey);
 
-        byte[] actualSignature = Kassyi.GSharp.Cryptography.Ed25519.Sign(ReadOnlySpan<byte>.Empty, secretKeySeed);
+        byte[] actualSignature = Kassyi.Curius.Cryptography.Ed25519.Sign(ReadOnlySpan<byte>.Empty, secretKeySeed);
         Assert.Equal(expectedSignature, actualSignature);
 
-        bool isValid = Kassyi.GSharp.Cryptography.Ed25519.Verify(
+        bool isValid = Kassyi.Curius.Cryptography.Ed25519.Verify(
             ReadOnlySpan<byte>.Empty,
             actualSignature,
             actualPublicKey
@@ -44,16 +44,16 @@ public class FatbinSignatureTests
         // Generate a 32-byte secret key seed and corresponding Ed25519 signature
         byte[] secretKeySeed = new byte[32];
         Array.Fill(secretKeySeed, (byte)0x42);
-        byte[] publicKey = Kassyi.GSharp.Cryptography.Ed25519.GetPublicKey(secretKeySeed);
+        byte[] publicKey = Kassyi.Curius.Cryptography.Ed25519.GetPublicKey(secretKeySeed);
 
-        byte[] signature = Kassyi.GSharp.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, secretKeySeed);
+        byte[] signature = Kassyi.Curius.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, secretKeySeed);
         byte[] signedBinary = RealNvcc_DummyFatbin.Concat(signature).ToArray();
 
         bool success = FatbinParser.TryParse(signedBinary, out FatbinImage? image);
 
         Assert.True(success);
         Assert.NotNull(image);
-        Assert.True(image.HasGSharpSignature);
+        Assert.True(image.HasCuriusSignature);
         Assert.Equal(64, image.Signature.Length);
         Assert.True(signature.AsSpan().SequenceEqual(image.Signature.Span));
         Assert.Equal(RealNvcc_DummyFatbin.Length, image.Payload.Length);
@@ -69,9 +69,9 @@ public class FatbinSignatureTests
     {
         byte[] secretKeySeed = new byte[32];
         Array.Fill(secretKeySeed, (byte)0x42);
-        byte[] publicKey = Kassyi.GSharp.Cryptography.Ed25519.GetPublicKey(secretKeySeed);
+        byte[] publicKey = Kassyi.Curius.Cryptography.Ed25519.GetPublicKey(secretKeySeed);
 
-        byte[] signature = Kassyi.GSharp.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, secretKeySeed);
+        byte[] signature = Kassyi.Curius.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, secretKeySeed);
         byte[] signedBinary = RealNvcc_DummyFatbin.Concat(signature).ToArray();
 
         bool success = FatbinParser.TryParse(signedBinary, out FatbinImage? image);
@@ -100,9 +100,9 @@ public class FatbinSignatureTests
         byte[] wrongSeed = new byte[32];
         Array.Fill(wrongSeed, (byte)0x99);
 
-        byte[] wrongPublicKey = Kassyi.GSharp.Cryptography.Ed25519.GetPublicKey(wrongSeed);
+        byte[] wrongPublicKey = Kassyi.Curius.Cryptography.Ed25519.GetPublicKey(wrongSeed);
 
-        byte[] signature = Kassyi.GSharp.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, secretKeySeed);
+        byte[] signature = Kassyi.Curius.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, secretKeySeed);
         byte[] signedBinary = RealNvcc_DummyFatbin.Concat(signature).ToArray();
 
         bool success = FatbinParser.TryParse(signedBinary, out FatbinImage? image);
@@ -123,15 +123,15 @@ public class FatbinSignatureTests
         byte[] seed3 = new byte[32];
         Array.Fill(seed3, (byte)0x33);
 
-        byte[] pubKey1 = Kassyi.GSharp.Cryptography.Ed25519.GetPublicKey(seed1);
-        byte[] pubKey2 = Kassyi.GSharp.Cryptography.Ed25519.GetPublicKey(seed2);
-        byte[] pubKey3 = Kassyi.GSharp.Cryptography.Ed25519.GetPublicKey(seed3);
+        byte[] pubKey1 = Kassyi.Curius.Cryptography.Ed25519.GetPublicKey(seed1);
+        byte[] pubKey2 = Kassyi.Curius.Cryptography.Ed25519.GetPublicKey(seed2);
+        byte[] pubKey3 = Kassyi.Curius.Cryptography.Ed25519.GetPublicKey(seed3);
 
         // Concatenate keys into a single continuous buffer (authorized_keys model)
         byte[] authorizedKeys = pubKey1.Concat(pubKey2).Concat(pubKey3).ToArray();
 
         // Sign with key2
-        byte[] signature = Kassyi.GSharp.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, seed2);
+        byte[] signature = Kassyi.Curius.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, seed2);
         byte[] signedBinary = RealNvcc_DummyFatbin.Concat(signature).ToArray();
 
         bool success = FatbinParser.TryParse(signedBinary, out FatbinImage? image);
@@ -158,10 +158,10 @@ public class FatbinSignatureTests
     {
         byte[] dynamicSeed = new byte[32];
         Array.Fill(dynamicSeed, (byte)0x77);
-        byte[] dynamicPubKey = Kassyi.GSharp.Cryptography.Ed25519.GetPublicKey(dynamicSeed);
+        byte[] dynamicPubKey = Kassyi.Curius.Cryptography.Ed25519.GetPublicKey(dynamicSeed);
 
         // Sign dummy fatbin with dynamic key
-        byte[] signature = Kassyi.GSharp.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, dynamicSeed);
+        byte[] signature = Kassyi.Curius.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, dynamicSeed);
         byte[] signedBinary = RealNvcc_DummyFatbin.Concat(signature).ToArray();
 
         bool success = FatbinParser.TryParse(signedBinary, out FatbinImage? image);
@@ -182,7 +182,7 @@ public class FatbinSignatureTests
         byte[] unknownSeed = new byte[32];
         Array.Fill(unknownSeed, (byte)0xEE);
 
-        byte[] signature = Kassyi.GSharp.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, unknownSeed);
+        byte[] signature = Kassyi.Curius.Cryptography.Ed25519.Sign(RealNvcc_DummyFatbin, unknownSeed);
         byte[] signedBinary = RealNvcc_DummyFatbin.Concat(signature).ToArray();
 
         bool success = FatbinParser.TryParse(signedBinary, out FatbinImage? image);

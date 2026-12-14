@@ -1,9 +1,9 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
-/// Whether a read of a <c>GpuBigIntExpr</c> local keeps its value (GSH0005): it is evaluated, compiled, disposed,
+/// Whether a read of a <c>GpuBigIntExpr</c> local keeps its value (CURI0005): it is evaluated, compiled, disposed,
 /// handed to a <c>[TakesOwnership]</c> parameter through its node, or passed on to code the rule does not follow. Only
 /// a read that leads nowhere drops it: a member read, a discard, or a copy into a local or a pattern that drops it in
 /// turn (<see cref="GpuBigIntExprLocals.AddCopy"/>).

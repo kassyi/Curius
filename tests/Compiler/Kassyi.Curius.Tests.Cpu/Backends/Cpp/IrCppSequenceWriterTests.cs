@@ -1,20 +1,20 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Backends.Cpp.Support;
-using Kassyi.GSharp.Compiler.ErrorSites;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Sequencing;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Naming;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp.Support;
+using Kassyi.Curius.Compiler.ErrorSites;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Sequencing;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Naming;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 using Microsoft.CodeAnalysis.Operations;
-using static Kassyi.GSharp.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
+using static Kassyi.Curius.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The C++ writer of an <see cref="IrSequence"/>: the lambda, the order and the spelling of the temporaries, the
@@ -29,7 +29,7 @@ public class IrCppSequenceWriterTests
 {
     private const string CasesFile = "Ir/IrCppSequenceCases.cs";
     private const string CasesType = "IrCppSequenceCases.Sequences";
-    private const string Temporary = GSharpInternalNames.Lowering.SequenceTempPrefix;
+    private const string Temporary = CuriusInternalNames.Lowering.SequenceTempPrefix;
 
     private static readonly CppBodyProfile s_plain = CppBodyProfile.For(new StandardCppDialect());
 
@@ -126,7 +126,7 @@ public class IrCppSequenceWriterTests
         var site = $"\"{DivisorCheck.Message} at {SourcePlace.Unknown}\"";
         Assert.Equal(
             $"([&]() {{\nauto {Temporary}0 = {scene.Name("a")};\nauto {Temporary}1 = {scene.Name("b")};\n" +
-            $"return {GSharpInternalNames.IntegerSemantics.DivideInt32}({Temporary}0,{Temporary}1,{site});\n}}())",
+            $"return {CuriusInternalNames.IntegerSemantics.DivideInt32}({Temporary}0,{Temporary}1,{site});\n}}())",
             scene.Spell(scene.First<IrSequence>()));
     }
 
@@ -231,7 +231,7 @@ public class IrCppSequenceWriterTests
     [Scenario(TestScenario.Boundary)]
     public void Write_SequencedDivisions_PlanTheSitesInTheOrderOfTheSyntaxRoute(bool onCuda)
     {
-        ITranspilerDialect dialect = onCuda ? new GSharpCudaDialect() : new StandardCppDialect();
+        ITranspilerDialect dialect = onCuda ? new CuriusCudaDialect() : new StandardCppDialect();
         var compilation = RoslynTestUtility.CreateCompilationAt("/__dummy__/IrCppDeviceFunctions.cs",
             RoslynTestUtility.ReadTestCase(DeviceFunctionCases));
         var method = IrTestCases.FindMethod(compilation, DeviceFunctionType, "Division");

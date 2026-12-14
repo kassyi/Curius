@@ -1,8 +1,8 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>Kernels for <see cref="MathDivRemTests"/>: each thread divides one pair with <c>Math.DivRem</c>.</summary>
 public static partial class MathDivRemKernels

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>A temporary that <see cref="IrSpillRewriter"/> created.</summary>
 /// <param name="Variable">The temporary.</param>

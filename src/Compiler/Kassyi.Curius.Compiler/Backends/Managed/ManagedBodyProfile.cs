@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Bodies;
 
-namespace Kassyi.GSharp.Compiler.Backends.Managed;
+namespace Kassyi.Curius.Compiler.Backends.Managed;
 
 /// <summary>
 /// The route shape of the managed C# backend: the route, the split policy and the dialect that the decisions of the body

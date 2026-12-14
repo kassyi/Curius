@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionInterceptors;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionInterceptors;
 
 /// <summary>
 /// Writes the temporary of a part of a target that a step or compound assignment evaluated first

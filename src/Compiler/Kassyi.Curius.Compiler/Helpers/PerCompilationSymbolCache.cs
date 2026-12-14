@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Helpers;
+namespace Kassyi.Curius.Compiler.Helpers;
 
 /// <summary>
 /// One value per symbol for each compilation: the answers of an analysis that are computed once per symbol and live as

@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinA;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessTwinA;
 
 // One partial kernel class in two files that import different extension classes with the same method names: a call
 // through ?. binds the method its own file sees (ConditionalAccessTwinSecondKernels.cu.cs imports the other class)
-namespace Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinA
+namespace Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessTwinA
 {
     internal static partial class TwinAExtensions
     {
@@ -16,7 +16,7 @@ namespace Kassyi.GSharp.Tests.Shared.Differential.ConditionalAccessTwinA
     }
 }
 
-namespace Kassyi.GSharp.Tests.Shared.Differential
+namespace Kassyi.Curius.Tests.Shared.Differential
 {
     public static partial class ConditionalAccessTwinKernels
     {

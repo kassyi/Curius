@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.FlowAnalysis;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>A barrier, or a call that reaches one: the threads that must reach it, and the call itself.</summary>
 /// <param name="Scope">The threads that must reach it.</param>

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 internal enum NativeStackObstacle
 {
@@ -40,7 +40,7 @@ internal enum NativeStackObstacle
 
     /// <summary>
     /// A suspending device function that reaches a warp collective is passed as a method group: the native stack form
-    /// of the target takes a warp frame offset (<c>__gsharp_warp_frame</c>), which a delegate cannot pass, and
+    /// of the target takes a warp frame offset (<c>__curius_warp_frame</c>), which a delegate cannot pass, and
     /// <see cref="WarpFrameLayout"/> only places calls written as calls.
     /// </summary>
     WarpMethodGroup,
@@ -58,8 +58,8 @@ internal enum NativeStackObstacle
     StructMemberSplit,
 
     /// <summary>
-    /// The method, or a suspending device function it reaches, is async (or holds an async local function or lambda): G#
-    /// does not translate it (GSH0046, <see cref="Instantiation.AsyncDefinitions"/>), so no stack form copies it.
+    /// The method, or a suspending device function it reaches, is async (or holds an async local function or lambda): Curius
+    /// does not translate it (CURI0046, <see cref="Instantiation.AsyncDefinitions"/>), so no stack form copies it.
     /// </summary>
     AsyncMethod
 }

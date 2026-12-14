@@ -13,7 +13,7 @@ body:
     id: component
     attributes:
       label: Affected Component
-      description: Which part of the Henicos / G# ecosystem does the cleanup touch?
+      description: Which part of the Curius ecosystem does the cleanup touch?
       options:
         - "Compiler / Transpiler (Roslyn Source Generator, C# to CUDA)"
         - "Runtime (GpuKernelLoader, BackendCompiler, NVRTC, Driver API)"
@@ -29,7 +29,7 @@ body:
     attributes:
       label: Target
       description: The files, types and members to change, with paths and line ranges.
-      placeholder: "e.g., src/Compiler/Kassyi.GSharp.Compiler/Transpiler/Rules/FooRule.cs:40-180 (FooRule.Transpile)"
+      placeholder: "e.g., src/Compiler/Kassyi.Curius.Compiler/Transpiler/Rules/FooRule.cs:40-180 (FooRule.Transpile)"
     validations:
       required: true
 

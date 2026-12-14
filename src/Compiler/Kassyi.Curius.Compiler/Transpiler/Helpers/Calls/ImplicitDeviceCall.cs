@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
 /// <summary>
 /// The call of a method that C# makes for a form without a call in the source: the builder of a collection expression
@@ -13,23 +13,23 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
 /// </remarks>
 internal static class ImplicitDeviceCall
 {
-    /// <summary>The GSH0003 text for an implicit call of a generic method.</summary>
+    /// <summary>The CURI0003 text for an implicit call of a generic method.</summary>
     public const string GenericMethod =
         "implicit call of a generic method (collection builder or GetPinnableReference)";
 
-    /// <summary>The GSH0003 text for an implicit call of a method that is not a static device function.</summary>
+    /// <summary>The CURI0003 text for an implicit call of a method that is not a static device function.</summary>
     public const string NotStaticDeviceFunction =
         "implicit call of a method that is not a static [GpuDeviceFunction] method (collection builder or " +
         "GetPinnableReference)";
 
     /// <summary>
-    /// The GSH0003 text for an implicit call of a device function that reaches a barrier or a warp shuffle.
+    /// The CURI0003 text for an implicit call of a device function that reaches a barrier or a warp shuffle.
     /// </summary>
     public const string SuspendingMethod =
         "implicit call of a device function that reaches a barrier or a warp shuffle (collection builder or " +
         "GetPinnableReference)";
 
-    /// <summary>The GSH0003 text for an implicit call of a device function that uses dynamic shared memory.</summary>
+    /// <summary>The CURI0003 text for an implicit call of a device function that uses dynamic shared memory.</summary>
     public const string DynamicSharedMemoryMethod =
         "implicit call of a device function that uses dynamic shared memory (collection builder or " +
         "GetPinnableReference)";
@@ -40,7 +40,7 @@ internal static class ImplicitDeviceCall
     /// </summary>
     public static bool CheckCallable(SyntaxNode node, IMethodSymbol method, ref TranspileContext context)
     {
-        // GSH0107 and GSH0109 for a method without a device definition, as for a written call
+        // CURI0107 and CURI0109 for a method without a device definition, as for a written call
         if (CallTargetEmitter.TryReplaceCall(node, method, ref context))
         {
             return false;
@@ -51,7 +51,7 @@ internal static class ImplicitDeviceCall
             return true;
         }
 
-        context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, problem);
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, problem);
         context.Visitor.AppendUnsupportedPlaceholder(node);
         return false;
     }

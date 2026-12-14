@@ -2,29 +2,29 @@
 {
     public void LoweredMethod()
 {
-    switch (__gsharp_state)
+    switch (__curius_state)
     {
         case 0:
         {
-            __gsharp_ctx->__gsharp_cond_temp_0 = flag;
-            if (!(!__gsharp_ctx->__gsharp_cond_temp_0))
+            __curius_ctx->__curius_cond_temp_0 = flag;
+            if (!(!__curius_ctx->__curius_cond_temp_0))
                 goto case 2;
-            __gsharp_warp_publish(__gsharp_root, __gsharp_ctx, 0, FullMask, value, "Warp.ShuffleSync", "an unknown place");
-            __gsharp_state = 1;
+            __curius_warp_publish(__curius_root, __curius_ctx, 0, FullMask, value, "Warp.ShuffleSync", "an unknown place");
+            __curius_state = 1;
             return;
         }
 
         case 1:
         {
-            var __gsharp_warp_temp_0 = __gsharp_warp_shuffle_read_sync(__gsharp_root, __gsharp_ctx, 0, FullMask, value, 1, 32, "an unknown place");
-            __gsharp_ctx->__gsharp_cond_temp_0 = __gsharp_warp_temp_0 > 0;
+            var __curius_warp_temp_0 = __curius_warp_shuffle_read_sync(__curius_root, __curius_ctx, 0, FullMask, value, 1, 32, "an unknown place");
+            __curius_ctx->__curius_cond_temp_0 = __curius_warp_temp_0 > 0;
             goto case 2;
         }
 
         case 2:
         {
-            bool ok = __gsharp_ctx->__gsharp_cond_temp_0;
-            __gsharp_state = -1;
+            bool ok = __curius_ctx->__curius_cond_temp_0;
+            __curius_state = -1;
             return;
         }
     }

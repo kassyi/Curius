@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
-/// How the big-float <c>Add</c> of <see cref="GSharpKernelFloatProvider"/> and <see cref="CSharpCpuBigFloatArithmetic"/>
+/// How the big-float <c>Add</c> of <see cref="CuriusKernelFloatProvider"/> and <see cref="CSharpCpuBigFloatArithmetic"/>
 /// aligns its operands (#775): which operand is shifted onto the other, by how many bits, and when the other one only
 /// matters as a sticky bit.
 /// </summary>

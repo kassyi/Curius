@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 // Properties checked here (property-test-design §1): a block of the largest size its launcher can use fits on an SM
 // for each cooperative mega-kernel (the CUDA driver's occupancy query is the oracle), with the least and the most
@@ -38,7 +38,7 @@ public class MegaKernelOccupancyTests(ITestOutputHelper output)
     public void ChooseBlockSize_LargestBlockOfMegaKernel_FitsOnAnSm(string kernelName, int blockSize)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var scope = new GpuKernelLoader.CudaContextScope(workspace.IsolatedContext.Handle);
         var hfunc = Resolve(kernelName);
         var attributes = GpuKernelLoader.GetKernelAttributes(hfunc);
@@ -48,7 +48,7 @@ public class MegaKernelOccupancyTests(ITestOutputHelper output)
         // Static shared memory is 12672 B (3 * 32 * 33 words in TransposeTileBatches) + 400 B of block-scan buffers;
         // 4 tiles (17296 B) + 34048 B dynamic at 2^25 points passes 48 KB, and a non-constant SharedMemory size drops
         // static shared memory to 400 B.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntFermatKernels.cu.cs:MaxTilesPerBatch
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/GpuBigIntFermatKernels.cu.cs:MaxTilesPerBatch
         //         `private const int MaxTilesPerBatch = 3;` -> `4`
         // input: any of the three mega-kernels
         Assert.Equal(13072, attributes.SharedSizeBytes);
@@ -69,7 +69,7 @@ public class MegaKernelOccupancyTests(ITestOutputHelper output)
     public void ChooseBlockSize_OneMebibyteOfSharedMemory_Throws(string kernelName, int blockSize)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var scope = new GpuKernelLoader.CudaContextScope(workspace.IsolatedContext.Handle);
         var hfunc = Resolve(kernelName);
 

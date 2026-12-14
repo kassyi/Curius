@@ -1,9 +1,9 @@
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class HostIntrinsicAnalyzerTests
@@ -14,7 +14,7 @@ public class HostIntrinsicAnalyzerTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task GpuOnlyMembers_ReadCalledOrNamedInHostCode_ReportGSH0018AtEachReference()
+    public async Task GpuOnlyMembers_ReadCalledOrNamedInHostCode_ReportCURI0018AtEachReference()
     {
         var actual = await AnalyzeAsync(("Host.cs", ReadCase("GpuOnlyHostReferences_SadPath.cs")));
 
@@ -54,7 +54,7 @@ public class HostIntrinsicAnalyzerTests
         var diagnostics = await GetDiagnosticsAsync(("Host.cs", ReadCase("GpuOnlyHostReferences_SadPath.cs")));
 
         var first = diagnostics[0];
-        Assert.Equal(GSharpDiagnostics.HostIntrinsicCallError.Id, first.Id);
+        Assert.Equal(CuriusDiagnostics.HostIntrinsicCallError.Id, first.Id);
         Assert.Equal(DiagnosticSeverity.Error, first.Severity);
         Assert.Equal("The GPU intrinsic 'ThreadIndex.X' cannot be called from a host method", first.GetMessage());
     }
@@ -72,9 +72,9 @@ public class HostIntrinsicAnalyzerTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("Host.g.cs")]
     [InlineData("Other.Generators/Other.Generators.HostGenerator/Host.g.cs")]
-    [InlineData("Kassyi.GSharp.Compiler/Host.g.cs")]
-    [InlineData("src/Kassyi.GSharp.Compiler/Kassyi.GSharp.Compiler.Helpers/Host.cs")]
-    public async Task GeneratedHostRead_OutsideTheOutputOfGSharp_ReportsGSH0018(string path)
+    [InlineData("Kassyi.Curius.Compiler/Host.g.cs")]
+    [InlineData("src/Kassyi.Curius.Compiler/Kassyi.Curius.Compiler.Helpers/Host.cs")]
+    public async Task GeneratedHostRead_OutsideTheOutputOfCurius_ReportsCURI0018(string path)
     {
         var actual = await AnalyzeAsync((path, ReadCase("GeneratedHostRead.cs")));
 
@@ -83,10 +83,10 @@ public class HostIntrinsicAnalyzerTests
 
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Kassyi.GSharp.Compiler/Kassyi.GSharp.Compiler.GpuKernelGenerator/Host.g.cs")]
-    [InlineData(@"C:\build\obj\Kassyi.GSharp.Compiler\Kassyi.GSharp.Compiler.GpuKernelGenerator\Host.g.cs")]
-    [InlineData("/build/obj/Kassyi.GSharp.Compiler/Kassyi.GSharp.Compiler.NativeApi.NativeApiGenerator/Host.g.cs")]
-    public async Task GeneratedHostRead_InTheOutputOfGSharp_ReportsNothing(string path)
+    [InlineData("Kassyi.Curius.Compiler/Kassyi.Curius.Compiler.GpuKernelGenerator/Host.g.cs")]
+    [InlineData(@"C:\build\obj\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.GpuKernelGenerator\Host.g.cs")]
+    [InlineData("/build/obj/Kassyi.Curius.Compiler/Kassyi.Curius.Compiler.NativeApi.NativeApiGenerator/Host.g.cs")]
+    public async Task GeneratedHostRead_InTheOutputOfCurius_ReportsNothing(string path)
     {
         var actual = await AnalyzeAsync((path, ReadCase("GeneratedHostRead.cs")));
 
@@ -95,7 +95,7 @@ public class HostIntrinsicAnalyzerTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public async Task ManagedKernelBody_GeneratedByGSharp_ReportsNothing()
+    public async Task ManagedKernelBody_GeneratedByCurius_ReportsNothing()
     {
         var compilation = RoslynTestUtility.CreateCompilationAt(
             ("ManagedKernelBody.cs", ReadCase("ManagedKernelBody.cs"))
@@ -130,7 +130,7 @@ public class HostIntrinsicAnalyzerTests
     // (line,column)-(line,column) of the span, 1-based, and the member the message names
     private static string Format(Diagnostic diagnostic)
     {
-        Assert.Equal(GSharpDiagnostics.HostIntrinsicCallError.Id, diagnostic.Id);
+        Assert.Equal(CuriusDiagnostics.HostIntrinsicCallError.Id, diagnostic.Id);
         var span = diagnostic.Location.GetLineSpan();
         var start = span.StartLinePosition;
         var end = span.EndLinePosition;

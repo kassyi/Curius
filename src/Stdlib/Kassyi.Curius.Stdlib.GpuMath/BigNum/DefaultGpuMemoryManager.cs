@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// Provides a pooled device memory manager implementation for GPU large-integer operations.

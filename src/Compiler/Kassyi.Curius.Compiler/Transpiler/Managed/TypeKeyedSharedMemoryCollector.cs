@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Managed;
+namespace Kassyi.Curius.Compiler.Transpiler.Managed;
 
 using System;
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;

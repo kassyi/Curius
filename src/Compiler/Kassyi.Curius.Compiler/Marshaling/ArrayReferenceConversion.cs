@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// How the launcher turns an argument into the value that a kernel assigned to its <c>ref</c> / <c>out</c> array

@@ -1,8 +1,8 @@
 #nullable enable
 using System.Linq;
-using Kernels = Kassyi.GSharp.Tests.Cuda.StaticInitializerLaunchKernels;
+using Kernels = Kassyi.Curius.Tests.Cuda.StaticInitializerLaunchKernels;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// A launcher called from a static initializer of the class that declares it works as anywhere else. The CUDA

@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
-/// Emits the warp collectives of the native stack model (<c>GSharpNativeBarrierModel=Stack</c>): the visit counts that
+/// Emits the warp collectives of the native stack model (<c>CuriusNativeBarrierModel=Stack</c>): the visit counts that
 /// a kernel keeps on the stack of each GPU thread, the hidden frame parameter and argument of the device functions that
 /// reach a collective, and the calls of the prelude functions that run a collective (<c>StackThreads.hpp</c>).
 /// </summary>
@@ -90,7 +90,7 @@ internal static class StackWarpEmitter
     public static StackWarpCall Plan(InvocationExpressionSyntax call, IMethodSymbol callee, ref TranspileContext context)
     {
         // [WHY] A struct member (a property, a conversion, Dispose) has no frame: a collective or a call that reaches one
-        // there is the user's GSH0062, which StructMemberSuspendingCall has reported, not a missing place
+        // there is the user's CURI0062, which StructMemberSuspendingCall has reported, not a missing place
         var dialect = context.Emitter.Dialect;
         if (!dialect.RunsThreadsOnOwnStacks() || context.Emitter.CurrentStructType != null)
         {
@@ -131,40 +131,40 @@ internal static class StackWarpEmitter
         return StackWarpCall.FrameCall(offset);
     }
 
-    /// <summary>Appends <c>uint32_t __gsharp_warp_frame</c>, the hidden last parameter of the stack form.</summary>
+    /// <summary>Appends <c>uint32_t __curius_warp_frame</c>, the hidden last parameter of the stack form.</summary>
     public static void AppendFrameParameter(bool hasParameters, ref TranspileContext context)
     {
         context.Emitter.Writer.AppendIf(hasParameters, ", ");
-        context.Emitter.Writer.Append($"uint32_t {GSharpInternalNames.StackWarp.Frame}");
+        context.Emitter.Writer.Append($"uint32_t {CuriusInternalNames.StackWarp.Frame}");
     }
 
     /// <summary>
-    /// Appends <c>__gsharp_warp_frame, &lt;site&gt;u, "&lt;place&gt;"</c> and a comma when arguments follow: the first
+    /// Appends <c>__curius_warp_frame, &lt;site&gt;u, "&lt;place&gt;"</c> and a comma when arguments follow: the first
     /// arguments of a collective.
     /// </summary>
     public static void AppendCollectivePrefix(in StackWarpCall plan, bool argumentsFollow, ref TranspileContext context)
     {
-        context.Emitter.Writer.Append($"{GSharpInternalNames.StackWarp.Frame},{plan.Site}u,");
+        context.Emitter.Writer.Append($"{CuriusInternalNames.StackWarp.Frame},{plan.Site}u,");
         CppStringLiteral.Append(context.Emitter.Writer, plan.Place);
         context.Emitter.Writer.AppendIf(argumentsFollow, ",");
     }
 
     /// <summary>
-    /// Appends <c>__gsharp_warp_frame+&lt;offset&gt;u</c>, the hidden last argument of a call of a device function that
+    /// Appends <c>__curius_warp_frame+&lt;offset&gt;u</c>, the hidden last argument of a call of a device function that
     /// reaches a collective, after a comma when arguments precede it.
     /// </summary>
     public static void AppendFrameArgument(in StackWarpCall plan, bool argumentsPrecede, ref TranspileContext context)
     {
         context.Emitter.Writer.AppendIf(argumentsPrecede, ",");
-        context.Emitter.Writer.Append($"{GSharpInternalNames.StackWarp.Frame}+{plan.Offset}u");
+        context.Emitter.Writer.Append($"{CuriusInternalNames.StackWarp.Frame}+{plan.Offset}u");
     }
 
     /// <summary>
     /// Writes the first lines of the stack form of a kernel that reaches a collective: its visit counts on the stack of
     /// the GPU thread, and its frame at offset 0:
-    /// <c>uint32_t __gsharp_stack_warp_visits[&lt;size&gt;] = {};</c>,
-    /// <c>__gsharp_stack_warp_begin(__gsharp_stack_warp_visits, &lt;size&gt;u);</c>,
-    /// <c>constexpr uint32_t __gsharp_warp_frame = 0u;</c>
+    /// <c>uint32_t __curius_stack_warp_visits[&lt;size&gt;] = {};</c>,
+    /// <c>__curius_stack_warp_begin(__curius_stack_warp_visits, &lt;size&gt;u);</c>,
+    /// <c>constexpr uint32_t __curius_warp_frame = 0u;</c>
     /// </summary>
     public static void WriteKernelPrologue(in MethodEmissionPlan plan, ref TranspileContext context)
     {
@@ -174,10 +174,10 @@ internal static class StackWarpEmitter
         }
 
         var size = frame.Layout.Size;
-        context.Emitter.Writer.AppendLine($"uint32_t {GSharpInternalNames.StackWarp.Visits}[{size}] = {{}};");
+        context.Emitter.Writer.AppendLine($"uint32_t {CuriusInternalNames.StackWarp.Visits}[{size}] = {{}};");
         context.Emitter.Writer.AppendLine(
-            $"{GSharpInternalNames.StackWarp.Begin}({GSharpInternalNames.StackWarp.Visits}, {size}u);");
-        context.Emitter.Writer.AppendLine($"constexpr uint32_t {GSharpInternalNames.StackWarp.Frame} = 0u;");
+            $"{CuriusInternalNames.StackWarp.Begin}({CuriusInternalNames.StackWarp.Visits}, {size}u);");
+        context.Emitter.Writer.AppendLine($"constexpr uint32_t {CuriusInternalNames.StackWarp.Frame} = 0u;");
     }
 
     private static StackWarpFrame RequireFrame(InvocationExpressionSyntax call, ref TranspileContext context) =>
@@ -186,5 +186,5 @@ internal static class StackWarpEmitter
             "without a frame");
 
     private static InvalidOperationException InternalError(string what) =>
-        new($"G#: internal error: the native stack model: {what} (please report this G# bug)");
+        new($"Curius: internal error: the native stack model: {what} (please report this Curius bug)");
 }

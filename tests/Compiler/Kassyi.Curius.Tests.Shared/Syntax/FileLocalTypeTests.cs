@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// A file-local type in a body that the managed path does not copy runs on every dialect and path; in a body that it
-/// has to copy, the managed launch throws and the other paths run (GSH0119).
+/// has to copy, the managed launch throws and the other paths run (CURI0119).
 /// </summary>
 [Category(TestCategory.Syntax)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -50,7 +50,7 @@ public partial class FileLocalTypeTests : TranspilerTestBase
         Assert.Equal([1, 4, 7, 10, 13], values);
     }
 
-    // The division makes the managed path copy the kernel (GSH0119); the native path and the C# execution run the
+    // The division makes the managed path copy the kernel (CURI0119); the native path and the C# execution run the
     // user's method
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]

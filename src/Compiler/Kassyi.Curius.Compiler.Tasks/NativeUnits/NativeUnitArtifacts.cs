@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.NativeUnits;
+namespace Kassyi.Curius.Compiler.Tasks.NativeUnits;
 
 /// <summary>The intermediate files that compiling one unit for one architecture produces.</summary>
 /// <param name="ObjPath">The object file path.</param>

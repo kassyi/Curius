@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Analysis.Checks;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir.Classifying;
+namespace Kassyi.Curius.Compiler.Ir.Classifying;
 
 /// <summary>
 /// Whether evaluating an IR expression may raise a run-time error: ExpressionTraps over the IR.

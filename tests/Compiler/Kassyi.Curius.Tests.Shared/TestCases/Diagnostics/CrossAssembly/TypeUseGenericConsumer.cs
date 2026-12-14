@@ -1,5 +1,5 @@
 extern alias LibA;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace CrossAssemblyConsumer
 {

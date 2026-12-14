@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir;
 
-namespace Kassyi.GSharp.Compiler.Backends.Managed.Support;
+namespace Kassyi.Curius.Compiler.Backends.Managed.Support;
 
 /// <summary>
 /// Whether a family of managed writer support rules covers <paramref name="node"/>; when it does,

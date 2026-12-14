@@ -1,15 +1,15 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class StaticMemberAccessAnalyzerTests : TranspilerTestBase
 {
-    private const string StaticMemberAccessNotSupportedId = "GSH0065";
+    private const string StaticMemberAccessNotSupportedId = "CURI0065";
     private static readonly GpuKernelAnalyzer s_analyzer = new();
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task StaticMemberAccess_NonConstStaticFieldsAndProperties_ReportsGSH0065()
+    public async Task StaticMemberAccess_NonConstStaticFieldsAndProperties_ReportsCURI0065()
     {
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/StaticMemberAccess_SadPath.cs", s_analyzer)

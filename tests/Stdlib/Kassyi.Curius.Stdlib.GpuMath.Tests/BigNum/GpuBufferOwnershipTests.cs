@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Ownership of the device buffers of a workspace: the allocation counters of the memory manager and the generation
@@ -21,7 +21,7 @@ public sealed class GpuBufferOwnershipTests : IDisposable
     public GpuBufferOwnershipTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(64, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(64, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;
@@ -87,7 +87,7 @@ public sealed class GpuBufferOwnershipTests : IDisposable
         // mutant: DefaultGpuMemoryManager.Dispose: the DriverFrees increment of the live buffers removed
         // mutant: DefaultGpuMemoryManager.Dispose: the PooledBuffers decrement removed
         // The live buffer has another word count, so that it does not take the pooled one.
-        var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var start = workspace.GetMemoryStatistics();
         var pooled = new GpuBigUInt(workspace, PoolWords);
         pooled.Dispose();
@@ -155,7 +155,7 @@ public sealed class GpuBufferOwnershipTests : IDisposable
         // The workspace frees every buffer when it is disposed; a value disposed afterwards must not free it again,
         // however often it is disposed, and its pointer can no longer be read.
         // mutant: DefaultGpuMemoryManager.Dispose without retiring the live buffers (the late Dispose frees again)
-        var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var a = new GpuBigUInt(workspace, 8);
         workspace.Dispose();
         var freedByWorkspace = workspace.GetMemoryStatistics().DriverFrees;
@@ -174,7 +174,7 @@ public sealed class GpuBufferOwnershipTests : IDisposable
         // A disposed workspace hands out no memory (the .NET rule for disposed objects), and a value that survived it
         // stays a no-op to dispose: no driver call happens after the workspace released everything.
         // mutant: DefaultGpuMemoryManager.Allocate without the ObjectDisposedException.ThrowIf
-        var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         var survivor = new GpuBigUInt(workspace, PoolWords);
         workspace.Dispose();
         var afterDispose = workspace.GetMemoryStatistics();

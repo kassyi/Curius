@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2;
 
 /// <summary>
 /// A switch section that ends in <c>throw</c>, selected by an input or not. The launch that throws sets the error slot of

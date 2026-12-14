@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Dispose releases every node; one exception is rethrown as it is, several (the root's own and an input's included)
 // are thrown together in an AggregateException, in the order the nodes were released.
@@ -11,7 +11,7 @@ public sealed class VectorDisposeOrderTests
 {
     private readonly List<string> _log = [];
 
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/ExpressionDisposal.cs Dispose -> the
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/ExpressionDisposal.cs Dispose -> the
     // exceptions not collected (the release of the root ends the walk)
     [Fact]
     [Scenario(TestScenario.SadPath)]

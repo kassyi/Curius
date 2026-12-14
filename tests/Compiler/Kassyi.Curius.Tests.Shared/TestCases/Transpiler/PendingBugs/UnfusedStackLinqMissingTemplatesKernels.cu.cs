@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler.PendingBugs;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler.PendingBugs;
 
 // #1081: Unfused StackLinq fallback emits calls to C++ templates that do not exist in StackLinq.cuh:
 // 1) TakeLast / SkipLast followed by non-fused terminal ElementAtOrDefault / SingleOrDefault emits StackLinq::TakeLast / StackLinq::SkipLast.

@@ -1,6 +1,6 @@
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// The <c>Gpu.Atomic*</c> family on the native dialects: the CUDA build and the native CPU build

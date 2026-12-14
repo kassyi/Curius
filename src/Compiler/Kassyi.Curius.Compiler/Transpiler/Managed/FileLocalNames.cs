@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The file-local type that keeps the managed path from copying a body into a generated file, and the bodies that are
-/// copied at all (GSH0119).
+/// copied at all (CURI0119).
 /// </summary>
 /// <param name="Type">The file-local type that the copy would have to name.</param>
 /// <param name="Body">The method whose copy names it: the method asked about, or a function its copy needs.</param>
@@ -11,7 +11,7 @@ internal readonly record struct FileLocalBlock(INamedTypeSymbol Type, IMethodSym
 
 /// <summary>
 /// Decides which bodies the managed path copies into generated files, and which of those name a file-local type, which
-/// the copy cannot name (GSH0119).
+/// the copy cannot name (CURI0119).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -270,7 +270,7 @@ internal static class FileLocalNames
         return null;
     }
 
-    /// <summary><paramref name="method"/> for a GSH0119 message: <c>N.C.Run(int[])</c>.</summary>
+    /// <summary><paramref name="method"/> for a CURI0119 message: <c>N.C.Run(int[])</c>.</summary>
     public static string FormatMethod(IMethodSymbol method) =>
         TypeLayoutCalculator.FormatTypeName(method.ContainingType) + "." + method.FormatSignature();
 

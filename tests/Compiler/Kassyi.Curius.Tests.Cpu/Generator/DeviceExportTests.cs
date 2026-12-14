@@ -2,14 +2,14 @@
 using System.Globalization;
 using System.IO;
 using System.Reflection;
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Helpers;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Hashing;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Hashing;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// The device code export of a library (#433, cross-assembly-device-code.md §3.3): one
@@ -110,19 +110,19 @@ public class DeviceExportTests
         ExportedRecord Find(string id) => records.Single(r => r.Id == id);
 
         var mu = Find("M:DeviceExportCase.LibMath.Mu(System.UInt32)");
-        Assert.Equal("__gsharp_fn_DeviceExportCase__LibMath__Mu", mu.GetString("CppName"));
+        Assert.Equal("__curius_fn_DeviceExportCase__LibMath__Mu", mu.GetString("CppName"));
         Assert.False(mu.GetBool("Suspends"));
         Assert.Equal("None", mu.GetString("Effect"));
 
         // An internal helper is recorded too: the public caller refers to it by its C++ name
         var twice = Find("M:DeviceExportCase.LibMath.Twice(System.Int32)");
-        Assert.Equal(["__gsharp_fn_DeviceExportCase__LibMath__Helper"], twice.GetArray("CudaReferences"));
-        Assert.Equal(["__gsharp_fn_DeviceExportCase__LibMath__Helper"], twice.GetArray("CppReferences"));
+        Assert.Equal(["__curius_fn_DeviceExportCase__LibMath__Helper"], twice.GetArray("CudaReferences"));
+        Assert.Equal(["__curius_fn_DeviceExportCase__LibMath__Helper"], twice.GetArray("CppReferences"));
 
         var exchange = Find("M:DeviceExportCase.LibMath.Exchange(System.Int32[],System.Int32,System.Int32)");
         Assert.True(exchange.GetBool("Suspends"));
         Assert.True(exchange.GetBool("ReachesBlockBarrier"));
-        Assert.Equal("__gsharp_frame_DeviceExportCase__LibMath__Exchange", exchange.GetString("FrameName"));
+        Assert.Equal("__curius_frame_DeviceExportCase__LibMath__Exchange", exchange.GetString("FrameName"));
 
         // C3: the library holds the managed state machine that a consumer's managed fallback calls; a function that does
         // not suspend has none
@@ -146,9 +146,9 @@ public class DeviceExportTests
             Find("M:DeviceExportCase.LibMath.WriteThrough(System.Int32@,System.Int32[])").GetString("Effect"));
 
         // The overloads keep the names of their declaration order
-        Assert.Equal("__gsharp_fn_DeviceExportCase__LibMath__Scale_o0",
+        Assert.Equal("__curius_fn_DeviceExportCase__LibMath__Scale_o0",
             Find("M:DeviceExportCase.LibMath.Scale(System.Int32)").GetString("CppName"));
-        Assert.Equal("__gsharp_fn_DeviceExportCase__LibMath__Scale_o1",
+        Assert.Equal("__curius_fn_DeviceExportCase__LibMath__Scale_o1",
             Find("M:DeviceExportCase.LibMath.Scale(System.Single)").GetString("CppName"));
 
         // The CUDA text of a function that reaches dynamic shared memory takes the table; its site is recorded
@@ -171,19 +171,19 @@ public class DeviceExportTests
             records.Where(static r => r.Kind == "Struct").Select(static r => r.Id).Order(StringComparer.Ordinal));
 
         var readUsed = records.Single(static r => r.Id == "M:DeviceExportCase.LibMath.ReadUsed(DeviceExportCase.UsedOnly)");
-        Assert.Contains("__gsharp_ty_DeviceExportCase__UsedOnly", readUsed.GetArray("CudaReferences"));
-        Assert.Contains("__gsharp_ty_DeviceExportCase__UsedOnly", readUsed.GetArray("CppReferences"));
-        Assert.DoesNotContain("__GSHARP_STRUCT_", readUsed.GetString("CudaBody"), StringComparison.Ordinal);
-        Assert.DoesNotContain("__GSHARP_STRUCT_", readUsed.GetString("CppBody"), StringComparison.Ordinal);
+        Assert.Contains("__curius_ty_DeviceExportCase__UsedOnly", readUsed.GetArray("CudaReferences"));
+        Assert.Contains("__curius_ty_DeviceExportCase__UsedOnly", readUsed.GetArray("CppReferences"));
+        Assert.DoesNotContain("__CURIUS_STRUCT_", readUsed.GetString("CudaBody"), StringComparison.Ordinal);
+        Assert.DoesNotContain("__CURIUS_STRUCT_", readUsed.GetString("CppBody"), StringComparison.Ordinal);
 
         var used = records.Single(static r => r.Id == "T:DeviceExportCase.UsedOnly");
-        Assert.StartsWith("#ifndef __GSHARP_STRUCT___gsharp_ty_DeviceExportCase__UsedOnly__", used.GetString("CudaBody"),
+        Assert.StartsWith("#ifndef __CURIUS_STRUCT___curius_ty_DeviceExportCase__UsedOnly__", used.GetString("CudaBody"),
             StringComparison.Ordinal);
 
         var vec2 = records.Single(static r => r.Id == "T:DeviceExportCase.Vec2");
-        Assert.Equal(["__gsharp_ctor_DeviceExportCase__Vec2"], vec2.GetArray("DefinedNames"));
-        Assert.Contains("__gsharp_ctor_DeviceExportCase__Vec2", vec2.GetString("CppBody"), StringComparison.Ordinal);
-        Assert.Contains("__gsharp_mb_Sum", vec2.GetString("CudaBody"), StringComparison.Ordinal);
+        Assert.Equal(["__curius_ctor_DeviceExportCase__Vec2"], vec2.GetArray("DefinedNames"));
+        Assert.Contains("__curius_ctor_DeviceExportCase__Vec2", vec2.GetString("CppBody"), StringComparison.Ordinal);
+        Assert.Contains("__curius_mb_Sum", vec2.GetString("CudaBody"), StringComparison.Ordinal);
     }
 
     // The hash covers both preludes and the internal names without carriage returns, so a Windows and a WSL build agree;
@@ -192,19 +192,19 @@ public class DeviceExportTests
     [Scenario(TestScenario.Boundary)]
     public void PreludeHash_CurrentPreludeDefinitions_CoversPreludesInternalNamesAndFormat()
     {
-        var names = File.ReadAllText(RepositoryPaths.Combine("src", "Compiler", "Kassyi.GSharp.Compiler", "Resources",
+        var names = File.ReadAllText(RepositoryPaths.Combine("src", "Compiler", "Kassyi.Curius.Compiler", "Resources",
             "InternalNames.yml"));
         var hash = new Fnv1A64();
-        var preludes = GSharpPreludeResources.Cuda + GSharpPreludeResources.Cpp +
-                       GSharpPreludeResources.CppStackThreads + GSharpPreludeResources.StringView +
-                       GSharpPreludeResources.ValueTuple + names;
+        var preludes = CuriusPreludeResources.Cuda + CuriusPreludeResources.Cpp +
+                       CuriusPreludeResources.CppStackThreads + CuriusPreludeResources.StringView +
+                       CuriusPreludeResources.ValueTuple + names;
         foreach (var c in preludes.Where(static c => c != '\r'))
         {
             hash.Append(c);
         }
 
         var sources = hash.Value.ToString("x16", CultureInfo.InvariantCulture);
-        Assert.Equal(sources, GSharpPreludeResources.Hash);
+        Assert.Equal(sources, CuriusPreludeResources.Hash);
         Assert.Equal(
             Fnv1A64.Compute($"{sources}/{DeviceExportRecord.CurrentFormatVersion}").ToString("x16", CultureInfo.InvariantCulture),
             DeviceExportRecord.CurrentPreludeHash);
@@ -218,7 +218,7 @@ public class DeviceExportTests
     [Scenario(TestScenario.Boundary)]
     public void FunctionBody_UnrecordedStructs_KeepsStructsNotRecordedByLibrary(string dialect)
     {
-        var dot3 = RunStructs(dialect).Single(static r => r.Id == "M:DeviceExportStructsCase.LibVector.Dot3(Kassyi.GSharp.Core.Float3)");
+        var dot3 = RunStructs(dialect).Single(static r => r.Id == "M:DeviceExportStructsCase.LibVector.Dot3(Kassyi.Curius.Core.Float3)");
 
         foreach (var prefix in new[] { "Cuda", "Cpp" })
         {
@@ -245,7 +245,7 @@ public class DeviceExportTests
 
         var body = particle.GetString("CppBody");
         var float3 = body.IndexOf(Float3Guard, StringComparison.Ordinal);
-        var own = body.IndexOf("#ifndef __GSHARP_STRUCT___gsharp_ty_DeviceExportStructsCase__Particle__", StringComparison.Ordinal);
+        var own = body.IndexOf("#ifndef __CURIUS_STRUCT___curius_ty_DeviceExportStructsCase__Particle__", StringComparison.Ordinal);
         Assert.True(float3 >= 0 && float3 < own, body);
         Assert.DoesNotContain(Float3Name, particle.GetArray("CppReferences"));
     }
@@ -288,7 +288,7 @@ public class DeviceExportTests
         Assert.DoesNotContain("<thrust/sort.h>", sortedPair.GetArray("CudaIncludes"));
     }
 
-    // Minor 1 (3rd review): a struct that no G# assembly records and that only the Dispose names stays in the text
+    // Minor 1 (3rd review): a struct that no Curius assembly records and that only the Dispose names stays in the text
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -382,7 +382,7 @@ public class DeviceExportTests
             DeviceExportRecord.StructKind,
             "T:N.S",
             new DeviceExportRecord.ExportNames(
-                CppName: "__gsharp_ty_N__S",
+                CppName: "__curius_ty_N__S",
                 CppFullName: "",
                 DefinedNames: default,
                 DefinedIds: default,
@@ -398,13 +398,13 @@ public class DeviceExportTests
     public void DeviceExportAttributeNames_AllNames_AreTheSettablePropertiesOfTheAttribute()
     {
         var compilation = RoslynTestUtility.SharedCompilation;
-        var attrSymbol = compilation.GetTypeByMetadataName("Kassyi.GSharp.Core.GpuDeviceExportAttribute")
+        var attrSymbol = compilation.GetTypeByMetadataName("Kassyi.Curius.Core.GpuDeviceExportAttribute")
             ?? throw new InvalidOperationException("GpuDeviceExportAttribute symbol not found");
-        var namesSymbol = compilation.GetTypeByMetadataName("Kassyi.GSharp.Compiler.Models.DeviceExportAttributeNames")
+        var namesSymbol = compilation.GetTypeByMetadataName("Kassyi.Curius.Compiler.Models.DeviceExportAttributeNames")
             ?? throw new InvalidOperationException("DeviceExportAttributeNames symbol not found");
-        var nestedNamesSymbol = compilation.GetTypeByMetadataName("Kassyi.GSharp.Compiler.Models.DeviceExportAttributeNames+Names")
+        var nestedNamesSymbol = compilation.GetTypeByMetadataName("Kassyi.Curius.Compiler.Models.DeviceExportAttributeNames+Names")
             ?? throw new InvalidOperationException("Names symbol not found");
-        var traitsSymbol = compilation.GetTypeByMetadataName("Kassyi.GSharp.Compiler.Models.DeviceExportAttributeNames+Traits")
+        var traitsSymbol = compilation.GetTypeByMetadataName("Kassyi.Curius.Compiler.Models.DeviceExportAttributeNames+Traits")
             ?? throw new InvalidOperationException("Traits symbol not found");
 
         var constantSymbols = new[] { namesSymbol, nestedNamesSymbol, traitsSymbol };
@@ -449,7 +449,7 @@ public class DeviceExportTests
     public void DeviceExport_ExportOptionDisabled_WritesNothing()
     {
         var compilation = CreateCompilation();
-        var driver = CreateDriver("Cpu", new Dictionary<string, string> { ["build_property.GSharpExportDeviceCode"] = "false" })
+        var driver = CreateDriver("Cpu", new Dictionary<string, string> { ["build_property.CuriusExportDeviceCode"] = "false" })
             .RunGenerators(compilation);
 
         var result = driver.GetRunResult().Results.Single();
@@ -457,9 +457,9 @@ public class DeviceExportTests
         Assert.Empty(result.GeneratedSources);
     }
 
-    private const string Float3Name = "__gsharp_ty_Kassyi__GSharp__Core__Float3";
+    private const string Float3Name = "__curius_ty_Kassyi__Curius__Core__Float3";
 
-    private const string Float3Guard = "#ifndef __GSHARP_STRUCT___gsharp_ty_Kassyi__GSharp__Core__Float3__";
+    private const string Float3Guard = "#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Core__Float3__";
 
     private static readonly SyntaxTree s_structsTree =
         RoslynTestUtility.GetTestCaseContext("Generators/DeviceExportStructs.cs").Tree;
@@ -525,7 +525,7 @@ public class DeviceExportTests
     }
 
     // T1: default config emits CppStack* for stack-eligible suspending device functions on both dialects, omits it for
-    // non-suspending and recursive suspending functions, and appends uint32_t __gsharp_warp_frame for warp collectives
+    // non-suspending and recursive suspending functions, and appends uint32_t __curius_warp_frame for warp collectives
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -545,8 +545,8 @@ public class DeviceExportTests
         Assert.False(waitBlock.HasNamedArgument("CppStackDispose"));
         Assert.Equal("", waitBlock.GetString("CppStackDispose"));
         var waitBlockBody = waitBlock.GetString("CppStackBody");
-        Assert.Contains(GSharpInternalNames.NativeStack.Barrier, waitBlockBody, StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_ctx", waitBlockBody, StringComparison.Ordinal);
+        Assert.Contains(CuriusInternalNames.NativeStack.Barrier, waitBlockBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_ctx", waitBlockBody, StringComparison.Ordinal);
 
         var pureAdd = Find("M:StackTraitsCase.StackTraitsLib.PureAdd(System.Int32)");
         Assert.False(pureAdd.HasNamedArgument("CppStackSignature"));
@@ -559,7 +559,7 @@ public class DeviceExportTests
         var waitShuffle = Find("M:StackTraitsCase.StackTraitsLib.WaitShuffle(System.Int32)");
         Assert.True(waitShuffle.HasNamedArgument("CppStackSignature"));
         Assert.EndsWith(
-            $"uint32_t {GSharpInternalNames.StackWarp.Frame});{Environment.NewLine}",
+            $"uint32_t {CuriusInternalNames.StackWarp.Frame});{Environment.NewLine}",
             waitShuffle.GetString("CppStackSignature"),
             StringComparison.Ordinal);
     }
@@ -571,7 +571,7 @@ public class DeviceExportTests
     public void DeviceExport_RecursiveSuspendingFunction_OmitsCppStackForm(string dialect)
     {
         const string Source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace RecursiveExportCase
             {
@@ -607,23 +607,23 @@ public class DeviceExportTests
     [Scenario(TestScenario.Boundary)]
     public void DeviceExportRecord_GetDialectWithStacks_JoinsCppAndCppStackAndOrdersUnions()
     {
-        var names = new DeviceExportRecord.ExportNames("__gsharp_fn_N__F", "", default, default, default);
+        var names = new DeviceExportRecord.ExportNames("__curius_fn_N__F", "", default, default, default);
         var cuda = new DeviceExportRecord.DialectText(
-            ImmutableArray.Create("__gsharp_fn_N__CudaOnly").AsEquatableArray(),
+            ImmutableArray.Create("__curius_fn_N__CudaOnly").AsEquatableArray(),
             "/*CUDA_SIG*/",
             "/*CUDA_BODY*/",
             "/*CUDA_DISPOSE*/",
             ImmutableArray.Create("<cuda.h>").AsEquatableArray(),
             Failed: false);
         var cpp = new DeviceExportRecord.DialectText(
-            ImmutableArray.Create("__gsharp_fn_N__Z", "__gsharp_fn_N__A").AsEquatableArray(),
+            ImmutableArray.Create("__curius_fn_N__Z", "__curius_fn_N__A").AsEquatableArray(),
             "/*CPP_SIG*/",
             "/*CPP_BODY*/",
             "/*CPP_DISPOSE*/",
             ImmutableArray.Create("<z.h>", "<a.h>").AsEquatableArray(),
             Failed: false);
         var cppStack = new DeviceExportRecord.DialectText(
-            ImmutableArray.Create("__gsharp_fn_N__M", "__gsharp_fn_N__A").AsEquatableArray(),
+            ImmutableArray.Create("__curius_fn_N__M", "__curius_fn_N__A").AsEquatableArray(),
             "/*STACK_SIG*/",
             "/*STACK_BODY*/",
             "",
@@ -653,7 +653,7 @@ public class DeviceExportTests
         Assert.Equal("/*CPP_DISPOSE*/", joined.Dispose);
         Assert.False(joined.Failed);
         Assert.Equal(
-            ["__gsharp_fn_N__A", "__gsharp_fn_N__M", "__gsharp_fn_N__Z"],
+            ["__curius_fn_N__A", "__curius_fn_N__M", "__curius_fn_N__Z"],
             joined.References.AsImmutableArray().ToArray());
         Assert.Equal(
             ["<a.h>", "<m.h>", "<z.h>"],
@@ -668,8 +668,8 @@ public class DeviceExportTests
     {
         var assemblies = new[]
         {
-            typeof(Kassyi.GSharp.Tests.DeviceLibrary.LibMath).Assembly,
-            typeof(Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels.GpuBigIntKernels).Assembly
+            typeof(Kassyi.Curius.Tests.DeviceLibrary.LibMath).Assembly,
+            typeof(Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.GpuBigIntKernels).Assembly
         };
         var references = assemblies
             .Select(static a => MetadataReference.CreateFromFile(a.Location))
@@ -682,7 +682,7 @@ public class DeviceExportTests
         {
             var assembly = compilation.GetAssemblyOrModuleSymbol(reference) as IAssemblySymbol
                 ?? throw new InvalidOperationException($"Assembly symbol missing for {reference.Display}");
-            var table = Kassyi.GSharp.Compiler.Transpiler.DeviceExportTable.ForAssembly(assembly);
+            var table = Kassyi.Curius.Compiler.Transpiler.DeviceExportTable.ForAssembly(assembly);
             var functionRecords = table.Records
                 .Where(static r => r.Record.Kind == DeviceExportRecord.FunctionKind)
                 .ToArray();
@@ -739,10 +739,10 @@ public class DeviceExportTests
             new(
                 Class: hostClass,
                 MethodName: methodName,
-                CudaSignature: $"__device__ void __gsharp_fn_N__C__{methodName}()",
-                CudaBody: $"__device__ void __gsharp_fn_N__C__{methodName}() {{}}",
-                CppSignature: cppFailed ? "" : $"inline void __gsharp_fn_N__C__{methodName}()",
-                CppBody: cppFailed ? "" : $"inline void __gsharp_fn_N__C__{methodName}() {{}}",
+                CudaSignature: $"__device__ void __curius_fn_N__C__{methodName}()",
+                CudaBody: $"__device__ void __curius_fn_N__C__{methodName}() {{}}",
+                CppSignature: cppFailed ? "" : $"inline void __curius_fn_N__C__{methodName}()",
+                CppBody: cppFailed ? "" : $"inline void __curius_fn_N__C__{methodName}() {{}}",
                 CudaIncludes: default,
                 CppIncludes: default,
                 InternalError: "",
@@ -750,7 +750,7 @@ public class DeviceExportTests
                     Kind: DeviceExportRecord.FunctionKind,
                     Id: id,
                     Names: new DeviceExportRecord.ExportNames(
-                        CppName: $"__gsharp_fn_N__C__{methodName}",
+                        CppName: $"__curius_fn_N__C__{methodName}",
                         CppFullName: "",
                         DefinedNames: default,
                         DefinedIds: default,
@@ -777,7 +777,7 @@ public class DeviceExportTests
         ImmutableArray<TranspiledDeviceMethodResult> methods =
         [
             CreateMethod(StackOnlyId, "StackOnlyFn", suspends: true, managedStateMachine: false, frameName: "", cppFailed: false),
-            CreateMethod(WithFrameId, "WithFrameFn", suspends: true, managedStateMachine: false, frameName: "__gsharp_frame_N__C__WithFrameFn", cppFailed: false),
+            CreateMethod(WithFrameId, "WithFrameFn", suspends: true, managedStateMachine: false, frameName: "__curius_frame_N__C__WithFrameFn", cppFailed: false),
             CreateMethod(WithManagedSmId, "WithManagedSmFn", suspends: true, managedStateMachine: true, frameName: "", cppFailed: false),
             CreateMethod(CppFailedId, "CppFailedFn", suspends: true, managedStateMachine: false, frameName: "", cppFailed: true),
             CreateMethod(MissingStackFormId, "MissingStackFormFn", suspends: true, managedStateMachine: false, frameName: "", cppFailed: false),
@@ -845,9 +845,9 @@ public class DeviceExportTests
 
         var traitsForms = Assert.Single(result.GeneratedSources,
             static s => s.HintName == "StackTraitsCase__StackTraitsLib.DeviceStateMachines.g.cs").SourceText.ToString();
-        Assert.Contains("__gsharp_stackmodel_StackTraitsCase__StackTraitsLib__WaitBlock(",
+        Assert.Contains("__curius_stackmodel_StackTraitsCase__StackTraitsLib__WaitBlock(",
             traitsForms, StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_stackmodel_StackTraitsCase__StackTraitsLib__WaitGeneric",
+        Assert.DoesNotContain("__curius_stackmodel_StackTraitsCase__StackTraitsLib__WaitGeneric",
             traitsForms, StringComparison.Ordinal);
     }
 
@@ -862,9 +862,9 @@ public class DeviceExportTests
 
         var baseForms = Assert.Single(result.GeneratedSources,
             static s => s.HintName == "StackTraitsCase__BaseStackLib.DeviceStateMachines.g.cs").SourceText.ToString();
-        Assert.Contains("public static int __gsharp_stackmodel_StackTraitsCase__BaseStackLib__WaitBlockPublic(",
+        Assert.Contains("public static int __curius_stackmodel_StackTraitsCase__BaseStackLib__WaitBlockPublic(",
             baseForms, StringComparison.Ordinal);
-        Assert.Contains("protected static int __gsharp_stackmodel_StackTraitsCase__BaseStackLib__WaitProtected(",
+        Assert.Contains("protected static int __curius_stackmodel_StackTraitsCase__BaseStackLib__WaitProtected(",
             baseForms, StringComparison.Ordinal);
     }
 
@@ -894,12 +894,12 @@ public class DeviceExportTests
         var versions = Assert.Single(result.GeneratedSources,
             static s => s.HintName == "DeviceExportManagedVersionCase__Ops.DeviceStateMachines.g.cs").SourceText.ToString();
         Assert.Contains(
-            "internal static int __gsharp_managed_DeviceExportManagedVersionCase__Ops__Twice(ref global::DeviceExportManagedVersionCase.Counter counter, int a)",
+            "internal static int __curius_managed_DeviceExportManagedVersionCase__Ops__Twice(ref global::DeviceExportManagedVersionCase.Counter counter, int a)",
             versions, StringComparison.Ordinal);
         Assert.Contains(
-            "public static int __gsharp_managed_DeviceExportManagedVersionCase__Ops__AddTwice(ref global::DeviceExportManagedVersionCase.Counter counter, int a)",
+            "public static int __curius_managed_DeviceExportManagedVersionCase__Ops__AddTwice(ref global::DeviceExportManagedVersionCase.Counter counter, int a)",
             versions, StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_managed_DeviceExportManagedVersionCase__Ops__Plain", versions,
+        Assert.DoesNotContain("__curius_managed_DeviceExportManagedVersionCase__Ops__Plain", versions,
             StringComparison.Ordinal);
     }
 
@@ -961,21 +961,21 @@ public class DeviceExportTests
         var machines = string.Join("\n", result.GeneratedSources
             .Where(static s => s.HintName.EndsWith(".DeviceStateMachines.g.cs", StringComparison.Ordinal))
             .Select(static s => s.SourceText.ToString()));
-        Assert.Contains("public static bool __gsharp_statemachine_StateMachineCase__LibSm__WaitPublic(", machines, StringComparison.Ordinal);
-        Assert.Contains("internal static bool __gsharp_statemachine_StateMachineCase__LibSm__WaitHidden(", machines, StringComparison.Ordinal);
-        Assert.Contains("internal class __gsharp_frame_StateMachineCase__LibSm__WaitHidden {", machines, StringComparison.Ordinal);
+        Assert.Contains("public static bool __curius_statemachine_StateMachineCase__LibSm__WaitPublic(", machines, StringComparison.Ordinal);
+        Assert.Contains("internal static bool __curius_statemachine_StateMachineCase__LibSm__WaitHidden(", machines, StringComparison.Ordinal);
+        Assert.Contains("internal class __curius_frame_StateMachineCase__LibSm__WaitHidden {", machines, StringComparison.Ordinal);
         Assert.DoesNotContain("unsafe", machines, StringComparison.Ordinal);
         // A frame that holds a private nested type is private to its class (#1835), and the records above mark it
         // PrivateManagedFrame so that other assemblies run it through the generated entries (#1991)
-        Assert.Contains("private static bool __gsharp_statemachine_StateMachineCase__LibSm__WaitPrivate(", machines,
+        Assert.Contains("private static bool __curius_statemachine_StateMachineCase__LibSm__WaitPrivate(", machines,
             StringComparison.Ordinal);
-        Assert.Contains("public static bool __gsharp_enter_StateMachineCase__LibSm__WaitPrivate(", machines,
+        Assert.Contains("public static bool __curius_enter_StateMachineCase__LibSm__WaitPrivate(", machines,
             StringComparison.Ordinal);
-        Assert.Contains("public static uint __gsharp_number_frame_StateMachineCase__LibSm__WaitPrivate(", machines,
+        Assert.Contains("public static uint __curius_number_frame_StateMachineCase__LibSm__WaitPrivate(", machines,
             StringComparison.Ordinal);
         foreach (var name in new[] { "WaitPrivate", "WaitThrough", "WaitSpilled" })
         {
-            Assert.Contains($"private class __gsharp_frame_StateMachineCase__LibSm__{name} {{", machines,
+            Assert.Contains($"private class __curius_frame_StateMachineCase__LibSm__{name} {{", machines,
                 StringComparison.Ordinal);
         }
 

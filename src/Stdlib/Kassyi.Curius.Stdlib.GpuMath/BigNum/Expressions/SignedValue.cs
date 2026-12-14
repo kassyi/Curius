@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // A signed value inside the evaluation of an expression: its magnitude and the source of its sign. The public
 // GpuBigInt keeps a host sign; a device sign is read once, at the root.

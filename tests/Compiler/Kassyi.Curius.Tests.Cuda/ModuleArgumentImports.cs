@@ -1,8 +1,8 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// The kernels of <c>Native/module_arguments.cu</c> imported with <c>[CudaImport]</c>, beside the YAML binding
@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Tests.Cuda;
 /// </summary>
 public static partial class ModuleArgumentImports
 {
-    private const string Module = "module_arguments.gfatbin";
+    private const string Module = "module_arguments.cfatbin";
 
     [CudaImport(Module, EntryPoint = "RecordAddress")]
     public static partial void RecordAddress([In] float[] data, [Out] ulong[] seen);

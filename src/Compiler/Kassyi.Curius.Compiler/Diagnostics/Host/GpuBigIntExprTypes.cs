@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
 /// The <c>GpuBigIntExpr</c> types of a compilation: the type of the GpuMath library and the two namespaces it had
@@ -21,9 +21,9 @@ internal readonly struct GpuBigIntExprTypes
     public static bool TryGet(Compilation compilation, out GpuBigIntExprTypes types)
     {
         types = new GpuBigIntExprTypes(
-            compilation.GetTypeByMetadataName("Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions.GpuBigIntExpr"),
-            compilation.GetTypeByMetadataName("Kassyi.GSharp.Stdlib.GpuMath.Expressions.GpuBigIntExpr"),
-            compilation.GetTypeByMetadataName("Kassyi.GSharp.GpuBigInt.Expressions.GpuBigIntExpr"));
+            compilation.GetTypeByMetadataName("Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions.GpuBigIntExpr"),
+            compilation.GetTypeByMetadataName("Kassyi.Curius.Stdlib.GpuMath.Expressions.GpuBigIntExpr"),
+            compilation.GetTypeByMetadataName("Kassyi.Curius.GpuBigInt.Expressions.GpuBigIntExpr"));
         return types._bigNum is not null || types._expressions is not null || types._gpuBigInt is not null;
     }
 

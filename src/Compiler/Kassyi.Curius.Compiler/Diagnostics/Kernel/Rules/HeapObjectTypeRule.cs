@@ -1,14 +1,14 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
 /// Reports each place where device code writes the type <c>object</c>, <c>Delegate</c> or <c>MulticastDelegate</c> in a
-/// body (GSH0003): a variable, a cast, a type argument (<c>Func&lt;object, int&gt;</c>), a <c>foreach</c> variable. A
+/// body (CURI0003): a variable, a cast, a type argument (<c>Func&lt;object, int&gt;</c>), a <c>foreach</c> variable. A
 /// value of such a type is a reference to a heap object, which device code cannot hold, whatever the value is (a struct,
 /// a delegate, a method group, <c>null</c>). One diagnostic is reported at the type, not another at the conversion.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Left to other rules: a <c>new object()</c> or an array creation that initializes the variable (GSH0001), the type
+/// Left to other rules: a <c>new object()</c> or an array creation that initializes the variable (CURI0001), the type
 /// of a <c>x is object</c> test (decided by the types, <c>TypeTests</c>), and the signature of a method (parameters
 /// are reported by <see cref="KernelSignatureRule"/> for device functions and
 /// <see cref="KernelDeclarationAnalyzer"/> for kernels, and return types by <see cref="KernelSignatureRule"/>).
@@ -22,7 +22,7 @@ internal sealed class HeapObjectTypeRule :
     public static readonly HeapObjectTypeRule Instance = new();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        ImmutableArray.Create(GSharpDiagnostics.UnsupportedSyntax);
+        ImmutableArray.Create(CuriusDiagnostics.UnsupportedSyntax);
 
     private HeapObjectTypeRule()
     {
@@ -32,14 +32,14 @@ internal sealed class HeapObjectTypeRule :
     {
         if (node.Keyword.IsKind(SyntaxKind.ObjectKeyword) && !IsLeftToOtherRules(node, context.SemanticModel))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.HeapObjectType);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.HeapObjectType);
         }
     }
 
     // var o = Source() where Source returns object: no keyword names the type
     public void Analyze(VariableDeclarationSyntax node, ref ValidationContext context)
     {
-        // A cast names its type (reported there), a creation is GSH0001
+        // A cast names its type (reported there), a creation is CURI0001
         if (node.Type.IsVar && GpuCodeConstraints.IsObject(context.SemanticModel.GetTypeSymbol(node.Type)) &&
             !node.Variables
                 .AsStackEnumerable()
@@ -47,7 +47,7 @@ internal sealed class HeapObjectTypeRule :
                     ImplicitObjectCreationExpressionSyntax or ArrayCreationExpressionSyntax or
                     ImplicitArrayCreationExpressionSyntax))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node.Type, GpuCodeConstraints.HeapObjectType);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node.Type, GpuCodeConstraints.HeapObjectType);
         }
     }
 
@@ -65,7 +65,7 @@ internal sealed class HeapObjectTypeRule :
             return;
         }
 
-        context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.HeapObjectType);
+        context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.HeapObjectType);
     }
 
     private static bool IsLeftToOtherRules(SyntaxNode type, SemanticModel model) =>
@@ -75,7 +75,7 @@ internal sealed class HeapObjectTypeRule :
          binary.Kind() is SyntaxKind.IsExpression or SyntaxKind.AsExpression) ||
         IsCreatedByInitializer(type, model);
 
-    // object o = new object() and object o = new int[3]: the creation is reported (GSH0001); the creation of a struct
+    // object o = new object() and object o = new int[3]: the creation is reported (CURI0001); the creation of a struct
     // is not, and the object that it is converted to is
     private static bool IsCreatedByInitializer(SyntaxNode type, SemanticModel model) =>
         type.Parent is VariableDeclarationSyntax { Variables: [{ Initializer.Value: var value }] } declaration &&

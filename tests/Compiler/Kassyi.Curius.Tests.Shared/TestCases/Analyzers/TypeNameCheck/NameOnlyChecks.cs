@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 internal static class TypeConstants
 {
@@ -9,7 +9,7 @@ internal static class TypeConstants
     public const string WarpType = "Warp";
     public const string SpanType = "Span";
     public const string ReadOnlySpanType = "ReadOnlySpan";
-    public const string CoreNamespace = "Kassyi.GSharp.Core";
+    public const string CoreNamespace = "Kassyi.Curius.Core";
 }
 
 internal static class KnownAttributes

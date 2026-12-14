@@ -7,16 +7,16 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Generators.NativeApiGeneratorTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Generators.NativeApiGeneratorTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 [Category(TestCategory.Compiler)]
 public class NativeApiModuleGeneratorTests
 {
-    private const string DriverApi = "global::Kassyi.GSharp.Runtime.Interop.CudaDriverApi";
-    private const string KernelLoader = "global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader";
-    private const string GpuBuffer = "global::Kassyi.GSharp.Runtime.GpuBuffer";
+    private const string DriverApi = "global::Kassyi.Curius.Runtime.Interop.CudaDriverApi";
+    private const string KernelLoader = "global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader";
+    private const string GpuBuffer = "global::Kassyi.Curius.Runtime.GpuBuffer";
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
@@ -106,18 +106,18 @@ public class NativeApiModuleGeneratorTests
         Assert.True(problems.Length == 0, string.Join(Environment.NewLine, problems));
         var source = Assert.Single(output.SyntaxTrees, t => t.FilePath.EndsWith("StagedKernels.NativeApi.g.cs"))
             .ToString();
-        Assert.Contains("double __gsharp_out_1 = default;", source);
-        Assert.Contains("__gsharp_d_1.CopyToHost(new global::System.Span<double>(ref __gsharp_out_1));", source);
-        Assert.Contains("result = __gsharp_out_1;", source);
+        Assert.Contains("double __curius_out_1 = default;", source);
+        Assert.Contains("__curius_d_1.CopyToHost(new global::System.Span<double>(ref __curius_out_1));", source);
+        Assert.Contains("result = __curius_out_1;", source);
         Assert.DoesNotContain("\nresult = default;", source);
-        Assert.Contains("__gsharp_d_0?.CopyToHost(new global::System.Span<int>(ref total));", source);
-        Assert.DoesNotContain("__gsharp_d_2.CopyToHost", source);
-        Assert.DoesNotContain("__gsharp_d_3.CopyToHost", source);
+        Assert.Contains("__curius_d_0?.CopyToHost(new global::System.Span<int>(ref total));", source);
+        Assert.DoesNotContain("__curius_d_2.CopyToHost", source);
+        Assert.DoesNotContain("__curius_d_3.CopyToHost", source);
         Assert.Contains(
-            "__gsharp_d_5?.CopyToHost(global::Kassyi.GSharp.Runtime.Aot.ModuleKernelArguments.Flatten<float>(grid));",
+            "__curius_d_5?.CopyToHost(global::Kassyi.Curius.Runtime.Aot.ModuleKernelArguments.Flatten<float>(grid));",
             source);
         Assert.Contains(
-            "__gsharp_d_6?.CopyToHost(global::Kassyi.GSharp.Runtime.Aot.ModuleKernelArguments.Flatten<int>(cube));",
+            "__curius_d_6?.CopyToHost(global::Kassyi.Curius.Runtime.Aot.ModuleKernelArguments.Flatten<int>(cube));",
             source);
         Assert.Contains("throw new global::System.ArgumentNullException(\"grid\");", source);
         Assert.DoesNotContain("ArgumentNullException(\"cube\")", source);
@@ -262,7 +262,7 @@ public class NativeApiModuleGeneratorTests
         var source = FindSource(result, "StreamKernels");
         Assert.Contains($"{DriverApi}.cuStreamSynchronize(stream)", source);
         Assert.DoesNotContain("cuCtxSynchronize", source);
-        Assert.Contains(", stream, __gsharp_kernel_params,", source);
+        Assert.Contains(", stream, __curius_kernel_params,", source);
     }
 
     [Fact]
@@ -334,12 +334,12 @@ public class NativeApiModuleGeneratorTests
 
         Assert.Empty(result.Diagnostics);
         var source = FindSource(result, "SharedKernels");
-        const string Prepare = "global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(" +
-            "__gsharp_hfunc, sharedMemBytes, \"SharedKernels.LaunchShared\");";
+        const string Prepare = "global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(" +
+            "__curius_hfunc, sharedMemBytes, \"SharedKernels.LaunchShared\");";
         var loadIndex = source.IndexOf(
-            $"global::System.IntPtr __gsharp_hfunc = {KernelLoader}.LoadAotKernel(", StringComparison.Ordinal);
+            $"global::System.IntPtr __curius_hfunc = {KernelLoader}.LoadAotKernel(", StringComparison.Ordinal);
         var prepareIndex = source.IndexOf(Prepare, StringComparison.Ordinal);
-        var allocationIndex = source.IndexOf($"using {GpuBuffer}<float> __gsharp_d_0 = new(", StringComparison.Ordinal);
+        var allocationIndex = source.IndexOf($"using {GpuBuffer}<float> __curius_d_0 = new(", StringComparison.Ordinal);
 
         Assert.NotEqual(-1, loadIndex);
         Assert.True(loadIndex < prepareIndex, "Prepare must follow the function lookup");
@@ -365,7 +365,7 @@ public class NativeApiModuleGeneratorTests
         Assert.Empty(result.Diagnostics);
         var source = FindSource(result, "NoSharedKernels");
         Assert.DoesNotContain("DynamicSharedMemoryOptIn", source);
-        Assert.Contains("0, global::System.IntPtr.Zero, __gsharp_kernel_params, global::System.IntPtr.Zero));", source);
+        Assert.Contains("0, global::System.IntPtr.Zero, __curius_kernel_params, global::System.IntPtr.Zero));", source);
     }
 
     // The module launcher checks its dimensions against the limits of every GPU (#799) before the context, the
@@ -391,11 +391,11 @@ public class NativeApiModuleGeneratorTests
 
         Assert.Empty(result.Diagnostics);
         var source = FindSource(result, "GridKernels");
-        const string Check = "global::Kassyi.GSharp.Runtime.LaunchLimits.CheckLaunch(" +
+        const string Check = "global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(" +
             "gridDimX, 1, 1, blockDimX, 1, blockDimZ, \"GridKernels.LaunchGrid\");";
         var checkIndex = source.IndexOf(Check, StringComparison.Ordinal);
         var scopeIndex = source.IndexOf(
-            $"using {KernelLoader}.CudaContextScope __gsharp_cuda_context_scope = new();",
+            $"using {KernelLoader}.CudaContextScope __curius_cuda_context_scope = new();",
             StringComparison.Ordinal);
 
         Assert.NotEqual(-1, checkIndex);

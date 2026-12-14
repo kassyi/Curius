@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
 namespace UnmarkedMethodCallLoweredTest

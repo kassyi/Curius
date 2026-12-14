@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Looks up the <c>Dispose</c> method that a C# <c>using</c> calls on a resource struct.

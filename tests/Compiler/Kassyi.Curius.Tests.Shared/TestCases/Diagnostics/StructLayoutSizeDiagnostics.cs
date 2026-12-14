@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace StructLayoutSizeDiagnosticsTest
 {
@@ -12,7 +12,7 @@ namespace StructLayoutSizeDiagnosticsTest
     [InlineArray(4)]
     public struct PlainInline { private int _element0; }
 
-    // GSH0078 at the sized inline array; the plain one reports nothing
+    // CURI0078 at the sized inline array; the plain one reports nothing
     public static partial class StructLayoutSizeKernels
     {
         [GpuKernel]

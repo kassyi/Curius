@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// Integer Sum / Max / Min over a vector: converts the elements to (N + 1)-word two's complement (offset binary for
@@ -230,7 +230,7 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
 
     // Runs the passes over the accumulator buffers; returns the buffer that holds the reduced accumulator (the converted
     // elements themselves when there is no pass, which the finalize kernel does not read for a count of 0)
-    private GSharpArrayProxy RunPasses(
+    private CuriusArrayProxy RunPasses(
         GpuWorkspace workspace,
         GpuBigIntVectorKernels.AotContexts.ElementCount countContext,
         uint blockDimX)
@@ -259,7 +259,7 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
     // Writes the magnitude into the destination and the sign, the overflow and the count into the header
     private void LaunchFinalize(
         GpuWorkspace workspace,
-        GSharpArrayProxy reduced,
+        CuriusArrayProxy reduced,
         GpuBigIntVectorKernels.AotContexts.ElementCount countContext,
         GpuBigUInt destination,
         GpuBigUInt header,

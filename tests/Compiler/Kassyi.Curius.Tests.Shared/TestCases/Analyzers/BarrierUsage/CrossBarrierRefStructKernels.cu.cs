@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class CrossBarrierRefStructKernels
 {
@@ -12,7 +12,7 @@ public static partial class CrossBarrierRefStructKernels
         Span<int> localSpan = new Span<int>(buffer, 10);
         localSpan[0] = 1;
 
-        // GSH0039: Span crosses barrier and is used afterwards
+        // CURI0039: Span crosses barrier and is used afterwards
         Gpu.SyncThreads();
 
         localSpan[1] = 2;
@@ -25,7 +25,7 @@ public static partial class CrossBarrierRefStructKernels
         ref int first = ref buffer[0];
         first = 10;
 
-        // GSH0039: ref local crosses barrier and is used afterwards
+        // CURI0039: ref local crosses barrier and is used afterwards
         Gpu.SyncThreads();
 
         first = 20;

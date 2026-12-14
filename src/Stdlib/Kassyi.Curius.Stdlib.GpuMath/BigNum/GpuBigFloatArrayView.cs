@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// A borrowed view of a contiguous range of elements of a <see cref="GpuBigFloatArray"/>: views of the significands,

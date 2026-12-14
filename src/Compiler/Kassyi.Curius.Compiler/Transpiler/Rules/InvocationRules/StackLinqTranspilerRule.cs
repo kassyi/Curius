@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
 /// <summary>
 /// Transpiles Kassyi.ZeroAlloc.Linq method invocations into their corresponding C++ Prelude equivalents.
@@ -17,18 +17,18 @@ public sealed class StackLinqTranspilerRule : IInvocationTranspilerRule
         // The indexed overloads map to WhereAt / SelectAt / CountAt / TakeWhileAt / SkipWhileAt
         var methodName = StackLinqHelper.IsIndexedOverload(symbol) ? symbol.Name + "At" : symbol.Name;
 
-        // [WHY] An operator without a function in StackLinq.cuh would fail the C++ build without a G# diagnostic; the
+        // [WHY] An operator without a function in StackLinq.cuh would fail the C++ build without a Curius diagnostic; the
         // host-only operators are reported once, by ProhibitedApiRule
         if (!IsDefinedOnDevice(methodName) && !StackLinqHelper.IsHostOnly(symbol))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node,
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node,
                 $"{methodName} (a StackLinq operator that GPU code does not implement)");
             return true;
         }
 
         if (StackLinqHelper.TryGetUnsupportedElementType(symbol, out var elementFailure))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, elementFailure);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, elementFailure);
             return true;
         }
 
@@ -227,7 +227,7 @@ public sealed class StackLinqTranspilerRule : IInvocationTranspilerRule
         context.Emitter.Writer.Append(methodName);
     }
 
-    // The source of the call (the receiver when argument is null): __gsharp_source_argument(<source>, <site>) when
+    // The source of the call (the receiver when argument is null): __curius_source_argument(<source>, <site>) when
     // AsStackEnumerable starts from an array that needs the check, else <source>
     private static void AppendQuerySource(
         string methodName,
@@ -244,7 +244,7 @@ public sealed class StackLinqTranspilerRule : IInvocationTranspilerRule
         }
 
         var writer = context.Emitter.Writer;
-        writer.Append(GSharpInternalNames.Prelude.SourceArgument);
+        writer.Append(CuriusInternalNames.Prelude.SourceArgument);
         using (writer.Parentheses())
         {
             AppendSpan(source, argument, parameter, in sequence, ref context);
@@ -260,8 +260,8 @@ public sealed class StackLinqTranspilerRule : IInvocationTranspilerRule
         ref TranspileContext context) =>
         AppendSpan(stageArg.Expression, stageArg, parameter, in sequence, ref context);
 
-    // <operand>, or __gsharp_stackalloc_span(<operand>) for a stack array local, which a template parameter that
-    // deduces GSharpArray<T> does not take as it is. The operand is the receiver of the call when argument is null
+    // <operand>, or __curius_stackalloc_span(<operand>) for a stack array local, which a template parameter that
+    // deduces CuriusArray<T> does not take as it is. The operand is the receiver of the call when argument is null
     private static void AppendSpan(
         ExpressionSyntax operand,
         ArgumentSyntax? argument,
@@ -275,7 +275,7 @@ public sealed class StackLinqTranspilerRule : IInvocationTranspilerRule
             return;
         }
 
-        context.Emitter.Writer.Append(GSharpInternalNames.Prelude.StackAllocSpan);
+        context.Emitter.Writer.Append(CuriusInternalNames.Prelude.StackAllocSpan);
         using (context.Emitter.Writer.Parentheses())
         {
             AppendOperand(operand, argument, parameter, in sequence, ref context);

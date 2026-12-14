@@ -1,7 +1,7 @@
 #nullable enable
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace Native;
 
@@ -20,7 +20,7 @@ public struct Shuffled
     public long Value;
 }
 
-// An array field becomes a GSharpArrayProxy in the CPU C++: passed through its native shadow struct
+// An array field becomes a CuriusArrayProxy in the CPU C++: passed through its native shadow struct
 public struct Holder
 {
     public int[] Values;

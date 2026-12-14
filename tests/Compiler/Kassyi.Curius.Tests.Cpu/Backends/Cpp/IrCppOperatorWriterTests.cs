@@ -1,16 +1,16 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Backends.Cpp.Support;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Building;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Naming;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp.Support;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Building;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Naming;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The C++ writer of the operators, the conditional, the conversions and the variables passed by reference on its own:
@@ -43,7 +43,7 @@ public class IrCppOperatorWriterTests
 
         // No comma is followed by a space; the device function has no table, so the site is a string with the place
         var site = $"\"{DivisorCheck.Message} at {SourcePlace.Unknown}\"";
-        Assert.Equal($"{GSharpInternalNames.IntegerSemantics.DivideInt32}({scene.Name("a")},{scene.Name("b")},{site})",
+        Assert.Equal($"{CuriusInternalNames.IntegerSemantics.DivideInt32}({scene.Name("a")},{scene.Name("b")},{site})",
             scene.Spell(scene.First<IrBinary>()));
     }
 
@@ -68,7 +68,7 @@ public class IrCppOperatorWriterTests
         // 33 & 31 is 1
         Assert.Equal($"{unsigned.Name("u")}<<1", unsigned.Spell(unsigned.First<IrBinary>()));
         // A signed shift left is a call of the Prelude, which masks the count itself
-        Assert.Equal($"{GSharpInternalNames.IntegerSemantics.ShiftLeftInt32}({signed.Name("x")},33)",
+        Assert.Equal($"{CuriusInternalNames.IntegerSemantics.ShiftLeftInt32}({signed.Name("x")},33)",
             signed.Spell(signed.First<IrBinary>()));
     }
 
@@ -99,7 +99,7 @@ public class IrCppOperatorWriterTests
     {
         var scene = Scene("Negate");
 
-        var helper = GSharpInternalNames.IntegerSemantics.NegateInt32;
+        var helper = CuriusInternalNames.IntegerSemantics.NegateInt32;
         Assert.Equal($"{helper}({scene.Name("x")})", scene.Spell(scene.First<IrUnary>()));
     }
 
@@ -240,7 +240,7 @@ public class IrCppOperatorWriterTests
         var small = narrow.First<IrConversion>(IsFloatToInteger);
         Assert.False(wide.Decided.NeedsCast);
         Assert.True(small.Decided.NeedsCast);
-        var helper = GSharpInternalNames.IntegerSemantics.ConvertToInt32;
+        var helper = CuriusInternalNames.IntegerSemantics.ConvertToInt32;
         Assert.Equal($"{helper}({integer.Name("f")})", integer.Spell(wide));
         Assert.Equal($"(Byte){helper}({narrow.Name("f")})", narrow.Spell(small));
     }
@@ -280,7 +280,7 @@ public class IrCppOperatorWriterTests
     public void Write_KernelInParameter_IsNotSupported()
     {
         var compilation = RoslynTestUtility.CreateCompilation(
-            "using Kassyi.GSharp.Core;\n" +
+            "using Kassyi.Curius.Core;\n" +
             "public static class KernelInput\n" +
             "{\n" +
             "    [GpuKernel]\n" +
@@ -323,7 +323,7 @@ public class IrCppOperatorWriterTests
         var unsignedConstant = Scene("UnsignedShiftUIntConstant");
 
         // A signed >>> is the call of the Prelude; an unsigned one is the plain shift, with the count masked
-        var helper = GSharpInternalNames.IntegerSemantics.UnsignedShiftRightInt32;
+        var helper = CuriusInternalNames.IntegerSemantics.UnsignedShiftRightInt32;
         Assert.Equal($"{helper}({signed.Name("x")},{signed.Name("y")})", signed.Spell(signed.First<IrBinary>()));
         Assert.Equal($"{helper}({signedConstant.Name("x")},3)", signedConstant.Spell(signedConstant.First<IrBinary>()));
         Assert.Equal($"{unsigned.Name("u")}>>({unsigned.Name("y")}&31)", unsigned.Spell(unsigned.First<IrBinary>()));

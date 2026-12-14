@@ -1,10 +1,10 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Extensions;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>Which types <see cref="SymbolExtensions.IsSpanOrReadOnlySpan"/> takes for the BCL span types.</summary>
 [Category(TestCategory.Compiler)]

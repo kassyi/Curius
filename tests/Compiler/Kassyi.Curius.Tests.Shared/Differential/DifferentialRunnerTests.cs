@@ -5,12 +5,12 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.DifferentialHarnessFakes;
+using static Kassyi.Curius.Tests.Shared.Differential.DifferentialHarnessFakes;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Tests of <see cref="DifferentialRunner"/>: a case run on each path and compared with its oracle or reference model,
@@ -331,7 +331,7 @@ public partial class DifferentialRunnerTests
             Shape = LaunchShape.ForRows(4, blockX: 4),
             Inputs = static (_, rows) => new DiffBuffers().Out<int>("data", rows, OutputPolicy.Exact),
             Launch = static (_, _) => throw new InvalidOperationException("no path may run after the oracle fails"),
-            Oracle = static (b, s) => Kassyi.GSharp.Tests.Shared.Runtime.CSharpExecutionKernels.LaunchBarrierKernel(
+            Oracle = static (b, s) => Kassyi.Curius.Tests.Shared.Runtime.CSharpExecutionKernels.LaunchBarrierKernel(
                 b.Get<int>("data"),
                 gridDimX: s.GridX,
                 blockDimX: s.BlockX
@@ -385,7 +385,7 @@ public partial class DifferentialRunnerTests
         // with the oracle twice and miss every native divergence: the runner stops before any launch instead
         // mutant: DiffPaths.cs EnsureNativeLibrary `if (!CpuKernelLoader.ShouldUseManagedExecution(dllPath))` -> `if (CpuKernelLoader.ShouldUseManagedExecution(dllPath))`
         // mutant: DifferentialRunner.cs Evaluate `path.Preflight?.Invoke();` removed
-        string missing = Path.Combine(AppContext.BaseDirectory, "Kassyi.GSharp.Kernels_HarnessTests_Missing_x64.dll");
+        string missing = Path.Combine(AppContext.BaseDirectory, "Kassyi.Curius.Kernels_HarnessTests_Missing_x64.dll");
         var fake = FakeCase(DiffPath.Native, static _ => throw new InvalidOperationException("no launch may run"));
 
         var ex = Assert.Throws<DifferentialHarnessException>(
@@ -406,7 +406,7 @@ public partial class DifferentialRunnerTests
         // (seed 0: the boundary cross product, 441 rows in 7 blocks of 64)
         // mutant: DifferentialRunnerTests.cs s_uint32Add Launch `gridDimX: s.GridX` -> `gridDimX: s.GridX - 1` (the last 57 rows stay 0)
         // On Tests.Cpu the native path's preflight finds the real library (the name the launcher loads)
-        // mutant: DiffPaths.cs NativeLibraryPath `Kassyi.GSharp.Kernels_` -> `Kassyi.GSharp.Kernel_` (native library not found)
+        // mutant: DiffPaths.cs NativeLibraryPath `Kassyi.Curius.Kernels_` -> `Kassyi.Curius.Kernel_` (native library not found)
         Assert.NotEmpty(DiffPaths.Available);
         DifferentialRunner.Run(s_uint32Add);
     }

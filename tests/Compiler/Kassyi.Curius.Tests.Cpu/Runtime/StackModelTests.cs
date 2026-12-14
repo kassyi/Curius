@@ -1,16 +1,16 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Runtime)]
 public class StackModelTests
 {
-#if GSHARP_MANAGED_STACK
+#if CURIUS_MANAGED_STACK
     private const bool BuiltWithStackModel = true;
 #else
     private const bool BuiltWithStackModel = false;

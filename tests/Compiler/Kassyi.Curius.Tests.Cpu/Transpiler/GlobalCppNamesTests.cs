@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Naming;
+using Kassyi.Curius.Naming;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>Verifies that the C++ names of types and device functions derive injectively from their symbols.</summary>
 [Category(TestCategory.Compiler)]
@@ -12,7 +12,7 @@ public class GlobalCppNamesTests
     [Scenario(TestScenario.HappyPath)]
     public void GetKernelName_ContainingType_QualifiesWithContainingType()
     {
-        Assert.Equal("__gsharp_k_Functions__K__Single", GlobalCppNames.GetKernelName(GetMethods("Functions.K", "Single")[0]));
+        Assert.Equal("__curius_k_Functions__K__Single", GlobalCppNames.GetKernelName(GetMethods("Functions.K", "Single")[0]));
     }
 
     // Kernel entry points used to be {Type}_{Method}, so Entry_Host.RunKernel and Entry.Host_RunKernel shared one name.
@@ -31,16 +31,16 @@ public class GlobalCppNamesTests
     {
         var overloads = GetMethods("Functions.K", "Run");
 
-        Assert.Equal("__gsharp_k_Functions__K__Run_o0", GlobalCppNames.GetKernelName(overloads[0]));
-        Assert.Equal("__gsharp_k_Functions__K__Run_o1", GlobalCppNames.GetKernelName(overloads[1]));
+        Assert.Equal("__curius_k_Functions__K__Run_o0", GlobalCppNames.GetKernelName(overloads[0]));
+        Assert.Equal("__curius_k_Functions__K__Run_o1", GlobalCppNames.GetKernelName(overloads[1]));
     }
 
     // The CPU export, the per-thread context and the managed state machine share the body of the entry point name.
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("__gsharp_launch_", "__gsharp_launch_Functions__K__Run_o1")]
-    [InlineData("__gsharp_context_", "__gsharp_context_Functions__K__Run_o1")]
-    [InlineData("__gsharp_statemachine_", "__gsharp_statemachine_Functions__K__Run_o1")]
+    [InlineData("__curius_launch_", "__curius_launch_Functions__K__Run_o1")]
+    [InlineData("__curius_context_", "__curius_context_Functions__K__Run_o1")]
+    [InlineData("__curius_statemachine_", "__curius_statemachine_Functions__K__Run_o1")]
     public void GetKernelDerivedName_EntryPointBody_UsesEntryPointBody(string prefix, string expected)
     {
         Assert.Equal(expected, GlobalCppNames.GetKernelDerivedName(prefix, GetMethods("Functions.K", "Run")[1]));
@@ -50,7 +50,7 @@ public class GlobalCppNamesTests
     [Scenario(TestScenario.HappyPath)]
     public void GetFunctionName_ContainingType_QualifiesWithContainingType()
     {
-        Assert.Equal("__gsharp_fn_Functions__A__Foo", GlobalCppNames.GetFunctionName(GetMethods("Functions.A", "Foo")[0]));
+        Assert.Equal("__curius_fn_Functions__A__Foo", GlobalCppNames.GetFunctionName(GetMethods("Functions.A", "Foo")[0]));
     }
 
     // The #402 report: A.Foo(int) and B.Foo(long) formed one C++ overload set, so B.Foo(intArg) called A.Foo.
@@ -69,9 +69,9 @@ public class GlobalCppNamesTests
     {
         var overloads = GetMethods("Functions.B", "Pick");
 
-        Assert.Equal("__gsharp_fn_Functions__B__Pick_o0", GlobalCppNames.GetFunctionName(overloads[0]));
-        Assert.Equal("__gsharp_fn_Functions__B__Pick_o1", GlobalCppNames.GetFunctionName(overloads[1]));
-        Assert.Equal("__gsharp_fn_Functions__B__Pick_o2", GlobalCppNames.GetFunctionName(overloads[2]));
+        Assert.Equal("__curius_fn_Functions__B__Pick_o0", GlobalCppNames.GetFunctionName(overloads[0]));
+        Assert.Equal("__curius_fn_Functions__B__Pick_o1", GlobalCppNames.GetFunctionName(overloads[1]));
+        Assert.Equal("__curius_fn_Functions__B__Pick_o2", GlobalCppNames.GetFunctionName(overloads[2]));
     }
 
     [Fact]
@@ -81,8 +81,8 @@ public class GlobalCppNamesTests
         var overloads = GetMethods("Functions.StaticAndInstanceOverload", "M");
 
         Assert.Equal(2, overloads.Length);
-        Assert.Equal("__gsharp_fn_Functions__StaticAndInstanceOverload__M_o0", GlobalCppNames.GetFunctionName(overloads[0]));
-        Assert.Equal("__gsharp_fn_Functions__StaticAndInstanceOverload__M_o1", GlobalCppNames.GetFunctionName(overloads[1]));
+        Assert.Equal("__curius_fn_Functions__StaticAndInstanceOverload__M_o0", GlobalCppNames.GetFunctionName(overloads[0]));
+        Assert.Equal("__curius_fn_Functions__StaticAndInstanceOverload__M_o1", GlobalCppNames.GetFunctionName(overloads[1]));
     }
 
     [Fact]
@@ -91,15 +91,15 @@ public class GlobalCppNamesTests
     {
         var name = GlobalCppNames.GetFunctionName(GetMethods("Functions.B", "Pick")[1]);
 
-        Assert.True(GSharpNameEncoding.TryDecode(name, out var display));
+        Assert.True(CuriusNameEncoding.TryDecode(name, out var display));
         Assert.Equal("Functions.B.Pick#1", display);
     }
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("Repro.Plain", "__gsharp_ty_Repro__Plain")]
-    [InlineData("GlobalType", "__gsharp_ty_GlobalType")]
-    [InlineData("Repro.A+B+C", "__gsharp_ty_Repro__A__B__C")]
+    [InlineData("Repro.Plain", "__curius_ty_Repro__Plain")]
+    [InlineData("GlobalType", "__curius_ty_GlobalType")]
+    [InlineData("Repro.A+B+C", "__curius_ty_Repro__A__B__C")]
     public void GetTypeName_NestedType_JoinsNamespacesAndContainingTypes(string metadataName, string expected)
     {
         Assert.Equal(expected, GlobalCppNames.GetTypeName(GetType(metadataName)));
@@ -120,9 +120,9 @@ public class GlobalCppNamesTests
     [Scenario(TestScenario.Boundary)]
     public void GetTypeName_GenericDefinition_CarriesArity()
     {
-        Assert.Equal("__gsharp_ty_Repro__Generic_a1", GlobalCppNames.GetTypeName(GetType("Repro.Generic`1")));
-        Assert.Equal("__gsharp_ty_Repro__Generic_a2", GlobalCppNames.GetTypeName(GetType("Repro.Generic`2")));
-        Assert.Equal("__gsharp_ty_Repro__Outer_a1__Inner_a1",
+        Assert.Equal("__curius_ty_Repro__Generic_a1", GlobalCppNames.GetTypeName(GetType("Repro.Generic`1")));
+        Assert.Equal("__curius_ty_Repro__Generic_a2", GlobalCppNames.GetTypeName(GetType("Repro.Generic`2")));
+        Assert.Equal("__curius_ty_Repro__Outer_a1__Inner_a1",
             GlobalCppNames.GetTypeName(GetType("Repro.Outer`1+Inner`1")));
     }
 
@@ -140,14 +140,14 @@ public class GlobalCppNamesTests
         var floatName = GlobalCppNames.GetTypeName(floatType);
         var nestedName = GlobalCppNames.GetTypeName(nestedType);
 
-        Assert.Equal("__gsharp_ty_Repro__Generic_g1_bSystem__Int32_e", intName);
-        Assert.Equal("__gsharp_ty_Repro__Generic_g1_bSystem__Single_e", floatName);
-        Assert.Equal("__gsharp_ty_Repro__Generic_g1_bRepro__Generic_g1_bSystem__Int32_e_e", nestedName);
+        Assert.Equal("__curius_ty_Repro__Generic_g1_bSystem__Int32_e", intName);
+        Assert.Equal("__curius_ty_Repro__Generic_g1_bSystem__Single_e", floatName);
+        Assert.Equal("__curius_ty_Repro__Generic_g1_bRepro__Generic_g1_bSystem__Int32_e_e", nestedName);
         Assert.NotEqual(GlobalCppNames.GetTypeName(definition), intName);
         Assert.NotEqual(intName, floatName);
-        Assert.True(GSharpNameEncoding.TryDecode(intName, out var intDisplay));
+        Assert.True(CuriusNameEncoding.TryDecode(intName, out var intDisplay));
         Assert.Equal("Repro.Generic<System.Int32>", intDisplay);
-        Assert.True(GSharpNameEncoding.TryDecode(nestedName, out var nestedDisplay));
+        Assert.True(CuriusNameEncoding.TryDecode(nestedName, out var nestedDisplay));
         Assert.Equal("Repro.Generic<Repro.Generic<System.Int32>>", nestedDisplay);
     }
 
@@ -157,7 +157,7 @@ public class GlobalCppNamesTests
     {
         var name = GlobalCppNames.GetTypeName(GetType("Repro.A+B+B_C"));
 
-        Assert.True(GSharpNameEncoding.TryDecode(name, out var display));
+        Assert.True(CuriusNameEncoding.TryDecode(name, out var display));
         Assert.Equal("Repro.A.B.B_C", display);
     }
 
@@ -167,23 +167,23 @@ public class GlobalCppNamesTests
     {
         var parameter = GetType("Repro.Generic`2").TypeParameters[1];
 
-        Assert.Equal("__gsharp_tp_U", GlobalCppNames.GetTypeParameterName(parameter));
+        Assert.Equal("__curius_tp_U", GlobalCppNames.GetTypeParameterName(parameter));
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Shorten_ShortName_ReturnsUnchanged()
     {
-        var name = GSharpNameEncoding.TypePrefix + new string('a', GlobalCppNames.ShortenThreshold - GSharpNameEncoding.TypePrefix.Length);
+        var name = CuriusNameEncoding.TypePrefix + new string('a', GlobalCppNames.ShortenThreshold - CuriusNameEncoding.TypePrefix.Length);
 
-        Assert.Equal(name, GlobalCppNames.Shorten(GSharpNameEncoding.TypePrefix, name[GSharpNameEncoding.TypePrefix.Length..]));
+        Assert.Equal(name, GlobalCppNames.Shorten(CuriusNameEncoding.TypePrefix, name[CuriusNameEncoding.TypePrefix.Length..]));
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Shorten_LongName_IsBoundedDeterministicAndDistinct()
     {
-        var prefix = GSharpNameEncoding.KernelPrefix;
+        var prefix = CuriusNameEncoding.KernelPrefix;
         var first = GlobalCppNames.Shorten(prefix, new string('a', 400) + "X");
         var second = GlobalCppNames.Shorten(prefix, new string('a', 400) + "Y");
 
@@ -198,7 +198,7 @@ public class GlobalCppNamesTests
     [Scenario(TestScenario.Boundary)]
     public void Shorten_HeadEndingWithUnderscore_TrimsBeforeMarker()
     {
-        var prefix = GSharpNameEncoding.TypePrefix;
+        var prefix = CuriusNameEncoding.TypePrefix;
         var headLength = GlobalCppNames.ShortenThreshold - prefix.Length - "_h".Length - 10;
         var body = new string('a', headLength - 1) + "_" + new string('b', 50);
 
@@ -218,9 +218,9 @@ public class GlobalCppNamesTests
             ("src/c/Public.cs", "namespace F { public struct Local { } }"));
         var names = GetTypeNamesByFile(compilation, "Local");
 
-        Assert.Equal("__gsharp_ty_F__Local_f0", names["src/a/First.cs"]);
-        Assert.Equal("__gsharp_ty_F__Local_f1", names["src/b/Second.cs"]);
-        Assert.Equal("__gsharp_ty_F__Local", names["src/c/Public.cs"]);
+        Assert.Equal("__curius_ty_F__Local_f0", names["src/a/First.cs"]);
+        Assert.Equal("__curius_ty_F__Local_f1", names["src/b/Second.cs"]);
+        Assert.Equal("__curius_ty_F__Local", names["src/c/Public.cs"]);
     }
 
     [Fact]
@@ -232,8 +232,8 @@ public class GlobalCppNamesTests
             ("b.cs", "namespace F { file struct Outer { public struct Inner { } } }"));
         var names = GetTypeNamesByFile(compilation, "Inner");
 
-        Assert.Equal("__gsharp_ty_F__Outer_f0__Inner", names["a.cs"]);
-        Assert.Equal("__gsharp_ty_F__Outer_f1__Inner", names["b.cs"]);
+        Assert.Equal("__curius_ty_F__Outer_f0__Inner", names["a.cs"]);
+        Assert.Equal("__curius_ty_F__Outer_f1__Inner", names["b.cs"]);
     }
 
     private static Dictionary<string, string> GetTypeNamesByFile(CSharpCompilation compilation, string typeName)

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // The bound of every node is computed when the node is built, from the bounds its operands computed when they were
 // built: reading it never walks the tree, however deep a loop made it.

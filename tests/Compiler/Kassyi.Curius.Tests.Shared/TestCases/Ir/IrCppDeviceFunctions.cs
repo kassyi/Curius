@@ -1,7 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace IrCppCases;
 
@@ -98,7 +98,7 @@ public static partial class IrCppDeviceFunctions
     [GpuDeviceFunction] public static int RefParameterRead(ref int r, int x) { int t = r + x; int w = r; return t + w; }
     [GpuDeviceFunction] public static void WhileCondition(int n, bool flag) { while (n > 3 && flag) { } }
 
-    // A recursive device function that reaches a barrier (GSH0061) is a plain device function of the emission plan,
+    // A recursive device function that reaches a barrier (CURI0061) is a plain device function of the emission plan,
     // since a frame of no static size cannot be a state machine; its barrier keeps it off the IR route
     [GpuDeviceFunction]
     public static void RecursiveBarrier(int depth)

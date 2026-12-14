@@ -1,8 +1,8 @@
 #nullable enable
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public partial struct DiffInstanceCounter
 {
@@ -989,7 +989,7 @@ public static partial class InstanceDeviceFunctionKernels
         r[o + 3] = inTrueCombined;
     }
 
-    // Parenthesized ((this)) field receivers in constructor and method emit direct address without __gsharp_temp_address
+    // Parenthesized ((this)) field receivers in constructor and method emit direct address without __curius_temp_address
     [GpuKernel]
     public static void ParenthesizedThisFieldKernel(int[] data, int[] r)
     {

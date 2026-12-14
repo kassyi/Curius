@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Kernels that read <see cref="Warp.ActiveMask"/> after thread-dependent branches, loops and early exits, from device
@@ -4215,7 +4215,7 @@ public static partial class WarpActiveMaskDifferentialKernels
         int p = -1;
     L1:
         p++;
-        result[t + 32 * p] = Kassyi.GSharp.Tests.DeviceLibrary.LibActiveMask.MaskOfCaller();
+        result[t + 32 * p] = Kassyi.Curius.Tests.DeviceLibrary.LibActiveMask.MaskOfCaller();
         for (int i = 0; i < 2; i++)
         {
             if (p < 1 && (t & 3) == i + 1)
@@ -4223,10 +4223,10 @@ public static partial class WarpActiveMaskDifferentialKernels
                 goto L1;
             }
 
-            result[t + 32 * (2 + 2 * p + i)] = Kassyi.GSharp.Tests.DeviceLibrary.LibActiveMask.MaskOfCaller();
+            result[t + 32 * (2 + 2 * p + i)] = Kassyi.Curius.Tests.DeviceLibrary.LibActiveMask.MaskOfCaller();
         }
 
-        result[t + 192] = Kassyi.GSharp.Tests.DeviceLibrary.LibActiveMask.MaskOfCaller();
+        result[t + 192] = Kassyi.Curius.Tests.DeviceLibrary.LibActiveMask.MaskOfCaller();
         result[t + 224] = (uint)p;
     }
 
@@ -4288,7 +4288,7 @@ public static partial class WarpActiveMaskDifferentialKernels
         int p = -1;
     L1:
         p++;
-        result[t + 32 * p] = Kassyi.GSharp.Tests.DeviceLibrary.LibActiveMask.MaskThroughLibrary();
+        result[t + 32 * p] = Kassyi.Curius.Tests.DeviceLibrary.LibActiveMask.MaskThroughLibrary();
         for (int i = 0; i < 2; i++)
         {
             if (p < 1 && (t & 3) == i + 1)
@@ -4296,10 +4296,10 @@ public static partial class WarpActiveMaskDifferentialKernels
                 goto L1;
             }
 
-            result[t + 32 * (2 + 2 * p + i)] = Kassyi.GSharp.Tests.DeviceLibrary.LibActiveMask.MaskThroughLibrary();
+            result[t + 32 * (2 + 2 * p + i)] = Kassyi.Curius.Tests.DeviceLibrary.LibActiveMask.MaskThroughLibrary();
         }
 
-        result[t + 192] = Kassyi.GSharp.Tests.DeviceLibrary.LibActiveMask.MaskThroughLibrary();
+        result[t + 192] = Kassyi.Curius.Tests.DeviceLibrary.LibActiveMask.MaskThroughLibrary();
         result[t + 224] = (uint)p;
     }
 }

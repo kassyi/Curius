@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// The signed form <c>|x| = min(x, N - x)</c> of residues modulo <c>N</c>, in which a Pietrzak proof states and

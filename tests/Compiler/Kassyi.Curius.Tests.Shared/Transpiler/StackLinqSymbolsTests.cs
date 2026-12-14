@@ -1,10 +1,10 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Semantics;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>Which symbols <see cref="StackLinqSymbols"/> takes for the StackLinq library.</summary>
 [Category(TestCategory.Compiler)]

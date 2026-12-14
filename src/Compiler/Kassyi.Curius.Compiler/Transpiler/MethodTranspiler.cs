@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler.Frames;
+using Kassyi.Curius.Compiler.Transpiler.Frames;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Provides high-level compilation services to transpile C# method and GPU kernel declarations into CUDA C++ source definitions or forward declarations.
@@ -28,7 +28,7 @@ public static class MethodTranspiler
     /// <see langword="false"/> to emit a kernel entry point (<c>extern "C" __global__</c>).
     /// </param>
     /// <param name="dialect">
-    /// The target language dialect to use for code generation. If <see langword="null"/>, defaults to <see cref="GSharpCudaDialect"/>.
+    /// The target language dialect to use for code generation. If <see langword="null"/>, defaults to <see cref="CuriusCudaDialect"/>.
     /// </param>
     /// <param name="requiredIncludes">
     /// When this method returns, contains the set of header include directives required by the emitted code.
@@ -176,7 +176,7 @@ public static class MethodTranspiler
         {
             var location = plan.Declaration.Identifier.GetLocation();
             iteratorContext.Reporter.Fail(
-                GSharpDiagnostics.MethodTooComplexToCompile,
+                CuriusDiagnostics.MethodTooComplexToCompile,
                 location,
                 plan.Declaration.Identifier.ValueText);
         }
@@ -190,8 +190,8 @@ public static class MethodTranspiler
         if (lowered != null && plan.Symbol is { } loweredSymbol)
         {
             var prefix = isSuspendingDevice
-                ? GSharpInternalNames.SuspendingCall.FrameTypePrefix
-                : GSharpInternalNames.Kernel.ContextPrefix;
+                ? CuriusInternalNames.SuspendingCall.FrameTypePrefix
+                : CuriusInternalNames.Kernel.ContextPrefix;
             var frameName = GlobalCppNames.GetKernelDerivedName(prefix, loweredSymbol);
             WriteContextStruct(frameName, frame ?? throw MissingFrame(), in plan, isSuspendingDevice, ref context);
         }
@@ -352,7 +352,7 @@ public static class MethodTranspiler
         if (plan.IsSuspendingOn(dialect) && plan.Symbol is { } methodSymbol)
         {
             // The frame is defined with the body; the declaration only needs its name
-            var frameName = GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.SuspendingCall.FrameTypePrefix,
+            var frameName = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.SuspendingCall.FrameTypePrefix,
                 methodSymbol);
             context.Emitter.Writer.AppendLine($"struct {frameName};");
             MethodSignatureTranspiler.WriteSuspendingDeviceSignature(plan.Declaration, methodSymbol, [], ref context);
@@ -410,7 +410,7 @@ public static class MethodTranspiler
     {
         using (context.Emitter.Writer.Scope($"struct {contextName} {{", "};"))
         {
-            context.Emitter.Writer.AppendLine($"int {GSharpInternalNames.StateMachine.State} = 0;");
+            context.Emitter.Writer.AppendLine($"int {CuriusInternalNames.StateMachine.State} = 0;");
             if (!isFrame)
             {
                 WriteThreadStateFields(contextName, in plan, ref context);
@@ -419,7 +419,7 @@ public static class MethodTranspiler
             if (frame.WarpSiteCount > 0)
             {
                 context.Emitter.Writer.AppendLine(
-                    $"uint32_t {GSharpInternalNames.StateMachine.WarpVisits}[{frame.WarpSiteCount}] = {{}};");
+                    $"uint32_t {CuriusInternalNames.StateMachine.WarpVisits}[{frame.WarpSiteCount}] = {{}};");
             }
 
             foreach (var parameter in frame.CopiedParameters)
@@ -439,7 +439,7 @@ public static class MethodTranspiler
             {
                 var callee = frame.CallFrameCallees[i];
                 context.Emitter.Writer.AppendLine(
-                    $"{GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.SuspendingCall.FrameTypePrefix, callee)} {GSharpInternalNames.SuspendingCall.CallFramePrefix}{i};");
+                    $"{GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.SuspendingCall.FrameTypePrefix, callee)} {CuriusInternalNames.SuspendingCall.CallFramePrefix}{i};");
             }
         }
 
@@ -451,40 +451,40 @@ public static class MethodTranspiler
     private static void WriteThreadStateFields(string contextName, in MethodEmissionPlan plan,
         ref TranspileContext context)
     {
-        context.Emitter.Writer.AppendLine($"{contextName}* {GSharpInternalNames.StateMachine.AllContexts} = nullptr;");
+        context.Emitter.Writer.AppendLine($"{contextName}* {CuriusInternalNames.StateMachine.AllContexts} = nullptr;");
         if (plan.Symbol is { } kernel &&
             SuspensionAnalysis.ReachesWarpShuffle(kernel, context.Query.SemanticModel.Compilation))
         {
             // Two slots alternate, so the value a slower lane of the group still reads is never overwritten
             context.Emitter.Writer.AppendLine(
-                $"{GSharpInternalNames.StateMachine.WarpRecordType} {GSharpInternalNames.StateMachine.WarpRecords}[2] = {{}};");
-            context.Emitter.Writer.AppendLine($"uint32_t {GSharpInternalNames.StateMachine.WarpRecordNext} = 0;");
-            context.Emitter.Writer.AppendLine($"uint32_t {GSharpInternalNames.StateMachine.WarpRound} = 0;");
-            context.Emitter.Writer.AppendLine($"bool {GSharpInternalNames.StateMachine.WarpWaiting} = false;");
+                $"{CuriusInternalNames.StateMachine.WarpRecordType} {CuriusInternalNames.StateMachine.WarpRecords}[2] = {{}};");
+            context.Emitter.Writer.AppendLine($"uint32_t {CuriusInternalNames.StateMachine.WarpRecordNext} = 0;");
+            context.Emitter.Writer.AppendLine($"uint32_t {CuriusInternalNames.StateMachine.WarpRound} = 0;");
+            context.Emitter.Writer.AppendLine($"bool {CuriusInternalNames.StateMachine.WarpWaiting} = false;");
             if (SuspensionAnalysis.ReachesActiveMask(kernel, context.Query.SemanticModel.Compilation))
             {
                 WriteReconvergenceFields(ref context);
             }
         }
 
-        context.Emitter.Writer.AppendLine($"bool {GSharpInternalNames.StateMachine.YieldedForGridSync} = false;");
-        context.Emitter.Writer.AppendLine($"bool {GSharpInternalNames.StateMachine.YieldedForBlockBarrier} = false;");
+        context.Emitter.Writer.AppendLine($"bool {CuriusInternalNames.StateMachine.YieldedForGridSync} = false;");
+        context.Emitter.Writer.AppendLine($"bool {CuriusInternalNames.StateMachine.YieldedForBlockBarrier} = false;");
     }
 
     // The thread-dependent branches and loops of the methods that reach Warp.ActiveMask() that the thread is inside,
     // innermost last, and whether it waits where one of them ends for the other lanes that entered it (#844). Recursion
-    // is rejected (GSH0061), so the nesting is bounded; one deeper than the room here is a run-time error
+    // is rejected (CURI0061), so the nesting is bounded; one deeper than the room here is a run-time error
     private static void WriteReconvergenceFields(ref TranspileContext context)
     {
         context.Emitter.Writer.AppendLine(
-            $"{GSharpInternalNames.StateMachine.WarpInstanceType} {GSharpInternalNames.StateMachine.WarpRegions}[{WarpRegionCapacity}] = {{}};");
-        context.Emitter.Writer.AppendLine($"uint32_t {GSharpInternalNames.StateMachine.WarpRegionDepth} = 0;");
-        context.Emitter.Writer.AppendLine($"bool {GSharpInternalNames.StateMachine.WarpReconverging} = false;");
-        context.Emitter.Writer.AppendLine($"uint32_t {GSharpInternalNames.StateMachine.WarpReconvergeRound} = 0;");
+            $"{CuriusInternalNames.StateMachine.WarpInstanceType} {CuriusInternalNames.StateMachine.WarpRegions}[{WarpRegionCapacity}] = {{}};");
+        context.Emitter.Writer.AppendLine($"uint32_t {CuriusInternalNames.StateMachine.WarpRegionDepth} = 0;");
+        context.Emitter.Writer.AppendLine($"bool {CuriusInternalNames.StateMachine.WarpReconverging} = false;");
+        context.Emitter.Writer.AppendLine($"uint32_t {CuriusInternalNames.StateMachine.WarpReconvergeRound} = 0;");
         context.Emitter.Writer.AppendLine(
-            $"const char* {GSharpInternalNames.StateMachine.WarpReconvergeLocation} = nullptr;");
-        context.Emitter.Writer.AppendLine($"uint32_t {GSharpInternalNames.StateMachine.WarpDecidedRound} = 0;");
-        context.Emitter.Writer.AppendLine($"bool {GSharpInternalNames.StateMachine.WarpMayPass} = false;");
+            $"const char* {CuriusInternalNames.StateMachine.WarpReconvergeLocation} = nullptr;");
+        context.Emitter.Writer.AppendLine($"uint32_t {CuriusInternalNames.StateMachine.WarpDecidedRound} = 0;");
+        context.Emitter.Writer.AppendLine($"bool {CuriusInternalNames.StateMachine.WarpMayPass} = false;");
     }
 
     // The branches a thread can be inside at once (ManagedGpuContext keeps as many)
@@ -534,8 +534,8 @@ public static class MethodTranspiler
         {
             var location = plan.Declaration.Identifier.GetLocation();
             var methodName = plan.Declaration.Identifier.ValueText;
-            var failure = new TranspileFailure(GSharpDiagnostics.MethodTooComplexToCompile, location, [methodName]);
-            context.Reporter.Fail(GSharpDiagnostics.MethodTooComplexToCompile, location, methodName);
+            var failure = new TranspileFailure(CuriusDiagnostics.MethodTooComplexToCompile, location, [methodName]);
+            context.Reporter.Fail(CuriusDiagnostics.MethodTooComplexToCompile, location, methodName);
             failureOutput = Aot.NativeModuleAssembler.FormatTranspileFailures([failure.Format()]);
             return false;
         }
@@ -564,11 +564,11 @@ public static class MethodTranspiler
         {
             using (context.Emitter.Writer.Scope())
             {
-                // __gsharp_launch_epoch = __gsharp_epoch;  (a CUDA kernel, before anything that can fail)
+                // __curius_launch_epoch = __curius_epoch;  (a CUDA kernel, before anything that can fail)
                 if (plan.Kind == MethodEmissionKind.Kernel && plan.Symbol != null && context.Emitter.Dialect.IsCuda)
                 {
                     context.Emitter.Writer.AppendLine(
-                        $"{GSharpInternalNames.Prelude.LaunchEpoch} = {GSharpInternalNames.Launcher.Epoch};");
+                        $"{CuriusInternalNames.Prelude.LaunchEpoch} = {CuriusInternalNames.Launcher.Epoch};");
                 }
 
                 DynamicSharedMemoryEmitter.WriteKernelPrologue(in plan, ref context);
@@ -577,7 +577,7 @@ public static class MethodTranspiler
                 if (plan.HasAutoResult)
                 {
                     context.Emitter.Writer.AppendLine(
-                        $"unsigned int {GSharpInternalNames.ReturnValue.GlobalThreadIndex} = (blockIdx.z * gridDim.y * gridDim.x + blockIdx.y * gridDim.x + blockIdx.x)" +
+                        $"unsigned int {CuriusInternalNames.ReturnValue.GlobalThreadIndex} = (blockIdx.z * gridDim.y * gridDim.x + blockIdx.y * gridDim.x + blockIdx.x)" +
                         " * (blockDim.x * blockDim.y * blockDim.z) +" +
                         " threadIdx.z * blockDim.y * blockDim.x + threadIdx.y * blockDim.x + threadIdx.x;");
                 }
@@ -638,18 +638,18 @@ public static class MethodTranspiler
     {
         var isFrame = context.Emitter.IsSuspendingDeviceFunction;
         // The grid sync flag belongs to the thread, so a device function sets it on the root
-        var gridSyncOwner = isFrame ? GSharpInternalNames.SuspendingCall.Root : GSharpInternalNames.StateMachine.Context;
+        var gridSyncOwner = isFrame ? CuriusInternalNames.SuspendingCall.Root : CuriusInternalNames.StateMachine.Context;
         context.Emitter.Writer.AppendLine(
-            $"#define {GSharpInternalNames.StateMachine.State} {GSharpInternalNames.StateMachine.Context}->{GSharpInternalNames.StateMachine.State}");
+            $"#define {CuriusInternalNames.StateMachine.State} {CuriusInternalNames.StateMachine.Context}->{CuriusInternalNames.StateMachine.State}");
         context.Emitter.Writer.AppendLine(
-            $"#define {GSharpInternalNames.StateMachine.YieldedForGridSync} {gridSyncOwner}->{GSharpInternalNames.StateMachine.YieldedForGridSync}");
+            $"#define {CuriusInternalNames.StateMachine.YieldedForGridSync} {gridSyncOwner}->{CuriusInternalNames.StateMachine.YieldedForGridSync}");
         context.Emitter.Writer.AppendLine(
-            $"#define {GSharpInternalNames.StateMachine.YieldedForBlockBarrier} {gridSyncOwner}->{GSharpInternalNames.StateMachine.YieldedForBlockBarrier}");
+            $"#define {CuriusInternalNames.StateMachine.YieldedForBlockBarrier} {gridSyncOwner}->{CuriusInternalNames.StateMachine.YieldedForBlockBarrier}");
 
         if (!isFrame)
         {
             // A kernel is the root of its own thread
-            context.Emitter.Writer.AppendLine($"auto* {GSharpInternalNames.SuspendingCall.Root} = {GSharpInternalNames.StateMachine.Context};");
+            context.Emitter.Writer.AppendLine($"auto* {CuriusInternalNames.SuspendingCall.Root} = {CuriusInternalNames.StateMachine.Context};");
         }
 
         WriteCopiedParameterInitialization(frame.CopiedParameters, ref context);
@@ -662,9 +662,9 @@ public static class MethodTranspiler
             context.Emitter.Writer.AppendLine("return false;");
         }
 
-        context.Emitter.Writer.AppendLine($"#undef {GSharpInternalNames.StateMachine.State}");
-        context.Emitter.Writer.AppendLine($"#undef {GSharpInternalNames.StateMachine.YieldedForGridSync}");
-        context.Emitter.Writer.AppendLine($"#undef {GSharpInternalNames.StateMachine.YieldedForBlockBarrier}");
+        context.Emitter.Writer.AppendLine($"#undef {CuriusInternalNames.StateMachine.State}");
+        context.Emitter.Writer.AppendLine($"#undef {CuriusInternalNames.StateMachine.YieldedForGridSync}");
+        context.Emitter.Writer.AppendLine($"#undef {CuriusInternalNames.StateMachine.YieldedForBlockBarrier}");
     }
 
     // => <expression>: returned, or stored into the result buffer of a kernel with a return value
@@ -675,7 +675,7 @@ public static class MethodTranspiler
         if (plan.Symbol is { ReturnsVoid: false })
         {
             context.Emitter.Writer.Append(plan.HasAutoResult
-                ? $"{GSharpInternalNames.ReturnValue.Buffer}[{GSharpInternalNames.ReturnValue.GlobalThreadIndex}] = "
+                ? $"{CuriusInternalNames.ReturnValue.Buffer}[{CuriusInternalNames.ReturnValue.GlobalThreadIndex}] = "
                 : "return ");
         }
 
@@ -700,7 +700,7 @@ public static class MethodTranspiler
         context.Emitter.Writer.Append("if");
         using (context.Emitter.Writer.Parentheses())
         {
-            context.Emitter.Writer.Append($"{GSharpInternalNames.StateMachine.State}==0");
+            context.Emitter.Writer.Append($"{CuriusInternalNames.StateMachine.State}==0");
         }
 
         using (context.Emitter.Writer.Scope())
@@ -708,8 +708,8 @@ public static class MethodTranspiler
             foreach (var parameter in parameters)
             {
                 var name = CppNameResolver.Resolve(parameter, parameter.Name, context.Emitter.Dialect);
-                context.Emitter.Writer.Append($"{GSharpInternalNames.StateMachine.Context}->").AppendCppName(name)
-                    .Append($"={GSharpInternalNames.StateMachine.CopiedParameterPrefix}").AppendCppName(name)
+                context.Emitter.Writer.Append($"{CuriusInternalNames.StateMachine.Context}->").AppendCppName(name)
+                    .Append($"={CuriusInternalNames.StateMachine.CopiedParameterPrefix}").AppendCppName(name)
                     .AppendLine(";");
             }
         }

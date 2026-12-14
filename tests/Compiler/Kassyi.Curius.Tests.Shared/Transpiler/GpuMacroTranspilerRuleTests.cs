@@ -1,10 +1,10 @@
 #nullable enable
 using System.Threading.Tasks;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using VerifyXunit;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 public class GpuMacroTranspilerRuleTests : TranspilerTestBase
 {

@@ -2,11 +2,11 @@
 #define PROBE_B
 #undef PROBE_B
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 #pragma checksum "Pragma.cs" "{406EA660-64CF-4C82-B6F0-42D48172A799}" "AB007F1C0A1B0C"
 [module: System.Diagnostics.CodeAnalysis.SuppressMessage("Category", "Id")]
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
 {
     // PreprocessorConditional
     public static partial class PreprocessorConditionalKernels

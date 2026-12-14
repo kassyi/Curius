@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Compiler.Semantics.StructTypeSubstitution;
+using static Kassyi.Curius.Compiler.Semantics.StructTypeSubstitution;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// <see cref="StructTypeSubstitution.SubstituteTypeParameters"/> replaces the type parameters of a constructed struct
@@ -53,7 +53,7 @@ public class StructTypeSubstitutionTests
 
         INamedTypeSymbol GetGenericType(string metadataName)
         {
-            var fullName = "Kassyi.GSharp.Tests.TestCases.StructTranspiler." + metadataName;
+            var fullName = "Kassyi.Curius.Tests.TestCases.StructTranspiler." + metadataName;
             return compilation.GetTypeByMetadataName(fullName) ?? throw new InvalidOperationException(fullName);
         }
     }
@@ -139,7 +139,7 @@ public class StructTypeSubstitutionTests
 
     private static IMethodSymbol UsesMethod()
     {
-        var uses = s_compilation.Value.GetTypeByMetadataName("Kassyi.GSharp.Tests.TestCases.StructTranspiler.Uses")
+        var uses = s_compilation.Value.GetTypeByMetadataName("Kassyi.Curius.Tests.TestCases.StructTranspiler.Uses")
             ?? throw new InvalidOperationException("Uses is not declared.");
         return uses.GetMembers("Generic").OfType<IMethodSymbol>().Single();
     }

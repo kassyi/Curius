@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// Formats a constant value as both a C++ literal and a C# literal, independent of the current culture: a
@@ -37,7 +37,7 @@ internal static class ConstexprLiteral
     /// <summary>
     /// Formats the value of a constant (a <c>const</c> field, an omitted argument, the default of a kernel parameter) as
     /// a <c>(Cpp, CSharp)</c> literal pair. Unlike <see cref="Format"/>, NaN and infinity are accepted: C++ reads them
-    /// from the Prelude (<see cref="GSharpInternalNames.Prelude.NaNSingle"/> and its siblings, which are not
+    /// from the Prelude (<see cref="CuriusInternalNames.Prelude.NaNSingle"/> and its siblings, which are not
     /// <c>constexpr</c> on CUDA), C# from <c>float.NaN</c> and the like. A <c>Nullable&lt;T&gt;</c> is formatted as
     /// <c>T</c>. A negative C++ value is parenthesized (<c>(-5)</c>), so that it cannot merge with a <c>-</c> or <c>+</c>
     /// written before it into <c>--</c> or <c>++</c>. A C++ value of a type narrower than <c>int</c> (also the base of an
@@ -65,10 +65,10 @@ internal static class ConstexprLiteral
         {
             SpecialType.System_Single when Convert.ToSingle(value, CultureInfo.InvariantCulture) is var single &&
                                            (float.IsNaN(single) || float.IsInfinity(single)) =>
-                FormatNonFinite(single, "float", GSharpInternalNames.Prelude.NaNSingle, GSharpInternalNames.Prelude.InfinitySingle),
+                FormatNonFinite(single, "float", CuriusInternalNames.Prelude.NaNSingle, CuriusInternalNames.Prelude.InfinitySingle),
             SpecialType.System_Double when Convert.ToDouble(value, CultureInfo.InvariantCulture) is var number &&
                                            (double.IsNaN(number) || double.IsInfinity(number)) =>
-                FormatNonFinite(number, "double", GSharpInternalNames.Prelude.NaNDouble, GSharpInternalNames.Prelude.InfinityDouble),
+                FormatNonFinite(number, "double", CuriusInternalNames.Prelude.NaNDouble, CuriusInternalNames.Prelude.InfinityDouble),
             _ => FormatSupported(type, value)
         };
         literal.Cpp = ParenthesizeNegative(literal.Cpp);

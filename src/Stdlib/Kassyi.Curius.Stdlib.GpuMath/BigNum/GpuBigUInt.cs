@@ -1,6 +1,6 @@
 
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// Represents an arbitrary-precision unsigned integer stored in NVIDIA GPU global device memory.
@@ -78,16 +78,16 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuBigNumber
     /// Returns a native array proxy struct representing this GPU buffer for P/Invoke AOT context structs.
     /// </summary>
     /// <returns>A native array proxy struct.</returns>
-    public GSharpArrayProxy ToProxy() => new() { Data = DevicePointer, Length = NumWords };
+    public CuriusArrayProxy ToProxy() => new() { Data = DevicePointer, Length = NumWords };
 
     /// <summary>
-    /// Implicitly converts this <see cref="GpuBigUInt"/> to <see cref="GSharpArrayProxy"/>.
+    /// Implicitly converts this <see cref="GpuBigUInt"/> to <see cref="CuriusArrayProxy"/>.
     /// </summary>
     /// <param name="value">The value to convert.</param>
     /// <remarks>
     /// This provides a convenient syntax for passing GPU big integer buffers to native marshal context structs.
     /// </remarks>
-    public static implicit operator GSharpArrayProxy(GpuBigUInt value) => value.ToProxy();
+    public static implicit operator CuriusArrayProxy(GpuBigUInt value) => value.ToProxy();
 
     /// <summary>
     /// Gets a value indicating whether this value owns its device buffer: disposing it returns the buffer to the pool.

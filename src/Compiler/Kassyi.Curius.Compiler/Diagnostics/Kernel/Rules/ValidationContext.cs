@@ -1,21 +1,21 @@
 using System.Diagnostics.CodeAnalysis;
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Targets;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Targets;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>Encapsulates semantic and method symbol context for AST validation rules.</summary>
 /// <param name="semanticModel">The semantic model of the method.</param>
 /// <param name="methodSymbol">The kernel or device function that is checked.</param>
 /// <param name="reportDiagnostic">Receives the diagnostics of the rules.</param>
 /// <param name="dialect">
-/// The dialect of the project (<c>GSharpTargetDialect</c>), for the checks that depend on its capabilities; the C++
+/// The dialect of the project (<c>CuriusTargetDialect</c>), for the checks that depend on its capabilities; the C++
 /// dialect when not given, as for a project that does not set the property.
 /// </param>
-/// <param name="exportsDeviceCode">Whether the project exports its device code (<c>GSharpExportDeviceCode</c>).</param>
-/// <param name="targetLimits">The launch limits of the target GPUs (<c>GSharpTargetArchitectures</c>).</param>
+/// <param name="exportsDeviceCode">Whether the project exports its device code (<c>CuriusExportDeviceCode</c>).</param>
+/// <param name="targetLimits">The launch limits of the target GPUs (<c>CuriusTargetArchitectures</c>).</param>
 /// <param name="bothOnStacks">
-/// Whether both CPU barrier models (<c>GSharpNativeBarrierModel</c> and <c>GSharpManagedBarrierModel</c>) are
+/// Whether both CPU barrier models (<c>CuriusNativeBarrierModel</c> and <c>CuriusManagedBarrierModel</c>) are
 /// <c>Stack</c>.
 /// </param>
 internal readonly struct ValidationContext(
@@ -40,14 +40,14 @@ internal readonly struct ValidationContext(
     public readonly IMethodSymbol MethodSymbol = methodSymbol;
     public readonly ITranspilerDialect Dialect = dialect ?? TranspilerDialects.Create(TranspilerDialects.DefaultName);
 
-    /// <summary>Whether the project exports its device code (<c>GSharpExportDeviceCode</c>, the default).</summary>
+    /// <summary>Whether the project exports its device code (<c>CuriusExportDeviceCode</c>, the default).</summary>
     public readonly bool ExportsDeviceCode = exportsDeviceCode;
 
-    /// <summary>The launch limits of the target GPUs (<c>GSharpTargetArchitectures</c>).</summary>
+    /// <summary>The launch limits of the target GPUs (<c>CuriusTargetArchitectures</c>).</summary>
     public readonly TargetLimits TargetLimits = targetLimits;
 
     /// <summary>
-    /// Whether both CPU barrier models (<c>GSharpNativeBarrierModel</c> and <c>GSharpManagedBarrierModel</c>) are
+    /// Whether both CPU barrier models (<c>CuriusNativeBarrierModel</c> and <c>CuriusManagedBarrierModel</c>) are
     /// <c>Stack</c>.
     /// </summary>
     public readonly bool BothOnStacks = bothOnStacks;

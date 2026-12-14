@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
 // The public device functions of GpuBigIntKernels that take the operands from a GpuBigIntContext (LeftOperand,
 // RightOperand, ResultBuffer), called from user kernels; no operator macro of GpuBigIntRef binds these overloads

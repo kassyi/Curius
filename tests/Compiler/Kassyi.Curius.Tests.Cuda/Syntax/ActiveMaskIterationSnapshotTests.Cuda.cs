@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Cuda.Syntax;
+namespace Kassyi.Curius.Tests.Cuda.Syntax;
 
 [Category(TestCategory.Syntax)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -19,7 +19,7 @@ public class ActiveMaskIterationSnapshotTests : TranspilerTestBase
     public Task GenerateCudaSource_GotoLoopThroughCountedForLoop_EmitsNestedMatchAnyKeys()
     {
         const string source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -58,7 +58,7 @@ public class ActiveMaskIterationSnapshotTests : TranspilerTestBase
             model,
             failures.Add,
             false,
-            new GSharpCudaDialect(),
+            new CuriusCudaDialect(),
             out _);
 
         Assert.Empty(failures);
@@ -70,13 +70,13 @@ public class ActiveMaskIterationSnapshotTests : TranspilerTestBase
     [InlineData("BreakBlockConditionalAccessKernel", "__match_any_sync(__activemask(),(unsigned int)")]
     [InlineData("ChainedConditionalAccessInLoopKernel", "__match_any_sync(__activemask(),(unsigned int)")]
     [InlineData("ConditionalAccessArgumentInLoopKernel", "__match_any_sync(__activemask(),(unsigned int)")]
-    [InlineData("DivergentForConditionalAccessKernel", "__match_any_sync(__activemask(),__gsharp_iteration_0)")]
+    [InlineData("DivergentForConditionalAccessKernel", "__match_any_sync(__activemask(),__curius_iteration_0)")]
     [Scenario(TestScenario.Boundary)]
     public void GenerateCudaSource_ConditionalAccessInLoop_EmitsMatchAnyKeys(string kernelName, string expectedSnippet)
     {
         const string source = """
             #nullable enable
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -165,7 +165,7 @@ public class ActiveMaskIterationSnapshotTests : TranspilerTestBase
             model,
             failures.Add,
             false,
-            new GSharpCudaDialect(),
+            new CuriusCudaDialect(),
             out _);
 
         Assert.Empty(failures);

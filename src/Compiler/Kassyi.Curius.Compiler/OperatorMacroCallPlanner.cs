@@ -1,7 +1,7 @@
-using static Kassyi.GSharp.Compiler.OperatorMacroContext;
-using static Kassyi.GSharp.Compiler.OperatorMacroResolver;
+using static Kassyi.Curius.Compiler.OperatorMacroContext;
+using static Kassyi.Curius.Compiler.OperatorMacroResolver;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Decides how the target of a resolved operator macro (<see cref="OperatorMacroResolver.TryResolve"/>) is called:
@@ -16,7 +16,7 @@ internal static class OperatorMacroCallPlanner
     /// <summary>
     /// The call of the target of <paramref name="macro"/> with <paramref name="result"/> as its result
     /// (<see langword="null"/>: the temporary of an inner operator macro), or <paramref name="failure"/> (the message
-    /// argument of GSH0003) when the context variable cannot be found.
+    /// argument of CURI0003) when the context variable cannot be found.
     /// </summary>
     public static bool TryPrepareCall(ExpressionSyntax? result, OperatorMacro macro,
         SyntaxNode site, SemanticModel model, out MacroCall call, out string? failure)

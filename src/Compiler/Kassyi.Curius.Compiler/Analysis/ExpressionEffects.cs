@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// What evaluating an expression reads (<see cref="Reads"/>) and writes (<see cref="Writes"/>), and whether it may
@@ -29,7 +29,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// division, a checked operation, the value of a <c>Nullable&lt;T&gt;</c>, a call) is ordered only against a write to
 /// <see cref="VariableSet.Memory"/> in another operand (<see cref="ThrowInterferesWith"/>), never against a read, which
 /// leaves nothing to see after the exception. A write to a local is left out as well: a kernel has no <c>try</c>
-/// (GSH0038), so a thread that throws ends there, and its locals with it. Two operands that each run a check the
+/// (CURI0038), so a thread that throws ends there, and its locals with it. Two operands that each run a check the
 /// emitted C++ writes are ordered by <see cref="CheckInterferesWith"/>, which only the forms that ask
 /// <c>OperandEvaluationOrder.LastSequencedOperand</c> read.
 /// </para>
@@ -43,7 +43,7 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
 
     /// <summary>
     /// Whether evaluating the expression may raise an exception that C# defines (<see cref="ExpressionTraps"/>), or a
-    /// check that G# places there for one (the null check of an array argument of a device function).
+    /// check that Curius places there for one (the null check of an array argument of a device function).
     /// </summary>
     public bool MayThrow { get; } = mayThrow;
 

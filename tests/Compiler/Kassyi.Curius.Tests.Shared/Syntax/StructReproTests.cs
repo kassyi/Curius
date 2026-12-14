@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Reproductions for struct handling gaps. A test that fails today carries the skip reason of its issue.
@@ -113,13 +113,13 @@ public class StructReproTests : TranspilerTestBase
     [InlineData("Cuda")]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.SadPath)]
-    public async Task CompileDiagnostics_UnsubstitutedTypeParameter_ReportsGsh0003Diagnostic(string dialect)
+    public async Task CompileDiagnostics_UnsubstitutedTypeParameter_ReportsCuri0003Diagnostic(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
             "Diagnostics/ComputedPropertyGetterFailure.cu.cs", dialect);
 
         Assert.Equal(
             [(DiagnosticOrigin.Analyzer, 42, 17, 42, 33)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "unsubstituted type parameter"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "unsubstituted type parameter"));
     }
 }

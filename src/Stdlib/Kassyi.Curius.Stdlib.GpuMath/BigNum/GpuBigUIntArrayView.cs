@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// A borrowed view of a contiguous range of elements of a <see cref="GpuBigUIntArray"/>.
@@ -62,7 +62,7 @@ public readonly ref struct GpuBigUIntArrayView
     /// </summary>
     /// <returns>The pointer and the word count of the device words.</returns>
     /// <exception cref="ObjectDisposedException">The owner of the buffer has been disposed.</exception>
-    public GSharpArrayProxy ToProxy() => new() { Data = DevicePointer, Length = TotalWords };
+    public CuriusArrayProxy ToProxy() => new() { Data = DevicePointer, Length = TotalWords };
 
     /// <summary>
     /// Gets a value indicating whether this is the empty view (<see langword="default"/>).

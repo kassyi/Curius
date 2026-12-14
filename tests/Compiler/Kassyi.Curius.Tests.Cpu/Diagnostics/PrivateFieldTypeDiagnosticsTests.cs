@@ -1,22 +1,22 @@
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A kernel parameter struct with a field whose type the generated launcher cannot name (a private type nested in the
-/// struct): G# reports GSH0108 at the parameter type, and the generator writes a launcher that throws instead of code
-/// that would fail with CS0122, so that a build shows GSH0108.
+/// struct): Curius reports CURI0108 at the parameter type, and the generator writes a launcher that throws instead of code
+/// that would fail with CS0122, so that a build shows CURI0108.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class PrivateFieldTypeDiagnosticsTests
 {
     private const string TestCase = "Diagnostics/PrivateFieldTypeInaccessible.cu.cs";
 
-    private static string Gsh0108 => GSharpDiagnostics.StructFieldTypeInaccessibleToLauncher.Id;
+    private static string Curi0108 => CuriusDiagnostics.StructFieldTypeInaccessibleToLauncher.Id;
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task PrivateNestedFieldType_KernelParameter_ReportsGsh0108AtTheParameterType(string dialect)
+    public async Task PrivateNestedFieldType_KernelParameter_ReportsCuri0108AtTheParameterType(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -36,7 +36,7 @@ public class PrivateFieldTypeDiagnosticsTests
                 (DiagnosticOrigin.Analyzer, 108, 46, 108, 67),
                 (DiagnosticOrigin.Analyzer, 116, 49, 116, 73),
             ],
-            diagnostics.Ranges(Gsh0108));
+            diagnostics.Ranges(Curi0108));
     }
 
     [Theory]
@@ -50,7 +50,7 @@ public class PrivateFieldTypeDiagnosticsTests
 
         // mutant: LauncherTypeAccess.FindInMember `member.Name + "." + inner.FieldPath` -> `inner.FieldPath` -> the
         // nested case names '_hidden' only
-        var reported = Assert.Single(diagnostics, d => d.Id == Gsh0108 && d.StartLine == line);
+        var reported = Assert.Single(diagnostics, d => d.Id == Curi0108 && d.StartLine == line);
         Assert.Contains(part, reported.Message, StringComparison.Ordinal);
         Assert.EndsWith(
             ".PrivateFieldTypeInaccessibleKernels', where the generated launcher copies the field. " +
@@ -65,12 +65,12 @@ public class PrivateFieldTypeDiagnosticsTests
     [Scenario(TestScenario.SadPath)]
     public async Task PrivateNestedFieldType_GeneratedLauncher_CompilesAndThrowsInstead(string dialect)
     {
-        var path = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "TestCases", TestCase);
+        var path = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases", TestCase);
         var compilation = RoslynTestUtility.CreateCompilationAt(path, RoslynTestUtility.ReadTestCase(TestCase));
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
 
         // A build shows the analyzer's diagnostics only when the C# compiles: no error may come from generated code,
-        // or the user would see CS0122 and no GSH0108
+        // or the user would see CS0122 and no CURI0108
         // mutant: KernelHostModel.Create `var hasLauncher = unavailableReason is null;` -> `true` -> CS0122 in the
         // shadow structs and launchers
         var generatedErrors = run.Output.GetDiagnostics()
@@ -86,9 +86,9 @@ public class PrivateFieldTypeDiagnosticsTests
                 .Select(static tree => tree.ToString()));
         Assert.Contains(
             "throw new global::System.NotSupportedException(\"HiddenTypeOuterKernel cannot be launched: the type " +
-            "'Kassyi.GSharp.Tests.TestCases.Diagnostics.HiddenTypeHolder.Hidden' of field 'Inner._hidden' is not " +
-            "accessible from 'Kassyi.GSharp.Tests.TestCases.Diagnostics.PrivateFieldTypeInaccessibleKernels' " +
-            "(GSH0108).\")",
+            "'Kassyi.Curius.Tests.TestCases.Diagnostics.HiddenTypeHolder.Hidden' of field 'Inner._hidden' is not " +
+            "accessible from 'Kassyi.Curius.Tests.TestCases.Diagnostics.PrivateFieldTypeInaccessibleKernels' " +
+            "(CURI0108).\")",
             launchers,
             StringComparison.Ordinal);
     }

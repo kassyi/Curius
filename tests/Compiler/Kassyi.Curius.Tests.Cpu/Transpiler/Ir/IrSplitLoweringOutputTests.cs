@@ -1,11 +1,11 @@
 #nullable enable
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Transpiler.Managed;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Transpiler.Managed;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Transpiles methods for the CPU with the split pass of the IR in front of the syntax passes and compares the result
@@ -17,7 +17,7 @@ namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
 [Collection(TestCollections.CorpusScan)]
 public class IrSplitLoweringOutputTests(ITestOutputHelper output)
 {
-    private const string OrderKernels = "Kassyi.GSharp.Tests.Shared.Differential.SplitOperandOrderDifferentialKernels";
+    private const string OrderKernels = "Kassyi.Curius.Tests.Shared.Differential.SplitOperandOrderDifferentialKernels";
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]

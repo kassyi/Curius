@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Helpers;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>The device code that a native module imports from other assemblies, in the order the module needs it.</summary>
 /// <param name="Source">The structs (definitions, then <c>Dispose</c> definitions), then the functions (declarations, then definitions).</param>

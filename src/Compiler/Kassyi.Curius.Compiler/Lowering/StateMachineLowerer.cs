@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Lowers flat C# AST statements into a switch-based state machine separated by thread barriers. With
@@ -110,7 +110,7 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
             sections.CommitState(-1, isBarrier: true);
         }
 
-        // switch (__gsharp_state) { case 0: { ... } case 1: { ... } ... }
+        // switch (__curius_state) { case 0: { ... } case 1: { ... } ... }
         functions.Add(sections.ToSwitch());
         return SyntaxFactory.Block(functions);
     }
@@ -218,7 +218,7 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
         // 2. State Split & Return
         sections.CommitState(sections.State + 1, isBarrier: true);
 
-        // 3. Rewrite original Warp.ShuffleXXX(...) to __gsharp_warp_shuffle_read_XXX(...)
+        // 3. Rewrite original Warp.ShuffleXXX(...) to __curius_warp_shuffle_read_XXX(...)
         var readStmt = WarpShuffleSyntax.RewriteRead(stmt, shuffle, shape, site, place);
         sections.Add(RewriteGoto(readStmt, labelStates));
     }
@@ -226,7 +226,7 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
     // [WHY] The lanes that entered a branch or loop of a method that reaches Warp.ActiveMask() wait for each other where
     // it ends (#844), as the GPU runs them together again there: a lane arrives and stops, and the launcher runs it again
     // once no lane of the warp is still inside the same entry of the branch
-    // __gsharp_warp_reconverge_arrive(...); __gsharp_state = <n>; return; case <n>: __gsharp_warp_reconverge_pass(...);
+    // __curius_warp_reconverge_arrive(...); __curius_state = <n>; return; case <n>: __curius_warp_reconverge_pass(...);
     private static void LowerReconvergence(StatementSyntax stmt, InvocationExpressionSyntax arrive,
         SectionBuilder sections)
     {
@@ -236,7 +236,7 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
         sections.Add(
             SyntaxFactory.ExpressionStatement(
                 SyntaxFactory.InvocationExpression(
-                    SyntaxFactory.IdentifierName(GSharpInternalNames.Prelude.WarpReconvergePass),
+                    SyntaxFactory.IdentifierName(CuriusInternalNames.Prelude.WarpReconvergePass),
                     SyntaxFactory.ArgumentList(
                         SyntaxFactory.SeparatedList<ArgumentSyntax>([arguments[0], arguments[1], arguments[2]])
                     )
@@ -252,11 +252,11 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
         // wait: the thread goes on in the next round
         if (BarrierHelper.IsGridBarrier(barrier))
         {
-            sections.Add(SetFlag(GSharpInternalNames.StateMachine.YieldedForGridSync));
+            sections.Add(SetFlag(CuriusInternalNames.StateMachine.YieldedForGridSync));
         }
         else if (BarrierHelper.IsBlockBarrier(barrier))
         {
-            sections.Add(SetFlag(GSharpInternalNames.StateMachine.YieldedForBlockBarrier));
+            sections.Add(SetFlag(CuriusInternalNames.StateMachine.YieldedForBlockBarrier));
         }
 
         sections.CommitState(sections.State + 1, isBarrier: true);
@@ -286,7 +286,7 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
         {
             if (isBarrier)
             {
-                // __gsharp_state = <next state>; return;
+                // __curius_state = <next state>; return;
                 _statements.Add(CreateStateAssignment(nextState));
                 _statements.Add(CreateSuspendingReturn());
             }
@@ -324,15 +324,15 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
             _sectionLabel = null;
         }
 
-        // switch (__gsharp_state) { <sections> }
+        // switch (__curius_state) { <sections> }
         public SwitchStatementSyntax ToSwitch() =>
             SyntaxFactory.SwitchStatement(
-                SyntaxFactory.IdentifierName(GSharpInternalNames.StateMachine.State),
+                SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.State),
                 SyntaxFactory.List(_cases)
             );
     }
 
-    // Emits: if (!__gsharp_resume(<call>, <frame index>[, <result target>])) { __gsharp_state = <resume state>; return; }
+    // Emits: if (!__curius_resume(<call>, <frame index>[, <result target>])) { __curius_state = <resume state>; return; }
     private StatementSyntax CreateResumeStatement(StatementSyntax statement, InvocationExpressionSyntax call,
         int resumeState)
     {
@@ -360,9 +360,9 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
             arguments = arguments.Add(SyntaxFactory.Argument(resultTarget));
         }
 
-        // __gsharp_resume(<call>, <frame index>[, <result target>])
+        // __curius_resume(<call>, <frame index>[, <result target>])
         var resume = SyntaxFactory.InvocationExpression(
-            SyntaxFactory.IdentifierName(GSharpInternalNames.SuspendingCall.ResumeCall),
+            SyntaxFactory.IdentifierName(CuriusInternalNames.SuspendingCall.ResumeCall),
             SyntaxFactory.ArgumentList(arguments)
         );
 
@@ -452,15 +452,15 @@ public class StateMachineLowerer(bool isDeviceFunction = false, SemanticModel? s
     }
 
     private static bool IsSyncGridNextLabel(string name) =>
-        name.StartsWith(GSharpInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal);
+        name.StartsWith(CuriusInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal);
 
-    // __gsharp_state = <stateValue>;
+    // __curius_state = <stateValue>;
     private static StatementSyntax CreateStateAssignment(int stateValue)
     {
         return SyntaxFactory.ExpressionStatement(
             SyntaxFactory.AssignmentExpression(
                 SyntaxKind.SimpleAssignmentExpression,
-                SyntaxFactory.IdentifierName(GSharpInternalNames.StateMachine.State),
+                SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.State),
                 SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(stateValue))
             )
         );

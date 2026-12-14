@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Kassyi.GSharp.Compiler.Tasks.Helpers;
+namespace Kassyi.Curius.Compiler.Tasks.Helpers;
 
 /// <summary>
 /// Quotes one argument for <see cref="ProcessStartInfo.Arguments"/>, which <see cref="Process"/> splits by the

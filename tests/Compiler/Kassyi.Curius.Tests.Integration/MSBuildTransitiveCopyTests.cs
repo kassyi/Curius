@@ -2,7 +2,7 @@ using System.Reflection;
 using FluentAssertions;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 [Category(TestCategory.Compiler)]
 public class MSBuildTransitiveCopyTests : IDisposable
@@ -14,7 +14,7 @@ public class MSBuildTransitiveCopyTests : IDisposable
     public MSBuildTransitiveCopyTests(ITestOutputHelper output)
     {
         _output = output;
-        _testRoot = Path.Combine(Path.GetTempPath(), "GSharpIntegrationTests", Guid.NewGuid().ToString("N"));
+        _testRoot = Path.Combine(Path.GetTempPath(), "CuriusIntegrationTests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_testRoot);
 
         _repoRoot = RepositoryPaths.Root;
@@ -43,16 +43,16 @@ public class MSBuildTransitiveCopyTests : IDisposable
         Directory.CreateDirectory(producerDir);
         Directory.CreateDirectory(consumerDir);
 
-        var targetsPath = Path.Combine(_repoRoot, "src", "Compiler", "Kassyi.GSharp.Compiler", "build", "Kassyi.GSharp.Compiler.targets");
-        var taskAssemblyPath = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? AppContext.BaseDirectory, "Kassyi.GSharp.Compiler.Tasks.dll");
+        var targetsPath = Path.Combine(_repoRoot, "src", "Compiler", "Kassyi.Curius.Compiler", "build", "Kassyi.Curius.Compiler.targets");
+        var taskAssemblyPath = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? AppContext.BaseDirectory, "Kassyi.Curius.Compiler.Tasks.dll");
 
         // 1. Create Producer
         var producerProject = $"""
         <Project Sdk="Microsoft.NET.Sdk">
           <PropertyGroup>
             <TargetFramework>net10.0</TargetFramework>
-            <GSharpMockCompilation>true</GSharpMockCompilation>
-            <GSharpCompilerTaskAssembly>{taskAssemblyPath}</GSharpCompilerTaskAssembly>
+            <CuriusMockCompilation>true</CuriusMockCompilation>
+            <CuriusCompilerTaskAssembly>{taskAssemblyPath}</CuriusCompilerTaskAssembly>
           </PropertyGroup>
 
           <ItemGroup>
@@ -70,7 +70,7 @@ public class MSBuildTransitiveCopyTests : IDisposable
         File.WriteAllText(Path.Combine(producerObjDir, "Dummy.cu"), "// Dummy CUDA");
         File.WriteAllText(Path.Combine(producerObjDir, "Dummy.cpp"), "// Dummy CPP");
         // The targets compile only the sources that the generator lists in this manifest
-        File.WriteAllLines(Path.Combine(producerObjDir, "Kassyi.GSharp.Kernels.artifacts"), ["Dummy.cu", "Dummy.cpp"]);
+        File.WriteAllLines(Path.Combine(producerObjDir, "Kassyi.Curius.Kernels.artifacts"), ["Dummy.cu", "Dummy.cpp"]);
 
         // 2. Create Consumer
         var consumerProject = $"""
@@ -96,10 +96,10 @@ public class MSBuildTransitiveCopyTests : IDisposable
         var consumerOutputDir = Path.Combine(consumerDir, "bin", "Debug", "net10.0");
         
         // From Dummy.cu
-        File.Exists(Path.Combine(consumerOutputDir, "Dummy.gfatbin")).Should().BeTrue("Fatbin should be copied transitively");
+        File.Exists(Path.Combine(consumerOutputDir, "Dummy.cfatbin")).Should().BeTrue("Fatbin should be copied transitively");
         
         // From Dummy.cpp (Architecture suffixes x64 and arm64 should be generated in Mock mode if MultiTarget is true, or just host arch)
-        // Since we didn't specify GSharpMultiTarget, it defaults to false and uses host arch (x64 typically).
+        // Since we didn't specify CuriusMultiTarget, it defaults to false and uses host arch (x64 typically).
         var cppArchs = new[] { "x64", "arm64" };
         var foundAnyDll = false;
         foreach (var arch in cppArchs)
@@ -120,7 +120,7 @@ public class MSBuildTransitiveCopyTests : IDisposable
         var producerDir = Path.Combine(_testRoot, "ProducerFail");
         Directory.CreateDirectory(producerDir);
 
-        var targetsPath = Path.Combine(_repoRoot, "src", "Compiler", "Kassyi.GSharp.Compiler", "build", "Kassyi.GSharp.Compiler.targets");
+        var targetsPath = Path.Combine(_repoRoot, "src", "Compiler", "Kassyi.Curius.Compiler", "build", "Kassyi.Curius.Compiler.targets");
         // Give a completely invalid path to the assembly to force MSBuild task failure.
         var taskAssemblyPath = Path.Combine(producerDir, "NonExistent.dll");
 
@@ -128,8 +128,8 @@ public class MSBuildTransitiveCopyTests : IDisposable
         <Project Sdk="Microsoft.NET.Sdk">
           <PropertyGroup>
             <TargetFramework>net10.0</TargetFramework>
-            <GSharpMockCompilation>true</GSharpMockCompilation>
-            <GSharpCompilerTaskAssembly>{taskAssemblyPath}</GSharpCompilerTaskAssembly>
+            <CuriusMockCompilation>true</CuriusMockCompilation>
+            <CuriusCompilerTaskAssembly>{taskAssemblyPath}</CuriusCompilerTaskAssembly>
           </PropertyGroup>
           <Import Project="{targetsPath}" />
         </Project>
@@ -140,7 +140,7 @@ public class MSBuildTransitiveCopyTests : IDisposable
         var producerObjDir = Path.Combine(producerDir, "obj", "Debug", "net10.0");
         Directory.CreateDirectory(producerObjDir);
         File.WriteAllText(Path.Combine(producerObjDir, "Dummy.cu"), "// Dummy CUDA");
-        File.WriteAllLines(Path.Combine(producerObjDir, "Kassyi.GSharp.Kernels.artifacts"), ["Dummy.cu"]);
+        File.WriteAllLines(Path.Combine(producerObjDir, "Kassyi.Curius.Kernels.artifacts"), ["Dummy.cu"]);
 
         var (exitCode, stdout, stderr) = await BuildProcessRunner.RunBuildAsync(producerDir, "ProducerFail.csproj");
 
@@ -157,17 +157,17 @@ public class MSBuildTransitiveCopyTests : IDisposable
         Directory.CreateDirectory(consumerDir);
 
         var targetsPath = Path.Combine(
-            _repoRoot, "src", "Compiler", "Kassyi.GSharp.Compiler", "build", "Kassyi.GSharp.Compiler.targets");
+            _repoRoot, "src", "Compiler", "Kassyi.Curius.Compiler", "build", "Kassyi.Curius.Compiler.targets");
         var taskAssemblyPath = Path.Combine(
             Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? AppContext.BaseDirectory,
-            "Kassyi.GSharp.Compiler.Tasks.dll");
+            "Kassyi.Curius.Compiler.Tasks.dll");
 
         File.WriteAllText(Path.Combine(producerDir, "ProducerSplit.csproj"), $"""
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup>
                 <TargetFramework>net10.0</TargetFramework>
-                <GSharpMockCompilation>true</GSharpMockCompilation>
-                <GSharpCompilerTaskAssembly>{taskAssemblyPath}</GSharpCompilerTaskAssembly>
+                <CuriusMockCompilation>true</CuriusMockCompilation>
+                <CuriusCompilerTaskAssembly>{taskAssemblyPath}</CuriusCompilerTaskAssembly>
               </PropertyGroup>
               <Import Project="{targetsPath}" />
             </Project>
@@ -179,7 +179,7 @@ public class MSBuildTransitiveCopyTests : IDisposable
         File.WriteAllText(Path.Combine(producerObjDir, "SplitMod.g.cpp"), "// unit 0");
         File.WriteAllText(Path.Combine(producerObjDir, "SplitMod.1.g.cpp"), "// unit 1");
         File.WriteAllLines(
-            Path.Combine(producerObjDir, "Kassyi.GSharp.Kernels.artifacts"),
+            Path.Combine(producerObjDir, "Kassyi.Curius.Kernels.artifacts"),
             ["SplitMod.g.cpp", "SplitMod.1.g.cpp"]);
 
         File.WriteAllText(Path.Combine(consumerDir, "ConsumerSplit.csproj"), """

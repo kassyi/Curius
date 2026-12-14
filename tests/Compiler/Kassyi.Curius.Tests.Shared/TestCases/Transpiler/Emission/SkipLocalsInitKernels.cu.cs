@@ -1,8 +1,8 @@
 using System;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 [SkipSnapshotConsistency("Local initialization checked by EmissionShapeTests")]
 public static partial class SkipLocalsInitKernels
@@ -132,7 +132,7 @@ public struct SkipLocalsInitProperty
     }
 }
 
-// G# has no generic device functions; a stackalloc of a type parameter appears in a member of a generic struct
+// Curius has no generic device functions; a stackalloc of a type parameter appears in a member of a generic struct
 public struct SkipLocalsInitGeneric<T> where T : unmanaged
 {
     public T Seed;

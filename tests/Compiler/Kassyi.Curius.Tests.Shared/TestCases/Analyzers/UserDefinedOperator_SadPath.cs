@@ -1,7 +1,7 @@
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
 public struct V2
 {
@@ -14,7 +14,7 @@ public struct V2
     public static V2 operator ++(V2 a) => new V2 { X = a.X + 1, Y = a.Y + 1 };
 }
 
-public static partial class GSH_62_UserDefinedOperator_SadPath
+public static partial class CURI_62_UserDefinedOperator_SadPath
 {
     [GpuKernel]
     public static void BinaryKernel(V2[] v)

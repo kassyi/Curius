@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
+namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>
 /// The sequence pass of the native writer: moves the operands whose C# order of evaluation a C++ expression would not
 /// keep into <see cref="Expressions.IrSequence"/> nodes, as the syntax path writes them into
-/// <c>__gsharp_seq_&lt;n&gt;</c> temporaries (<see cref="EvaluationOrder"/>).
+/// <c>__curius_seq_&lt;n&gt;</c> temporaries (<see cref="EvaluationOrder"/>).
 /// </summary>
 /// <remarks>
 /// The pass reads a decided tree and makes no decision of its own: which operands go into temporaries is

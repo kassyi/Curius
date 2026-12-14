@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // x / count for a positive element count, truncated toward zero as C# integer division: the quotient of an Average.
 // The count lives in a one-word temporary that the node rents and writes when it is evaluated (a memset, which a CUDA

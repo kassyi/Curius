@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
 /// The numeric promotions of C# that a copy may show where the declaration has a type parameter: sbyte, byte, short,

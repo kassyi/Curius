@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 namespace OverloadTest
 {
     public static partial class FunctionHolderKernels
     {
-        // The CUDA function fields are in the leaf __gsharp_host.__gsharp_functions (no GSH0059), but GSH0055 rejects it as a kernel name
+        // The CUDA function fields are in the leaf __curius_host.__curius_functions (no CURI0059), but CURI0055 rejects it as a kernel name
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]
-        public static void __gsharp_functions(int[] data, int index) { data[index] = 1; }
+        public static void __curius_functions(int[] data, int index) { data[index] = 1; }
     }
 }

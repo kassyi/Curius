@@ -2,64 +2,64 @@
 {
     public void LoweredMethod()
 {
-    switch (__gsharp_state)
+    switch (__curius_state)
     {
         case 0:
         {
-            __gsharp_ctx->x = 0;
-            __gsharp_ctx->c = 0;
-            __gsharp_ctx->__gsharp_sg_done_0 = false;
-            if (__gsharp_ctx->c > 0)
+            __curius_ctx->x = 0;
+            __curius_ctx->c = 0;
+            __curius_ctx->__curius_sg_done_0 = false;
+            if (__curius_ctx->c > 0)
             {
-                __gsharp_ctx->__gsharp_sg_done_0 = true;
-                goto __gsharp_sg_next_0_0;
+                __curius_ctx->__curius_sg_done_0 = true;
+                goto __curius_sg_next_0_0;
             }
 
             goto case 1;
         }
 
         case 1:
-            __gsharp_sg_next_0_0:
+            __curius_sg_next_0_0:
                 ;
         {
-            __gsharp_yielded_for_grid_sync = true;
-            __gsharp_state = 2;
+            __curius_yielded_for_grid_sync = true;
+            __curius_state = 2;
             return;
         }
 
         case 2:
         {
-            if (!__gsharp_ctx->__gsharp_sg_done_0)
+            if (!__curius_ctx->__curius_sg_done_0)
             {
-                Read(out __gsharp_ctx->v);
+                Read(out __curius_ctx->v);
             }
 
-            __gsharp_yielded_for_grid_sync = true;
-            __gsharp_state = 3;
+            __curius_yielded_for_grid_sync = true;
+            __curius_state = 3;
             return;
         }
 
         case 3:
         {
-            if (!__gsharp_ctx->__gsharp_sg_done_0)
+            if (!__curius_ctx->__curius_sg_done_0)
             {
-                if (Read(out __gsharp_ctx->w) > 0)
-                    __gsharp_ctx->x += __gsharp_ctx->w;
+                if (Read(out __curius_ctx->w) > 0)
+                    __curius_ctx->x += __curius_ctx->w;
             }
 
-            __gsharp_yielded_for_grid_sync = true;
-            __gsharp_state = 4;
+            __curius_yielded_for_grid_sync = true;
+            __curius_state = 4;
             return;
         }
 
         case 4:
         {
-            if (!__gsharp_ctx->__gsharp_sg_done_0)
+            if (!__curius_ctx->__curius_sg_done_0)
             {
-                __gsharp_ctx->x += __gsharp_ctx->v;
+                __curius_ctx->x += __curius_ctx->v;
             }
 
-            __gsharp_state = -1;
+            __curius_state = -1;
             return;
         }
     }

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace UnmappedOperatorTest
 {
@@ -22,7 +22,7 @@ namespace UnmappedOperatorTest
 
     public static partial class UnmappedOperatorKernels
     {
-        // Operators of System types that no dialect defines: GSH0060 at each operator token
+        // Operators of System types that no dialect defines: CURI0060 at each operator token
         [GpuKernel]
         [SkipSnapshotConsistency("Diagnostics case")]
         public static void SystemOperatorKernel(Quaternion[] q, Matrix4x4[] m, Complex[] c, Vector3[] v)
@@ -49,7 +49,7 @@ namespace UnmappedOperatorTest
             counters[t] = a;
         }
 
-        // Built-in operators, a span compared with null and an operator in a call that C# removes: no GSH0060
+        // Built-in operators, a span compared with null and an operator in a call that C# removes: no CURI0060
         [GpuKernel]
         [SkipSnapshotConsistency("Diagnostics case")]
         public static void BuiltInOperatorKernel(float[] f, int[] i, Vector3[] v)

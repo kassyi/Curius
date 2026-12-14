@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Roslyn-equivalent accessibility consistency checks (CS0050 to CS0053): whether every named type referenced by a

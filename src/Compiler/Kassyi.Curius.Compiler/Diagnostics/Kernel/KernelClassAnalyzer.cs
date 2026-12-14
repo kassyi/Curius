@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
 /// Checks the kernels of a class together: kernels whose launchers or warmup methods have the name and parameter types
-/// of those of another kernel (GSH0059), and parameter and return structs that map to the same <c>AotContexts</c> name
-/// (GSH0058).
+/// of those of another kernel (CURI0059), and parameter and return structs that map to the same <c>AotContexts</c> name
+/// (CURI0058).
 /// </summary>
 /// <remarks>
 /// The generator leaves the reported kernel and struct out of the generated code with the same helpers
@@ -14,8 +14,8 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 public class KernelClassAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
-        GSharpDiagnostics.IndistinguishableKernelOverloads,
-        GSharpDiagnostics.DuplicateAotContextName);
+        CuriusDiagnostics.IndistinguishableKernelOverloads,
+        CuriusDiagnostics.DuplicateAotContextName);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -48,10 +48,10 @@ public class KernelClassAnalyzer : DiagnosticAnalyzer
             .Select(static kernel => KernelHostModel.Create(kernel, default))
             .AddTo(hosts);
 
-        // GSharpEmitSource adds a {key}_Source constant per kernel, as the generator reads it
+        // CuriusEmitSource adds a {key}_Source constant per kernel, as the generator reads it
         var emitsSource =
             context.Options.AnalyzerConfigOptionsProvider.GlobalOptions.TryGetValue(
-                "build_property.GSharpEmitSource", out var emitSource) &&
+                "build_property.CuriusEmitSource", out var emitSource) &&
             string.Equals(emitSource, "true", StringComparison.OrdinalIgnoreCase);
         var conflicts = LauncherSignatures.FindConflicts(hosts, emitsSource);
         for (var i = 0; i < kernels.Count; i++)
@@ -60,14 +60,14 @@ public class KernelClassAnalyzer : DiagnosticAnalyzer
             {
                 var kernel = kernels[i];
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.IndistinguishableKernelOverloads,
+                    CuriusDiagnostics.IndistinguishableKernelOverloads,
                     kernel.Locations.Length > 0 ? kernel.Locations[0] : Location.None,
                     hosts[i].DisplaySignature,
                     conflict.Member,
                     conflict.IsClassMember
-                        ? "G# generates in every class with kernels"
+                        ? "Curius generates in every class with kernels"
                         : $"the [GpuKernel] method '{hosts[conflict.Earlier].DisplaySignature}' also declares or " +
-                          "makes G# generate");
+                          "makes Curius generate");
             }
         }
 
@@ -77,7 +77,7 @@ public class KernelClassAnalyzer : DiagnosticAnalyzer
         foreach (var (kept, duplicate, name) in duplicates)
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.DuplicateAotContextName,
+                CuriusDiagnostics.DuplicateAotContextName,
                 GetDeclarationLocation(duplicate, type),
                 kept.GetFullyQualifiedCsharpName(),
                 duplicate.GetFullyQualifiedCsharpName(),

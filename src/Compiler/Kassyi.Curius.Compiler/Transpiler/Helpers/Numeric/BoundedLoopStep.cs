@@ -1,7 +1,7 @@
 using System.Numerics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
 
 /// <summary>
 /// Proves that the step of a for loop counter cannot overflow, so that <see cref="IntegerSemantics"/> keeps it as the

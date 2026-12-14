@@ -1,52 +1,52 @@
 <Solution>
   <Folder Name="/assets/">
-    <File Path="assets/branding/banners/gsharp-hero-banner-clean.svg" />
-    <File Path="assets/branding/banners/gsharp-hero-banner.svg" />
-    <File Path="assets/branding/icons/gsharp-icon-128.png" />
-    <File Path="assets/branding/icons/gsharp-icon-medium-color.svg" />
-    <File Path="assets/branding/icons/gsharp-icon-medium-mono.svg" />
-    <File Path="assets/branding/icons/gsharp-icon-small-color.svg" />
-    <File Path="assets/branding/icons/gsharp-icon-small-mono.svg" />
+    <File Path="assets/branding/banners/curius-hero-banner-clean.svg" />
+    <File Path="assets/branding/banners/curius-hero-banner.svg" />
+    <File Path="assets/branding/icons/curius-icon-128.png" />
+    <File Path="assets/branding/icons/curius-icon-medium-color.svg" />
+    <File Path="assets/branding/icons/curius-icon-medium-mono.svg" />
+    <File Path="assets/branding/icons/curius-icon-small-color.svg" />
+    <File Path="assets/branding/icons/curius-icon-small-mono.svg" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/Apps/Henicos.Benchmarks/Henicos.Benchmarks.csproj" />
-    <Project Path="src/Apps/Henicos.Cli/Henicos.Cli.csproj" />
-    <Project Path="src/Compiler/Kassyi.GSharp.Compiler/Kassyi.GSharp.Compiler.csproj" />
-    <Project Path="src/Runtime/Kassyi.GSharp.Runtime/Kassyi.GSharp.Runtime.csproj" />
-    <Project Path="src/Core/Kassyi.GSharp.Core/Kassyi.GSharp.Core.csproj" />
-    <Project Path="src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/Kassyi.GSharp.Stdlib.GpuMath.csproj" />
-    <Project Path="src/Compiler/Kassyi.GSharp.Compiler.Tasks/Kassyi.GSharp.Compiler.Tasks.csproj" />
-    <Project Path="src/Compiler/Kassyi.GSharp.Compiler.Generators/Kassyi.GSharp.Compiler.Generators.csproj" />
+    <Project Path="src/Apps/Kassyi.Curius.Benchmarks/Kassyi.Curius.Benchmarks.csproj" />
+    <Project Path="src/Apps/Kassyi.Curius.DemoApp/Kassyi.Curius.DemoApp.csproj" />
+    <Project Path="src/Compiler/Kassyi.Curius.Compiler/Kassyi.Curius.Compiler.csproj" />
+    <Project Path="src/Runtime/Kassyi.Curius.Runtime/Kassyi.Curius.Runtime.csproj" />
+    <Project Path="src/Core/Kassyi.Curius.Core/Kassyi.Curius.Core.csproj" />
+    <Project Path="src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/Kassyi.Curius.Stdlib.GpuMath.csproj" />
+    <Project Path="src/Compiler/Kassyi.Curius.Compiler.Tasks/Kassyi.Curius.Compiler.Tasks.csproj" />
+    <Project Path="src/Compiler/Kassyi.Curius.Compiler.Generators/Kassyi.Curius.Compiler.Generators.csproj" />
   </Folder>
   <Folder Name="/src/Stdlib/">
-    <Project Path="src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Generators/Kassyi.GSharp.Stdlib.GpuMath.Generators.csproj" />
+    <Project Path="src/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Generators/Kassyi.Curius.Stdlib.GpuMath.Generators.csproj" />
   </Folder>
   <Folder Name="/src/ZeroAlloc/">
     <Project Path="src/ZeroAlloc/Kassyi.ZeroAlloc.Linq/Kassyi.ZeroAlloc.Linq.csproj" />
     <Project Path="src/ZeroAlloc/Kassyi.ZeroAlloc.Linq.Export/Kassyi.ZeroAlloc.Linq.Export.csproj" />
   </Folder>
   <Folder Name="/tests/Apps/">
-    <Project Path="tests/Apps/Henicos.Benchmarks.Tests/Henicos.Benchmarks.Tests.csproj" />
+    <Project Path="tests/Apps/Kassyi.Curius.Benchmarks.Tests/Kassyi.Curius.Benchmarks.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Compiler/">
-    <Project Path="tests/Compiler/Kassyi.GSharp.Compiler.Generators.Tests/Kassyi.GSharp.Compiler.Generators.Tests.csproj" />
-    <Project Path="tests/Compiler/Kassyi.GSharp.Tests.Shared/Kassyi.GSharp.Tests.Shared.shproj" />
-    <Project Path="tests/Compiler/Kassyi.GSharp.Tests.Cuda/Kassyi.GSharp.Tests.Cuda.csproj" />
-    <Project Path="tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj" />
-    <Project Path="tests/Compiler/Kassyi.GSharp.Tests.DeviceLibrary/Kassyi.GSharp.Tests.DeviceLibrary.csproj" />
-    <Project Path="tests/Compiler/Kassyi.GSharp.Tests.Integration/Kassyi.GSharp.Tests.Integration.csproj" />
+    <Project Path="tests/Compiler/Kassyi.Curius.Compiler.Generators.Tests/Kassyi.Curius.Compiler.Generators.Tests.csproj" />
+    <Project Path="tests/Compiler/Kassyi.Curius.Tests.Shared/Kassyi.Curius.Tests.Shared.shproj" />
+    <Project Path="tests/Compiler/Kassyi.Curius.Tests.Cuda/Kassyi.Curius.Tests.Cuda.csproj" />
+    <Project Path="tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj" />
+    <Project Path="tests/Compiler/Kassyi.Curius.Tests.DeviceLibrary/Kassyi.Curius.Tests.DeviceLibrary.csproj" />
+    <Project Path="tests/Compiler/Kassyi.Curius.Tests.Integration/Kassyi.Curius.Tests.Integration.csproj" />
   </Folder>
   <Folder Name="/tests/Shared/">
-    <Project Path="tests/Shared/Kassyi.GSharp.Tests.Infrastructure/Kassyi.GSharp.Tests.Infrastructure.csproj" />
-    <Project Path="tests/Shared/Kassyi.GSharp.Tests.Infrastructure.Tests/Kassyi.GSharp.Tests.Infrastructure.Tests.csproj" />
-    <Project Path="tests/Shared/Kassyi.GSharp.Tests.Generators/Kassyi.GSharp.Tests.Generators.csproj" />
+    <Project Path="tests/Shared/Kassyi.Curius.Tests.Infrastructure/Kassyi.Curius.Tests.Infrastructure.csproj" />
+    <Project Path="tests/Shared/Kassyi.Curius.Tests.Infrastructure.Tests/Kassyi.Curius.Tests.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Shared/Kassyi.Curius.Tests.Generators/Kassyi.Curius.Tests.Generators.csproj" />
   </Folder>
   <Folder Name="/tests/Stdlib/">
-    <Project Path="tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests/Kassyi.GSharp.Stdlib.GpuMath.Tests.csproj" />
+    <Project Path="tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests/Kassyi.Curius.Stdlib.GpuMath.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Tools/">
-    <Project Path="tests/Tools/Kassyi.GSharp.Tools.CollectEnv.Tests/Kassyi.GSharp.Tools.CollectEnv.Tests.csproj" />
-    <Project Path="tests/Tools/Kassyi.GSharp.Tools.FuzzDiff.Tests/Kassyi.GSharp.Tools.FuzzDiff.Tests.csproj" />
+    <Project Path="tests/Tools/Kassyi.Curius.Tools.CollectEnv.Tests/Kassyi.Curius.Tools.CollectEnv.Tests.csproj" />
+    <Project Path="tests/Tools/Kassyi.Curius.Tools.FuzzDiff.Tests/Kassyi.Curius.Tools.FuzzDiff.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/ZeroAlloc/">
     <Project Path="tests/ZeroAlloc/Kassyi.ZeroAlloc.Linq.Tests/Kassyi.ZeroAlloc.Linq.Tests.csproj" />

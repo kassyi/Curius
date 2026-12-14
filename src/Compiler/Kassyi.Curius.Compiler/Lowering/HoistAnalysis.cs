@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>The result of <see cref="HoistedVariableAnalysis.Analyze"/> for one body.</summary>
 /// <param name="HasSplitPoint">Whether the body has a split point; without one nothing is hoisted or lifted.</param>

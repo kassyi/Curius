@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Fatbin;
+namespace Kassyi.Curius.Runtime.Fatbin;
 
 /// <summary>
 /// Represents metadata for an embedded module (cuBIN or PTX) within an NVIDIA FATBIN binary.

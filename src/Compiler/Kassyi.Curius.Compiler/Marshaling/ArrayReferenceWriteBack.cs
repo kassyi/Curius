@@ -1,20 +1,20 @@
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Plans and writes how the launchers pass a <c>ref</c> / <c>out</c> array parameter that the kernel may assign
 /// (<see cref="KernelParameterKind.ArrayReference"/>) and give the caller the array the kernel left in it.
 /// </summary>
 /// <remarks>
-/// The kernel takes a pointer to a slot that holds the parameter's <c>GSharpArray</c> (a device allocation on CUDA, a
+/// The kernel takes a pointer to a slot that holds the parameter's <c>CuriusArray</c> (a device allocation on CUDA, a
 /// local of the launcher on the CPU). After the launch, and after the elements of every argument went back to the host,
 /// the launcher reads the slot back. The device cannot create an array for the caller, so whatever the kernel assigned
 /// is null, the parameter's own value, or one of the launch's array arguments or a slice of one: the launcher finds the
 /// argument whose elements it lies within (<c>ArrayReferenceMatch.OffsetIn</c>) and assigns that argument, sliced as
 /// C# would have sliced it, to the caller's variable. A value that lies within no argument throws
 /// (<c>ArrayReferenceMatch.NotAnArgument</c>). Every parameter is resolved from the values the launch passed before any
-/// is assigned. The <c>Launch{Kernel}Ptr</c> launchers take a <c>ref GSharpArrayProxy</c> and give the caller the proxy
+/// is assigned. The <c>Launch{Kernel}Ptr</c> launchers take a <c>ref CuriusArrayProxy</c> and give the caller the proxy
 /// read back as it is.
 /// </remarks>
 internal static class ArrayReferenceWriteBack
@@ -22,9 +22,9 @@ internal static class ArrayReferenceWriteBack
     private const string IntPtrType = HostTypeNames.IntPtr;
     private const string ArrayProxyType = HostTypeNames.ArrayProxy;
     private const string Match = HostTypeNames.ArrayReferenceMatch;
-    private const string Offset = GSharpInternalNames.Launcher.ReferenceOffset;
+    private const string Offset = CuriusInternalNames.Launcher.ReferenceOffset;
 
-    /// <summary>The bytes of the slot of <paramref name="shape"/>: a <c>GSharpArray</c>, or a <c>Nullable</c> of one.</summary>
+    /// <summary>The bytes of the slot of <paramref name="shape"/>: a <c>CuriusArray</c>, or a <c>Nullable</c> of one.</summary>
     public static int SlotBytes(in KernelParameterShape shape) => shape.IsNullableValue ? 24 : 16;
 
     /// <summary>Whether <paramref name="kernel"/> has a parameter that goes through a slot.</summary>
@@ -69,7 +69,7 @@ internal static class ArrayReferenceWriteBack
     /// <summary>
     /// Rejects, in a <c>Launch{Kernel}Ptr</c> launcher, one proxy variable passed for two slot parameters whose types
     /// differ (<c>int[]</c> and <c>Span&lt;int&gt;</c>, <c>int[]</c> and <c>float[]</c>), which take the same
-    /// <c>GSharpArrayProxy</c> there: C# cannot pass one variable for both, so the kernel has no meaning for the call.
+    /// <c>CuriusArrayProxy</c> there: C# cannot pass one variable for both, so the kernel has no meaning for the call.
     /// </summary>
     public static void WritePointerProxyAliasChecks(SourceWriter writer, in KernelHostModel kernel)
     {
@@ -80,7 +80,7 @@ internal static class ArrayReferenceWriteBack
             {
                 var earlier = parameters[i];
                 var later = parameters[j];
-                // A Nullable takes a GSharpArrayProxy? and another parameter a GSharpArrayProxy: never one variable
+                // A Nullable takes a CuriusArrayProxy? and another parameter a CuriusArrayProxy: never one variable
                 if (!earlier.IsArrayReference || !later.IsArrayReference ||
                     earlier.IsNullableValue != later.IsNullableValue || MayBeSameVariable(earlier, later))
                 {
@@ -222,7 +222,7 @@ internal static class ArrayReferenceWriteBack
     }
 
     /// <summary>
-    /// <c>IntPtr __gsharp_slot_&lt;n&gt; = IntPtr.Zero;</c> for each slot of a CUDA launcher, which the cleanup frees.
+    /// <c>IntPtr __curius_slot_&lt;n&gt; = IntPtr.Zero;</c> for each slot of a CUDA launcher, which the cleanup frees.
     /// </summary>
     public static void WriteCudaSlotDeclarations(SourceWriter writer, in KernelHostModel kernel)
     {
@@ -233,11 +233,11 @@ internal static class ArrayReferenceWriteBack
         }
     }
 
-    // CudaException.ThrowIfError(cuMemAllocAsync(out __gsharp_slot_<n>, (IntPtr)<bytes>, hStream));
-    // <copy of the argument's GSharpArray (or Nullable of one) into the slot>
-    // __gsharp_kernel_params[<n>] = &__gsharp_slot_<n>;
+    // CudaException.ThrowIfError(cuMemAllocAsync(out __curius_slot_<n>, (IntPtr)<bytes>, hStream));
+    // <copy of the argument's CuriusArray (or Nullable of one) into the slot>
+    // __curius_kernel_params[<n>] = &__curius_slot_<n>;
     /// <summary>
-    /// Writes the slot of a CUDA argument whose <c>GSharpArray</c> (or <c>Nullable</c> of one) is at
+    /// Writes the slot of a CUDA argument whose <c>CuriusArray</c> (or <c>Nullable</c> of one) is at
     /// <paramref name="argument"/>, and passes its device address as the kernel argument.
     /// </summary>
     public static void WriteCudaSlot(SourceWriter writer, in KernelParameterShape shape, int paramIndex,
@@ -252,8 +252,8 @@ internal static class ArrayReferenceWriteBack
         writer.AppendLine($"{KernelLaunchEmitter.KernelParams}[{paramIndex}] = &{slot};");
     }
 
-    // IntPtr __gsharp_slot_at_<n> = Unsafe.AreSame(ref <name>, ref <earlier>) ? __gsharp_slot_<earlier> : __gsharp_slot_<n>;
-    // __gsharp_kernel_params[<n>] = &__gsharp_slot_at_<n>;
+    // IntPtr __curius_slot_at_<n> = Unsafe.AreSame(ref <name>, ref <earlier>) ? __curius_slot_<earlier> : __curius_slot_<n>;
+    // __curius_kernel_params[<n>] = &__curius_slot_at_<n>;
     /// <summary>
     /// Gives each CUDA slot parameter that the caller may have passed the variable of an earlier one for the slot of
     /// that one when it did (<see cref="SharesSlot"/>), after every slot is written.
@@ -275,7 +275,7 @@ internal static class ArrayReferenceWriteBack
         }
     }
 
-    // IntPtr* __gsharp_back_<n> = stackalloc IntPtr[2 or 3]; <copy of the slot into it>
+    // IntPtr* __curius_back_<n> = stackalloc IntPtr[2 or 3]; <copy of the slot into it>
     /// <summary>Reads every slot of a CUDA launch back to the host, after the launch and the copies of the elements.</summary>
     public static void WriteCudaReadBack(SourceWriter writer, in KernelHostModel kernel)
     {
@@ -321,7 +321,7 @@ internal static class ArrayReferenceWriteBack
         WriteResolutions(writer, kernel, Plan(kernel), new Sources(IsCuda: true, Cpu: default));
     }
 
-    // if (__gsharp_slot_<n> != IntPtr.Zero) cuMemFreeAsync(__gsharp_slot_<n>, hStream);
+    // if (__curius_slot_<n> != IntPtr.Zero) cuMemFreeAsync(__curius_slot_<n>, hStream);
     /// <summary>Frees every slot of a CUDA launch.</summary>
     public static void WriteCudaFree(SourceWriter writer, in KernelHostModel kernel)
     {
@@ -337,7 +337,7 @@ internal static class ArrayReferenceWriteBack
     }
 
     /// <summary>
-    /// <c>GSharpArrayProxy __gsharp_slot_&lt;n&gt; = &lt;the argument's proxy&gt;;</c> for each slot of a CPU launcher
+    /// <c>CuriusArrayProxy __curius_slot_&lt;n&gt; = &lt;the argument's proxy&gt;;</c> for each slot of a CPU launcher
     /// that is not a <c>Nullable</c> (<see cref="CpuNativeArgumentForm.SlotAddress"/>): the proxy that
     /// <c>Launch{Kernel}</c> builds from the pinned array, or a copy of the caller's proxy for
     /// <c>Launch{Kernel}Ptr</c>. A <c>Nullable</c> one is the nullable proxy (<see cref="CpuNativeCallEmitter.WriteNullableProxies"/>).
@@ -370,7 +370,7 @@ internal static class ArrayReferenceWriteBack
         WriteCpuSlotSharing(writer, kernel);
     }
 
-    // <slot type>* __gsharp_slot_at_<n> = Unsafe.AreSame(ref <name>, ref <earlier>) ? &<earlier slot> : &<own slot>;
+    // <slot type>* __curius_slot_at_<n> = Unsafe.AreSame(ref <name>, ref <earlier>) ? &<earlier slot> : &<own slot>;
     // The native call passes it for a parameter that SharesSlot, and the slot is read back through it
     private static void WriteCpuSlotSharing(SourceWriter writer, in KernelHostModel kernel)
     {
@@ -389,7 +389,7 @@ internal static class ArrayReferenceWriteBack
         }
     }
 
-    // <slot> = *__gsharp_slot_at_<n>;   for each slot that SharesSlot, after the native call
+    // <slot> = *__curius_slot_at_<n>;   for each slot that SharesSlot, after the native call
     private static void WriteCpuSharedSlotReads(SourceWriter writer, in KernelHostModel kernel)
     {
         for (var i = 0; i < kernel.Parameters.Length; i++)
@@ -428,7 +428,7 @@ internal static class ArrayReferenceWriteBack
     // arguments of its native call
     private readonly record struct Sources(bool IsCuda, CpuNativeArgumentPlan Cpu);
 
-    // <type> __gsharp_assigned_<n> = <resolution>; ... then <name> = __gsharp_assigned_<n>; for each target
+    // <type> __curius_assigned_<n> = <resolution>; ... then <name> = __curius_assigned_<n>; for each target
     private static void WriteResolutions(SourceWriter writer, in KernelHostModel kernel,
         ImmutableArray<ArrayReferenceTarget> targets, in Sources sources)
     {
@@ -444,12 +444,12 @@ internal static class ArrayReferenceWriteBack
         }
     }
 
-    // <type> __gsharp_assigned_<n> = default;
-    // if (<no value>) __gsharp_assigned_<n> = null;                                        (a Nullable)
-    // else if (<value>.Data == IntPtr.Zero) __gsharp_assigned_<n> = <null value>;
-    // else if (<value>.Data == <own data> && <value>.Length == <own length>) __gsharp_assigned_<n> = <name>;
-    // else { int __gsharp_offset;
-    //   if ((__gsharp_offset = OffsetIn(<value>, <data>, <length>, sizeof(<element>))) >= 0[ && <whole>]) __gsharp_assigned_<n> = <conversion>;
+    // <type> __curius_assigned_<n> = default;
+    // if (<no value>) __curius_assigned_<n> = null;                                        (a Nullable)
+    // else if (<value>.Data == IntPtr.Zero) __curius_assigned_<n> = <null value>;
+    // else if (<value>.Data == <own data> && <value>.Length == <own length>) __curius_assigned_<n> = <name>;
+    // else { int __curius_offset;
+    //   if ((__curius_offset = OffsetIn(<value>, <data>, <length>, sizeof(<element>))) >= 0[ && <whole>]) __curius_assigned_<n> = <conversion>;
     //   ... else throw ArrayReferenceMatch.NotAnArgument("<kernel>", "<name>"); }
     private static void WriteResolution(SourceWriter writer, in KernelHostModel kernel, in ArrayReferenceTarget target,
         in Sources sources)
@@ -505,8 +505,8 @@ internal static class ArrayReferenceWriteBack
 
     private static string Literal(string value) => SymbolDisplay.FormatLiteral(value, quote: true);
 
-    // The GSharpArray the kernel left in the slot: *(GSharpArrayProxy*)<back>, past the HasValue word of a Nullable; with
-    // nullable, a Nullable is read as GSharpArrayProxy? (the Ptr launcher's parameter type)
+    // The CuriusArray the kernel left in the slot: *(CuriusArrayProxy*)<back>, past the HasValue word of a Nullable; with
+    // nullable, a Nullable is read as CuriusArrayProxy? (the Ptr launcher's parameter type)
     private static string CudaReadBackValue(in KernelParameterShape shape, string back, bool nullable)
     {
         if (!shape.IsNullableValue)

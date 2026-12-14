@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class MutuallyRecursiveDeviceFunctionBarrierKernels
 {
-    // GSH0061: the cycle Ping -> Pong -> Ping reaches a barrier
+    // CURI0061: the cycle Ping -> Pong -> Ping reaches a barrier
     [GpuDeviceFunction]
     public static void Ping(int depth)
     {

@@ -2,9 +2,9 @@
 using System;
 using System.Linq;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Syntax.SpanSortTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Syntax.SpanSortTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public partial class SpanSortPairsTests
 {
@@ -19,7 +19,7 @@ public partial class SpanSortPairsTests
         int[] keys = [3, 1, 2];
         int[] items = [30, 10];
 
-        // mutant: Sort.hpp __gsharp_sort_same_length returns true (no exception; the items are read past their end)
+        // mutant: Sort.hpp __curius_sort_same_length returns true (no exception; the items are read past their end)
         Assert.Throws<ArgumentException>(() => Run(
             managed,
             () => SpanSortKernels.LaunchSortPairsKernel(keys, items, gridDimX: GridDimX, blockDimX: BlockDimX)
@@ -47,7 +47,7 @@ public partial class SpanSortPairsTests
         Assert.IsType<ArgumentException>(
             Record.Exception(() => MemoryExtensions.Sort(dotNetKeys.AsSpan(), dotNetItems.AsSpan())));
 
-        // mutant: Sort.hpp __gsharp_sort_pairs_comparable with the Guarded scan (stops at the ends; no exception)
+        // mutant: Sort.hpp __curius_sort_pairs_comparable with the Guarded scan (stops at the ends; no exception)
         var exception = Record.Exception(() => Run(
             managed,
             () => SpanSortKernels.LaunchSortPairsInconsistentKernel(

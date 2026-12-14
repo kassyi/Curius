@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
 /// Writes a <see cref="NativeModulePlan"/> as the <c>{artifact stem}.partition.json</c> file next to the native module:
@@ -30,7 +30,7 @@ internal static class NativeModulePlanJson
 
         using var writer = new SourceWriter();
         writer.AppendLine("{");
-        writer.AppendLine($"  \"dialect\": \"{GSharpNameEncoding.EscapeJsonString(dialect)}\",");
+        writer.AppendLine($"  \"dialect\": \"{CuriusNameEncoding.EscapeJsonString(dialect)}\",");
         writer.AppendLine($"  \"B\": {plan.UnitCount},");
         writer.AppendLine("  \"units\": [");
         for (var i = 0; i < plan.UnitCount; i++)
@@ -48,7 +48,7 @@ internal static class NativeModulePlanJson
         {
             var className = sortedClasses[i];
             writer.AppendLine("    {");
-            writer.AppendLine($"      \"class\": \"{GSharpNameEncoding.EscapeJsonString(className)}\",");
+            writer.AppendLine($"      \"class\": \"{CuriusNameEncoding.EscapeJsonString(className)}\",");
             writer.AppendLine($"      \"unit\": {classUnits[className]}");
             writer.AppendLine(i + 1 < sortedClasses.Length ? "    }," : "    }");
         }

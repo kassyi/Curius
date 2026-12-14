@@ -1,17 +1,17 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Sequencing;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Compiler.ErrorSites;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
-using static Kassyi.GSharp.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Sequencing;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.ErrorSites;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
+using static Kassyi.Curius.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The C++ writer on its own (<see cref="IrCppBodyWriter"/>, <see cref="IrCppStatementWriter"/>,
@@ -122,7 +122,7 @@ public class IrCppWriterTests
     public void Write_BodyOfAnotherRoute_Throws()
     {
         var body = Assert.IsType<IrBody>(Lower(DeviceFunctionCases, DeviceFunctionType, "Declarations").Body);
-        using var environment = new RecordingCppEnvironment(CppBodyProfile.For(new GSharpCudaDialect()));
+        using var environment = new RecordingCppEnvironment(CppBodyProfile.For(new CuriusCudaDialect()));
         var context = ContextOf(environment, body);
 
         Assert.Throws<InvalidOperationException>(() => IrCppBodyWriter.Write(in context));
@@ -172,7 +172,7 @@ public class IrCppWriterTests
         var barrier = IrNodeChildren.DescendantsAndSelf(written.Body.Sequenced.Body).OfType<IrCall>().Single();
         Assert.True(new StackCppDialect().TryMapIntrinsic(barrier.Method, out var mapped));
         Assert.Equal(mapped + "();\n", written.Text);
-        Assert.Equal(GSharpInternalNames.NativeStack.Barrier + "();\n", written.Text);
+        Assert.Equal(CuriusInternalNames.NativeStack.Barrier + "();\n", written.Text);
     }
 
     [Fact]
@@ -197,7 +197,7 @@ public class IrCppWriterTests
         var a = written.NameOf("a");
         var b = written.NameOf("b");
         Assert.Equal(
-            $"while({flag})\n{{\nInt32 {a} = 1;\n{GSharpInternalNames.NativeStack.Barrier}();\nInt32 {b} = {a};\n}}\n",
+            $"while({flag})\n{{\nInt32 {a} = 1;\n{CuriusInternalNames.NativeStack.Barrier}();\nInt32 {b} = {a};\n}}\n",
             written.Text);
     }
 
@@ -213,7 +213,7 @@ public class IrCppWriterTests
         var b = written.NameOf("b");
         var w = written.NameOf("w");
         Assert.Equal(
-            $"Int32 {v} = 1;\nif({flag})\n{{\nInt32 {a} = {v};\n{GSharpInternalNames.NativeStack.Barrier}();\n" +
+            $"Int32 {v} = 1;\nif({flag})\n{{\nInt32 {a} = {v};\n{CuriusInternalNames.NativeStack.Barrier}();\n" +
             $"Int32 {b} = {a};\n}}\nInt32 {w} = {v};\n",
             written.Text);
     }
@@ -224,9 +224,9 @@ public class IrCppWriterTests
     [Scenario(TestScenario.Boundary)]
     public void Write_KernelReturnForms_FollowTheForm()
     {
-        const string Barrier = GSharpInternalNames.NativeStack.Barrier;
-        const string Store = GSharpInternalNames.ReturnValue.Buffer + "[" +
-                             GSharpInternalNames.ReturnValue.GlobalThreadIndex + "] = ";
+        const string Barrier = CuriusInternalNames.NativeStack.Barrier;
+        const string Store = CuriusInternalNames.ReturnValue.Buffer + "[" +
+                             CuriusInternalNames.ReturnValue.GlobalThreadIndex + "] = ";
 
         var early = WriteStackKernel("StackEarlyReturn", IrCppReturnForm.KernelVoid);
         Assert.Equal(

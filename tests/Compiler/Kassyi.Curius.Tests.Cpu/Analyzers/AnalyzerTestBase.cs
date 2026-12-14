@@ -1,12 +1,12 @@
 using System.Collections.Immutable;
 using System.IO;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using VerifyXunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public abstract class AnalyzerTestBase
 {
@@ -66,5 +66,5 @@ public abstract class AnalyzerTestBase
     }
 
     private static bool IsAnalyzerDiagnostic(Diagnostic diagnostic) =>
-        diagnostic.Id.StartsWith("GSH") || diagnostic.Id.StartsWith("HNT") || diagnostic.Id.StartsWith("SLQ");
+        diagnostic.Id.StartsWith("CURI") || diagnostic.Id.StartsWith("CDEV") || diagnostic.Id.StartsWith("SLQ");
 }

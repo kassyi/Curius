@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 // Device functions that wait at a barrier: frames that hold a private type, which kernels of other classes reach
 // through the generated entries, and frames that would hold a file-local type, which no generated file can name

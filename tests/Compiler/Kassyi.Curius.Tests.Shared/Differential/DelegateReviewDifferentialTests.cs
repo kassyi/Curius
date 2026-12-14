@@ -2,7 +2,7 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>Delegate forms whose value must equal what C# computes on every path. The oracle is the kernel's own C# body.</summary>
 public class DelegateReviewDifferentialTests

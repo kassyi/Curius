@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>One argument of the kernel call in a launcher's C# execution (<see cref="CSharpExecutionPlan"/>).</summary>
 /// <param name="Identifier">The launcher's parameter.</param>

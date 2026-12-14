@@ -1,19 +1,19 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Helpers;
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
-/// The CUDA module names the functions whose register spills ptxas reports without a GS0001 warning: the kernels
-/// under <c>#pragma warning disable GS0001</c> and the device functions only they reach. The build task compares these
+/// The CUDA module names the functions whose register spills ptxas reports without a CURI5001 warning: the kernels
+/// under <c>#pragma warning disable CURI5001</c> and the device functions only they reach. The build task compares these
 /// names whole with the function of each ptxas line.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class SpillSuppressionLineTests
 {
-    private const string Marker = "// gsharp:suppress GS0001";
+    private const string Marker = "// curius:suppress CURI5001";
     private const string AssemblyName = "MegaTestCompilationBase";
     private const string Prefix = "SpillSuppressionTest__Kernels__";
 
@@ -45,11 +45,11 @@ public class SpillSuppressionLineTests
         // functions (each reached by a kernel without the pragma), MarkedKernelTwin (a longer name) or UnmarkedKernel
         Assert.Equal(
             [
-                "__gsharp_ctor_SpillSuppressionTest__OnlyMarked",
-                "__gsharp_fn_" + Prefix + "Leaf",
-                "__gsharp_fn_" + Prefix + "Own",
-                "__gsharp_fn_SpillSuppressionTest__OnlyMarkedConversion__op_uImplicit",
-                "__gsharp_k_" + Prefix + "MarkedKernel",
+                "__curius_ctor_SpillSuppressionTest__OnlyMarked",
+                "__curius_fn_" + Prefix + "Leaf",
+                "__curius_fn_" + Prefix + "Own",
+                "__curius_fn_SpillSuppressionTest__OnlyMarkedConversion__op_uImplicit",
+                "__curius_k_" + Prefix + "MarkedKernel",
             ],
             names
         );
@@ -83,7 +83,7 @@ public class SpillSuppressionLineTests
     public void CudaModule_FunctionAnUnmarkedKernelReachesOnlyThrough_IsNotListed(string function)
     {
         var module = s_cudaModule.Value;
-        var name = "__gsharp_fn_" + Prefix + function;
+        var name = "__curius_fn_" + Prefix + function;
 
         Assert.Contains("int " + name + "(int", module, StringComparison.Ordinal);
         Assert.DoesNotContain(name, ReadSuppressionLine(module));
@@ -101,9 +101,9 @@ public class SpillSuppressionLineTests
 
         Assert.Equal(
             [
-                "__gsharp_fn_SpillSuppressionLibrary__Lib__Only",
-                "__gsharp_fn_SpillSuppressionLibrary__Lib__Relay",
-                "__gsharp_k_SpillSuppressionConsumer__Kernels__MarkedKernel",
+                "__curius_fn_SpillSuppressionLibrary__Lib__Only",
+                "__curius_fn_SpillSuppressionLibrary__Lib__Relay",
+                "__curius_k_SpillSuppressionConsumer__Kernels__MarkedKernel",
             ],
             names
         );
@@ -123,7 +123,7 @@ public class SpillSuppressionLineTests
     public void CudaModule_LibraryFunctionAnUnmarkedKernelReachesOnlyThrough_IsNotListed(string function)
     {
         var module = s_libraryModule.Value;
-        var name = "__gsharp_fn_SpillSuppressionLibrary__Lib__" + function;
+        var name = "__curius_fn_SpillSuppressionLibrary__Lib__" + function;
 
         Assert.Contains("int " + name + "(int", module, StringComparison.Ordinal);
         Assert.DoesNotContain(name, ReadSuppressionLine(module));
@@ -143,9 +143,9 @@ public class SpillSuppressionLineTests
         var module = s_cudaModule.Value;
         var line = ReadSuppressionLine(module);
 
-        Assert.Contains("int __gsharp_fn_" + Prefix + function + "(int", module, StringComparison.Ordinal);
-        Assert.DoesNotContain("__gsharp_fn_" + Prefix + function, line);
-        Assert.Contains("__gsharp_fn_" + Prefix + "Own", line);
+        Assert.Contains("int __curius_fn_" + Prefix + function + "(int", module, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_fn_" + Prefix + function, line);
+        Assert.Contains("__curius_fn_" + Prefix + "Own", line);
     }
 
     // A using of a value of a type parameter runs the type argument's Dispose (using (var r = new T()), using var,
@@ -168,7 +168,7 @@ public class SpillSuppressionLineTests
 
         var names = DeviceFunctionReach.GetReachedFunctionNames(kernel, declaration, compilation);
 
-        Assert.Contains("__gsharp_fn_SpillSuppressionTypeParameterDispose__Kernels__ViaTypeParameterDispose", names);
+        Assert.Contains("__curius_fn_SpillSuppressionTypeParameterDispose__Kernels__ViaTypeParameterDispose", names);
     }
 
     // A kernel without the pragma reaches a default interface member through a type parameter, whose body the walk
@@ -182,8 +182,8 @@ public class SpillSuppressionLineTests
                 RoslynTestUtility.ReadTestCase("Generator/SpillSuppressionDefaultInterfaceMember.cu.cs")),
             "Cuda", ".g.cu", AssemblyName);
 
-        Assert.Equal(["__gsharp_k_SpillSuppressionDefaultMember__Kernels__MarkedKernel"], ReadSuppressionLine(module));
-        Assert.Contains("int __gsharp_fn_SpillSuppressionDefaultMember__Kernels__OnlyMarked(int", module,
+        Assert.Equal(["__curius_k_SpillSuppressionDefaultMember__Kernels__MarkedKernel"], ReadSuppressionLine(module));
+        Assert.Contains("int __curius_fn_SpillSuppressionDefaultMember__Kernels__OnlyMarked(int", module,
             StringComparison.Ordinal);
     }
 
@@ -214,7 +214,7 @@ public class SpillSuppressionLineTests
         var names = await Task.Run(() => DeviceFunctionReach.GetReachedFunctionNames(kernel, declaration, compilation))
             .WaitAsync(TimeSpan.FromSeconds(60));
 
-        Assert.Contains("__gsharp_fn_PolymorphicRecursion__Kernels__Step", names);
+        Assert.Contains("__curius_fn_PolymorphicRecursion__Kernels__Step", names);
     }
 
     [Theory]
@@ -227,7 +227,7 @@ public class SpillSuppressionLineTests
     public async Task GetReachedFunctionNames_PartialPolymorphicRecursion_Ends(string kernelName)
     {
         const string Source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace PartialPolymorphicReach;
 
@@ -320,14 +320,14 @@ public class SpillSuppressionLineTests
         var names = await Task.Run(() => DeviceFunctionReach.GetReachedFunctionNames(kernel, declaration, compilation))
             .WaitAsync(TimeSpan.FromSeconds(60));
 
-        Assert.Contains("__gsharp_fn_PartialPolymorphicReach__Kernels__Leaf", names);
+        Assert.Contains("__curius_fn_PartialPolymorphicReach__Kernels__Leaf", names);
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void CppModule_KernelUnderThePragma_HasNoSuppressionLine()
     {
-        // ptxas reports the spills; the C++ dialect has no GS0001
+        // ptxas reports the spills; the C++ dialect has no CURI5001
         var module = GenerateModule(RoslynTestUtility.CreateCompilation(s_source), "Cpu", ".g.cpp", AssemblyName);
 
         Assert.DoesNotContain(Marker, module, StringComparison.Ordinal);
@@ -339,19 +339,19 @@ public class SpillSuppressionLineTests
     {
         KernelSpillScope[] kernels =
         [
-            new("__gsharp_k_A", true, Names("__gsharp_fn_Own", "__gsharp_fn_Shared")),
-            new("__gsharp_k_B", false, Names("__gsharp_fn_Shared")),
-            new("__gsharp_k_C", false, Names()),
+            new("__curius_k_A", true, Names("__curius_fn_Own", "__curius_fn_Shared")),
+            new("__curius_k_B", false, Names("__curius_fn_Shared")),
+            new("__curius_k_C", false, Names()),
         ];
 
-        Assert.Equal(["__gsharp_fn_Own", "__gsharp_k_A"], SpillSuppressionPlan.Create(kernels).ToArray());
+        Assert.Equal(["__curius_fn_Own", "__curius_k_A"], SpillSuppressionPlan.Create(kernels).ToArray());
     }
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Create_NoKernelUnderThePragma_ListsNothingAndWritesNoLine()
     {
-        KernelSpillScope[] kernels = [new("__gsharp_k_B", false, Names("__gsharp_fn_Shared"))];
+        KernelSpillScope[] kernels = [new("__curius_k_B", false, Names("__curius_fn_Shared"))];
 
         var names = SpillSuppressionPlan.Create(kernels);
 
@@ -365,11 +365,11 @@ public class SpillSuppressionLineTests
     {
         KernelSpillScope[] kernels =
         [
-            new("__gsharp_k_A", true, Names("__gsharp_fn_Own", DeviceFunctionReach.UnknownFunctions)),
-            new("__gsharp_k_B", false, Names(DeviceFunctionReach.UnknownFunctions)),
+            new("__curius_k_A", true, Names("__curius_fn_Own", DeviceFunctionReach.UnknownFunctions)),
+            new("__curius_k_B", false, Names(DeviceFunctionReach.UnknownFunctions)),
         ];
 
-        Assert.Equal(["__gsharp_k_A"], SpillSuppressionPlan.Create(kernels).ToArray());
+        Assert.Equal(["__curius_k_A"], SpillSuppressionPlan.Create(kernels).ToArray());
     }
 
     [Fact]
@@ -377,9 +377,9 @@ public class SpillSuppressionLineTests
     public void Create_UnknownFunctionsOfAMarkedKernel_AreNotListed()
     {
         KernelSpillScope[] kernels =
-            [new("__gsharp_k_A", true, Names("__gsharp_fn_Own", DeviceFunctionReach.UnknownFunctions))];
+            [new("__curius_k_A", true, Names("__curius_fn_Own", DeviceFunctionReach.UnknownFunctions))];
 
-        Assert.Equal(["__gsharp_fn_Own", "__gsharp_k_A"], SpillSuppressionPlan.Create(kernels).ToArray());
+        Assert.Equal(["__curius_fn_Own", "__curius_k_A"], SpillSuppressionPlan.Create(kernels).ToArray());
     }
 
     [Fact]
@@ -387,9 +387,9 @@ public class SpillSuppressionLineTests
     public void Create_KernelWithoutAScope_IsSkipped()
     {
         // A kernel whose transpilation failed has the default scope: no name, no reached functions
-        KernelSpillScope[] kernels = [default, new("__gsharp_k_A", true, Names("__gsharp_fn_X"))];
+        KernelSpillScope[] kernels = [default, new("__curius_k_A", true, Names("__curius_fn_X"))];
 
-        Assert.Equal(["__gsharp_fn_X", "__gsharp_k_A"], SpillSuppressionPlan.Create(kernels).ToArray());
+        Assert.Equal(["__curius_fn_X", "__curius_k_A"], SpillSuppressionPlan.Create(kernels).ToArray());
     }
 
     // The names of the one suppression line of the module
@@ -440,7 +440,7 @@ public class SpillSuppressionLineTests
                 { "build_property.MSBuildProjectDirectory", directory },
             };
             GeneratorTestRunner.RunGenerator(compilation, dialect, options);
-            return File.ReadAllText(Path.Combine(directory, $"Kassyi.GSharp.Kernels_{assemblyName}{extension}"));
+            return File.ReadAllText(Path.Combine(directory, $"Kassyi.Curius.Kernels_{assemblyName}{extension}"));
         }
         finally
         {

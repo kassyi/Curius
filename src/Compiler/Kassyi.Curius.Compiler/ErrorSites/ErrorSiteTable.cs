@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Instantiation;
 
-namespace Kassyi.GSharp.Compiler.ErrorSites;
+namespace Kassyi.Curius.Compiler.ErrorSites;
 
 /// <summary>
 /// Computes stable, deterministic 31-bit site IDs and collects source locations (<c>file</c>, <c>line</c>, <c>column</c>, <c>memberName</c>, <c>defaultMessage</c>)
@@ -113,7 +113,7 @@ internal sealed class ErrorSiteTable
         }
 
         // [WHY] Every place of a tree without a file path is unknown: the member keeps the sites of two kernels apart,
-        // whose one ID would be a collision (GSH0103) and drop the error site table of their class
+        // whose one ID would be a collision (CURI0103) and drop the error site table of their class
         var fallbackId = ComputeSiteId(SourcePlace.Unknown, 0, 0, 0, 0, kind + "@" + memberName);
         return new ErrorSiteEntry(fallbackId, SourcePlace.Unknown, 0, 0, memberName, defaultMessage);
     }
@@ -124,7 +124,7 @@ internal sealed class ErrorSiteTable
     /// </summary>
     // [WHY] A member function of a struct (such as Dispose of a using or a constructor) is emitted once per kernel that
     // uses it into one guarded definition of the module, so its site must be the same entry for every kernel: named
-    // after the kernel, two kernels would give one site ID two entries (GSH0103).
+    // after the kernel, two kernels would give one site ID two entries (CURI0103).
     // A location outside the compilation (the place in the user's source of a node of a closed copy of a generic
     // declaration, which is in a derived compilation) has no member here: the node overload finds it.
     public static string? GetSourceMemberName(Location location, Compilation compilation)
@@ -214,10 +214,10 @@ internal sealed class ErrorSiteTable
     }
 
     /// <summary>
-    /// Appends a <c>__gsharp_trap_site(GSharpErrorCode::&lt;code&gt;, &lt;siteId&gt;u)</c> call to <paramref name="writer"/>.
+    /// Appends a <c>__curius_trap_site(CuriusErrorCode::&lt;code&gt;, &lt;siteId&gt;u)</c> call to <paramref name="writer"/>.
     /// </summary>
     public static void AppendTrapSiteCall(SourceWriter writer, string errorCodeEnumMember, uint siteId) =>
-        writer.Append($"{GSharpInternalNames.Prelude.TrapSite}(GSharpErrorCode::{errorCodeEnumMember}, {siteId}u)");
+        writer.Append($"{CuriusInternalNames.Prelude.TrapSite}(CuriusErrorCode::{errorCodeEnumMember}, {siteId}u)");
 
     /// <summary>
     /// Merges <paramref name="additions"/> into <paramref name="existing"/>, preserving order and deduplicating by

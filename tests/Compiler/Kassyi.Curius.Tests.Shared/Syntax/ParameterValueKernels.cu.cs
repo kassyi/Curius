@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Collections.Immutable;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>A struct that holds an array: the launcher marshals each element of an array of these.</summary>
 public struct ArrayHolderElement

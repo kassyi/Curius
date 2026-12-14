@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
 
 /// <summary>
 /// A source assigned to an <see cref="AliasKey"/>: either an explicit syntax expression or a field copied from

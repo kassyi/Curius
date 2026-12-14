@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Generator;
+namespace Kassyi.Curius.Tests.TestCases.Generator;
 
 // Kernels that use a string value without calling a device function that takes a string: the module still needs the
 // string view header, because the kernel text names it

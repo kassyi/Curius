@@ -1,10 +1,10 @@
 using System.ComponentModel;
 using System.Numerics;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 // The managed forms of Gpu.LaneId(), Gpu.WarpId(), Gpu.SmId() and the warp votes and reductions (#845).
-// For a vote, each lane publishes its predicate or value through __gsharp_warp_publish before a state boundary;
+// For a vote, each lane publishes its predicate or value through __curius_warp_publish before a state boundary;
 // after it, every lane reads the values that the lanes of the mask published for the same instance of the call
 // (#1468). The native CPU prelude (WarpAndHints.hpp) computes the same.
 public static partial class ManagedGpuContext
@@ -83,7 +83,7 @@ public static partial class ManagedGpuContext
     /// <returns>The lanes of the mask whose predicate is true.</returns>
     /// <exception cref="InvalidOperationException">The mask does not contain the caller's lane.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static uint __gsharp_warp_ballot_read_sync<TFrame>(int root, ref TFrame frame, int site, uint mask,
+    public static uint __curius_warp_ballot_read_sync<TFrame>(int root, ref TFrame frame, int site, uint mask,
         bool pred, string location) where TFrame : IManagedWarpFrame
     {
         const string Name = "Warp.BallotSync";
@@ -104,7 +104,7 @@ public static partial class ManagedGpuContext
     /// <returns>Whether the predicate is true in every lane of the mask.</returns>
     /// <exception cref="InvalidOperationException">The mask does not contain the caller's lane.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static bool __gsharp_warp_all_read_sync<TFrame>(int root, ref TFrame frame, int site, uint mask,
+    public static bool __curius_warp_all_read_sync<TFrame>(int root, ref TFrame frame, int site, uint mask,
         bool pred, string location) where TFrame : IManagedWarpFrame
     {
         const string Name = "Warp.AllSync";
@@ -125,7 +125,7 @@ public static partial class ManagedGpuContext
     /// <returns>Whether the predicate is true in a lane of the mask.</returns>
     /// <exception cref="InvalidOperationException">The mask does not contain the caller's lane.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static bool __gsharp_warp_any_read_sync<TFrame>(int root, ref TFrame frame, int site, uint mask,
+    public static bool __curius_warp_any_read_sync<TFrame>(int root, ref TFrame frame, int site, uint mask,
         bool pred, string location) where TFrame : IManagedWarpFrame
     {
         const string Name = "Warp.AnySync";
@@ -149,7 +149,7 @@ public static partial class ManagedGpuContext
     /// <returns>The sum of the values of the lanes of the mask.</returns>
     /// <exception cref="InvalidOperationException">The mask does not contain the caller's lane.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __gsharp_warp_reduce_add_read_sync<TFrame, T>(
+    public static T __curius_warp_reduce_add_read_sync<TFrame, T>(
         int root, ref TFrame frame, int site, uint mask, T val,
         string location) where TFrame : IManagedWarpFrame where T : unmanaged, IBinaryInteger<T> =>
         ReduceLanes(ref frame, site, mask, val, "Warp.ReduceAddSync", location, static (a, b) => unchecked(a + b));
@@ -166,7 +166,7 @@ public static partial class ManagedGpuContext
     /// <returns>The smallest value of the lanes of the mask.</returns>
     /// <exception cref="InvalidOperationException">The mask does not contain the caller's lane.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __gsharp_warp_reduce_min_read_sync<TFrame, T>(
+    public static T __curius_warp_reduce_min_read_sync<TFrame, T>(
         int root, ref TFrame frame, int site, uint mask, T val,
         string location) where TFrame : IManagedWarpFrame where T : unmanaged, IBinaryInteger<T> =>
         ReduceLanes(ref frame, site, mask, val, "Warp.ReduceMinSync", location, T.Min);
@@ -183,7 +183,7 @@ public static partial class ManagedGpuContext
     /// <returns>The largest value of the lanes of the mask.</returns>
     /// <exception cref="InvalidOperationException">The mask does not contain the caller's lane.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __gsharp_warp_reduce_max_read_sync<TFrame, T>(
+    public static T __curius_warp_reduce_max_read_sync<TFrame, T>(
         int root, ref TFrame frame, int site, uint mask, T val,
         string location) where TFrame : IManagedWarpFrame where T : unmanaged, IBinaryInteger<T> =>
         ReduceLanes(ref frame, site, mask, val, "Warp.ReduceMaxSync", location, T.Max);
@@ -200,7 +200,7 @@ public static partial class ManagedGpuContext
     /// <returns>The bitwise AND of the values of the lanes of the mask.</returns>
     /// <exception cref="InvalidOperationException">The mask does not contain the caller's lane.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __gsharp_warp_reduce_and_read_sync<TFrame, T>(
+    public static T __curius_warp_reduce_and_read_sync<TFrame, T>(
         int root, ref TFrame frame, int site, uint mask, T val,
         string location) where TFrame : IManagedWarpFrame where T : unmanaged, IBinaryInteger<T> =>
         ReduceLanes(ref frame, site, mask, val, "Warp.ReduceAndSync", location, static (a, b) => a & b);
@@ -217,7 +217,7 @@ public static partial class ManagedGpuContext
     /// <returns>The bitwise OR of the values of the lanes of the mask.</returns>
     /// <exception cref="InvalidOperationException">The mask does not contain the caller's lane.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __gsharp_warp_reduce_or_read_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask, T val,
+    public static T __curius_warp_reduce_or_read_sync<TFrame, T>(int root, ref TFrame frame, int site, uint mask, T val,
         string location) where TFrame : IManagedWarpFrame where T : unmanaged, IBinaryInteger<T> =>
         ReduceLanes(ref frame, site, mask, val, "Warp.ReduceOrSync", location, static (a, b) => a | b);
 
@@ -233,7 +233,7 @@ public static partial class ManagedGpuContext
     /// <returns>The bitwise XOR of the values of the lanes of the mask.</returns>
     /// <exception cref="InvalidOperationException">The mask does not contain the caller's lane.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static T __gsharp_warp_reduce_xor_read_sync<TFrame, T>(
+    public static T __curius_warp_reduce_xor_read_sync<TFrame, T>(
         int root, ref TFrame frame, int site, uint mask, T val,
         string location) where TFrame : IManagedWarpFrame where T : unmanaged, IBinaryInteger<T> =>
         ReduceLanes(ref frame, site, mask, val, "Warp.ReduceXorSync", location, static (a, b) => a ^ b);

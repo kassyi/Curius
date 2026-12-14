@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class CrossSuspendingCallRefStructKernels
 {
@@ -12,7 +12,7 @@ public static partial class CrossSuspendingCallRefStructKernels
     public static void BroadcastIntoSpan(int[] buffer)
     {
         Span<int> view = buffer;
-        // GSH0039: the span lives across the suspending call and is used afterwards
+        // CURI0039: the span lives across the suspending call and is used afterwards
         int broadcast = Broadcast(view[ThreadIndex.X]);
         view[ThreadIndex.X] = broadcast;
     }

@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// The text that <see cref="DeviceImportAssembler"/> places in a consumer's native module, from records written by hand
@@ -15,7 +15,7 @@ public class DeviceImportAssemblerTests
     private const string Folder = "Generators/";
 
     private static readonly Dictionary<string, string> s_noExport =
-        new() { ["build_property.GSharpExportDeviceCode"] = "false" };
+        new() { ["build_property.CuriusExportDeviceCode"] = "false" };
 
     private static readonly Lazy<MetadataReference> s_library = new(static () =>
         BuildHandWritten("HandWrittenOne", "HandWrittenImports.cs", "ONE"));
@@ -23,7 +23,7 @@ public class DeviceImportAssemblerTests
     private static readonly Lazy<MetadataReference> s_other = new(static () =>
         BuildHandWritten("HandWrittenTwo", "HandWrittenDup.cs", "TWO"));
 
-    // G failed for CUDA: the CUDA module leaves it out (the analyzer reports the use, GSH0089), the C++ one has it.
+    // G failed for CUDA: the CUDA module leaves it out (the analyzer reports the use, CURI0089), the C++ one has it.
     // Mutant: Reach without FailedFor copies G's CUDA text
     [Theory]
     [InlineData(true)]
@@ -31,7 +31,7 @@ public class DeviceImportAssemblerTests
     [Scenario(TestScenario.Boundary)]
     public void DeviceImportAssembler_FailedDialectExports_LeavesOutFailedDialectExports(bool isCuda)
     {
-        var code = Resolve(isCuda, "__gsharp_fn_H__Lib__F(1)", s_library.Value);
+        var code = Resolve(isCuda, "__curius_fn_H__Lib__F(1)", s_library.Value);
 
         Assert.Contains(isCuda ? "/*F_CUDA_BODY*/" : "/*F_CPP_BODY*/", code.Source, StringComparison.Ordinal);
         Assert.DoesNotContain("/*G_CUDA_BODY*/", code.Source, StringComparison.Ordinal);
@@ -45,7 +45,7 @@ public class DeviceImportAssemblerTests
     [Scenario(TestScenario.Boundary)]
     public void DeviceImportAssembler_DialectReferences_FollowsReferencesOfDialect(bool isCuda)
     {
-        var code = Resolve(isCuda, "__gsharp_fn_H__Lib__F(1)", s_library.Value);
+        var code = Resolve(isCuda, "__curius_fn_H__Lib__F(1)", s_library.Value);
 
         Assert.Equal(isCuda, code.Source.Contains("/*S_CUDA_BODY*/", StringComparison.Ordinal));
         Assert.DoesNotContain("/*S_CPP_BODY*/", code.Source, StringComparison.Ordinal);
@@ -60,7 +60,7 @@ public class DeviceImportAssemblerTests
         bool isCuda,
         string[] expected)
     {
-        var code = Resolve(isCuda, "__gsharp_fn_H__Lib__F(1)", s_library.Value);
+        var code = Resolve(isCuda, "__curius_fn_H__Lib__F(1)", s_library.Value);
 
         Assert.Equal(expected, code.Includes.AsImmutableArray().ToArray());
     }
@@ -71,10 +71,10 @@ public class DeviceImportAssemblerTests
     [Scenario(TestScenario.Boundary)]
     public void DeviceImportAssembler_DefinedNames_ListsFullNamesOfDefinedNames()
     {
-        var code = Resolve(true, "__gsharp_fn_H__Lib__F(1)", s_library.Value);
+        var code = Resolve(true, "__curius_fn_H__Lib__F(1)", s_library.Value);
 
-        Assert.Equal("__gsharp_ty_H__S_full", code.FindFullName("__gsharp_ty_H__S"));
-        Assert.Equal("__gsharp_ctor_H__S_full", code.FindFullName("__gsharp_ctor_H__S_ab12"));
+        Assert.Equal("__curius_ty_H__S_full", code.FindFullName("__curius_ty_H__S"));
+        Assert.Equal("__curius_ctor_H__S_full", code.FindFullName("__curius_ctor_H__S_ab12"));
     }
 
     // M1: Alpha names Zeta only through Zeta's constructor and sorts first by name. Mutant: OrderStructs without the
@@ -85,7 +85,7 @@ public class DeviceImportAssemblerTests
     [Scenario(TestScenario.Boundary)]
     public void DeviceImportAssembler_StructCallingConstructors_PlacesStructAfterConstructorsItCalls(bool isCuda)
     {
-        var code = Resolve(isCuda, "__gsharp_ty_H__Alpha x;", s_library.Value);
+        var code = Resolve(isCuda, "__curius_ty_H__Alpha x;", s_library.Value);
 
         var zeta = code.Source.IndexOf("/*ZETA_BODY*/", StringComparison.Ordinal);
         var alpha = code.Source.IndexOf("/*ALPHA_BODY*/", StringComparison.Ordinal);
@@ -98,7 +98,7 @@ public class DeviceImportAssemblerTests
     [Scenario(TestScenario.Boundary)]
     public void DeviceImportAssembler_EmbeddedFrame_PlacesBodyOfEmbeddedFrameFirst()
     {
-        var code = Resolve(false, "__gsharp_fn_H__Lib__Relay(1)", s_library.Value);
+        var code = Resolve(false, "__curius_fn_H__Lib__Relay(1)", s_library.Value);
 
         var declarations = Math.Max(code.Source.IndexOf("/*RELAY_SIGNATURE*/", StringComparison.Ordinal),
             code.Source.IndexOf("/*WAIT_SIGNATURE*/", StringComparison.Ordinal));
@@ -115,8 +115,8 @@ public class DeviceImportAssemblerTests
     [Scenario(TestScenario.Boundary)]
     public void DeviceImportAssembler_AssemblyDependency_TakesDependencyFromReferringAssembly(bool isCuda)
     {
-        var throughF = Resolve(isCuda, "__gsharp_fn_H__Lib__F(1)", s_other.Value, s_library.Value);
-        var direct = Resolve(isCuda, "__gsharp_fn_H__Lib__Dup(1)", s_other.Value, s_library.Value);
+        var throughF = Resolve(isCuda, "__curius_fn_H__Lib__F(1)", s_other.Value, s_library.Value);
+        var direct = Resolve(isCuda, "__curius_fn_H__Lib__Dup(1)", s_other.Value, s_library.Value);
 
         Assert.Contains("/*DUP_BODY_ONE*/", throughF.Source, StringComparison.Ordinal);
         Assert.DoesNotContain("/*DUP_BODY_TWO*/", throughF.Source, StringComparison.Ordinal);
@@ -131,8 +131,8 @@ public class DeviceImportAssemblerTests
     [Scenario(TestScenario.Boundary)]
     public void DeviceImportAssembler_UnsatisfiableDependency_LeavesOutStructWithMissingDependency(bool isCuda)
     {
-        var alone = Resolve(isCuda, "__gsharp_ty_H__Lost a; __gsharp_ty_H__Twin b;", s_library.Value);
-        var withOther = Resolve(isCuda, "__gsharp_ty_H__Twin b;", s_other.Value, s_library.Value);
+        var alone = Resolve(isCuda, "__curius_ty_H__Lost a; __curius_ty_H__Twin b;", s_library.Value);
+        var withOther = Resolve(isCuda, "__curius_ty_H__Twin b;", s_other.Value, s_library.Value);
 
         Assert.DoesNotContain("/*LOST_BODY*/", alone.Source, StringComparison.Ordinal);
         Assert.Contains("/*TWIN_BODY*/", alone.Source, StringComparison.Ordinal);
@@ -159,7 +159,7 @@ public class DeviceImportAssemblerTests
     {
         var records = DeviceImportAssembler.Collect(CreateConsumer(s_library.Value));
 
-        var onStacks = DeviceImportAssembler.Resolve(records, isCuda: false, onStacks: true, ["__gsharp_fn_H__Lib__Relay(1)"]);
+        var onStacks = DeviceImportAssembler.Resolve(records, isCuda: false, onStacks: true, ["__curius_fn_H__Lib__Relay(1)"]);
         Assert.Contains("/*RELAY_STACK_SIGNATURE*/", onStacks.Source, StringComparison.Ordinal);
         Assert.Contains("/*WAIT_STACK_SIGNATURE*/", onStacks.Source, StringComparison.Ordinal);
         Assert.Contains("/*RELAY_STACK_BODY*/", onStacks.Source, StringComparison.Ordinal);
@@ -169,8 +169,8 @@ public class DeviceImportAssemblerTests
         Assert.Contains("<relay_stack.h>", onStacks.Includes.AsImmutableArray());
         Assert.Contains("<wait_stack.h>", onStacks.Includes.AsImmutableArray());
 
-        var offStacks = DeviceImportAssembler.Resolve(records, isCuda: false, onStacks: false, ["__gsharp_fn_H__Lib__Relay(1)"]);
-        var legacy = DeviceImportAssembler.Resolve(records, isCuda: false, ["__gsharp_fn_H__Lib__Relay(1)"]);
+        var offStacks = DeviceImportAssembler.Resolve(records, isCuda: false, onStacks: false, ["__curius_fn_H__Lib__Relay(1)"]);
+        var legacy = DeviceImportAssembler.Resolve(records, isCuda: false, ["__curius_fn_H__Lib__Relay(1)"]);
         Assert.Equal(legacy.Source, offStacks.Source);
         Assert.Equal(legacy.Includes, offStacks.Includes);
         Assert.Equal(legacy.ErrorSites, offStacks.ErrorSites);

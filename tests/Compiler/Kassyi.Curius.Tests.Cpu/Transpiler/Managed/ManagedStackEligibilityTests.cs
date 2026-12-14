@@ -1,12 +1,12 @@
 #nullable enable
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler.Managed;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler.Managed;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -18,7 +18,7 @@ public class ManagedStackEligibilityTests
 
     private static readonly Compilation s_cooperativeCompilation = RoslynTestUtility.CreateCompilation(
         File.ReadAllText(RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Analysis", "Cases",
+            "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Analysis", "Cases",
             "ManagedStackCooperativeEligibilityCases.cs"))
     );
 
@@ -248,7 +248,7 @@ public class ManagedStackEligibilityTests
                 additionalTexts: null,
                 parseOptions: new CSharpParseOptions(LanguageVersion.Preview),
                 optionsProvider: new TestAnalyzerConfigOptionsProvider("Cpu",
-                    new Dictionary<string, string> { ["build_property.GSharpManagedBarrierModel"] = "Stack" }))
+                    new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = "Stack" }))
             .RunGenerators(consumer);
 
         var result = driver.GetRunResult().Results.Single();
@@ -271,7 +271,7 @@ public class ManagedStackEligibilityTests
     {
         var library = DeviceLibraryBuilder.Build(
             "XasmLib",
-            new Dictionary<string, string> { ["build_property.GSharpExportDeviceCode"] = "false" },
+            new Dictionary<string, string> { ["build_property.CuriusExportDeviceCode"] = "false" },
             RoslynTestUtility.ReadTestCase("Diagnostics/CrossAssembly/Library.cs"),
             HandWrittenExportRecords.Read("Diagnostics/CrossAssembly/HandWrittenStackOnlyRecord.cs"));
         var consumer = DeviceLibraryBuilder.CreateConsumer(
@@ -291,7 +291,7 @@ public class ManagedStackEligibilityTests
     {
         var library = DeviceLibraryBuilder.Build(
             "XasmLib",
-            new Dictionary<string, string> { ["build_property.GSharpExportDeviceCode"] = "false" },
+            new Dictionary<string, string> { ["build_property.CuriusExportDeviceCode"] = "false" },
             RoslynTestUtility.ReadTestCase("Diagnostics/CrossAssembly/Library.cs"),
             HandWrittenExportRecords.Read("Diagnostics/CrossAssembly/HandWrittenCppFailedStackFormRecord.cs"));
         var consumer = DeviceLibraryBuilder.CreateConsumer(
@@ -361,7 +361,7 @@ public class ManagedStackEligibilityTests
     public void IsStackKernel_PartialGenericPolymorphicRecursion_TerminatesAsEligible(string methodName)
     {
         const string Source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ManagedPartialPolyCases;
 
@@ -519,7 +519,7 @@ public class ManagedStackEligibilityTests
     public void IsStackKernel_SuspendingOperatorMacroInNonPartialType_SkipsMacroTarget()
     {
         const string Source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace ManagedOperatorMacroSkipCases;
 
@@ -573,7 +573,7 @@ public class ManagedStackEligibilityTests
 
     private const string GenericStructMethodSource = """
         using System;
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
 
         namespace ManagedGenericStructMethodCases;
 

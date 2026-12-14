@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>A kernel of a private nested class builds and runs like any other.</summary>
 [Category(TestCategory.Syntax)]

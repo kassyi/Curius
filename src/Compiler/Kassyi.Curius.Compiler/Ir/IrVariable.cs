@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>A local, a parameter, <see langword="this"/> or a compiler temporary.</summary>
 /// <remarks>

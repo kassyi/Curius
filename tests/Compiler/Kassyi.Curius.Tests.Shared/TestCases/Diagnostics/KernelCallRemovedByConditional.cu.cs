@@ -1,11 +1,11 @@
 #define KERNEL_CALL_DEFINED
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // C# removes the calls of RemovedKernel (its symbol is defined nowhere), arguments included, and keeps those of
-// KeptKernel: GSH0003 in device code and GSH0031 in host code only for the kept calls
+// KeptKernel: CURI0003 in device code and CURI0031 in host code only for the kept calls
 public static partial class KernelCallRemovedByConditionalKernels
 {
     [GpuKernel]

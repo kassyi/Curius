@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // x.Fit(words): the value in words words, checked: a magnitude that does not fit is a domain error (C# checked
 // narrowing). The sign is kept.

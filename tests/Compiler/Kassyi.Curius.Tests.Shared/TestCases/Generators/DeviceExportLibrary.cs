@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A library without kernels: every device function and the structs that device code uses, or that a consumer could not
 // define from metadata, are recorded for other assemblies (GpuDeviceExportAttribute)

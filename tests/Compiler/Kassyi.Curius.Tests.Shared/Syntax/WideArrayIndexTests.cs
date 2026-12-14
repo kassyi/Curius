@@ -1,10 +1,10 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Array element indexing with <see cref="long"/>, <see cref="ulong"/>, <see cref="uint"/> and narrower integer types
@@ -327,7 +327,7 @@ public class WideArrayIndexTests : TranspilerTestBase
     }
 
     // mutant: ExpressionTraps.MayTrapBeforeStore ignoring System_UInt64 evaluates Side(side) before
-    // __gsharp_array_index_u64
+    // __curius_array_index_u64
     [Scenario(TestScenario.SadPath)]
     [SkippableTheory]
     [InlineData(false)]

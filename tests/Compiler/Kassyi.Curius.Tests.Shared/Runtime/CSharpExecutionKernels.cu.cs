@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.DeviceLibrary;
-using Kassyi.GSharp.Tests.Shared.Core;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
+using Kassyi.Curius.Tests.Shared.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>The kernels of <see cref="CSharpExecutionTests"/>, launched under <c>KernelExecution.CSharp</c>.</summary>
 public static partial class CSharpExecutionKernels

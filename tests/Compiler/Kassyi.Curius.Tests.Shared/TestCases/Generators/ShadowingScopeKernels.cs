@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // The namespace of these kernel classes declares types named like the BCL and runtime types and namespaces that
 // generated C# names, and a type named var: the generated parts reopen this namespace, so every name they write
@@ -27,7 +27,7 @@ namespace ShadowingScope
 
     public static class ModuleKernelArguments { }
 
-    public struct GSharpArrayProxy { }
+    public struct CuriusArrayProxy { }
 
     public struct IntPtr { }
 

@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
-using Kassyi.GSharp.Hashing;
+using Kassyi.Curius.Hashing;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
 /// Partitions the kernels of a native module into translation units that compile in parallel: a kernel goes to the

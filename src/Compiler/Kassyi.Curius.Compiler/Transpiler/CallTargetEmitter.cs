@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Writes a call or a method group whose target <see cref="CallTargetClassifier"/> does not let the standard emission
 /// name, and a user-defined operator without a device definition (<see cref="GpuCodeConstraints.GetOperatorProblem"/>):
-/// a target that cannot be emitted reports its diagnostic (GSH0107, GSH0109, GSH0060, or GSH0002 and GSH0003 for an
+/// a target that cannot be emitted reports its diagnostic (CURI0107, CURI0109, CURI0060, or CURI0002 and CURI0003 for an
 /// invocation that binds to no method) and writes the placeholder, and a call of an intrinsic the dialect does not
-/// implement becomes a runtime failure (GSH0054, which the analyzer reports), so the device code never names a function
+/// implement becomes a runtime failure (CURI0054, which the analyzer reports), so the device code never names a function
 /// or an operator that nothing defines.
 /// </summary>
 internal static class CallTargetEmitter
@@ -89,7 +89,7 @@ internal static class CallTargetEmitter
         if (CallTargetClassifier.IsUnsupportedInstanceMethodGroup(method, context.Emitter.Dialect))
         {
             context.Reporter.Fail(
-                GSharpDiagnostics.UnsupportedSyntax,
+                CuriusDiagnostics.UnsupportedSyntax,
                 node,
                 CallTargetClassifier.InstanceDeviceFunctionMethodGroup);
             context.Visitor.AppendUnsupportedPlaceholder(node);
@@ -100,7 +100,7 @@ internal static class CallTargetEmitter
     }
 
     /// <summary>
-    /// Reports GSH0060 at the operator and writes the placeholder when <paramref name="node"/>, a binary, unary,
+    /// Reports CURI0060 at the operator and writes the placeholder when <paramref name="node"/>, a binary, unary,
     /// increment or decrement expression or a compound assignment, calls a user-defined operator that device code has
     /// no definition of.
     /// </summary>
@@ -115,7 +115,7 @@ internal static class CallTargetEmitter
         }
 
         context.Reporter.Fail(
-            GSharpDiagnostics.UserDefinedOperatorNotSupported,
+            CuriusDiagnostics.UserDefinedOperatorNotSupported,
             GetOperatorToken(written).GetLocation(),
             name,
             type);
@@ -135,9 +135,9 @@ internal static class CallTargetEmitter
         return true;
     }
 
-    // __gsharp_unsupported("<method> is not implemented by the <dialect> dialect")
-    // (static_cast<void>(<arg0>),...,__gsharp_unsupported("<method> is not implemented by the <dialect> dialect"))
-    // (static_cast<void>(<arg0>),...,__gsharp_unsupported("<message>"),__gsharp_type<<return type>>())
+    // __curius_unsupported("<method> is not implemented by the <dialect> dialect")
+    // (static_cast<void>(<arg0>),...,__curius_unsupported("<method> is not implemented by the <dialect> dialect"))
+    // (static_cast<void>(<arg0>),...,__curius_unsupported("<message>"),__curius_type<<return type>>())
     // [WHY] C# evaluates the arguments left to right before the call, and the managed path does; the comma operator
     // sequences them the same way in C++. The dialect has no definition to pass them to, so each argument is
     // evaluated and discarded before the failure, and a call with a value gives the default of its type so the
@@ -155,7 +155,7 @@ internal static class CallTargetEmitter
         var isVoid = returnType.SpecialType == SpecialType.System_Void;
         if (isVoid && arguments.Count == 0)
         {
-            writer.Append($"{GSharpInternalNames.Prelude.Unsupported}(\"{message}\")");
+            writer.Append($"{CuriusInternalNames.Prelude.Unsupported}(\"{message}\")");
             return;
         }
 
@@ -173,7 +173,7 @@ internal static class CallTargetEmitter
                 writer.Append(",");
             }
 
-            writer.Append($"{GSharpInternalNames.Prelude.Unsupported}(\"{message}\")");
+            writer.Append($"{CuriusInternalNames.Prelude.Unsupported}(\"{message}\")");
             if (!isVoid)
             {
                 writer.Append(",");

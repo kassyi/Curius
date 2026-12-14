@@ -2,7 +2,7 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
 public partial class BigIntContextOperationTests
 {
@@ -17,7 +17,7 @@ public partial class BigIntContextOperationTests
             BigIntContextOperationKernels.LaunchShiftLeftKernel(Context(null, null, result), 0, 1, blockDimX: 2));
 
         Assert.StartsWith(
-            "G#: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(",
+            "Curius: Gpu.NotNull was given a null array at GpuBigIntKernels.cu.cs(",
             exception.Message,
             StringComparison.Ordinal
         );

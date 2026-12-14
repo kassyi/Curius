@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.Macros;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.Macros;
 
 /// <summary>
 /// Checks <c>Gpu.SyncGrid</c>: the body is a lambda, the mode is a constant member of <c>GridSyncMode</c>, the kernel
@@ -36,7 +36,7 @@ internal static class SyncGridChecks
             if (args.Count >= 1)
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.UnsupportedSyntax,
+                    CuriusDiagnostics.UnsupportedSyntax,
                     args[0],
                     GpuCodeConstraints.SyncGridRequiresLambda);
             }
@@ -59,7 +59,7 @@ internal static class SyncGridChecks
             !context.MethodSymbol.IsCooperativeKernel())
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.SyncGridRequiresCooperativeKernel,
+                CuriusDiagnostics.SyncGridRequiresCooperativeKernel,
                 invocation,
                 context.MethodSymbol.Name);
         }
@@ -76,14 +76,14 @@ internal static class SyncGridChecks
         {
             case GridSyncBarrier.NotConstant when modeArgument is not null:
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.MacroArgumentMustBeConstant,
+                    CuriusDiagnostics.MacroArgumentMustBeConstant,
                     modeArgument,
                     GridSyncBarriers.ModeParameter,
                     GridSyncBarriers.MacroName);
                 break;
             case GridSyncBarrier.Undefined when modeArgument is not null:
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.UnsupportedSyntax,
+                    CuriusDiagnostics.UnsupportedSyntax,
                     modeArgument,
                     GridSyncBarriers.UndefinedMode);
                 break;
@@ -103,7 +103,7 @@ internal static class SyncGridChecks
             if (SyncGridBody.IsUnsplittable(node, model) && !statements.GetGuardBodies(i, model).IsEmpty)
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.UnsupportedSyntax,
+                    CuriusDiagnostics.UnsupportedSyntax,
                     node,
                     GpuCodeConstraints.SyncGridUnsplittableDeclaration);
             }
@@ -114,7 +114,7 @@ internal static class SyncGridChecks
         foreach (var jump in gotos)
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.UnsupportedSyntax,
+                CuriusDiagnostics.UnsupportedSyntax,
                 jump,
                 GpuCodeConstraints.SyncGridGotoAcrossGaps);
         }
@@ -137,7 +137,7 @@ internal static class SyncGridChecks
                 if (node is ReturnStatementSyntax { Expression: not null } returnWithValue)
                 {
                     context.ReportDiagnostic(
-                        GSharpDiagnostics.UnsupportedSyntax,
+                        CuriusDiagnostics.UnsupportedSyntax,
                         returnWithValue,
                         GpuCodeConstraints.SyncGridReturnWithValue);
                 }

@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 using Xunit.Abstractions;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The approximate inverse square root behind SqrtFloor, on the cooperative mega-kernel.
@@ -55,7 +55,7 @@ public class GpuBigIntApproximateInverseSqrtTests(ITestOutputHelper output)
         CudaCapability.EnsureGpuAvailable();
         var a = BuildApproximateInverseSqrtOperand(kind, n);
         var marginWords = GpuBigIntDivRem.SqrtFloorMarginWords(n - 1) + extraMargin;
-        using var ctx = new GpuWorkspace((n + marginWords) * 8, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace((n + marginWords) * 8, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, n);
         using var inverse = new GpuBigUInt(ctx, n + marginWords);
 
@@ -86,7 +86,7 @@ public class GpuBigIntApproximateInverseSqrtTests(ITestOutputHelper output)
         const int PrecisionBits = (NumWords + MarginWords) * 32;
         var a = BuildApproximateInverseSqrtOperand("Random", NumWords);
         var guess = GpuBigIntSqrtTests.FloorSqrt((BigInteger.One << (2 * PrecisionBits)) / a) - 5;
-        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, NumWords);
         using var inverse = GpuBigUInt.FromBigInteger(ctx, guess, NumWords + MarginWords);
 

@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003: on CUDA a device function that reaches dynamic SharedMemory<T> takes the table of regions as a hidden argument,
+// CURI0003: on CUDA a device function that reaches dynamic SharedMemory<T> takes the table of regions as a hidden argument,
 // which a struct member and a delegate cannot pass on (#439)
 public struct ScratchReader
 {

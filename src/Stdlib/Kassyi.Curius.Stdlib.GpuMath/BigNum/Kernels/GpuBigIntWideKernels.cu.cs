@@ -1,7 +1,7 @@
 // ReSharper disable All
 #pragma warning disable IDE0051, IDE0022
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 /// <summary>
 /// Kernels whose operands and result each have their own word count. A missing word of an operand reads as zero.

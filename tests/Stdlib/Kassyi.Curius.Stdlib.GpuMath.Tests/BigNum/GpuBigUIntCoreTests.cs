@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuUIntBigIntegerCoreTests : IDisposable
@@ -9,7 +9,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
     public GpuUIntBigIntegerCoreTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Context => _testWorkspace.Workspace;
@@ -179,7 +179,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
     [Scenario(TestScenario.SadPath)]
     public void Workspace_TempGuards()
     {
-        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
 
         // A rented value is owned by the caller and returned with Dispose.
         // mutant: GpuWorkspace.RentTemp wraps a borrowed handle

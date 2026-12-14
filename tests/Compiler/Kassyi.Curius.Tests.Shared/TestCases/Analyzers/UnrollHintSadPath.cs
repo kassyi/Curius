@@ -1,17 +1,17 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public class UnrollHintSadPath
 {
     [GpuKernel]
     public static void KernelMethod()
     {
-        // Misplaced hint (GSH0017)
+        // Misplaced hint (CURI0017)
         Gpu.Hint.Unroll();
         int a = 0;
 
-        // Invalid factor (GSH0016)
+        // Invalid factor (CURI0016)
         Gpu.Hint.Unroll(-1);
         for (int i = 0; i < 10; i++)
         {

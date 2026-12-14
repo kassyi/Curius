@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// Plans and writes C++ trap error-site arguments (<c>&lt;siteId&gt;u</c> for registered kernel error sites, or a

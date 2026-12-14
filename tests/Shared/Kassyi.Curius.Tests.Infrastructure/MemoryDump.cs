@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 
-namespace Kassyi.GSharp.Tests.Infrastructure;
+namespace Kassyi.Curius.Tests.Infrastructure;
 
 /// <summary>
 /// Writes a memory snapshot of the current test host with the .NET diagnostic tools, run one-shot through
@@ -21,7 +21,7 @@ public static class MemoryDump
     /// <summary>
     /// The environment variable that chooses the snapshot kind: <c>gcdump</c> (default), <c>full</c> or <c>none</c>.
     /// </summary>
-    public const string DumpVariable = "GSHARP_TEST_MEMORY_DUMP";
+    public const string DumpVariable = "CURIUS_TEST_MEMORY_DUMP";
 
     /// <summary>
     /// The version of <c>dotnet-gcdump</c> and <c>dotnet-dump</c> that <c>dotnet dnx</c> runs.

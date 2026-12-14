@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.Helpers;
+namespace Kassyi.Curius.Compiler.Tasks.Helpers;
 
 /// <summary>Reads the parent ID and start time of processes from <c>/proc</c> on Linux.</summary>
 internal static class LinuxProcessTable

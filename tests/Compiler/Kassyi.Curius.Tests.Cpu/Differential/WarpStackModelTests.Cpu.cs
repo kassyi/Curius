@@ -2,11 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Tests.Cpu.Core;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Tests.Cpu.Core;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public partial class WarpStackModelTests
 {
@@ -17,7 +17,7 @@ public partial class WarpStackModelTests
     [Scenario(TestScenario.HappyPath)]
     public void WarpKernels_StackModelBuild_RunOnStacks()
     {
-        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
 
         string[] sources =
         [
@@ -34,17 +34,17 @@ public partial class WarpStackModelTests
         ];
         foreach (var source in sources)
         {
-            Assert.Contains(GSharpInternalNames.NativeStack.Resume, source, StringComparison.Ordinal);
-            Assert.Contains(GSharpInternalNames.StackWarp.Begin, source, StringComparison.Ordinal);
+            Assert.Contains(CuriusInternalNames.NativeStack.Resume, source, StringComparison.Ordinal);
+            Assert.Contains(CuriusInternalNames.StackWarp.Begin, source, StringComparison.Ordinal);
         }
 
-        Assert.Contains(GSharpInternalNames.StackWarp.BallotSync,
+        Assert.Contains(CuriusInternalNames.StackWarp.BallotSync,
             WarpCollectiveDifferentialKernels.WarpVoteAndReduceKernel_Source, StringComparison.Ordinal);
-        Assert.Contains(GSharpInternalNames.StackWarp.ReduceAddSync,
+        Assert.Contains(CuriusInternalNames.StackWarp.ReduceAddSync,
             WarpCollectiveDifferentialKernels.WarpVoteAndReduceKernel_Source, StringComparison.Ordinal);
-        Assert.Contains(GSharpInternalNames.StackWarp.MatchAllSync,
+        Assert.Contains(CuriusInternalNames.StackWarp.MatchAllSync,
             M1DiffWarpExtraKernels.WarpMatchAnyAndAllSyncKernel_Source, StringComparison.Ordinal);
-        Assert.Contains(GSharpInternalNames.StackWarp.SyncWarp,
+        Assert.Contains(CuriusInternalNames.StackWarp.SyncWarp,
             WarpRendezvousDifferentialKernels.SyncWarpExchangeKernel_Source, StringComparison.Ordinal);
         foreach (var source in new[]
                  {
@@ -52,12 +52,12 @@ public partial class WarpStackModelTests
                      WarpActiveMaskDifferentialKernels.BreakInLoopKernel_Source
                  })
         {
-            Assert.Contains(GSharpInternalNames.StackWarp.ActiveMask, source, StringComparison.Ordinal);
-            Assert.Contains(GSharpInternalNames.StackWarp.RegionEnter, source, StringComparison.Ordinal);
-            Assert.Contains(GSharpInternalNames.StackWarp.Reconverge, source, StringComparison.Ordinal);
+            Assert.Contains(CuriusInternalNames.StackWarp.ActiveMask, source, StringComparison.Ordinal);
+            Assert.Contains(CuriusInternalNames.StackWarp.RegionEnter, source, StringComparison.Ordinal);
+            Assert.Contains(CuriusInternalNames.StackWarp.Reconverge, source, StringComparison.Ordinal);
         }
 
-        Assert.Contains(GSharpInternalNames.StackWarp.RegionLeave,
+        Assert.Contains(CuriusInternalNames.StackWarp.RegionLeave,
             WarpActiveMaskDifferentialKernels.ContinueInLoopKernel_Source, StringComparison.Ordinal);
     }
 
@@ -67,23 +67,23 @@ public partial class WarpStackModelTests
     [Scenario(TestScenario.Boundary)]
     public void ContinuePastAndScopeKernels_NativeStackBuild_RunOnStacks()
     {
-        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
 
-        Assert.Contains(GSharpInternalNames.NativeStack.Resume, WarpStackModelKernels.ContinuePastNullableKernel_Source,
+        Assert.Contains(CuriusInternalNames.NativeStack.Resume, WarpStackModelKernels.ContinuePastNullableKernel_Source,
             StringComparison.Ordinal);
-        Assert.Contains(GSharpInternalNames.NativeStack.Resume, WarpStackModelKernels.ContinuePastUsingKernel_Source,
+        Assert.Contains(CuriusInternalNames.NativeStack.Resume, WarpStackModelKernels.ContinuePastUsingKernel_Source,
             StringComparison.Ordinal);
-        Assert.Contains(GSharpInternalNames.NativeStack.Resume, StackScopeKernels.UsingDeclarationMaskKernel_Source,
+        Assert.Contains(CuriusInternalNames.NativeStack.Resume, StackScopeKernels.UsingDeclarationMaskKernel_Source,
             StringComparison.Ordinal);
-        Assert.Contains(GSharpInternalNames.NativeStack.Resume, StackScopeKernels.ContinueInsideFixedInLoopKernel_Source,
+        Assert.Contains(CuriusInternalNames.NativeStack.Resume, StackScopeKernels.ContinueInsideFixedInLoopKernel_Source,
             StringComparison.Ordinal);
-        Assert.Contains(GSharpInternalNames.NativeStack.Resume,
+        Assert.Contains(CuriusInternalNames.NativeStack.Resume,
             StackScopeKernels.LocalFunctionCapturingPriorConstAfterUsingDeclarationKernel_Source,
             StringComparison.Ordinal);
-        Assert.Contains(GSharpInternalNames.NativeStack.Resume,
+        Assert.Contains(CuriusInternalNames.NativeStack.Resume,
             StackScopeKernels.GotoLoopCrossingUsingStatementKernel_Source,
             StringComparison.Ordinal);
-        Assert.Contains(GSharpInternalNames.NativeStack.Resume,
+        Assert.Contains(CuriusInternalNames.NativeStack.Resume,
             StackScopeKernels.GotoLoopCrossingFixedStatementKernel_Source,
             StringComparison.Ordinal);
     }
@@ -100,7 +100,7 @@ public partial class WarpStackModelTests
     [InlineData(nameof(WarpStackModelKernels.ContinuePastNullableKernel))]
     public void ActiveMaskGotos_StackModelBuild_JumpPastNoInitializedTemporary(string kernel)
     {
-        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when GSharpNativeBarrierModel=Stack.");
+        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
 
         var source = kernel switch
         {
@@ -126,7 +126,7 @@ public partial class WarpStackModelTests
             jumps++;
             var passed = source[jump.Index..label];
             const string Temporaries =
-                GSharpInternalNames.Lowering.WarpTempPrefix + "|" + GSharpInternalNames.Lowering.ConditionTempPrefix;
+                CuriusInternalNames.Lowering.WarpTempPrefix + "|" + CuriusInternalNames.Lowering.ConditionTempPrefix;
             foreach (Match declaration in Regex.Matches(passed,
                          $@"\n(auto (?:{Temporaries})\w+ =|System_Nullable<[^>]*> \w+[;=])"))
             {

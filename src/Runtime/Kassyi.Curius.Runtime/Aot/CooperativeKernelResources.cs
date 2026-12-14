@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// Hardware resource usage and device SM limits used to diagnose why a cooperative kernel cannot fit on an SM.

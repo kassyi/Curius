@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Any and All stop at the deciding element (see EarlyStop.Int.cs). This file: windows (Skip, Take), whose element
 // indices start at the window, a chain deeper than the recursion limit, and a shared sub-expression.

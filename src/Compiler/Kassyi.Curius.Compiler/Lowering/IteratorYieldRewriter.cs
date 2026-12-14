@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Replaces each <c>yield return</c> of an iterator body copied by <see cref="IteratorInliner"/> with a copy of the
@@ -27,18 +27,18 @@ internal sealed class IteratorYieldRewriter(
         return result;
     }
 
-    // { <ElementType> <loopVar> = <yieldedExpr>; { <consumerBody> } __gsharp_iter_next_<r>_<j>: ; }
+    // { <ElementType> <loopVar> = <yieldedExpr>; { <consumerBody> } __curius_iter_next_<r>_<j>: ; }
     public override SyntaxNode? VisitYieldStatement(YieldStatementSyntax node)
     {
         if (node.IsKind(SyntaxKind.YieldBreakStatement))
         {
-            // goto __gsharp_iter_end_<r>;
+            // goto __curius_iter_end_<r>;
             return LoweringSyntax.Goto(endLabel).WithOriginalSpanFrom(node);
         }
 
         var yieldIndex = _yieldCounter++;
         var consumerRegion = ++_regionCounter;
-        var nextLabel = $"{GSharpInternalNames.Iterator.NextLabelPrefix}{iteratorRegion}_{yieldIndex}";
+        var nextLabel = $"{CuriusInternalNames.Iterator.NextLabelPrefix}{iteratorRegion}_{yieldIndex}";
         var yieldedExpression = GetYieldedExpression(node);
         var stampedConsumerEnvelope = CopyConsumer(nextLabel, consumerRegion);
 

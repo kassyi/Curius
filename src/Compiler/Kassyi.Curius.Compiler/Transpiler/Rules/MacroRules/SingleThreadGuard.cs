@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
 
 /// <summary>
 /// The guard of a <c>Gpu.SingleThread(body)</c> statement: the body runs only on the thread whose six indices
@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
 /// (<see cref="ManagedExecutionRewriter"/>) take the condition from here.
 /// </summary>
 /// <remarks>
-/// <c>Gpu.SingleThread</c> in <c>Kassyi.GSharp.Core</c> (the managed path of a device function that is not rewritten)
+/// <c>Gpu.SingleThread</c> in <c>Kassyi.Curius.Core</c> (the managed path of a device function that is not rewritten)
 /// spells the same condition; the compiler does not reference it.
 /// </remarks>
 internal static class SingleThreadGuard

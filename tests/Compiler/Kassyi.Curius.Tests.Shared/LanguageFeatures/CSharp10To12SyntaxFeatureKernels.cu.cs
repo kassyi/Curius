@@ -1,13 +1,13 @@
 #nullable enable
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using AliasInt = int;
 using AliasArray = int[];
 using AliasNullable = int?;
-using AliasPoint = Kassyi.GSharp.Tests.Shared.LanguageFeatures.AliasedPoint;
+using AliasPoint = Kassyi.Curius.Tests.Shared.LanguageFeatures.AliasedPoint;
 using unsafe AliasPointer = int*;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures;
 
 [AttributeUsage(AttributeTargets.All)]
 public sealed class MarkerAttribute : Attribute;

@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>Emits Marshal_ methods that convert C# structs into native device representations.</summary>
 internal static class StructMarshalMethodEmitter
@@ -61,7 +61,7 @@ internal static class StructMarshalMethodEmitter
 
     private static void WriteMarshalMember(SourceWriter writer, StructAbiMember member, ITranspilerDialect dialect)
     {
-        // GSH0078 reports the member; the shadow struct leaves it out
+        // CURI0078 reports the member; the shadow struct leaves it out
         if (NativeStructEmitter.IsOmittedFromShadow(member))
         {
             return;
@@ -110,7 +110,7 @@ internal static class StructMarshalMethodEmitter
         writer.AppendLine(";");
     }
 
-    private const string ArrayProxy = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy";
+    private const string ArrayProxy = "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy";
 
     // An array field, or the view of another array-like field (Memory<T>, ArraySegment<T>, ..., #1267)
     internal static void WriteMarshalArrayLikeMember(SourceWriter writer, string host, string native,

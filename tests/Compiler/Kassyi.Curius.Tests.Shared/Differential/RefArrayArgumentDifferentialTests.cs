@@ -3,12 +3,12 @@ using System;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A <c>ref</c> or <c>out</c> array kernel argument means what it means in a C# call on every path: the elements the
@@ -227,10 +227,10 @@ public sealed class RefArrayArgumentDifferentialTests
             var hostO = new int[1];
             fixed (int* pa = hostA, pOther = hostOther, pO = hostO)
             {
-                var proxy = new GSharpArrayProxy((IntPtr)pa, hostA.Length);
-                var otherProxy = new GSharpArrayProxy((IntPtr)pOther, hostOther.Length);
+                var proxy = new CuriusArrayProxy((IntPtr)pa, hostA.Length);
+                var otherProxy = new CuriusArrayProxy((IntPtr)pOther, hostOther.Length);
                 RefArrayArgumentDifferentialKernels.LaunchReassignKernelPtr(ref proxy, otherProxy,
-                    new GSharpArrayProxy((IntPtr)pO, 1), blockDimX: 1);
+                    new CuriusArrayProxy((IntPtr)pO, 1), blockDimX: 1);
                 Assert.Equal(otherProxy.Data, proxy.Data);
                 Assert.Equal(4, proxy.Length);
             }
@@ -267,9 +267,9 @@ public sealed class RefArrayArgumentDifferentialTests
             int[] hostOther = [5, 6, 7, 8];
             fixed (int* pa = hostA, pOther = hostOther)
             {
-                var proxy = new GSharpArrayProxy((IntPtr)pa, hostA.Length);
+                var proxy = new CuriusArrayProxy((IntPtr)pa, hostA.Length);
                 var original = proxy;
-                var otherProxy = new GSharpArrayProxy((IntPtr)pOther, hostOther.Length);
+                var otherProxy = new CuriusArrayProxy((IntPtr)pOther, hostOther.Length);
                 var thrown = Record.Exception(() =>
                     RefArrayArgumentDifferentialKernels.LaunchAssignThenStopKernelPtr(ref proxy, otherProxy, fail,
                         blockDimX: 1));
@@ -279,7 +279,7 @@ public sealed class RefArrayArgumentDifferentialTests
     }
 
     private static void AssertAssignThenStop(DiffPathRunner path, int fail, Exception? thrown,
-        GSharpArrayProxy original, GSharpArrayProxy other, GSharpArrayProxy result)
+        CuriusArrayProxy original, CuriusArrayProxy other, CuriusArrayProxy result)
     {
         if (fail == 0)
         {
@@ -318,7 +318,7 @@ public sealed class RefArrayArgumentDifferentialTests
 
             var error = Assert.IsType<InvalidOperationException>(thrown);
             Assert.Equal(
-                "G#: kernel 'RefArrayArgumentDifferentialKernels.AssignHeldKernel' assigned to its ref/out parameter 'a' " +
+                "Curius: kernel 'RefArrayArgumentDifferentialKernels.AssignHeldKernel' assigned to its ref/out parameter 'a' " +
                 "an array that is not one of the launch's arguments; the device cannot create an array for the caller.",
                 error.Message);
             Assert.Same(original, a);
@@ -560,7 +560,7 @@ public sealed class RefArrayArgumentDifferentialTests
             };
             var error = Assert.IsType<ArgumentException>(thrown);
             Assert.Equal(
-                $"G#: kernel 'RefArrayArgumentDifferentialKernels.AssignThreeTypesKernel' got one proxy variable for " +
+                $"Curius: kernel 'RefArrayArgumentDifferentialKernels.AssignThreeTypesKernel' got one proxy variable for " +
                 $"its ref/out parameters '{first}' and '{second}', whose types differ; C# cannot pass one variable " +
                 $"for both. Pass a separate proxy for each. (Parameter '{second}')",
                 error.Message);
@@ -611,8 +611,8 @@ public sealed class RefArrayArgumentDifferentialTests
             var proxy = arrays.Of([1, 2], out var readProxy);
             var other = arrays.Of([3, 4], out _);
             var floats = arrays.Of([0.5f, 1f]);
-            GSharpArrayProxy? nullable = proxy;
-            GSharpArrayProxy? otherNullable = other;
+            CuriusArrayProxy? nullable = proxy;
+            CuriusArrayProxy? otherNullable = other;
             var proxyBefore = proxy;
             var otherBefore = other;
             var nullableBefore = nullable;
@@ -624,7 +624,7 @@ public sealed class RefArrayArgumentDifferentialTests
                     ref proxy, ref nullable, ref otherNullable, proxy, proxy, floats, blockDimX: 1));
             var error = Assert.IsType<ArgumentException>(thrown);
             Assert.Equal(
-                $"G#: kernel 'RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel' got one proxy variable for " +
+                $"Curius: kernel 'RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel' got one proxy variable for " +
                 $"its ref/out parameters '{first}' and '{second}', whose types differ; C# cannot pass one variable " +
                 $"for both. Pass a separate proxy for each. (Parameter '{second}')",
                 error.Message);
@@ -647,8 +647,8 @@ public sealed class RefArrayArgumentDifferentialTests
             using var arrays = new PathArrays(path);
             var a = arrays.Of([1], out _);
             var b = arrays.Of([2], out _);
-            GSharpArrayProxy? c = arrays.Of([3], out _);
-            GSharpArrayProxy? d = arrays.Of([0.5f]);
+            CuriusArrayProxy? c = arrays.Of([3], out _);
+            CuriusArrayProxy? d = arrays.Of([0.5f]);
             var firstArray = arrays.Of([5], out _);
             var secondArray = arrays.Of([6], out _);
             var third = arrays.Of([2.5f]);
@@ -726,9 +726,9 @@ public sealed class RefArrayArgumentDifferentialTests
         }
     }
 
-    private static bool SameProxy(GSharpArrayProxy x, GSharpArrayProxy y) => x.Data == y.Data && x.Length == y.Length;
+    private static bool SameProxy(CuriusArrayProxy x, CuriusArrayProxy y) => x.Data == y.Data && x.Length == y.Length;
 
-    private static bool SameProxy(GSharpArrayProxy? x, GSharpArrayProxy? y) =>
+    private static bool SameProxy(CuriusArrayProxy? x, CuriusArrayProxy? y) =>
         x is { } xValue ? y is { } yValue && SameProxy(xValue, yValue) : y is null;
 
     // The arrays of a pointer launch on one path: pinned host arrays on the native path, device buffers on CUDA
@@ -738,7 +738,7 @@ public sealed class RefArrayArgumentDifferentialTests
         private readonly System.Collections.Generic.List<GCHandle> _handles = [];
         private readonly System.Collections.Generic.List<IDisposable> _buffers = [];
 
-        public GSharpArrayProxy Of(int[] values, out Func<int[]> read)
+        public CuriusArrayProxy Of(int[] values, out Func<int[]> read)
         {
             if (_isCuda)
             {
@@ -757,10 +757,10 @@ public sealed class RefArrayArgumentDifferentialTests
             var handle = GCHandle.Alloc(values, GCHandleType.Pinned);
             _handles.Add(handle);
             read = () => values;
-            return new GSharpArrayProxy(handle.AddrOfPinnedObject(), values.Length);
+            return new CuriusArrayProxy(handle.AddrOfPinnedObject(), values.Length);
         }
 
-        public GSharpArrayProxy Of(float[] values)
+        public CuriusArrayProxy Of(float[] values)
         {
             if (_isCuda)
             {
@@ -772,7 +772,7 @@ public sealed class RefArrayArgumentDifferentialTests
 
             var handle = GCHandle.Alloc(values, GCHandleType.Pinned);
             _handles.Add(handle);
-            return new GSharpArrayProxy(handle.AddrOfPinnedObject(), values.Length);
+            return new CuriusArrayProxy(handle.AddrOfPinnedObject(), values.Length);
         }
 
         public void Dispose()
@@ -964,7 +964,7 @@ public sealed class RefArrayArgumentDifferentialTests
 
         var error = Assert.IsType<InvalidOperationException>(thrown);
         Assert.Equal(
-            "G#: kernel 'RefArrayArgumentDifferentialKernels.ReassignKernel' cannot be launched on a stream that is " +
+            "Curius: kernel 'RefArrayArgumentDifferentialKernels.ReassignKernel' cannot be launched on a stream that is " +
             "being captured into a CUDA Graph: its ref/out parameter 'a' is read back after the launch. End the " +
             "capture first.",
             error.Message);
@@ -1003,7 +1003,7 @@ public sealed class RefArrayArgumentDifferentialTests
 
         var error = Assert.IsType<InvalidOperationException>(thrown);
         Assert.Equal(
-            "G#: kernel 'RefArrayArgumentDifferentialKernels.ReassignBesideInKernel' cannot be launched on a stream " +
+            "Curius: kernel 'RefArrayArgumentDifferentialKernels.ReassignBesideInKernel' cannot be launched on a stream " +
             "that is being captured into a CUDA Graph: its ref/out parameter 'a' is read back after the launch. End " +
             "the capture first.",
             error.Message);

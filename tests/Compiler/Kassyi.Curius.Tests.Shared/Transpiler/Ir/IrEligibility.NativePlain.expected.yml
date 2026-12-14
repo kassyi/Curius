@@ -7,7 +7,7 @@
 #   population:   the device functions of DeviceFunction with a body
 #   Only methods of the population have reason, detail and unsupported lines.
 #
-#   file:         the source file, relative to tests/Compiler/Kassyi.GSharp.Tests.Shared
+#   file:         the source file, relative to tests/Compiler/Kassyi.Curius.Tests.Shared
 #   method:       the containing type and the method
 #   kind:         the emission kind (MethodEmissionKind) of every GPU method of the corpus, in the population or
 #                 not (kernels, iterators, ...). The kinds are the same for the three routes, so only this file
@@ -8345,25 +8345,25 @@
 - {file: "TestCases/Analyzers/CopyAsyncWaitGroup_SadPath.cs", method: "CopyAsyncWaitGroupSadPathKernels.LoadFromInParam", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/CopyAsyncWaitGroup_SadPath.cs", method: "CopyAsyncWaitGroupSadPathKernels.LoadFromInParam", unsupported: "NativePlain:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/CopyAsyncWaitGroup_SadPath.cs", method: "CopyAsyncWaitGroupSadPathKernels.LoadFromInParam", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.ContextualKeywordKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.ForEachKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.GetValue", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.GetValue", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.GetValue", unsupported: "NativePlain:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.LambdaParameterKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.LocalFunctionKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.LocalKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.NestedStructFieldKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.OutVarKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.ParameterKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.StructFieldKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.VerbatimKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.class", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.class", reason: "None", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.friend", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.friend", reason: "None", count: 1}
-- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "GSH_58_CppKeywordIdentifier_HappyPath.template", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/CppReservedIdentifier_HappyPath.cs", method: "GSH_57_CppReservedIdentifier_HappyPath.OrdinaryNamesKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.ContextualKeywordKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.ForEachKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.GetValue", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.GetValue", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.GetValue", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.LambdaParameterKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.LocalFunctionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.LocalKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.NestedStructFieldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.OutVarKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.ParameterKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.StructFieldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.VerbatimKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.class", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.class", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.friend", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.friend", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs", method: "CURI_58_CppKeywordIdentifier_HappyPath.template", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/CppReservedIdentifier_HappyPath.cs", method: "CURI_57_CppReservedIdentifier_HappyPath.OrdinaryNamesKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/CyclicStructParameter.cu.cs", method: "CyclicStructParameter.CycKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/CyclicStructParameter.cu.cs", method: "CyclicStructParameter.ReadCyc", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/CyclicStructParameter.cu.cs", method: "CyclicStructParameter.ReadCyc", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
@@ -8378,12 +8378,12 @@
 - {file: "TestCases/Analyzers/DirectGpuKernelInvocationNested.cs", method: "NestedInvocationKernels.DeviceFunctionCallingFromLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Analyzers/DirectGpuKernelInvocationNested.cs", method: "NestedInvocationKernels.KernelCallingFromLocalFunction", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/DirectGpuKernelInvocationNested.cs", method: "NestedInvocationKernels.TargetKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "GSH_57_DoubleUnderscoreIdentifier_SadPath.LocalKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "GSH_57_DoubleUnderscoreIdentifier_SadPath.ParameterKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "GSH_57_DoubleUnderscoreIdentifier_SadPath.PatternKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "GSH_57_DoubleUnderscoreIdentifier_SadPath.StructFieldKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "GSH_57_DoubleUnderscoreIdentifier_SadPath.__Helper", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "GSH_57_DoubleUnderscoreIdentifier_SadPath.__Helper", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "CURI_57_DoubleUnderscoreIdentifier_SadPath.LocalKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "CURI_57_DoubleUnderscoreIdentifier_SadPath.ParameterKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "CURI_57_DoubleUnderscoreIdentifier_SadPath.PatternKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "CURI_57_DoubleUnderscoreIdentifier_SadPath.StructFieldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "CURI_57_DoubleUnderscoreIdentifier_SadPath.__Helper", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs", method: "CURI_57_DoubleUnderscoreIdentifier_SadPath.__Helper", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/DuplicateOutVar.cs", method: "SYN03_DuplicateOutVarCase.KernelWithDuplicateOutVar", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/DuplicateOutVar.cs", method: "SYN03_DuplicateOutVarCase.TryCompute", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/DuplicateOutVar.cs", method: "SYN03_DuplicateOutVarCase.TryCompute", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
@@ -8483,7 +8483,7 @@
 - {file: "TestCases/Analyzers/GpuKernel/LookalikeGpuMacros_InGpuKernel.cu.cs", method: "LookalikeGpuMacrosKernels.UserMacrosKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/GpuKernel/NonExhaustiveSwitch_InGpuKernel.cu.cs", method: "SYN_01_NonExhaustiveSwitch_InGpuKernel.NonExhaustiveSwitchKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/GpuKernel/ReferenceNullCoalescing_InGpuKernel.cu.cs", method: "SYN_04_ReferenceNullCoalescing_InGpuKernel.ReferenceNullCoalescingKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/GpuKernel/StringTernary_InGpuKernel.cu.cs", method: "GSH_01_StringTernary_InGpuKernel.StringTernaryKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/GpuKernel/StringTernary_InGpuKernel.cu.cs", method: "CURI_01_StringTernary_InGpuKernel.StringTernaryKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/GpuKernel/UnsupportedSwitch_InGpuKernel.cu.cs", method: "SYN_01_UnsupportedSwitch_InGpuKernel.UnsupportedSwitchKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/GpuKernel/ValidSyntax_InGpuKernel.cu.cs", method: "TestClass.MyKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/GridSyncModeSadPath.cs", method: "GridSyncModeSadPath.ModeKernel", kind: "Kernel", count: 1}
@@ -8590,7 +8590,7 @@
 - {file: "TestCases/Analyzers/Iterator_HappyPath.cs", method: "IteratorHappyPathKernels.Range", kind: "Iterator", count: 1}
 - {file: "TestCases/Analyzers/Iterator_HappyPath.cs", method: "IteratorHappyPathKernels.SwitchYieldInIterator", kind: "Iterator", count: 1}
 - {file: "TestCases/Analyzers/Iterator_HappyPath.cs", method: "IteratorHappyPathKernels.UsingInIterator", kind: "Iterator", count: 1}
-- {file: "TestCases/Analyzers/KernelClassMustBePartial_SadPath.cs", method: "GSH36_KernelClassMustBePartial_SadPath.MissingPartialModifierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/KernelClassMustBePartial_SadPath.cs", method: "CURI36_KernelClassMustBePartial_SadPath.MissingPartialModifierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/KernelDeclaration_EntryPoint.cs", method: "KernelDeclarationProgram.Main", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/KernelDeclaration_FileLocalA.cs", method: "FileLocalKernels.InFileA", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/KernelDeclaration_FileLocalB.cs", method: "FileLocalKernels.InFileB", kind: "Kernel", count: 1}
@@ -8674,7 +8674,7 @@
 - {file: "TestCases/Analyzers/KernelReservedLaunchParameter_SadPath.cs", method: "KernelReservedLaunchParameter_SadPath.StreamAndSharedMemBytesKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/KernelTypeParameter.cs", method: "KernelTypeParameterCases.KernelWithTypeParameter", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/KernelUnknownParameter.cs", method: "KernelUnknownParameterCases.KernelWithUnknownType", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/LocalFunctionCaptureSadPath.cs", method: "GSH03_LocalFunctionCaptureSadPathCase.LocalFunctionCapturesHeapObjectKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/LocalFunctionCaptureSadPath.cs", method: "CURI03_LocalFunctionCaptureSadPathCase.LocalFunctionCapturesHeapObjectKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/LoopUnrollStatements.cs", method: "SYN_156_LoopUnrollStatements.StatementUnrollFactor", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/LoopUnrollStatements.cs", method: "SYN_156_LoopUnrollStatements.StatementUnrollFactor0", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/LoopUnrollStatements.cs", method: "SYN_156_LoopUnrollStatements.StatementUnrollFactor1", kind: "Kernel", count: 1}
@@ -8753,8 +8753,8 @@
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.TidPlus", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.VariantInputKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.WhereThreadIndexKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/ParamsProhibited_HappyPath.cs", method: "GSH_34_ParamsProhibited_HappyPath.KernelWithoutParams", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/ParamsProhibited_SadPath.cs", method: "GSH_34_ParamsProhibited_SadPath.KernelWithParams", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ParamsProhibited_HappyPath.cs", method: "CURI_34_ParamsProhibited_HappyPath.KernelWithoutParams", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ParamsProhibited_SadPath.cs", method: "CURI_34_ParamsProhibited_SadPath.KernelWithParams", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/PendingBugs/GridStrideLoopBarrierKernels.cu.cs", method: "GridStrideLoopBarrierKernels.DirectSyncThreadsInGridStrideLoop", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/PendingBugs/GridStrideLoopBarrierKernels.cu.cs", method: "GridStrideLoopBarrierKernels.DirectWarpShuffleInGridStrideLoop", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/PendingBugs/HostOnlyStackLinqProhibitedKernels.cu.cs", method: "HostOnlyStackLinqProhibitedKernels.CallCopyToInKernel", kind: "Kernel", count: 1}
@@ -8974,12 +8974,12 @@
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.Read", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.Read", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.Read", unsupported: "NativePlain:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "GSH_30_SyncGridCooperativeSadPath.CooperativeKernelValid", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "GSH_30_SyncGridCooperativeSadPath.DeviceFunctionValid", kind: "SuspendingDeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "GSH_30_SyncGridCooperativeSadPath.EmptyAndExpressionLambdaBoundary", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "GSH_30_SyncGridCooperativeSadPath.ExplicitFalseCooperativeKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "GSH_30_SyncGridCooperativeSadPath.NestedSyncGridInNonCooperativeKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "GSH_30_SyncGridCooperativeSadPath.NonCooperativeKernelWithSyncGrid", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "CURI_30_SyncGridCooperativeSadPath.CooperativeKernelValid", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "CURI_30_SyncGridCooperativeSadPath.DeviceFunctionValid", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "CURI_30_SyncGridCooperativeSadPath.EmptyAndExpressionLambdaBoundary", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "CURI_30_SyncGridCooperativeSadPath.ExplicitFalseCooperativeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "CURI_30_SyncGridCooperativeSadPath.NestedSyncGridInNonCooperativeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "CURI_30_SyncGridCooperativeSadPath.NonCooperativeKernelWithSyncGrid", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UnmappedMathMembers.cs", method: "UnmappedMathMembers.UnmappedMathKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UnresolvedTargetTypedNew.cs", method: "SYN17_UnresolvedTargetTypedNewCase.KernelWithUnresolvedTargetTypedNew", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UnrollControlFlowScope_HappyPath.cs", method: "UnrollControlFlowScope_HappyPath.InnerLoopBreakContinueKernel", kind: "Kernel", count: 1}
@@ -8993,9 +8993,9 @@
 - {file: "TestCases/Analyzers/UnrollControlFlowScope_SadPath.cs", method: "UnrollControlFlowScope_SadPath.GotoOutsideKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UnrollControlFlowScope_SadPath.cs", method: "UnrollControlFlowScope_SadPath.ReturnInInnerLoopKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UnrollHintSadPath.cs", method: "UnrollHintSadPath.KernelMethod", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/UnrollStaticDeterminism_HappyPath.cs", method: "GSH_32_UnrollStaticDeterminism_HappyPath.HappyPath_Unroll", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/UnrollStaticDeterminism_SadPath.cs", method: "GSH_32_33_UnrollStaticDeterminism.SadPath_GSH0032_DynamicBounds", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/UnrollStaticDeterminism_SadPath.cs", method: "GSH_32_33_UnrollStaticDeterminism.SadPath_GSH0033_DynamicControlFlow", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/UnrollStaticDeterminism_HappyPath.cs", method: "CURI_32_UnrollStaticDeterminism_HappyPath.HappyPath_Unroll", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/UnrollStaticDeterminism_SadPath.cs", method: "CURI_32_33_UnrollStaticDeterminism.SadPath_CURI0032_DynamicBounds", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/UnrollStaticDeterminism_SadPath.cs", method: "CURI_32_33_UnrollStaticDeterminism.SadPath_CURI0033_DynamicControlFlow", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UnsupportedBitOperationsMethod.cs", method: "SYN_155_UnsupportedBitOperationsMethod.KernelWithUnsupportedBitOperations", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UnsupportedInterlockedOverload.cs", method: "SYN_49_UnsupportedInterlockedOverload.KernelWithUnsupportedInterlocked", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UnsupportedMathMethod.cs", method: "SYN_68_UnsupportedMathMethod.KernelWithUnsupportedMath", kind: "Kernel", count: 1}
@@ -9003,20 +9003,20 @@
 - {file: "TestCases/Analyzers/UnsupportedMethodInStructInit.cs", method: "SYN90_UnsupportedMethodInStructInitCase.KernelWithUnsupportedMethodInStructInit", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UnsupportedStructFieldsSadPath.cs", method: "GEN_33_SadPathKernels.KernelWithListStruct", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UnsupportedStructFieldsSadPath.cs", method: "GEN_33_SadPathKernels.KernelWithStringStruct", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "GSH_62_UserDefinedOperator_HappyPath.MacroOperatorKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "GSH_62_UserDefinedOperator_HappyPath.PrimitiveArithmeticKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "CURI_62_UserDefinedOperator_HappyPath.MacroOperatorKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "CURI_62_UserDefinedOperator_HappyPath.PrimitiveArithmeticKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "MacroOps_UserDefinedOpTest.AddVec", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "MacroOps_UserDefinedOpTest.AddVec", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "MacroOps_UserDefinedOpTest.AddVec", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "MacroOps_UserDefinedOpTest.AddVec", unsupported: "NativePlain:IrFieldReference/-", count: 3}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.AddInDevice", kind: "DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.AddInDevice", reason: "UnsupportedForm", detail: "NativePlain:IrBinary/UserDefined", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.AddInDevice", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.BinaryKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.CompoundKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.IncrementKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.SystemNumericsVectorKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "GSH_62_UserDefinedOperator_SadPath.UnaryKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "CURI_62_UserDefinedOperator_SadPath.AddInDevice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "CURI_62_UserDefinedOperator_SadPath.AddInDevice", reason: "UnsupportedForm", detail: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "CURI_62_UserDefinedOperator_SadPath.AddInDevice", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "CURI_62_UserDefinedOperator_SadPath.BinaryKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "CURI_62_UserDefinedOperator_SadPath.CompoundKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "CURI_62_UserDefinedOperator_SadPath.IncrementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "CURI_62_UserDefinedOperator_SadPath.SystemNumericsVectorKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "CURI_62_UserDefinedOperator_SadPath.UnaryKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UsingStaticMath/ExplicitMathMemberAccessKernels.cu.cs", method: "TestKernelContainer.ExplicitMathKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/UsingStaticMath/UsingStaticMathDirectCallKernels.cu.cs", method: "TestKernelContainer.UsingStaticKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/VectorBuiltins.cs", method: "GEN_18_VectorBuiltins.VectorBuiltinMapping", kind: "Kernel", count: 1}
@@ -10612,10 +10612,10 @@
 - {file: "TestCases/Generator/KernelOnlyStrings.cu.cs", method: "KernelOnlyStringKernels.IsNullOrEmptyKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/KernelOverload_ClassMember.cu.cs", method: "ClassMemberKernels.AotContexts", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/KernelOverload_ClassMember.cu.cs", method: "ClassMemberKernels.Fill", kind: "Kernel", count: 1}
-- {file: "TestCases/Generator/KernelOverload_ErrorSiteField.cu.cs", method: "ErrorSiteKernels.__gsharp_sites", kind: "Kernel", count: 1}
+- {file: "TestCases/Generator/KernelOverload_ErrorSiteField.cu.cs", method: "ErrorSiteKernels.__curius_sites", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/KernelOverload_FormerErrorSiteName.cu.cs", method: "FormerErrorSiteNameKernels.s_errorSites", kind: "Kernel", count: 1}
-- {file: "TestCases/Generator/KernelOverload_FunctionHolderField.cu.cs", method: "FunctionHolderKernels.__gsharp_functions", kind: "Kernel", count: 1}
-- {file: "TestCases/Generator/KernelOverload_GeneratedRoot.cu.cs", method: "GeneratedRootKernels.__gsharp_host", kind: "Kernel", count: 1}
+- {file: "TestCases/Generator/KernelOverload_FunctionHolderField.cu.cs", method: "FunctionHolderKernels.__curius_functions", kind: "Kernel", count: 1}
+- {file: "TestCases/Generator/KernelOverload_GeneratedRoot.cu.cs", method: "GeneratedRootKernels.__curius_host", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/KernelOverload_InModifier.cu.cs", method: "InModifierKernels.Run", kind: "Kernel", count: 2}
 - {file: "TestCases/Generator/KernelOverload_Indistinguishable.cu.cs", method: "K.Run", kind: "Kernel", count: 2}
 - {file: "TestCases/Generator/KernelOverload_LookalikeArray.cu.cs", method: "LookalikeArrayKernels.Foo", kind: "Kernel", count: 1}
@@ -10626,7 +10626,7 @@
 - {file: "TestCases/Generator/KernelOverload_LookalikePointer.cu.cs", method: "LookalikePointerKernels.LaunchFooPtr", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/KernelOverload_MemberKey.cu.cs", method: "MemberKeyKernels.Run", kind: "Kernel", count: 2}
 - {file: "TestCases/Generator/KernelOverload_MemberKey.cu.cs", method: "MemberKeyKernels.Run__o0", kind: "Kernel", count: 1}
-- {file: "TestCases/Generator/KernelOverload_ModuleHolderName.cu.cs", method: "ModuleHolderNameKernels.__gsharp_modules", kind: "Kernel", count: 1}
+- {file: "TestCases/Generator/KernelOverload_ModuleHolderName.cu.cs", method: "ModuleHolderNameKernels.__curius_modules", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/KernelOverload_Overloaded.cu.cs", method: "K.Run", kind: "Kernel", count: 2}
 - {file: "TestCases/Generator/KernelOverload_OwnMethod.cu.cs", method: "OwnMethodKernels.Foo", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/KernelOverload_OwnMethod.cu.cs", method: "OwnMethodKernels.WarmupFunctionPointerFoo", kind: "Kernel", count: 1}

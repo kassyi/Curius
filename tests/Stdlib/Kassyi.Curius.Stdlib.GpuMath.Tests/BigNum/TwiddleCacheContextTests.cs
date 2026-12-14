@@ -1,8 +1,8 @@
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The twiddle factors of the cooperative NTT are device memory of the context they were uploaded in: a division in one
@@ -41,7 +41,7 @@ public class TwiddleCacheContextTests
             return;
         }
 
-        using (var isolated = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot, useIsolatedContext: true))
+        using (var isolated = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true))
         using (isolated.ActivateContext())
         {
             AssertDivRem(isolated);
@@ -52,7 +52,7 @@ public class TwiddleCacheContextTests
             AssertDivRem(shared);
         }
 
-        using (var second = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot, useIsolatedContext: true))
+        using (var second = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true))
         using (second.ActivateContext())
         {
             AssertDivRem(second);
@@ -66,13 +66,13 @@ public class TwiddleCacheContextTests
     public void GetOrCreate_KeepsOneSetPerContextAndExecutionMode()
     {
         CudaCapability.EnsureGpuAvailable();
-        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
 
         using var shared = new GpuWorkspace(64);
         var inShared = handler.Twiddles.GetOrCreate(shared, TransformLength, Columns);
         Assert.Same(inShared, handler.Twiddles.GetOrCreate(shared, TransformLength, Columns));
 
-        using (var isolated = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot, useIsolatedContext: true))
+        using (var isolated = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true))
         {
             using (isolated.ActivateContext())
             {
@@ -113,8 +113,8 @@ public class TwiddleCacheContextTests
     public void GetOrCreate_OtherResidueCount_IsAnEntryOfItsOwnWithThatManyTables()
     {
         CudaCapability.EnsureGpuAvailable();
-        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
-        using var isolated = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot, useIsolatedContext: true);
+        var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
+        using var isolated = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true);
         using var scope = isolated.ActivateContext();
 
         var two = handler.Twiddles.GetOrCreate(isolated, TransformLength, NttWorkspaceBuffers.MegaKernelResidueCount16);
@@ -135,7 +135,7 @@ public class TwiddleCacheContextTests
     public void GetOrCreate_AfterFailedUpload_TriesAgain()
     {
         CudaCapability.EnsureGpuAvailable();
-        var handler = GSharpKernelProvider.Instance.KernelAdvancedMath;
+        var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;
         using var shared = new GpuWorkspace(64);
 
         // Length 0 fails while computing the root of unity; a kept failure would rethrow the same exception object

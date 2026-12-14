@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
 
-namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
+namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>
 /// The sequence of the arguments of a call that the standard call rule or the <c>[BclIntrinsicMap]</c> rule of the
@@ -16,7 +16,7 @@ namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
 /// </para>
 /// <para>
 /// The reduced call <c>x.M(a)</c> of an extension method, and the instance call <c>s.M(a)</c> of a struct method,
-/// that G# emits as device functions are static C++ calls whose receiver is the first operand (except uncopied
+/// that Curius emits as device functions are static C++ calls whose receiver is the first operand (except uncopied
 /// <see langword="this"/>); the receiver of any other reduced or instance call stays before the arguments. A call with
 /// a <see langword="params"/> array, whose written arguments the IR holds as one array, and a call that another rule
 /// writes are left as they are (<see cref="IrSequenceSupport.SkipsArgumentsOf"/>).
@@ -83,7 +83,7 @@ internal static class IrCallSequencing
         var operands = IrArgumentSequencing.OperandsOf(call.Arguments, extensionForm);
 
         // The mapped rule passes no receiver; emitted device functions pass their receiver as operand 0 (except
-        // uncopied this, which stays in place as __gsharp_this); any other call leaves its receiver before arguments.
+        // uncopied this, which stays in place as __curius_this); any other call leaves its receiver before arguments.
         var instanceReceiver = mapped || extensionForm || sequencedReceiver != null || (isEmittedDevice && uncopiedThis)
             ? null
             : call.Receiver ?? (hasExtension ? reduced.Value : null);

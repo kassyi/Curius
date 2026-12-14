@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 using NativeApi;
 
 /// <summary>
-/// Reports a <c>[CudaImport]</c> declaration that G# cannot add a generated body to (GSH0113), and otherwise the
-/// parameters that its generated launcher cannot pass to the kernel (GSH0110), from the same decisions
+/// Reports a <c>[CudaImport]</c> declaration that Curius cannot add a generated body to (CURI0113), and otherwise the
+/// parameters that its generated launcher cannot pass to the kernel (CURI0110), from the same decisions
 /// <see cref="CudaImportGenerator"/> reads.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -12,8 +12,8 @@ public sealed class CudaImportAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(
-            GSharpDiagnostics.CudaImportParameterNotSupported,
-            GSharpDiagnostics.CudaImportDeclarationNotSupported
+            CuriusDiagnostics.CudaImportParameterNotSupported,
+            CuriusDiagnostics.CudaImportDeclarationNotSupported
         );
 
     public override void Initialize(AnalysisContext context)
@@ -44,7 +44,7 @@ public sealed class CudaImportAnalyzer : DiagnosticAnalyzer
         if (CudaImportDeclaration.GetProblem(method) is { } reason)
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.CudaImportDeclarationNotSupported,
+                CuriusDiagnostics.CudaImportDeclarationNotSupported,
                 declaration?.Identifier.GetLocation(),
                 messageName,
                 reason
@@ -61,7 +61,7 @@ public sealed class CudaImportAnalyzer : DiagnosticAnalyzer
         foreach (var problem in plan.Problems)
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.CudaImportParameterNotSupported,
+                CuriusDiagnostics.CudaImportParameterNotSupported,
                 GetParameterLocation(declaration, problem.ParameterOrdinal),
                 problem.ParameterName,
                 messageName,

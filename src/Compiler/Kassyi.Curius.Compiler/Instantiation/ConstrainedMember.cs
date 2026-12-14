@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
 /// What <see cref="InstanceSymbolMap.ResolveConstrained"/> found for a member of an interface that the declaration

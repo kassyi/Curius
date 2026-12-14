@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The managed copy of a null-conditional access that calls an extension method on one of its bindings
@@ -23,7 +23,7 @@ internal static class ManagedConditionalAccess
     /// pattern variable (<see cref="ConditionalAccess.ReceiverPlaceholder"/>).
     /// </summary>
     public static ExpressionSyntax CreateReceiverMarker() =>
-        SyntaxFactory.IdentifierName(GSharpInternalNames.Lowering.ConditionalReceiverPrefix).WithAdditionalAnnotations(
+        SyntaxFactory.IdentifierName(CuriusInternalNames.Lowering.ConditionalReceiverPrefix).WithAdditionalAnnotations(
             ConditionalAccess.ReceiverPlaceholder);
 
     /// <summary>

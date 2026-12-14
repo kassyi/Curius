@@ -2,10 +2,10 @@ using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public partial class GridSyncModeTests
 {
@@ -29,7 +29,7 @@ public partial class GridSyncModeTests
                 blockDimX: BlockSize)));
         var ex = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
-        Assert.Equal("(1,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal("(1,0,0)", ex.Data["Curius.BlockIndex"]);
         Assert.Null(ex.InnerException);
         Assert.All(result, static value => Assert.Equal(Untouched, value));
     }
@@ -52,8 +52,8 @@ public partial class GridSyncModeTests
                 blockDimX: BlockSize)));
         var ex = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
-        Assert.Equal("(5,0,0)", ex.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(0,0,0)", ex.Data["Curius.BlockIndex"]);
         Assert.Null(ex.InnerException);
         // Block 0 saw the failure after its arrival and left; a thread of another block wrote its own value or nothing
         Assert.All(result.Take(BlockSize), static value => Assert.Equal(Untouched, value));
@@ -66,7 +66,7 @@ public partial class GridSyncModeTests
     // [WHY] A launch of one block does not poll in Fast mode either: its add completes the barrier by itself. The
     // leader still reads the abort word after the add, so thread 5 failing before the barrier makes the whole block
     // leave, and no thread writes its result.
-    // mutant: Prelude.cu:__gsharp_grid_barrier skip the leave store when arriveFirst && alone
+    // mutant: Prelude.cu:__curius_grid_barrier skip the leave store when arriveFirst && alone
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public async Task FastMode_OneBlockOneThreadFails_NoThreadPassesBarrier()
@@ -81,8 +81,8 @@ public partial class GridSyncModeTests
                 blockDimX: BlockSize)));
         var ex = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
-        Assert.Equal("(5,0,0)", ex.Data["GSharp.ThreadIndex"]);
-        Assert.Equal("(0,0,0)", ex.Data["GSharp.BlockIndex"]);
+        Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
+        Assert.Equal("(0,0,0)", ex.Data["Curius.BlockIndex"]);
         Assert.All(result, static value => Assert.Equal(Untouched, value));
     }
 

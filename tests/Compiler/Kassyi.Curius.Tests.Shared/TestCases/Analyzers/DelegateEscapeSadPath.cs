@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 public class SampleRefClass
 {
@@ -13,7 +13,7 @@ public static class SYN08_DelegateEscapeSadPathCase
     public static Func<int, int>? EscapedDelegate;
 
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void DelegateEscapeKernel(int[] data)
     {
         // Sad Path: Escape delegate via Func/Action outside method or allocation
@@ -23,7 +23,7 @@ public static class SYN08_DelegateEscapeSadPathCase
     }
 
     [GpuKernel]
-    [Kassyi.GSharp.Core.SkipSnapshotConsistency("Sad Path")]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
     public static void ReferenceTypeCaptureKernel(int[] data)
     {
         SampleRefClass obj = new SampleRefClass { Value = 42 };

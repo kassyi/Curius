@@ -1,10 +1,10 @@
 #nullable enable
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [Category(TestCategory.Compiler)]
@@ -300,7 +300,7 @@ public class CppParallelBuildTests
             ["Mod.g.cpp", "Mod.1.g.cpp"],
             ctx.CreateGccClangToolchain("g++"),
             objDir);
-        sanitizedTask.GSharpNativeSanitizers = "address";
+        sanitizedTask.CuriusNativeSanitizers = "address";
         Assert.True(sanitizedTask.Execute());
         Assert.Equal(2, CountGccCompiles(ctx.Runner));
     }
@@ -421,7 +421,7 @@ public class CppParallelBuildTests
         ctx.CreateDummySource("Mod.1.g.cpp", "// unit 1");
         var objDir = Path.Combine(ctx.TempDir, "objs");
         var toolchain = isMsvc
-            ? (Kassyi.GSharp.Compiler.Tasks.Toolchains.INativeToolchain)ctx.CreateMsvcToolchain()
+            ? (Kassyi.Curius.Compiler.Tasks.Toolchains.INativeToolchain)ctx.CreateMsvcToolchain()
             : ctx.CreateGccClangToolchain("g++");
 
         Assert.True(ctx.CreateCppTask(["Mod.g.cpp", "Mod.1.g.cpp"], toolchain, objDir).Execute());
@@ -460,21 +460,21 @@ public class CppParallelBuildTests
 
         var stateMachine1 = ctx.CreateCppTask(
             ["Mod.g.cpp", "Mod.1.g.cpp"], ctx.CreateGccClangToolchain("g++"), objDir);
-        stateMachine1.GSharpNativeBarrierModel = "StateMachine";
+        stateMachine1.CuriusNativeBarrierModel = "StateMachine";
         Assert.True(stateMachine1.Execute());
         Assert.Equal(2, CountGccCompiles(ctx.Runner));
 
         ctx.Runner.Invocations.Clear();
         var stateMachine2 = ctx.CreateCppTask(
             ["Mod.g.cpp", "Mod.1.g.cpp"], ctx.CreateGccClangToolchain("g++"), objDir);
-        stateMachine2.GSharpNativeBarrierModel = "StateMachine";
+        stateMachine2.CuriusNativeBarrierModel = "StateMachine";
         Assert.True(stateMachine2.Execute());
         Assert.Equal(0, CountGccCompiles(ctx.Runner));
 
         ctx.Runner.Invocations.Clear();
         var stackTask = ctx.CreateCppTask(
             ["Mod.g.cpp", "Mod.1.g.cpp"], ctx.CreateGccClangToolchain("g++"), objDir);
-        stackTask.GSharpNativeBarrierModel = "Stack";
+        stackTask.CuriusNativeBarrierModel = "Stack";
         Assert.True(stackTask.Execute());
         Assert.Equal(2, CountGccCompiles(ctx.Runner));
         Assert.All(
@@ -486,7 +486,7 @@ public class CppParallelBuildTests
         ctx.Runner.Invocations.Clear();
         var stateMachine3 = ctx.CreateCppTask(
             ["Mod.g.cpp", "Mod.1.g.cpp"], ctx.CreateGccClangToolchain("g++"), objDir);
-        stateMachine3.GSharpNativeBarrierModel = "StateMachine";
+        stateMachine3.CuriusNativeBarrierModel = "StateMachine";
         Assert.True(stateMachine3.Execute());
         Assert.Equal(2, CountGccCompiles(ctx.Runner));
         Assert.All(
@@ -521,7 +521,7 @@ public class CppParallelBuildTests
         };
 
         var toolchain = isMsvc
-            ? (Kassyi.GSharp.Compiler.Tasks.Toolchains.INativeToolchain)ctx.CreateMsvcToolchain()
+            ? (Kassyi.Curius.Compiler.Tasks.Toolchains.INativeToolchain)ctx.CreateMsvcToolchain()
             : ctx.CreateGccClangToolchain("g++");
         var task = ctx.CreateCppTask(["Mod.g.cpp"], toolchain, objDir);
 

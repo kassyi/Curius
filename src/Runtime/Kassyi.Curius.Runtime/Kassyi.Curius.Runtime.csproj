@@ -8,26 +8,26 @@
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
     <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)generated</CompilerGeneratedFilesOutputPath>
     <!-- No device code for other assemblies: the runtime declares no [GpuDeviceFunction], and its structs are host types -->
-    <GSharpExportDeviceCode>false</GSharpExportDeviceCode>
+    <CuriusExportDeviceCode>false</CuriusExportDeviceCode>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Core\Kassyi.GSharp.Core\Kassyi.GSharp.Core.csproj" />
+    <ProjectReference Include="..\..\Core\Kassyi.Curius.Core\Kassyi.Curius.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\Compiler\Kassyi.GSharp.Compiler.Generators\Kassyi.GSharp.Compiler.Generators.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" ExcludeAssets="all" SkipGetTargetFrameworkProperties="true" SetConfiguration="Configuration=$(Configuration)" />
-    <ProjectReference Include="..\..\Compiler\Kassyi.GSharp.Compiler\Kassyi.GSharp.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\Compiler\Kassyi.Curius.Compiler.Generators\Kassyi.Curius.Compiler.Generators.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" ExcludeAssets="all" SkipGetTargetFrameworkProperties="true" SetConfiguration="Configuration=$(Configuration)" />
+    <ProjectReference Include="..\..\Compiler\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\..\trusted_keys.txt" Link="trusted_keys.txt" />
     <!-- Native API bindings produced by the YAML native API plugin path (NativeApiGenerator). -->
-    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\NativeApi\cuda_driver_api.yml" Link="NativeApi\cuda_driver_api.yml" GSharpApi="true" />
-    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\NativeApi\cublas_api.yml" Link="NativeApi\cublas_api.yml" GSharpApi="true" />
-    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\NativeApi\curand_api.yml" Link="NativeApi\curand_api.yml" GSharpApi="true" />
-    <!-- Mirrors build\Kassyi.GSharp.Compiler.targets, which ProjectReference consumers do not import. -->
-    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="GSharpApi" />
-    <CompilerVisibleProperty Include="GSharpExportDeviceCode" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\NativeApi\cuda_driver_api.yml" Link="NativeApi\cuda_driver_api.yml" CuriusApi="true" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\NativeApi\cublas_api.yml" Link="NativeApi\cublas_api.yml" CuriusApi="true" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\NativeApi\curand_api.yml" Link="NativeApi\curand_api.yml" CuriusApi="true" />
+    <!-- Mirrors build\Kassyi.Curius.Compiler.targets, which ProjectReference consumers do not import. -->
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="CuriusApi" />
+    <CompilerVisibleProperty Include="CuriusExportDeviceCode" />
   </ItemGroup>
 
   <ItemGroup>
@@ -44,15 +44,15 @@
     <!-- The differential harness of Tests.Shared runs its oracles in several thread orders
          (CSharpKernelRunner.UseThreadOrder); the Core tests of the managed runtime set the thread context themselves
          (ManagedThreadContext) -->
-    <InternalsVisibleTo Include="Kassyi.GSharp.Tests.Cpu" />
-    <InternalsVisibleTo Include="Kassyi.GSharp.Tests.Cuda" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Tests.Cpu" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Tests.Cuda" />
     <!-- Link the differential harness of Tests.Shared: the tests of the differential fuzzer and the batch projects it
          writes and builds -->
-    <InternalsVisibleTo Include="Kassyi.GSharp.Tools.FuzzDiff.Tests" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Tools.FuzzDiff.Tests" />
     <InternalsVisibleTo Include="FuzzBatch.Cpu" />
     <InternalsVisibleTo Include="FuzzBatch.Cuda" />
     <!-- CudaModuleCache.CurrentContextId keys the device memory caches of the stdlib by context -->
-    <InternalsVisibleTo Include="Kassyi.GSharp.Stdlib.GpuMath" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Stdlib.GpuMath" />
   </ItemGroup>
 
 </Project>

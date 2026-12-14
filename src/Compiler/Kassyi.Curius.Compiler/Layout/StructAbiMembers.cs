@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>
 /// The members that make up the native layout of a user struct. The device definition (<c>StructTranspiler</c>), the

@@ -8,29 +8,29 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     
-    <GSharpTargetDialect>Cpu</GSharpTargetDialect>
-    <GSharpRemoteOffload>local</GSharpRemoteOffload>
+    <CuriusTargetDialect>Cpu</CuriusTargetDialect>
+    <CuriusRemoteOffload>local</CuriusRemoteOffload>
     <!-- No assembly imports device code from a test assembly; its records would only reach the generator snapshot
          tests, which compile one of its files against the assembly itself -->
-    <GSharpExportDeviceCode>false</GSharpExportDeviceCode>
-    <GSharpEmitSource>true</GSharpEmitSource>
+    <CuriusExportDeviceCode>false</CuriusExportDeviceCode>
+    <CuriusEmitSource>true</CuriusEmitSource>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
     <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)generated</CompilerGeneratedFilesOutputPath>
-    <DefineConstants>GSHARP_CPU</DefineConstants>
-    <RootNamespace>Kassyi.GSharp.Tests</RootNamespace>
+    <DefineConstants>CURIUS_CPU</DefineConstants>
+    <RootNamespace>Kassyi.Curius.Tests</RootNamespace>
   </PropertyGroup>
 
   <!-- Both CPU paths on stacks: the tests of the locals that only the stacks keep across a barrier -->
-  <PropertyGroup Condition="'$(GSharpNativeBarrierModel)' == 'Stack' and '$(GSharpManagedBarrierModel)' == 'Stack'">
-    <DefineConstants>$(DefineConstants);GSHARP_BOTH_STACKS</DefineConstants>
+  <PropertyGroup Condition="'$(CuriusNativeBarrierModel)' == 'Stack' and '$(CuriusManagedBarrierModel)' == 'Stack'">
+    <DefineConstants>$(DefineConstants);CURIUS_BOTH_STACKS</DefineConstants>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(GSharpManagedBarrierModel)' == 'Stack'">
-    <DefineConstants>$(DefineConstants);GSHARP_MANAGED_STACK</DefineConstants>
+  <PropertyGroup Condition="'$(CuriusManagedBarrierModel)' == 'Stack'">
+    <DefineConstants>$(DefineConstants);CURIUS_MANAGED_STACK</DefineConstants>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(GSharpNativeBarrierModel)' == 'Stack'">
-    <DefineConstants>$(DefineConstants);GSHARP_NATIVE_STACK</DefineConstants>
+  <PropertyGroup Condition="'$(CuriusNativeBarrierModel)' == 'Stack'">
+    <DefineConstants>$(DefineConstants);CURIUS_NATIVE_STACK</DefineConstants>
   </PropertyGroup>
 
   <!-- Many parallel tests each compile large trees, and the peak of the host was mostly garbage that the GC had not yet
@@ -42,19 +42,19 @@
   </ItemGroup>
 
   <ItemGroup>
-    <CompilerVisibleProperty Include="GSharpTargetDialect" />
-    <Compile Remove="..\Kassyi.GSharp.Tests.Shared\TestCases\**\*.cs" />
+    <CompilerVisibleProperty Include="CuriusTargetDialect" />
+    <Compile Remove="..\Kassyi.Curius.Tests.Shared\TestCases\**\*.cs" />
     <Compile Remove="Analysis\Cases\**\*.cs" />
     <None Include="Analysis\Cases\**\*.cs" />
     <Compile Remove="Generator\Cases\**\*.cs" />
     <None Include="Generator\Cases\**\*.cs" />
-    <Compile Include="..\Kassyi.GSharp.Tests.Shared\TestCases\Layout\HostLayoutCases.cs" />
+    <Compile Include="..\Kassyi.Curius.Tests.Shared\TestCases\Layout\HostLayoutCases.cs" />
     <!-- The clone gate (CompilerClonesTests) hashes the bodies of the compiler trees with the normalizer of the Generators tool,
          which is an executable the test project cannot reference: it links the sources that parse nothing. -->
-    <Compile Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Generators\BodyNormalizer.cs" Link="Transpiler\CloneGroups\BodyNormalizer.cs" />
-    <Compile Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Generators\ShapeHasher.cs" Link="Transpiler\CloneGroups\ShapeHasher.cs" />
-    <Compile Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Generators\NormalizedBody.cs" Link="Transpiler\CloneGroups\NormalizedBody.cs" />
-    <Compile Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Generators\CloneGroupIndex.cs" Link="Transpiler\CloneGroups\CloneGroupIndex.cs" />
+    <Compile Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler.Generators\BodyNormalizer.cs" Link="Transpiler\CloneGroups\BodyNormalizer.cs" />
+    <Compile Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler.Generators\ShapeHasher.cs" Link="Transpiler\CloneGroups\ShapeHasher.cs" />
+    <Compile Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler.Generators\NormalizedBody.cs" Link="Transpiler\CloneGroups\NormalizedBody.cs" />
+    <Compile Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler.Generators\CloneGroupIndex.cs" Link="Transpiler\CloneGroups\CloneGroupIndex.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -76,36 +76,36 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <Import Project="..\Kassyi.GSharp.Tests.Shared\Kassyi.GSharp.Tests.Shared.projitems" Label="Shared" />
+  <Import Project="..\Kassyi.Curius.Tests.Shared\Kassyi.Curius.Tests.Shared.projitems" Label="Shared" />
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Runtime\Kassyi.GSharp.Runtime\Kassyi.GSharp.Runtime.csproj" />
-    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler\Kassyi.GSharp.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
-    <ProjectReference Include="..\..\..\src\Stdlib\Kassyi.GSharp.Stdlib.GpuMath\Kassyi.GSharp.Stdlib.GpuMath.csproj" />
-    <ProjectReference Include="..\Kassyi.GSharp.Tests.DeviceLibrary\Kassyi.GSharp.Tests.DeviceLibrary.csproj" />
+    <ProjectReference Include="..\..\..\src\Runtime\Kassyi.Curius.Runtime\Kassyi.Curius.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+    <ProjectReference Include="..\..\..\src\Stdlib\Kassyi.Curius.Stdlib.GpuMath\Kassyi.Curius.Stdlib.GpuMath.csproj" />
+    <ProjectReference Include="..\Kassyi.Curius.Tests.DeviceLibrary\Kassyi.Curius.Tests.DeviceLibrary.csproj" />
     <ProjectReference Include="..\..\..\src\ZeroAlloc\Kassyi.ZeroAlloc.Linq\Kassyi.ZeroAlloc.Linq.csproj" />
     <!-- tests/Directory.Build.props adds the test convention analyzer; the analyzer tests also use its types -->
-    <ProjectReference Update="..\..\Shared\Kassyi.GSharp.Tests.Generators\Kassyi.GSharp.Tests.Generators.csproj" ReferenceOutputAssembly="true" />
-    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.GSharp.Compiler.Tasks\Kassyi.GSharp.Compiler.Tasks.csproj" />
-    <ProjectReference Include="..\..\..\src\Apps\Henicos.Benchmarks\Henicos.Benchmarks.csproj" />
+    <ProjectReference Update="..\..\Shared\Kassyi.Curius.Tests.Generators\Kassyi.Curius.Tests.Generators.csproj" ReferenceOutputAssembly="true" />
+    <ProjectReference Include="..\..\..\src\Compiler\Kassyi.Curius.Compiler.Tasks\Kassyi.Curius.Compiler.Tasks.csproj" />
+    <ProjectReference Include="..\..\..\src\Apps\Kassyi.Curius.Benchmarks\Kassyi.Curius.Benchmarks.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
     <!-- SnapshotTestCaseGenerator emits SnapshotTestCaseSource for GeneratorSnapshotTests -->
-    <GSharpGenerateSnapshotTestCases>true</GSharpGenerateSnapshotTestCases>
+    <CuriusGenerateSnapshotTestCases>true</CuriusGenerateSnapshotTestCases>
   </PropertyGroup>
 
   <ItemGroup>
     <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
-    <CompilerVisibleProperty Include="GSharpGenerateSnapshotTestCases" />
+    <CompilerVisibleProperty Include="CuriusGenerateSnapshotTestCases" />
   </ItemGroup>
 
-  <Import Project="..\..\..\src\Compiler\Kassyi.GSharp.Compiler\build\Kassyi.GSharp.Compiler.targets" />
+  <Import Project="..\..\..\src\Compiler\Kassyi.Curius.Compiler\build\Kassyi.Curius.Compiler.targets" />
 
-  <ItemGroup Condition="'$(GSharpNativeBarrierModel)' != ''">
-    <AssemblyMetadata Include="GSharpNativeBarrierModel" Value="$(GSharpNativeBarrierModel)" />
+  <ItemGroup Condition="'$(CuriusNativeBarrierModel)' != ''">
+    <AssemblyMetadata Include="CuriusNativeBarrierModel" Value="$(CuriusNativeBarrierModel)" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(GSharpManagedBarrierModel)' != ''">
-    <AssemblyMetadata Include="GSharpManagedBarrierModel" Value="$(GSharpManagedBarrierModel)" />
+  <ItemGroup Condition="'$(CuriusManagedBarrierModel)' != ''">
+    <AssemblyMetadata Include="CuriusManagedBarrierModel" Value="$(CuriusManagedBarrierModel)" />
   </ItemGroup>
 </Project>

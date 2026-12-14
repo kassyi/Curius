@@ -1,19 +1,19 @@
 #nullable enable
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Analysis.Checks;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Building;
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Building;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Verifies that <see cref="IrNumericFacts"/> extracts facts identical to <see cref="IOperation"/> facts (#1561).
@@ -54,7 +54,7 @@ public class IrNumericFactsTests
 
         AssertBinaryFactsEqual(opFacts, irFacts);
         Assert.Equal(new IntegerRange(0, int.MaxValue), irFacts.Right);
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.DivideInt32, IntegerSemantics.GetBinaryHelper(irFacts));
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.DivideInt32, IntegerSemantics.GetBinaryHelper(irFacts));
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public class IrNumericFactsTests
 
         AssertBinaryFactsEqual(opFacts, irFacts);
         Assert.Equal(new IntegerRange(0, 255), irFacts.Right);
-        Assert.Equal(GSharpInternalNames.IntegerSemantics.DivideInt32, IntegerSemantics.GetBinaryHelper(irFacts));
+        Assert.Equal(CuriusInternalNames.IntegerSemantics.DivideInt32, IntegerSemantics.GetBinaryHelper(irFacts));
     }
 
     [Fact]

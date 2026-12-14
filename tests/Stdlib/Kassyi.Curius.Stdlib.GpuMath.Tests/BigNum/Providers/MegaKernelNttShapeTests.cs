@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 // Properties checked here (property-test-design §1), for the transform shape of the cooperative mega-kernels:
 // - The dynamic shared memory the launcher passes covers what ExecuteNttSharedRow asks for, at every block size the

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>
 /// Single source of truth for struct and type layout calculations across Device (D), Host (H), and TransferClass.
@@ -12,7 +12,7 @@ internal static class TypeLayoutCalculator
     /// </remarks>
     public static bool IsUserStruct(ITypeSymbol type)
     {
-        // [WHY] Array-like structs (ImmutableArray<T> in System.Collections.Immutable) are marshaled as GSharpArray, not as native shadow structs.
+        // [WHY] Array-like structs (ImmutableArray<T> in System.Collections.Immutable) are marshaled as CuriusArray, not as native shadow structs.
         // [WHY] A ValueTuple crosses as a struct of its element fields (Item1 ... Item7, Rest): the CLR lays it out
         // automatically, so the launchers convert it member by member like a user struct whose layouts differ
         return type is INamedTypeSymbol { TypeKind: TypeKind.Struct } named &&

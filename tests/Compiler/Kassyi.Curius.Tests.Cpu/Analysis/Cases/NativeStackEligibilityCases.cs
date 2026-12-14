@@ -1,6 +1,6 @@
 using System;
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace NativeStackEligibilityCases
 {
@@ -16,7 +16,7 @@ namespace NativeStackEligibilityCases
         [GpuDeviceFunction]
         public static void SuspendingHelper(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[0] = 1;
         }
 
@@ -41,8 +41,8 @@ namespace NativeStackEligibilityCases
         [GpuDeviceFunction]
         public static void GridSyncHelper(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
-            Kassyi.GSharp.Core.Gpu.SyncGrid();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncGrid();
             data[0] = 1;
         }
 
@@ -54,7 +54,7 @@ namespace NativeStackEligibilityCases
                 return;
             }
 
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             DirectlyRecursiveBarrier(depth - 1, data);
         }
 
@@ -66,7 +66,7 @@ namespace NativeStackEligibilityCases
                 return;
             }
 
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             MutualPong(depth - 1, data);
         }
 
@@ -87,16 +87,16 @@ namespace NativeStackEligibilityCases
             DirectlyRecursiveBarrier(depth, data);
         }
 
-        [Conditional("GSHARP_NEVER_DEFINED_CONDITION")]
+        [Conditional("CURIUS_NEVER_DEFINED_CONDITION")]
         private static void OmittedBarrierCall()
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
         }
 
         [GpuKernel]
         public static void DirectBarrierKernel(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[0] = 1;
         }
 
@@ -105,7 +105,7 @@ namespace NativeStackEligibilityCases
         {
             void Step()
             {
-                Kassyi.GSharp.Core.Gpu.SyncThreads();
+                Kassyi.Curius.Core.Gpu.SyncThreads();
             }
 
             Step();
@@ -115,7 +115,7 @@ namespace NativeStackEligibilityCases
         [GpuKernel]
         public static void LambdaBarrierKernel(int[] data)
         {
-            Action step = () => Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Action step = () => Kassyi.Curius.Core.Gpu.SyncThreads();
             step();
             data[0] = 1;
         }
@@ -130,7 +130,7 @@ namespace NativeStackEligibilityCases
         public static void WarpShuffleAndBarrierKernel(int[] data)
         {
             int v = Warp.ShuffleXorSync(0xFFFFFFFFu, ThreadIndex.X, 1);
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[ThreadIndex.X] = v;
         }
 
@@ -138,22 +138,22 @@ namespace NativeStackEligibilityCases
         public static void WarpActiveMaskAndBarrierKernel(int[] data)
         {
             uint mask = Warp.ActiveMask();
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[ThreadIndex.X] = (int)mask;
         }
 
         [GpuKernel]
         public static void GridSyncAndBarrierKernel(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
-            Kassyi.GSharp.Core.Gpu.SyncGrid();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncGrid();
             data[0] = 1;
         }
 
         [GpuKernel(Cooperative = true)]
         public static void CooperativeBarrierKernel(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[0] = 1;
         }
 
@@ -304,29 +304,29 @@ namespace NativeStackEligibilityCases
         [GpuDeviceFunction]
         public static void GridSyncStep(int i)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
-            Kassyi.GSharp.Core.Gpu.SyncGrid();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncGrid();
         }
 
         [GpuDeviceFunction]
         public static void ShuffleStep(int i)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             _ = Warp.ShuffleXorSync(0xFFFFFFFFu, i, 1);
         }
 
         [GpuKernel]
         public static void MethodGroupGridSyncKernel(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
-            Kassyi.GSharp.Core.Gpu.ForUnroll(0, 2, GridSyncStep);
+            Kassyi.Curius.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.ForUnroll(0, 2, GridSyncStep);
             data[0] = 1;
         }
 
         [GpuKernel]
         public static void MethodGroupRecursiveKernel(int depth, int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             Action<int, int[]> step = DirectlyRecursiveBarrier;
             step(depth, data);
         }
@@ -334,15 +334,15 @@ namespace NativeStackEligibilityCases
         [GpuKernel]
         public static void MethodGroupWarpKernel(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
-            Kassyi.GSharp.Core.Gpu.ForUnroll(0, 2, ShuffleStep);
+            Kassyi.Curius.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.ForUnroll(0, 2, ShuffleStep);
             data[0] = 1;
         }
 
         [GpuKernel]
         public static void MethodGroupActiveMaskKernel(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             Func<uint> step = ActiveMaskHelper;
             data[0] = (int)step();
         }
@@ -350,7 +350,7 @@ namespace NativeStackEligibilityCases
         [GpuKernel]
         public static void MethodGroupUsingActiveMaskKernel(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             Func<int, uint> step = UsingDeclarationActiveMaskHelper;
             data[0] = (int)step(ThreadIndex.X);
         }
@@ -358,7 +358,7 @@ namespace NativeStackEligibilityCases
         [GpuKernel]
         public static void MethodGroupNameofKernel(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             var name = nameof(GridSyncStep);
             data[0] = name.Length;
         }
@@ -366,37 +366,37 @@ namespace NativeStackEligibilityCases
         [GpuDeviceFunction]
         public static void SelfGroup(int i)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
-            Kassyi.GSharp.Core.Gpu.ForUnroll(0, 2, SelfGroup);
+            Kassyi.Curius.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.ForUnroll(0, 2, SelfGroup);
         }
 
         [GpuKernel]
         public static void MethodGroupSelfCycleKernel(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
-            Kassyi.GSharp.Core.Gpu.ForUnroll(0, 2, SelfGroup);
+            Kassyi.Curius.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.ForUnroll(0, 2, SelfGroup);
             data[0] = 1;
         }
 
         [GpuDeviceFunction]
         public static void MutualGroupA(int i)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
-            Kassyi.GSharp.Core.Gpu.ForUnroll(0, 2, MutualGroupB);
+            Kassyi.Curius.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.ForUnroll(0, 2, MutualGroupB);
         }
 
         [GpuDeviceFunction]
         public static void MutualGroupB(int i)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             MutualGroupA(i);
         }
 
         [GpuKernel]
         public static void MethodGroupMutualCycleKernel(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
-            Kassyi.GSharp.Core.Gpu.ForUnroll(0, 2, MutualGroupA);
+            Kassyi.Curius.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.ForUnroll(0, 2, MutualGroupA);
             data[0] = 1;
         }
 
@@ -411,7 +411,7 @@ namespace NativeStackEligibilityCases
         public static void StructCtorAndDirectBarrierKernel(int[] data)
         {
             var h = new BarrierCtor(1);
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[0] = h.Value;
         }
 
@@ -526,7 +526,7 @@ namespace NativeStackEligibilityCases
         public static void PartialPolyNonExtAttrDefKernel(int[] data)
         {
             PartialPolyNonExtAttrDef<int>(2);
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[0] = 1;
         }
 
@@ -547,7 +547,7 @@ namespace NativeStackEligibilityCases
         public static void PartialPolyNonExtAttrImplKernel(int[] data)
         {
             PartialPolyNonExtAttrImpl<int>(2);
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[0] = 1;
         }
 
@@ -561,7 +561,7 @@ namespace NativeStackEligibilityCases
         public static void PartialPolyExtAttrDefKernel(int[] data)
         {
             data[0] = 2.PartialPolyExtAttrDef(0);
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
         }
 
         public static partial int PartialPolyExtAttrImpl<T>(this int depth, T value);
@@ -574,7 +574,7 @@ namespace NativeStackEligibilityCases
         public static void PartialPolyExtAttrImplKernel(int[] data)
         {
             data[0] = 2.PartialPolyExtAttrImpl(0);
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
         }
 
         [GpuDeviceFunction]
@@ -598,7 +598,7 @@ namespace NativeStackEligibilityCases
         public static void PartialPolyIndirectAttrDefKernel(int[] data)
         {
             PartialPolyIndirectAttrDef<int>(2);
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[0] = 1;
         }
 
@@ -623,7 +623,7 @@ namespace NativeStackEligibilityCases
         public static void PartialPolyIndirectAttrImplKernel(int[] data)
         {
             PartialPolyIndirectAttrImpl<int>(2);
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[0] = 1;
         }
 
@@ -634,7 +634,7 @@ namespace NativeStackEligibilityCases
         {
             if (depth <= 0)
             {
-                Kassyi.GSharp.Core.Gpu.SyncThreads();
+                Kassyi.Curius.Core.Gpu.SyncThreads();
                 return;
             }
 
@@ -645,7 +645,7 @@ namespace NativeStackEligibilityCases
         public static void PartialPolyBarrierAttrDefKernel(int[] data)
         {
             PartialPolyBarrierAttrDef<int>(2);
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[0] = 1;
         }
 
@@ -656,7 +656,7 @@ namespace NativeStackEligibilityCases
         {
             if (depth <= 0)
             {
-                Kassyi.GSharp.Core.Gpu.SyncThreads();
+                Kassyi.Curius.Core.Gpu.SyncThreads();
                 return;
             }
 
@@ -671,7 +671,7 @@ namespace NativeStackEligibilityCases
         public static void PartialPolyIndirectBarrierAttrImplKernel(int[] data)
         {
             PartialPolyIndirectBarrierAttrImpl<int>(2);
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[0] = 1;
         }
     }
@@ -688,7 +688,7 @@ namespace NativeStackEligibilityCases
         [GpuDeviceFunction]
         public static partial void PartialHelper<T>()
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
         }
     }
 
@@ -699,7 +699,7 @@ namespace NativeStackEligibilityCases
         [GpuDeviceFunction]
         public static partial void PartialHelper()
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
         }
     }
 
@@ -742,7 +742,7 @@ namespace NativeStackEligibilityCases
 
     public struct BarrierAction : IWrapAction
     {
-        public void Run() => Kassyi.GSharp.Core.Gpu.SyncThreads();
+        public void Run() => Kassyi.Curius.Core.Gpu.SyncThreads();
     }
 
     public struct PlainAction : IWrapAction
@@ -769,7 +769,7 @@ namespace NativeStackEligibilityCases
 
         public GridSyncCtor(int x)
         {
-            Kassyi.GSharp.Core.Gpu.SyncGrid();
+            Kassyi.Curius.Core.Gpu.SyncGrid();
             Value = x;
         }
     }
@@ -780,7 +780,7 @@ namespace NativeStackEligibilityCases
 
         public BarrierCtor(int x)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             Value = x;
         }
     }
@@ -790,7 +790,7 @@ namespace NativeStackEligibilityCases
         [GpuKernel]
         public static void UsingStaticBarrierKernel(int[] data)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             data[0] = 1;
         }
     }
@@ -798,7 +798,7 @@ namespace NativeStackEligibilityCases
 
 namespace NativeStackUsingStaticCases
 {
-    using static Kassyi.GSharp.Core.Gpu;
+    using static Kassyi.Curius.Core.Gpu;
 
     public static partial class Kernels
     {
@@ -867,14 +867,14 @@ namespace NativeStackOperatorMacroCases
         [GpuDeviceFunction]
         public static void AddGridSync(ref GridSyncMacroSum result, GridSyncMacroSum left, GridSyncMacroSum right)
         {
-            Kassyi.GSharp.Core.Gpu.SyncGrid();
+            Kassyi.Curius.Core.Gpu.SyncGrid();
             result.V = left.V + right.V;
         }
 
         [GpuDeviceFunction]
         public static void AddBarrier(ref BarrierMacroSum result, BarrierMacroSum left, BarrierMacroSum right)
         {
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             result.V = left.V + right.V;
         }
     }
@@ -885,7 +885,7 @@ namespace NativeStackOperatorMacroCases
         public static void MacroAfterBarrierKernel(int[] data)
         {
             var x = new WarpSum { V = data[ThreadIndex.X] };
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             WarpSum z;
             z = x + x;
             data[ThreadIndex.X] = z.V;
@@ -904,7 +904,7 @@ namespace NativeStackOperatorMacroCases
         public static void PrivateMacroTargetKernel(int[] data)
         {
             var x = new WarpSum { V = data[ThreadIndex.X] };
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             WarpSum z;
             z = x - x;
             data[ThreadIndex.X] = z.V;
@@ -915,7 +915,7 @@ namespace NativeStackOperatorMacroCases
         public static void GridSyncMacroAfterBarrierKernel(int[] data)
         {
             var x = new GridSyncMacroSum { V = data[ThreadIndex.X] };
-            Kassyi.GSharp.Core.Gpu.SyncThreads();
+            Kassyi.Curius.Core.Gpu.SyncThreads();
             GridSyncMacroSum z;
             z = x + x;
             data[ThreadIndex.X] = z.V;

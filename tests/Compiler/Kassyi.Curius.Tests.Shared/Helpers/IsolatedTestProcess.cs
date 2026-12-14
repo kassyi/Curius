@@ -2,7 +2,7 @@
 using System.Diagnostics;
 using System.Xml.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// Runs a test method again in a child <c>dotnet vstest</c> process: for a test whose failure can end the process (an
@@ -15,7 +15,7 @@ namespace Kassyi.GSharp.Tests.Shared.Helpers;
 /// </remarks>
 public static class IsolatedTestProcess
 {
-    private const string ChildVariable = "GSHARP_TEST_ISOLATED_METHOD";
+    private const string ChildVariable = "CURIUS_TEST_ISOLATED_METHOD";
     private const string ChildResultFile = "child.trx";
 
     /// <summary>
@@ -30,7 +30,7 @@ public static class IsolatedTestProcess
     /// </summary>
     public static void Run(Type testClass, string testMethodName, int timeoutMs = 180_000)
     {
-        var results = Directory.CreateTempSubdirectory("gsharp-isolated-test-");
+        var results = Directory.CreateTempSubdirectory("curius-isolated-test-");
         try
         {
             RunChild(testClass, testMethodName, timeoutMs, results.FullName);

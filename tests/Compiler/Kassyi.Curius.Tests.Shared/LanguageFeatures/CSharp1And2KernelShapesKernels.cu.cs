@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
 {
     // A struct with a fixed-size buffer, passed by value and as an array element
     public unsafe struct BufferedParameter

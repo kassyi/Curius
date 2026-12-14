@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionInterceptors;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionInterceptors;
 
 /// <summary>
-/// Fails a name or member access that refers to a span or array method without calling it (GSH0003,
+/// Fails a name or member access that refers to a span or array method without calling it (CURI0003,
 /// <see cref="SpanWriteClassifier.TryFailUninvoked"/>, #731).
 /// </summary>
 internal sealed class UninvokedSpanMethodInterceptor : IExpressionInterceptor

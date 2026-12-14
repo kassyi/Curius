@@ -1,8 +1,8 @@
 #nullable enable
 using System.Numerics;
-using Kassyi.GSharp.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Analysis.Checks;
 
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// The table of <see cref="DivisionCheckRule.Decide"/> (#718 (Array and span bounds, integer division by zero,

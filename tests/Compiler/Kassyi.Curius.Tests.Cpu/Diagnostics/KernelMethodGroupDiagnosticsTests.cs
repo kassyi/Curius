@@ -1,10 +1,10 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A <c>[GpuKernel]</c> method named without a call (a delegate to it would call it from device code), and the
-/// combination of delegates (a delegate holds one method in device code) are reported once each (GSH0003), at the form.
+/// combination of delegates (a delegate holds one method in device code) are reported once each (CURI0003), at the form.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class KernelMethodGroupDiagnosticsTests
@@ -18,7 +18,7 @@ public class KernelMethodGroupDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task KernelMethodGroup_ConvertedToDelegate_ReportsGsh0003AtTheName(string dialect)
+    public async Task KernelMethodGroup_ConvertedToDelegate_ReportsCuri0003AtTheName(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -27,11 +27,11 @@ public class KernelMethodGroupDiagnosticsTests
                 (Analyzer, 23, 31, 23, 43),
                 (Analyzer, 24, 24, 24, 61)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "used as a method group"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "used as a method group"));
     }
 
     // A method named nameof binds as a call, so the method groups in its argument are checked: a kernel (line 25,
-    // GSH0003) and a host method (line 26, GSH0107). The nameof operator (line 40) reads no method and reports nothing
+    // CURI0003) and a host method (line 26, CURI0107). The nameof operator (line 40) reads no method and reports nothing
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -42,10 +42,10 @@ public class KernelMethodGroupDiagnosticsTests
 
         Assert.Equal(
             [(Analyzer, 25, 16, 25, 28)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "used as a method group"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "used as a method group"));
         Assert.Equal(
             [(Analyzer, 26, 16, 26, 24)],
-            diagnostics.Ranges(GSharpDiagnostics.UnmarkedMethodCalledFromGpuCode.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnmarkedMethodCalledFromGpuCode.Id));
         Assert.Equal(2, diagnostics.Length);
     }
 
@@ -55,7 +55,7 @@ public class KernelMethodGroupDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DelegateCombination_CompoundAssignmentAndBinary_ReportsGsh0003AtTheExpression(string dialect)
+    public async Task DelegateCombination_CompoundAssignmentAndBinary_ReportsCuri0003AtTheExpression(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -67,8 +67,8 @@ public class KernelMethodGroupDiagnosticsTests
                 (Analyzer, 46, 33, 46, 45),
                 (Analyzer, 47, 33, 47, 48)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "delegate combination"));
-        Assert.Equal(11, diagnostics.Count(static d => d.Id == GSharpDiagnostics.UnsupportedSyntax.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "delegate combination"));
+        Assert.Equal(11, diagnostics.Count(static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id));
     }
 
     // Every place that writes object or Delegate in a body is reported once, at the type, whatever the value is: a cast of
@@ -78,7 +78,7 @@ public class KernelMethodGroupDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task HeapObjectType_DelegateConverted_ReportsGsh0003AtTheType(string dialect)
+    public async Task HeapObjectType_DelegateConverted_ReportsCuri0003AtTheType(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -89,16 +89,16 @@ public class KernelMethodGroupDiagnosticsTests
                 (Analyzer, 57, 9, 57, 15),
                 (Analyzer, 58, 9, 58, 17)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "type object, Delegate or MulticastDelegate"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "type object, Delegate or MulticastDelegate"));
     }
 
     // Device function parameters of object, Delegate, MulticastDelegate, or 1D arrays of them (including ref/in) are
-    // reported once at the parameter type (GSH0003); the call site Take(5) and TakeInt/TakeSpan produce no diagnostic
+    // reported once at the parameter type (CURI0003); the call site Take(5) and TakeInt/TakeSpan produce no diagnostic
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task HeapObjectType_DeviceFunctionParameter_ReportsGsh0003AtTheType(string dialect)
+    public async Task HeapObjectType_DeviceFunctionParameter_ReportsCuri0003AtTheType(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(DeviceFunctionParameterTestCase, dialect);
 
@@ -111,23 +111,23 @@ public class KernelMethodGroupDiagnosticsTests
                 (Analyzer, 23, 45, 23, 62),
                 (Analyzer, 26, 33, 26, 41)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.HeapObjectType));
-        Assert.Equal(6, diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id).Count);
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.HeapObjectType));
+        Assert.Equal(6, diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id).Count);
     }
 
-    // A kernel parameter of the same types is GSH0112 alone: GSH0003 would be a second report of one parameter
+    // A kernel parameter of the same types is CURI0112 alone: CURI0003 would be a second report of one parameter
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task HeapObjectType_KernelParameter_ReportsGsh0112OnceAndNoGsh0003(string dialect)
+    public async Task HeapObjectType_KernelParameter_ReportsCuri0112OnceAndNoCuri0003(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(DeviceFunctionParameterTestCase, dialect);
 
         Assert.Equal(
             [(Analyzer, 42, 46, 42, 54), (Analyzer, 48, 48, 48, 58)],
-            diagnostics.Ranges(GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
-        Assert.Equal(6, diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id).Count);
+            diagnostics.Ranges(CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation.Id));
+        Assert.Equal(6, diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id).Count);
         Assert.Equal(8, diagnostics.Length);
     }
 }

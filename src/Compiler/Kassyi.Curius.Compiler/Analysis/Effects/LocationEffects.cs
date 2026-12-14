@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The cases of <see cref="EffectWalker.AddLocation"/>: each adds the reads that find a location (indices,

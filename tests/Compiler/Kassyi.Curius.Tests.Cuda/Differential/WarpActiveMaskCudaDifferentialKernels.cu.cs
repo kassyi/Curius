@@ -1,8 +1,8 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cuda.Differential;
+namespace Kassyi.Curius.Tests.Cuda.Differential;
 
 public struct CudaSwitchScopeGuard : IDisposable
 {

@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
 /// Emits calls to user-defined struct conversion operators (<c>implicit operator</c> and <c>explicit operator</c>),
 /// which <see cref="StructConversionEmitter"/> emits as free device functions
-/// (<c>__gsharp_fn_&lt;Type&gt;__op_Implicit</c> / <c>__op_Explicit</c>).
+/// (<c>__curius_fn_&lt;Type&gt;__op_Implicit</c> / <c>__op_Explicit</c>).
 /// </summary>
 internal static class UserDefinedConversionHelper
 {
@@ -131,7 +131,7 @@ internal static class UserDefinedConversionHelper
 
         if (isLifted)
         {
-            const string temp = GSharpInternalNames.Lowering.CoalesceTemp;
+            const string temp = CuriusInternalNames.Lowering.CoalesceTemp;
             using (context.Emitter.Writer.ImmediatelyInvokedLambda())
             {
                 context.Emitter.Writer.Append($"auto {temp} = ");
@@ -151,7 +151,7 @@ internal static class UserDefinedConversionHelper
                     {
                         if (isByRefParam && paramType != null)
                         {
-                            context.Emitter.Writer.Append(GSharpInternalNames.Prelude.TempAddress);
+                            context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempAddress);
                             using (context.Emitter.Writer.InlineScope("<", ">"))
                             {
                                 context.Emitter.Dialect.AppendType(ref context, paramType);
@@ -222,7 +222,7 @@ internal static class UserDefinedConversionHelper
         {
             if (isByRefParam && paramType != null)
             {
-                context.Emitter.Writer.Append(GSharpInternalNames.Prelude.TempAddress);
+                context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempAddress);
                 using (context.Emitter.Writer.InlineScope("<", ">"))
                 {
                     context.Emitter.Dialect.AppendType(ref context, paramType);

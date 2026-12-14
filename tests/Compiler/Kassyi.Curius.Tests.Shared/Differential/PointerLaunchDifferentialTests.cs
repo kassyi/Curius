@@ -2,10 +2,10 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
-/// <c>Launch{Kernel}Ptr</c> takes each array as a <c>GSharpArrayProxy</c>: the kernel sees the length the proxy carries,
+/// <c>Launch{Kernel}Ptr</c> takes each array as a <c>CuriusArrayProxy</c>: the kernel sees the length the proxy carries,
 /// as the array launcher passes the array's length, and the launcher rejects a proxy that describes no array (#720).
 /// </summary>
 [Category(TestCategory.Differential)]

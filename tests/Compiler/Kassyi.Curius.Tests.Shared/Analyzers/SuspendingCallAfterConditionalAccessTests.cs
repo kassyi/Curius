@@ -1,15 +1,15 @@
 using System;
 using System.Globalization;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
 /// A call that suspends at a barrier inside a null-conditional access (an index, an argument, the right side of an
-/// assignment, an inner access) is GSH0062 "after '?.'" from the barrier analyzer; a suspending receiver, a suspending
+/// assignment, an inner access) is CURI0062 "after '?.'" from the barrier analyzer; a suspending receiver, a suspending
 /// call next to the access and one in another arm of <c>?:</c> report nothing.
 /// </summary>
 public class SuspendingCallAfterConditionalAccessTests : TranspilerTestBase
@@ -22,12 +22,12 @@ public class SuspendingCallAfterConditionalAccessTests : TranspilerTestBase
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task SuspendingCallAfterConditionalAccess_InTheAccess_ReportsGSH0062OnlyThere(string dialect)
+    public async Task SuspendingCallAfterConditionalAccess_InTheAccess_ReportsCURI0062OnlyThere(string dialect)
     {
         var actual = await RunAnalyzerAsync(TestCase, dialect);
 
         // The forms of AcceptedFormsKernel (line 86 on) report nothing: the list ends at line 80
-        var id = GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id;
+        var id = CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id;
         Assert.Equal(
             [
                 (id, 47, 23, 47, 34),

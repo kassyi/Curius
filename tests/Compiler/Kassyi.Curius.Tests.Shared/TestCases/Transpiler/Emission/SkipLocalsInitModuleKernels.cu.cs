@@ -1,10 +1,10 @@
 using System;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 [module: SkipLocalsInit]
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 [SkipSnapshotConsistency("Local initialization checked by EmissionShapeTests")]
 public static partial class SkipLocalsInitModuleKernels

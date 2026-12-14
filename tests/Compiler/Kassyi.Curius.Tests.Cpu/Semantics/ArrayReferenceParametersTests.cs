@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Semantics;
+using Kassyi.Curius.Compiler.Semantics;
 
-namespace Kassyi.GSharp.Tests.Shared.Semantics;
+namespace Kassyi.Curius.Tests.Shared.Semantics;
 
 /// <summary>
 /// Verifies which <c>ref</c> / <c>out</c> array kernel parameters <see cref="ArrayReferenceParameters"/> passes through

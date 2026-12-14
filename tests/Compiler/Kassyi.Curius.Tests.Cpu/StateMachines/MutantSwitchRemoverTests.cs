@@ -1,18 +1,18 @@
 using System;
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
-/// Tier 2 tests for <see cref="MutantSwitchRemover"/>: the device code G# copies out of a compilation that Stryker.NET
+/// Tier 2 tests for <see cref="MutantSwitchRemover"/>: the device code Curius copies out of a compilation that Stryker.NET
 /// mutated is the code before the mutation (#1191).
 /// </summary>
 [Category(TestCategory.Compiler)]

@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // String forms that the device cannot hold: a string parameter is a read-only view, so it is not assigned, passed as
-// out, matched against a constant pattern or switched on; a value the device cannot make is GSH0002 wherever it reaches
+// out, matched against a constant pattern or switched on; a value the device cannot make is CURI0002 wherever it reaches
 // a null test or IsNullOrEmpty
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class DeviceStringFormsKernels

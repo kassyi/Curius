@@ -1,9 +1,9 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public partial class FileLocalTypeTests
 {
@@ -25,7 +25,7 @@ public partial class FileLocalTypeTests
                 StringComparison.Ordinal
             );
             Assert.Contains(
-                "'Kassyi.GSharp.Tests.Shared.Syntax.FileLocalScale'",
+                "'Kassyi.Curius.Tests.Shared.Syntax.FileLocalScale'",
                 exception.Message,
                 StringComparison.Ordinal
             );
@@ -52,7 +52,7 @@ public partial class FileLocalTypeTests
             );
             Assert.Contains("an integer division or remainder", exception.Message, StringComparison.Ordinal);
             Assert.Contains(
-                "'Kassyi.GSharp.Tests.Shared.Syntax.FileLocalScale'",
+                "'Kassyi.Curius.Tests.Shared.Syntax.FileLocalScale'",
                 exception.Message,
                 StringComparison.Ordinal
             );

@@ -1,19 +1,19 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
-public struct GSH_57_ReservedFieldStruct
+public struct CURI_57_ReservedFieldStruct
 {
-    public int __gsharp_value;
+    public int __curius_value;
 }
 
-public static partial class GSH_57_DoubleUnderscoreIdentifier_SadPath
+public static partial class CURI_57_DoubleUnderscoreIdentifier_SadPath
 {
     [GpuKernel]
     public static void LocalKernel(int[] data)
     {
-        int __gsharp_state = data[ThreadIndex.X];
-        data[ThreadIndex.X] = __gsharp_state;
+        int __curius_state = data[ThreadIndex.X];
+        data[ThreadIndex.X] = __curius_state;
     }
 
     [GpuKernel]
@@ -35,8 +35,8 @@ public static partial class GSH_57_DoubleUnderscoreIdentifier_SadPath
     public static int __Helper(int x) => x;
 
     [GpuKernel]
-    public static void StructFieldKernel(GSH_57_ReservedFieldStruct[] items)
+    public static void StructFieldKernel(CURI_57_ReservedFieldStruct[] items)
     {
-        items[ThreadIndex.X].__gsharp_value = 1;
+        items[ThreadIndex.X].__curius_value = 1;
     }
 }

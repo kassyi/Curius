@@ -2,22 +2,22 @@
 {
     public void LoweredMethod()
 {
-    switch (__gsharp_state)
+    switch (__curius_state)
     {
         case 0:
         {
-            __gsharp_ctx->sum = 0;
-            __gsharp_ctx->__gsharp_unroll_0 = 0;
+            __curius_ctx->sum = 0;
+            __curius_ctx->__curius_unroll_0 = 0;
             goto case 1;
         }
 
         case 1:
         {
-            if (!(__gsharp_ctx->__gsharp_unroll_0 < 0 + 3))
+            if (!(__curius_ctx->__curius_unroll_0 < 0 + 3))
                 goto case 4;
-            __gsharp_ctx->sum += __gsharp_ctx->__gsharp_unroll_0;
-            __gsharp_yielded_for_block_barrier = true;
-            __gsharp_state = 2;
+            __curius_ctx->sum += __curius_ctx->__curius_unroll_0;
+            __curius_yielded_for_block_barrier = true;
+            __curius_state = 2;
             return;
         }
 
@@ -28,14 +28,14 @@
 
         case 3:
         {
-            __gsharp_ctx->__gsharp_unroll_0++;
+            __curius_ctx->__curius_unroll_0++;
             goto case 1;
             goto case 4;
         }
 
         case 4:
         {
-            __gsharp_state = -1;
+            __curius_state = -1;
             return;
         }
     }

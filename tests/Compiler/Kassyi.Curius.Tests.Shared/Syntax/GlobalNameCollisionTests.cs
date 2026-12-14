@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames;
+using Kassyi.Curius.Tests.Shared.Syntax.GlobalNames;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Verifies that types whose C# paths used to share one C++ name stay distinct on the device.

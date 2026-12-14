@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Traverses and transpiles Roslyn C# syntax nodes directly into CUDA C++ source representations using pooled visitor instances.
@@ -154,12 +154,12 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
 
     /// <inheritdoc />
     /// <remarks>
-    /// The boundary of the syntax G# emits: a kind that no rule and no override handles, including a kind that a newer C#
-    /// adds, becomes a GSH0003 failure, which the analyzer reports (no list of rejected kinds to keep up to date).
+    /// The boundary of the syntax Curius emits: a kind that no rule and no override handles, including a kind that a newer C#
+    /// adds, becomes a CURI0003 failure, which the analyzer reports (no list of rejected kinds to keep up to date).
     /// </remarks>
     public override void DefaultVisit(SyntaxNode node)
     {
-        Context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
+        Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
         AppendUnsupportedPlaceholder(node);
     }
 
@@ -198,7 +198,7 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     {
         if (node.Keyword.IsKind(SyntaxKind.StringKeyword))
         {
-            Context.Reporter.Fail(GSharpDiagnostics.StringNotSupported, node);
+            Context.Reporter.Fail(CuriusDiagnostics.StringNotSupported, node);
         }
 
         var typeSymbol = Context.Query.SemanticModel.GetTypeSymbol(node);
@@ -398,7 +398,7 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     public override void VisitDefaultSwitchLabel(DefaultSwitchLabelSyntax node)
     {
         var activeId = Context.Emitter.CurrentSwitchId;
-        Context.Emitter.Writer.Append($"default:\n{GSharpInternalNames.Lowering.SwitchStatePrefix}{activeId}_state_default:");
+        Context.Emitter.Writer.Append($"default:\n{CuriusInternalNames.Lowering.SwitchStatePrefix}{activeId}_state_default:");
     }
 
     public override void VisitBreakStatement(BreakStatementSyntax node)
@@ -485,13 +485,13 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
             // that a builder returns), which device code cannot represent
             case CollectionExpressionTargetKind.HeapObject:
                 Context.Reporter.Fail(
-                    GSharpDiagnostics.ObjectCreationNotSupported, node,
+                    CuriusDiagnostics.ObjectCreationNotSupported, node,
                     GpuCodeConstraints.FormatCollectionExpressionTarget(target.Type));
                 AppendUnsupportedPlaceholder(node);
                 return;
             // A braced list would not call Add: it is a wrong value or a build error
             case CollectionExpressionTargetKind.AddCalls:
-                Context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, StructWithAddNotSupportedYet);
+                Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, StructWithAddNotSupportedYet);
                 AppendUnsupportedPlaceholder(node);
                 return;
             case CollectionExpressionTargetKind.TypeParameter:
@@ -550,17 +550,17 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     }
 
     // A declaration writes its array creation as a stack array (VariableDeclarationTranspilerRule); anywhere else the
-    // array would live on the heap, which device code does not have (GSH0001), or has more than one dimension (GSH0003)
+    // array would live on the heap, which device code does not have (CURI0001), or has more than one dimension (CURI0003)
     public override void VisitArrayCreationExpression(ArrayCreationExpressionSyntax node)
     {
         if (GpuCodeConstraints.GetStackArrayShapeProblem(node, null, Context.Query.SemanticModel) is
             GpuCodeConstraints.MultidimensionalArray)
         {
-            Context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.MultidimensionalArray);
+            Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.MultidimensionalArray);
         }
         else
         {
-            Context.Reporter.Fail(GSharpDiagnostics.ObjectCreationNotSupported, node, GpuCodeConstraints.ObjectCreation);
+            Context.Reporter.Fail(CuriusDiagnostics.ObjectCreationNotSupported, node, GpuCodeConstraints.ObjectCreation);
         }
 
         AppendUnsupportedPlaceholder(node);
@@ -568,7 +568,7 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
 
     public override void VisitImplicitArrayCreationExpression(ImplicitArrayCreationExpressionSyntax node)
     {
-        Context.Reporter.Fail(GSharpDiagnostics.ObjectCreationNotSupported, node, GpuCodeConstraints.ObjectCreation);
+        Context.Reporter.Fail(CuriusDiagnostics.ObjectCreationNotSupported, node, GpuCodeConstraints.ObjectCreation);
         AppendUnsupportedPlaceholder(node);
     }
 

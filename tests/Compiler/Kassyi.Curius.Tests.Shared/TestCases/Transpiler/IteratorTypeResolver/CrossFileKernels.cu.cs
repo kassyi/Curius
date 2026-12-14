@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 [SkipSnapshotConsistency("Needs its iterator from another file")]
 public static partial class CrossFileKernels

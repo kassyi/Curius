@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Compiler.Tasks.Helpers;
+namespace Kassyi.Curius.Compiler.Tasks.Helpers;
 
 /// <summary>
 /// Kills a process and its descendants on Linux and macOS by their parent IDs, for a process that does not lead a

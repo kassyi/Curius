@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The kind of <c>Span&lt;T&gt;</c>, <c>ReadOnlySpan&lt;T&gt;</c>, <c>MemoryExtensions</c>, or <c>System.Array</c>
@@ -9,7 +9,7 @@ internal enum SpanMemberKind
     /// <summary>Not a method of <c>Span&lt;T&gt;</c>, <c>ReadOnlySpan&lt;T&gt;</c>, <c>MemoryExtensions</c>, or <c>System.Array</c>.</summary>
     None,
 
-    /// <summary>A method on one of the span or array types that G# does not map in device code (reported as GSH0003).</summary>
+    /// <summary>A method on one of the span or array types that Curius does not map in device code (reported as CURI0003).</summary>
     Unsupported,
 
     /// <summary><c>Span&lt;T&gt;.Fill(T)</c>.</summary>

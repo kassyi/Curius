@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Generates probable primes on the CPU with trial division and the Miller-Rabin test.

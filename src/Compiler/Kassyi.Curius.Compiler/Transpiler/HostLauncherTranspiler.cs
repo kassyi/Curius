@@ -1,14 +1,14 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
-using Kassyi.GSharp.Compiler.Marshaling;
-using static GSharpInternalNames.Kernel;
-using static GSharpInternalNames.Launcher;
-using static GSharpInternalNames.ReturnValue;
-using static GSharpInternalNames.StateMachine;
-using static GSharpInternalNames.Prelude;
-using static GSharpInternalNames.NativeStack;
+using Kassyi.Curius.Compiler.Marshaling;
+using static CuriusInternalNames.Kernel;
+using static CuriusInternalNames.Launcher;
+using static CuriusInternalNames.ReturnValue;
+using static CuriusInternalNames.StateMachine;
+using static CuriusInternalNames.Prelude;
+using static CuriusInternalNames.NativeStack;
 
 /// <summary>
 /// Emits CPU / OpenMP multi-threaded execution launchers for host execution.
@@ -16,7 +16,7 @@ using static GSharpInternalNames.NativeStack;
 /// <remarks>
 /// <para>
 /// Each block starts by resetting the shared memory arena of the OpenMP thread that runs it with the launch's
-/// <c>sharedMemBytes</c> (<c>__gsharp_reset_smem</c>); the kernel and its device functions place their
+/// <c>sharedMemBytes</c> (<c>__curius_reset_smem</c>); the kernel and its device functions place their
 /// <c>SharedMemory&lt;T&gt;</c> declarations in it, also those that a state machine keeps in its context (#544).
 /// </para>
 /// <para>
@@ -28,11 +28,11 @@ using static GSharpInternalNames.NativeStack;
 /// completes such a grid sync, or leaves it undefined.
 /// </para>
 /// <para>
-/// A kernel with contexts keeps one array of frames per OpenMP thread for the launch (<c>__gsharp_block_frames</c>,
+/// A kernel with contexts keeps one array of frames per OpenMP thread for the launch (<c>__curius_block_frames</c>,
 /// ThreadAndMemory.hpp) and value-initializes it for each block, as a new array would be.
 /// </para>
 /// <para>
-/// A failed C# check ends the step of its thread (<c>__gsharp_step_abort</c>, ErrorChannel.hpp), which the launcher
+/// A failed C# check ends the step of its thread (<c>__curius_step_abort</c>, ErrorChannel.hpp), which the launcher
 /// catches around the step: the thread stops there and the other threads of the launch run on, as on the GPU, where the
 /// failing thread exits. The launch reports the first failure.
 /// </para>
@@ -99,7 +99,7 @@ internal static class HostLauncherTranspiler
     }
 
     // extern "C" __declspec(dllexport) void <launch export>(<launch dimensions>, <sharedMemBytes>, <blocks>,
-    //     <kernel parameters>[, <result>* __restrict__ __gsharp_auto_result])
+    //     <kernel parameters>[, <result>* __restrict__ __curius_auto_result])
     private static void WriteLauncherSignature(in MethodEmissionPlan plan, IMethodSymbol methodSymbol,
         ITypeSymbol?[] structArguments, ref TranspileContext context)
     {
@@ -139,7 +139,7 @@ internal static class HostLauncherTranspiler
         {
             WriteStructArgumentCopies(structArguments, step.Method.ParameterList.Parameters, ref context);
             context.Emitter.Writer.AppendLine($"{HostLastError}.Reset();");
-            context.Emitter.Writer.AppendLine($"GSharpErrorSlot {Error};");
+            context.Emitter.Writer.AppendLine($"CuriusErrorSlot {Error};");
             if (step.IsCooperative)
             {
                 CooperativeLauncherTranspiler.WriteCooperativeGrid(contextName, step, ref context);
@@ -151,7 +151,7 @@ internal static class HostLauncherTranspiler
 
             context.Emitter.Writer.AppendLine($"if ({Error}.HasError()) {{");
             context.Emitter.Writer.AppendLine(
-                $"{HostLastError}.Report(static_cast<GSharpErrorCode>({Error}.code.load(std::memory_order_acquire)), {Error}.message);");
+                $"{HostLastError}.Report(static_cast<CuriusErrorCode>({Error}.code.load(std::memory_order_acquire)), {Error}.message);");
             context.Emitter.Writer.AppendLine("}");
         }
     }
@@ -173,7 +173,7 @@ internal static class HostLauncherTranspiler
             return;
         }
 
-        // #pragma omp parallel { __gsharp_block_frames<<context>> __gsharp_contexts; #pragma omp for schedule(dynamic)
+        // #pragma omp parallel { __curius_block_frames<<context>> __curius_contexts; #pragma omp for schedule(dynamic)
         // <blocks> }
         context.Emitter.Writer.AppendLine("#pragma omp parallel");
         using (context.Emitter.Writer.Scope())
@@ -257,7 +257,7 @@ internal static class HostLauncherTranspiler
         return structArguments;
     }
 
-    // , <parameter>, ... with a user struct by value as const <S>* __gsharp_arg_<n>: the delegate passes the address of
+    // , <parameter>, ... with a user struct by value as const <S>* __curius_arg_<n>: the delegate passes the address of
     // the host value instead of the value, so that the runtime marshaller does not convert it (#511)
     private static void WriteLauncherParameters(ITypeSymbol?[] structArguments,
         SeparatedSyntaxList<ParameterSyntax> parameters, ref TranspileContext context)
@@ -285,7 +285,7 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // <S> <parameter> = *__gsharp_arg_<n>; for each user struct by value, so that the kernel calls pass it by value as
+    // <S> <parameter> = *__curius_arg_<n>; for each user struct by value, so that the kernel calls pass it by value as
     // before
     private static void WriteStructArgumentCopies(ITypeSymbol?[] structArguments,
         SeparatedSyntaxList<ParameterSyntax> parameters, ref TranspileContext context)
@@ -305,7 +305,7 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // <context>* __gsharp_contexts = __gsharp_grid_contexts.data() + (size_t)<block> * __gsharp_threads_per_block;
+    // <context>* __curius_contexts = __curius_grid_contexts.data() + (size_t)<block> * __curius_threads_per_block;
     internal static void WriteBlockContexts(string contextName, ref TranspileContext context) =>
         context.Emitter.Writer.AppendLine(
             $"{contextName}* {Contexts} = {GridContexts}.data() + (size_t){BlockLoopIndex} * {ThreadsPerBlock};");
@@ -319,7 +319,7 @@ internal static class HostLauncherTranspiler
             $"int32_t {BlockZ} = (int32_t)({BlockLoopIndex} / ((int64_t){GridDimX} * {GridDimY}));");
     }
 
-    // __gsharp_set_block_idx(<block>, <block dimensions>, <grid dimensions>); __gsharp_active_error_slot = &<error>;
+    // __curius_set_block_idx(<block>, <block dimensions>, <grid dimensions>); __curius_active_error_slot = &<error>;
     // [WHY] Once per block, before its threads run: nothing a thread runs writes these thread-locals, so a resume
     // sets only threadIdx. The native build runs without /Og (#1078), so a write that is repeated is not removed.
     internal static void WriteBlockState(ref TranspileContext context)
@@ -384,8 +384,8 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // [auto& <context> = __gsharp_contexts[<thread>]; if (<runnable>) { <the thread runs>; if (<runnable>) {
-    // __gsharp_any_active = true; } }]: one turn of one thread in the loop of its block
+    // [auto& <context> = __curius_contexts[<thread>]; if (<runnable>) { <the thread runs>; if (<runnable>) {
+    // __curius_any_active = true; } }]: one turn of one thread in the loop of its block
     private static void WriteThreadTurn(in KernelStep step, ref TranspileContext context)
     {
         if (step.HasContext)
@@ -413,7 +413,7 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // uint32_t __gsharp_round = 0; in a kernel that reaches a warp collective: the launcher's rounds of the block, which
+    // uint32_t __curius_round = 0; in a kernel that reaches a warp collective: the launcher's rounds of the block, which
     // tell when a lane published (#1468)
     internal static void WriteRoundDeclaration(in KernelStep step, ref TranspileContext context)
     {
@@ -426,7 +426,7 @@ internal static class HostLauncherTranspiler
     // [WHY] A thread that waits at a warp collective counts as one that can go on, so a round in which none of them ran
     // means that they wait for lanes that never reach the same call: the GPU leaves that undefined (#1468), and the next
     // round would be the same.
-    // if (__gsharp_any_active && !__gsharp_stepped) { __gsharp_warp_report_stall(<contexts>, <threads>); }
+    // if (__curius_any_active && !__curius_stepped) { __curius_warp_report_stall(<contexts>, <threads>); }
     private static void WriteWarpStallCheck(ref TranspileContext context)
     {
         context.Emitter.Writer.AppendLine($"if ({AnyActive} && !{Stepped})");
@@ -437,13 +437,13 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // __gsharp_set_thread_only_idx(<thread>); the block and grid values were set once by WriteBlockState
+    // __curius_set_thread_only_idx(<thread>); the block and grid values were set once by WriteBlockState
     private const string SetThreadIndexCall = $"{SetThreadOnlyIndex}({ThreadX}, {ThreadY}, {ThreadZ});";
 
     // The context of the thread being stepped: the reference that WriteBlockLoop took once
     private const string ThreadContext = ThreadContextRef;
 
-    // <thread>.__gsharp_state != -1 && !<thread>.__gsharp_yielded_for_block_barrier && !<thread>.__gsharp_yielded_for_grid_sync
+    // <thread>.__curius_state != -1 && !<thread>.__curius_yielded_for_block_barrier && !<thread>.__curius_yielded_for_grid_sync
     private const string RunnableCondition =
         $"{ThreadContext}.{State} != -1 && !{ThreadContext}.{YieldedForBlockBarrier} && " +
         $"!{ThreadContext}.{YieldedForGridSync}";
@@ -475,10 +475,10 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // [WHY] A failed check ends the step of its thread with __gsharp_step_abort after recording the failure: the thread
+    // [WHY] A failed check ends the step of its thread with __curius_step_abort after recording the failure: the thread
     // stops there, as the thread of the GPU exits, and the other threads of the launch run on. A thread with a context
     // has finished and waits nowhere, so the block barrier and the warp collectives no longer count it (an exited lane
-    // on the GPU). catch (const __gsharp_step_abort&) { [<context>.__gsharp_state = -1; <its waits> = false;] }
+    // on the GPU). catch (const __curius_step_abort&) { [<context>.__curius_state = -1; <its waits> = false;] }
     private static void WriteThreadFailureCatch(in KernelStep step, ref TranspileContext context)
     {
         if (!step.HasContext)
@@ -502,9 +502,9 @@ internal static class HostLauncherTranspiler
     // first (#664 review).
     // In a cooperative kernel, a block whose threads wait at Gpu.SyncThreads and at Gpu.SyncGrid at once is not released:
     // it is marked, and the launcher reports it after the phase (#2421).
-    // if (!__gsharp_any_active) { if (<some wait at the block barrier and others at the grid sync>) {
-    // __gsharp_barrier_split = true; } else { for (<thread>) { if (<thread waits at the block barrier>) { <release it>;
-    // __gsharp_any_active = true; } } } }
+    // if (!__curius_any_active) { if (<some wait at the block barrier and others at the grid sync>) {
+    // __curius_barrier_split = true; } else { for (<thread>) { if (<thread waits at the block barrier>) { <release it>;
+    // __curius_any_active = true; } } } }
     private static void WriteBlockBarrierRelease(in KernelStep step, ref TranspileContext context)
     {
         context.Emitter.Writer.AppendLine($"if (!{AnyActive})");
@@ -531,7 +531,7 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // for (<thread>) { if (<thread waits at the block barrier>) { <release it>; __gsharp_any_active = true; } }
+    // for (<thread>) { if (<thread waits at the block barrier>) { <release it>; __curius_any_active = true; } }
     private static void WriteBarrierReleaseLoop(ref TranspileContext context)
     {
         context.Emitter.Writer.AppendLine(
@@ -547,8 +547,8 @@ internal static class HostLauncherTranspiler
         }
     }
 
-    // <kernel>(<arguments>[, &<context of the thread>][, __gsharp_auto_result]);
-    // or __gsharp_stack_resume(<thread>);
+    // <kernel>(<arguments>[, &<context of the thread>][, __curius_auto_result]);
+    // or __curius_stack_resume(<thread>);
     private static void WriteKernelCall(in KernelStep step, ref TranspileContext context)
     {
         if (step.UsesStack)
@@ -561,7 +561,7 @@ internal static class HostLauncherTranspiler
         context.Emitter.Writer.AppendLine(";");
     }
 
-    // <kernel>(<arguments>[, &<context of the thread>][, __gsharp_auto_result])
+    // <kernel>(<arguments>[, &<context of the thread>][, __curius_auto_result])
     internal static void WriteDirectKernelCall(in KernelStep step, bool includeContext, ref TranspileContext context)
     {
         context.Emitter.Writer.Append(step.MethodName);
@@ -591,7 +591,7 @@ internal static class HostLauncherTranspiler
 
     // The thread stopped at Gpu.SyncGrid: in a cooperative kernel it waits there until the next phase, which clears the
     // flag; any other kernel fails.
-    // if (<context of the thread>.__gsharp_yielded_for_grid_sync) { __gsharp_grid_sync_reached = true; | __gsharp_trap(...); }
+    // if (<context of the thread>.__curius_yielded_for_grid_sync) { __curius_grid_sync_reached = true; | __curius_trap(...); }
     private static void WriteGridSyncCheck(in KernelStep step, ref TranspileContext context)
     {
         context.Emitter.Writer.AppendLine($"if ({ThreadContext}.{YieldedForGridSync})");
@@ -603,10 +603,10 @@ internal static class HostLauncherTranspiler
             }
             else
             {
-                context.Emitter.Writer.Append($"{Trap}(GSharpErrorCode::InvalidOperation, ");
+                context.Emitter.Writer.Append($"{Trap}(CuriusErrorCode::InvalidOperation, ");
                 CppStringLiteral.Append(
                     context.Emitter.Writer,
-                    $"G#: Gpu.SyncGrid reached in {step.MessageName}, which is not [GpuKernel(Cooperative = true)]");
+                    $"Curius: Gpu.SyncGrid reached in {step.MessageName}, which is not [GpuKernel(Cooperative = true)]");
                 context.Emitter.Writer.AppendLine(");");
             }
         }
@@ -614,7 +614,7 @@ internal static class HostLauncherTranspiler
 
     // A failure of the launcher itself (a stall of the warps of the block) or memory that cannot be allocated ends the
     // block with an exception, which stops at the try of the block, inside the iteration of the OpenMP loop: catch
-    // (const __gsharp_step_abort&) {} catch (const std::bad_alloc&) { <report> }
+    // (const __curius_step_abort&) {} catch (const std::bad_alloc&) { <report> }
     internal static void WriteStepAbortCatches(ref TranspileContext context)
     {
         // The failure was reported before the throw
@@ -630,7 +630,7 @@ internal static class HostLauncherTranspiler
     // active slot of the OpenMP thread, which may still point at the slot of an earlier launch
     internal static void WriteAllocationFailure(ref TranspileContext context) =>
         context.Emitter.Writer.AppendLine(
-            $"{Error}.Report(GSharpErrorCode::InvalidOperation, \"G#: the native CPU path could not allocate memory for a kernel step\");");
+            $"{Error}.Report(CuriusErrorCode::InvalidOperation, \"Curius: the native CPU path could not allocate memory for a kernel step\");");
 
     private static void AppendArgumentSeparator(ref bool isFirst, ref TranspileContext context)
     {

@@ -1,12 +1,12 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// A library whose device code uses structs that it does not record itself (Kassyi.GSharp.Core.Float3), structs that a
+// A library whose device code uses structs that it does not record itself (Kassyi.Curius.Core.Float3), structs that a
 // constructor names only in its signature, a constructor that needs an include, and a Dispose that only one of two
 // functions writes
 namespace DeviceExportStructsCase
 {
-    // A field of a Core vector type, which Kassyi.GSharp.Core declares and no G# assembly records
+    // A field of a Core vector type, which Kassyi.Curius.Core declares and no Curius assembly records
     public struct Particle
     {
         public Float3 Position;
@@ -64,7 +64,7 @@ namespace DeviceExportStructsCase
         public T Value;
     }
 
-    // Only its Dispose names Float3, a struct that no G# assembly records
+    // Only its Dispose names Float3, a struct that no Curius assembly records
     public struct Lease3 : IDisposable
     {
         public int V;

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// The AOT fatbin modules and kernel functions loaded by <see cref="GpuKernelLoader"/>, one set per CUDA context.
@@ -114,7 +114,7 @@ internal static class CudaModuleCache
     }
 
     /// <summary>
-    /// Clears the abort words of every loaded module (<c>__gsharp_launch_abort</c> of the CUDA prelude), when the
+    /// Clears the abort words of every loaded module (<c>__curius_launch_abort</c> of the CUDA prelude), when the
     /// counter of launch epochs wraps around and an epoch comes back (<see cref="LaunchErrorRecords"/>).
     /// </summary>
     /// <remarks>
@@ -133,7 +133,7 @@ internal static class CudaModuleCache
 
             using var scope = new GpuKernelLoader.CudaContextScope(entry.Key.Context);
             if (CudaDriverApi.cuModuleGetGlobal_v2(out var words, out var bytes, entry.Value.Value,
-                    "__gsharp_launch_abort") == CUresult.CudaSuccess)
+                    "__curius_launch_abort") == CUresult.CudaSuccess)
             {
                 CudaException.ThrowIfError(CudaDriverApi.cuMemsetD8_v2(words, 0, (IntPtr)(long)bytes));
             }

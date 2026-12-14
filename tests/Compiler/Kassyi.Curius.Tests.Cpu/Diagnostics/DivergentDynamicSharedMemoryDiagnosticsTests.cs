@@ -1,9 +1,9 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// GSH0077: a dynamic <c>SharedMemory&lt;T&gt;</c> declaration, or a call to a device function that reaches one,
+/// CURI0077: a dynamic <c>SharedMemory&lt;T&gt;</c> declaration, or a call to a device function that reaches one,
 /// that only some threads of a block reach, and a dynamic declaration whose count depends on the thread (#439). The
 /// analyzer reports it in every dialect, because the CUDA build of the same kernel is the one that may go wrong.
 /// </summary>
@@ -31,7 +31,7 @@ public class DivergentDynamicSharedMemoryDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DivergentDynamicSharedMemory_ThreadDependentCount_ReportsGsh0077(string dialect)
+    public async Task DivergentDynamicSharedMemory_ThreadDependentCount_ReportsCuri0077(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(SadPath, dialect);
 
@@ -45,7 +45,7 @@ public class DivergentDynamicSharedMemoryDiagnosticsTests
                 (Analyzer, 90, 30, 90, 54),
                 (Analyzer, 106, 18, 106, 28)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.DivergentDynamicSharedMemory.Id));
+            diagnostics.Ranges(CuriusDiagnostics.DivergentDynamicSharedMemory.Id));
         Assert.Equal(
             [
                 $"{ReachesDeclaration} 'half'{Explanation}",
@@ -57,7 +57,7 @@ public class DivergentDynamicSharedMemoryDiagnosticsTests
                 $"{ReachesCall} 'Scratch', {CallSuffix}{Explanation}"
             ],
             diagnostics
-                .Where(static d => d.Id == GSharpDiagnostics.DivergentDynamicSharedMemory.Id)
+                .Where(static d => d.Id == CuriusDiagnostics.DivergentDynamicSharedMemory.Id)
                 .Select(static d => d.Message));
     }
 
@@ -71,7 +71,7 @@ public class DivergentDynamicSharedMemoryDiagnosticsTests
             await KernelDiagnostics.GetDiagnosticsAsync(RoslynTestUtility.ReadTestCase(SadPath), dialect);
 
         var reported = analyzer
-            .Where(static d => d.Id == GSharpDiagnostics.DivergentDynamicSharedMemory.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.DivergentDynamicSharedMemory.Id)
             .ToList();
         Assert.Equal(7, reported.Count);
         Assert.All(reported, static d => Assert.Equal(DiagnosticSeverity.Warning, d.Severity));

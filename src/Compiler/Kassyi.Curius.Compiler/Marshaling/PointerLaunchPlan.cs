@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>Decides how the <c>Launch{Kernel}Ptr</c> launcher takes each kernel parameter.</summary>
 /// <remarks>
@@ -20,13 +20,13 @@ internal static class PointerLaunchPlan
         _ => PointerArgumentKind.Value
     };
 
-    /// <summary>Whether the pointer launcher takes <paramref name="kind"/> as a <c>GSharpArrayProxy</c>.</summary>
+    /// <summary>Whether the pointer launcher takes <paramref name="kind"/> as a <c>CuriusArrayProxy</c>.</summary>
     public static bool IsProxy(PointerArgumentKind kind) =>
         kind is PointerArgumentKind.Array or PointerArgumentKind.NullableArray or PointerArgumentKind.ArrayReference;
 
     /// <summary>
     /// The proxy that the pointer launcher reads for <paramref name="shape"/>: the parameter, or its value (a
-    /// <c>GSharpArrayProxy?</c> without a value reads as a null proxy).
+    /// <c>CuriusArrayProxy?</c> without a value reads as a null proxy).
     /// </summary>
     public static string GetProxyExpression(in KernelParameterShape shape) =>
         shape.IsNullableValue

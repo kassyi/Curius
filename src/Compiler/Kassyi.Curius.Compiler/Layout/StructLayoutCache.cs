@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>
 /// The layout of each struct, computed once per dialect and kept as long as the struct's symbol: a layout asks for the

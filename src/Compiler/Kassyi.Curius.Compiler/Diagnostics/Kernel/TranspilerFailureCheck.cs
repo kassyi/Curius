@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
 /// Runs the transpiler on a kernel or device function as <see cref="GpuKernelGenerator"/> does, for the CUDA dialect on
@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 /// [WHY] The same approach as the LibraryImport analyzer of dotnet/runtime, which runs the stub generator and keeps only its
 /// diagnostics: whether a construct can be emitted is decided once, by the code that emits it. A syntax kind that no rule
 /// handles, including one that a newer C# adds, reaches <see cref="RoslynToCudaVisitor.DefaultVisit"/> and is reported as
-/// GSH0003 without a list of rejected kinds; a check that depends on the context or the type is decided as the transpiler
+/// CURI0003 without a list of rejected kinds; a check that depends on the context or the type is decided as the transpiler
 /// decides it. The output is dropped.
 /// <para>
 /// Only the CUDA dialect runs: it transpiles the user's tree, so the plan is never lowered, which keeps the analyzer within
@@ -18,7 +18,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 /// </remarks>
 internal static class TranspilerFailureCheck
 {
-    private static readonly ITranspilerDialect s_cudaDialect = new GSharpCudaDialect();
+    private static readonly ITranspilerDialect s_cudaDialect = new CuriusCudaDialect();
 
     // The failures that a rule of the analyzer reports itself in the method it walks, by ID and message arguments
     private static readonly (string Id, Func<object?[], bool> Matches)[] s_reportedByRules =
@@ -26,28 +26,28 @@ internal static class TranspilerFailureCheck
         // UnsupportedConstructRule reports checked and unchecked, also where the transpiler writes a constant as its
         // value and never visits them; the generator still states them in the native source
         (
-            GSharpDiagnostics.UnsupportedSyntax.Id,
+            CuriusDiagnostics.UnsupportedSyntax.Id,
             static args => args is
                 [nameof(SyntaxKind.CheckedExpression) or nameof(SyntaxKind.UncheckedExpression) or
                 nameof(SyntaxKind.CheckedStatement) or nameof(SyntaxKind.UncheckedStatement)]
         ),
         // CallTargetRule reports a call that the project's dialect does not implement, with the project's dialect;
         // this run's verdict is the CUDA dialect's
-        (GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, static _ => true),
+        (CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id, static _ => true),
         // UserDefinedOperatorRule reports an operator without a device definition from the same decision, with the
         // project's dialect
-        (GSharpDiagnostics.UserDefinedOperatorNotSupported.Id, static _ => true),
+        (CuriusDiagnostics.UserDefinedOperatorNotSupported.Id, static _ => true),
         // DeviceStringRule reports a string value that the device cannot make; the transpiler fails at the same
         // expression and marks the failure with an argument that the message does not use
         (
-            GSharpDiagnostics.StringNotSupported.Id,
+            CuriusDiagnostics.StringNotSupported.Id,
             static args => args is [DeviceStringEmitter.UnsupportedValueArgument]
         ),
         // KernelSignatureRule reports a device function parameter that holds a reference to a managed object
-        (GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation.Id, static _ => true),
+        (CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation.Id, static _ => true),
         // CallTargetRule reports instance device function method groups from CallTargetClassifier
         (
-            GSharpDiagnostics.UnsupportedSyntax.Id,
+            CuriusDiagnostics.UnsupportedSyntax.Id,
             static args => args is [CallTargetClassifier.InstanceDeviceFunctionMethodGroup]
         ),
     ];
@@ -55,7 +55,7 @@ internal static class TranspilerFailureCheck
     /// <summary>Adds a diagnostic for each failure of the CUDA transpilation that the generator runs for <paramref name="method"/>.</summary>
     /// <remarks>
     /// When the transpiler throws, the failures of this method are dropped and nothing is added for it: the generator runs
-    /// the same transpilation, catches the same exception and reports it as an internal error (GSH0048).
+    /// the same transpilation, catches the same exception and reports it as an internal error (CURI0048).
     /// </remarks>
     public static void AddFailures(MethodDeclarationSyntax declaration, IMethodSymbol method, SemanticModel semanticModel,
         ImmutableArray<Diagnostic>.Builder diagnostics)
@@ -78,7 +78,7 @@ internal static class TranspilerFailureCheck
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            // [WHY] Not swallowed: GpuKernelGenerator reports this exception for the same method as GSH0048. Letting it
+            // [WHY] Not swallowed: GpuKernelGenerator reports this exception for the same method as CURI0048. Letting it
             // escape would fail the whole analyzer (AD0001) and lose the rules' diagnostics of every other method, and a
             // transpilation that stopped half way has no complete list of failures, so the partial one is withdrawn.
             diagnostics.Count = reportedBefore;
@@ -111,11 +111,11 @@ internal static class TranspilerFailureCheck
     {
         public void Add(TranspileFailure failure)
         {
-            // [WHY] DeviceIteratorChecks already reports GSH0070 on the declaration of a recursive device iterator.
+            // [WHY] DeviceIteratorChecks already reports CURI0070 on the declaration of a recursive device iterator.
             // Transpiler failures for recursive iterators (whether expanding the recursive iterator body or a consumer
-            // loop that invokes it) report a duplicate GSH0070 on that declaration; drop these forwarded failures so
+            // loop that invokes it) report a duplicate CURI0070 on that declaration; drop these forwarded failures so
             // the declaration diagnostic is reported exactly once.
-            if (failure.Descriptor.Id == GSharpDiagnostics.IteratorShapeNotSupported.Id &&
+            if (failure.Descriptor.Id == CuriusDiagnostics.IteratorShapeNotSupported.Id &&
                 (isRecursiveIterator || failure.MessageArgs is [_, "recursive iterators are not supported"]))
             {
                 return;
@@ -123,15 +123,15 @@ internal static class TranspilerFailureCheck
 
             // A valid device iterator body is validated once by its own standalone expansion; drop failures located in
             // another standalone-validated iterator method so consumers do not re-report its body failures.
-            // Inline depth expansion failures (GSH0070) are caused by the consumer's chain, not the target method body,
+            // Inline depth expansion failures (CURI0070) are caused by the consumer's chain, not the target method body,
             // and have no other report, so they must not be dropped.
-            if (failure.Descriptor.Id != GSharpDiagnostics.IteratorShapeNotSupported.Id &&
+            if (failure.Descriptor.Id != CuriusDiagnostics.IteratorShapeNotSupported.Id &&
                 IsInOtherDeviceIteratorMethod(failure.Location))
             {
                 return;
             }
 
-            if (failure.Descriptor.Id == GSharpDiagnostics.UnsupportedSyntax.Id &&
+            if (failure.Descriptor.Id == CuriusDiagnostics.UnsupportedSyntax.Id &&
                 failure.MessageArgs is
                     [nameof(SyntaxKind.YieldReturnStatement) or nameof(SyntaxKind.YieldBreakStatement)])
             {
@@ -149,8 +149,8 @@ internal static class TranspilerFailureCheck
             }
 
             if (isDeviceIteratorCandidate &&
-                (failure.Descriptor.Id == GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable.Id ||
-                 failure.Descriptor.Id == GSharpDiagnostics.InstanceDeviceFunctionNotSupported.Id))
+                (failure.Descriptor.Id == CuriusDiagnostics.KernelReturnMustBeVoidOrBlittable.Id ||
+                 failure.Descriptor.Id == CuriusDiagnostics.InstanceDeviceFunctionNotSupported.Id))
             {
                 return;
             }

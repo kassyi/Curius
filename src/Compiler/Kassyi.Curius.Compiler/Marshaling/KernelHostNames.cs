@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Names and signatures of the host members and per-parameter locals that the generator emits for one kernel, so that
@@ -10,8 +10,8 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// <list type="bullet">
 ///   <item><description><c>Launch{Name}</c> stays a C# overload: it takes the kernel's own parameter types.</description></item>
 ///   <item><description>An overloaded kernel's <c>Launch{Name}Ptr</c> takes <c>GpuBuffer&lt;T&gt;</c> for its device pointers and forwards to a private <c>IntPtr</c> implementation; a kernel that is not overloaded keeps the public <c>IntPtr</c> version.</description></item>
-///   <item><description>The other members (<c>__gsharp_hfunc_*</c>, <c>*_Source</c>, <c>WarmupFunctionPointer*</c>, <c>__gsharp_delegate_*</c>) are keyed by <see cref="KernelEmission.MemberKey"/>.</description></item>
-///   <item><description>Per-parameter launcher locals use <c>__gsharp_{kind}_{ordinal}</c> (<see cref="KernelParameterShape.Ordinal"/>).</description></item>
+///   <item><description>The other members (<c>__curius_hfunc_*</c>, <c>*_Source</c>, <c>WarmupFunctionPointer*</c>, <c>__curius_delegate_*</c>) are keyed by <see cref="KernelEmission.MemberKey"/>.</description></item>
+///   <item><description>Per-parameter launcher locals use <c>__curius_{kind}_{ordinal}</c> (<see cref="KernelParameterShape.Ordinal"/>).</description></item>
 /// </list>
 /// Whether a kernel is overloaded depends on its siblings, which <see cref="KernelClassModel.Create"/> decides.
 /// </remarks>
@@ -36,13 +36,13 @@ internal static class KernelHostNames
 
     /// <summary>
     /// The launch option names joined by <c>, </c>: the arguments that forward the options to another wrapper, and the
-    /// list in the GSH0106 message.
+    /// list in the CURI0106 message.
     /// </summary>
     public static readonly string LaunchOptionNames = BuildLaunchOptionNames();
 
     internal static readonly string LaunchOptionParameters = BuildLaunchOptionParameters();
 
-    /// <summary>Whether <paramref name="name"/> is one of the public launch option parameters of the generated host wrapper (GSH0106).</summary>
+    /// <summary>Whether <paramref name="name"/> is one of the public launch option parameters of the generated host wrapper (CURI0106).</summary>
     public static bool IsReservedLaunchParameterName(string name)
     {
         for (var i = 0; i < LaunchOptions.Length; i++)
@@ -103,8 +103,8 @@ internal static class KernelHostNames
     public static string GetPointerLaunchName(string memberKey) => LaunchPrefix + memberKey + PointerSuffix;
 
     /// <summary>
-    /// The nested root class that G# declares in the user's class for the classes that hold its generated static
-    /// fields, <c>__gsharp_host</c>, the one name besides <c>AotContexts</c> that the user's class reserves for G#
+    /// The nested root class that Curius declares in the user's class for the classes that hold its generated static
+    /// fields, <c>__curius_host</c>, the one name besides <c>AotContexts</c> that the user's class reserves for Curius
     /// (<see cref="LauncherSignatures.ClassMemberNames"/>). The root has no static field itself: each leaf is a class of
     /// its own, so that it is initialized when its first field is read (ECMA-335 II.10.5.3.2, beforefieldinit),
     /// not with the root. The fields are not members of the user's class, because a static initializer of that class
@@ -112,13 +112,13 @@ internal static class KernelHostNames
     /// of the class that declares a leaf (kernels, <c>[CudaImport]</c>, YAML) declares the root with
     /// <see cref="OpenRoot"/>, so the root and the leaves with several parts are <c>partial</c>.
     /// </summary>
-    public const string GeneratedRootClassName = GSharpInternalNames.Launcher.GeneratedRoot;
+    public const string GeneratedRootClassName = CuriusInternalNames.Launcher.GeneratedRoot;
 
     /// <summary>
     /// Writes the declaration of <see cref="GeneratedRootClassName"/> and opens its braces; the leaves go inside. The one
     /// place that writes the heading, so the modifiers are the same in every part of the class (CS0262).
     /// </summary>
-    // internal static partial class __gsharp_host { <leaves> }
+    // internal static partial class __curius_host { <leaves> }
     public static SourceWriterScope OpenRoot(SourceWriter writer)
     {
         writer.AppendLine("internal static partial class " + GeneratedRootClassName);
@@ -129,7 +129,7 @@ internal static class KernelHostNames
     /// The leaf of <see cref="GeneratedRootClassName"/> that the wrapper class declares when its kernels have error
     /// sites; it holds the error site table in <see cref="ErrorSitesFieldName"/>.
     /// </summary>
-    public const string ErrorSitesClassName = GSharpInternalNames.Launcher.ErrorSiteHolder;
+    public const string ErrorSitesClassName = CuriusInternalNames.Launcher.ErrorSiteHolder;
 
     /// <summary>The field of <see cref="ErrorSitesClassName"/> that holds the error site table.</summary>
     public const string ErrorSitesFieldName = "Table";
@@ -139,33 +139,33 @@ internal static class KernelHostNames
     /// its launchers (<see cref="GetFunctionPointerFieldName"/>). It is <c>partial</c>, so that a second generated part
     /// of the class cannot declare it twice.
     /// </summary>
-    public const string FunctionsClassName = GSharpInternalNames.Launcher.FunctionHolder;
+    public const string FunctionsClassName = CuriusInternalNames.Launcher.FunctionHolder;
 
     /// <summary>
     /// The leaf of <see cref="GeneratedRootClassName"/> that a class with <c>[CudaImport]</c> or YAML module launchers
     /// declares for the fields that hold the bytes of its modules (<see cref="AotModuleNames.GetModuleFieldName"/>).
     /// Both kinds of launcher can declare it in the same class, so it is <c>partial</c>.
     /// </summary>
-    public const string ModulesClassName = GSharpInternalNames.Launcher.ModuleHolder;
+    public const string ModulesClassName = CuriusInternalNames.Launcher.ModuleHolder;
 
     /// <summary>
-    /// The error site table as a launcher names it: <c>{class}.__gsharp_host.__gsharp_sites.Table</c>, with
+    /// The error site table as a launcher names it: <c>{class}.__curius_host.__curius_sites.Table</c>, with
     /// <paramref name="classQualifiedName"/> the <c>global::</c>-qualified class, so that nothing the launcher declares
-    /// (a parameter named <c>__gsharp_host</c>) can shadow the root.
+    /// (a parameter named <c>__curius_host</c>) can shadow the root.
     /// </summary>
     public static string GetErrorSitesExpression(string classQualifiedName) =>
         GetLeafExpression(classQualifiedName, ErrorSitesClassName, ErrorSitesFieldName);
 
     /// <summary>
     /// The field <paramref name="fieldName"/> of <see cref="FunctionsClassName"/>, class-qualified as
-    /// <see cref="GetErrorSitesExpression"/>: <c>{class}.__gsharp_host.__gsharp_functions.__gsharp_hfunc_{key}</c>.
+    /// <see cref="GetErrorSitesExpression"/>: <c>{class}.__curius_host.__curius_functions.__curius_hfunc_{key}</c>.
     /// </summary>
     public static string GetFunctionExpression(string classQualifiedName, string fieldName) =>
         GetLeafExpression(classQualifiedName, FunctionsClassName, fieldName);
 
     /// <summary>
     /// The field <paramref name="fieldName"/> of <see cref="ModulesClassName"/>, class-qualified as
-    /// <see cref="GetErrorSitesExpression"/>: <c>{class}.__gsharp_host.__gsharp_modules.__gsharp_module_{module}</c>.
+    /// <see cref="GetErrorSitesExpression"/>: <c>{class}.__curius_host.__curius_modules.__curius_module_{module}</c>.
     /// </summary>
     public static string GetModuleExpression(string classQualifiedName, string fieldName) =>
         GetLeafExpression(classQualifiedName, ModulesClassName, fieldName);
@@ -177,7 +177,7 @@ internal static class KernelHostNames
             : $"{classQualifiedName}.{GeneratedRootClassName}.{leaf}.{fieldName}";
 
     /// <summary>
-    /// The constant that holds the generated source of a kernel with <c>GSharpEmitSource</c>, <c>{key}_Source</c>.
+    /// The constant that holds the generated source of a kernel with <c>CuriusEmitSource</c>, <c>{key}_Source</c>.
     /// </summary>
     public static string GetSourceConstantName(string memberKey) => memberKey + "_Source";
 
@@ -195,22 +195,22 @@ internal static class KernelHostNames
         $"{kernel.Host.ClassQualifiedName}.{GetPointerLaunchName(kernel)}";
 
     /// <summary>
-    /// The static field that resolves the CUDA function of a kernel per context, <c>__gsharp_hfunc_{key}</c>, a field
+    /// The static field that resolves the CUDA function of a kernel per context, <c>__curius_hfunc_{key}</c>, a field
     /// of <see cref="FunctionsClassName"/>.
     /// </summary>
     public static string GetFunctionPointerFieldName(string memberKey) =>
-        GSharpInternalNames.Launcher.FunctionPointerFieldPrefix + memberKey;
+        CuriusInternalNames.Launcher.FunctionPointerFieldPrefix + memberKey;
 
-    /// <summary>The static field tracking whether a kernel's layout guards have passed, <c>__gsharp_layout_checked_{key}</c>.</summary>
+    /// <summary>The static field tracking whether a kernel's layout guards have passed, <c>__curius_layout_checked_{key}</c>.</summary>
     public static string GetLayoutCheckedFieldName(string memberKey) =>
-        GSharpInternalNames.Launcher.LayoutCheckedFieldPrefix + memberKey;
+        CuriusInternalNames.Launcher.LayoutCheckedFieldPrefix + memberKey;
 
     /// <summary>The method that preloads the CUDA module and resolves the function pointer, <c>WarmupFunctionPointer{key}</c>.</summary>
     public static string GetWarmupMethodName(string memberKey) => WarmupPrefix + memberKey;
 
-    /// <summary>The private CPU P/Invoke delegate type of a kernel, <c>__gsharp_delegate_{key}</c>.</summary>
+    /// <summary>The private CPU P/Invoke delegate type of a kernel, <c>__curius_delegate_{key}</c>.</summary>
     public static string GetDelegateTypeName(in KernelEmission kernel) =>
-        GSharpInternalNames.Launcher.DelegateTypePrefix + kernel.MemberKey;
+        CuriusInternalNames.Launcher.DelegateTypePrefix + kernel.MemberKey;
 
     /// <summary>Returns the generated launcher local variable name for <paramref name="parameter"/> of kind <paramref name="kind"/>.</summary>
     public static string GetLocal(LauncherLocal kind, in KernelParameterShape parameter) =>
@@ -224,37 +224,37 @@ internal static class KernelHostNames
 
     private static string GetPrefix(LauncherLocal kind) => kind switch
     {
-        LauncherLocal.DevicePointer => GSharpInternalNames.Launcher.DevicePointerPrefix,
-        LauncherLocal.Proxy => GSharpInternalNames.Launcher.ProxyPrefix,
-        LauncherLocal.NullableProxy => GSharpInternalNames.Launcher.NullableProxyPrefix,
-        LauncherLocal.Native => GSharpInternalNames.Launcher.NativePrefix,
-        LauncherLocal.Pinned => GSharpInternalNames.Launcher.PinnedPrefix,
-        LauncherLocal.PinnedTemp => GSharpInternalNames.Launcher.PinnedTempPrefix,
-        LauncherLocal.ScalarPointer => GSharpInternalNames.Launcher.ScalarPointerPrefix,
-        LauncherLocal.InValue => GSharpInternalNames.Launcher.InValuePrefix,
-        LauncherLocal.Size => GSharpInternalNames.Launcher.SizePrefix,
-        LauncherLocal.Shadow => GSharpInternalNames.Launcher.ShadowPrefix,
-        LauncherLocal.SharedShadow => GSharpInternalNames.Launcher.SharedShadowPrefix,
-        LauncherLocal.AllocatedPointers => GSharpInternalNames.Launcher.AllocatedPointersPrefix,
-        LauncherLocal.ElementIndex => GSharpInternalNames.Launcher.ElementIndexPrefix,
-        LauncherLocal.HostSpan => GSharpInternalNames.Launcher.HostSpanPrefix,
-        LauncherLocal.Element => GSharpInternalNames.Launcher.ElementPrefix,
-        LauncherLocal.CopySource => GSharpInternalNames.Launcher.CopySourcePrefix,
-        LauncherLocal.CopyBuffer => GSharpInternalNames.Launcher.CopyBufferPrefix,
-        LauncherLocal.CopyIndex => GSharpInternalNames.Launcher.CopyIndexPrefix,
-        LauncherLocal.CSharpArgument => GSharpInternalNames.Launcher.CSharpArgumentPrefix,
-        LauncherLocal.CSharpPinned => GSharpInternalNames.Launcher.CSharpPinnedPrefix,
-        LauncherLocal.CSharpLength => GSharpInternalNames.Launcher.CSharpLengthPrefix,
-        LauncherLocal.KernelArgument => GSharpInternalNames.Launcher.KernelArgumentPrefix,
-        LauncherLocal.OutValue => GSharpInternalNames.Launcher.OutValuePrefix,
-        LauncherLocal.AliasPinned => GSharpInternalNames.Launcher.AliasPinPrefix,
-        LauncherLocal.AliasCopy => GSharpInternalNames.Launcher.AliasCopyPrefix,
-        LauncherLocal.AliasStart => GSharpInternalNames.Launcher.AliasStartPrefix,
-        LauncherLocal.AliasReference => GSharpInternalNames.Launcher.AliasReferencePrefix,
-        LauncherLocal.ReferenceSlot => GSharpInternalNames.Launcher.ReferenceSlotPrefix,
-        LauncherLocal.SharedReferenceSlot => GSharpInternalNames.Launcher.ReferenceSlotSharedPrefix,
-        LauncherLocal.ReferenceReadBack => GSharpInternalNames.Launcher.ReferenceReadBackPrefix,
-        LauncherLocal.ReferenceValue => GSharpInternalNames.Launcher.ReferenceValuePrefix,
+        LauncherLocal.DevicePointer => CuriusInternalNames.Launcher.DevicePointerPrefix,
+        LauncherLocal.Proxy => CuriusInternalNames.Launcher.ProxyPrefix,
+        LauncherLocal.NullableProxy => CuriusInternalNames.Launcher.NullableProxyPrefix,
+        LauncherLocal.Native => CuriusInternalNames.Launcher.NativePrefix,
+        LauncherLocal.Pinned => CuriusInternalNames.Launcher.PinnedPrefix,
+        LauncherLocal.PinnedTemp => CuriusInternalNames.Launcher.PinnedTempPrefix,
+        LauncherLocal.ScalarPointer => CuriusInternalNames.Launcher.ScalarPointerPrefix,
+        LauncherLocal.InValue => CuriusInternalNames.Launcher.InValuePrefix,
+        LauncherLocal.Size => CuriusInternalNames.Launcher.SizePrefix,
+        LauncherLocal.Shadow => CuriusInternalNames.Launcher.ShadowPrefix,
+        LauncherLocal.SharedShadow => CuriusInternalNames.Launcher.SharedShadowPrefix,
+        LauncherLocal.AllocatedPointers => CuriusInternalNames.Launcher.AllocatedPointersPrefix,
+        LauncherLocal.ElementIndex => CuriusInternalNames.Launcher.ElementIndexPrefix,
+        LauncherLocal.HostSpan => CuriusInternalNames.Launcher.HostSpanPrefix,
+        LauncherLocal.Element => CuriusInternalNames.Launcher.ElementPrefix,
+        LauncherLocal.CopySource => CuriusInternalNames.Launcher.CopySourcePrefix,
+        LauncherLocal.CopyBuffer => CuriusInternalNames.Launcher.CopyBufferPrefix,
+        LauncherLocal.CopyIndex => CuriusInternalNames.Launcher.CopyIndexPrefix,
+        LauncherLocal.CSharpArgument => CuriusInternalNames.Launcher.CSharpArgumentPrefix,
+        LauncherLocal.CSharpPinned => CuriusInternalNames.Launcher.CSharpPinnedPrefix,
+        LauncherLocal.CSharpLength => CuriusInternalNames.Launcher.CSharpLengthPrefix,
+        LauncherLocal.KernelArgument => CuriusInternalNames.Launcher.KernelArgumentPrefix,
+        LauncherLocal.OutValue => CuriusInternalNames.Launcher.OutValuePrefix,
+        LauncherLocal.AliasPinned => CuriusInternalNames.Launcher.AliasPinPrefix,
+        LauncherLocal.AliasCopy => CuriusInternalNames.Launcher.AliasCopyPrefix,
+        LauncherLocal.AliasStart => CuriusInternalNames.Launcher.AliasStartPrefix,
+        LauncherLocal.AliasReference => CuriusInternalNames.Launcher.AliasReferencePrefix,
+        LauncherLocal.ReferenceSlot => CuriusInternalNames.Launcher.ReferenceSlotPrefix,
+        LauncherLocal.SharedReferenceSlot => CuriusInternalNames.Launcher.ReferenceSlotSharedPrefix,
+        LauncherLocal.ReferenceReadBack => CuriusInternalNames.Launcher.ReferenceReadBackPrefix,
+        LauncherLocal.ReferenceValue => CuriusInternalNames.Launcher.ReferenceValuePrefix,
         _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, null)
     };
 

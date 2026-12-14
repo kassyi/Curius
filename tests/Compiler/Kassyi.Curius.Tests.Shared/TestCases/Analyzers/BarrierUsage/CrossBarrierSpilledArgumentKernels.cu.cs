@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 [SkipSnapshotConsistency("Analyzer-only case")]
 public static partial class CrossBarrierSpilledArgumentKernels
@@ -20,13 +20,13 @@ public static partial class CrossBarrierSpilledArgumentKernels
         return x[offset];
     }
 
-    // GSH0039: an earlier argument changes the span, and the call reads it again when it resumes. A span cannot be
+    // CURI0039: an earlier argument changes the span, and the call reads it again when it resumes. A span cannot be
     // kept in a temporary across the split, so the lowering leaves it in place, and the liveness follows the same rule
     // (SpilledArguments)
     [GpuDeviceFunction]
     public static int AdvancedByEarlierArgument(Span<int> s) => HeadAfterBarrier(Advance(ref s), s);
 
-    // GSH0039: the srcLane argument of a warp shuffle is spilled before the shuffle splits, so Advance(ref s) changes
+    // CURI0039: the srcLane argument of a warp shuffle is spilled before the shuffle splits, so Advance(ref s) changes
     // the parameter before the split and s[0] reads the reset parameter after it (#1004)
     [GpuDeviceFunction]
     public static int AdvancedInShuffleLaneArgument(Span<int> s)
@@ -35,7 +35,7 @@ public static partial class CrossBarrierSpilledArgumentKernels
         return s[0] + v;
     }
 
-    // GSH0039: s[0] in the srcLane argument of the shuffle is evaluated before the shuffle, which is after the earlier
+    // CURI0039: s[0] in the srcLane argument of the shuffle is evaluated before the shuffle, which is after the earlier
     // barrier (#1004)
     [GpuDeviceFunction]
     public static int SpanReadInShuffleLaneAfterBarrier(Span<int> s, int v)

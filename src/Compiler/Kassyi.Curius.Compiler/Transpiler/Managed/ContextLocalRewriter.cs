@@ -1,14 +1,14 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Turns context accesses to the locals that are declared again on every resume (<see cref="ResumeLocals"/>) back into
 /// locals, and renames the accesses to locals that share their
 /// name with another hoisted local (see <see cref="ManagedContextFields"/>). Accesses are matched to declarations by
 /// <see cref="DeclarationKey"/> (symbol and region). Labels that share their name with another label of the body are
-/// renamed with their gotos (<c>__gsharp_label_&lt;ordinal&gt;_&lt;name&gt;</c>), and so are the local functions and
+/// renamed with their gotos (<c>__curius_label_&lt;ordinal&gt;_&lt;name&gt;</c>), and so are the local functions and
 /// the const declarators that the state machine writes in front of its switch when another declaration of the body has
-/// their name, with their references (<c>__gsharp_localfn_&lt;ordinal&gt;_&lt;name&gt;</c>,
-/// <c>__gsharp_const_&lt;ordinal&gt;_&lt;name&gt;</c>). The only entry is <see cref="Rewrite"/>, which builds the label
+/// their name, with their references (<c>__curius_localfn_&lt;ordinal&gt;_&lt;name&gt;</c>,
+/// <c>__curius_const_&lt;ordinal&gt;_&lt;name&gt;</c>). The only entry is <see cref="Rewrite"/>, which builds the label
 /// and front declaration tables from the whole body before it visits any part of it.
 /// </summary>
 internal sealed class ContextLocalRewriter : CSharpSyntaxRewriter
@@ -80,7 +80,7 @@ internal sealed class ContextLocalRewriter : CSharpSyntaxRewriter
             var ordinal = ordinals.TryGetValue(name, out var previous) ? previous + 1 : 1;
             ordinals[name] = ordinal;
             renames[LoweringIdentity.ForDeclaration(labeled, model)] =
-                $"{GSharpInternalNames.Lowering.ManagedLabelPrefix}{ordinal}_{name}";
+                $"{CuriusInternalNames.Lowering.ManagedLabelPrefix}{ordinal}_{name}";
         }
 
         return renames;
@@ -118,12 +118,12 @@ internal sealed class ContextLocalRewriter : CSharpSyntaxRewriter
                 case LocalDeclarationStatementSyntax { IsConst: true } constant:
                     foreach (var declarator in constant.Declaration.Variables)
                     {
-                        Rename(declarator, declarator.Identifier, GSharpInternalNames.Lowering.ManagedConstPrefix);
+                        Rename(declarator, declarator.Identifier, CuriusInternalNames.Lowering.ManagedConstPrefix);
                     }
 
                     break;
                 case LocalFunctionStatementSyntax function:
-                    Rename(function, function.Identifier, GSharpInternalNames.Lowering.ManagedLocalFunctionPrefix);
+                    Rename(function, function.Identifier, CuriusInternalNames.Lowering.ManagedLocalFunctionPrefix);
                     break;
             }
         }
@@ -242,12 +242,12 @@ internal sealed class ContextLocalRewriter : CSharpSyntaxRewriter
         return _labelRenames.TryGetValue(key, out renamed);
     }
     /// <summary>
-    /// Matches <c>__gsharp_ctx-&gt;X</c>, the context access that <see cref="ContextHoister"/> emits.
+    /// Matches <c>__curius_ctx-&gt;X</c>, the context access that <see cref="ContextHoister"/> emits.
     /// </summary>
     internal static bool IsContextPointerAccess(SyntaxNode? node) =>
         node is MemberAccessExpressionSyntax
         {
-            Expression: IdentifierNameSyntax { Identifier.Text: GSharpInternalNames.StateMachine.Context }
+            Expression: IdentifierNameSyntax { Identifier.Text: CuriusInternalNames.StateMachine.Context }
         } memberAccess &&
         memberAccess.IsKind(SyntaxKind.PointerMemberAccessExpression);
 
@@ -264,7 +264,7 @@ internal sealed class ContextLocalRewriter : CSharpSyntaxRewriter
         if (key.Symbol == null)
         {
             // The temporary of a suspending call has no symbol; it is a resume local when its type is a ref struct
-            return memberAccess.Name.Identifier.ValueText.StartsWith(GSharpInternalNames.Lowering.CallTempPrefix,
+            return memberAccess.Name.Identifier.ValueText.StartsWith(CuriusInternalNames.Lowering.CallTempPrefix,
                        StringComparison.Ordinal) && _resumeLocals.Contains(key)
                 ? memberAccess.Name.WithTriviaFrom(memberAccess)
                 : memberAccess;

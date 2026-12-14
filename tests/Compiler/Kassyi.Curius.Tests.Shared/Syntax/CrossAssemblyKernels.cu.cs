@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.DeviceLibrary;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
-// Kernels that call the device functions of Kassyi.GSharp.Tests.DeviceLibrary, another assembly built with the CUDA
+// Kernels that call the device functions of Kassyi.Curius.Tests.DeviceLibrary, another assembly built with the CUDA
 // dialect (#433): the native module imports what the library recorded, the managed fallback calls the C# methods
 public static partial class CrossAssemblyKernels
 {
@@ -20,7 +20,7 @@ public static partial class CrossAssemblyKernels
     public static void QualifiedMuKernel(uint[] values, uint[] result)
     {
         int tid = ThreadIndex.X;
-        result[tid] = Kassyi.GSharp.Tests.DeviceLibrary.LibMath.Mu(values[tid]);
+        result[tid] = Kassyi.Curius.Tests.DeviceLibrary.LibMath.Mu(values[tid]);
     }
 
     // A struct of the library as a parameter and an argument

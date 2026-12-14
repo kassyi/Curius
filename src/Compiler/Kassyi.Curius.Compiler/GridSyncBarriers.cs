@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Reads the mode of a <c>Gpu.SyncGrid(mode)</c> call, so that the analyzer and the CUDA transpiler agree on the
@@ -6,13 +6,13 @@ namespace Kassyi.GSharp.Compiler;
 /// </summary>
 internal static class GridSyncBarriers
 {
-    /// <summary>The parameter name of the mode, for GSH0012.</summary>
+    /// <summary>The parameter name of the mode, for CURI0012.</summary>
     public const string ModeParameter = "mode";
 
-    /// <summary>The macro name, for GSH0012.</summary>
+    /// <summary>The macro name, for CURI0012.</summary>
     public const string MacroName = "Gpu.SyncGrid";
 
-    /// <summary>The GSH0003 text for a constant mode that names no member of <c>GridSyncMode</c>.</summary>
+    /// <summary>The CURI0003 text for a constant mode that names no member of <c>GridSyncMode</c>.</summary>
     public const string UndefinedMode = "a GridSyncMode value that names no member of the enum";
 
     private const string DeterministicMember = "Deterministic";

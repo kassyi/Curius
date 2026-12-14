@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Bodies;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Sequencing;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Bodies;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Sequencing;
 
-namespace Kassyi.GSharp.Compiler.Backends;
+namespace Kassyi.Curius.Compiler.Backends;
 
 /// <summary>The stages every backend route runs before its own support check.</summary>
 internal static class IrBodyStages

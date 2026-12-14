@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>A struct with a field, as an element of an array.</summary>
 public struct SplitOrderCell
@@ -251,7 +251,7 @@ public static partial class SplitOperandOrderDifferentialKernels
         byte narrow = (byte)(250 + (l & 3));
         narrow += (byte)SyncThen(SetToByte(ref narrow, 3));
         output[o + 10] = narrow;
-        // checked is not supported in kernels (GSH0003)
+        // checked is not supported in kernels (CURI0003)
         int difference = l + e[l];
         difference -= SyncThen(SetTo(ref difference, 5));
         output[o + 11] = difference;

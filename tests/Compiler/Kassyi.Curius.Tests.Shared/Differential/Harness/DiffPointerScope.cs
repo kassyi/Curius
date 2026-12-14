@@ -2,9 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Allocates and uploads device buffers (on CUDA) or unmanaged staging buffers (on CPU) for
@@ -50,14 +50,14 @@ public sealed partial class DiffPointerScope : IDisposable
     /// Gets the buffer named <paramref name="name"/> as an array argument of a <c>Launch{Kernel}Ptr</c> launcher: its
     /// device (or staging) pointer and its element count, the null proxy for a null array.
     /// </summary>
-    public GSharpArrayProxy GetArray(string name)
+    public CuriusArrayProxy GetArray(string name)
     {
         var pointer = Get(name);
         return _lengths[name] switch
         {
             < 0 => default,
-            0 => new GSharpArrayProxy(GSharpArrayProxy.EmptyArrayData, 0),
-            var length => new GSharpArrayProxy(pointer, length)
+            0 => new CuriusArrayProxy(CuriusArrayProxy.EmptyArrayData, 0),
+            var length => new CuriusArrayProxy(pointer, length)
         };
     }
 

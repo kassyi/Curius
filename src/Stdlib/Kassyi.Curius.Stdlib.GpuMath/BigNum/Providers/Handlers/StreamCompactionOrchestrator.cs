@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// Orchestrates the multi-block Stream Compaction pipeline using Blelloch Scan.
@@ -100,8 +100,8 @@ public static class StreamCompactionOrchestrator
         }
 
         var numBlocks = (elementCount + MaxElementsPerBlock - 1) / MaxElementsPerBlock;
-        var output = new GSharpArrayProxy(outputPtr, elementCount);
-        var input = new GSharpArrayProxy(inputPtr, elementCount);
+        var output = new CuriusArrayProxy(outputPtr, elementCount);
+        var input = new CuriusArrayProxy(inputPtr, elementCount);
 
         if (numBlocks == 1)
         {
@@ -140,8 +140,8 @@ public static class StreamCompactionOrchestrator
     }
 
     // The one total word of a scan, or a null array when the caller wants no total
-    private static GSharpArrayProxy TotalProxy(IntPtr totalPtr) =>
-        totalPtr == IntPtr.Zero ? default : new GSharpArrayProxy(totalPtr, 1);
+    private static CuriusArrayProxy TotalProxy(IntPtr totalPtr) =>
+        totalPtr == IntPtr.Zero ? default : new CuriusArrayProxy(totalPtr, 1);
 
     /// <summary>
     /// Zero-fills the destination and scatters the selected elements of a vector (all components in one launch); only
@@ -165,7 +165,7 @@ public static class StreamCompactionOrchestrator
             var (pointer, wordsPerElement) = TKind.Component(output, c);
             var words = elementCount * wordsPerElement;
             GpuStreamCompactionKernels.LaunchMemsetZeroPtr(
-                new GSharpArrayProxy(pointer, words), words, gridDimX: (uint)((words + threadsPerBlock - 1) / threadsPerBlock),
+                new CuriusArrayProxy(pointer, words), words, gridDimX: (uint)((words + threadsPerBlock - 1) / threadsPerBlock),
                 blockDimX: threadsPerBlock, hStream: workspace.Stream);
         }
 
@@ -208,13 +208,13 @@ public static class StreamCompactionOrchestrator
         var memsetGridDim = (totalWords + scatterThreadsPerBlock - 1) / scatterThreadsPerBlock;
 
         GpuStreamCompactionKernels.LaunchMemsetZeroPtr(
-            new GSharpArrayProxy(request.OutputPtr, totalWords), totalWords,
+            new CuriusArrayProxy(request.OutputPtr, totalWords), totalWords,
             gridDimX: (uint)memsetGridDim, blockDimX: scatterThreadsPerBlock, hStream: workspace.Stream);
 
         GpuStreamCompactionKernels.LaunchCompactBigUIntArrayPtr(
-            new GSharpArrayProxy(request.OutputPtr, totalWords), new GSharpArrayProxy(request.InputPtr, totalWords),
-            new GSharpArrayProxy(request.PredicatesPtr, request.ElementCount),
-            new GSharpArrayProxy(request.ScanIndicesPtr, request.ElementCount),
+            new CuriusArrayProxy(request.OutputPtr, totalWords), new CuriusArrayProxy(request.InputPtr, totalWords),
+            new CuriusArrayProxy(request.PredicatesPtr, request.ElementCount),
+            new CuriusArrayProxy(request.ScanIndicesPtr, request.ElementCount),
             request.ElementCount, request.WordsPerElement,
             gridDimX: (uint)scatterGridDim, blockDimX: scatterThreadsPerBlock, hStream: workspace.Stream);
     }

@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 public class GpuBigFloatBenchmark : GpuBigMathBenchmarkBase
 {
@@ -41,7 +41,7 @@ public class GpuBigFloatBenchmark : GpuBigMathBenchmarkBase
     protected override void ExecuteBatchMultiply()
     {
         var execCtx = new GpuBigIntExecutionContext(Ctx, Ctx.MemoryManager, Stream);
-        var provider = GSharpKernelFloatProvider.Instance;
+        var provider = CuriusKernelFloatProvider.Instance;
         for (var i = 0; i < BatchSize; i++)
         {
             var leftOp = new GpuFloatOperand(_leftSigs[i].Handle, 1000);
@@ -53,7 +53,7 @@ public class GpuBigFloatBenchmark : GpuBigMathBenchmarkBase
     protected override void ExecuteBatchDivide()
     {
         var execCtx = new GpuBigIntExecutionContext(Ctx, Ctx.MemoryManager, Stream);
-        var provider = GSharpKernelFloatProvider.Instance;
+        var provider = CuriusKernelFloatProvider.Instance;
         for (var i = 0; i < BatchSize; i++)
         {
             var leftOp = new GpuFloatOperand(_leftSigs[i].Handle, 1000);
@@ -65,7 +65,7 @@ public class GpuBigFloatBenchmark : GpuBigMathBenchmarkBase
     protected override void ExecuteBatchSqrt()
     {
         var execCtx = new GpuBigIntExecutionContext(Ctx, Ctx.MemoryManager, Stream);
-        var provider = GSharpKernelFloatProvider.Instance;
+        var provider = CuriusKernelFloatProvider.Instance;
         for (var i = 0; i < BatchSize; i++)
         {
             var leftOp = new GpuFloatOperand(_leftSigs[i].Handle, 1000);

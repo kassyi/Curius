@@ -4,14 +4,14 @@ using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Threading;
-using Kassyi.GSharp.Compiler.Transpiler.Managed;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler.Managed;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// The managed fallback hands every thread of a block a span into the block's shared memory. A region must never move
@@ -178,7 +178,7 @@ public class SharedMemoryRegionManagedTests : TranspilerTestBase
     [InlineData("x.cs", -1, "M", 10450852572731352005UL)]
     public void Declaration_SiteKey_IsPinnedFnv1A64(string path, int line, string member, ulong siteKey)
     {
-#pragma warning disable GSH0018 // Unit test of ManagedGpuContext 64-bit FNV-1a site-key parity via SharedMemory<T>(size, path, line, member)
+#pragma warning disable CURI0018 // Unit test of ManagedGpuContext 64-bit FNV-1a site-key parity via SharedMemory<T>(size, path, line, member)
         // The key is shared with the compiler's 64-bit key space; pin its exact value.
         WithBlock(() =>
         {
@@ -188,7 +188,7 @@ public class SharedMemoryRegionManagedTests : TranspilerTestBase
             Assert.Equal(9, new SharedMemory<int>(4, siteKey)[0]);
             Assert.Equal(0, new SharedMemory<int>(4, path, unchecked(line + 1), member)[0]);
         });
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
     }
 
     [Theory]
@@ -199,7 +199,7 @@ public class SharedMemoryRegionManagedTests : TranspilerTestBase
     [InlineData("", 0)]
     public void TypeKeyedSiteKey_Computation_MatchesCompilerComputation(string path, int line)
     {
-#pragma warning disable GSH0018 // Unit test comparing TypeKeyedSharedMemoryCollector.ComputeSiteKey against SharedMemory<T> managed lookup
+#pragma warning disable CURI0018 // Unit test comparing TypeKeyedSharedMemoryCollector.ComputeSiteKey against SharedMemory<T> managed lookup
         var compilerKey = TypeKeyedSharedMemoryCollector.ComputeSiteKey(path, line);
         WithBlock(() =>
         {
@@ -209,14 +209,14 @@ public class SharedMemoryRegionManagedTests : TranspilerTestBase
             var smemByKey = new SharedMemory<int>(4, compilerKey);
             Assert.Equal(777, smemByKey[0]);
         });
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
     }
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void RegisterTypeKeyedSites_Registration_EnablesTypeKeySaltOnlyForRegisteredSites()
     {
-#pragma warning disable GSH0018 // Unit test of ManagedGpuContext.RegisterTypeKeyedSites and BeginTypeKeyScope/EndTypeKeyScope
+#pragma warning disable CURI0018 // Unit test of ManagedGpuContext.RegisterTypeKeyedSites and BeginTypeKeyScope/EndTypeKeyScope
         const string filePath = "TestTypeKeyedRegistration.cs";
         const int registeredLine = 42;
         const int unregisteredLine = 43;
@@ -249,7 +249,7 @@ public class SharedMemoryRegionManagedTests : TranspilerTestBase
                 ManagedGpuContext.EndTypeKeyScope(salt, 0);
             }
         });
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
     }
 
     [Fact]

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Tests.Shared.Core.Qualification;
+using Kassyi.Curius.Tests.Shared.Core.Qualification;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// One run of a kernel of <see cref="ManagedQualificationKernels"/> that names a device function and constants through

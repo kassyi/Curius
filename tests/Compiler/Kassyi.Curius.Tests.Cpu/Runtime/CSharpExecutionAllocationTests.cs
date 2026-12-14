@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Verifies that the C# execution branch of a launcher costs nothing on the other paths: the default launch of a

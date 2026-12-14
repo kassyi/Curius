@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.Instantiation;
-namespace Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Classifies whether a <c>[GpuKernel]</c> can run on one native CPU stack per GPU thread instead of a lowered state
-/// machine when <c>GSharpNativeBarrierModel=Stack</c> is enabled.
+/// machine when <c>CuriusNativeBarrierModel=Stack</c> is enabled.
 /// </summary>
 /// <remarks>
 /// [WHY] Each kernel and each device function that suspends is classified, and each walks the device functions it
@@ -128,7 +128,7 @@ internal static class NativeStackEligibility
                 return NativeStackObstacle.ImportedCallWithoutStackForm;
             }
 
-            // Recursive suspending functions (#926, GSH0061) do not get a stack overload; keep them on the
+            // Recursive suspending functions (#926, CURI0061) do not get a stack overload; keep them on the
             // diagnostic / state-machine path rather than emitting a broken or no-op barrier call.
             if (!SuspensionAnalysis.RequiresStateMachine(callee, compilation) ||
                 HasSuspendingCycle(callee, compilation))

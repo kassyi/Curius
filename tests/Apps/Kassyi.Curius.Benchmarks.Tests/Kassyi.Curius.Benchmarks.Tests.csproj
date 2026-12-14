@@ -15,17 +15,17 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
-    <Using Include="Kassyi.GSharp.Tests.Shared.Helpers" />
+    <Using Include="Kassyi.Curius.Tests.Shared.Helpers" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\..\Compiler\Kassyi.GSharp.Tests.Shared\Helpers\CudaCapability.cs" Link="Helpers\CudaCapability.cs" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Tests.Shared\Helpers\CudaCapability.cs" Link="Helpers\CudaCapability.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- BenchmarkDotNet reports that the bench-compare tests read -->
     <None Include="Comparison\Reports\**\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Apps\Henicos.Benchmarks\Henicos.Benchmarks.csproj" />
-    <ProjectReference Include="..\..\..\src\Runtime\Kassyi.GSharp.Runtime\Kassyi.GSharp.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\src\Apps\Kassyi.Curius.Benchmarks\Kassyi.Curius.Benchmarks.csproj" />
+    <ProjectReference Include="..\..\..\src\Runtime\Kassyi.Curius.Runtime\Kassyi.Curius.Runtime.csproj" />
   </ItemGroup>
 </Project>

@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>A local const whose declaration a goto jumps over, on the managed CPU path.</summary>
 [TestTarget(ExecutionTarget.CpuExecution)]

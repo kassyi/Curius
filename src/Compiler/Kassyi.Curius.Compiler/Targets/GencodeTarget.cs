@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Cuda;
+using Kassyi.Curius.Cuda;
 
-namespace Kassyi.GSharp.Compiler.Targets;
+namespace Kassyi.Curius.Compiler.Targets;
 
 /// <summary>The compute capability and kind of one <c>-gencode</c> code (<c>sm_86</c>, <c>compute_90a</c>).</summary>
 /// <param name="Major">The major version (8 for <c>sm_86</c>, 10 for <c>sm_100f</c>).</param>

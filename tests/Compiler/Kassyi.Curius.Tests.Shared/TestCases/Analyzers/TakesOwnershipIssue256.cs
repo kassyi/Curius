@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
 // Issue 256: IDisposable struct wrapper tests (No IGpuResourceScope, No [GpuResource])
 public readonly struct DeviceResource : IDisposable
@@ -9,13 +9,13 @@ public readonly struct DeviceResource : IDisposable
     public void Dispose() { }
 }
 
-// Expected: GSH0020 (Missing IDisposable implementation)
+// Expected: CURI0020 (Missing IDisposable implementation)
 public readonly struct ResourceWrapperPrimary([TakesOwnership] DeviceResource resource)
 {
     private readonly DeviceResource _resource = resource;
 }
 
-// Expected: GSH0020 (Missing IDisposable implementation)
+// Expected: CURI0020 (Missing IDisposable implementation)
 public class ResourceWrapperStandard
 {
     private readonly DeviceResource _resource;

@@ -1,7 +1,7 @@
 // ReSharper disable All
 using System;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.LocalOwnership;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.LocalOwnership;
 
 public class OwnedResource : IDisposable
 {

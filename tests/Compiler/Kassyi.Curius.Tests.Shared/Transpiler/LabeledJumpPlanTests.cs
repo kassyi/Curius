@@ -1,14 +1,14 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.Macros;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.Macros;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Transpiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Unit tests for <see cref="LabeledJumps"/>, <see cref="LabeledJumpSyntax"/>, <see cref="BranchTargetRewriter"/> and
@@ -213,7 +213,7 @@ public class LabeledJumpPlanTests
         var substituter = new MacroLambdaSubstituter(
             semanticModel: null,
             loopParam: lambda.Parameter,
-            unrollVarName: "__gsharp_unroll_0",
+            unrollVarName: "__curius_unroll_0",
             contextParam: null,
             contextArgExpr: null);
         var rewritten = (BlockSyntax)substituter.Visit(lambda.Body)!;
@@ -225,7 +225,7 @@ public class LabeledJumpPlanTests
 
         var binary = rewritten.DescendantNodes().OfType<BinaryExpressionSyntax>()
             .Single(b => b.IsKind(SyntaxKind.AddExpression));
-        Assert.Equal("__gsharp_unroll_0", ((IdentifierNameSyntax)binary.Left).Identifier.ValueText);
+        Assert.Equal("__curius_unroll_0", ((IdentifierNameSyntax)binary.Left).Identifier.ValueText);
     }
 
     private static MethodDeclarationSyntax Method(string name) =>

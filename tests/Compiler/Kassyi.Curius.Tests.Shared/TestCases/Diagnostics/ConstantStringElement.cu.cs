@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // An element of a constant string is a value, or a read at run time; a constant index outside the string throws where
 // it runs, which may be a branch that never runs. An element of a null constant, or foreach over it, throws for
-// certain, which is GSH0003
+// certain, which is CURI0003
 public static partial class ConstantStringElementKernels
 {
     private const string Text = "a\u00e9";

@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace NonAsciiTest
 {
-    // Names with characters outside ASCII in every place that G# spells a user name in the C++ source: a struct member
+    // Names with characters outside ASCII in every place that Curius spells a user name in the C++ source: a struct member
     // (field, property, backing field of a property that uses the field keyword, hidden field of a primary
     // constructor), a device function and its parameter, a local, a local function and its parameter
     public struct Punkt

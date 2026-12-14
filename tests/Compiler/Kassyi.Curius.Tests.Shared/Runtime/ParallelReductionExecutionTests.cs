@@ -1,8 +1,8 @@
 using System.Linq;
-using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public class ParallelReductionExecutionTests
 {

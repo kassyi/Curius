@@ -1,14 +1,14 @@
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
-// The Launch{Kernel}Ptr launcher takes each array as a GSharpArrayProxy and passes its length to the kernel (#720);
+// The Launch{Kernel}Ptr launcher takes each array as a CuriusArrayProxy and passes its length to the kernel (#720);
 // the CPU dialect emits it with the CUDA signature and calls the native launcher through a function pointer
 // (TestCases/Transpiler/Emission/PointerLaunchShapeKernels.cu.cs)
 public partial class EmissionShapeTests
 {
-    private const string ArrayProxyType = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy";
-    private const string PointerShapes = "global::Kassyi.GSharp.Tests.TestCases.Emission.PointerLaunchShapeKernels";
+    private const string ArrayProxyType = "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy";
+    private const string PointerShapes = "global::Kassyi.Curius.Tests.TestCases.Emission.PointerLaunchShapeKernels";
 
     // The plan: arrays and spans become proxies (nullable or not; only a Nullable<array-like> becomes a proxy?), a ref
     // parameter stays an address, a by-value struct its shadow struct and a scalar its value
@@ -18,7 +18,7 @@ public partial class EmissionShapeTests
     {
         var compilation = RoslynTestUtility.CreateCompilation(
             RoslynTestUtility.ReadTestCase("Transpiler/Emission/PointerLaunchShapeKernels.cu.cs"));
-        var kernel = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.TestCases.Emission.PointerLaunchShapeKernels")
+        var kernel = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.TestCases.Emission.PointerLaunchShapeKernels")
             ?.GetMembers("EveryKindKernel")
             .OfType<IMethodSymbol>()
             .Single();
@@ -61,7 +61,7 @@ public partial class EmissionShapeTests
         // The reserved word after the length is 0 for every array; the caller's Flags never reach the device
         foreach (var ordinal in (int[])[0, 1, 2])
         {
-            Assert.Contains($"((int*)(__gsharp_proxy_{ordinal} + 1))[1] = 0;", launcher, StringComparison.Ordinal);
+            Assert.Contains($"((int*)(__curius_proxy_{ordinal} + 1))[1] = 0;", launcher, StringComparison.Ordinal);
         }
 
         Assert.DoesNotContain(".Flags", launcher, StringComparison.Ordinal);
@@ -72,7 +72,7 @@ public partial class EmissionShapeTests
     // array; a null or empty proxy is passed as it is, optional or not, as a C# call passes a null or empty array
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("Cuda", "CudaContextScope __gsharp")]
+    [InlineData("Cuda", "CudaContextScope __curius")]
     [InlineData("Cpu", "CpuKernelLoader.LoadAotKernelPtr")]
     public void PointerLauncher_RejectsOnlyProxiesThatDescribeNoArray(string dialect, string launchStart)
     {
@@ -136,14 +136,14 @@ public partial class EmissionShapeTests
             "global::System.Int32, void>";
 
         AssertContainsLines(launcher.ToString(),
-            $"{EveryKindPointer} __gsharp_hfunc = ({EveryKindPointer})global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr(" +
-            $"\"__gsharp_launch_{Ns}PointerLaunchShapeKernels__EveryKindKernel\", " +
-            $"__gsharp_module.NativeLibraryPath, {PointerShapes}.__gsharp_host.__gsharp_sites.Table);");
+            $"{EveryKindPointer} __curius_hfunc = ({EveryKindPointer})global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr(" +
+            $"\"__curius_launch_{Ns}PointerLaunchShapeKernels__EveryKindKernel\", " +
+            $"__curius_module.NativeLibraryPath, {PointerShapes}.__curius_host.__curius_sites.Table);");
         AssertContainsLines(launcher.ToString(),
-            "__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, " +
-            $"__gsharp_launch_block_count, {Proxy("values")}, {Proxy("extra")}, {Proxy("words")}, " +
+            "__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, " +
+            $"__curius_launch_block_count, {Proxy("values")}, {Proxy("extra")}, {Proxy("words")}, " +
             "(global::System.Int32*)total, &pair, count);",
-            "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);");
+            "global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);");
         // The load registers the error sites of the class; no launch tests the length of the table
         Assert.DoesNotContain("RegisterErrorSites", launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("Table.Length", launcher, StringComparison.Ordinal);
@@ -161,19 +161,19 @@ public partial class EmissionShapeTests
         var launcher = PointerLauncher(Generate("PointerLaunchShapeKernels", "Cpu"), "LaunchNativeFormsKernelPtr");
 
         AssertContainsLines(launcher.ToString(),
-            "fixed (global::System.Int32* p___gsharp_auto_result = __gsharp_auto_result)",
+            "fixed (global::System.Int32* p___curius_auto_result = __curius_auto_result)",
             "{",
-            $"global::System.Nullable<{ArrayProxyType}> __gsharp_nullable_0 = memory.HasValue ? {Proxy("memory.Value")} : null;",
-            "__gsharp_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, " +
-            $"__gsharp_launch_block_count, &__gsharp_nullable_0, ({PointerShapes}.AotContexts.Shuffled*)shuffled, " +
-            "&byValue, (global::System.Int32*)count, flag ? (byte)1 : (byte)0, (ushort)letter, p___gsharp_auto_result);");
+            $"global::System.Nullable<{ArrayProxyType}> __curius_nullable_0 = memory.HasValue ? {Proxy("memory.Value")} : null;",
+            "__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, " +
+            $"__curius_launch_block_count, &__curius_nullable_0, ({PointerShapes}.AotContexts.Shuffled*)shuffled, " +
+            "&byValue, (global::System.Int32*)count, flag ? (byte)1 : (byte)0, (ushort)letter, p___curius_auto_result);");
         Assert.Contains(
             $"global::System.Nullable<{ArrayProxyType}>*, {PointerShapes}.AotContexts.Shuffled*, " +
             $"{PointerShapes}.AotContexts.Shuffled*, global::System.Int32*, byte, ushort, global::System.Int32*, void>",
             launcher,
             StringComparison.Ordinal
         );
-        Assert.Contains("return __gsharp_auto_result;", launcher, StringComparison.Ordinal);
+        Assert.Contains("return __curius_auto_result;", launcher, StringComparison.Ordinal);
     }
 
     // C# execution runs Launch{Kernel} only, as on CUDA; the managed CPU path throws before the native library is
@@ -186,12 +186,12 @@ public partial class EmissionShapeTests
         var load = launcher.IndexOf("LoadAotKernelPtr", StringComparison.Ordinal);
 
         AssertCheckBeforeLaunch(launcher, load,
-            "global::Kassyi.GSharp.Runtime.Aot.CpuKernelLoader." +
-            "ThrowIfManagedForPointer(__gsharp_module.NativeLibraryPath, " +
+            "global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader." +
+            "ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, " +
             "\"LaunchEveryKindKernelPtr\", \"LaunchEveryKindKernel\");");
         var cannotRun = launcher.IndexOf("CSharpKernelRunner.ThrowIfCSharp(", StringComparison.Ordinal);
         Assert.True(cannotRun >= 0 && cannotRun < load, "The C# execution branch does not throw before the native call.");
-        Assert.DoesNotContain("__gsharp_statemachine_", launcher, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_statemachine_", launcher, StringComparison.Ordinal);
     }
 
     // The proxy the CPU pointer launcher passes for the caller's <proxy>: its data and length, with the reserved

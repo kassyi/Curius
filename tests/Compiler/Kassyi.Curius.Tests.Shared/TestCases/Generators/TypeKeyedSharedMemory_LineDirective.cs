@@ -1,6 +1,6 @@
 namespace Repro;
 
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 public struct LineDirectiveHolder<T> where T : unmanaged
 {

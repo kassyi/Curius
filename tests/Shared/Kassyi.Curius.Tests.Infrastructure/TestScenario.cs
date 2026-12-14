@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Infrastructure;
+namespace Kassyi.Curius.Tests.Infrastructure;
 
 /// <summary>
 /// Specifies the behavioral scenario or condition of the test case.

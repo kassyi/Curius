@@ -2,13 +2,13 @@
 using System;
 using System.Linq;
 using System.Threading;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Cpu.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
-using static Kassyi.GSharp.Tests.Cpu.Runtime.ManagedStackPoolContexts;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Cpu.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
+using static Kassyi.Curius.Tests.Cpu.Runtime.ManagedStackPoolContexts;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>
 /// The managed path throws <see cref="GpuDataRaceException"/> for two threads of a block that access the same memory
@@ -384,7 +384,7 @@ public class ManagedRaceDetectionTests
 
         var race = Race(() => ManagedRaceDetectionKernels.LaunchSameElementKernel(a, blockDimX: Threads));
 
-        Assert.StartsWith("G#: data race on element 0 of a (4 bytes) in block (0, 0, 0):", race.Message,
+        Assert.StartsWith("Curius: data race on element 0 of a (4 bytes) in block (0, 0, 0):", race.Message,
             StringComparison.Ordinal);
         AssertAccesses(race, "write", "write");
         AssertThreadsInOrder(race, "(0, 0, 0)", "(1, 0, 0)");

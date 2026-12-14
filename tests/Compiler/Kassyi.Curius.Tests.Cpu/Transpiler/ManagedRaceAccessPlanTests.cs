@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Which expressions the managed path reports to the race entries and how (<see cref="ManagedRaceAccess"/>,
@@ -286,13 +286,13 @@ public class ManagedRaceAccessPlanTests
     public void Plan_EveryAtomicOverload_IsPlannedExceptTheOnesWithoutALocation()
     {
         var unplanned = new List<string>();
-        foreach (var typeName in new[] { "System.Threading.Interlocked", "Kassyi.GSharp.Core.Gpu", "System.Threading.Volatile" })
+        foreach (var typeName in new[] { "System.Threading.Interlocked", "Kassyi.Curius.Core.Gpu", "System.Threading.Volatile" })
         {
             var type = s_compilation.GetTypeByMetadataName(typeName) ??
                        throw new InvalidOperationException($"Type '{typeName}' not found.");
             foreach (var method in type.GetMembers().OfType<IMethodSymbol>())
             {
-                var isAtomic = typeName != "Kassyi.GSharp.Core.Gpu" || method.Name.StartsWith("Atomic") ||
+                var isAtomic = typeName != "Kassyi.Curius.Core.Gpu" || method.Name.StartsWith("Atomic") ||
                                method.Name == "ReductionAdd";
                 if (method is { IsStatic: true, DeclaredAccessibility: Accessibility.Public } && isAtomic &&
                     ManagedRaceAtomics.Plan(method, usesResult: true) is null &&
@@ -417,7 +417,7 @@ public class ManagedRaceAccessPlanTests
     public void Plan_ExtensionPropertyOfAnElement_IsMarkedOnlyForAReferenceReceiver(string name, string expected) =>
         Assert.Equal(expected, DescribeChecks(name));
 
-    // The numbers of the families are those of the enum of Kassyi.GSharp.Core, which the generated code passes
+    // The numbers of the families are those of the enum of Kassyi.Curius.Core, which the generated code passes
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Family_EveryMember_HasTheValueOfTheCoreEnum()

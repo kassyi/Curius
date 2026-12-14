@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace RemovedCallDiagnosticsCase;
 
@@ -69,7 +69,7 @@ public static partial class RemovedCallKernels
         d[i] += 1;
     }
 
-    // A suspending call in a local function is GSH0062, unless it is the argument of a removed call
+    // A suspending call in a local function is CURI0062, unless it is the argument of a removed call
     [GpuKernel]
     public static void RemovedLocalFunctionKernel(int[] d)
     {
@@ -88,7 +88,7 @@ public static partial class RemovedCallKernels
         d[i] += 1;
     }
 
-    // A call that reaches a dynamic SharedMemory<T> under a thread-dependent branch is GSH0077, unless C# removes it
+    // A call that reaches a dynamic SharedMemory<T> under a thread-dependent branch is CURI0077, unless C# removes it
     [GpuDeviceFunction][Conditional("NEVER_DEFINED")] public static void TraceShared(int n) { var s = new SharedMemory<int>(n); s[0] = 1; }
     [GpuDeviceFunction] public static void KeepShared(int n) { var s = new SharedMemory<int>(n); s[0] = 1; }
 

@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003: a SharedMemory<T> that is created without an element count. The language cannot block `default`, and a
+// CURI0003: a SharedMemory<T> that is created without an element count. The language cannot block `default`, and a
 // shared memory declaration of unknown size has no meaning on any path (#643)
 public ref struct SharedMemoryHolder
 {

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp.Support;
+namespace Kassyi.Curius.Compiler.Backends.Cpp.Support;
 
 /// <summary>
 /// The table of the forms the C++ writer spells: one group of rows per family of node kinds, asked in order. A node

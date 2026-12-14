@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 public static partial class NonCooperativeSyncGridAuditKernels
 {

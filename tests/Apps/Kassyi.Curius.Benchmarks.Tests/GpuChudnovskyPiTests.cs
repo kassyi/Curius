@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
-namespace Henicos.Benchmarks.Tests;
+namespace Kassyi.Curius.Benchmarks.Tests;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuChudnovskyPiTests

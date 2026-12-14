@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0118 limits: cases where the alias analysis stays conservative and does not report a write
+// CURI0118 limits: cases where the alias analysis stays conservative and does not report a write
 public static partial class ReadOnlyArrayWriteLimitKernels
 {
     [GpuKernel]

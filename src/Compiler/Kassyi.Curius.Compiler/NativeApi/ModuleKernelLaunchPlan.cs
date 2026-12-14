@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>A kernel argument of a module launcher, in the order the kernel declares it.</summary>
 /// <param name="Ordinal">

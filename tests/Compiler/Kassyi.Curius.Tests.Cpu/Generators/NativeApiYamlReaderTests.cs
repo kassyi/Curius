@@ -1,7 +1,7 @@
 using System.IO;
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.NativeApi;
 
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 [Category(TestCategory.Compiler)]
 public class NativeApiYamlReaderTests
@@ -103,7 +103,7 @@ public class NativeApiYamlReaderTests
     public void TryRead_IntrinsicDefinition_ParsesTypeTemplate()
     {
         const string Yaml = """
-            namespace: Kassyi.GSharp.Core
+            namespace: Kassyi.Curius.Core
             className: Gpu
             methods:
             - name: AtomicAdd
@@ -136,7 +136,7 @@ public class NativeApiYamlReaderTests
     public void TryRead_IntrinsicDefinition_ParsesTypeParametersAndNestedClass()
     {
         const string Yaml = """
-            namespace: Kassyi.GSharp.Core
+            namespace: Kassyi.Curius.Core
             className: Gpu
             methods:
             - name: CopyAsync

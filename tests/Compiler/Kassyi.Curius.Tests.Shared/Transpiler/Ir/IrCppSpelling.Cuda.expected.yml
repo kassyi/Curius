@@ -4,7 +4,7 @@
 # to tmp/. A pull request that adds or changes a method changes the lines of that method only. The totals per
 # key (compared, matched, legacyFailed, unobservable) are in the test output, not here.
 #
-# The file is nested: a mapping per source file (relative to tests/Compiler/Kassyi.GSharp.Tests.Shared), in it
+# The file is nested: a mapping per source file (relative to tests/Compiler/Kassyi.Curius.Tests.Shared), in it
 # a mapping per method (the containing type and the method; methods of a file with the same name share one
 # entry), in it one line per key, written Node/Form (the route is the one of the file name), with the outcomes
 # of the expressions of that key in the method and how many each has. An outcome with no expression, and a key
@@ -24704,43 +24704,43 @@
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
 "TestCases/Analyzers/CppKeywordIdentifier_HappyPath.cs":
-  "GSH_58_CppKeywordIdentifier_HappyPath.ContextualKeywordKernel":
+  "CURI_58_CppKeywordIdentifier_HappyPath.ContextualKeywordKernel":
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
-  "GSH_58_CppKeywordIdentifier_HappyPath.GetValue":
+  "CURI_58_CppKeywordIdentifier_HappyPath.GetValue":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
-  "GSH_58_CppKeywordIdentifier_HappyPath.LambdaParameterKernel":
+  "CURI_58_CppKeywordIdentifier_HappyPath.LambdaParameterKernel":
     "IrConstant/Literal": {matched: 2}
-  "GSH_58_CppKeywordIdentifier_HappyPath.LocalFunctionKernel":
+  "CURI_58_CppKeywordIdentifier_HappyPath.LocalFunctionKernel":
     "IrVariableReference/Parameter": {matched: 1}
-  "GSH_58_CppKeywordIdentifier_HappyPath.LocalKernel":
+  "CURI_58_CppKeywordIdentifier_HappyPath.LocalKernel":
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
-  "GSH_58_CppKeywordIdentifier_HappyPath.NestedStructFieldKernel":
+  "CURI_58_CppKeywordIdentifier_HappyPath.NestedStructFieldKernel":
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
-  "GSH_58_CppKeywordIdentifier_HappyPath.OutVarKernel":
+  "CURI_58_CppKeywordIdentifier_HappyPath.OutVarKernel":
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
-  "GSH_58_CppKeywordIdentifier_HappyPath.ParameterKernel":
+  "CURI_58_CppKeywordIdentifier_HappyPath.ParameterKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
-  "GSH_58_CppKeywordIdentifier_HappyPath.StructFieldKernel":
+  "CURI_58_CppKeywordIdentifier_HappyPath.StructFieldKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
-  "GSH_58_CppKeywordIdentifier_HappyPath.VerbatimKernel":
+  "CURI_58_CppKeywordIdentifier_HappyPath.VerbatimKernel":
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
-  "GSH_58_CppKeywordIdentifier_HappyPath.class":
+  "CURI_58_CppKeywordIdentifier_HappyPath.class":
     "IrVariableReference/Parameter": {matched: 1}
-  "GSH_58_CppKeywordIdentifier_HappyPath.friend":
+  "CURI_58_CppKeywordIdentifier_HappyPath.friend":
     "IrVariableReference/Parameter": {matched: 1}
-  "GSH_58_CppKeywordIdentifier_HappyPath.template":
+  "CURI_58_CppKeywordIdentifier_HappyPath.template":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/CppReservedIdentifier_HappyPath.cs":
-  "GSH_57_CppReservedIdentifier_HappyPath.OrdinaryNamesKernel":
+  "CURI_57_CppReservedIdentifier_HappyPath.OrdinaryNamesKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 3}
@@ -24758,19 +24758,19 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/DoubleUnderscoreIdentifier_SadPath.cs":
-  "GSH_57_DoubleUnderscoreIdentifier_SadPath.LocalKernel":
+  "CURI_57_DoubleUnderscoreIdentifier_SadPath.LocalKernel":
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
-  "GSH_57_DoubleUnderscoreIdentifier_SadPath.ParameterKernel":
+  "CURI_57_DoubleUnderscoreIdentifier_SadPath.ParameterKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
-  "GSH_57_DoubleUnderscoreIdentifier_SadPath.PatternKernel":
+  "CURI_57_DoubleUnderscoreIdentifier_SadPath.PatternKernel":
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
-  "GSH_57_DoubleUnderscoreIdentifier_SadPath.StructFieldKernel":
+  "CURI_57_DoubleUnderscoreIdentifier_SadPath.StructFieldKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
-  "GSH_57_DoubleUnderscoreIdentifier_SadPath.__Helper":
+  "CURI_57_DoubleUnderscoreIdentifier_SadPath.__Helper":
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/DuplicateOutVar.cs":
   "SYN03_DuplicateOutVarCase.KernelWithDuplicateOutVar":
@@ -24950,7 +24950,7 @@
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/GpuKernel/StringTernary_InGpuKernel.cu.cs":
-  "GSH_01_StringTernary_InGpuKernel.StringTernaryKernel":
+  "CURI_01_StringTernary_InGpuKernel.StringTernaryKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
@@ -25292,7 +25292,7 @@
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 4}
 "TestCases/Analyzers/LocalFunctionCaptureSadPath.cs":
-  "GSH03_LocalFunctionCaptureSadPathCase.LocalFunctionCapturesHeapObjectKernel":
+  "CURI03_LocalFunctionCaptureSadPathCase.LocalFunctionCapturesHeapObjectKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/LoopUnrollStatements.cs":
@@ -26084,17 +26084,17 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
 "TestCases/Analyzers/SyncGridCooperativeSadPath.cs":
-  "GSH_30_SyncGridCooperativeSadPath.CooperativeKernelValid":
+  "CURI_30_SyncGridCooperativeSadPath.CooperativeKernelValid":
     "IrConstant/Literal": {matched: 1}
-  "GSH_30_SyncGridCooperativeSadPath.DeviceFunctionValid":
+  "CURI_30_SyncGridCooperativeSadPath.DeviceFunctionValid":
     "IrConstant/Literal": {matched: 1}
-  "GSH_30_SyncGridCooperativeSadPath.EmptyAndExpressionLambdaBoundary":
+  "CURI_30_SyncGridCooperativeSadPath.EmptyAndExpressionLambdaBoundary":
     "IrConstant/Literal": {matched: 1}
-  "GSH_30_SyncGridCooperativeSadPath.ExplicitFalseCooperativeKernel":
+  "CURI_30_SyncGridCooperativeSadPath.ExplicitFalseCooperativeKernel":
     "IrConstant/Literal": {matched: 1}
-  "GSH_30_SyncGridCooperativeSadPath.NestedSyncGridInNonCooperativeKernel":
+  "CURI_30_SyncGridCooperativeSadPath.NestedSyncGridInNonCooperativeKernel":
     "IrConstant/Literal": {matched: 1}
-  "GSH_30_SyncGridCooperativeSadPath.NonCooperativeKernelWithSyncGrid":
+  "CURI_30_SyncGridCooperativeSadPath.NonCooperativeKernelWithSyncGrid":
     "IrConstant/Literal": {matched: 1}
 "TestCases/Analyzers/UnmappedMathMembers.cs":
   "UnmappedMathMembers.UnmappedMathKernel":
@@ -26130,10 +26130,10 @@
     "IrConstant/Literal": {matched: 2}
     "IrUnary/Folded": {matched: 1}
 "TestCases/Analyzers/UnrollStaticDeterminism_HappyPath.cs":
-  "GSH_32_UnrollStaticDeterminism_HappyPath.HappyPath_Unroll":
+  "CURI_32_UnrollStaticDeterminism_HappyPath.HappyPath_Unroll":
     "IrConstant/Literal": {matched: 1}
 "TestCases/Analyzers/UnrollStaticDeterminism_SadPath.cs":
-  "GSH_32_33_UnrollStaticDeterminism.SadPath_GSH0033_DynamicControlFlow":
+  "CURI_32_33_UnrollStaticDeterminism.SadPath_CURI0033_DynamicControlFlow":
     "IrBinary/Plain": {matched: 1, unobservable: 1}
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 2}
@@ -26165,10 +26165,10 @@
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs":
-  "GSH_62_UserDefinedOperator_HappyPath.MacroOperatorKernel":
+  "CURI_62_UserDefinedOperator_HappyPath.MacroOperatorKernel":
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
-  "GSH_62_UserDefinedOperator_HappyPath.PrimitiveArithmeticKernel":
+  "CURI_62_UserDefinedOperator_HappyPath.PrimitiveArithmeticKernel":
     "IrBinary/Plain": {unobservable: 2}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 2}
@@ -26178,22 +26178,22 @@
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
 "TestCases/Analyzers/UserDefinedOperator_SadPath.cs":
-  "GSH_62_UserDefinedOperator_SadPath.AddInDevice":
+  "CURI_62_UserDefinedOperator_SadPath.AddInDevice":
     "IrVariableReference/Parameter": {matched: 2}
-  "GSH_62_UserDefinedOperator_SadPath.BinaryKernel":
+  "CURI_62_UserDefinedOperator_SadPath.BinaryKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
-  "GSH_62_UserDefinedOperator_SadPath.CompoundKernel":
+  "CURI_62_UserDefinedOperator_SadPath.CompoundKernel":
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 3}
-  "GSH_62_UserDefinedOperator_SadPath.IncrementKernel":
+  "CURI_62_UserDefinedOperator_SadPath.IncrementKernel":
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
-  "GSH_62_UserDefinedOperator_SadPath.SystemNumericsVectorKernel":
+  "CURI_62_UserDefinedOperator_SadPath.SystemNumericsVectorKernel":
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
-  "GSH_62_UserDefinedOperator_SadPath.UnaryKernel":
+  "CURI_62_UserDefinedOperator_SadPath.UnaryKernel":
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Analyzers/UsingStaticMath/ExplicitMathMemberAccessKernels.cu.cs":
@@ -29520,7 +29520,7 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Generator/KernelOverload_ErrorSiteField.cu.cs":
-  "ErrorSiteKernels.__gsharp_sites":
+  "ErrorSiteKernels.__curius_sites":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Generator/KernelOverload_FormerErrorSiteName.cu.cs":
@@ -29528,11 +29528,11 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Generator/KernelOverload_FunctionHolderField.cu.cs":
-  "FunctionHolderKernels.__gsharp_functions":
+  "FunctionHolderKernels.__curius_functions":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Generator/KernelOverload_GeneratedRoot.cu.cs":
-  "GeneratedRootKernels.__gsharp_host":
+  "GeneratedRootKernels.__curius_host":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Generator/KernelOverload_InModifier.cu.cs":
@@ -29561,7 +29561,7 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Generator/KernelOverload_ModuleHolderName.cu.cs":
-  "ModuleHolderNameKernels.__gsharp_modules":
+  "ModuleHolderNameKernels.__curius_modules":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Generator/KernelOverload_Overloaded.cu.cs":

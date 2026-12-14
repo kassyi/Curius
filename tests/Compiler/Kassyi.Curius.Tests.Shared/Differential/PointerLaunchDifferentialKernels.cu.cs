@@ -1,8 +1,8 @@
 #nullable enable
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 // The array lengths a kernel sees when it is launched through Launch{Kernel}Ptr (#720)
 public static partial class PointerLaunchDifferentialKernels

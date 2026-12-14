@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>Where a piece of work that may use the GPU runs.</summary>
 internal enum GpuUse

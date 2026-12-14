@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Layout;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Layout;
 
 // Generic structs whose layout is read through a constructed type (#736). From metadata, neither a constructed type nor
 // its fields have a metadata token of their own; the reader maps them to the TypeDef and FieldDef rows of the

@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0117: a SharedMemory<T> whose count is a negative C# constant, as C# rejects `new int[-1]` (CS0248). A count of 0
+// CURI0117: a SharedMemory<T> whose count is a negative C# constant, as C# rejects `new int[-1]` (CS0248). A count of 0
 // is an empty declaration, and a count known only at run time is checked when the kernel runs
 public static partial class SharedMemoryNegativeSizeKernels
 {

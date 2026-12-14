@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Analysis;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
 /// <summary>
 /// Transpiles the six <c>System.MemoryExtensions.Sort</c> overloads to the port of the .NET introsort in the Prelude
@@ -8,30 +8,30 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
 /// </summary>
 /// <remarks>
 /// The overload is decided from the method symbol. The span, the items and the comparer are evaluated once each, in the
-/// C# order. A form that device code cannot run is reported as GSH0003 at the argument that causes it.
+/// C# order. A form that device code cannot run is reported as CURI0003 at the argument that causes it.
 /// </remarks>
 public sealed class MemoryExtensionsTranspilerRule : IInvocationTranspilerRule
 {
-    /// <summary>The GSH0003 text for an element type that has no default order on the device.</summary>
+    /// <summary>The CURI0003 text for an element type that has no default order on the device.</summary>
     public const string NoDefaultOrder =
         "MemoryExtensions.Sort of elements without a default order on the device (only numbers, char, bool, enums and structs that implement IComparable<T> in this compilation have one)";
 
-    /// <summary>The GSH0003 text for a comparer that is not a struct of this compilation.</summary>
+    /// <summary>The CURI0003 text for a comparer that is not a struct of this compilation.</summary>
     public const string ComparerNotStruct =
         "MemoryExtensions.Sort with a comparer that is not a non-generic struct implementing IComparer<T> in this compilation";
 
-    /// <summary>The GSH0003 text for a comparer struct that implements <c>IComparer&lt;T&gt;</c> for more than one <c>T</c>.</summary>
+    /// <summary>The CURI0003 text for a comparer struct that implements <c>IComparer&lt;T&gt;</c> for more than one <c>T</c>.</summary>
     public const string SeveralComparerInterfaces =
         "MemoryExtensions.Sort with a comparer struct that implements IComparer<T> for more than one T";
 
-    /// <summary>The GSH0003 text for a comparison that is not a lambda or a device function.</summary>
+    /// <summary>The CURI0003 text for a comparison that is not a lambda or a device function.</summary>
     public const string ComparisonNotFunction =
         "MemoryExtensions.Sort with a Comparison<T> that is not a lambda or a [GpuDeviceFunction] method group";
 
-    /// <summary>The GSH0003 text for a null comparison, which .NET always rejects (ArgumentNullException).</summary>
+    /// <summary>The CURI0003 text for a null comparison, which .NET always rejects (ArgumentNullException).</summary>
     public const string NullComparison = "MemoryExtensions.Sort with a null Comparison<T>";
 
-    /// <summary>The GSH0003 text for named arguments written in another order than the parameters.</summary>
+    /// <summary>The CURI0003 text for named arguments written in another order than the parameters.</summary>
     public const string ReorderedArguments = "MemoryExtensions.Sort with named arguments in another order than the parameters";
 
     private enum ComparisonKind
@@ -61,7 +61,7 @@ public sealed class MemoryExtensionsTranspilerRule : IInvocationTranspilerRule
 
         if (!IsInParameterOrder(node.ArgumentList.Arguments, symbol))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, ReorderedArguments);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, ReorderedArguments);
             return true;
         }
 
@@ -120,8 +120,8 @@ public sealed class MemoryExtensionsTranspilerRule : IInvocationTranspilerRule
     }
 
     // <sort>(<keys>[, <items>][, <comparison>]) where the comparison of a comparer struct is
-    // [__gsharp_comparer = <comparer>](auto& l, auto& r) mutable { return __gsharp_comparer.__gsharp_compare(l, r); }
-    // and the CompareTo of struct keys is [](auto& l, auto& r) { return l.__gsharp_compare_to(r); }.
+    // [__curius_comparer = <comparer>](auto& l, auto& r) mutable { return __curius_comparer.__curius_compare(l, r); }
+    // and the CompareTo of struct keys is [](auto& l, auto& r) { return l.__curius_compare_to(r); }.
     // [WHY] A lambda, not a pointer to the member: the sort calls it directly, so nvcc inlines the comparison.
     private static void WriteSortCall(in SortCall call, InvocationExpressionSyntax node, IMethodSymbol symbol,
         ref TranspileContext context)
@@ -168,20 +168,20 @@ public sealed class MemoryExtensionsTranspilerRule : IInvocationTranspilerRule
         in EvaluationOrder.CallSequence sequence, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
-        var left = GSharpInternalNames.Sort.LeftOperand;
-        var right = GSharpInternalNames.Sort.RightOperand;
+        var left = CuriusInternalNames.Sort.LeftOperand;
+        var right = CuriusInternalNames.Sort.RightOperand;
         if (comparer != null)
         {
             using (writer.Brackets())
             {
-                writer.Append($"{GSharpInternalNames.Sort.ComparerCapture} = ");
+                writer.Append($"{CuriusInternalNames.Sort.ComparerCapture} = ");
                 sequence.AppendArgument(comparer, parameter, ref context);
             }
 
             writer.Append($"(auto& {left}, auto& {right}) mutable ");
             using (writer.Braces())
             {
-                writer.Append($"return {GSharpInternalNames.Sort.ComparerCapture}.");
+                writer.Append($"return {CuriusInternalNames.Sort.ComparerCapture}.");
                 SortComparisonMembers.AppendMemberName(member, writer);
                 writer.Append($"({left}, {right});");
             }
@@ -201,10 +201,10 @@ public sealed class MemoryExtensionsTranspilerRule : IInvocationTranspilerRule
     private static string GetFunctionName(bool hasItems, ComparisonKind kind, bool hasMember) =>
         (hasItems, kind, hasMember) switch
         {
-            (false, ComparisonKind.Default, true) => GSharpInternalNames.Sort.KeysComparable,
-            (false, _, _) => GSharpInternalNames.Sort.Keys,
-            (true, ComparisonKind.Default, true) => GSharpInternalNames.Sort.PairsComparable,
-            (true, _, _) => GSharpInternalNames.Sort.Pairs
+            (false, ComparisonKind.Default, true) => CuriusInternalNames.Sort.KeysComparable,
+            (false, _, _) => CuriusInternalNames.Sort.Keys,
+            (true, ComparisonKind.Default, true) => CuriusInternalNames.Sort.PairsComparable,
+            (true, _, _) => CuriusInternalNames.Sort.Pairs
         };
 
     // The comparer argument: none, null or Comparer<T>.Default (the default order), a comparer struct, or a comparison
@@ -225,13 +225,13 @@ public sealed class MemoryExtensionsTranspilerRule : IInvocationTranspilerRule
         {
             if (isNull)
             {
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, argument, NullComparison);
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, argument, NullComparison);
                 return false;
             }
 
             if (!IsDeviceFunction(expression, model, context.Emitter.Dialect))
             {
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, argument, ComparisonNotFunction);
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, argument, ComparisonNotFunction);
                 return false;
             }
 
@@ -247,19 +247,19 @@ public sealed class MemoryExtensionsTranspilerRule : IInvocationTranspilerRule
         if (model.GetTypeSymbol(expression) is not INamedTypeSymbol { TypeKind: TypeKind.Struct, IsGenericType: false } comparer ||
             !EmittedUserTypes.IsEmittedUserType(comparer))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, argument, ComparerNotStruct);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, argument, ComparerNotStruct);
             return false;
         }
 
         if (!SortComparisonMembers.TryGetUniqueComparerKey(comparer, out var key))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, argument, SeveralComparerInterfaces);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, argument, SeveralComparerInterfaces);
             return false;
         }
 
         if (!SortComparisonMembers.TryGetCompare(comparer, key, model.Compilation, out compareMember))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, argument, ComparerNotStruct);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, argument, ComparerNotStruct);
             return false;
         }
 
@@ -284,7 +284,7 @@ public sealed class MemoryExtensionsTranspilerRule : IInvocationTranspilerRule
             return true;
         }
 
-        context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, NoDefaultOrder);
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, NoDefaultOrder);
         return false;
     }
 

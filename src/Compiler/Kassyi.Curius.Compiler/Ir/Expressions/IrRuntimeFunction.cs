@@ -1,6 +1,6 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
-/// <summary>A G# warp reconvergence runtime helper called from <see cref="IrRuntimeCall"/>.</summary>
+/// <summary>A Curius warp reconvergence runtime helper called from <see cref="IrRuntimeCall"/>.</summary>
 internal enum IrRuntimeFunction
 {
     /// <summary>Enters a warp reconvergence region.</summary>

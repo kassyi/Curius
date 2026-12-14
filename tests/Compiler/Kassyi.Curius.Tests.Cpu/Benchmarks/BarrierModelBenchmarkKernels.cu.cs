@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cpu.Benchmarks;
+namespace Kassyi.Curius.Tests.Cpu.Benchmarks;
 
 [SkipSnapshotConsistency("Micro-benchmark kernels verified by BarrierModelBenchmarkTests")]
 public static partial class BarrierModelBenchmarkKernels

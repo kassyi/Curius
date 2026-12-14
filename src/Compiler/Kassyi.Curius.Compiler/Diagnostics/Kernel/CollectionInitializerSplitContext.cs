@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
 /// Finds a call that splits the CPU state machine in the initializer of a creation that holds a collection
-/// initializer, where C# evaluates another value, an <c>Add</c> call or a constructor before it (GSH0062).
+/// initializer, where C# evaluates another value, an <c>Add</c> call or a constructor before it (CURI0062).
 /// </summary>
 /// <remarks>
 /// [WHY] The intermediate representation does not take a collection initializer apart, so a statement with a split in
@@ -17,7 +17,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 internal static class CollectionInitializerSplitContext
 {
     /// <summary>
-    /// The GSH0062 context of a split that C# evaluates after another part of a creation with a collection initializer.
+    /// The CURI0062 context of a split that C# evaluates after another part of a creation with a collection initializer.
     /// </summary>
     public const string Context =
         "in the initializer of a creation with a collection initializer, where C# evaluates another value, an Add " +

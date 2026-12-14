@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// An environment for the unit tests of the C++ writer: it writes the metadata name of a type, writes into a writer of

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Expressions;
+namespace Kassyi.Curius.Compiler.Ir.Expressions;
 
 /// <summary>The default value of a type that has no constant default (<c>default(S)</c> of a struct).</summary>
 /// <param name="type">The type.</param>

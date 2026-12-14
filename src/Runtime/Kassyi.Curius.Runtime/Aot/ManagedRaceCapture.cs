@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// Collects the reports that the managed path makes to the race entries (<see cref="ManagedGpuContext"/>), so that the

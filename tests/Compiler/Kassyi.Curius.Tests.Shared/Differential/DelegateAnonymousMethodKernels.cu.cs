@@ -1,8 +1,8 @@
 #nullable disable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>A delegate type of its own with parameters, which an anonymous method converts to without a list.</summary>
 public delegate int DelegateTwoArgumentOp(int x, int y);

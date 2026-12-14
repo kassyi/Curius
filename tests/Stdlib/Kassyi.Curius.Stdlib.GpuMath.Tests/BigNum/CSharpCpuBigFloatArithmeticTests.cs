@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 public class CSharpCpuBigFloatArithmeticTests : IDisposable
 {
@@ -8,7 +8,7 @@ public class CSharpCpuBigFloatArithmeticTests : IDisposable
     public CSharpCpuBigFloatArithmeticTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Context => _testWorkspace.Workspace;

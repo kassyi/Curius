@@ -1,13 +1,13 @@
 #nullable enable
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Property and soundness tests for <see cref="ScalarFuzzGenerator"/> and <see cref="KnownIssueFilter"/>.
@@ -56,7 +56,7 @@ public class ScalarFuzzGeneratorTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Compiler)]
     [Scenario(TestScenario.Boundary)]
-    public async Task FuzzGenerator_SwarmSweep100Seeds_ProducesZeroRoslynAndGSharpDiagnostics()
+    public async Task FuzzGenerator_SwarmSweep100Seeds_ProducesZeroRoslynAndCuriusDiagnostics()
     {
         const string SweepClassName = "FuzzSweep100Kernels";
         var generator = new ScalarFuzzGenerator(new FuzzOptions
@@ -119,42 +119,42 @@ public class ScalarFuzzGeneratorTests
                 }
             }
 
-            var gshDiags = new List<Diagnostic>();
+            var curiusDiags = new List<Diagnostic>();
             foreach (var d in analyzerDiags)
             {
-                if (d.Id.StartsWith("GSH", StringComparison.Ordinal) &&
+                if (d.Id.StartsWith("CURI", StringComparison.Ordinal) &&
                     d.Severity is DiagnosticSeverity.Error or DiagnosticSeverity.Warning)
                 {
-                    gshDiags.Add(d);
+                    curiusDiags.Add(d);
                 }
             }
 
             foreach (var d in generatorDiags)
             {
-                if (d.Id.StartsWith("GSH", StringComparison.Ordinal) &&
+                if (d.Id.StartsWith("CURI", StringComparison.Ordinal) &&
                     d.Severity is DiagnosticSeverity.Error or DiagnosticSeverity.Warning)
                 {
-                    gshDiags.Add(d);
+                    curiusDiags.Add(d);
                 }
             }
 
             foreach (var d in outputCompilation.GetDiagnostics())
             {
-                if (d.Id.StartsWith("GSH", StringComparison.Ordinal) &&
+                if (d.Id.StartsWith("CURI", StringComparison.Ordinal) &&
                     d.Severity is DiagnosticSeverity.Error or DiagnosticSeverity.Warning)
                 {
-                    gshDiags.Add(d);
+                    curiusDiags.Add(d);
                 }
             }
 
-            // Generated kernels across all 100 seeds (including composite structs, control flow, and [GpuDeviceFunction] DAGs) must compile with zero C# errors and zero GSH* errors/warnings.
+            // Generated kernels across all 100 seeds (including composite structs, control flow, and [GpuDeviceFunction] DAGs) must compile with zero C# errors and zero CURI* errors/warnings.
             // mutant: ScalarFuzzGenerator.EmitRandomStatement() line 365: state.Statements.Add($"var {newName} = 0;"); (triggers CS0029 on bool local)
             // input: seed = 0UL .. 99UL, dialect in ["Cpu", "Cuda"]
             Assert.Empty(csErrors);
             // mutant: FuzzScalarLocals.Initialize(): state.Statements.Add("object v_heap = new object();");
-            // (triggers GSH0001)
+            // (triggers CURI0001)
             // input: seed = 0UL .. 99UL, dialect in ["Cpu", "Cuda"]
-            Assert.Empty(gshDiags);
+            Assert.Empty(curiusDiags);
         }
     }
 
@@ -188,7 +188,7 @@ public class ScalarFuzzGeneratorTests
             methodSources);
 
         var assembly = FuzzTestCompilationHelper.CompileToInMemoryAssembly("FuzzGuardTestAssembly", combinedSource);
-        var kernelType = assembly.GetType($"Kassyi.GSharp.Tests.Shared.Differential.{GuardClassName}")
+        var kernelType = assembly.GetType($"Kassyi.Curius.Tests.Shared.Differential.{GuardClassName}")
             ?? throw new InvalidOperationException($"Failed to resolve {GuardClassName} type.");
 
         var shape = LaunchShapes.PartialWarp(rows: 64, blockX: 32);

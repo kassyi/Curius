@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 // A grid barrier reached through a device function: every thread of the grid must reach it, so a branch that varies
 // only between blocks diverges for the call as for the direct Gpu.SyncGrid() (#772 second review)

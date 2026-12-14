@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.StateMachines;
+namespace Kassyi.Curius.Tests.Shared.TestCases.StateMachines;
 
 // A float switch flattened for its shuffle: goto case 0.1 names case 0.1f, because C# rounds the double constant 0.1 to
 // the float governing type first; compared as doubles, 0.1 and 0.1f differ

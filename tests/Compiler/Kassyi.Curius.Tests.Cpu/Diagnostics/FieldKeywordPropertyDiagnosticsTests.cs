@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// The form of a property whose accessors use the <c>field</c> keyword that G# reports instead of emitting: an
+/// The form of a property whose accessors use the <c>field</c> keyword that Curius reports instead of emitting: an
 /// operator macro whose target is such a property, which would write through a reference and skip the setter.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -13,12 +13,12 @@ public class FieldKeywordPropertyDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task FieldKeywordProperty_OperatorMacroTarget_ReportsGsh0003AtTheTarget(string dialect)
+    public async Task FieldKeywordProperty_OperatorMacroTarget_ReportsCuri0003AtTheTarget(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
             [(DiagnosticOrigin.Analyzer, 42, 9, 42, 25)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "is a property without storage"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "is a property without storage"));
     }
 }

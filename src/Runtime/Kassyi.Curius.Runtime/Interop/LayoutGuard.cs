@@ -1,6 +1,6 @@
 using System;
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 public static class LayoutGuard
 {
@@ -21,8 +21,8 @@ public static class LayoutGuard
     }
 
     /// <summary>
-    /// Throws when a field of a struct that the launcher copies as one block is not at the offset that G# predicted for
-    /// it, for example a struct of another assembly whose <c>[StructLayout]</c> or <c>[FieldOffset]</c> G# cannot read.
+    /// Throws when a field of a struct that the launcher copies as one block is not at the offset that Curius predicted for
+    /// it, for example a struct of another assembly whose <c>[StructLayout]</c> or <c>[FieldOffset]</c> Curius cannot read.
     /// </summary>
     public static void ThrowFieldOffsetMismatch(string structName, string fieldName, int expectedOffset, long actualOffset)
     {

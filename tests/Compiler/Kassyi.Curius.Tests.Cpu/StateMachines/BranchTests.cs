@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Xunit;
 
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 public class BranchTests : StateMachineTestBase
 {

@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Extensions;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Extensions;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>Verifies the C# type names that the generators write into host code.</summary>
 [Category(TestCategory.Compiler)]

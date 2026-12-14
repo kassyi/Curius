@@ -1,11 +1,11 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.FlowAnalysis;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Decides, on the control flow graph of a kernel or device function body, which values and which branches may differ
-/// between threads, which code only some threads reach, and whether a barrier is divergent (GSH0037, GSH0077; #446,
+/// between threads, which code only some threads reach, and whether a barrier is divergent (CURI0037, CURI0077; #446,
 /// #447).
 /// </summary>
 /// <remarks>

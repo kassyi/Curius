@@ -1,10 +1,10 @@
 using System.Linq;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Transpiler;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// A ref struct in a cycle of bodies has the free function of its conversion declared in the definition stage, so that
@@ -15,7 +15,7 @@ namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
 public class RefStructConversionCycleTests
 {
     private const string Source = """
-        using Kassyi.GSharp.Core;
+        using Kassyi.Curius.Core;
 
         public ref struct RefValue
         {

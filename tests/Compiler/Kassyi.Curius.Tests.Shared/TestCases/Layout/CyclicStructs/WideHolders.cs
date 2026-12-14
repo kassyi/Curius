@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // Valid C#: generic structs that hold many distinct structs; Holder63<Holder63<int>> and Holder70<Holder70<int>> hold
 // another construction of their definition by value without a cycle

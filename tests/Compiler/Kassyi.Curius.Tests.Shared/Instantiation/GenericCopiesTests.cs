@@ -1,10 +1,10 @@
 #nullable enable
 
-using Kassyi.GSharp.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Instantiation;
 using Microsoft.CodeAnalysis.Text;
-using static Kassyi.GSharp.Tests.Shared.Instantiation.GenericCopyTestSupport;
+using static Kassyi.Curius.Tests.Shared.Instantiation.GenericCopyTestSupport;
 
-namespace Kassyi.GSharp.Tests.Shared.Instantiation;
+namespace Kassyi.Curius.Tests.Shared.Instantiation;
 
 /// <summary>
 /// Verifies the closed copies of generic declarations: the planned rewrites keep each call and operator bound to what

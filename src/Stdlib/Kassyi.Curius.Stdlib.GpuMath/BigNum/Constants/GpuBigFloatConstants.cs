@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Constants;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Constants;
 
 /// <summary>
 /// Computes and caches on the host the mathematical constants that the big-float transcendental functions share.

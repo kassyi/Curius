@@ -2,7 +2,7 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 public partial class GridSyncPhaseTests
 {
@@ -27,7 +27,7 @@ public partial class GridSyncPhaseTests
             ));
 
         Assert.Contains(
-            "G#: block (0,0,0) of GridSyncPhaseKernels.BlockFinishesBeforeGridSyncKernel finished "
+            "Curius: block (0,0,0) of GridSyncPhaseKernels.BlockFinishesBeforeGridSyncKernel finished "
                 + "while other blocks wait at Gpu.SyncGrid",
             exception.Message
         );
@@ -56,7 +56,7 @@ public partial class GridSyncPhaseTests
             ));
 
         Assert.Contains(
-            "G#: thread (0,0,0) of block (1,0,0) of "
+            "Curius: thread (0,0,0) of block (1,0,0) of "
                 + "GridSyncPhaseKernels.RepresentativeFinishesBeforeGridSyncKernel finished "
                 + "while other threads of its block wait at Gpu.SyncGrid",
             exception.Message
@@ -87,7 +87,7 @@ public partial class GridSyncPhaseTests
             ));
 
         Assert.Contains(
-            "G#: Gpu.SyncGrid reached in GridSyncPhaseKernels.NotCooperativeKernel, "
+            "Curius: Gpu.SyncGrid reached in GridSyncPhaseKernels.NotCooperativeKernel, "
                 + "which is not [GpuKernel(Cooperative = true)]",
             exception.Message
         );
@@ -109,20 +109,20 @@ public partial class GridSyncPhaseTests
     {
         if (!forceManaged)
         {
-            Assert.Equal(thread, exception.Data["GSharp.ThreadIndex"]);
-            Assert.Equal(block, exception.Data["GSharp.BlockIndex"]);
+            Assert.Equal(thread, exception.Data["Curius.ThreadIndex"]);
+            Assert.Equal(block, exception.Data["Curius.BlockIndex"]);
         }
-        else if (exception.Data.Contains("GSharp.BlockIndex"))
+        else if (exception.Data.Contains("Curius.BlockIndex"))
         {
-            Assert.Equal(thread, exception.Data["GSharp.ThreadIndex"]);
-            Assert.Equal(block, exception.Data["GSharp.BlockIndex"]);
+            Assert.Equal(thread, exception.Data["Curius.ThreadIndex"]);
+            Assert.Equal(block, exception.Data["Curius.BlockIndex"]);
         }
     }
 
     private static string SplitMessage(
         string kernel, string barrierThread, string block, string barrierPlace, string gridSyncThread,
         string gridSyncPlace) =>
-        $"G#: thread {barrierThread} of block {block} of BarrierSplitKernels.{kernel} waits at Gpu.SyncThreads at " +
+        $"Curius: thread {barrierThread} of block {block} of BarrierSplitKernels.{kernel} waits at Gpu.SyncThreads at " +
         $"{barrierPlace} while thread {gridSyncThread} of its block waits at Gpu.SyncGrid at " +
         $"{gridSyncPlace}; every thread of a block must wait at the same barrier, or the GPU may never " +
         "complete the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where " +
@@ -190,17 +190,17 @@ public partial class GridSyncPhaseTests
                 new int[8], gridDimX: 2, blockDimX: 4));
 
         var expected =
-            $"G#: thread (0,0,0) of block (0,0,0) of BarrierSplitKernels.{Kernel} waits at Gpu.SyncThreads at " +
+            $"Curius: thread (0,0,0) of block (0,0,0) of BarrierSplitKernels.{Kernel} waits at Gpu.SyncThreads at " +
             $"one of 2 places, the first {Place("(173,33)")} while thread (1,0,0) of its block waits at Gpu.SyncGrid at " +
             $"one of 2 places, the first {Place("(174,9)")}";
         Assert.Equal(expected, native);
         Assert.True(System.Text.Encoding.UTF8.GetByteCount(expected) <= 511);
 
-#if GSHARP_MANAGED_STACK
+#if CURIUS_MANAGED_STACK
         // The managed stack model knows the places, so its text has the exact ones: it is shorter, and it keeps the
         // advice when the whole text fits the slot
         var exact =
-            $"G#: thread (0,0,0) of block (0,0,0) of BarrierSplitKernels.{Kernel} waits at Gpu.SyncThreads at " +
+            $"Curius: thread (0,0,0) of block (0,0,0) of BarrierSplitKernels.{Kernel} waits at Gpu.SyncThreads at " +
             $"{Place("(173,33)")} while thread (1,0,0) of its block waits at Gpu.SyncGrid at {Place("(174,9)")}";
         const string Advice = "; every thread of a block must wait at the same barrier, or the GPU may never complete " +
             "the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where " +
@@ -221,11 +221,11 @@ public partial class GridSyncPhaseTests
     {
         var kernel = new string('K', 600);
 
-        var exception = Kassyi.GSharp.Core.ManagedGpuContext.BlockBarrierWhileGridSync(
+        var exception = Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierWhileGridSync(
             kernel, 0, 0, 0, 4, 1, 0, "a", 1, "b");
 
         Assert.Equal(511, System.Text.Encoding.UTF8.GetByteCount(exception.Message));
-        Assert.StartsWith("G#: thread (0,0,0) of block (0,0,0) of KKK", exception.Message);
+        Assert.StartsWith("Curius: thread (0,0,0) of block (0,0,0) of KKK", exception.Message);
     }
 
     // The lowest block is named when a block above it has a thread 0 that finished: the native launcher reports after
@@ -268,7 +268,7 @@ public partial class GridSyncPhaseTests
             ));
 
         Assert.Equal(
-            "G#: thread (0,0,0) of block (2,0,0) of BarrierSplitKernels.FinishedRepresentativeBelowSplitKernel "
+            "Curius: thread (0,0,0) of block (2,0,0) of BarrierSplitKernels.FinishedRepresentativeBelowSplitKernel "
                 + "finished while other threads of its block wait at Gpu.SyncGrid; " + NeverCompletes,
             exception.Message
         );
@@ -443,7 +443,7 @@ public partial class GridSyncPhaseTests
                 () => BarrierSplitKernels.LaunchMixedBarrierAfterGridSyncKernel(a, gridDimX: 2, blockDimX: 4)
             ));
 
-#if GSHARP_MANAGED_STACK
+#if CURIUS_MANAGED_STACK
         var gridSyncPlace = forceManaged ? Place("(32,9)") : "one of 2 places, the first " + Place("(30,9)");
 #else
         var gridSyncPlace = "one of 2 places, the first " + Place("(30,9)");

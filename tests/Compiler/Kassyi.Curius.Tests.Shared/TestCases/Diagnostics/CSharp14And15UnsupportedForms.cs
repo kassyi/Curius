@@ -2,9 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases
+namespace Kassyi.Curius.Tests.TestCases
 {
     [CollectionBuilder(typeof(Scaled3Builder), nameof(Scaled3Builder.Create))]
     public struct Scaled3

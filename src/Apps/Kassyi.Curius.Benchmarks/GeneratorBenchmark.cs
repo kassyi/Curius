@@ -1,27 +1,27 @@
-extern alias GSharpCompiler;
+extern alias CuriusCompiler;
 
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
-using GSharpCompiler::Kassyi.GSharp.Compiler;
-using GSharpCompiler::Kassyi.GSharp.Compiler.Backends.Cpp;
-using GSharpCompiler::Kassyi.GSharp.Compiler.Diagnostics.Kernel;
-using GSharpCompiler::Kassyi.GSharp.Compiler.Dialects;
-using GSharpCompiler::Kassyi.GSharp.Compiler.Ir.Bodies;
-using GSharpCompiler::Kassyi.GSharp.Compiler.Ir.Building;
-using GSharpCompiler::Kassyi.GSharp.Compiler.Ir.Classifying;
-using GSharpCompiler::Kassyi.GSharp.Compiler.Lowering;
-using GSharpCompiler::Kassyi.GSharp.Compiler.Marshaling;
-using GSharpCompiler::Kassyi.GSharp.Compiler.Transpiler;
+using CuriusCompiler::Kassyi.Curius.Compiler;
+using CuriusCompiler::Kassyi.Curius.Compiler.Backends.Cpp;
+using CuriusCompiler::Kassyi.Curius.Compiler.Diagnostics.Kernel;
+using CuriusCompiler::Kassyi.Curius.Compiler.Dialects;
+using CuriusCompiler::Kassyi.Curius.Compiler.Ir.Bodies;
+using CuriusCompiler::Kassyi.Curius.Compiler.Ir.Building;
+using CuriusCompiler::Kassyi.Curius.Compiler.Ir.Classifying;
+using CuriusCompiler::Kassyi.Curius.Compiler.Lowering;
+using CuriusCompiler::Kassyi.Curius.Compiler.Marshaling;
+using CuriusCompiler::Kassyi.Curius.Compiler.Transpiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 /// <summary>
-/// In-process CPU benchmarks measuring the G# source generator (<see cref="GpuKernelGenerator"/>) and kernel analyzers
+/// In-process CPU benchmarks measuring the Curius source generator (<see cref="GpuKernelGenerator"/>) and kernel analyzers
 /// (<see cref="GpuKernelAnalyzer"/>, <see cref="KernelClassAnalyzer"/>, <see cref="KernelDeclarationAnalyzer"/>,
 /// <see cref="BarrierUsageAnalyzer"/>, <see cref="ParallelDependentCallAnalyzer"/>) on the fixed benchmark kernel
 /// suite in <c>GeneratorInputs</c>, and the build of the compiler's intermediate representation
@@ -29,7 +29,7 @@ namespace Henicos.Benchmarks;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Runs entirely on the CPU without a GPU or disk I/O (<c>GSharpExportDeviceCode=false</c>, no
+/// Runs entirely on the CPU without a GPU or disk I/O (<c>CuriusExportDeviceCode=false</c>, no
 /// <c>IntermediateOutputPath</c>). Each generator iteration creates a fresh <see cref="CSharpGeneratorDriver"/> so that
 /// Roslyn's incremental caching does not turn subsequent iterations into no-ops.
 /// </para>
@@ -43,7 +43,7 @@ namespace Henicos.Benchmarks;
 public class GeneratorBenchmark
 {
     // The wrapper hint name of an input class is its namespace and name joined by "__" (GlobalCppNames.GetHintName)
-    private const string InputHintNamePrefix = "Kassyi__GSharp__Tests__Shared__Differential__";
+    private const string InputHintNamePrefix = "Kassyi__Curius__Tests__Shared__Differential__";
 
     private static readonly CSharpParseOptions s_parseOptions = new(LanguageVersion.Preview);
 
@@ -93,7 +93,7 @@ public class GeneratorBenchmark
     private static List<SyntaxTree> ParseInputTrees()
     {
         var repoRoot = FindRepositoryRoot();
-        var inputsDir = Path.Combine(repoRoot, "src", "Apps", "Henicos.Benchmarks", "GeneratorInputs");
+        var inputsDir = Path.Combine(repoRoot, "src", "Apps", "Kassyi.Curius.Benchmarks", "GeneratorInputs");
         if (!Directory.Exists(inputsDir))
         {
             throw new DirectoryNotFoundException($"Benchmark kernel input directory not found: {inputsDir}");
@@ -107,7 +107,7 @@ public class GeneratorBenchmark
                 global using System.Collections.Generic;
                 global using System.Runtime.CompilerServices;
                 global using System.Runtime.InteropServices;
-                global using Kassyi.GSharp.Core;
+                global using Kassyi.Curius.Core;
                 """,
                 s_parseOptions,
                 path: "__GlobalUsings.g.cs")
@@ -379,8 +379,8 @@ public class GeneratorBenchmark
         }
 
         // The prelude and the device code that every kernel shares; on CUDA also the module context that loads them
-        RequireSource(sources, $"GSharpShared{dialect}Prelude.g.cs", dialect);
-        RequireSource(sources, $"GSharpShared{dialect}DeviceCode.g.cs", dialect);
+        RequireSource(sources, $"CuriusShared{dialect}Prelude.g.cs", dialect);
+        RequireSource(sources, $"CuriusShared{dialect}DeviceCode.g.cs", dialect);
         if (dialect == "Cuda")
         {
             var contextName = AotModuleNames.GetModuleContextName(AotModuleNames.GetModuleName(compilation));
@@ -461,14 +461,14 @@ public class GeneratorBenchmark
         {
             for (var dir = new DirectoryInfo(start); dir is not null; dir = dir.Parent)
             {
-                if (File.Exists(Path.Combine(dir.FullName, "Henicos.slnx")))
+                if (File.Exists(Path.Combine(dir.FullName, "Curius.slnx")))
                 {
                     return dir.FullName;
                 }
             }
         }
 
-        throw new DirectoryNotFoundException("Could not locate repository root (Henicos.slnx).");
+        throw new DirectoryNotFoundException("Could not locate repository root (Curius.slnx).");
     }
 
     private static List<MetadataReference> CollectMetadataReferences()
@@ -552,13 +552,13 @@ public class GeneratorBenchmark
         {
             switch (key)
             {
-                case "build_property.GSharpTargetDialect":
+                case "build_property.CuriusTargetDialect":
                     value = targetDialect;
                     return true;
-                case "build_property.GSharpEmitSource":
+                case "build_property.CuriusEmitSource":
                     value = "true";
                     return true;
-                case "build_property.GSharpExportDeviceCode":
+                case "build_property.CuriusExportDeviceCode":
                     value = "false";
                     return true;
                 default:

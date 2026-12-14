@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 public struct DivisionCell
 {
@@ -91,7 +91,7 @@ public static partial class IntegerDivisionCheckKernels
     }
 }
 
-// A device function of a partial struct gets its managed version like one of a class (GSH0036 requires partial)
+// A device function of a partial struct gets its managed version like one of a class (CURI0036 requires partial)
 public partial struct DivisionHolder
 {
     [GpuDeviceFunction]

@@ -1,5 +1,5 @@
 #pragma warning disable CS0649
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 public class StructOrderingTests : TranspilerTestBase
 {

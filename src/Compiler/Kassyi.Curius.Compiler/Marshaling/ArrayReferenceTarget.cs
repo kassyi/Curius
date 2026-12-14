@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// The write-back of one <c>ref</c> / <c>out</c> array parameter that the kernel may assign

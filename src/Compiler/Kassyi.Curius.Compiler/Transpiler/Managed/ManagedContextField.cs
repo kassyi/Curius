@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// A hoisted context field with the type that <see cref="HoistedFieldTypeResolver"/> resolved for it and its name in
@@ -13,7 +13,7 @@ internal readonly record struct ManagedContextField(
 {
     /// <summary>The managed stackalloc storage of the resume local named <paramref name="name"/>.</summary>
     public static string GetStorageName(string name) =>
-        GSharpInternalNames.Lowering.ResumeStoragePrefix + name.TrimStart('@');
+        CuriusInternalNames.Lowering.ResumeStoragePrefix + name.TrimStart('@');
 
     /// <summary>The managed stackalloc storage that a resume local is bound to where it is declared.</summary>
     public string StorageName => GetStorageName(Name);

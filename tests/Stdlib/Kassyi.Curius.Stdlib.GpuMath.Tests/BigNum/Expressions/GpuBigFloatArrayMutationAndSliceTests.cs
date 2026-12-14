@@ -2,15 +2,15 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
-using static Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions.GpuBigFloatTestHelpers;
+using static Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions.GpuBigFloatTestHelpers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBase
@@ -201,7 +201,7 @@ public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBas
 
     // Rounding a wide value moves its top bit to the top of the element and raises the exponent by the same shift; an
     // exponent above int.MaxValue throws instead of wrapping around (#661 §4.10).
-    // mutant: GSharpKernelFloatProvider.cs:NormalizeScaled `checked((int)(exponent - shift))` -> `unchecked(...)`
+    // mutant: CuriusKernelFloatProvider.cs:NormalizeScaled `checked((int)(exponent - shift))` -> `unchecked(...)`
     [Fact]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.SadPath)]

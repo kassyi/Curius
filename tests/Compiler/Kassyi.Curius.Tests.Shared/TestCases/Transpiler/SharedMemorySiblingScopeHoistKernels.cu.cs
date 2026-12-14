@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler;
 
 // ContextHoister hoists the explicit-type `SharedMemory<int> s = new(8);` to the state-machine scope and leaves the
 // sibling `var s = new SharedMemory<int>(8);` in an inner scope; the resume local needs a name of its own (CS0136)

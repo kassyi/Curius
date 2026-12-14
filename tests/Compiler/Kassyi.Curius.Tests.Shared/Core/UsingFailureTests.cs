@@ -2,10 +2,10 @@
 using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// A failed C# check in the body of a <c>using</c> or in its <c>Dispose</c> disposes as C# runs <c>Dispose</c> in a

@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 /// <summary>
 /// Provides extension methods for <see cref="CudaStream"/> inter-stream dependency management.

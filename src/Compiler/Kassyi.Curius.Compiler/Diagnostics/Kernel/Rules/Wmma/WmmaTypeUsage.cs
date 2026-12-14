@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.Wmma;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.Wmma;
 
 /// <summary>
 /// Where a type that is, or contains, a WMMA fragment or marker may be used: fragments only as locals and device
@@ -179,7 +179,7 @@ internal static class WmmaTypeUsage
         return false;
     }
 
-    // The instance fields and properties of a user struct (not System, System.Numerics or the G# core types).
+    // The instance fields and properties of a user struct (not System, System.Numerics or the Curius core types).
     private static bool TryFindInStructMembers(
         INamedTypeSymbol type,
         StructVisits visits,

@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Builds <see cref="ActiveMaskIterationPlan"/> for a kernel or device function body on CUDA. The calls it keys are
@@ -270,7 +270,7 @@ internal static class ActiveMaskIterationPlanner
             if (node is GotoStatementSyntax gotoStmt &&
                 gotoStmt.IsKind(SyntaxKind.GotoStatement) &&
                 gotoStmt.Expression is IdentifierNameSyntax { Identifier.ValueText: var labelName } &&
-                !labelName.StartsWith(GSharpInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal) &&
+                !labelName.StartsWith(CuriusInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal) &&
                 ReconvergenceSyntax.FindLabel(gotoStmt, labelName) is { } targetLabel)
             {
                 targeted.Add(targetLabel);

@@ -1,8 +1,8 @@
 #nullable enable
 using Xunit.Abstractions;
-using Geometry = Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.InverseSqrtDoublingReference.Geometry;
+using Geometry = Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.InverseSqrtDoublingReference.Geometry;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1):
 // - Every stage of the precision doubling (its width, Y and D) agrees bit for bit with the golden values of the
@@ -42,7 +42,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         var g = new Geometry(rootWords);
         // The golden case was computed with the margin SqrtFloor uses for this root.
         Assert.Equal(golden.MarginWords, g.M);
-        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, golden.A, g.W);
 
         var stages = RunDeviceStages(operand, g, InverseSqrtDoublingReference.FirstY(golden.A, g), out var xTilde);
@@ -93,7 +93,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         var g = new Geometry(rootWords);
         var a = BuildNormalizedOperand(kind, g.W);
         var firstY = InverseSqrtDoublingReference.FirstY(a, g);
-        using var ctx = new GpuWorkspace((g.W + g.M) * 8, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace((g.W + g.M) * 8, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
 
         var stages = RunDeviceStages(operand, g, firstY, out var x);
@@ -163,7 +163,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         var firstY = InverseSqrtDoublingReference.FloorScaledInverseSqrt(a, g.YExponent(2)) + (BigInteger.One << 24);
         // The test entry takes a first Y of two words below 2^64; this one is below 2^63.
         Assert.True(firstY < BigInteger.One << 63, $"{kind} n={rootWords}: first Y {firstY:X} is not below 2^63");
-        using var ctx = new GpuWorkspace((g.W + g.M) * 8, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace((g.W + g.M) * 8, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
 
         var stages = RunDeviceStages(operand, g, firstY, out var x);
@@ -194,7 +194,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         CudaCapability.EnsureGpuAvailable();
         var g = new Geometry(7);
         var a = BuildNormalizedOperand("Random", g.W);
-        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
 
         Assert.Throws<OverflowException>(
@@ -226,7 +226,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         var a = NegativeResidualOperand(operandWords, delta);
         var firstY = InverseSqrtDoublingReference.FirstY(a, g);
         var label = $"w={operandWords} delta={delta}";
-        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         ctx.SqrtPrecisionDoublingThresholdWords = 0;
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
 
@@ -284,7 +284,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         Assert.True(relativeError > Math.Pow(2, -29.7), "the initial guess is not worse than 2^-29.7");
 
         var firstY = InverseSqrtDoublingReference.FirstY(a, g);
-        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
         var stages = RunDeviceStages(operand, g, firstY, out var x);
         var reference = InverseSqrtDoublingReference.Run(a, g, firstY);
@@ -328,7 +328,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
         var g = new Geometry(rootWords);
         var a = BuildNormalizedOperand(kind, g.W);
         var firstY = InverseSqrtDoublingReference.FirstY(a, g);
-        using var ctx = new GpuWorkspace(Math.Max(4096, (g.W + finalWords) * 8), GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(Math.Max(4096, (g.W + finalWords) * 8), GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, g.W);
 
         var stages = GpuBigIntDivRem.InverseSqrtDoublingStagesForTest(operand, finalWords, firstY);
@@ -354,7 +354,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
     public void InverseSqrtDoublingStages_FinalWidthBelowThree_ThrowsArgumentOutOfRangeException()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, BuildNormalizedOperand("Random", 2), 2);
 
         Assert.Throws<ArgumentOutOfRangeException>(
@@ -369,7 +369,7 @@ public class GpuBigIntInverseSqrtDoublingTests(ITestOutputHelper output)
     public void InverseSqrtDoublingStages_FirstYAbove64Bits_ThrowsArgumentOutOfRangeException()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, BuildNormalizedOperand("Random", 2), 2);
 
         Assert.Throws<ArgumentOutOfRangeException>(
@@ -479,7 +479,7 @@ public class GpuBigIntInverseSqrtDoublingCpuFallbackTests
             var a = GpuBigIntInverseSqrtDoublingTests.BuildRootOperand(kind, rootWords);
             var top = a >> (32 * (rootWords - 1));
             var firstY = InverseSqrtDoublingReference.FirstY(top, g);
-            using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot)
+            using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot)
             {
                 SqrtPrecisionDoublingThresholdWords = 0,
             };

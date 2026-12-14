@@ -1,7 +1,7 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Launches and checks the kernels of <see cref="DeviceDynamicSharedMemoryKernels"/>. The native and managed test
@@ -105,7 +105,7 @@ internal static class DeviceDynamicSharedMemoryScenarios
             run(() => DeviceDynamicSharedMemoryKernels.LaunchGrowAfterCallerKernel(output, smallCount, Length,
                 blockDimX: Length, sharedMemBytes: 3 * Length * sizeof(int))));
 
-        Assert.Contains("G#: a shared memory declaration grew after a later declaration", exception.Message);
+        Assert.Contains("Curius: a shared memory declaration grew after a later declaration", exception.Message);
     }
 
     // A recursive helper shares one buffer with its recursion levels

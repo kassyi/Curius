@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.StackArrays;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.StackArrays;
 
-// GSH0091: a stack array assigned to a ref or out array parameter of a kernel, which the launcher would give the caller
+// CURI0091: a stack array assigned to a ref or out array parameter of a kernel, which the launcher would give the caller
 // after the kernel's C++ scope has ended
 [SkipSnapshotConsistency("Analyzer test case: StackArrayDiagnosticsTests")]
 public static partial class RefArrayParameterStackArrayKernels

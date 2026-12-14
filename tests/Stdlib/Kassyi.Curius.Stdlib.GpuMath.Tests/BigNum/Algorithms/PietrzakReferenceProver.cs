@@ -3,7 +3,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 using static FermatTestMath;
 
@@ -130,7 +130,7 @@ internal static class PietrzakReferenceProver
         BigInteger[] mus)
     {
         var input = new List<byte>();
-        input.AddRange("gsharp-prp-round-v3"u8.ToArray());
+        input.AddRange("curius-prp-round-v3"u8.ToArray());
         foreach (var number in new[] { e, unchecked((int)@base), proofPower, words, Copies, round })
         {
             var bytes = new byte[4];

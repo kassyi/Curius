@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp.Support;
+namespace Kassyi.Curius.Compiler.Backends.Cpp.Support;
 
 /// <summary>
 /// The types the C++ writer cannot spell, for which the legacy route reports a diagnostic.

@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 file struct FileLocalPair_MicroMod
 {
@@ -130,7 +130,7 @@ public class MicroModifiersTests : TranspilerTestBase
         using var walker = GpuKernelValidationWalker.Rent(new ValidationContext(model, methodSymbol, validationDiagnostics.Add));
         walker.Visit(methodDecl);
 
-        validationDiagnostics.AssertContains(GSharpDiagnostics.ParamsModifierNotSupported);
+        validationDiagnostics.AssertContains(CuriusDiagnostics.ParamsModifierNotSupported);
         await Verify(cudaSource);
 
         Assert.Equal(0, MicroModifiersTarget.ParamsSpan());
@@ -195,7 +195,7 @@ public class MicroModifiersTests : TranspilerTestBase
         // Tuple deconstruction is unsupported by spec; the analyzer reports it once (UnsupportedSyntaxKindDiagnosticsTests)
         // and the transpiler records one failure and writes a placeholder without leaking raw tokens.
         Assert.Single(diagnostics);
-        diagnostics.AssertFails(GSharpDiagnostics.UnsupportedSyntax, "'ForEachVariableStatement'");
+        diagnostics.AssertFails(CuriusDiagnostics.UnsupportedSyntax, "'ForEachVariableStatement'");
         Assert.Contains("/*unsupported:ForEachVariableStatement*/", cudaSource);
         await Verify(cudaSource);
 
@@ -214,9 +214,9 @@ public class MicroModifiersTests : TranspilerTestBase
 
         // Host function pointers cannot be dereferenced on the device; the analyzer rejects the parameter
         // (KernelSignatureDiagnosticsTests) and the transpiler records the failure.
-        diagnostics.AssertFails(GSharpDiagnostics.UnsupportedSyntax, "'FunctionPointerType'");
+        diagnostics.AssertFails(CuriusDiagnostics.UnsupportedSyntax, "'FunctionPointerType'");
         // The call itself has no device form either; it is never written as a call of the pointer
-        diagnostics.AssertFails(GSharpDiagnostics.UnsupportedSyntax, "'call through a function pointer'");
+        diagnostics.AssertFails(CuriusDiagnostics.UnsupportedSyntax, "'call through a function pointer'");
         await Verify(cudaSource);
 
         Assert.Equal(15, InvokeFunctionPointerTarget());

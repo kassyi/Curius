@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>An event of a node of the graph of <see cref="CrossBarrierLiveness"/>.</summary>
 internal readonly struct LivenessEvent(LivenessEventKind kind, int local)

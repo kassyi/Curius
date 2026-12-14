@@ -1,11 +1,11 @@
 using System;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Stdlib;
+namespace Kassyi.Curius.Tests.Shared.Stdlib;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigFloatTests
@@ -17,7 +17,7 @@ public class GpuBigFloatTests
     public void SignRules_Addition(bool isNegA, bool isNegB, bool expectedIsNeg)
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var sigA = new GpuBigUInt(context, new uint[] { 10, 0, 0, 0 });
         using var sigB = new GpuBigUInt(context, new uint[] { 2, 0, 0, 0 });
@@ -39,7 +39,7 @@ public class GpuBigFloatTests
     public void UFloat_ExtremeExponents_PreservesSignificandAndExponent(int exp)
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         var sig = new GpuBigUInt(context, new uint[] { 0xAAAAAAAA, 0x55555555, 0xFFFFFFFF, 0x80000000 });
         using var floatVal = new GpuBigFloat(sig, exp, isNegative: false);
@@ -54,7 +54,7 @@ public class GpuBigFloatTests
     public void ZeroSignificandNormalization_FlushesToZeroExponent()
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         var zeroSig = new GpuBigUInt(context, new uint[] { 0, 0, 0, 0 });
         var valSig = new GpuBigUInt(context, new uint[] { 42, 0, 0, 0 });
@@ -75,7 +75,7 @@ public class GpuBigFloatTests
     public void DivisionByZeroSignificand_ThrowsOrDetectsZeroDivisor()
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var valSig = new GpuBigUInt(context, new uint[] { 42, 0, 0, 0 });
         using var zeroSig = new GpuBigUInt(context, new uint[] { 0, 0, 0, 0 });

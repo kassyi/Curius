@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// Kernels for <see cref="ArrayReferenceLaunchTests"/>: kernels that assign a <c>ref</c> or <c>out</c> array parameter,

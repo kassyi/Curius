@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Provides utility methods for discovering and resolving local NVIDIA CUDA Toolkit installation directories.

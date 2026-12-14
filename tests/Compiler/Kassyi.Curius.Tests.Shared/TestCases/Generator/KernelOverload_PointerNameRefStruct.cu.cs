@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 namespace OverloadTest
 {
     public struct BagA { public int[] Items; }

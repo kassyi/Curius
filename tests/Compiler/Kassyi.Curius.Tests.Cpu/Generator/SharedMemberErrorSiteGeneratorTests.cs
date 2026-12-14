@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -31,7 +31,7 @@ public class SharedMemberErrorSiteGeneratorTests
         Assert.Null(result.Exception);
 
         var collisions = generatorDiagnostics
-            .Where(static d => d.Id == GSharpDiagnostics.ErrorSiteIdCollision.Id)
+            .Where(static d => d.Id == CuriusDiagnostics.ErrorSiteIdCollision.Id)
             .Select(static d => d.ToString())
             .ToList();
         Assert.True(collisions.Count == 0, string.Join(Environment.NewLine, collisions));
@@ -65,7 +65,7 @@ public class SharedMemberErrorSiteGeneratorTests
         var sites = source.SyntaxTree.GetRoot()
             .DescendantNodes()
             .OfType<ObjectCreationExpressionSyntax>()
-            .Where(static c => c.Type is QualifiedNameSyntax { Right.Identifier.ValueText: "GSharpErrorSite" })
+            .Where(static c => c.Type is QualifiedNameSyntax { Right.Identifier.ValueText: "CuriusErrorSite" })
             .Select(static c =>
             {
                 if (c.ArgumentList is { Arguments.Count: >= 5 } args &&

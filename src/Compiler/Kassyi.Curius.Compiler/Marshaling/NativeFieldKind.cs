@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>How a struct member is stored in the native shadow struct and copied by its marshal methods.</summary>
 internal enum NativeFieldKind
@@ -9,7 +9,7 @@ internal enum NativeFieldKind
     FixedBuffer,
 
     /// <summary>
-    /// An array or another array-like type: a <c>GSharpArrayProxy</c>, filled by the array copy helpers.
+    /// An array or another array-like type: a <c>CuriusArrayProxy</c>, filled by the array copy helpers.
     /// </summary>
     ArrayProxy,
 

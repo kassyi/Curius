@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Any and All stop at the deciding element (see EarlyStop.Int.cs). This file: under a recording scope, a node sets its
 // output from the recorded element on to zero, so that later host operations do not run on what the buffer held. The

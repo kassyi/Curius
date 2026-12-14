@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
-/// The parameters G# appends to a kernel's native signature, in the order the signature has them: the result pointer,
+/// The parameters Curius appends to a kernel's native signature, in the order the signature has them: the result pointer,
 /// the grid aggregate scratch and the launch epoch, each aligned to its own size.
 /// </summary>
 [Category(TestCategory.Compiler)]

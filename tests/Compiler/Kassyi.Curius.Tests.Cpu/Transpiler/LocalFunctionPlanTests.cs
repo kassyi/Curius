@@ -1,12 +1,12 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The plan of the local functions of a statement list (<see cref="LocalFunctionPlan"/>): which statement uses which

@@ -1,8 +1,8 @@
 #nullable enable
 
-using Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests;
 
 [Category(TestCategory.Unit)]
 public sealed class GpuTestWorkspaceTests

@@ -1,9 +1,9 @@
 // ReSharper disable All
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>A struct whose default value has every field zero.</summary>
 public struct ZeroInitPair
@@ -25,7 +25,7 @@ public struct ZeroInitCtorPair
     }
 }
 
-/// <summary>Eight <c>int</c> values in one struct, the form GSH0001 suggests in place of a <c>List&lt;int&gt;</c>.</summary>
+/// <summary>Eight <c>int</c> values in one struct, the form CURI0001 suggests in place of a <c>List&lt;int&gt;</c>.</summary>
 [InlineArray(8)]
 public struct ZeroInitItems8
 {
@@ -213,7 +213,7 @@ public static partial class ZeroInitKernels
         return junk[index & 7] + junk[(index + 5) & 7];
     }
 
-    // A stackalloc of a type parameter (in a generic struct; G# has no generic device functions) is zeroed in every
+    // A stackalloc of a type parameter (in a generic struct; Curius has no generic device functions) is zeroed in every
     // instantiation, and a Span over new T[N] is a zeroed stack array
     [GpuKernel]
     public static void GenericStackAllocKernel(int[] output, float[] floats, int index)

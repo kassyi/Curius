@@ -1,10 +1,10 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigIntPow10Tests
 {
-    private static GpuExecutionEngine CreateTestEngine() => GpuExecutionEngine.GSharpAot;
+    private static GpuExecutionEngine CreateTestEngine() => GpuExecutionEngine.CuriusAot;
     [Scenario(TestScenario.HappyPath)]
     [SkippableTheory]
     [InlineData(0)]

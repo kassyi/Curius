@@ -1,11 +1,11 @@
 #nullable enable
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialInputs;
+using static Kassyi.Curius.Tests.Shared.Differential.MathDifferentialInputs;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests (<see cref="Math"/>, <see cref="MathF"/>, <see cref="BitOperations"/>,

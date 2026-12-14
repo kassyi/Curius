@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// One operand of the call of an operator macro's target (<see cref="MacroCall"/>) and the parameter it passes to.

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // BorrowWords returns a view of a word range: it reads and writes the owner's words at the offset, a view of a view
 // adds the offsets, disposing a view leaves the owner usable, and a range outside the owner throws.
@@ -15,7 +15,7 @@ public class GpuBigUIntBorrowWordsTests
     public void BorrowWords_ViewOfAView_ReadsAndWritesTheOwnerAtTheSummedOffset()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         using var owner = new GpuBigUInt(ctx, s_words);
 
         using (var view = owner.BorrowWords(2, 5))
@@ -39,7 +39,7 @@ public class GpuBigUIntBorrowWordsTests
     public void BorrowWords_RangeOutsideTheOwner_ThrowsArgumentOutOfRangeException(int wordOffset, int numWords)
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         using var owner = new GpuBigUInt(ctx, s_words);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => owner.BorrowWords(wordOffset, numWords));

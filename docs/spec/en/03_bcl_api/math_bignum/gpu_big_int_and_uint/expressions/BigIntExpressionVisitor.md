@@ -1,6 +1,6 @@
 ---
-title: "BigIntExpressionVisitor Struct (G#)"
-site: "G# Documentation"
+title: "BigIntExpressionVisitor Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "A stack-scoped visitor that evaluates unsigned GPU BigInteger AST expressions using rented device memory buffers."
@@ -10,8 +10,8 @@ description: "A stack-scoped visitor that evaluates unsigned GPU BigInteger AST 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 A stack-scoped visitor (`ref struct`) that evaluates unsigned GPU BigInteger AST expressions (`IGpuBigUIntExpression`) using rented device memory buffers.
 
@@ -109,16 +109,16 @@ A scoped memory segment referencing the `GpuBigUInt` buffer without transferring
 ### Visiting a Leaf GPU BigInteger Expression Node
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 using var a = GpuBigUInt.FromBigInteger(workspace, 42, minWords: 4);
 
 var execContext = new GpuBigIntExecutionContext(workspace, workspace.MemoryManager, workspace.Stream);

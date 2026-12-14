@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 /// <summary>
 /// Represents a contiguous region of device (GPU) memory strongly typed to <typeparamref name="T"/>.
@@ -70,17 +70,17 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
     /// <remarks>An empty buffer becomes an empty array, not a null one, as an empty C# array does.</remarks>
     /// <returns>The device pointer and the length of the buffer.</returns>
     /// <exception cref="ObjectDisposedException">The buffer has been disposed.</exception>
-    public GSharpArrayProxy ToProxy()
+    public CuriusArrayProxy ToProxy()
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         return Length == 0
-            ? new GSharpArrayProxy(GSharpArrayProxy.EmptyArrayData, 0)
-            : new GSharpArrayProxy(_devicePointer, Length);
+            ? new CuriusArrayProxy(CuriusArrayProxy.EmptyArrayData, 0)
+            : new CuriusArrayProxy(_devicePointer, Length);
     }
 
     /// <summary>Converts <paramref name="buffer"/> with <see cref="ToProxy"/>; <see langword="null"/> becomes a null array.</summary>
     /// <param name="buffer">The buffer to pass, or <see langword="null"/>.</param>
-    public static implicit operator GSharpArrayProxy(GpuBuffer<T>? buffer) => buffer?.ToProxy() ?? default;
+    public static implicit operator CuriusArrayProxy(GpuBuffer<T>? buffer) => buffer?.ToProxy() ?? default;
 
     /// <summary>
     /// Allocates a new device buffer capable of holding <paramref name="length"/> elements.

@@ -1,7 +1,7 @@
 using System;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Two position stages of a fused StackLinq chain give the range of C# (#624 R1, #677), and the argument of a stage is

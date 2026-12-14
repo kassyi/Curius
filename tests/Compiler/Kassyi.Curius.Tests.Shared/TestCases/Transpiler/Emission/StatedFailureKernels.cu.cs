@@ -1,13 +1,13 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Emission;
+namespace Kassyi.Curius.Tests.TestCases.Emission;
 
 [SkipSnapshotConsistency("Stated failures checked by EmissionShapeTests")]
 public partial class StatedFailureKernels
 {
     private static int s_hostCounter;
 
-    // An instance device function (GSH: instance device functions are not supported)
+    // An instance device function (CURI: instance device functions are not supported)
     [GpuDeviceFunction]
     public int InstanceHelper(int x) => x + 1;
 

@@ -1,6 +1,6 @@
 ---
-title: "Gpu.Hint.Unroll Method (G#)"
-site: "G# Documentation"
+title: "Gpu.Hint.Unroll Method (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Hints the compiler to unroll the immediately following loop."
@@ -10,8 +10,8 @@ description: "Hints the compiler to unroll the immediately following loop."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Hints the compiler to unroll the immediately following loop.
 
@@ -45,13 +45,13 @@ None. This method acts as a compile-time compiler hint marker and performs no op
 ### Loop Unrolling
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 // Instructs NVCC to unroll the following loop (no-op when running CPU tests)
 Gpu.Hint.Unroll();
@@ -71,7 +71,7 @@ Maps to `#pragma unroll` or `#pragma unroll N`. Must be placed immediately befor
 ### Architecture
 
 - [2. Compiler and Runtime Architecture](../../02_architecture/00_index.md)
-- [1. Generator Architecture (`Kassyi.GSharp.Compiler.Generators`)](../../02_architecture/01_aot_transpiler.md)
+- [1. Generator Architecture (`Kassyi.Curius.Compiler.Generators`)](../../02_architecture/01_aot_transpiler.md)
 
 ### Guides
 

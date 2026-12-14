@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Instantiation;
+namespace Kassyi.Curius.Compiler.Instantiation;
 
 /// <summary>
 /// Writes the closed copy of a generic declaration from its <see cref="GenericCopyPlan"/>: the declaration without its
@@ -8,7 +8,7 @@ namespace Kassyi.GSharp.Compiler.Instantiation;
 internal static class GenericCopyEmitter
 {
     /// <summary>The annotation kind that marks the declaration of a copy.</summary>
-    public const string CopyAnnotationKind = "GSharpGenericCopy";
+    public const string CopyAnnotationKind = "CuriusGenericCopy";
 
     /// <summary>
     /// The annotation kind that ties a node of a copy to the node of the declaration it came from, with the data of the
@@ -20,7 +20,7 @@ internal static class GenericCopyEmitter
     /// instead of the copy. The copy is a node of the derived compilation, so the lowering annotates it as its own;
     /// only a diagnostic goes back to the declaration (<see cref="GenericCopyOrigins"/>).
     /// </remarks>
-    public const string CopyOriginAnnotationKind = "GSharpGenericCopyOrigin";
+    public const string CopyOriginAnnotationKind = "CuriusGenericCopyOrigin";
 
     /// <summary>Writes the copy.</summary>
     /// <param name="declaration">
@@ -76,12 +76,12 @@ internal static class GenericCopyEmitter
     private static string GetHelperName(string name, int index) =>
         name + "_call" + index.ToString(CultureInfo.InvariantCulture);
 
-    private const string ReceiverName = "__gsharp_receiver";
+    private const string ReceiverName = "__curius_receiver";
 
     private const string TypeParameterName = "TReceiver";
 
-    // private static <return type> <name><TReceiver>([ref] TReceiver __gsharp_receiver, <parameters>)
-    //     where TReceiver : <interface> => __gsharp_receiver.<member>(<arguments>);
+    // private static <return type> <name><TReceiver>([ref] TReceiver __curius_receiver, <parameters>)
+    //     where TReceiver : <interface> => __curius_receiver.<member>(<arguments>);
     private static MethodDeclarationSyntax WriteHelper(ConstrainedHelper helper, string name)
     {
         var member = helper.Member;
@@ -95,7 +95,7 @@ internal static class GenericCopyEmitter
         for (var i = 0; i < member.Parameters.Length; i++)
         {
             var parameter = member.Parameters[i];
-            var parameterName = "__gsharp_argument" + i.ToString(CultureInfo.InvariantCulture);
+            var parameterName = "__curius_argument" + i.ToString(CultureInfo.InvariantCulture);
             var modifier = GetModifier(parameter.RefKind);
             parameters.Add(SyntaxFactory.Parameter(SyntaxFactory.Identifier(parameterName))
                 .WithType(parameter.Type.ToCsharpTypeSyntax())

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>The value of <see cref="IrSpillStep.Node"/> is evaluated once into a temporary.</summary>
 /// <param name="Node">The operand.</param>

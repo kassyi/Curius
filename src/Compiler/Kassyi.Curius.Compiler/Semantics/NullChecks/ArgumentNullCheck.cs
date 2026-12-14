@@ -1,16 +1,16 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// The null check of an argument passed to a non-nullable array parameter of a device function, or to a struct
 /// parameter that holds non-nullable arrays (#1409): the call checks the argument once, so that the callee reads the
-/// array without a check. This is the one place where G# throws earlier than C#, and the message says so (#2044).
+/// array without a check. This is the one place where Curius throws earlier than C#, and the message says so (#2044).
 /// </summary>
 internal static class ArgumentNullCheck
 {
     /// <summary>The text of the error of a registered site of a null passed where the parameter is not nullable.</summary>
-    public const string ArgumentSiteMessage = "G#: a null array is passed where it is not nullable";
+    public const string ArgumentSiteMessage = "Curius: a null array is passed where it is not nullable";
 
     /// <summary>The trap kind of an argument check site ID.</summary>
     internal const string ArgumentTrapKind = "ArrayNullArgument";
@@ -44,12 +44,12 @@ internal static class ArgumentNullCheck
 
     /// <summary>
     /// The Prelude helper that checks a device function argument (the plan of
-    /// <c>ArgumentNullCheckEmitter.PlanArgument</c>): <c>__gsharp_array_ref</c> for a non-nullable array,
-    /// <c>__gsharp_struct_ref</c> for a struct that reaches non-nullable array fields. The caller writes it, then in
+    /// <c>ArgumentNullCheckEmitter.PlanArgument</c>): <c>__curius_array_ref</c> for a non-nullable array,
+    /// <c>__curius_struct_ref</c> for a struct that reaches non-nullable array fields. The caller writes it, then in
     /// parentheses the argument and <c>ArgumentNullCheckEmitter.AppendArgumentCheckTail</c>.
     /// </summary>
     public static string GetArgumentCheckHelper(ArgumentCheck check) =>
-        check.Kind == ArgumentCheckKind.Array ? GSharpInternalNames.Prelude.ArrayRef : GSharpInternalNames.Prelude.StructRef;
+        check.Kind == ArgumentCheckKind.Array ? CuriusInternalNames.Prelude.ArrayRef : CuriusInternalNames.Prelude.StructRef;
 
     /// <summary>
     /// The path from <paramref name="parameter"/> to a nested struct field, for example <c>"s.Inner.Data"</c>.
@@ -67,7 +67,7 @@ internal static class ArgumentNullCheck
     }
 
     /// <summary>
-    /// Formats the error message explaining why G# checks a non-nullable array argument earlier than C# (#2044).
+    /// Formats the error message explaining why Curius checks a non-nullable array argument earlier than C# (#2044).
     /// </summary>
     internal static string FormatArgumentMessage(IParameterSymbol parameter, string? fieldPath, ITypeSymbol targetType,
         string? place)
@@ -76,11 +76,11 @@ internal static class ArgumentNullCheck
         using var writer = new SourceWriter();
         if (fieldPath is not null)
         {
-            writer.Append($"G#: a null array is passed to the non-nullable field '{fieldPath}' of parameter ");
+            writer.Append($"Curius: a null array is passed to the non-nullable field '{fieldPath}' of parameter ");
         }
         else
         {
-            writer.Append("G#: a null array is passed to the non-nullable parameter ");
+            writer.Append("Curius: a null array is passed to the non-nullable parameter ");
         }
 
         writer.Append($"'{MessageText.Name(parameter)}' of {calleeName}");
@@ -89,7 +89,7 @@ internal static class ArgumentNullCheck
             writer.Append($" at {place}");
         }
 
-        writer.Append(". G# checks the nullable annotation at the call, earlier than C#, which throws only when the ");
+        writer.Append(". Curius checks the nullable annotation at the call, earlier than C#, which throws only when the ");
         writer.Append($"array is read; declare the {(fieldPath is null ? "parameter" : "field")} nullable (");
         writer.AppendCsharpTypeName(targetType);
         writer.Append("?) to keep the C# behavior.");

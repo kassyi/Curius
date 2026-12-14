@@ -1,7 +1,7 @@
 using System;
-using static Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Syntax.SpanWriteTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Differential and property tests for <c>Span&lt;T&gt;</c> slice mutation, fill, and reverse (#731).
@@ -128,7 +128,7 @@ public class SpanSliceMutationTests : SpanKernelPathTestBase
         var expected = (int[])input.Clone();
         expected.AsSpan(offset, count).Reverse();
 
-        // mutant: Types.hpp GSharpArray<T>::Reverse loop bound `Length / 2 - 1`
+        // mutant: Types.hpp CuriusArray<T>::Reverse loop bound `Length / 2 - 1`
         // (middle pair of even-length span stays unswapped)
         Run(managed, () => SpanWriteKernels.LaunchReverseSliceKernel(
             actual, offset, count, gridDimX: GridDimX, blockDimX: BlockDimX));

@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public struct NoSpillBinaryInputs
 {
@@ -248,8 +248,8 @@ public static partial class EvaluationOrderKernels
         int i = 0;
         result[0] = Sub(ReadRef(ref i), Next(ref i));
 
-        // K20: y has another name (a pointer), through which the later argument writes it. G# does not accept ref
-        // locals (GSH0003), so the ref local alias is covered by the analysis tests only.
+        // K20: y has another name (a pointer), through which the later argument writes it. Curius does not accept ref
+        // locals (CURI0003), so the ref local alias is covered by the analysis tests only.
         int y = 5;
         int* p = &y;
         result[1] = Sub(y, SetThrough(p, 9));

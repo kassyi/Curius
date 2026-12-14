@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 /// <summary>
 /// <c>AsStackEnumerable()</c> for the collections the compiler works with, so that StackLinq (the netstandard2.0 copy in

@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// One access site of a managed body: the place in the user's source of an access that the body reports to a race
@@ -68,7 +68,7 @@ internal sealed partial class ManagedExecutionRewriter
     /// The name of the static field that holds the number of the first site of the body (the table is registered
     /// there); every report adds the index of its site to it.
     /// </summary>
-    public string RaceFirstSiteName { get; init; } = GSharpInternalNames.RaceAccess.FirstSitePrefix + "unnamed";
+    public string RaceFirstSiteName { get; init; } = CuriusInternalNames.RaceAccess.FirstSitePrefix + "unnamed";
 
     // The node of the operand that an operator macro passes by reference: the call that uses it reports the access
     private SyntaxNode? _referenceOperand;
@@ -292,10 +292,10 @@ internal sealed partial class ManagedExecutionRewriter
         // <function>([in|ref] <location>, <site>)
         var (name, keyword) = location.Use switch
         {
-            RaceUse.Read => (GSharpInternalNames.RaceAccess.Load, SyntaxKind.InKeyword),
-            RaceUse.Write when location.IsOutput => (GSharpInternalNames.RaceAccess.WriteOutput, SyntaxKind.OutKeyword),
-            RaceUse.Write => (GSharpInternalNames.RaceAccess.WriteReference, SyntaxKind.RefKeyword),
-            _ => (GSharpInternalNames.RaceAccess.UpdateReference, SyntaxKind.RefKeyword)
+            RaceUse.Read => (CuriusInternalNames.RaceAccess.Load, SyntaxKind.InKeyword),
+            RaceUse.Write when location.IsOutput => (CuriusInternalNames.RaceAccess.WriteOutput, SyntaxKind.OutKeyword),
+            RaceUse.Write => (CuriusInternalNames.RaceAccess.WriteReference, SyntaxKind.RefKeyword),
+            _ => (CuriusInternalNames.RaceAccess.UpdateReference, SyntaxKind.RefKeyword)
         };
         return WithOriginalTrivia(
             SyntaxFactory.InvocationExpression(
@@ -356,9 +356,9 @@ internal sealed partial class ManagedExecutionRewriter
         // no candidate and CS0411. A type that is or contains an anonymous type (an array of them, a tuple holding one)
         // cannot be written, and the value has exactly that type
         SimpleNameSyntax member = ManagedRaceAccess.ContainsAnonymousType(staged.Type)
-            ? SyntaxFactory.IdentifierName(GSharpInternalNames.RaceAccess.Assign)
+            ? SyntaxFactory.IdentifierName(CuriusInternalNames.RaceAccess.Assign)
             : SyntaxFactory.GenericName(
-                SyntaxFactory.Identifier(GSharpInternalNames.RaceAccess.Assign),
+                SyntaxFactory.Identifier(CuriusInternalNames.RaceAccess.Assign),
                 SyntaxFactory.TypeArgumentList(SyntaxFactory.SingletonSeparatedList(staged.Type.ToCsharpTypeSyntax())));
         return WithOriginalTrivia(
             CallRace(member,
@@ -379,7 +379,7 @@ internal sealed partial class ManagedExecutionRewriter
             assignment = assignment.Parent;
         }
 
-        var stage = GSharpInternalNames.RaceAccess.StagePrefix + site.ToString(CultureInfo.InvariantCulture);
+        var stage = CuriusInternalNames.RaceAccess.StagePrefix + site.ToString(CultureInfo.InvariantCulture);
         if (assignment is not null)
         {
             _coalesceAssignments[assignment] = (site, location.Type, stage);
@@ -387,7 +387,7 @@ internal sealed partial class ManagedExecutionRewriter
 
         return WithOriginalTrivia(
             CallRace(
-                GSharpInternalNames.RaceAccess.CoalesceTarget,
+                CuriusInternalNames.RaceAccess.CoalesceTarget,
                 ByReference(ParenthesizeConditional(target.WithoutTrivia())),
                 DeclareOut(stage),
                 SyntaxFactory.Argument(CreateSite(site))),
@@ -412,7 +412,7 @@ internal sealed partial class ManagedExecutionRewriter
                         staged.Type;
         var value = CallRace(
             SyntaxFactory.GenericName(
-                SyntaxFactory.Identifier(GSharpInternalNames.RaceAccess.CoalesceValue),
+                SyntaxFactory.Identifier(CuriusInternalNames.RaceAccess.CoalesceValue),
                 SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList([
                     staged.Type.ToCsharpTypeSyntax(),
                     valueType.ToCsharpTypeSyntax()
@@ -449,7 +449,7 @@ internal sealed partial class ManagedExecutionRewriter
 
         // The element type is spelled: the value converts to it, as the assignment converts it
         var name = SyntaxFactory.GenericName(
-            SyntaxFactory.Identifier(GSharpInternalNames.RaceAccess.Store),
+            SyntaxFactory.Identifier(CuriusInternalNames.RaceAccess.Store),
             SyntaxFactory.TypeArgumentList(SyntaxFactory.SingletonSeparatedList(store.Type.ToCsharpTypeSyntax()))
         );
         return WithOriginalTrivia(
@@ -497,7 +497,7 @@ internal sealed partial class ManagedExecutionRewriter
     private static ExpressionSyntax ConvertWideIndex(ExpressionSyntax index, SpecialType indexType)
     {
         return indexType is SpecialType.System_UInt64 or SpecialType.System_UIntPtr
-            ? CallRace(GSharpInternalNames.RaceAccess.WideIndex, SyntaxFactory.Argument(index))
+            ? CallRace(CuriusInternalNames.RaceAccess.WideIndex, SyntaxFactory.Argument(index))
             : index;
     }
 
@@ -510,9 +510,9 @@ internal sealed partial class ManagedExecutionRewriter
         var arguments = call.ArgumentList.Arguments;
         var location = arguments[argument].Expression.WithoutTrivia();
         var reported = plan.IsWrite
-            ? CallRace(GSharpInternalNames.RaceAccess.WriteReference, ByReference(location),
+            ? CallRace(CuriusInternalNames.RaceAccess.WriteReference, ByReference(location),
                 SyntaxFactory.Argument(CreateSite(site)))
-            : CallRace(GSharpInternalNames.RaceAccess.ReadReference,
+            : CallRace(CuriusInternalNames.RaceAccess.ReadReference,
                 SyntaxFactory.Argument(location).WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword)),
                 SyntaxFactory.Argument(CreateSite(site)));
         var wrapped = arguments[argument].WithExpression(reported);
@@ -545,8 +545,8 @@ internal sealed partial class ManagedExecutionRewriter
             var location = arguments[0].Expression.WithoutTrivia();
             var reported = CallRace(
                 arguments[0].RefKindKeyword.IsKind(SyntaxKind.InKeyword)
-                    ? GSharpInternalNames.RaceAccess.AtomicRead
-                    : GSharpInternalNames.RaceAccess.AtomicReference,
+                    ? CuriusInternalNames.RaceAccess.AtomicRead
+                    : CuriusInternalNames.RaceAccess.AtomicReference,
                 WithNegate(plan.NegateOperand,
                 SyntaxFactory.Argument(location).WithRefKindKeyword(arguments[0].RefKindKeyword),
                 SyntaxFactory.Argument(family),
@@ -560,11 +560,11 @@ internal sealed partial class ManagedExecutionRewriter
 
         var type = plan.OperandType.ToCsharpTypeSyntax();
         var counter = site.ToString(CultureInfo.InvariantCulture);
-        var stage = GSharpInternalNames.RaceAccess.StagePrefix + counter;
+        var stage = CuriusInternalNames.RaceAccess.StagePrefix + counter;
         var kept = new[]
         {
-            GSharpInternalNames.RaceAccess.FirstPrefix + counter,
-            GSharpInternalNames.RaceAccess.FirstPrefix + counter + "b"
+            CuriusInternalNames.RaceAccess.FirstPrefix + counter,
+            CuriusInternalNames.RaceAccess.FirstPrefix + counter + "b"
         };
         var last = roles.Length - 1;
         // The compared operand is the second parameter of Interlocked.CompareExchange(location, value, comparand) and the
@@ -586,14 +586,14 @@ internal sealed partial class ManagedExecutionRewriter
                 if (i != last)
                 {
                     // ref <stage>(ref <location>, out var <stage local>)
-                    replacement = CallRace(GSharpInternalNames.RaceAccess.AtomicStage, ByReference(expression),
+                    replacement = CallRace(CuriusInternalNames.RaceAccess.AtomicStage, ByReference(expression),
                         DeclareOut(stage));
                 }
                 else if (plan.Shape == RaceAtomicShape.Value)
                 {
                     // <at><<type>>(ref <location>, <kept operand>, <family>, <uses result>, <site>)
                     replacement = CallRace(
-                        CreateGenericName(GSharpInternalNames.RaceAccess.AtomicAt, type),
+                        CreateGenericName(CuriusInternalNames.RaceAccess.AtomicAt, type),
                         WithNegate(plan.NegateOperand,
                         ByReference(expression),
                         SyntaxFactory.Argument(SyntaxFactory.IdentifierName(kept[0])),
@@ -604,7 +604,7 @@ internal sealed partial class ManagedExecutionRewriter
                 else
                 {
                     replacement = CallRace(
-                        CreateGenericName(GSharpInternalNames.RaceAccess.AtomicAtCompare, type),
+                        CreateGenericName(CuriusInternalNames.RaceAccess.AtomicAtCompare, type),
                         ByReference(expression),
                         SyntaxFactory.Argument(SyntaxFactory.IdentifierName(kept[0])),
                         SyntaxFactory.Argument(SyntaxFactory.IdentifierName(kept[1])),
@@ -617,7 +617,7 @@ internal sealed partial class ManagedExecutionRewriter
             {
                 // <keep><<type>>(<operand>, out var <kept local>)
                 replacement = CallRace(
-                    CreateGenericName(GSharpInternalNames.RaceAccess.AtomicFirst, type),
+                    CreateGenericName(CuriusInternalNames.RaceAccess.AtomicFirst, type),
                     SyntaxFactory.Argument(expression),
                     DeclareOut(kept[operandsSeen]));
                 operandsSeen++;
@@ -626,7 +626,7 @@ internal sealed partial class ManagedExecutionRewriter
             {
                 // <value><<type>>(<stage local>, <operand>, <family>, <uses result>, <site>)
                 replacement = CallRace(
-                    CreateGenericName(GSharpInternalNames.RaceAccess.AtomicValue, type),
+                    CreateGenericName(CuriusInternalNames.RaceAccess.AtomicValue, type),
                     WithNegate(plan.NegateOperand,
                     SyntaxFactory.Argument(SyntaxFactory.IdentifierName(stage)),
                     SyntaxFactory.Argument(expression),
@@ -638,7 +638,7 @@ internal sealed partial class ManagedExecutionRewriter
             {
                 // <compare><<type>>(<stage local>, <first operand>, <operand>, <first is expected>, <uses result>, <site>)
                 replacement = CallRace(
-                    CreateGenericName(GSharpInternalNames.RaceAccess.AtomicCompare, type),
+                    CreateGenericName(CuriusInternalNames.RaceAccess.AtomicCompare, type),
                     SyntaxFactory.Argument(SyntaxFactory.IdentifierName(stage)),
                     SyntaxFactory.Argument(SyntaxFactory.IdentifierName(kept[0])),
                     SyntaxFactory.Argument(expression),
@@ -685,7 +685,7 @@ internal sealed partial class ManagedExecutionRewriter
             SyntaxFactory.Identifier(name),
             SyntaxFactory.TypeArgumentList(SyntaxFactory.SingletonSeparatedList(type)));
 
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.<member>(<arguments>)
+    // global::Kassyi.Curius.Core.ManagedGpuContext.<member>(<arguments>)
     private static InvocationExpressionSyntax CallRace(string member, params ArgumentSyntax[] arguments) =>
         SyntaxFactory.InvocationExpression(
             ManagedNames.CreateMemberAccess(member),

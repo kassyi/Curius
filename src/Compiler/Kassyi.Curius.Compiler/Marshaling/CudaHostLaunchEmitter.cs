@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Compiler.Targets;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Compiler.Targets;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>Emits the CUDA host launch members of a kernel wrapper class and the per-assembly module context.</summary>
 internal static class CudaHostLaunchEmitter
@@ -30,7 +30,7 @@ internal static class CudaHostLaunchEmitter
     // calls a launcher would read a null field. A nested class without a static constructor is initialized when its
     // field is first read (ECMA-335 II.10.5.3.2, beforefieldinit), by initializers that name nothing of the outer
     // class. It is partial so that a second generated part of the class cannot declare it twice.
-    // internal static partial class __gsharp_functions { internal static readonly CudaKernelFunction <field> = ...; }
+    // internal static partial class __curius_functions { internal static readonly CudaKernelFunction <field> = ...; }
     public static void WriteFunctionHolder(SourceWriter writer, EquatableArray<KernelEmission> kernels,
         string moduleName)
     {
@@ -107,7 +107,7 @@ internal static class CudaHostLaunchEmitter
                 allocatesResult: resultAfterCaptureCheck);
 
             writer.AppendLine(
-                $"using ({HostTypeNames.CudaContextScope} {GSharpInternalNames.Launcher.CudaContextScope} = new())");
+                $"using ({HostTypeNames.CudaContextScope} {CuriusInternalNames.Launcher.CudaContextScope} = new())");
             using (writer.Scope())
             {
                 // [WHY] First in the context: a rejected launch leaves the capture and the caller's variables as they
@@ -187,7 +187,7 @@ internal static class CudaHostLaunchEmitter
 
     // The function is resolved per launch: a CUfunction belongs to the context its module was loaded in (#1307). Both
     // names are class-qualified, so a kernel parameter of the same name cannot shadow them.
-    // <class>.__gsharp_host.__gsharp_functions.<field>.Resolve(<class>.__gsharp_host.__gsharp_sites.Table)
+    // <class>.__curius_host.__curius_functions.<field>.Resolve(<class>.__curius_host.__curius_sites.Table)
     private static void WriteResolveFunction(SourceWriter writer, in KernelEmission kernel)
     {
         var className = kernel.Host.ClassQualifiedName;
@@ -204,7 +204,7 @@ internal static class CudaHostLaunchEmitter
 
     private static void WriteCudaKernelCompilationCall(SourceWriter writer, in KernelEmission kernel)
     {
-        const string Func = GSharpInternalNames.Launcher.FunctionHandle;
+        const string Func = CuriusInternalNames.Launcher.FunctionHandle;
         writer.Append($"global::System.IntPtr {Func} = ");
         WriteResolveFunction(writer, kernel);
         writer.AppendLine(";");
@@ -212,7 +212,7 @@ internal static class CudaHostLaunchEmitter
         // [WHY] sharedMemBytes above 48 KB needs the function's opt-in; a request the device cannot hold is rejected
         // with the kernel's name instead of the driver's bare CUDA_ERROR_INVALID_VALUE (#545)
         // A kernel marked [GpuKernel(AllowOversizedSharedMemory = true)] also asks for the oversized configuration
-        writer.Append("global::Kassyi.GSharp.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare");
+        writer.Append("global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare");
         using (writer.Parentheses())
         {
             writer.Append(
@@ -227,7 +227,7 @@ internal static class CudaHostLaunchEmitter
     public static string GenerateModuleContextClass(string moduleName,
         EquatableArray<KernelWarmup> warmups)
     {
-        var fatbinLiteral = SymbolDisplay.FormatLiteral(AotModuleNames.GetArtifactFileStem(moduleName) + ".gfatbin",
+        var fatbinLiteral = SymbolDisplay.FormatLiteral(AotModuleNames.GetArtifactFileStem(moduleName) + ".cfatbin",
             quote: true);
         var moduleContextName = AotModuleNames.GetModuleContextName(moduleName);
 
@@ -237,7 +237,7 @@ internal static class CudaHostLaunchEmitter
             using System;
             using System.Threading;
 
-            namespace Kassyi.GSharp.Generated
+            namespace Kassyi.Curius.Generated
             {
             """);
         writer.AppendGeneratedCodeAttributes();
@@ -268,7 +268,7 @@ internal static class CudaHostLaunchEmitter
             /// <summary>
             /// Loads the fatbin module of this assembly into the current CUDA context if it is not loaded there yet.
             /// </summary>
-            public static global::System.IntPtr GetOrLoadModule() => global::Kassyi.GSharp.Runtime.Aot.GpuKernelLoader.LoadModule(GetFatbin());
+            public static global::System.IntPtr GetOrLoadModule() => global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.LoadModule(GetFatbin());
 
             /// <summary>
             /// Preloads the module and all function pointers for kernels in this assembly to eliminate lazy-loading latency.

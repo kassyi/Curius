@@ -1,14 +1,14 @@
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 /// <summary>
-/// Reads the CUDA release from the output of <c>nvcc --version</c> and checks it against the one G# needs.
+/// Reads the CUDA release from the output of <c>nvcc --version</c> and checks it against the one Curius needs.
 /// </summary>
 internal static class NvccVersion
 {
     /// <summary>The MSBuild error code for an nvcc older than <see cref="MinimumMajor"/>.</summary>
-    public const string TooOldErrorCode = "GS0006";
+    public const string TooOldErrorCode = "CURI5006";
 
-    /// <summary>The oldest CUDA Toolkit major release that G# builds with.</summary>
+    /// <summary>The oldest CUDA Toolkit major release that Curius builds with.</summary>
     public const int MinimumMajor = NvccMinimum.MajorRelease;
 
     private const string ReleaseMarker = "release ";
@@ -57,8 +57,8 @@ internal static class NvccVersion
 
     /// <summary>The error message for an nvcc of CUDA <paramref name="major"/>.<paramref name="minor"/>.</summary>
     public static string FormatTooOld(string nvccPath, int major, int minor) =>
-        $"G# needs the CUDA Toolkit {MinimumMajor}.0 or later; the nvcc run as '{nvccPath}' is CUDA {major}.{minor}. " +
-        "Put a newer nvcc first on PATH, or set GSHARP_TEST_NO_CUDA=1 to build without CUDA.";
+        $"Curius needs the CUDA Toolkit {MinimumMajor}.0 or later; the nvcc run as '{nvccPath}' is CUDA {major}.{minor}. " +
+        "Put a newer nvcc first on PATH, or set CURIUS_TEST_NO_CUDA=1 to build without CUDA.";
 
     // Reads the decimal digits at the start of text (at most 9, so the value fits an int) and moves past them.
     private static bool TryReadNumber(ref ReadOnlySpan<char> text, out int value)

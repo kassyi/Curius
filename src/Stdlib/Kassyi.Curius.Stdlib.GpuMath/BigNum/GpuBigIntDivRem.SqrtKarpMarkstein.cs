@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // The square root of SqrtFloor for roots wider than GpuWorkspace.SqrtPrecisionDoublingThresholdWords: an inverse
 // square root at half the precision by precision doubling, a half-precision root and one Karp-Markstein step that

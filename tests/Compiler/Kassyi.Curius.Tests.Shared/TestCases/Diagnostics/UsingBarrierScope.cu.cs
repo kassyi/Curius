@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public struct BarrierScopeResource : IDisposable
 {
@@ -17,7 +17,7 @@ public sealed class ClassScopeResource : IDisposable
     }
 }
 
-// GSH0003 for a barrier in the scope of a using: in a using statement, after a using declaration of the same block, and
+// CURI0003 for a barrier in the scope of a using: in a using statement, after a using declaration of the same block, and
 // anywhere in a nested block that has a using declaration
 public static partial class UsingBarrierScopeKernels
 {
@@ -57,7 +57,7 @@ public static partial class UsingBarrierScopeKernels
         log[2] = 2;
     }
 
-    // A class cannot be created in device code (GSH0001), and the using has no struct to dispose (GSH0003)
+    // A class cannot be created in device code (CURI0001), and the using has no struct to dispose (CURI0003)
     [GpuKernel]
     public static void ClassResourceKernel(int[] log)
     {

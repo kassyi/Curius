@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Runs <see cref="RefReadOnlyConstantKernels"/> on the native or CUDA path and on the managed path, whose copy of the

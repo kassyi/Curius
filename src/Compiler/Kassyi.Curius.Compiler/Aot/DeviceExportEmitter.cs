@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Models;
-using AttributeNames = Kassyi.GSharp.Compiler.Models.DeviceExportAttributeNames;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Models;
+using AttributeNames = Kassyi.Curius.Compiler.Models.DeviceExportAttributeNames;
 
-namespace Kassyi.GSharp.Compiler.Aot;
+namespace Kassyi.Curius.Compiler.Aot;
 
 /// <summary>
 /// Builds the device code export records of an assembly (<see cref="DeviceExportRecord"/>) and writes them as
@@ -18,17 +18,17 @@ namespace Kassyi.GSharp.Compiler.Aot;
 internal static class DeviceExportEmitter
 {
     /// <summary>The hint name of the generated file; shared plumbing, so the generator snapshots leave it out.</summary>
-    public const string HintName = "GSharpSharedDeviceExports.g.cs";
+    public const string HintName = "CuriusSharedDeviceExports.g.cs";
 
     private static readonly string[] s_referencePrefixes =
     [
-        GSharpNameEncoding.FunctionPrefix,
-        GSharpNameEncoding.TypePrefix,
-        GSharpInternalNames.Lowering.ConstructorPrefix
+        CuriusNameEncoding.FunctionPrefix,
+        CuriusNameEncoding.TypePrefix,
+        CuriusInternalNames.Lowering.ConstructorPrefix
     ];
 
     /// <summary>
-    /// The global C++ names (<c>__gsharp_fn_</c>, <c>__gsharp_ty_</c>, <c>__gsharp_ctor_</c>) that the texts refer to,
+    /// The global C++ names (<c>__curius_fn_</c>, <c>__curius_ty_</c>, <c>__curius_ctor_</c>) that the texts refer to,
     /// in ordinal order without duplicates, leaving out <paramref name="ownNames"/>.
     /// </summary>
     /// <remarks>
@@ -42,7 +42,7 @@ internal static class DeviceExportEmitter
         foreach (var text in texts)
         {
             var index = 0;
-            while ((index = text.IndexOf("__gsharp_", index, StringComparison.Ordinal)) >= 0)
+            while ((index = text.IndexOf("__curius_", index, StringComparison.Ordinal)) >= 0)
             {
                 var start = index;
                 var end = start;
@@ -87,10 +87,10 @@ internal static class DeviceExportEmitter
     /// records of a struct live in the assembly that declares it, so that two libraries never record one struct.
     /// </para>
     /// <para>
-    /// [WHY] A struct that no G# assembly records (<see cref="IsUnrecordedStruct"/>: a Kassyi.GSharp.Core vector
-    /// type, a struct of a referenced assembly without G#) has no record a consumer could import, so its definition
+    /// [WHY] A struct that no Curius assembly records (<see cref="IsUnrecordedStruct"/>: a Kassyi.Curius.Core vector
+    /// type, a struct of a referenced assembly without Curius) has no record a consumer could import, so its definition
     /// stays in the text of every record that names it, in front of that record's own definition (#538 review B1).
-    /// Its include guard keeps the copies from redefining it. A struct of another G# library stays a reference: the
+    /// Its include guard keeps the copies from redefining it. A struct of another Curius library stays a reference: the
     /// consumer imports that library's record, with the members (computed properties, Dispose) that a definition from
     /// metadata lacks.
     /// </para>
@@ -124,17 +124,17 @@ internal static class DeviceExportEmitter
         !DeviceExportTable.IsOutside(type.OriginalDefinition, compilation);
 
     /// <summary>
-    /// Whether no G# assembly records <paramref name="type"/> for the dialect: it is declared outside
-    /// <paramref name="compilation"/>, and its assembly has no record of it (a Kassyi.GSharp.Core vector type, a struct
-    /// of an assembly without G#, a construction of a generic struct that its library does not use), or one that the
-    /// dialect cannot use (written by another G#, or failed in the dialect: a consumer would not import it).
+    /// Whether no Curius assembly records <paramref name="type"/> for the dialect: it is declared outside
+    /// <paramref name="compilation"/>, and its assembly has no record of it (a Kassyi.Curius.Core vector type, a struct
+    /// of an assembly without Curius, a construction of a generic struct that its library does not use), or one that the
+    /// dialect cannot use (written by another Curius, or failed in the dialect: a consumer would not import it).
     /// </summary>
     public static bool IsUnrecordedStruct(INamedTypeSymbol type, Compilation compilation, bool isCuda) =>
         DeviceExportTable.IsOutside(type.OriginalDefinition, compilation) &&
         (!DeviceExportTable.TryFind(type, out var imported) || !imported.IsCompatible || imported.FailedFor(isCuda));
 
     /// <summary>
-    /// The definitions and <c>Dispose</c> definitions of <paramref name="parts"/> whose structs no G# assembly
+    /// The definitions and <c>Dispose</c> definitions of <paramref name="parts"/> whose structs no Curius assembly
     /// records (<see cref="IsUnrecordedStruct"/>), in their order, with the C++ names of those structs: a function
     /// record keeps them in front of its body.
     /// </summary>
@@ -215,7 +215,7 @@ internal static class DeviceExportEmitter
 
         // [WHY] The record has no place for the bodies of a struct of a cycle of bodies (getters, constructors or
         // conversions that create each other): its text only declares them, so it is failed, and the consumer states
-        // why where it uses the struct (GSH0089) instead of failing in the C++ build
+        // why where it uses the struct (CURI0089) instead of failing in the C++ build
         if (own.DeferredText.Length > 0)
         {
             failed = true;
@@ -375,7 +375,7 @@ internal static class DeviceExportEmitter
     };
 
     /// <summary>
-    /// Writes <c>GSharpSharedDeviceExports.g.cs</c>: one <c>[assembly: GpuDeviceExport(...)]</c> per record, functions
+    /// Writes <c>CuriusSharedDeviceExports.g.cs</c>: one <c>[assembly: GpuDeviceExport(...)]</c> per record, functions
     /// first, then structs, each in the order of its ID. A struct that several methods use is written once; a text from
     /// a dialect run that did not fail is preferred.
     /// </summary>
@@ -447,7 +447,7 @@ internal static class DeviceExportEmitter
         string existingDispose) =>
         !candidateFailed && (existingFailed || (existingDispose.Length == 0 && candidateDispose.Length > 0));
 
-    // [assembly: global::Kassyi.GSharp.Core.GpuDeviceExport(<version>, "<hash>", "<kind>", "<id>", CppName = "<name>", ...)]
+    // [assembly: global::Kassyi.Curius.Core.GpuDeviceExport(<version>, "<hash>", "<kind>", "<id>", CppName = "<name>", ...)]
     private static void WriteRecord(SourceWriter writer, in DeviceExportRecord record, string preludeHash)
     {
         writer.Append($"[assembly: global::{KnownAttributes.GpuDeviceExportMetadataName}");
@@ -507,7 +507,7 @@ internal static class DeviceExportEmitter
             AppendBoolProperty(writer, AttributeNames.Traits.ReachesArrivalBarrier, traits.ReachesArrivalBarrier);
             AppendBoolProperty(writer, AttributeNames.Traits.ReachesSharedMemory, traits.ReachesSharedMemory);
             // [WHY] Written whenever ManagedVersion is, also as false: a reader takes a record without the key for one
-            // of an older G#, whose ManagedVersion meant exactly this trait (DeviceExportTable)
+            // of an older Curius, whose ManagedVersion meant exactly this trait (DeviceExportTable)
             if (traits.ManagedVersion || traits.ReachesGeneratedMeaning)
             {
                 writer.Append($", {AttributeNames.Traits.ReachesGeneratedMeaning} = ");
@@ -519,7 +519,7 @@ internal static class DeviceExportEmitter
             AppendBoolProperty(writer, AttributeNames.Traits.ReachesGridBarrier, traits.ReachesGridBarrier);
             AppendBoolProperty(writer, AttributeNames.Traits.ManagedStackForm, traits.ManagedStackForm);
             AppendBoolProperty(writer, AttributeNames.Traits.StackOnly, traits.StackOnly);
-            // [WHY] true is the attribute's default (a record of an older G# has no key), so only false is written
+            // [WHY] true is the attribute's default (a record of an older Curius has no key), so only false is written
             writer.AppendIf(!traits.MayThrow, $", {AttributeNames.Traits.MayThrow} = false");
         }
 

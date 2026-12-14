@@ -1,9 +1,9 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// A resource that records its <c>Dispose</c>: <c>Id</c> when it starts and <c>-Id</c> when it ends, at
@@ -50,13 +50,13 @@ public struct CountingResource : IDisposable
         Counts[Slot] = Counts[Slot] + 1;
     }
 }
-#pragma warning disable GSH0020 // Test holder intentionally does not implement IDisposable; ExpressionKernel tests 'using (holder.Resource)' on a copy
+#pragma warning disable CURI0020 // Test holder intentionally does not implement IDisposable; ExpressionKernel tests 'using (holder.Resource)' on a copy
 /// <summary>Holds a resource, so that <c>using (holder.Resource)</c> disposes a copy of it.</summary>
 public struct FailingResourceHolder
 {
     public FailingResource Resource;
 }
-#pragma warning restore GSH0020
+#pragma warning restore CURI0020
 public struct UsingFailureBuffers
 {
     public int[] Log;

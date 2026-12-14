@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// Escapes text for an XML documentation comment of generated C#. Shared by the source generators and the build tool
-/// (<c>Kassyi.GSharp.Compiler.Generators</c>), which links this file.
+/// (<c>Kassyi.Curius.Compiler.Generators</c>), which links this file.
 /// </summary>
 public static class XmlDocEscaping
 {

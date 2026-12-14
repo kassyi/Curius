@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
-/// Represents the error code recorded by the G# device or native CPU runtime error channel.
+/// Represents the error code recorded by the Curius device or native CPU runtime error channel.
 /// </summary>
-public enum GSharpErrorCode
+public enum CuriusErrorCode
 {
     /// <summary>No error occurred.</summary>
     None = 0,
@@ -49,7 +49,7 @@ public enum GSharpErrorCode
 
     /// <summary>
     /// Corresponds to a <c>throw</c> of an exception type that no other code names: the error site holds the type
-    /// (<see cref="GSharpErrorSite.ExceptionType"/>).
+    /// (<see cref="CuriusErrorSite.ExceptionType"/>).
     /// </summary>
     Throw = 12,
 

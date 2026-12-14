@@ -1,11 +1,11 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// The rule for what of the arguments of a call that may suspend (or a warp shuffle) the lowering evaluates once into a
 /// temporary before the call, and what the call reads itself, again on every resume.
-/// <see cref="WarpInstructionRewriter"/> spills by it, and the liveness of the cross-barrier rules (GSH0039) reads it,
+/// <see cref="WarpInstructionRewriter"/> spills by it, and the liveness of the cross-barrier rules (CURI0039) reads it,
 /// so both agree on every argument.
 /// </summary>
 /// <remarks>
@@ -101,9 +101,9 @@ internal static class SpilledArguments
     /// How the CPU lowering passes an argument of a call that may suspend: by value; as a location that it selects once
     /// before the call (a ref, out or in argument, or a variable given to an in / ref readonly parameter without the
     /// keyword, which C# passes by reference too); or as a location that a call, a property or a ref conditional
-    /// selects, which every resume would select again (GSH0062).
+    /// selects, which every resume would select again (CURI0062).
     /// </summary>
-    // [WHY] One answer for the lowering, the liveness of the cross-barrier rules and GSH0062, so that what the analyzer
+    // [WHY] One answer for the lowering, the liveness of the cross-barrier rules and CURI0062, so that what the analyzer
     // accepts is what the lowering keeps. A span element without the keyword stays a copy: the span is not kept across
     // a resume (#990)
     public static ByReferencePassing ClassifyByReference(ArgumentSyntax argument, SemanticModel? model)
@@ -299,7 +299,7 @@ internal static class SpilledArguments
 
     // [WHY] A span or another ref struct cannot be kept in a temporary across the split (it is declared again on every
     // resume, ResumeLocals), so evaluating it into one does not fix its value. It stays in place, and the cross-barrier
-    // rule (GSH0039) reports it when it is changed before the split and read by the call when it resumes; only a write
+    // rule (CURI0039) reports it when it is changed before the split and read by the call when it resumes; only a write
     // by a later argument spills it, as before #850 (#608)
     private static bool IsRefLike(IdentifierNameSyntax identifier, SemanticModel? model) =>
         model?.GetTypeSymbol(identifier) is { IsRefLikeType: true };

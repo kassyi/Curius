@@ -1,32 +1,32 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Checks the signature of a kernel or device function: its return type (GSH0004), an instance device function
-/// (GSH0066), multidimensional array, function pointer and device-function heap object parameters (GSH0003), the
-/// device function parameters that hold references to managed objects (GSH0112), and the CUDA kernel parameter space
-/// (GSH0064).
+/// Checks the signature of a kernel or device function: its return type (CURI0004), an instance device function
+/// (CURI0066), multidimensional array, function pointer and device-function heap object parameters (CURI0003), the
+/// device function parameters that hold references to managed objects (CURI0112), and the CUDA kernel parameter space
+/// (CURI0064).
 /// </summary>
 internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarationSyntax>
 {
     public static readonly KernelSignatureRule Instance = new();
 
     // [WHY] The parameter space of a kernel is 32,764 bytes from CUDA 12.1 on Volta and newer, and 4,096 bytes before.
-    // G# builds with CUDA 13.0 or newer, whose oldest target is compute capability 7.5, so every build G# supports has
+    // Curius builds with CUDA 13.0 or newer, whose oldest target is compute capability 7.5, so every build Curius supports has
     // the larger limit, and nvcc rejects a kernel above it ("Formal parameter space overflowed ... max 32764 bytes").
     private const int KernelParameterSpaceLimitBytes = 32764;
 
     private const int DevicePointerBytes = 8;
 
     // The limit is the CUDA one, so every user parameter is laid out as CUDA lays it out, whatever dialect the build has
-    private static readonly ITranspilerDialect s_cudaDialect = new GSharpCudaDialect();
+    private static readonly ITranspilerDialect s_cudaDialect = new CuriusCudaDialect();
 
     public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
-        GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable,
-        GSharpDiagnostics.InstanceDeviceFunctionNotSupported,
-        GSharpDiagnostics.UnsupportedSyntax,
-        GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation,
-        GSharpDiagnostics.KernelParameterSpaceExceeded,
-        GSharpDiagnostics.KernelParameterConflictsWithLaunchParameter);
+        CuriusDiagnostics.KernelReturnMustBeVoidOrBlittable,
+        CuriusDiagnostics.InstanceDeviceFunctionNotSupported,
+        CuriusDiagnostics.UnsupportedSyntax,
+        CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation,
+        CuriusDiagnostics.KernelParameterSpaceExceeded,
+        CuriusDiagnostics.KernelParameterConflictsWithLaunchParameter);
 
     private KernelSignatureRule()
     {
@@ -43,7 +43,7 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
         if (!isDeviceIteratorCandidate && !GpuCodeConstraints.HasSupportedReturnType(method, context.Dialect))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable,
+                CuriusDiagnostics.KernelReturnMustBeVoidOrBlittable,
                 method.Locations.Length > 0 ? method.Locations[0] : Location.None,
                 method.Name,
                 GpuCodeConstraints.FormatReturnType(method));
@@ -53,7 +53,7 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
             GpuCodeConstraints.GetInstanceDeviceFunctionProblem(method, context.SemanticModel.Compilation) is { } reason)
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.InstanceDeviceFunctionNotSupported,
+                CuriusDiagnostics.InstanceDeviceFunctionNotSupported,
                 node.Identifier.GetLocation(),
                 ExtensionBlocks.GetHostTypeName(method),
                 method.Name,
@@ -81,7 +81,7 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
         }
     }
 
-    // A kernel parameter of a heap object type is GSH0112 (KernelDeclarationAnalyzer), so a kernel is not reported again
+    // A kernel parameter of a heap object type is CURI0112 (KernelDeclarationAnalyzer), so a kernel is not reported again
     private static void ReportParameterType(ITypeSymbol type, TypeSyntax typeSyntax, bool isKernel,
         ref ValidationContext context)
     {
@@ -95,12 +95,12 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
 
         if (message is not null)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, typeSyntax, message);
+            context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, typeSyntax, message);
         }
     }
 
-    // A device function parameter that holds a reference to a managed object has no device representation (GSH0112, as for
-    // a kernel); object, Delegate and dynamic are GSH0003 and a delegate is passed as a callable value
+    // A device function parameter that holds a reference to a managed object has no device representation (CURI0112, as for
+    // a kernel); object, Delegate and dynamic are CURI0003 and a delegate is passed as a callable value
     private static void ReportDeviceFunctionParameterReference(IMethodSymbol method, IParameterSymbol parameter,
         ParameterSyntax parameterSyntax, ref ValidationContext context)
     {
@@ -109,7 +109,7 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
             !GpuCodeConstraints.IsHeapObjectType(parameter.Type))
         {
             context.ReportDiagnostic(
-                GSharpDiagnostics.KernelParameterHasNoDeviceRepresentation,
+                CuriusDiagnostics.KernelParameterHasNoDeviceRepresentation,
                 parameterSyntax,
                 parameter.Name,
                 $"device function '{ExtensionBlocks.GetHostTypeName(method)}.{method.Name}'",
@@ -125,7 +125,7 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
                 parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var parameterSyntax))
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.KernelParameterConflictsWithLaunchParameter,
+                    CuriusDiagnostics.KernelParameterConflictsWithLaunchParameter,
                     parameterSyntax.Identifier.GetLocation(),
                     parameter.Name,
                     $"{kernel.ContainingType.Name}.{kernel.Name}",
@@ -149,7 +149,7 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
         {
             // The message names the kernel as the user wrote it, not by its entry point.
             context.ReportDiagnostic(
-                GSharpDiagnostics.KernelParameterSpaceExceeded,
+                CuriusDiagnostics.KernelParameterSpaceExceeded,
                 node.Identifier.GetLocation(),
                 $"{kernel.ContainingType.Name}.{kernel.Name}",
                 offset,

@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Records, for <see cref="UniformityAnalysis"/>, what the operations of each node of a <see cref="SplicedFlowGraph"/>
@@ -196,7 +196,7 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         Memory.AddCall(invocation, node);
     }
 
-    // A call that splits the state machine; a barrier, or a call that reaches one, is also a site of GSH0037
+    // A call that splits the state machine; a barrier, or a call that reaches one, is also a site of CURI0037
     public void OnSplit(SplitPoint split, int node)
     {
         if (split.Kind == SplitKind.Gap)
@@ -230,7 +230,7 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         Memory.AddSync(SyncScope.Grid, node);
     }
 
-    // A barrier or barrier-reaching call: a site of GSH0083 / GSH0084; a barrier itself syncs the memory, the callee
+    // A barrier or barrier-reaching call: a site of CURI0083 / CURI0084; a barrier itself syncs the memory, the callee
     // of a barrier-reaching call lowers it through its summary (AddCall)
     private void RecordBarrierSite(SplitPoint split, SyntaxNode call, SyncScope scope, ControlFlowGraph graph,
         int node, int splitIndex)

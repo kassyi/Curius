@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A struct whose <c>fixed</c> buffers are sized by constants, declared in another file than the kernels that use it

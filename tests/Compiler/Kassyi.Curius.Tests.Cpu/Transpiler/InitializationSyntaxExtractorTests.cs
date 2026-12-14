@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.StackArrays;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.StackArrays;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>Verifies which local types become a fixed-size C++ array in a stack array declaration.</summary>
 [Category(TestCategory.Compiler)]

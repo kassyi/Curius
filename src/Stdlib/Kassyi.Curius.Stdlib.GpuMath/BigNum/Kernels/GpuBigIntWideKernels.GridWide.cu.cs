@@ -1,7 +1,7 @@
 // ReSharper disable All
 #pragma warning disable IDE0051, IDE0022
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 // The carry chain of an addition or subtraction over the whole grid, in two passes. The words are cut into tiles of
 // the same width, one block each. With the carry into a tile written C(j), the carry out of tile j is

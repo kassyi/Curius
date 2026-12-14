@@ -1,7 +1,7 @@
 #nullable enable
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1), for the switch between the mega-kernel and the precision doubling
 // of the inverse square root:
@@ -52,7 +52,7 @@ public class GpuBigIntSqrtDoublingThresholdTests
     {
         CudaCapability.EnsureGpuAvailable();
         var a = GpuBigIntSqrtTests.BuildSqrtOperand(kind, 2 * rootWords);
-        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
         ctx.SqrtPrecisionDoublingThresholdWords = thresholdWords;
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, 2 * rootWords);
         using var result = new GpuBigUInt(ctx, 2 * rootWords);
@@ -94,7 +94,7 @@ public class GpuBigIntSqrtDoublingThresholdTests
     {
         CudaCapability.EnsureGpuAvailable();
         var a = GpuBigIntInverseSqrtDoublingTests.BuildRootOperand(kind, rootWords);
-        using var ctx = new GpuWorkspace(2 * rootWords * 8, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(2 * rootWords * 8, GpuExecutionEngine.CuriusAot);
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, 2 * rootWords);
         using var result = new GpuBigUInt(ctx, 2 * rootWords);
         var runsBefore = ctx.InverseSqrtDoublingRuns;
@@ -114,7 +114,7 @@ public class GpuBigIntSqrtDoublingThresholdTests
     public void SqrtPrecisionDoublingThresholdWords_NegativeValue_ThrowsAndKeepsTheValue()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         var before = ctx.SqrtPrecisionDoublingThresholdWords;
 
         Assert.Throws<ArgumentOutOfRangeException>(() => { ctx.SqrtPrecisionDoublingThresholdWords = -1; });
@@ -148,7 +148,7 @@ public class GpuBigIntSqrtDoublingThresholdTests
         int[] thresholds = [int.MaxValue, 0];
         for (var path = 0; path < thresholds.Length; path++)
         {
-            using var ctx = new GpuWorkspace(OperandWords * 8, GpuExecutionEngine.GSharpAot);
+            using var ctx = new GpuWorkspace(OperandWords * 8, GpuExecutionEngine.CuriusAot);
             ctx.SqrtPrecisionDoublingThresholdWords = thresholds[path];
             using var operand = new GpuBigUInt(ctx, operandWords);
             using var result = new GpuBigUInt(ctx, OperandWords);
@@ -174,7 +174,7 @@ public class GpuBigIntSqrtDoublingThresholdTests
     public void SqrtPrecisionDoublingThresholdWords_NewWorkspace_Is11914()
     {
         CudaCapability.EnsureGpuAvailable();
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
 
         Assert.Equal(11914, ctx.SqrtPrecisionDoublingThresholdWords);
     }

@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>A struct whose array field holds user structs: the element's shadow carries them to the device.</summary>
 [TestTarget(ExecutionTarget.GpuExecution)]

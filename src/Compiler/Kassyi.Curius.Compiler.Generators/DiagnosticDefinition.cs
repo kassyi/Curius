@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>Represents a diagnostic definition entry read from diagnostics.yml.</summary>
 public sealed class DiagnosticDefinition
@@ -6,7 +6,7 @@ public sealed class DiagnosticDefinition
     /// <summary>Gets or sets the identifier name for the diagnostic descriptor property.</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>Gets or sets the diagnostic ID (e.g. GSH0001).</summary>
+    /// <summary>Gets or sets the diagnostic ID (e.g. CURI0001).</summary>
     public string Id { get; set; } = "";
 
     /// <summary>Gets or sets the diagnostic title.</summary>

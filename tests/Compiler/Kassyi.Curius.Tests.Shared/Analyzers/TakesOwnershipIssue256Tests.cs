@@ -1,9 +1,9 @@
 using System.Threading.Tasks;
 using Xunit;
-using Kassyi.GSharp.Tests.Shared.Helpers;
-using Kassyi.GSharp.Compiler.Diagnostics;
+using Kassyi.Curius.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class TakesOwnershipIssue256Tests : TranspilerTestBase
 {
@@ -15,7 +15,7 @@ public class TakesOwnershipIssue256Tests : TranspilerTestBase
     public async Task TakesOwnership_MissingIDisposableOnPrimaryStruct_ReportsDiagnostic()
     {
         await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_ownershipAnalyzer)
-            .ReportsErrorsAsync(GSharpDiagnostics.MissingIDisposable);
+            .ReportsErrorsAsync(CuriusDiagnostics.MissingIDisposable);
     }
 
     [Fact]
@@ -23,6 +23,6 @@ public class TakesOwnershipIssue256Tests : TranspilerTestBase
     public async Task TakesOwnership_MissingIDisposableOnStandardClass_ReportsDiagnostic()
     {
         await GeneratorTestRunner.TestAnalyzer(TestCasePath, s_ownershipAnalyzer)
-            .ReportsErrorsAsync(GSharpDiagnostics.MissingIDisposable);
+            .ReportsErrorsAsync(CuriusDiagnostics.MissingIDisposable);
     }
 }

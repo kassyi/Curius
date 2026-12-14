@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 /// <summary>
 /// Measures the launch overhead of a kernel that does nothing. There is no output to compare, so verification only
@@ -6,7 +6,7 @@ namespace Henicos.Benchmarks.ComputeBenchmarks;
 /// </summary>
 public sealed class EmptyKernelBenchmark : IComputeBenchmark
 {
-    private bool _gsharpLaunched;
+    private bool _curiusLaunched;
     private bool _nativeLaunched;
 
     public string Name => "Empty Kernel (launch overhead)";
@@ -20,10 +20,10 @@ public sealed class EmptyKernelBenchmark : IComputeBenchmark
         // Nothing to compute on the host
     }
 
-    public void RunGSharp()
+    public void RunCurius()
     {
         EmptyKernelKernels.LaunchEmptyKernel(gridDimX: 1, blockDimX: 1);
-        _gsharpLaunched = true;
+        _curiusLaunched = true;
     }
 
     public void RunNativeCuda()
@@ -34,7 +34,7 @@ public sealed class EmptyKernelBenchmark : IComputeBenchmark
 
     public void Verify()
     {
-        if (!_gsharpLaunched || !_nativeLaunched)
+        if (!_curiusLaunched || !_nativeLaunched)
         {
             throw new InvalidOperationException("The empty kernel was not launched by both back ends");
         }
@@ -42,5 +42,5 @@ public sealed class EmptyKernelBenchmark : IComputeBenchmark
 
     public IntPtr GetNativeFunction() => NativeKernelInvoker.FunctionEmpty;
     public string NativeKernelName => "EmptyKernel_Native";
-    public string GSharpKernelName => "__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__EmptyKernelKernels__EmptyKernel";
+    public string CuriusKernelName => "__curius_k_Kassyi__Curius__Benchmarks__ComputeBenchmarks__EmptyKernelKernels__EmptyKernel";
 }

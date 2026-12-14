@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
 /// <summary>
 /// Writes <c>Math.Abs</c> of <c>int</c>, <c>long</c>, <c>short</c>, <c>sbyte</c> and <c>nint</c> as a call of a
 /// Prelude function that raises <see cref="OverflowException"/> for the minimum value, as C# does (#947):
-/// <c>__gsharp_abs_i32(&lt;value&gt;, &lt;site&gt;)</c>. C++ <c>abs</c> of the minimum is undefined, and CUDA gives the
+/// <c>__curius_abs_i32(&lt;value&gt;, &lt;site&gt;)</c>. C++ <c>abs</c> of the minimum is undefined, and CUDA gives the
 /// minimum back.
 /// </summary>
 /// <remarks>
@@ -47,9 +47,9 @@ internal sealed class MathAbsTranspilerRule : IInvocationTranspilerRule
 
     private static string GetHelper(SpecialType type) => type switch
     {
-        SpecialType.System_Int32 => GSharpInternalNames.IntegerSemantics.AbsInt32,
-        SpecialType.System_Int64 or SpecialType.System_IntPtr => GSharpInternalNames.IntegerSemantics.AbsInt64,
-        SpecialType.System_Int16 => GSharpInternalNames.IntegerSemantics.AbsInt16,
-        _ => GSharpInternalNames.IntegerSemantics.AbsSByte
+        SpecialType.System_Int32 => CuriusInternalNames.IntegerSemantics.AbsInt32,
+        SpecialType.System_Int64 or SpecialType.System_IntPtr => CuriusInternalNames.IntegerSemantics.AbsInt64,
+        SpecialType.System_Int16 => CuriusInternalNames.IntegerSemantics.AbsInt16,
+        _ => CuriusInternalNames.IntegerSemantics.AbsSByte
     };
 }

@@ -1,9 +1,9 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// An unfused StackLinq query with a lambda stage stored in a local is not a struct the device lays out, so GSH0078
+/// An unfused StackLinq query with a lambda stage stored in a local is not a struct the device lays out, so CURI0078
 /// does not report the delegate field of its C# enumerator (#1086).
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -16,12 +16,12 @@ public class StackLinqLocalLayoutDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.HappyPath)]
-    public async Task LocalStackLinqQueries_LocalQueryPipelines_AreNotReportedByGsh0078(string dialect)
+    public async Task LocalStackLinqQueries_LocalQueryPipelines_AreNotReportedByCuri0078(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
             [(Analyzer, 19, 13, 19, 18)],
-            diagnostics.Ranges(GSharpDiagnostics.StructLayoutNotRepresentable.Id));
+            diagnostics.Ranges(CuriusDiagnostics.StructLayoutNotRepresentable.Id));
     }
 }

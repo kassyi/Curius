@@ -1,4 +1,4 @@
-// Offload, QueuedRun wire memoryMb, repo baseline config, and Data-vs-Command guard checks for job-queue-henicos.
+// Offload, QueuedRun wire memoryMb, repo baseline config, and Data-vs-Command guard checks for job-queue-curius.
 
 import { createRequire } from "node:module";
 import * as fs from "node:fs";
@@ -22,7 +22,7 @@ import type { ListResult } from "./name-filter.ts";
 import type { OffloadSourceProbe } from "./offload-sources.ts";
 import {
   buildOffloadListJobArgs,
-  checkHenicosOffload,
+  checkCuriusOffload,
   combineFilterWithWindowsPlatform,
   offloadListVerdict,
   type OffloadListRunner,
@@ -60,7 +60,7 @@ export async function checkQueuedRunMemoryMb(
 ): Promise<void> {
   const scheduler = new FakeScheduler();
   await scheduler.listen();
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-henicos-run-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-curius-run-"));
   const prevCwd = process.cwd();
   try {
     const wt = fs.realpathSync.native(dir);
@@ -69,7 +69,7 @@ export async function checkQueuedRunMemoryMb(
     process.chdir(wt);
 
     // 1. Normal test run: request and adopt carry memoryMb: 2880
-    const testCmd = "dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu";
+    const testCmd = "dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu";
     const fake1 = new FakeHost();
     void new QueuedRun(
       baseRunOptions(testCmd),
@@ -146,7 +146,7 @@ export async function checkQueuedRunMemoryMb(
     // 4. Non-test command with active plugins sends explicit 0 (not omitted, so legacyClients does not fire)
     const fake4 = new FakeHost();
     void new QueuedRun(
-      baseRunOptions("dotnet build Henicos.slnx"),
+      baseRunOptions("dotnet build Curius.slnx"),
       { weight: 1, pin: null, before: null },
       false,
       false,
@@ -201,10 +201,10 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
     const repoConfig = loadConfig({ mode: "status", fromDirectory: path.dirname(EntryScript), warn: () => {} });
     assert.deepStrictEqual(repoConfig.config.plugins, [
       {
-        name: "./scripts/human/job-queue-henicos",
+        name: "./scripts/human/job-queue-curius",
         options: {
           exclusiveCategories: ["Stress", "Benchmark", "GpuTrap"],
-          exclusiveEnv: ["GSHARP_CUDA_TRAP_TESTS"],
+          exclusiveEnv: ["CURIUS_CUDA_TRAP_TESTS"],
           sharedRecipes: ["test", "test-differential-cuda"],
         },
       },
@@ -253,18 +253,18 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     env: {},
     log: () => {},
   };
-  const cpuTests = "tests/Compiler/Kassyi.GSharp.Tests.Cpu";
-  const genTests = "tests/Compiler/Kassyi.GSharp.Compiler.Generators.Tests";
-  const gpuMathTests = "tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests";
-  const benchTests = "tests/Apps/Henicos.Benchmarks.Tests";
-  const collectEnvTests = "tests/Tools/Kassyi.GSharp.Tools.CollectEnv.Tests";
+  const cpuTests = "tests/Compiler/Kassyi.Curius.Tests.Cpu";
+  const genTests = "tests/Compiler/Kassyi.Curius.Compiler.Generators.Tests";
+  const gpuMathTests = "tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests";
+  const benchTests = "tests/Apps/Kassyi.Curius.Benchmarks.Tests";
+  const collectEnvTests = "tests/Tools/Kassyi.Curius.Tools.CollectEnv.Tests";
   const cases: readonly [string, boolean][] = [
-    [`dotnet test ${genTests}/Kassyi.GSharp.Compiler.Generators.Tests.csproj`, true],
+    [`dotnet test ${genTests}/Kassyi.Curius.Compiler.Generators.Tests.csproj`, true],
     [`cd ${genTests} && dotnet test`, true],
     [`dotnet build ${genTests} && dotnet test --no-build ${genTests}`, true],
     [`dotnet build ${genTests} -c Release && dotnet test --no-build ${genTests} -c Release`, true],
     [`dotnet build ${collectEnvTests} && dotnet test ${collectEnvTests} --no-build`, true],
-    [`dotnet build tests/Shared/Kassyi.GSharp.Tests.Infrastructure && dotnet test ${collectEnvTests}`, true],
+    [`dotnet build tests/Shared/Kassyi.Curius.Tests.Infrastructure && dotnet test ${collectEnvTests}`, true],
     [`dotnet test ${benchTests} --filter 'Category!=GpuExecution'`, true],
     [`dotnet test ${benchTests} --filter 'Category!=GpuExecution&Category!=Stress'`, true],
     // Regex-free: non-local project with "Windows" in filter stays eligible for checkOffload --list-tests
@@ -273,9 +273,9 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     ["just test-sanitized", true],
     ["just -f justfile test-sanitized", true],
     ["just --set blame_crash '' test-sanitized", true],
-    // Marked <GSharpRemoteOffload>local</GSharpRemoteOffload> projects stay local with 1-line reason
-    [`dotnet test ${cpuTests}/Kassyi.GSharp.Tests.Cpu.csproj --filter 'FullyQualifiedName~WarpStackModelTests'`, false],
-    [`$env:DiffEngine_Disabled='true'; dotnet test ${cpuTests}/Kassyi.GSharp.Tests.Cpu.csproj`, false],
+    // Marked <CuriusRemoteOffload>local</CuriusRemoteOffload> projects stay local with 1-line reason
+    [`dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj --filter 'FullyQualifiedName~WarpStackModelTests'`, false],
+    [`$env:DiffEngine_Disabled='true'; dotnet test ${cpuTests}/Kassyi.Curius.Tests.Cpu.csproj`, false],
     [`dotnet build ${cpuTests} && dotnet test --no-build ${cpuTests}`, false],
     [`dotnet test ${gpuMathTests} --filter 'Category!=GpuExecution'`, false],
     ["just test-differential-cpu", false],
@@ -284,10 +284,10 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     ["just -d . test-differential-cpu", false],
     // Whole-solution runs stay local with 1-line reason
     ["dotnet test", false],
-    ["dotnet test Henicos.slnx", false],
+    ["dotnet test Curius.slnx", false],
     // Ineligible: bare build, standalone or mismatched --no-build, CUDA, unfiltered GpuMath/Benchmarks, `|` filter
-    [`dotnet build ${genTests}/Kassyi.GSharp.Compiler.Generators.Tests.csproj`, false],
-    [`dotnet test --no-build ${genTests}/Kassyi.GSharp.Compiler.Generators.Tests.csproj`, false],
+    [`dotnet build ${genTests}/Kassyi.Curius.Compiler.Generators.Tests.csproj`, false],
+    [`dotnet test --no-build ${genTests}/Kassyi.Curius.Compiler.Generators.Tests.csproj`, false],
     [`dotnet build ${genTests} -c Release && dotnet test --no-build ${genTests}`, false],
     [`dotnet build ${genTests} && dotnet test --no-build ${genTests} -c Release`, false],
     [`dotnet build ${cpuTests} && dotnet test --no-build ${genTests}`, false],
@@ -295,19 +295,19 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     // -p that moves the output: the freshness check and the test list would read the default folders
     [`dotnet test ${collectEnvTests} -p:UseArtifactsOutput=true`, false],
     [`dotnet test ${collectEnvTests} '-p:A=1;OutDir=out/'`, false],
-    [`dotnet test ${collectEnvTests} --property GSharpOutputVariant=x`, false],
+    [`dotnet test ${collectEnvTests} --property CuriusOutputVariant=x`, false],
     [`dotnet test ${collectEnvTests} -p:Foo=1`, true],
     [`dotnet build ${cpuTests} && dotnet test ${collectEnvTests}`, false],
     [`dotnet build ${gpuMathTests} && dotnet test ${collectEnvTests}`, false],
-    [`dotnet build tests/Compiler/Kassyi.GSharp.Tests.Cuda && dotnet test ${collectEnvTests}`, false],
-    [`dotnet build Henicos.slnx && dotnet test ${collectEnvTests}`, false],
-    ["dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda/Kassyi.GSharp.Tests.Cuda.csproj", false],
-    [`dotnet test ${gpuMathTests}/Kassyi.GSharp.Stdlib.GpuMath.Tests.csproj`, false],
+    [`dotnet build tests/Compiler/Kassyi.Curius.Tests.Cuda && dotnet test ${collectEnvTests}`, false],
+    [`dotnet build Curius.slnx && dotnet test ${collectEnvTests}`, false],
+    ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda/Kassyi.Curius.Tests.Cuda.csproj", false],
+    [`dotnet test ${gpuMathTests}/Kassyi.Curius.Stdlib.GpuMath.Tests.csproj`, false],
     [`dotnet test ${gpuMathTests} --filter 'Category!=GpuExecution|Category=GpuExecution'`, false],
-    [`dotnet test ${benchTests}/Henicos.Benchmarks.Tests.csproj`, false],
+    [`dotnet test ${benchTests}/Kassyi.Curius.Benchmarks.Tests.csproj`, false],
     [`dotnet test ${benchTests} --filter 'Category!=GpuExecution|Category=GpuExecution'`, false],
     [`dotnet test ${cpuTests} --filter 'FullyQualifiedName~WindowsJobObjectTests'`, false],
-    ["dotnet test tests/Compiler/Kassyi.GSharp.Tests.Integration/Kassyi.GSharp.Tests.Integration.csproj", false],
+    ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Integration/Kassyi.Curius.Tests.Integration.csproj", false],
     ["just test", false],
   ];
   for (const [cmd, expected] of cases) {
@@ -315,7 +315,7 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
   }
   assert.strictEqual(
     Boolean(
-      host.classify("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu", { name: "gpu", forcedExclusive: false }, ctx)
+      host.classify("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu", { name: "gpu", forcedExclusive: false }, ctx)
         .offloadable,
     ),
     false,
@@ -323,19 +323,19 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
 
   // Marked-local projects, CUDA builds, and whole-solution runs provide 1-line localReason
   for (const [cmd, expectedToken] of [
-    [`dotnet test ${cpuTests}`, "GSharpRemoteOffload=local"],
-    [`dotnet test ${gpuMathTests} --filter 'Category!=GpuExecution'`, "Kassyi.GSharp.Stdlib.GpuMath.Tests"],
-    ["dotnet test tests/Compiler/Kassyi.GSharp.Tests.Integration", "Kassyi.GSharp.Tests.Integration"],
-    ["just test-differential-cpu", "Kassyi.GSharp.Tests.Cpu"],
+    [`dotnet test ${cpuTests}`, "CuriusRemoteOffload=local"],
+    [`dotnet test ${gpuMathTests} --filter 'Category!=GpuExecution'`, "Kassyi.Curius.Stdlib.GpuMath.Tests"],
+    ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Integration", "Kassyi.Curius.Tests.Integration"],
+    ["just test-differential-cpu", "Kassyi.Curius.Tests.Cpu"],
     ["dotnet test", "whole-solution"],
-    ["dotnet test Henicos.slnx", "Henicos.slnx"],
-    [`dotnet build ${cpuTests} && dotnet test ${collectEnvTests}`, "GSharpRemoteOffload=local"],
-    [`dotnet build ${gpuMathTests} && dotnet test ${collectEnvTests}`, "Kassyi.GSharp.Stdlib.GpuMath.Tests"],
+    ["dotnet test Curius.slnx", "Curius.slnx"],
+    [`dotnet build ${cpuTests} && dotnet test ${collectEnvTests}`, "CuriusRemoteOffload=local"],
+    [`dotnet build ${gpuMathTests} && dotnet test ${collectEnvTests}`, "Kassyi.Curius.Stdlib.GpuMath.Tests"],
     [
-      `dotnet build tests/Compiler/Kassyi.GSharp.Tests.Cuda && dotnet test ${collectEnvTests}`,
-      "Kassyi.GSharp.Tests.Cuda",
+      `dotnet build tests/Compiler/Kassyi.Curius.Tests.Cuda && dotnet test ${collectEnvTests}`,
+      "Kassyi.Curius.Tests.Cuda",
     ],
-    [`dotnet build Henicos.slnx && dotnet test ${collectEnvTests}`, "Henicos.slnx"],
+    [`dotnet build Curius.slnx && dotnet test ${collectEnvTests}`, "Curius.slnx"],
   ] as const) {
     const cls = host.classify(cmd, null, ctx);
     assert.strictEqual(cls.offloadable, false);
@@ -343,19 +343,19 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     assert.ok(cls.localReason !== undefined && !/[\r\n]/.test(cls.localReason));
   }
 
-  // Full repo plugin stack contributes Henicos + dotnet + just remote offload rules
+  // Full repo plugin stack contributes Curius + dotnet + just remote offload rules
   const rules = host.remoteOffload(ctx);
-  assert.strictEqual(rules.defaultEnv.GSHARP_TEST_NO_CUDA, "1");
+  assert.strictEqual(rules.defaultEnv.CURIUS_TEST_NO_CUDA, "1");
   assert.strictEqual(rules.defaultEnv.DiffEngine_Disabled, "true");
   assert.ok(rules.allowedPrograms.has("dotnet"));
   assert.ok(rules.allowedPrograms.has("just"));
   const syncRules = { excludePrefixes: rules.syncExcludePrefixes, excludeFindNames: rules.syncExcludeFindNames };
   assert.strictEqual(
-    isExcludedSyncPath("src/Compiler/Kassyi.GSharp.Compiler/StackLinqEmbedded/Linq.cs", syncRules),
+    isExcludedSyncPath("src/Compiler/Kassyi.Curius.Compiler/StackLinqEmbedded/Linq.cs", syncRules),
     true,
   );
   const prune = buildRemoteFindPruneExpr(syncRules);
-  assert.ok(prune.includes("-path './src/Compiler/Kassyi.GSharp.Compiler/StackLinqEmbedded'"));
+  assert.ok(prune.includes("-path './src/Compiler/Kassyi.Curius.Compiler/StackLinqEmbedded'"));
   assert.ok(prune.includes("! -iname '*.received.*'"));
   assert.ok(prune.includes("! -iname '*.user'"));
   assert.ok(prune.includes("! -iname '*.log'"));
@@ -370,15 +370,15 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     env: {},
     remoteRules: rules,
   });
-  assert.ok(plan !== null, "Henicos + just + dotnet plugins translate just test-sanitized");
-  assert.strictEqual(plan.env.GSHARP_TEST_NO_CUDA, "1");
+  assert.ok(plan !== null, "Curius + just + dotnet plugins translate just test-sanitized");
+  assert.strictEqual(plan.env.CURIUS_TEST_NO_CUDA, "1");
   assert.strictEqual(plan.env.DiffEngine_Disabled, "true");
   assert.strictEqual(plan.env.MSBUILDCORELIMIT, "4");
 
   const remote6g = {
     name: "ubuntu",
     host: "jobrunner@worker.example",
-    workspace: "~/henicos",
+    workspace: "~/curius",
     slots: 1,
     cpus: 4,
     memoryMb: 6144,
@@ -468,7 +468,7 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     "compound explicit lightweight + implicit heavy step must take max(64, 2880) = 2880 MB",
   );
   assert.strictEqual(
-    host.classify("dotnet build src/Compiler/Kassyi.GSharp.Compiler && just test-sanitized", null, ctx).memoryMb,
+    host.classify("dotnet build src/Compiler/Kassyi.Curius.Compiler && just test-sanitized", null, ctx).memoryMb,
     2880,
     "build step before implicit single-project test must not fall back to whole-solution sum",
   );
@@ -482,7 +482,7 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
   }
 
   // Regression: Data-vs-Command — paths, filters, and redirections naming `long-checks` must never be refused.
-  const benchProj = "src/Apps/Henicos.Benchmarks";
+  const benchProj = "src/Apps/Kassyi.Curius.Benchmarks";
   for (const allowed of [
     `dotnet run --project ${benchProj} -c Release -- generator-bench --artifacts tmp/long-checks/run/bench`,
     `dotnet run --project ${benchProj} -c Release -- bench-compare tmp/long-checks/a tmp/long-checks/b`,
@@ -501,7 +501,7 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
   }
 }
 
-export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost, repoRoot: string): void {
+export function checkCuriusEnvAllowlist(assert: AssertModule, host: PluginHost, repoRoot: string): void {
   const ctx: BaseClientContext = {
     cwd: repoRoot,
     worktree: repoRoot,
@@ -516,16 +516,16 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
     "TEST_SEED",
     "CI",
     "DiffEngine_Disabled",
-    "GSHARP_TEST_NO_CUDA",
-    "GSHARP_TEST_NO_CPU",
-    "GSHARP_TEST_VERBOSE",
-    "GSHARP_TEST_MEMORY_BUDGET_MB",
-    "GSHARP_TEST_MEMORY_DUMP",
-    "GSHARP_TEST_MEMORY_DUMP_AT_END",
-    "GSHARP_TEST_BUILD_TIMEOUT_SECONDS",
-    "GSHARP_MEMORY_FIXTURE_MB",
-    "GSharpNativeSanitizers",
-    "GSharpTestHeapHardLimit",
+    "CURIUS_TEST_NO_CUDA",
+    "CURIUS_TEST_NO_CPU",
+    "CURIUS_TEST_VERBOSE",
+    "CURIUS_TEST_MEMORY_BUDGET_MB",
+    "CURIUS_TEST_MEMORY_DUMP",
+    "CURIUS_TEST_MEMORY_DUMP_AT_END",
+    "CURIUS_TEST_BUILD_TIMEOUT_SECONDS",
+    "CURIUS_MEMORY_FIXTURE_MB",
+    "CuriusNativeSanitizers",
+    "CuriusTestHeapHardLimit",
     "VSTEST_CONNECTION_TIMEOUT",
     "DOTNET_CLI_UI_LANGUAGE",
     "DOTNET_NOLOGO",
@@ -536,17 +536,17 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
   }
 
   for (const localOnly of [
-    "GSHARP_TEST_MEMORY_REPORT",
-    "GSHARP_TEST_BUILD_LOG_DIR",
-    "GSHARP_CUDA_INCLUDE_DIR",
-    "GSHARP_SIGNING_KEY",
+    "CURIUS_TEST_MEMORY_REPORT",
+    "CURIUS_TEST_BUILD_LOG_DIR",
+    "CURIUS_CUDA_INCLUDE_DIR",
+    "CURIUS_SIGNING_KEY",
     "GH_TOKEN",
-    "GSHARP_CUDA_TRAP_TESTS",
-    "GSHARP_CUDA_TRAP_PAUSE_MS",
-    "GSHARP_DIFF_FULL_CUDA_TRAPS",
-    "GSHARP_DIFF_CUDA_TRAP_TARGET",
-    "GSHARP_DIFF_CUDA_TRAP_RESULT_FILE",
-    "GSHARP_TEST_ISOLATED_METHOD",
+    "CURIUS_CUDA_TRAP_TESTS",
+    "CURIUS_CUDA_TRAP_PAUSE_MS",
+    "CURIUS_DIFF_FULL_CUDA_TRAPS",
+    "CURIUS_DIFF_CUDA_TRAP_TARGET",
+    "CURIUS_DIFF_CUDA_TRAP_RESULT_FILE",
+    "CURIUS_TEST_ISOLATED_METHOD",
     "FUZZ_DIFF_LAUNCHER_PIDS",
     "CUDA_VISIBLE_DEVICES",
     "CXX",
@@ -574,13 +574,13 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
     "DOTNET_ROOT",
     "MSBUILDDISABLENODEREUSE",
     "PATH",
-    "GSHARP_JOB_QUEUE_STATE_DIR",
+    "CURIUS_JOB_QUEUE_STATE_DIR",
   ]) {
     assert.strictEqual(rules.allowedEnv.has(excluded), false, `${excluded} must not be in allowedEnv`);
     assert.strictEqual(rules.localOnlyEnv.has(excluded), false, `${excluded} must not be in localOnlyEnv`);
   }
 
-  const testCmd = "dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu";
+  const testCmd = "dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu";
   const fwdPlan = translateForRemote(testCmd, {
     cwd: repoRoot,
     worktree: repoRoot,
@@ -591,8 +591,8 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
     env: {
       TEST_SEED: "42",
       CI: "true",
-      GSharpNativeSanitizers: "address,undefined",
-      GSHARP_TEST_VERBOSE: "1",
+      CuriusNativeSanitizers: "address,undefined",
+      CURIUS_TEST_VERBOSE: "1",
       MSBUILDDISABLENODEREUSE: "1",
     },
     remoteRules: rules,
@@ -600,11 +600,11 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
   assert.ok(fwdPlan !== null);
   assert.strictEqual(fwdPlan.env.TEST_SEED, "42");
   assert.strictEqual(fwdPlan.env.CI, "true");
-  assert.strictEqual(fwdPlan.env.GSharpNativeSanitizers, "address,undefined");
-  assert.strictEqual(fwdPlan.env.GSHARP_TEST_VERBOSE, "1");
+  assert.strictEqual(fwdPlan.env.CuriusNativeSanitizers, "address,undefined");
+  assert.strictEqual(fwdPlan.env.CURIUS_TEST_VERBOSE, "1");
   assert.strictEqual(fwdPlan.env.MSBUILDDISABLENODEREUSE, undefined);
   assert.strictEqual(fwdPlan.env.DiffEngine_Disabled, "true");
-  assert.strictEqual(fwdPlan.env.GSHARP_TEST_NO_CUDA, "1");
+  assert.strictEqual(fwdPlan.env.CURIUS_TEST_NO_CUDA, "1");
 
   const defaultKeepPlan = translateForRemote(testCmd, {
     cwd: repoRoot,
@@ -613,17 +613,17 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
     places: {},
     cpus: 4,
     keepBuildServersWarm: true,
-    env: { DiffEngine_Disabled: "false", GSHARP_TEST_NO_CUDA: "0" },
+    env: { DiffEngine_Disabled: "false", CURIUS_TEST_NO_CUDA: "0" },
     remoteRules: rules,
   });
   assert.ok(defaultKeepPlan !== null);
   assert.strictEqual(defaultKeepPlan.env.DiffEngine_Disabled, "true");
-  assert.strictEqual(defaultKeepPlan.env.GSHARP_TEST_NO_CUDA, "1");
+  assert.strictEqual(defaultKeepPlan.env.CURIUS_TEST_NO_CUDA, "1");
 
   const remote6g = {
     name: "ubuntu",
     host: "jobrunner@worker.example",
-    workspace: "~/henicos",
+    workspace: "~/curius",
     slots: 1,
     cpus: 4,
     memoryMb: 6144,
@@ -651,8 +651,8 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
       DOTNET_ROOT: "C:\\Program Files\\dotnet",
       MSBUILDDISABLENODEREUSE: "1",
       PATH: "C:\\Windows\\System32",
-      GSHARP_JOB_QUEUE_STATE_DIR: "C:\\tmp\\state",
-      GSHARP_JOB_QUEUE_REMOTE_WARM_SERVERS: "0",
+      CURIUS_JOB_QUEUE_STATE_DIR: "C:\\tmp\\state",
+      CURIUS_JOB_QUEUE_REMOTE_WARM_SERVERS: "0",
       CI: "true",
     },
   });
@@ -660,14 +660,14 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
 
   // Local-only vars and path-valued allowlisted vars fall back locally (and refuse --remote)
   for (const [envObj, expectedVar] of [
-    [{ GSHARP_SIGNING_KEY: "k" }, "GSHARP_SIGNING_KEY"],
-    [{ GSHARP_TEST_MEMORY_REPORT: "tmp/mem" }, "GSHARP_TEST_MEMORY_REPORT"],
-    [{ GSHARP_TEST_BUILD_LOG_DIR: "tmp/logs" }, "GSHARP_TEST_BUILD_LOG_DIR"],
+    [{ CURIUS_SIGNING_KEY: "k" }, "CURIUS_SIGNING_KEY"],
+    [{ CURIUS_TEST_MEMORY_REPORT: "tmp/mem" }, "CURIUS_TEST_MEMORY_REPORT"],
+    [{ CURIUS_TEST_BUILD_LOG_DIR: "tmp/logs" }, "CURIUS_TEST_BUILD_LOG_DIR"],
     [{ CXX: "clang++-18" }, "CXX"],
-    [{ GSHARP_CUDA_TRAP_TESTS: "1" }, "GSHARP_CUDA_TRAP_TESTS"],
+    [{ CURIUS_CUDA_TRAP_TESTS: "1" }, "CURIUS_CUDA_TRAP_TESTS"],
     [{ MSBUILDCORELIMIT: "8" }, "MSBUILDCORELIMIT"],
     [{ TEST_SEED: "C:\\out" }, "TEST_SEED"],
-    [{ GSharpNativeSanitizers: "/tmp/a.so" }, "GSharpNativeSanitizers"],
+    [{ CuriusNativeSanitizers: "/tmp/a.so" }, "CuriusNativeSanitizers"],
   ] as const) {
     const localPref = resolveOffloadPreference({
       options: { ...baseRunOptions(testCmd), remotes: [remote6g] },
@@ -708,8 +708,8 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
   // platform, the allowlist wins over a prefix, and the ignore lists neither forward nor force local.
   for (const platform of ["win32", "linux"] as const) {
     for (const name of [
-      "GSharpSkipCpuCompilation",
-      "gsharpskipcpucompilation",
+      "CuriusSkipCpuCompilation",
+      "curiusskipcpucompilation",
       "DOTNET_gcServer",
       "COMPlus_TieredCompilation",
       "VSTEST_HOST_DEBUG",
@@ -723,16 +723,16 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
       "MSBUILDDISABLENODEREUSE",
       "DOTNET_SKIP_FIRST_TIME_EXPERIENCE",
       "DOTNET_ROOT",
-      "GSHARP_JOB_QUEUE_OFFLOAD",
-      "GSHARP_GPU_HOLD_WATCH",
-      "GSHARP_GPU_TEST_SEAT",
-      "gsharp_job_queue_state_dir",
+      "CURIUS_JOB_QUEUE_OFFLOAD",
+      "CURIUS_GPU_HOLD_WATCH",
+      "CURIUS_GPU_TEST_SEAT",
+      "curius_job_queue_state_dir",
     ]) {
       const res = resolveCallerEnv({ [name]: "1" }, rules, platform);
       assert.ok(res.ok && Object.keys(res.forwarded).length === 0, `${platform}: ${name} is ignored`);
     }
-    const sanitizers = resolveCallerEnv({ GSharpNativeSanitizers: "address" }, rules, platform);
-    assert.ok(sanitizers.ok && sanitizers.forwarded.GSharpNativeSanitizers === "address", `${platform}: allowlist`);
+    const sanitizers = resolveCallerEnv({ CuriusNativeSanitizers: "address" }, rules, platform);
+    assert.ok(sanitizers.ok && sanitizers.forwarded.CuriusNativeSanitizers === "address", `${platform}: allowlist`);
   }
   for (const [name, platform] of [
     ["Configuration", "win32"],
@@ -746,7 +746,7 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
 
   // Assignments written in the command go through the same policy: local-only names and path values keep the job
   // local, other names pass as written, and win32 respells an allowlisted or default name canonically.
-  const proj = "tests/Shared/Kassyi.GSharp.Tests.Infrastructure.Tests/Kassyi.GSharp.Tests.Infrastructure.Tests.csproj";
+  const proj = "tests/Shared/Kassyi.Curius.Tests.Infrastructure.Tests/Kassyi.Curius.Tests.Infrastructure.Tests.csproj";
   const plan = (command: string, shell: "pwsh" | "bash", env: Record<string, string> = {}) =>
     translateForRemote(command, {
       cwd: repoRoot,
@@ -761,13 +761,13 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
     });
   assert.ok(plan(`dotnet test ${proj}`, "bash") !== null, "the plain command offloads");
   for (const command of [
-    `GSHARP_TEST_BUILD_LOG_DIR=C:/logs dotnet test ${proj}`,
+    `CURIUS_TEST_BUILD_LOG_DIR=C:/logs dotnet test ${proj}`,
     `LD_PRELOAD=/x.so dotnet test ${proj}`,
-    `GSHARP_CUDA_TRAP_TESTS=1 dotnet test ${proj}`,
-    `dotnet test ${proj} -e GSHARP_TEST_BUILD_LOG_DIR=C:/logs`,
-    `dotnet test ${proj} --environment GSHARP_CUDA_TRAP_TESTS=1`,
+    `CURIUS_CUDA_TRAP_TESTS=1 dotnet test ${proj}`,
+    `dotnet test ${proj} -e CURIUS_TEST_BUILD_LOG_DIR=C:/logs`,
+    `dotnet test ${proj} --environment CURIUS_CUDA_TRAP_TESTS=1`,
     `dotnet test ${proj} --environment=DOTNET_gcServer=1`,
-    `GSharpSkipCpuCompilation=true dotnet test ${proj}`,
+    `CuriusSkipCpuCompilation=true dotnet test ${proj}`,
     `TEST_SEED=C:/seed dotnet test ${proj}`,
     `MY_TOOL_DIR=/opt/tool dotnet test ${proj}`,
   ]) {
@@ -785,37 +785,37 @@ export function checkHenicosEnvAllowlist(assert: AssertModule, host: PluginHost,
   assert.ok(seedPlan !== null);
   assert.deepStrictEqual(keysLike(seedPlan.env, "TEST_SEED"), ["TEST_SEED"]);
   assert.strictEqual(seedPlan.env.TEST_SEED, "2");
-  const noCudaPlan = plan(`$env:gsharp_test_no_cuda='1'; dotnet test ${proj}`, "pwsh");
+  const noCudaPlan = plan(`$env:curius_test_no_cuda='1'; dotnet test ${proj}`, "pwsh");
   assert.ok(noCudaPlan !== null);
-  assert.deepStrictEqual(keysLike(noCudaPlan.env, "GSHARP_TEST_NO_CUDA"), ["GSHARP_TEST_NO_CUDA"]);
-  assert.strictEqual(noCudaPlan.env.GSHARP_TEST_NO_CUDA, "1");
+  assert.deepStrictEqual(keysLike(noCudaPlan.env, "CURIUS_TEST_NO_CUDA"), ["CURIUS_TEST_NO_CUDA"]);
+  assert.strictEqual(noCudaPlan.env.CURIUS_TEST_NO_CUDA, "1");
 }
 /**
- * Checks for `<GSharpRemoteOffload>local</GSharpRemoteOffload>` parsing, VSTest filter parenthesization,
+ * Checks for `<CuriusRemoteOffload>local</CuriusRemoteOffload>` parsing, VSTest filter parenthesization,
  * `--local` list-job args, `test-sanitized` Option A gating, and fail-closed `--list-tests` `&Platform=Windows` probing.
  */
-export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: string): Promise<void> {
+export async function checkCuriusOffloadProbe(assert: AssertModule, repoRoot: string): Promise<void> {
   // 1. remoteOffloadOf strips XML comments, ignores whitespace/case, returns null when absent
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-remote-offload-"));
   try {
     const localCsproj = path.join(tempDir, "Local.csproj");
     fs.writeFileSync(
       localCsproj,
-      "<Project><PropertyGroup><GSharpTargetDialect>Cpu</GSharpTargetDialect><GSharpRemoteOffload> LOCAL </GSharpRemoteOffload></PropertyGroup></Project>",
+      "<Project><PropertyGroup><CuriusTargetDialect>Cpu</CuriusTargetDialect><CuriusRemoteOffload> LOCAL </CuriusRemoteOffload></PropertyGroup></Project>",
     );
     assert.strictEqual(remoteOffloadOf(localCsproj), "local");
 
     const commentedCsproj = path.join(tempDir, "Commented.csproj");
     fs.writeFileSync(
       commentedCsproj,
-      "<Project><PropertyGroup><!-- <GSharpRemoteOffload>local</GSharpRemoteOffload> --></PropertyGroup></Project>",
+      "<Project><PropertyGroup><!-- <CuriusRemoteOffload>local</CuriusRemoteOffload> --></PropertyGroup></Project>",
     );
     assert.strictEqual(remoteOffloadOf(commentedCsproj), null, "XML comments must be ignored");
     // A comment rebuilt from the pieces of a removed one is removed too (both readers share stripXmlComments)
     const rebuiltCsproj = path.join(tempDir, "Rebuilt.csproj");
     fs.writeFileSync(
       rebuiltCsproj,
-      "<Project><!<!-- -->-- <GSharpRemoteOffload>local</GSharpRemoteOffload><GSharpTargetDialect>Cuda</GSharpTargetDialect> --></Project>",
+      "<Project><!<!-- -->-- <CuriusRemoteOffload>local</CuriusRemoteOffload><CuriusTargetDialect>Cuda</CuriusTargetDialect> --></Project>",
     );
     assert.strictEqual(remoteOffloadOf(rebuiltCsproj), null, "rebuilt comment hides the marker");
     assert.strictEqual(dialectOf(rebuiltCsproj), null, "rebuilt comment hides the dialect");
@@ -827,18 +827,18 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
 
   // Real repository marked-local .csproj check
   assert.strictEqual(
-    remoteOffloadOf(path.join(repoRoot, "tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj")),
+    remoteOffloadOf(path.join(repoRoot, "tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj")),
     "local",
   );
   assert.strictEqual(
     remoteOffloadOf(
-      path.join(repoRoot, "tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests/Kassyi.GSharp.Stdlib.GpuMath.Tests.csproj"),
+      path.join(repoRoot, "tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests/Kassyi.Curius.Stdlib.GpuMath.Tests.csproj"),
     ),
     "local",
   );
   assert.strictEqual(
     remoteOffloadOf(
-      path.join(repoRoot, "tests/Compiler/Kassyi.GSharp.Tests.Integration/Kassyi.GSharp.Tests.Integration.csproj"),
+      path.join(repoRoot, "tests/Compiler/Kassyi.Curius.Tests.Integration/Kassyi.Curius.Tests.Integration.csproj"),
     ),
     "local",
   );
@@ -846,7 +846,7 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
     remoteOffloadOf(
       path.join(
         repoRoot,
-        "tests/Compiler/Kassyi.GSharp.Compiler.Generators.Tests/Kassyi.GSharp.Compiler.Generators.Tests.csproj",
+        "tests/Compiler/Kassyi.Curius.Compiler.Generators.Tests/Kassyi.Curius.Compiler.Generators.Tests.csproj",
       ),
     ),
     null,
@@ -906,7 +906,7 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
     "missing Test run for line must fail closed",
   );
 
-  // 4. checkHenicosOffload with fake OffloadListRunner
+  // 4. checkCuriusOffload with fake OffloadListRunner
   const ctx: ClientContext = {
     cwd: repoRoot,
     worktree: repoRoot,
@@ -931,7 +931,7 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
   // Option A: just test-sanitized
   assert.strictEqual(
     (
-      await checkHenicosOffload(
+      await checkCuriusOffload(
         "just test-sanitized",
         { remoteForced: false, places: {} },
         ctx,
@@ -942,12 +942,12 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
     "local",
   );
   assert.deepStrictEqual(
-    await checkHenicosOffload("just test-sanitized", { remoteForced: true, places: {} }, ctx, fakeRunner, listSources),
+    await checkCuriusOffload("just test-sanitized", { remoteForced: true, places: {} }, ctx, fakeRunner, listSources),
     { offload: "allow" },
   );
   assert.strictEqual(
     (
-      await checkHenicosOffload(
+      await checkCuriusOffload(
         "just test-sanitized --filter FullyQualifiedName~Msvc",
         { remoteForced: true, places: {} },
         ctx,
@@ -960,8 +960,8 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
   assert.strictEqual(calls.length, 0, "just test-sanitized must not run dotnet --list-tests");
 
   // Eligible non-local dotnet test with A|B filter forwards -c Release, omits -v n, parenthesizes (A|B)&Platform=Windows
-  const genProj = "tests/Compiler/Kassyi.GSharp.Compiler.Generators.Tests";
-  const allowRes = await checkHenicosOffload(
+  const genProj = "tests/Compiler/Kassyi.Curius.Compiler.Generators.Tests";
+  const allowRes = await checkCuriusOffload(
     `dotnet test ${genProj} -c Release -v n --filter "Name~A|Name~B"`,
     { remoteForced: false, places: {} },
     ctx,
@@ -981,7 +981,7 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
       "Test run for tests/X/bin/Debug/net10.0/X.dll (.NETCoreApp,Version=v10.0)\n" +
       "The following Tests are available:\n    N.WinTests.OnlyOnWindows\n",
   };
-  const winMatch = await checkHenicosOffload(
+  const winMatch = await checkCuriusOffload(
     `dotnet test ${genProj}`,
     { remoteForced: false, places: {} },
     ctx,
@@ -993,7 +993,7 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
 
   // Runner rejection fails closed
   nextResult = new Error("spawn failed");
-  const errRes = await checkHenicosOffload(
+  const errRes = await checkCuriusOffload(
     `dotnet test ${genProj}`,
     { remoteForced: false, places: {} },
     ctx,
@@ -1012,7 +1012,7 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
     `dotnet test ${genProj} -p:VSTestTestCaseFilter=Name~A`,
     `dotnet test ${genProj} -- RunConfiguration.TestCaseFilter=Name~A`,
   ]) {
-    const res = await checkHenicosOffload(badCmd, { remoteForced: false, places: {} }, ctx, fakeRunner, listSources);
+    const res = await checkCuriusOffload(badCmd, { remoteForced: false, places: {} }, ctx, fakeRunner, listSources);
     assert.strictEqual(res.offload, "local", `unreadable filter must stay local: ${badCmd}`);
   }
   assert.strictEqual(
@@ -1034,7 +1034,7 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
           },
     );
   };
-  const compoundRes = await checkHenicosOffload(
+  const compoundRes = await checkCuriusOffload(
     `dotnet test ${genProj} && dotnet test tests/ZeroAlloc/Kassyi.ZeroAlloc.Linq.Tests`,
     { remoteForced: false, places: {} },
     ctx,
@@ -1045,20 +1045,20 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
   assert.strictEqual(stepIdx, 2);
 
   // Compound build+test: local/CUDA/solution build fails closed without invoking --list-tests; pure managed build allows
-  const collectProj = "tests/Tools/Kassyi.GSharp.Tools.CollectEnv.Tests";
-  const infraProj = "tests/Shared/Kassyi.GSharp.Tests.Infrastructure";
+  const collectProj = "tests/Tools/Kassyi.Curius.Tools.CollectEnv.Tests";
+  const infraProj = "tests/Shared/Kassyi.Curius.Tests.Infrastructure";
   let buildProbeCalls = 0;
   const buildProbeRunner: OffloadListRunner = () => {
     buildProbeCalls++;
     return Promise.resolve(noMatch);
   };
   for (const blockedBuildCmd of [
-    `dotnet build tests/Compiler/Kassyi.GSharp.Tests.Cpu && dotnet test ${collectProj}`,
-    `dotnet build tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests && dotnet test ${collectProj}`,
-    `dotnet build tests/Compiler/Kassyi.GSharp.Tests.Cuda && dotnet test ${collectProj}`,
-    `dotnet build Henicos.slnx && dotnet test ${collectProj}`,
+    `dotnet build tests/Compiler/Kassyi.Curius.Tests.Cpu && dotnet test ${collectProj}`,
+    `dotnet build tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests && dotnet test ${collectProj}`,
+    `dotnet build tests/Compiler/Kassyi.Curius.Tests.Cuda && dotnet test ${collectProj}`,
+    `dotnet build Curius.slnx && dotnet test ${collectProj}`,
   ]) {
-    const res = await checkHenicosOffload(
+    const res = await checkCuriusOffload(
       blockedBuildCmd,
       { remoteForced: false, places: {} },
       ctx,
@@ -1069,7 +1069,7 @@ export async function checkHenicosOffloadProbe(assert: AssertModule, repoRoot: s
     assert.ok(res.reason !== undefined && res.reason !== "" && !/[\r\n]/.test(res.reason));
   }
   assert.strictEqual(buildProbeCalls, 0, "blocked compound build must fail closed without spawning --list-tests");
-  const allowedCompoundBuild = await checkHenicosOffload(
+  const allowedCompoundBuild = await checkCuriusOffload(
     `dotnet build ${infraProj} && dotnet test ${collectProj}`,
     { remoteForced: false, places: {} },
     ctx,

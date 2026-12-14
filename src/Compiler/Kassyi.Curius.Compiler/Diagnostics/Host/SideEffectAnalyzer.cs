@@ -1,12 +1,12 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class SideEffectAnalyzer : DiagnosticAnalyzer
 {
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(
-            GSharpDiagnostics.PropertyGetterSideEffect,
-            GSharpDiagnostics.CastOperatorSideEffect
+            CuriusDiagnostics.PropertyGetterSideEffect,
+            CuriusDiagnostics.CastOperatorSideEffect
         );
 
     public override void Initialize(AnalysisContext context)
@@ -24,7 +24,7 @@ public class SideEffectAnalyzer : DiagnosticAnalyzer
         if (property.ExpressionBody != null)
         {
             CheckForAllocationInExpression(context, property.ExpressionBody.Expression,
-                GSharpDiagnostics.PropertyGetterSideEffect);
+                CuriusDiagnostics.PropertyGetterSideEffect);
         }
         else if (property.AccessorList != null)
         {
@@ -40,11 +40,11 @@ public class SideEffectAnalyzer : DiagnosticAnalyzer
             if (getter.ExpressionBody != null)
             {
                 CheckForAllocationInExpression(context, getter.ExpressionBody.Expression,
-                    GSharpDiagnostics.PropertyGetterSideEffect);
+                    CuriusDiagnostics.PropertyGetterSideEffect);
             }
             else if (getter.Body != null)
             {
-                CheckForAllocationInBlock(context, getter.Body, GSharpDiagnostics.PropertyGetterSideEffect);
+                CheckForAllocationInBlock(context, getter.Body, CuriusDiagnostics.PropertyGetterSideEffect);
             }
         }
     }
@@ -55,11 +55,11 @@ public class SideEffectAnalyzer : DiagnosticAnalyzer
         if (operatorDecl.ExpressionBody != null)
         {
             CheckForAllocationInExpression(context, operatorDecl.ExpressionBody.Expression,
-                GSharpDiagnostics.CastOperatorSideEffect);
+                CuriusDiagnostics.CastOperatorSideEffect);
         }
         else if (operatorDecl.Body != null)
         {
-            CheckForAllocationInBlock(context, operatorDecl.Body, GSharpDiagnostics.CastOperatorSideEffect);
+            CheckForAllocationInBlock(context, operatorDecl.Body, CuriusDiagnostics.CastOperatorSideEffect);
         }
     }
 

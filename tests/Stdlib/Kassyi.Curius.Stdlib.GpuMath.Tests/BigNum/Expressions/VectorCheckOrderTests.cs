@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Properties of the length checks of the vector nodes, recorded with leaves that log when they are evaluated:
 // - a node whose inputs have different lengths throws ArgumentException before any input is evaluated (the float
@@ -19,14 +19,14 @@ public sealed class VectorCheckOrderTests : IDisposable
     public VectorCheckOrderTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;
 
     public void Dispose() => _testWorkspace.Dispose();
 
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/FloatVectorCompareExpressions.cs
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/FloatVectorCompareExpressions.cs
     // FloatVectorCompareVectorExpression.Enter -> no check (the kernel reads the shorter input past its end)
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -40,7 +40,7 @@ public sealed class VectorCheckOrderTests : IDisposable
         Assert.Empty(_log);
     }
 
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/FloatVectorBinaryVectorExpressions.cs
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/FloatVectorBinaryVectorExpressions.cs
     // EvaluateDirect -> without `Enter(request)` (the inputs are evaluated before the lengths are compared)
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -68,7 +68,7 @@ public sealed class VectorCheckOrderTests : IDisposable
         Assert.Equal([1u, 0u, 0u], flags);
     }
 
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/VectorBinaryVectorExpressions.cs Enter ->
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/VectorBinaryVectorExpressions.cs Enter ->
     // without VectorShape.ThrowIfLengthsDiffer (the division runs over the shorter input)
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -126,7 +126,7 @@ public sealed class VectorCheckOrderTests : IDisposable
     // Every integer Zip rejects inputs of different lengths, in both orders: a shorter left side no longer computes
     // over the first elements of the right side, and a longer one no longer slices the right leaf past its end.
     // System.Linq's Zip would truncate to the shorter input; GpuMath throws, as its float Zips do.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/VectorBinaryVectorExpressions.cs Enter ->
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/VectorBinaryVectorExpressions.cs Enter ->
     // without VectorShape.ThrowIfLengthsDiffer (ZipAdd 4/6: 4 elements, no exception; ZipAdd 6/4:
     // ArgumentOutOfRangeException from the right leaf)
     [Theory]

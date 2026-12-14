@@ -1,11 +1,11 @@
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir.Building;
+namespace Kassyi.Curius.Compiler.Ir.Building;
 
 /// <summary>
 /// Builds the statements that have nodes (blocks, local declarations, expression statements, <see langword="return"/>,
@@ -53,7 +53,7 @@ internal static class IrStatementBuilder
         switch (statement)
         {
             case IBlockOperation { Syntax.Parent: CheckedStatementSyntax checkedStatement } checkedBlock:
-                // [WHY] The analyzer reports checked and unchecked statements (GSH0003), so they stay to the
+                // [WHY] The analyzer reports checked and unchecked statements (CURI0003), so they stay to the
                 // syntax rules.
                 // Roslyn binds the block of a checked statement, so the statement is the block's parent
                 statements.Add(new IrOpaqueStatement(checkedStatement, checkedBlock, IrOpaqueReason.UnsupportedShape,

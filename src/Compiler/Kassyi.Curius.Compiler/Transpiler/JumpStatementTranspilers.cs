@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Transpiles the jump statements (break, continue, goto) and labels to CUDA C++.</summary>
 internal static class JumpStatementTranspilers
@@ -84,7 +84,7 @@ internal static class JumpStatementTranspilers
 
     private static void WriteGotoDefaultTarget(ref TranspileContext context) =>
         context.Emitter.Writer.Append(
-            $"{GSharpInternalNames.Lowering.SwitchStatePrefix}{context.Emitter.CurrentSwitchId}_state_default"
+            $"{CuriusInternalNames.Lowering.SwitchStatePrefix}{context.Emitter.CurrentSwitchId}_state_default"
         );
 
     private static void WriteGotoLabelTarget(GotoStatementSyntax node, ref TranspileContext context)
@@ -151,7 +151,7 @@ internal static class JumpStatementTranspilers
 
     // Labels a compiler pass names uniquely by itself: written as they are, without the label suffix of an inlined copy
     private static bool IsSyntheticLabel(string name) =>
-        name.StartsWith(GSharpInternalNames.Iterator.EndLabelPrefix, StringComparison.Ordinal) ||
-        name.StartsWith(GSharpInternalNames.Iterator.NextLabelPrefix, StringComparison.Ordinal) ||
-        name.StartsWith(GSharpInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal);
+        name.StartsWith(CuriusInternalNames.Iterator.EndLabelPrefix, StringComparison.Ordinal) ||
+        name.StartsWith(CuriusInternalNames.Iterator.NextLabelPrefix, StringComparison.Ordinal) ||
+        name.StartsWith(CuriusInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal);
 }

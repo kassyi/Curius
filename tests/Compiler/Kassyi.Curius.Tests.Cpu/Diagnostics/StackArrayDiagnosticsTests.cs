@@ -1,12 +1,12 @@
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.StackArrays;
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.StackArrays;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// G# keeps a local array, the stack array of a span and the storage of a <c>stackalloc</c> in a C++ array of the
-/// innermost scope around it. A use that would outlive that scope is GSH0091; an array that cannot be a stack array is
-/// GSH0003 (multidimensional, zero length), and an array created outside a declaration is GSH0001 (#623, Z4, Z5, Z8).
+/// Curius keeps a local array, the stack array of a span and the storage of a <c>stackalloc</c> in a C++ array of the
+/// innermost scope around it. A use that would outlive that scope is CURI0091; an array that cannot be a stack array is
+/// CURI0003 (multidimensional, zero length), and an array created outside a declaration is CURI0001 (#623, Z4, Z5, Z8).
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class StackArrayDiagnosticsTests
@@ -24,7 +24,7 @@ public class StackArrayDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task StackArrayThatOutlivesScope_EscapingSpan_ReportsGsh0091AtUse(string dialect)
+    public async Task StackArrayThatOutlivesScope_EscapingSpan_ReportsCuri0091AtUse(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Escapes, dialect);
 
@@ -58,7 +58,7 @@ public class StackArrayDiagnosticsTests
                 (Analyzer, 341, 13, 341, 38),
                 (Analyzer, 342, 13, 342, 39)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.StackArrayEscapes.Id));
+            diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id));
     }
 
     // The message names the storage and the use, so that the user sees which rule applies
@@ -95,7 +95,7 @@ public class StackArrayDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Escapes, "Cuda");
 
         Assert.Contains(
-            diagnostics.Ranges(GSharpDiagnostics.StackArrayEscapes.Id, messagePart),
+            diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id, messagePart),
             range => range.StartLine == line);
     }
 
@@ -104,13 +104,13 @@ public class StackArrayDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task StackArrayEscape_AssignedToRefOrOutArrayParameter_ReportsGsh0091AtAssignment(string dialect)
+    public async Task StackArrayEscape_AssignedToRefOrOutArrayParameter_ReportsCuri0091AtAssignment(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(RefArrayParameter, dialect);
 
         Assert.Equal(
             [(Analyzer, 14, 9, 14, 18), (Analyzer, 21, 9, 21, 18)],
-            diagnostics.Ranges(GSharpDiagnostics.StackArrayEscapes.Id,
+            diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id,
                 "'local' cannot be stored in a field, an element, a parameter or a ref local"));
     }
 
@@ -118,7 +118,7 @@ public class StackArrayDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task MultidimensionalArray_ArrayCreation_ReportsGsh0003AtCreation(string dialect)
+    public async Task MultidimensionalArray_ArrayCreation_ReportsCuri0003AtCreation(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Shapes, dialect);
 
@@ -127,27 +127,27 @@ public class StackArrayDiagnosticsTests
                 (Analyzer, 17, 20, 17, 33),
                 (Analyzer, 18, 21, 18, 28)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "multidimensional array"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "multidimensional array"));
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task DynamicStackAllocInArgument_NonConstantSize_ReportsGsh0003AtSize(string dialect)
+    public async Task DynamicStackAllocInArgument_NonConstantSize_ReportsCuri0003AtSize(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Shapes, dialect);
 
         Assert.Equal(
             [(Analyzer, 45, 43, 45, 44)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'dynamic array size'"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'dynamic array size'"));
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.Boundary)]
-    public async Task ZeroLengthArray_ArrayCreation_ReportsGsh0003AtCreation(string dialect)
+    public async Task ZeroLengthArray_ArrayCreation_ReportsCuri0003AtCreation(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Shapes, dialect);
 
@@ -157,29 +157,29 @@ public class StackArrayDiagnosticsTests
                 (Analyzer, 26, 19, 26, 22),
                 (Analyzer, 27, 19, 27, 21)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'zero-length array'"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'zero-length array'"));
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task ArrayCreatedOutsideDeclaration_HeapAllocation_ReportsGsh0001Once(string dialect)
+    public async Task ArrayCreatedOutsideDeclaration_HeapAllocation_ReportsCuri0001Once(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Shapes, dialect);
 
         Assert.Equal(
             [(Analyzer, 35, 25, 35, 35)],
-            diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id));
-        // The transpiler used to report GSH0003 'ArrayCreationExpression' here
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "ArrayCreationExpression"));
+            diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id));
+        // The transpiler used to report CURI0003 'ArrayCreationExpression' here
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "ArrayCreationExpression"));
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task MultidimensionalArrayParameterAndField_MultidimensionalType_ReportsGsh0003(string dialect)
+    public async Task MultidimensionalArrayParameterAndField_MultidimensionalType_ReportsCuri0003(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(MultidimensionalParameters, dialect);
 
@@ -199,7 +199,7 @@ public class StackArrayDiagnosticsTests
                 (Analyzer, 34, 96, 34, 114)
             ],
             diagnostics.Ranges(
-                GSharpDiagnostics.UnsupportedSyntax.Id,
+                CuriusDiagnostics.UnsupportedSyntax.Id,
                 "multidimensional array (GPU memory is flat and linear; C# multi-dimensional arrays have heap headers and cannot be passed to device code. Use a 1D array 'T[]' and calculate the index as 'y * width + x')"));
     }
 
@@ -207,7 +207,7 @@ public class StackArrayDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task MultidimensionalArrayInsideArrayLikeStructMember_NestedType_ReportsGsh0003(string dialect)
+    public async Task MultidimensionalArrayInsideArrayLikeStructMember_NestedType_ReportsCuri0003(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(ArrayLikeMultidimensionalField, dialect);
 
@@ -216,7 +216,7 @@ public class StackArrayDiagnosticsTests
                 (Analyzer, 21, 37, 21, 50),
                 (Analyzer, 21, 60, 21, 75)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.MultidimensionalArray));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.MultidimensionalArray));
     }
 
     // Only the check itself: the whole analyzer run on this case still overflows in TypeLayoutCalculator (#1039)
@@ -225,7 +225,7 @@ public class StackArrayDiagnosticsTests
     public void ContainsMultidimensionalArray_CyclicStruct_TerminatesRecursionSafely()
     {
         var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(CyclicStructParameter));
-        var cyc = compilation.GetTypeByMetadataName("Kassyi.GSharp.Tests.TestCases.Analyzers.CyclicStructParameter+Cyc");
+        var cyc = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.TestCases.Analyzers.CyclicStructParameter+Cyc");
         Assert.NotNull(cyc);
 
         Assert.False(GpuCodeConstraints.ContainsMultidimensionalArray(cyc));
@@ -245,8 +245,8 @@ public class StackArrayDiagnosticsTests
         Assert.DoesNotContain("[1,0]", generatedSources, StringComparison.Ordinal);
         Assert.DoesNotContain("[1,2,3]", generatedSources, StringComparison.Ordinal);
         Assert.DoesNotContain("[0,1]", generatedSources, StringComparison.Ordinal);
-        Assert.Contains("(21,16): GSH0003:", generatedSources, StringComparison.Ordinal);
-        Assert.Contains("(34,21): GSH0003:", generatedSources, StringComparison.Ordinal);
+        Assert.Contains("(21,16): CURI0003:", generatedSources, StringComparison.Ordinal);
+        Assert.Contains("(34,21): CURI0003:", generatedSources, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -261,31 +261,31 @@ public class StackArrayDiagnosticsTests
 
         Assert.Equal(
             [(Analyzer, 18, 21, 18, 31)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "indexer with more than one argument"));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "multidimensional array"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "indexer with more than one argument"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "multidimensional array"));
     }
 
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task CollectionSpanWithSpread_BeforeBarrier_ReportsGsh0003OnceAtSpread(string dialect)
+    public async Task CollectionSpanWithSpread_BeforeBarrier_ReportsCuri0003OnceAtSpread(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(CollectionSpanSpread, dialect);
 
         Assert.Equal(
             [(Analyzer, 13, 24, 13, 31)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "'SpreadElement'"));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, StackArrayClassifier.SpreadElement));
-        Assert.Empty(diagnostics.Ranges(GSharpDiagnostics.CrossBarrierRefStructProhibited.Id));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'SpreadElement'"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, StackArrayClassifier.SpreadElement));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.CrossBarrierRefStructProhibited.Id));
 
         var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(CollectionSpanSpread));
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
-        Assert.Equal([("(13,24): GSH0003", true)], KernelDiagnostics.FindStatedFailures(run));
+        Assert.Equal([("(13,24): CURI0003", true)], KernelDiagnostics.FindStatedFailures(run));
 
         var expectedSyntax = dialect == "Cuda" ? "'SpreadElement'" : $"'{StackArrayClassifier.SpreadElement}'";
         var expectedMessage =
-            $"#error \"\"(13,24): GSH0003: The syntax {expectedSyntax} is not supported in GSharp GPU kernels\"\"";
+            $"#error \"\"(13,24): CURI0003: The syntax {expectedSyntax} is not supported in Curius GPU kernels\"\"";
         Assert.Contains(
             run.Output.SyntaxTrees,
             tree => tree.ToString().Contains(expectedMessage, StringComparison.Ordinal));

@@ -1,5 +1,5 @@
 using ExtensionBlockCase;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace ExtensionBlockImportCase;
 

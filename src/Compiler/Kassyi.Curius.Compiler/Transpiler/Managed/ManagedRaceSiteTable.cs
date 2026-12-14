@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.CSharp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The names of the table of access sites of one generated managed body, and its text: the places in the user's source
@@ -24,16 +24,16 @@ internal readonly record struct ManagedRaceSiteNames(string Sites, string FirstS
     /// one method (its state machine, its stack form) each have a table of their own.
     /// </summary>
     public static ManagedRaceSiteNames Create(string tag, IMethodSymbol method) =>
-        new(GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.RaceAccess.SitesPrefix + tag, method),
-            GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.RaceAccess.FirstSitePrefix + tag, method));
+        new(GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.RaceAccess.SitesPrefix + tag, method),
+            GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.RaceAccess.FirstSitePrefix + tag, method));
 }
 
 /// <summary>Writes the table of access sites of a managed body (<see cref="ManagedRaceSiteNames"/>).</summary>
 internal static class ManagedRaceSiteTable
 {
-    private const string SiteType = "global::Kassyi.GSharp.Core.ManagedRaceSite";
-    private const string KindType = "global::Kassyi.GSharp.Core.ManagedRaceAccessKind";
-    private const string CheckType = "global::Kassyi.GSharp.Core.ManagedRaceSiteCheck";
+    private const string SiteType = "global::Kassyi.Curius.Core.ManagedRaceSite";
+    private const string KindType = "global::Kassyi.Curius.Core.ManagedRaceAccessKind";
+    private const string CheckType = "global::Kassyi.Curius.Core.ManagedRaceSiteCheck";
 
     /// <summary>
     /// Writes the table and the registration that gives its first site number, as two static fields of the class that
@@ -62,10 +62,10 @@ internal static class ManagedRaceSiteTable
         writer.AppendLine("};");
         writer.AppendLine(
             $"private static readonly int {names.FirstSite} = " +
-            $"{ManagedNames.Context}.{GSharpInternalNames.RaceAccess.RegisterSites}({names.Sites});");
+            $"{ManagedNames.Context}.{CuriusInternalNames.RaceAccess.RegisterSites}({names.Sites});");
     }
 
-    // , global::Kassyi.GSharp.Core.ManagedRaceSiteCheck.<check>, written only for a site that is not checked: a checked
+    // , global::Kassyi.Curius.Core.ManagedRaceSiteCheck.<check>, written only for a site that is not checked: a checked
     // site is the default of the argument
     private static string GetCheck(RaceSiteCheck check) => check switch
     {
@@ -75,7 +75,7 @@ internal static class ManagedRaceSiteTable
         _ => string.Empty
     };
 
-    // global::Kassyi.GSharp.Core.ManagedRaceAccessKind.<kind>
+    // global::Kassyi.Curius.Core.ManagedRaceAccessKind.<kind>
     private static string GetKind(RaceSiteKind kind) => kind switch
     {
         RaceSiteKind.Read => KindType + ".Read",

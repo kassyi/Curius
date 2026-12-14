@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
-public partial class GSH_32_UnrollStaticDeterminism_HappyPath
+public partial class CURI_32_UnrollStaticDeterminism_HappyPath
 {
     [GpuKernel]
     public static unsafe void HappyPath_Unroll(int* data, [GpuConstexpr(10)] int iterations)

@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
 {
     public unsafe partial struct Buf1 { public fixed int V[8]; public int Tag; }
 

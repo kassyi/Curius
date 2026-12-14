@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks.Toolchains;
+namespace Kassyi.Curius.Compiler.Tasks.Toolchains;
 
 /// <summary>
 /// Identifies the native C++ compiler: its executable path, its version string and the environment variables it reads

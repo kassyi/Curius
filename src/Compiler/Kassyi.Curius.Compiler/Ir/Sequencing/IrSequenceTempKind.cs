@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
+namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>What a temporary of a sequence holds and how its initializer is taken from the operand.</summary>
 internal enum IrSequenceTempKind

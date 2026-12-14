@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Non-owning view used by <see cref="SquaringChainDriver"/> to stop at scheduled Pietrzak leaf iterations and record

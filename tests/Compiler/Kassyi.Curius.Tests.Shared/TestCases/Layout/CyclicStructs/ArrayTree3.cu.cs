@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // Valid C#: a struct with three array fields of its own type (no cycle by value) as a kernel parameter
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

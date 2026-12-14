@@ -1,13 +1,13 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// A struct that a kernel uses while only the host calls the members that reach a barrier: truth operators without an
 /// operator macro, an operator without a device definition, a method without <c>[GpuDeviceFunction]</c> and a
 /// <c>Dispose</c> that no device <c>using</c> calls. None of them is written for the device, so the kernel builds and
-/// runs on every path (GSH0062 is reported only for struct member bodies that the device runs).
+/// runs on every path (CURI0062 is reported only for struct member bodies that the device runs).
 /// </summary>
 public static partial class StructHostOnlyMemberKernels
 {
@@ -20,14 +20,14 @@ public static partial class StructHostOnlyMemberKernels
         Gpu.SyncThreads();
         return shared[tid ^ 1];
     }
-#pragma warning disable GSH0068 // HostOnlyMembers.Dispose() is intentionally host-only and must not be called in device code
+#pragma warning disable CURI0068 // HostOnlyMembers.Dispose() is intentionally host-only and must not be called in device code
     [GpuKernel]
     public static void HostOnlyMembersKernel(int[] output)
     {
         var h = new HostOnlyMembers { V = ThreadIndex.X };
         output[ThreadIndex.X] = h.V + 1;
     }
-#pragma warning restore GSH0068
+#pragma warning restore CURI0068
     /// <summary>Calls every host-only member, and the constructor of a struct that no kernel uses.</summary>
     public static int UseOnHost()
     {

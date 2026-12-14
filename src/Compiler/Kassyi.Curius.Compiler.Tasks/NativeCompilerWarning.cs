@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 /// <summary>One warning that nvcc, ptxas or the host C++ compiler printed, split into its parts.</summary>
 public readonly record struct NativeCompilerWarning(

@@ -2,11 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests of the <c>nint</c> and <c>nuint</c> operators in device code: every kernel runs on the managed
@@ -50,7 +50,7 @@ public class NativeIntegerOperatorDifferentialTests
         return result;
     }
 
-    // model: the result that G# gives on every path for a signed division, where C# throws for MinValue / -1 (the
+    // model: the result that Curius gives on every path for a signed division, where C# throws for MinValue / -1 (the
     // spec: implementation-defined in an unchecked context): MinValue, and 0 for the remainder
     private static DifferentialCase Binary(
         Int64PairRowsLaunch launch,

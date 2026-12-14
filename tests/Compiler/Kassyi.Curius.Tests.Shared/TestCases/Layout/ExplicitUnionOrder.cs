@@ -1,5 +1,5 @@
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace ExplicitUnionOrderTest
 {

@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Any and All stop at the deciding element (see EarlyStop.Int.cs). This file: which chains defer their element
 // exceptions (not through an expression implemented outside GpuMath), and the recording scope.

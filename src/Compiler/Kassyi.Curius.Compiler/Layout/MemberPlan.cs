@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>One member of a struct's <see cref="TransferPlan.Blit"/> or <see cref="TransferPlan.Convert"/> plan.</summary>
 /// <param name="Name">The member name (<see cref="StructAbiMember.Name"/>).</param>

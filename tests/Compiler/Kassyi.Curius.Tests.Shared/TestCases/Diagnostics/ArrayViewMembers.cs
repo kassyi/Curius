@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Immutable;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace ArrayViewMembersTest
 {
     public static partial class ArrayViewMemberCases
     {
-        // The members the array view defines with the meaning of C#: no GSH0109
+        // The members the array view defines with the meaning of C#: no CURI0109
         [GpuKernel]
         [SkipSnapshotConsistency("Diagnostics case")]
         public static void FaithfulKernel(Memory<int> mem, ReadOnlyMemory<int> roMem, ArraySegment<int> seg,
@@ -25,7 +25,7 @@ namespace ArrayViewMembersTest
             imm.CopyTo(arr.AsSpan());
         }
 
-        // Members whose C# meaning the array view does not have, or that it does not define: GSH0109 at each call
+        // Members whose C# meaning the array view does not have, or that it does not define: CURI0109 at each call
         [GpuKernel]
         [SkipSnapshotConsistency("Diagnostics case")]
         public static void UnfaithfulKernel(ImmutableArray<int> imm, ArraySegment<int> seg, Memory<int> mem, int[] arr)

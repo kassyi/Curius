@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Provides a default implementation of <see cref="ICudaPathResolver"/> using direct file system access and OS inspection.

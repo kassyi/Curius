@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2;
 
 /// <summary>
 /// Types declared in <c>namespace A.B</c> and in <c>namespace A { namespace B { } }</c>, used by a kernel, run on the

@@ -1,9 +1,9 @@
-# Launchers for the hand-written kernels of native_benchmarks.gfatbin whose arrays are copied both ways. The kernels
+# Launchers for the hand-written kernels of native_benchmarks.cfatbin whose arrays are copied both ways. The kernels
 # that read or write an array in one direction only keep [CudaImport] in NativeKernelInvoker, since a YAML binding has
 # no [In] / [Out] and would copy every array both ways, adding transfers to the measured launch.
-namespace: Henicos.Benchmarks.ComputeBenchmarks
+namespace: Kassyi.Curius.Benchmarks.ComputeBenchmarks
 className: NativeBenchmarkKernels
-moduleName: native_benchmarks.gfatbin
+moduleName: native_benchmarks.cfatbin
 methods:
   - name: LaunchEmpty
     entryPoint: EmptyKernel_Native

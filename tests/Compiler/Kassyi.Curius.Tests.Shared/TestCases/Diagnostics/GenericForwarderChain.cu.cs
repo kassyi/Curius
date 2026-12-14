@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A chain of generic device functions that only pass their type parameter on: none uses it, so each is compiled once
 public static partial class GenericForwarderChain

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// The C++ and CUDA source that the generator writes is ASCII, also when the C# names are not: MSVC and nvcc read a
@@ -48,8 +48,8 @@ public class NonAsciiNamesGeneratorTests
 
         string[] expected =
         [
-            "__gsharp_idx_", "__gsharp_mbx__x0000e9", "__gsharp_mbx__x005909", "__gsharp_mbx__x00548c",
-            "__gsharp_bfx__x005024", "__gsharp_mbx__x005de6", "__gsharp_mbx__x0053f3"
+            "__curius_idx_", "__curius_mbx__x0000e9", "__curius_mbx__x005909", "__curius_mbx__x00548c",
+            "__curius_bfx__x005024", "__curius_mbx__x005de6", "__curius_mbx__x0053f3"
         ];
         foreach (var name in expected)
         {

@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 
 /// <summary>
-/// Writes the C++ label of a <c>case</c> that <c>goto case</c> jumps to (<c>__gsharp_switch_&lt;id&gt;_state_&lt;value&gt;</c>),
+/// Writes the C++ label of a <c>case</c> that <c>goto case</c> jumps to (<c>__curius_switch_&lt;id&gt;_state_&lt;value&gt;</c>),
 /// with the suffix taken from the constant value of the case, not from its emitted text (#859, #939, #709, #896).
 /// </summary>
 /// <remarks>
@@ -12,7 +12,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Locals;
 /// </remarks>
 internal static class SwitchStateLabel
 {
-    /// <summary>The construct in the GSH0003 message for a case value that names no label (<c>case 1.5f:</c>).</summary>
+    /// <summary>The construct in the CURI0003 message for a case value that names no label (<c>case 1.5f:</c>).</summary>
     public const string UnsupportedCaseValue =
         "case value that is not an integer, char, bool or enum constant (it cannot name the C++ case label)";
 
@@ -23,10 +23,10 @@ internal static class SwitchStateLabel
     public static void Append(ExpressionSyntax value, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
-        writer.Append($"{GSharpInternalNames.Lowering.SwitchStatePrefix}{context.Emitter.CurrentSwitchId}_state_");
+        writer.Append($"{CuriusInternalNames.Lowering.SwitchStatePrefix}{context.Emitter.CurrentSwitchId}_state_");
         if (GetConstant(value, context.Query.SemanticModel) is not { } constant || GetSuffix(constant) is not { } suffix)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, value, UnsupportedCaseValue);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, value, UnsupportedCaseValue);
             context.Visitor.AppendUnsupportedPlaceholder(value);
             return;
         }

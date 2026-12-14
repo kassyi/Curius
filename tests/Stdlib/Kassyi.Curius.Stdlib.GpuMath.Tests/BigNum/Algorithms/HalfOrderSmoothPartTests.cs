@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 /// <summary>
 /// Tests of <see cref="HalfOrderSmoothPart"/>, the part <c>L(E)</c> of <c>(N - 1) / 2</c> made of the primes up to
@@ -62,9 +62,9 @@ public class HalfOrderSmoothPartTests
     public void Of_KnownExponents_MatchesOracle(int e, string expected)
     {
         // L is the full prime-power part of (N - 1) / 2 up to 2^28; each branch of the algorithm has a named exponent above.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Visit `Result *= power;` -> `Result *= prime;` (E = 7, 27, 87: prime squares)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:PrimeBound `1 << 28` -> `1 << 24` (E = 25, 27, 30, 43, 45, 58, 95, 157)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:PrimeBound `1 << 28` -> `26_843_545` (E = 27, 30, 45, 58: a prime factor above 2^28 / 10)
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Visit `Result *= power;` -> `Result *= prime;` (E = 7, 27, 87: prime squares)
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:PrimeBound `1 << 28` -> `1 << 24` (E = 25, 27, 30, 43, 45, 58, 95, 157)
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:PrimeBound `1 << 28` -> `26_843_545` (E = 27, 30, 45, 58: a prime factor above 2^28 / 10)
         Assert.Equal(BigInteger.Parse(expected), HalfOrderSmoothPart.Of(e));
     }
 
@@ -82,8 +82,8 @@ public class HalfOrderSmoothPartTests
     {
         // 838657 and 4549 and 1543013 are prime factors of M(11) and M(51): the bound is inclusive. The bounds 4, 5 and 65_536 are
         // the ends of the smallest prime and of a segment of the sieve (2 * 32_768 odd numbers).
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:VisitOddPrimes `lo <= bound` -> `lo < bound`
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:VisitOddPrimes `(bound - lo) / 2 + 1` -> `(bound - lo) / 2`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:VisitOddPrimes `lo <= bound` -> `lo < bound`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:VisitOddPrimes `(bound - lo) / 2 + 1` -> `(bound - lo) / 2`
         Assert.Equal(BigInteger.Parse(expected), HalfOrderSmoothPart.Of(e, bound));
     }
 
@@ -93,8 +93,8 @@ public class HalfOrderSmoothPartTests
     {
         // N(1) = 17 and (N - 1) / 2 = 8 = 2^3: the only exponent where 2 divides M, with valuation 3. A valuation loop
         // that stops when p^j passes the bit length of N would return 4.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Visit `power = next;` -> `return;`
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Compute `visitor.Visit(2);` removed
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Visit `power = next;` -> `return;`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Compute `visitor.Visit(2);` removed
         Assert.Equal(new BigInteger(8), HalfOrderSmoothPart.Of(1));
         Assert.Equal(new BigInteger(8), HalfOrderSmoothPart.Of(1, 2));
     }
@@ -146,8 +146,8 @@ public class HalfOrderSmoothPartTests
     {
         // pi(2^16) = 6542, pi(2^20) = 82025 (both count the prime 2, which is not visited); 65_537 is the prime after
         // the end of one segment (2 * 32_768 odd numbers cover 3 .. 65_537), 131_074 the end of the second.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:SieveSegment `var square = (long)q * q;` -> `var square = (long)q * q + 2L * q;`
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:SieveSegment `(lo + q - 1) / q * q` -> `lo / q * q`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:SieveSegment `var square = (long)q * q;` -> `var square = (long)q * q + 2L * q;`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:SieveSegment `(lo + q - 1) / q * q` -> `lo / q * q`
         var visitor = new CountingVisitor();
 
         HalfOrderSmoothPart.VisitOddPrimes(bound, ref visitor);

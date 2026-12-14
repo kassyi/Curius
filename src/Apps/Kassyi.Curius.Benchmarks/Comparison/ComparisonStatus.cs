@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.Comparison;
+namespace Kassyi.Curius.Benchmarks.Comparison;
 
 /// <summary>The verdict on one benchmark.</summary>
 public enum ComparisonStatus

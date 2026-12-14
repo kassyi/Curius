@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>The gaps of a Gpu.SyncGrid body, between its flattened statements (SyncGridBody) (<see cref="SplicedFlowBuilder"/>).</summary>
 internal sealed class SyncGridGaps(ImmutableArray<SyncGridElement> elements, SemanticModel model)

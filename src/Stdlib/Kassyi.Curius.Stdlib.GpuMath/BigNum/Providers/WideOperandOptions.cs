@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
-/// When the big-float <c>Divide</c> and <c>Rsqrt</c> of <see cref="GSharpKernelFloatProvider"/> cut a divisor or
+/// When the big-float <c>Divide</c> and <c>Rsqrt</c> of <see cref="CuriusKernelFloatProvider"/> cut a divisor or
 /// radicand much wider than the result to its top <c>n + 2</c> words (#661 §4.12), for <c>n</c> result words.
 /// </summary>
 /// <remarks>
@@ -15,7 +15,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
 /// gains nothing from it.
 /// </para>
 /// <para>
-/// The defaults come from <c>Henicos.Benchmarks arithmetic wide</c> on an RTX 3070 Ti (#767). Internal: the tests and
+/// The defaults come from <c>Kassyi.Curius.Benchmarks arithmetic wide</c> on an RTX 3070 Ti (#767). Internal: the tests and
 /// the benchmarks set the properties to force the cut on or off.
 /// </para>
 /// </remarks>

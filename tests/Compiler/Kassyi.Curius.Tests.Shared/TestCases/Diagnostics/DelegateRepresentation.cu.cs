@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003: an array of delegates, a delegate that is reassigned or merged from closures, a
+// CURI0003: an array of delegates, a delegate that is reassigned or merged from closures, a
 // delegate local without an initial value, a ref delegate parameter
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class DelegateRepresentationKernels

@@ -5,33 +5,33 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Generators;
+namespace Kassyi.Curius.Tests.Generators;
 
 /// <summary>
-/// Reports, inside the G# compiler, a type or attribute matched by its name alone. A user type that shares the name
+/// Reports, inside the Curius compiler, a type or attribute matched by its name alone. A user type that shares the name
 /// (<c>Gpu</c>, <c>Warp</c>, <c>Span</c>, an attribute class) would match as well. Repository-internal, like
 /// <see cref="TestArchitectureAnalyzer"/>; it runs only in a compilation that declares
-/// <c>Kassyi.GSharp.Compiler.TypeConstants</c>.
+/// <c>Kassyi.Curius.Compiler.TypeConstants</c>.
 /// </summary>
 /// <remarks>
 /// The names come from the constants of <c>TypeConstants</c> whose names end in <c>Type</c>, and from the constants of
 /// <c>KnownAttributes</c> (with and without the <c>Attribute</c> suffix). A match counts as checked when the same member
 /// also looks at a namespace (<c>ContainingNamespace</c>, <c>IsCoreNamespace</c>, <c>IsSystem*</c>, <c>HasAttribute</c>
 /// ...). Syntax-only checks compare token text, not a symbol name, so they are not reported. A check whose namespace is
-/// guaranteed by a caller is suppressed with <c>#pragma warning disable HNT0003</c> and a comment that names the caller.
+/// guaranteed by a caller is suppressed with <c>#pragma warning disable CDEV0003</c> and a comment that names the caller.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class TypeNameCheckAnalyzer : DiagnosticAnalyzer
 {
-    private const string CompilerNamespace = "Kassyi.GSharp.Compiler";
+    private const string CompilerNamespace = "Kassyi.Curius.Compiler";
     private const string AttributeSuffix = "Attribute";
 
 #pragma warning disable RS2008 // Repository-internal analyzer; not shipped, so analyzer release tracking does not apply.
     public static readonly DiagnosticDescriptor NameOnlyTypeCheck = new(
-        id: "HNT0003",
+        id: "CDEV0003",
         title: "Type matched by name without its namespace",
         messageFormat: "'{0}' matches the type by name only, so a user type named '{1}' matches as well. Check the namespace in the same member (IsCoreNamespace, IsSystemNamespace, ...) or use HasAttribute / IsAttribute.",
-        category: "GSharpCompilerArchitecture",
+        category: "CuriusCompilerArchitecture",
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true);
 #pragma warning restore RS2008

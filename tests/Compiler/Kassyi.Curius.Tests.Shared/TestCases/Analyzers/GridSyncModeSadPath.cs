@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers;
 
-// The mode of Gpu.SyncGrid: a parameter and a local are not constants (GSH0012), a cast of a value that names no member
-// is not a mode (GSH0003); the constant spellings are accepted
+// The mode of Gpu.SyncGrid: a parameter and a local are not constants (CURI0012), a cast of a value that names no member
+// is not a mode (CURI0003); the constant spellings are accepted
 public static partial class GridSyncModeSadPath
 {
     private const GridSyncMode ConstantFast = GridSyncMode.Fast;

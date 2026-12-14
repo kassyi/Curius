@@ -1,8 +1,8 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>A delegate type with a ref parameter, an out parameter, an in parameter and a ref result.</summary>
 public delegate int DiffByRefFn(ref int total, out int doubled, in int step);

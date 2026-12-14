@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class DivergentBarrierKernels
 {
@@ -10,7 +10,7 @@ public static partial class DivergentBarrierKernels
     {
         if (ThreadIndex.X < 16)
         {
-            // GSH0083: Divergent barrier inside if statement
+            // CURI0083: Divergent barrier inside if statement
             Gpu.SyncThreads();
         }
 
@@ -28,7 +28,7 @@ public static partial class DivergentBarrierKernels
         }
         else
         {
-            // GSH0083: Divergent barrier inside else block
+            // CURI0083: Divergent barrier inside else block
             Gpu.SyncThreads();
         }
 
@@ -43,7 +43,7 @@ public static partial class DivergentBarrierKernels
         switch (ThreadIndex.X % 2)
         {
             case 0:
-                // GSH0083: Divergent barrier inside switch case
+                // CURI0083: Divergent barrier inside switch case
                 Gpu.SyncThreads();
                 break;
             default:

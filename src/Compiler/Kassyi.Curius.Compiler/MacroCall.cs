@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The call of an operator macro's target (<see cref="OperatorMacroCallPlanner.TryPrepareCall"/>): the target, its

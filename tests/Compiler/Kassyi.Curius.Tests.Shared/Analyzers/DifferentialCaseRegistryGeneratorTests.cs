@@ -1,13 +1,13 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
-using Kassyi.GSharp.Tests.Generators;
+using Kassyi.Curius.Tests.Generators;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
 /// Tests of <see cref="DifferentialCaseRegistryGenerator"/>: which static members the generated

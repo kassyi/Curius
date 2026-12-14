@@ -1,9 +1,9 @@
 using System.Numerics;
-using Kassyi.GSharp.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Analysis.Checks;
 using Microsoft.CodeAnalysis.Operations;
-using Names = Kassyi.GSharp.Compiler.GSharpInternalNames.IntegerSemantics;
+using Names = Kassyi.Curius.Compiler.CuriusInternalNames.IntegerSemantics;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Where the C++ of an integer operator or a float-to-integer conversion would leave undefined what C# defines, and the
@@ -13,7 +13,7 @@ namespace Kassyi.GSharp.Compiler.Semantics;
 /// <remarks>
 /// <para>
 /// int and long <c>+ - *</c>, unary <c>-</c>, <c>++</c>, <c>--</c> and their compound assignments wrap (C# spec §12.10,
-/// unchecked context; <c>checked</c> is GSH0003 in kernels), and <c>++</c> and <c>--</c> on a narrower integer type
+/// unchecked context; <c>checked</c> is CURI0003 in kernels), and <c>++</c> and <c>--</c> on a narrower integer type
 /// (<c>sbyte</c>, <c>byte</c>, <c>short</c>, <c>ushort</c>, <c>char</c>) compute in <c>int</c> and narrow back to the
 /// operand type (§12.8.16, §12.9.6, #1079); C++ leaves signed overflow undefined and nvcc can keep the unnarrowed value
 /// of a raw narrow <c>++</c> / <c>--</c>. A shift uses the low 5
@@ -144,7 +144,7 @@ internal static class IntegerSemantics
     }
 
     /// <summary>
-    /// The Prelude function that <paramref name="facts"/> is written as (<c>__gsharp_add_i32(a,b)</c>), or
+    /// The Prelude function that <paramref name="facts"/> is written as (<c>__curius_add_i32(a,b)</c>), or
     /// <see langword="null"/> for an operator that C++ gives the C# result (then <see cref="GetShiftMask"/> tells whether
     /// its count is masked).
     /// </summary>
@@ -184,7 +184,7 @@ internal static class IntegerSemantics
         GetShiftMask(IntegerBinaryFacts.Of(operation));
 
     /// <summary>
-    /// The Prelude function that writes unary minus <paramref name="facts"/> (<c>__gsharp_neg_i32</c>), or null.
+    /// The Prelude function that writes unary minus <paramref name="facts"/> (<c>__curius_neg_i32</c>), or null.
     /// </summary>
     public static string? GetNegationHelper(in IntegerUnaryFacts facts)
     {
@@ -210,7 +210,7 @@ internal static class IntegerSemantics
     /// <summary>
     /// The Prelude function of the step of the increment or decrement <paramref name="facts"/> of an integer type
     /// that promotes to <see langword="int"/> or is <see langword="int"/> or <see langword="long"/>:
-    /// <c>__gsharp_add_i32</c> for <c>++</c>, <c>__gsharp_sub_i32</c> for <c>--</c> (the other one for
+    /// <c>__curius_add_i32</c> for <c>++</c>, <c>__curius_sub_i32</c> for <c>--</c> (the other one for
     /// <paramref name="undo"/>; #722, #1079), before the loop counter analysis; null for a user-defined or lifted
     /// operator.
     /// </summary>
@@ -227,7 +227,7 @@ internal static class IntegerSemantics
 
     /// <summary>
     /// The Prelude function that steps the value of the increment or decrement <paramref name="operation"/> back
-    /// (<c>__gsharp_sub_i32</c> for <c>++</c>), which gives the old value of a postfix step that wraps.
+    /// (<c>__curius_sub_i32</c> for <c>++</c>), which gives the old value of a postfix step that wraps.
     /// </summary>
     public static string? GetStepUndoHelper(IIncrementOrDecrementOperation operation) =>
         GetStepHelper(IntegerStepFacts.Of(operation), undo: true);
@@ -247,7 +247,7 @@ internal static class IntegerSemantics
 
     /// <summary>
     /// The Prelude function of the operator of the compound assignment <paramref name="facts"/>
-    /// (<c>__gsharp_add_i32</c> for an int <c>+=</c>), which <c>IntegerSemanticsEmitter.AppendStep</c> and the
+    /// (<c>__curius_add_i32</c> for an int <c>+=</c>), which <c>IntegerSemanticsEmitter.AppendStep</c> and the
     /// form that evaluates the operands into temporaries call; null for an assignment that C++ gives the C# result (see
     /// <see cref="GetCompoundShiftMask"/>).
     /// </summary>
@@ -271,7 +271,7 @@ internal static class IntegerSemantics
 
     /// <summary>
     /// Whether <paramref name="helper"/>, from <see cref="GetBinaryHelper"/> or <see cref="GetCompoundHelper"/>, is a
-    /// division or remainder (<c>__gsharp_div_i32</c>), which takes the place of a failing divisor check as its last
+    /// division or remainder (<c>__curius_div_i32</c>), which takes the place of a failing divisor check as its last
     /// argument (<see cref="DivisorCheck"/>).
     /// </summary>
     public static bool TakesErrorSite(string helper) =>
@@ -338,7 +338,7 @@ internal static class IntegerSemantics
 
     /// <summary>
     /// The Prelude function that converts the float or double operand of the explicit conversion
-    /// <paramref name="operation"/> to its integer type (<c>__gsharp_to_i32</c>), and in <paramref name="needsCast"/>
+    /// <paramref name="operation"/> to its integer type (<c>__curius_to_i32</c>), and in <paramref name="needsCast"/>
     /// whether its result is then cast to the target type (a type narrower than int, or an enum); null for any other
     /// conversion.
     /// </summary>
@@ -355,7 +355,7 @@ internal static class IntegerSemantics
 
     /// <summary>
     /// The Prelude function that converts a <see langword="float"/> or <see langword="double"/> value of
-    /// <paramref name="sourceType"/> to <paramref name="targetType"/> (<c>__gsharp_to_i32</c>), and in
+    /// <paramref name="sourceType"/> to <paramref name="targetType"/> (<c>__curius_to_i32</c>), and in
     /// <paramref name="needsCast"/> whether its result is then cast to the target type (#724, #995); null for any other
     /// conversion.
     /// </summary>
@@ -379,10 +379,10 @@ internal static class IntegerSemantics
                 or SpecialType.System_Char => Names.ConvertToInt32,
             _ => null
         };
-        // An enum, or a type narrower than int, which the int32 result is truncated to: (byte)__gsharp_to_i32(x).
+        // An enum, or a type narrower than int, which the int32 result is truncated to: (byte)__curius_to_i32(x).
         // This is the .NET 9 and 10 result, saturated to int32 and then truncated ((byte)300f is 44, (sbyte)-129f is
         // 127, (ushort)-40000f is 25536, (byte)-1f is 255, NaN is 0). .NET 11 saturates to the target type instead
-        // ((byte)298f is 255, (ushort)-42f is 0; dotnet/runtime#128604). G# follows .NET 10 for now: the managed path
+        // ((byte)298f is 255, (ushort)-42f is 0; dotnet/runtime#128604). Curius follows .NET 10 for now: the managed path
         // runs on the host runtime, so on net10.0 all three paths agree. IntegerSemanticsScenarios.Conversions fails
         // on a .NET 11 host; see #890 for the switch.
         var isEnum = !SymbolEqualityComparer.Default.Equals(integral, target);
@@ -571,7 +571,7 @@ internal static class IntegerSemantics
 
     /// <summary>
     /// The integer type that a native-sized integer is for the operators: <c>nint</c> is <c>long</c> and <c>nuint</c> is
-    /// <c>ulong</c> (G# targets 64-bit devices, <c>Pointer</c> layout of 8 bytes); any other type as it is.
+    /// <c>ulong</c> (Curius targets 64-bit devices, <c>Pointer</c> layout of 8 bytes); any other type as it is.
     /// </summary>
     internal static SpecialType Canonical(SpecialType type) => type switch
     {

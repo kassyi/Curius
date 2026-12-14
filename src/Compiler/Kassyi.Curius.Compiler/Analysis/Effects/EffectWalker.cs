@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Collects what one expression reads and writes, for <see cref="ExpressionEffects"/>. The bodies of the cases live in

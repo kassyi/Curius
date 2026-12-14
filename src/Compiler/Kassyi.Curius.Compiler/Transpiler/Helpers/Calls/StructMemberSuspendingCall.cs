@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
 /// <summary>
-/// Records GSH0062 when the body of a struct member that the transpiler writes (a constructor and the member
+/// Records CURI0062 when the body of a struct member that the transpiler writes (a constructor and the member
 /// initializers it runs, a property accessor, a conversion or truth operator, <c>Dispose</c>, a sort comparison member)
 /// calls a <c>[GpuDeviceFunction]</c> that reaches a barrier or warp shuffle, or a warp intrinsic that splits the state
 /// machine (a warp shuffle, vote or reduction, <c>Gpu.SyncWarp</c>, <c>Warp.ActiveMask()</c>) or <c>Gpu.SyncGrid</c>.
@@ -14,12 +14,12 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
 /// that device code runs are reported: a struct that no device code uses, and a member that only the host calls (a
 /// truth operator without an operator macro, a <c>Dispose</c> that no device <c>using</c> calls), are never written.
 /// The call is reported for every dialect, as a call of a suspending device function in a lambda is
-/// (BarrierUsageAnalyzer). <c>Gpu.SyncThreads()</c> outside a GPU function is GSH0042, which the analyzer reports.
+/// (BarrierUsageAnalyzer). <c>Gpu.SyncThreads()</c> outside a GPU function is CURI0042, which the analyzer reports.
 /// </remarks>
 internal static class StructMemberSuspendingCall
 {
     /// <summary>
-    /// Reports GSH0062 at <paramref name="invocation"/> when a struct member body is being written
+    /// Reports CURI0062 at <paramref name="invocation"/> when a struct member body is being written
     /// (<see cref="Emitter.CurrentStructType"/>) and <paramref name="method"/> reaches a barrier or warp shuffle, or is
     /// a warp intrinsic or grid barrier that splits the state machine.
     /// </summary>
@@ -32,12 +32,12 @@ internal static class StructMemberSuspendingCall
             return;
         }
 
-        context.Reporter.Fail(GSharpDiagnostics.SuspendingCallInUnsupportedContext, invocation, method.Name,
+        context.Reporter.Fail(CuriusDiagnostics.SuspendingCallInUnsupportedContext, invocation, method.Name,
             DescribeMember(invocation, context.Query.SemanticModel), callee);
     }
 
     // The callee text of the message, or null for a call that does not split the state machine. A device function
-    // called in the reduced extension form is GSH0003 (InvocationExpressionTranspilerRule.FailIfSuspendingExtension).
+    // called in the reduced extension form is CURI0003 (InvocationExpressionTranspilerRule.FailIfSuspendingExtension).
     private static string? GetCallee(IMethodSymbol method, Compilation compilation)
     {
         var intrinsic = SyncIntrinsicClassifier.Classify(method);

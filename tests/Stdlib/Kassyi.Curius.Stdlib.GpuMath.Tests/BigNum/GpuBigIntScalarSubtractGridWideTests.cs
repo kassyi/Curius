@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties of GpuBigIntMath.Sub(a, uint, result) when it runs as two passes over the whole grid (above
 // GridWideAddSubtract.MinWordsOverride words, in tiles of TileWordsOverride words), against a BigInteger oracle:
@@ -30,7 +30,7 @@ public sealed class GpuBigIntScalarSubtractGridWideTests : IDisposable
     public GpuBigIntScalarSubtractGridWideTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;

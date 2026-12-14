@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Compiler.Aot;
+using Kassyi.Curius.Compiler.Aot;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
-/// The artifact manifest (<c>Kassyi.GSharp.Kernels.artifacts</c>) names the native sources the generator wrote, so that
+/// The artifact manifest (<c>Kassyi.Curius.Kernels.artifacts</c>) names the native sources the generator wrote, so that
 /// the build compiles only those and not every <c>.cu</c> / <c>.cpp</c> left in <c>obj/</c>.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -26,7 +26,7 @@ public class AotArtifactManifestTests
 
         GeneratorTestRunner.RunGenerator(s_kernelSource, dialect, dir.Options);
 
-        var sourceName = $"Kassyi.GSharp.Kernels_{AssemblyName}{extension}";
+        var sourceName = $"Kassyi.Curius.Kernels_{AssemblyName}{extension}";
         Assert.True(File.Exists(Path.Combine(dir.Path, sourceName)));
         Assert.Equal([sourceName], File.ReadAllLines(dir.ManifestPath));
     }
@@ -36,7 +36,7 @@ public class AotArtifactManifestTests
     public void Manifest_CompilationWithoutKernels_IsEmpty()
     {
         using var dir = new TempDirectory();
-        File.WriteAllText(dir.ManifestPath, "Kassyi.GSharp.Kernels_Old.g.cpp\n");
+        File.WriteAllText(dir.ManifestPath, "Kassyi.Curius.Kernels_Old.g.cpp\n");
 
         GeneratorTestRunner.RunGenerator(s_noKernelSource, "Cuda", dir.Options);
 
@@ -67,29 +67,29 @@ public class AotArtifactManifestTests
     public void Manifest_SourceWriteFails_DoesNotUpdateManifestAndReportsFailure()
     {
         using var dir = new TempDirectory();
-        const string OldManifest = "Kassyi.GSharp.Kernels_Old.g.cpp\n";
+        const string OldManifest = "Kassyi.Curius.Kernels_Old.g.cpp\n";
         File.WriteAllText(dir.ManifestPath, OldManifest);
         // A directory with the source's name makes the source write fail
-        var sourcePath = Path.Combine(dir.Path, $"Kassyi.GSharp.Kernels_{AssemblyName}.g.cu");
+        var sourcePath = Path.Combine(dir.Path, $"Kassyi.Curius.Kernels_{AssemblyName}.g.cu");
         Directory.CreateDirectory(sourcePath);
 
         var (_, _, diagnostics) = GeneratorTestRunner.RunGenerator(s_kernelSource, "Cuda", dir.Options);
 
-        var failure = Assert.Single(diagnostics, static d => d.Id == GSharpDiagnostics.AotArtifactWriteFailed.Id);
+        var failure = Assert.Single(diagnostics, static d => d.Id == CuriusDiagnostics.AotArtifactWriteFailed.Id);
         Assert.Equal(DiagnosticSeverity.Info, failure.Severity);
         Assert.Contains(sourcePath, failure.GetMessage(), StringComparison.Ordinal);
         Assert.Equal(OldManifest, File.ReadAllText(dir.ManifestPath));
     }
 
-    // The manifest name is fixed; Kassyi.GSharp.Compiler.targets reads it by this name
+    // The manifest name is fixed; Kassyi.Curius.Compiler.targets reads it by this name
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void ManifestFileName_ArtifactTargetDefinition_MatchesTheTargets()
     {
         var targets = File.ReadAllText(RepositoryPaths.Combine(
-            "src", "Compiler", "Kassyi.GSharp.Compiler", "build", "Kassyi.GSharp.Compiler.targets"));
+            "src", "Compiler", "Kassyi.Curius.Compiler", "build", "Kassyi.Curius.Compiler.targets"));
 
-        Assert.Equal("Kassyi.GSharp.Kernels.artifacts", AotArtifactWriter.ManifestFileName);
+        Assert.Equal("Kassyi.Curius.Kernels.artifacts", AotArtifactWriter.ManifestFileName);
         Assert.Contains("$(IntermediateOutputPath)" + AotArtifactWriter.ManifestFileName, targets, StringComparison.Ordinal);
     }
 
@@ -108,7 +108,7 @@ public class AotArtifactManifestTests
 
         public string Path { get; }
 
-        public string ManifestPath => System.IO.Path.Combine(Path, "Kassyi.GSharp.Kernels.artifacts");
+        public string ManifestPath => System.IO.Path.Combine(Path, "Kassyi.Curius.Kernels.artifacts");
 
         public Dictionary<string, string> Options { get; }
 

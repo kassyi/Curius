@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// Declares <see cref="TestCollections.CorpusScan"/> for the assemblies that import the shared test sources.

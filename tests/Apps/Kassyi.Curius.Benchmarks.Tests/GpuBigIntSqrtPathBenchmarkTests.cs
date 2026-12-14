@@ -1,7 +1,7 @@
 using System.Linq;
 using System.Numerics;
 
-namespace Henicos.Benchmarks.Tests;
+namespace Kassyi.Curius.Benchmarks.Tests;
 
 [Category(TestCategory.Unit)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -41,7 +41,7 @@ public class GpuBigIntSqrtPathBenchmarkTests
             var expectedHighTransformLength = expectedLowTransformLength * 2;
 
             // Every pair sits on adjacent root word counts (r, r + 1).
-            // mutant: src/Apps/Henicos.Benchmarks/GpuBigIntSqrtPathBenchmark.cs:51 `5956` -> `5955`
+            // mutant: src/Apps/Kassyi.Curius.Benchmarks/GpuBigIntSqrtPathBenchmark.cs:51 `5956` -> `5955`
             Assert.Equal(rLow + 1, rHigh);
 
             // Live GpuMath launcher transform length matches the closed-form formula across r - 1, r, and r + 1.

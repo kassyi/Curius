@@ -1,15 +1,15 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-#if GSHARP_CUDA
-using Kassyi.GSharp.Generated;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+#if CURIUS_CUDA
+using Kassyi.Curius.Generated;
+using Kassyi.Curius.Runtime.Interop;
 #endif
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for kernels declared with <c>[GpuKernel(AllowOversizedSharedMemory = true)]</c> on default target
@@ -27,9 +27,9 @@ public sealed class OversizedSharedMemoryDifferentialTests : TranspilerTestBase
     private const string WriteThreadRankKernelName =
         "OversizedSharedMemoryKernels.WriteThreadRankOversizedKernel";
 
-#if GSHARP_CUDA
+#if CURIUS_CUDA
     private const string KernelPrefix =
-        "__gsharp_k_Kassyi__GSharp__Tests__Shared__Differential__OversizedSharedMemoryKernels__";
+        "__curius_k_Kassyi__Curius__Tests__Shared__Differential__OversizedSharedMemoryKernels__";
 
     private static int GetOptInLimit()
     {
@@ -42,7 +42,7 @@ public sealed class OversizedSharedMemoryDifferentialTests : TranspilerTestBase
 
     private static int StaticBytes(string kernel)
     {
-        var module = GSharpModuleContext_Kassyi_x00002eGSharp_x00002eTests_x00002eCuda.GetOrLoadModule();
+        var module = CuriusModuleContext_Kassyi_x00002eCurius_x00002eTests_x00002eCuda.GetOrLoadModule();
         var hfunc = GpuKernelLoader.GetFunction(module, KernelPrefix + kernel);
         using var scope = new GpuKernelLoader.CudaContextScope();
         CudaException.ThrowIfError(CudaDriverApi.cuFuncGetAttribute(out var value,
@@ -53,7 +53,7 @@ public sealed class OversizedSharedMemoryDifferentialTests : TranspilerTestBase
 
     private static void SkipIfDeviceLimitDiffersFromTarget()
     {
-#if GSHARP_CUDA
+#if CURIUS_CUDA
         var optIn = GetOptInLimit();
         var staticBytes = StaticBytes(nameof(OversizedSharedMemoryKernels.FillAndSumOversizedKernel));
         Skip.If(optIn != (int)TargetOptInBytes || staticBytes != 0,
@@ -138,8 +138,8 @@ public sealed class OversizedSharedMemoryDifferentialTests : TranspilerTestBase
 
             Assert.Equal("sharedMemBytes", exception.ParamName);
             Assert.StartsWith(
-                "G#: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared " +
-                "memory per block of the target GPU sm_86 (GSharpTargetArchitectures); the GPU rejects the launch " +
+                "Curius: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared " +
+                "memory per block of the target GPU sm_86 (CuriusTargetArchitectures); the GPU rejects the launch " +
                 $"with CUDA_ERROR_INVALID_VALUE ({WriteThreadRankKernelName}).",
                 exception.Message);
             Assert.All(output, static value => Assert.Equal(0, value));

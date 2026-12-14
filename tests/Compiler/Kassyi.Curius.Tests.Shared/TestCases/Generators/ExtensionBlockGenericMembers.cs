@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace ExtensionBlockGenericCase;
 
@@ -11,7 +11,7 @@ public static partial class Ext
 {
     extension<T>(Box<T> box) where T : unmanaged
     {
-        // Names the type parameter of the block: GSH0003, as for a member of a generic type
+        // Names the type parameter of the block: CURI0003, as for a member of a generic type
         [GpuDeviceFunction]
         public static int Size(T x) => 4;
 

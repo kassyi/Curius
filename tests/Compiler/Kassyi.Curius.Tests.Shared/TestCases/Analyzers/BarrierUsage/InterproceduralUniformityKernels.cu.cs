@@ -1,11 +1,11 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 // C6: a device function whose barrier depends on its argument is reported where it is called (#446-1); the bodies of
-// the macros that the CPU dialects do not split cannot hold a barrier (GSH0037, error); every divergent branch, whatever
-// its form, is GSH0083 (warning): whether it diverges depends on the launch configuration and on run-time values,
+// the macros that the CPU dialects do not split cannot hold a barrier (CURI0037, error); every divergent branch, whatever
+// its form, is CURI0083 (warning): whether it diverges depends on the launch configuration and on run-time values,
 // which the compiler does not know.
 public static partial class InterproceduralUniformityKernels
 {
@@ -32,9 +32,9 @@ public static partial class InterproceduralUniformityKernels
     public static void ArgumentKernel(int[] buffer, int mode)
     {
         SyncIfEven(mode);
-        SyncIfEven(ThreadIndex.X); // GSH0083: the thread index itself, on which the callee diverges
-        SyncIfEven(ThreadIndex.X + 1); // GSH0083: not the thread index itself
-        SyncThrough(ThreadIndex.X); // GSH0083: two calls deep
+        SyncIfEven(ThreadIndex.X); // CURI0083: the thread index itself, on which the callee diverges
+        SyncIfEven(ThreadIndex.X + 1); // CURI0083: not the thread index itself
+        SyncThrough(ThreadIndex.X); // CURI0083: two calls deep
         Gpu.SyncThreads();
     }
 
@@ -65,8 +65,8 @@ public static partial class InterproceduralUniformityKernels
     [SkipSnapshotConsistency("Analyzer case")]
     public static void ExitInCalleeKernel(int[] buffer, int count)
     {
-        ExitIfOdd(); // GSH0083: the threads that left meet the others at the barrier below
-        ExitIfBeyond(count); // GSH0083
+        ExitIfOdd(); // CURI0083: the threads that left meet the others at the barrier below
+        ExitIfBeyond(count); // CURI0083
         Gpu.SyncThreads();
         ExitIfOdd(); // exit only: nothing follows
     }
@@ -79,16 +79,16 @@ public static partial class InterproceduralUniformityKernels
         Gpu.GridStrideLoop(count, i =>
         {
             buffer[i] = i;
-            Gpu.SyncThreads(); // GSH0037
+            Gpu.SyncThreads(); // CURI0037
         });
         Gpu.SingleThread(() =>
         {
-            Gpu.SyncThreads(); // GSH0037
+            Gpu.SyncThreads(); // CURI0037
         });
 
         void Local()
         {
-            Gpu.SyncThreads(); // GSH0037
+            Gpu.SyncThreads(); // CURI0037
         }
 
         Local();
@@ -109,7 +109,7 @@ public static partial class InterproceduralUniformityKernels
             Gpu.SyncThreads();
             if (ThreadIndex.X % 2 == 0)
             {
-                Gpu.SyncThreads(); // GSH0083
+                Gpu.SyncThreads(); // CURI0083
             }
         });
         Gpu.SyncThreads();
@@ -123,27 +123,27 @@ public static partial class InterproceduralUniformityKernels
         int tid = ThreadIndex.X;
         if (tid % 2 == 0)
         {
-            Gpu.SyncThreads(); // GSH0083
+            Gpu.SyncThreads(); // CURI0083
         }
 
         if (tid < 16)
         {
-            Gpu.SyncThreads(); // GSH0083: every thread takes it when the block has at most 16 threads
+            Gpu.SyncThreads(); // CURI0083: every thread takes it when the block has at most 16 threads
         }
 
         if (ThreadIndex.Y == 0)
         {
-            Gpu.SyncThreads(); // GSH0083: every thread takes it in a one-dimensional launch
+            Gpu.SyncThreads(); // CURI0083: every thread takes it in a one-dimensional launch
         }
 
         if (Gpu.LaneId() == 0)
         {
-            Gpu.SyncThreads(); // GSH0083
+            Gpu.SyncThreads(); // CURI0083
         }
 
         if (buffer[tid] > count)
         {
-            Gpu.SyncThreads(); // GSH0083: a run-time value
+            Gpu.SyncThreads(); // CURI0083: a run-time value
         }
 
         Gpu.SyncThreads();
@@ -155,22 +155,22 @@ public static partial class InterproceduralUniformityKernels
     {
         if (BlockIndex.X == 0)
         {
-            Gpu.SyncGrid(); // GSH0083
+            Gpu.SyncGrid(); // CURI0083
         }
 
         if (BlockIndex.X < 4)
         {
-            Gpu.SyncGrid(); // GSH0083
+            Gpu.SyncGrid(); // CURI0083
         }
 
         if (BlockIndex.Y == 0)
         {
-            Gpu.SyncGrid(); // GSH0083
+            Gpu.SyncGrid(); // CURI0083
         }
 
         if (ThreadIndex.X == 0)
         {
-            Gpu.SyncGrid(); // GSH0083: diverges within every block
+            Gpu.SyncGrid(); // CURI0083: diverges within every block
         }
 
         Gpu.SyncGrid();

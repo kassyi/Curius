@@ -1,6 +1,6 @@
 namespace Repro;
 
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 public struct PathMapHolder<T> where T : unmanaged
 {

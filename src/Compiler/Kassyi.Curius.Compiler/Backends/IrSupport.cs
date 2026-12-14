@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends;
+namespace Kassyi.Curius.Compiler.Backends;
 
 /// <summary>Whether a writer spells a node itself (not what is below it), and the name of the shape.</summary>
 /// <param name="IsSupported">Whether the writer spells the node.</param>

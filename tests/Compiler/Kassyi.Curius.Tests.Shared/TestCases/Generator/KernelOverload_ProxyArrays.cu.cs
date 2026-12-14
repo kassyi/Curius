@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 namespace OverloadTest
 {
     public struct ItemsA { public int[] Items; }
@@ -7,7 +7,7 @@ namespace OverloadTest
 
     public static partial class ProxyArrayKernels
     {
-        // Arrays of structs with array fields have no GpuBuffer<T>: both typed launchers take a GSharpArrayProxy
+        // Arrays of structs with array fields have no GpuBuffer<T>: both typed launchers take a CuriusArrayProxy
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]
         public static void Run(ItemsA[] bags) { }

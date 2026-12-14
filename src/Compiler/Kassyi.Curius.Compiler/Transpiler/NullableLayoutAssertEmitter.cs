@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Writes, in front of a kernel entry point, a <c>static_assert</c> of the size and of the value offset of each
@@ -33,8 +33,8 @@ internal static class NullableLayoutAssertEmitter
     // static_assert(offsetof(System_Nullable<T>,Value)==<offset>,"<T?>: value offset");
     // A value whose C++ type has a template argument list with a comma (System_ValueTuple<int, int>) is named through an
     // alias first: offsetof is a macro, which would take the comma as its own
-    // using __gsharp_nullable_layout_<key> = System_Nullable<T>;
-    // static_assert(offsetof(__gsharp_nullable_layout_<key>,Value)==<offset>,"<T?>: value offset");
+    // using __curius_nullable_layout_<key> = System_Nullable<T>;
+    // static_assert(offsetof(__curius_nullable_layout_<key>,Value)==<offset>,"<T?>: value offset");
     public static void Write(IMethodSymbol kernel, ref TranspileContext context)
     {
         foreach (var (type, size, valueOffset) in Plan(kernel, context.Emitter.Dialect))
@@ -49,7 +49,7 @@ internal static class NullableLayoutAssertEmitter
 
             using var key = new SourceWriter();
             key.AppendMarshalTypeKey(type);
-            var alias = GSharpInternalNames.Launcher.NullableLayoutPrefix + key.ToString();
+            var alias = CuriusInternalNames.Launcher.NullableLayoutPrefix + key.ToString();
             var writer = context.Emitter.Writer;
             writer.Append($"using {alias} = ");
             context.Emitter.Dialect.AppendType(ref context, type);

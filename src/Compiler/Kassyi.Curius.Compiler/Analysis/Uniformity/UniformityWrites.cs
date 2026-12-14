@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The walk of <see cref="UniformityRecorder"/> over what an operation writes: it gives the locals and parameters a
@@ -98,7 +98,7 @@ internal static class UniformityWrites
     }
 
     /// <summary>
-    /// Whether <paramref name="invocation"/> calls a member of a struct that G# defines that may write its receiver
+    /// Whether <paramref name="invocation"/> calls a member of a struct that Curius defines that may write its receiver
     /// (not <c>readonly</c>).
     /// </summary>
     public static bool WritesReceiver(IInvocationOperation invocation) =>

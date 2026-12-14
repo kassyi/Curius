@@ -1,11 +1,11 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.GpuKernel;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.GpuKernel;
 
 public static partial class LookalikeGpuMacrosKernels
 {
-    // A user's own type that only shares its name and member names with Kassyi.GSharp.Core.Gpu
+    // A user's own type that only shares its name and member names with Kassyi.Curius.Core.Gpu
     public static class Lookalike
     {
         public static class Gpu
@@ -31,7 +31,7 @@ public static partial class LookalikeGpuMacrosKernels
         }
     }
 
-    // None of these are G# macros, so none of the macro argument rules apply
+    // None of these are Curius macros, so none of the macro argument rules apply
     [GpuKernel]
     [SkipSnapshotConsistency("Analyzer case")]
     public static void UserMacrosKernel(int[] data, int count, int factor)

@@ -1,4 +1,4 @@
-// Offload source scan, build freshness, --arch / --os forwarding and list time budget checks for job-queue-henicos.
+// Offload source scan, build freshness, --arch / --os forwarding and list time budget checks for job-queue-curius.
 
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -7,7 +7,7 @@ import type { AssertModule, ClientContext } from "../job-queue/plugin-api.ts";
 import { removeDirectory } from "../job-queue/self-test-support.ts";
 import type { ListResult } from "./name-filter.ts";
 import {
-  checkHenicosOffload,
+  checkCuriusOffload,
   MinListMs,
   OffloadCheckMarginMs,
   runStoppableNode,
@@ -132,14 +132,14 @@ function checkSourceScan(assert: AssertModule, repoRoot: string): void {
   // The repository itself: the projects that carry Windows-only tests, the ones that do not, a shared project
   const project = (rel: string): string => path.join(repoRoot, rel, `${path.basename(rel)}.csproj`);
   assert.strictEqual(
-    scanProjectSources(project("tests/Shared/Kassyi.GSharp.Tests.Infrastructure.Tests")).kind,
+    scanProjectSources(project("tests/Shared/Kassyi.Curius.Tests.Infrastructure.Tests")).kind,
     "windows-tests",
   );
   assert.strictEqual(
-    scanProjectSources(project("tests/Compiler/Kassyi.GSharp.Compiler.Generators.Tests")).kind,
+    scanProjectSources(project("tests/Compiler/Kassyi.Curius.Compiler.Generators.Tests")).kind,
     "no-windows-tests",
   );
-  assert.strictEqual(scanProjectSources(project("tests/Compiler/Kassyi.GSharp.Tests.Cpu")).kind, "local");
+  assert.strictEqual(scanProjectSources(project("tests/Compiler/Kassyi.Curius.Tests.Cpu")).kind, "local");
 }
 
 /** The assembly the list reads: by configuration under bin, or under -o / --artifacts-path. */
@@ -161,11 +161,11 @@ function checkAssemblyTimes(assert: AssertModule): void {
   }
 }
 
-/** checkHenicosOffload: no marker skips the list, a stale or missing build stays local, a fresh one is listed. */
+/** checkCuriusOffload: no marker skips the list, a stale or missing build stays local, a fresh one is listed. */
 async function checkScanRouting(assert: AssertModule, repoRoot: string): Promise<void> {
   const ctx = contextAt(repoRoot);
   const req = { remoteForced: false, places: {} };
-  const proj = "tests/Compiler/Kassyi.GSharp.Compiler.Generators.Tests";
+  const proj = "tests/Compiler/Kassyi.Curius.Compiler.Generators.Tests";
   let calls = 0;
   const runner: OffloadListRunner = () => {
     calls++;
@@ -176,7 +176,7 @@ async function checkScanRouting(assert: AssertModule, repoRoot: string): Promise
     assemblyTimes: () => times,
   });
 
-  const unmarked = await checkHenicosOffload(
+  const unmarked = await checkCuriusOffload(
     `dotnet test ${proj} --filter:Name~A`,
     req,
     ctx,
@@ -186,7 +186,7 @@ async function checkScanRouting(assert: AssertModule, repoRoot: string): Promise
   assert.deepStrictEqual(unmarked, { offload: "allow" }, "no marker: no list, no filter check, no build needed");
   assert.strictEqual(calls, 0);
 
-  const stale = await checkHenicosOffload(
+  const stale = await checkCuriusOffload(
     `dotnet test ${proj}`,
     req,
     ctx,
@@ -195,7 +195,7 @@ async function checkScanRouting(assert: AssertModule, repoRoot: string): Promise
   );
   assert.strictEqual(stale.offload, "local");
   assert.ok(stale.offload === "local" && stale.reason?.startsWith("build output older than sources"));
-  const unbuilt = await checkHenicosOffload(
+  const unbuilt = await checkCuriusOffload(
     `dotnet test ${proj}`,
     req,
     ctx,
@@ -203,7 +203,7 @@ async function checkScanRouting(assert: AssertModule, repoRoot: string): Promise
     probeOf({ kind: "windows-tests", newestInputMs: 200 }, []),
   );
   assert.ok(unbuilt.offload === "local" && unbuilt.reason?.startsWith("no built assembly"));
-  const unscanned = await checkHenicosOffload(
+  const unscanned = await checkCuriusOffload(
     `dotnet test ${proj}`,
     req,
     ctx,
@@ -212,7 +212,7 @@ async function checkScanRouting(assert: AssertModule, repoRoot: string): Promise
   );
   assert.deepStrictEqual(unscanned, { offload: "local", reason: "cannot scan sources of X (why)" });
   assert.strictEqual(calls, 0, "stale, unbuilt and unscanned projects never list");
-  const fresh = await checkHenicosOffload(
+  const fresh = await checkCuriusOffload(
     `dotnet test ${proj}`,
     req,
     ctx,
@@ -231,10 +231,10 @@ async function checkScanRouting(assert: AssertModule, repoRoot: string): Promise
     write(path.join(root, "P", "bin", "Debug", "net10.0", "P.dll"), "", 1_100_000_000_000);
     const tempCtx = contextAt(root);
     calls = 0;
-    assert.deepStrictEqual(await checkHenicosOffload("dotnet test P", req, tempCtx, runner), { offload: "allow" });
+    assert.deepStrictEqual(await checkCuriusOffload("dotnet test P", req, tempCtx, runner), { offload: "allow" });
     assert.strictEqual(calls, 1);
     fs.utimesSync(path.join(root, "P", "WinTests.cs"), 1_200_000_000, 1_200_000_000);
-    const edited = await checkHenicosOffload("dotnet test P", req, tempCtx, runner);
+    const edited = await checkCuriusOffload("dotnet test P", req, tempCtx, runner);
     assert.deepStrictEqual(edited, { offload: "local", reason: "build output older than sources (P)" });
     assert.strictEqual(calls, 1);
   } finally {
@@ -254,7 +254,7 @@ async function checkTargetOptions(assert: AssertModule, repoRoot: string): Promi
     scan: () => ({ kind: "windows-tests", newestInputMs: 0 }),
     assemblyTimes: () => [1],
   };
-  const proj = "tests/Compiler/Kassyi.GSharp.Compiler.Generators.Tests";
+  const proj = "tests/Compiler/Kassyi.Curius.Compiler.Generators.Tests";
   const req = { remoteForced: false, places: {} };
   for (const [options, expected] of [
     ["-a x64 --os linux", ["-a", "x64", "--os", "linux"]],
@@ -263,7 +263,7 @@ async function checkTargetOptions(assert: AssertModule, repoRoot: string): Promi
     ["-a:x86", ["-a", "x86"]],
   ] as const) {
     listed.length = 0;
-    assert.deepStrictEqual(await checkHenicosOffload(`dotnet test ${proj} ${options}`, req, ctx, runner, marked), {
+    assert.deepStrictEqual(await checkCuriusOffload(`dotnet test ${proj} ${options}`, req, ctx, runner, marked), {
       offload: "allow",
     });
     const args = listed[0] ?? [];
@@ -288,9 +288,9 @@ async function checkListBudget(assert: AssertModule, repoRoot: string): Promise<
   };
   const controller = new AbortController();
   const twoSteps =
-    "dotnet test tests/Compiler/Kassyi.GSharp.Compiler.Generators.Tests && dotnet test tests/ZeroAlloc/Kassyi.ZeroAlloc.Linq.Tests";
+    "dotnet test tests/Compiler/Kassyi.Curius.Compiler.Generators.Tests && dotnet test tests/ZeroAlloc/Kassyi.ZeroAlloc.Linq.Tests";
   const budgetMs = 1_500;
-  const res = await checkHenicosOffload(
+  const res = await checkCuriusOffload(
     twoSteps,
     { remoteForced: false, places: {}, timeoutMs: OffloadCheckMarginMs + budgetMs, signal: controller.signal },
     ctx,
@@ -321,7 +321,7 @@ async function checkListBudget(assert: AssertModule, repoRoot: string): Promise<
   assert.deepStrictEqual(notStarted, { exitCode: null, output: "" }, "an aborted signal starts nothing");
 }
 
-export async function checkHenicosOffloadSources(assert: AssertModule, repoRoot: string): Promise<void> {
+export async function checkCuriusOffloadSources(assert: AssertModule, repoRoot: string): Promise<void> {
   checkSourceScan(assert, repoRoot);
   checkAssemblyTimes(assert);
   await checkScanRouting(assert, repoRoot);

@@ -5,22 +5,22 @@ using System;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-namespace Kassyi.GSharp.Generated;
+namespace Kassyi.Curius.Generated;
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-internal static class GSharpNativeLibraryResolver
+internal static class CuriusNativeLibraryResolver
 {
 private static readonly string[] s_candidates0Windows = ["myblas64_2.dll", "%MYBLAS_HOME%/bin/myblas64_2.dll", "myblas"];
 private static readonly string[] s_candidates0Linux = ["libmyblas.so.2", "myblas"];
 private static readonly string[] s_candidates0OSX = ["myblas"];
 [ModuleInitializer]
 internal static void Register() =>
-NativeLibrary.SetDllImportResolver(typeof(GSharpNativeLibraryResolver).Assembly, Resolve);
+NativeLibrary.SetDllImportResolver(typeof(CuriusNativeLibraryResolver).Assembly, Resolve);
 private static IntPtr Resolve(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
 {
 switch (libraryName)
 {
 case "myblas":
-return global::Kassyi.GSharp.Runtime.Interop.NativeLibraryProbe.Load(assembly, searchPath,
+return global::Kassyi.Curius.Runtime.Interop.NativeLibraryProbe.Load(assembly, searchPath,
 OperatingSystem.IsWindows() ? s_candidates0Windows : OperatingSystem.IsLinux() ? s_candidates0Linux : s_candidates0OSX);
 }
 return IntPtr.Zero;

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 using static FermatTestMath;
 
@@ -21,7 +21,7 @@ public class QuadraticDeviceModulusCaptureTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        var provider = new CountingGraphProvider(GSharpKernelProvider.Instance);
+        var provider = new CountingGraphProvider(CuriusKernelProvider.Instance);
         using var modulus = new QuadraticDeviceModulus(new QuadraticFoldModulus(E), isCpu: false, provider);
         modulus.Write(SquaringRegister.State, ToWords(Base, modulus.Words));
         modulus.CaptureFault = static i =>
@@ -55,7 +55,7 @@ public class QuadraticDeviceModulusCaptureTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        var provider = new CountingGraphProvider(GSharpKernelProvider.Instance) { FailAfterEndCapture = true };
+        var provider = new CountingGraphProvider(CuriusKernelProvider.Instance) { FailAfterEndCapture = true };
         using var modulus = new QuadraticDeviceModulus(new QuadraticFoldModulus(E), isCpu: false, provider);
         modulus.Write(SquaringRegister.State, ToWords(Base, modulus.Words));
         modulus.CaptureFault = static _ => throw new InjectedCaptureException();
@@ -78,7 +78,7 @@ public class QuadraticDeviceModulusCaptureTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        var provider = new CountingGraphProvider(GSharpKernelProvider.Instance);
+        var provider = new CountingGraphProvider(CuriusKernelProvider.Instance);
         var modulus = new QuadraticDeviceModulus(new QuadraticFoldModulus(E), isCpu: false, provider);
         modulus.Write(SquaringRegister.State, ToWords(Base, modulus.Words));
         modulus.SquareState(3); // the warm-up and one cached graph of length 2

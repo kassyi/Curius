@@ -1,6 +1,6 @@
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// The grid strategy of <c>AsParallel().Sum()</c> in cooperative kernels (#624 F1). Expected values come from the input
@@ -46,7 +46,7 @@ public class ParallelAggregateGridTests : TranspilerTestBase
 
         Run(managed, () => ParallelAggregateGridKernels.LaunchGridSumKernel(data, result, gridDimX: gridX, gridDimY: gridY, blockDimX: block));
 
-        // mutant: Prelude.cu __gsharp_grid_reduce stores the partial at blockIdx.x (the two blocks of each column of the
+        // mutant: Prelude.cu __curius_grid_reduce stores the partial at blockIdx.x (the two blocks of each column of the
         // 2 x 2 grid share a slot, G2)
         var expected = WrappingSum(data.Where(static x => x % 3 != 0).Select(static x => x * 2).ToArray());
         for (var i = 0; i < result.Length; i++)
@@ -170,7 +170,7 @@ public class ParallelAggregateGridTests : TranspilerTestBase
         Run(managed, () => ParallelAggregateGridKernels.LaunchGridSumKernel(data, result,
             gridDimX: 2, gridDimY: 2, gridDimZ: 2, blockDimX: 7, blockDimY: 5, blockDimZ: 3));
 
-        // mutant: Prelude.cu __gsharp_grid_block_rank without blockIdx.z (the two layers of blocks share slots)
+        // mutant: Prelude.cu __curius_grid_block_rank without blockIdx.z (the two layers of blocks share slots)
         var expected = WrappingSum(data.Where(static x => x % 3 != 0).Select(static x => x * 2).ToArray());
         Assert.All(result, value => Assert.Equal(expected, value));
     }

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
 
 /// <summary>
 /// Writes C++ array null checks and plans syntax error sites for the syntax transpiler (<see cref="ArrayNullCheck"/>).
@@ -11,7 +11,7 @@ internal static class ArrayNullCheckEmitter
     private const string LinqSourceTrapKind = "LinqSourceNull";
 
     /// <summary>
-    /// Writes <paramref name="receiver"/> for a read: <c>__gsharp_array_ref(&lt;receiver&gt;, "&lt;message&gt;")</c> when
+    /// Writes <paramref name="receiver"/> for a read: <c>__curius_array_ref(&lt;receiver&gt;, "&lt;message&gt;")</c> when
     /// it needs the check (<see cref="ArrayNullCheck.NeedsCheck"/>), otherwise the receiver as it is.
     /// </summary>
     public static void AppendReceiver(ExpressionSyntax receiver, ref TranspileContext context)
@@ -45,17 +45,17 @@ internal static class ArrayNullCheckEmitter
 
     /// <summary>
     /// Writes the element access <paramref name="node"/> with the check when its receiver needs one:
-    /// <c>__gsharp_array_at(&lt;receiver&gt;, &lt;index&gt;, "&lt;message&gt;")</c>, the element as a location.
+    /// <c>__curius_array_at(&lt;receiver&gt;, &lt;index&gt;, "&lt;message&gt;")</c>, the element as a location.
     /// </summary>
     /// <returns><see langword="false"/>, writing nothing, when the access needs no check.</returns>
     /// <remarks>
     /// <para>
     /// C# evaluates the array, then the index, and only then throws for a null array (ldelem / stelem), so the index is
     /// evaluated before the check: <c>h.Data[Bump(o)]</c> runs <c>Bump</c> first. A check on the receiver alone
-    /// (<c>__gsharp_array_ref(a)[i]</c>) would run before the index, since C++17 sequences <c>E1</c> before <c>E2</c>.
+    /// (<c>__curius_array_ref(a)[i]</c>) would run before the index, since C++17 sequences <c>E1</c> before <c>E2</c>.
     /// The call leaves the order of its arguments unspecified, so when the receiver and the index interfere they are
     /// evaluated in C# order into temporaries first (<see cref="EvaluationOrder"/>):
-    /// <c>([&amp;]() -&gt; decltype(auto) { auto __gsharp_seq_0 = &lt;receiver&gt;; auto __gsharp_seq_1 = &lt;index&gt;; return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, "&lt;message&gt;"); }())</c>.
+    /// <c>([&amp;]() -&gt; decltype(auto) { auto __curius_seq_0 = &lt;receiver&gt;; auto __curius_seq_1 = &lt;index&gt;; return __curius_array_at(__curius_seq_0, __curius_seq_1, "&lt;message&gt;"); }())</c>.
     /// </para>
     /// <para>
     /// A range (<c>a[1..]</c>) and an index from the end (<c>a[^1]</c>) are left out: .NET throws
@@ -114,8 +114,8 @@ internal static class ArrayNullCheckEmitter
     /// <summary>
     /// Writes the element of an array and an index already evaluated into the temporaries <paramref name="receiver"/>
     /// and <paramref name="index"/>, as <paramref name="plan"/> says:
-    /// <c>__gsharp_array_at(__gsharp_seq_&lt;receiver&gt;, __gsharp_seq_&lt;index&gt;, &lt;site&gt;)</c> with a check,
-    /// otherwise <c>__gsharp_seq_&lt;receiver&gt;[__gsharp_seq_&lt;index&gt;]</c>.
+    /// <c>__curius_array_at(__curius_seq_&lt;receiver&gt;, __curius_seq_&lt;index&gt;, &lt;site&gt;)</c> with a check,
+    /// otherwise <c>__curius_seq_&lt;receiver&gt;[__curius_seq_&lt;index&gt;]</c>.
     /// </summary>
     public static void AppendElementOfTemps(in ElementStorePlan plan, int receiver, int index, SourceWriter writer)
     {
@@ -132,10 +132,10 @@ internal static class ArrayNullCheckEmitter
         }
     }
 
-    // __gsharp_array_at(__gsharp_seq_<receiver>, __gsharp_seq_<index>, <site>)
+    // __curius_array_at(__curius_seq_<receiver>, __curius_seq_<index>, <site>)
     private static void AppendElementCall(SourceWriter writer, int receiver, int index, NullCheckSite site)
     {
-        writer.Append(GSharpInternalNames.Prelude.ArrayAt);
+        writer.Append(CuriusInternalNames.Prelude.ArrayAt);
         using (writer.Parentheses())
         {
             EvaluationOrder.AppendTempName(writer, receiver);
@@ -146,12 +146,12 @@ internal static class ArrayNullCheckEmitter
         }
     }
 
-    // __gsharp_array_at(<receiver>, <index>, <site>)
+    // __curius_array_at(<receiver>, <index>, <site>)
     private static void AppendElementCall(ExpressionSyntax receiver, ExpressionSyntax index, NullCheckSite site,
         ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
-        writer.Append(GSharpInternalNames.Prelude.ArrayAt);
+        writer.Append(CuriusInternalNames.Prelude.ArrayAt);
         using (writer.Parentheses())
         {
             context.Visitor.Visit(receiver);
@@ -179,13 +179,13 @@ internal static class ArrayNullCheckEmitter
 
     private static readonly AnnotatedCheck s_arrayNullCheck = new(
         LoweringAnnotations.ArrayNullCheckAnnotationKind,
-        GSharpInternalNames.Prelude.ArrayRef,
+        CuriusInternalNames.Prelude.ArrayRef,
         ArrayNullCheck.SiteMessage,
         ArrayNullCheck.TrapKind);
 
     private static readonly AnnotatedCheck s_segmentCheck = new(
         LoweringAnnotations.SegmentCheckAnnotationKind,
-        GSharpInternalNames.Prelude.SegmentRef,
+        CuriusInternalNames.Prelude.SegmentRef,
         SegmentCheck.SiteMessage,
         SegmentCheck.TrapKind);
 
@@ -236,7 +236,7 @@ internal static class ArrayNullCheckEmitter
     }
 
     /// <summary>
-    /// Writes <paramref name="source"/> as <c>__gsharp_source_argument(&lt;source&gt;, &lt;site&gt;)</c> when
+    /// Writes <paramref name="source"/> as <c>__curius_source_argument(&lt;source&gt;, &lt;site&gt;)</c> when
     /// <see cref="PlanLinqSource"/> says it needs the check, as it is otherwise.
     /// </summary>
     public static void AppendLinqSource(ExpressionSyntax source, ref TranspileContext context)
@@ -247,12 +247,12 @@ internal static class ArrayNullCheckEmitter
             return;
         }
 
-        AppendHelperCall(GSharpInternalNames.Prelude.SourceArgument, source, site, ref context);
+        AppendHelperCall(CuriusInternalNames.Prelude.SourceArgument, source, site, ref context);
     }
 
-    /// <summary>Writes <c>__gsharp_array_ref(&lt;receiver&gt;, &lt;site&gt;)</c>.</summary>
+    /// <summary>Writes <c>__curius_array_ref(&lt;receiver&gt;, &lt;site&gt;)</c>.</summary>
     public static void AppendCheck(ExpressionSyntax receiver, NullCheckSite site, ref TranspileContext context) =>
-        AppendHelperCall(GSharpInternalNames.Prelude.ArrayRef, receiver, site, ref context);
+        AppendHelperCall(CuriusInternalNames.Prelude.ArrayRef, receiver, site, ref context);
 
     /// <summary>Writes <c>&lt;helper&gt;(&lt;array&gt;, &lt;site&gt;)</c>: a Prelude check of one array.</summary>
     internal static void AppendHelperCall(string helper, ExpressionSyntax array, NullCheckSite site,

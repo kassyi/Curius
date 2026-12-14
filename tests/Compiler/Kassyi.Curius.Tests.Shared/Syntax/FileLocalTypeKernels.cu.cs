@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 file struct FileLocalScale
 {
@@ -11,7 +11,7 @@ file struct FileLocalScale
 /// <summary>
 /// File-local types in bodies that the managed path does not copy (a device function called as written, a kernel that
 /// runs as the user's method), so no generated file names the type and the kernel runs on every dialect and path; and in
-/// a kernel that waits at a barrier, whose managed copy cannot name it (GSH0119): it runs on the native path and the
+/// a kernel that waits at a barrier, whose managed copy cannot name it (CURI0119): it runs on the native path and the
 /// GPU, and its managed launch throws.
 /// </summary>
 public static partial class FileLocalTypeKernels

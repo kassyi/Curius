@@ -1,11 +1,11 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 internal sealed class ApiMethodDefinition
 {
-    /// <summary>The CPU dialect in <see cref="UnsupportedDialects"/>, as <c>GSharpTargetDialect</c> names it.</summary>
+    /// <summary>The CPU dialect in <see cref="UnsupportedDialects"/>, as <c>CuriusTargetDialect</c> names it.</summary>
     public const string CpuDialect = "Cpu";
 
-    /// <summary>The CUDA dialect in <see cref="UnsupportedDialects"/>, as <c>GSharpTargetDialect</c> names it.
+    /// <summary>The CUDA dialect in <see cref="UnsupportedDialects"/>, as <c>CuriusTargetDialect</c> names it.
     /// </summary>
     public const string CudaDialect = "Cuda";
 
@@ -32,7 +32,7 @@ internal sealed class ApiMethodDefinition
     public bool IsUnsafe { get; set; }
 
     /// <summary>
-    /// Gets or sets the member of <c>Kassyi.GSharp.Core</c> that runs an intrinsic on the managed CPU path
+    /// Gets or sets the member of <c>Kassyi.Curius.Core</c> that runs an intrinsic on the managed CPU path
     /// (<c>managed: ManagedAtomics.Add</c>). The stub forwards its arguments to it instead of throwing; the member throws
     /// <c>GpuOnlyException</c> itself outside a managed launch. <see langword="null"/> for an intrinsic that only throws.
     /// </summary>
@@ -40,8 +40,8 @@ internal sealed class ApiMethodDefinition
 
     /// <summary>
     /// Gets or sets the dialects that do not implement an intrinsic (<c>unsupported: [Cpu]</c>): <c>Cpu</c> or
-    /// <c>Cuda</c>, as <c>GSharpTargetDialect</c> names them. A call in a project of such a dialect is reported
-    /// (GSH0054) and replaced with a runtime failure, so the dialect's prelude does not define the native name.
+    /// <c>Cuda</c>, as <c>CuriusTargetDialect</c> names them. A call in a project of such a dialect is reported
+    /// (CURI0054) and replaced with a runtime failure, so the dialect's prelude does not define the native name.
     /// </summary>
     public ImmutableArray<string> UnsupportedDialects { get; set; } = ImmutableArray<string>.Empty;
 

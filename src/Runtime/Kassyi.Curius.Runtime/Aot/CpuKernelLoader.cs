@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// Loads compiled native CPU kernel libraries and manages delegate bindings.
@@ -152,7 +152,7 @@ public static class CpuKernelLoader
     /// <returns>A strongly-typed delegate of type <typeparamref name="TDelegate"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static TDelegate LoadAotKernel<TDelegate>(string kernelName, string dllPath,
-        ReadOnlySpan<GSharpErrorSite> errorSites)
+        ReadOnlySpan<CuriusErrorSite> errorSites)
         where TDelegate : Delegate
     {
         var kernel = LoadAotKernel<TDelegate>(kernelName, dllPath);
@@ -169,7 +169,7 @@ public static class CpuKernelLoader
     /// <param name="errorSites">The 1-based error site table.</param>
     /// <returns>A native function pointer to the exported kernel.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static IntPtr LoadAotKernelPtr(string kernelName, string dllPath, ReadOnlySpan<GSharpErrorSite> errorSites)
+    public static IntPtr LoadAotKernelPtr(string kernelName, string dllPath, ReadOnlySpan<CuriusErrorSite> errorSites)
     {
         var kernel = LoadAotKernelPtr(kernelName, dllPath);
         RegisterErrorSites(dllPath, errorSites);
@@ -181,10 +181,10 @@ public static class CpuKernelLoader
     /// </summary>
     /// <param name="dllPath">The file path to the native dynamic library.</param>
     /// <param name="sites">The 1-based error site table.</param>
-    public static void RegisterErrorSites(string dllPath, ReadOnlySpan<GSharpErrorSite> sites)
+    public static void RegisterErrorSites(string dllPath, ReadOnlySpan<CuriusErrorSite> sites)
     {
         var fullPath = Path.GetFullPath(dllPath);
-        _ = GSharpErrorMapper.RegisterErrorSites(fullPath, sites);
+        _ = CuriusErrorMapper.RegisterErrorSites(fullPath, sites);
     }
 
     private static IntPtr GetOrLoadModule(string fullPath)
@@ -234,9 +234,9 @@ public static class CpuKernelLoader
         var fullPath = Path.GetFullPath(dllPath);
         var module = GetOrLoadModule(fullPath);
 
-        if (NativeLibrary.TryGetExport(module, "__gsharp_consume_last_error_details", out _))
+        if (NativeLibrary.TryGetExport(module, "__curius_consume_last_error_details", out _))
         {
-            var consumeDetails = LoadAotKernel<GetLastErrorDetailsDelegate>("__gsharp_consume_last_error_details", fullPath);
+            var consumeDetails = LoadAotKernel<GetLastErrorDetailsDelegate>("__curius_consume_last_error_details", fullPath);
             var detailedCode = consumeDetails(
                 out var detailedMsgPtr,
                 out var siteId,
@@ -252,10 +252,10 @@ public static class CpuKernelLoader
                 ? Marshal.PtrToStringUTF8(detailedMsgPtr)
                 : null;
 
-            var (bx, by, bz) = GSharpErrorMapper.UnpackBlockIndex(blockX, blockYZ);
+            var (bx, by, bz) = CuriusErrorMapper.UnpackBlockIndex(blockX, blockYZ);
 
-            throw GSharpErrorMapper.CreateException(
-                (GSharpErrorCode)detailedCode,
+            throw CuriusErrorMapper.CreateException(
+                (CuriusErrorCode)detailedCode,
                 siteId,
                 moduleId: 0u,
                 threadLinear,
@@ -265,7 +265,7 @@ public static class CpuKernelLoader
                 preserveRawMessageWhenNoSite: true);
         }
 
-        var consumeLastError = LoadAotKernel<GetLastErrorDelegate>("__gsharp_consume_last_error", fullPath);
+        var consumeLastError = LoadAotKernel<GetLastErrorDelegate>("__curius_consume_last_error", fullPath);
         var errorCode = consumeLastError(out var msgPtr);
         if (errorCode == 0)
         {
@@ -274,11 +274,11 @@ public static class CpuKernelLoader
 
         // The native error slot holds UTF-8 text (a message may name a source file with non-ASCII characters)
         var message = msgPtr != IntPtr.Zero
-            ? Marshal.PtrToStringUTF8(msgPtr) ?? "Unknown G# CPU runtime error."
-            : "Unknown G# CPU runtime error.";
+            ? Marshal.PtrToStringUTF8(msgPtr) ?? "Unknown Curius CPU runtime error."
+            : "Unknown Curius CPU runtime error.";
 
-        throw GSharpErrorMapper.CreateException(
-            (GSharpErrorCode)errorCode,
+        throw CuriusErrorMapper.CreateException(
+            (CuriusErrorCode)errorCode,
             siteId: 0u,
             moduleId: 0u,
             threadLinear: 0u,

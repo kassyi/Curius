@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 internal sealed partial class ManagedExecutionRewriter
 {
@@ -8,11 +8,11 @@ internal sealed partial class ManagedExecutionRewriter
     public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node)
     {
         // The test of a lowered user-defined && or ||: <accessor of operator false or true>([in] <left>)
-        if (node.Expression is IdentifierNameSyntax { Identifier.ValueText: GSharpInternalNames.Lowering.TruthTest })
+        if (node.Expression is IdentifierNameSyntax { Identifier.ValueText: CuriusInternalNames.Lowering.TruthTest })
         {
             var test = OperatorMacroSyntax.GetTruthTest(node, semanticModel)
                        ?? throw new InvalidOperationException(
-                           "G#: internal error: a truth test without its operator (please report this G# bug).");
+                           "Curius: internal error: a truth test without its operator (please report this Curius bug).");
             var operand = (Visit(node.ArgumentList.Arguments[0].Expression) as ExpressionSyntax
                            ?? node.ArgumentList.Arguments[0].Expression).WithoutTrivia();
             return ManagedOperatorMacroExpander.CreateTruthTestCall(test, operand, accessors)
@@ -20,7 +20,7 @@ internal sealed partial class ManagedExecutionRewriter
         }
 
         // Math.DivRem(a, b, out r) that may divide the minimum by -1 gives the GPU result (ManagedDivision):
-        // global::Kassyi.GSharp.Core.ManagedGpuContext.<helper>(<a>, <b>, out <r>)
+        // global::Kassyi.Curius.Core.ManagedGpuContext.<helper>(<a>, <b>, out <r>)
         if (ManagedDivision.Plan(node, semanticModel) is { Form: ManagedDivisionForm.Call } divRem &&
             base.VisitInvocationExpression(node) is InvocationExpressionSyntax divRemCall)
         {
@@ -40,7 +40,7 @@ internal sealed partial class ManagedExecutionRewriter
 
         if (node.Expression is not IdentifierNameSyntax
             {
-                Identifier.ValueText: GSharpInternalNames.SuspendingCall.ResumeCall
+                Identifier.ValueText: CuriusInternalNames.SuspendingCall.ResumeCall
             })
         {
             var result = AddWarpFrameArgument(node, AddCallerInfoArguments(node,
@@ -59,7 +59,7 @@ internal sealed partial class ManagedExecutionRewriter
     // In a stack form, a warp collective becomes the one call of the managed stack model that publishes, waits for the
     // lanes of the mask and reads, with the frame, the site and the place first and the user's arguments after them
     // (named ones keep their names: the parameters have the names of the API):
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_warp_<kind>[<T>](__gsharp_warp_frame, <site>,
+    // global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_<kind>[<T>](__curius_warp_frame, <site>,
     //     "<place>", <arguments>); null for any other call
     private InvocationExpressionSyntax? TryRewriteStackWarp(InvocationExpressionSyntax node)
     {
@@ -71,14 +71,14 @@ internal sealed partial class ManagedExecutionRewriter
         }
 
         var layout = WarpLayout ?? throw new InvalidOperationException(
-            $"G#: internal error: a stack form without a warp layout reaches {method.Name} " +
-            "(please report this G# bug).");
+            $"Curius: internal error: a stack form without a warp layout reaches {method.Name} " +
+            "(please report this Curius bug).");
         var shape = WarpShuffleShape.ForKind(intrinsic.Shuffle);
         var site = layout.GetSite(node);
         var place = SourcePlace.Format(semanticModel, node);
         var visited = Visit(node.ArgumentList) as ArgumentListSyntax ?? node.ArgumentList;
         var arguments = visited.Arguments
-            .Insert(0, SyntaxFactory.Argument(SyntaxFactory.IdentifierName(GSharpInternalNames.StackWarp.Frame)))
+            .Insert(0, SyntaxFactory.Argument(SyntaxFactory.IdentifierName(CuriusInternalNames.StackWarp.Frame)))
             .Insert(1, SyntaxFactory.Argument(
                 SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(site))))
             .Insert(2, SyntaxFactory.Argument(
@@ -91,7 +91,7 @@ internal sealed partial class ManagedExecutionRewriter
 
     // The entry of a collective whose value has the type of the API overload (a shuffle, a reduction, a match) takes it
     // as its type argument, so that the value is converted as the user's call converts it (a short passed to the int
-    // overload stays an int): __gsharp_stack_warp_<kind><T>; a vote or Gpu.SyncWarp: __gsharp_stack_warp_<kind>
+    // overload stays an int): __curius_stack_warp_<kind><T>; a vote or Gpu.SyncWarp: __curius_stack_warp_<kind>
     private static SimpleNameSyntax CreateStackWarpName(string stackFunction, IMethodSymbol method)
     {
         if (method.Parameters.Length < 2 ||
@@ -110,7 +110,7 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     // In a stack form, the call of a device function that reaches a warp collective passes the offset of its frame
-    // first (WarpFrameLayout): <call>(__gsharp_warp_frame + <offset>, <arguments>)
+    // first (WarpFrameLayout): <call>(__curius_warp_frame + <offset>, <arguments>)
     private SyntaxNode? AddWarpFrameArgument(InvocationExpressionSyntax node, SyntaxNode? visited)
     {
         if (WarpLayout is not { } layout ||
@@ -122,10 +122,10 @@ internal sealed partial class ManagedExecutionRewriter
             return visited;
         }
 
-        // __gsharp_warp_frame + <offset>
+        // __curius_warp_frame + <offset>
         var frame = SyntaxFactory.BinaryExpression(
             SyntaxKind.AddExpression,
-            SyntaxFactory.IdentifierName(GSharpInternalNames.StackWarp.Frame),
+            SyntaxFactory.IdentifierName(CuriusInternalNames.StackWarp.Frame),
             SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression,
                 SyntaxFactory.Literal(layout.GetCallOffset(node)))
         );
@@ -133,9 +133,9 @@ internal sealed partial class ManagedExecutionRewriter
             call.ArgumentList.WithArguments(call.ArgumentList.Arguments.Insert(0, SyntaxFactory.Argument(frame))));
     }
 
-    // __gsharp_resume(Foo(args), n[, target]) becomes Class.__gsharp_statemachine_Foo(args,
-    // __gsharp_ctx.__gsharp_call_frame_n[, ref target]), or Class.__gsharp_enter_Foo(args, ref
-    // __gsharp_ctx.__gsharp_call_frame_n[, ref target]) for a frame held as an object
+    // __curius_resume(Foo(args), n[, target]) becomes Class.__curius_statemachine_Foo(args,
+    // __curius_ctx.__curius_call_frame_n[, ref target]), or Class.__curius_enter_Foo(args, ref
+    // __curius_ctx.__curius_call_frame_n[, ref target]) for a frame held as an object
     private InvocationExpressionSyntax RewriteResumeCall(InvocationExpressionSyntax node)
     {
         var arguments = node.ArgumentList.Arguments;
@@ -180,16 +180,16 @@ internal sealed partial class ManagedExecutionRewriter
         }
 
         var prefix = throughEntry
-            ? GSharpInternalNames.SuspendingCall.EnterPrefix
-            : GSharpInternalNames.Kernel.StateMachinePrefix;
+            ? CuriusInternalNames.SuspendingCall.EnterPrefix
+            : CuriusInternalNames.Kernel.StateMachinePrefix;
         return SyntaxFactory.InvocationExpression(
             SyntaxFactory.ParseExpression(ManagedStateMachineEmitter.GetDeviceFunctionMember(callee, prefix)),
             SyntaxFactory.ArgumentList(callArguments));
     }
 
     // In a stack form, a block barrier or grid barrier becomes the barrier of the managed stack model:
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_block_barrier("<place>") or
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_stack_grid_barrier("<place>"), the place being that of the
+    // global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("<place>") or
+    // global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_grid_barrier("<place>"), the place being that of the
     // call in the user's source; null for any other call
     private InvocationExpressionSyntax? TryRewriteStackBarrier(InvocationExpressionSyntax node)
     {
@@ -201,15 +201,15 @@ internal sealed partial class ManagedExecutionRewriter
         string? barrierName = null;
         if (BarrierHelper.IsGridBarrier(node))
         {
-            barrierName = GSharpInternalNames.StackModel.GridBarrier;
+            barrierName = CuriusInternalNames.StackModel.GridBarrier;
         }
         else if (semanticModel.GetSymbol(node) is IMethodSymbol method)
         {
             barrierName = SyncIntrinsicClassifier.Classify(method).Kind switch
             {
-                SyncIntrinsicKind.BlockBarrier => GSharpInternalNames.StackModel.BlockBarrier,
+                SyncIntrinsicKind.BlockBarrier => CuriusInternalNames.StackModel.BlockBarrier,
                 SyncIntrinsicKind.GridBarrier when !GpuMacroClassifier.Classify(method).HasBody =>
-                    GSharpInternalNames.StackModel.GridBarrier,
+                    CuriusInternalNames.StackModel.GridBarrier,
                 _ => null
             };
         }
@@ -227,14 +227,14 @@ internal sealed partial class ManagedExecutionRewriter
         ).WithTriviaFrom(node);
     }
 
-    // The frame passed to the callee: __gsharp_ctx.__gsharp_call_frame_<i> (&__gsharp_ctx->... in an unsafe context),
-    // or ref __gsharp_ctx.__gsharp_call_frame_<i> (ref __gsharp_ctx->...) to the entry of a frame held as an object
+    // The frame passed to the callee: __curius_ctx.__curius_call_frame_<i> (&__curius_ctx->... in an unsafe context),
+    // or ref __curius_ctx.__curius_call_frame_<i> (ref __curius_ctx->...) to the entry of a frame held as an object
     private ArgumentSyntax CreateFrameArgument(string frameIndex, bool throughEntry)
     {
         var frameAccess = SyntaxFactory.MemberAccessExpression(
             _isUnsafe ? SyntaxKind.PointerMemberAccessExpression : SyntaxKind.SimpleMemberAccessExpression,
-            SyntaxFactory.IdentifierName(GSharpInternalNames.StateMachine.Context),
-            SyntaxFactory.IdentifierName(GSharpInternalNames.SuspendingCall.CallFramePrefix + frameIndex)
+            SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context),
+            SyntaxFactory.IdentifierName(CuriusInternalNames.SuspendingCall.CallFramePrefix + frameIndex)
         );
         if (throughEntry)
         {

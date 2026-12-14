@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Splitting;
 
-namespace Kassyi.GSharp.Compiler.Ir.Reconverging;
+namespace Kassyi.Curius.Compiler.Ir.Reconverging;
 
 /// <summary>The entry of the pass that decides the reconvergence points of a split-lowered body.</summary>
 internal static class IrReconvergence

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
 /// <summary>
 /// Invocation transpiler rule that narrows a CUDA <c>Warp.ActiveMask()</c> call to the lanes of the same iteration: the

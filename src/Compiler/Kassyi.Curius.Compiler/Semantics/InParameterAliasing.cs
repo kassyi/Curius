@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// Decides which <c>in</c> and <c>ref readonly</c> parameters of a kernel the kernel receives by address, because

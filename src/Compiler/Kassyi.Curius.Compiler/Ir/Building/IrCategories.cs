@@ -1,13 +1,13 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir.Building;
+namespace Kassyi.Curius.Compiler.Ir.Building;
 
 /// <summary>
 /// The value category that a node gives each expression it holds: whether it reads the value or uses the location.
 /// </summary>
 /// <remarks>
 /// Whether an expression is a variable is C#'s classification, read through <see
-/// cref="Kassyi.GSharp.Compiler.Extensions.OperationExtensions.IsVariable(IOperation)"/>
+/// cref="Kassyi.Curius.Compiler.Extensions.OperationExtensions.IsVariable(IOperation)"/>
 /// so that the IR and the analyses share one rule.
 /// </remarks>
 internal static class IrCategories

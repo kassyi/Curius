@@ -1,6 +1,6 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Extensions;
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+using Kassyi.Curius.Compiler.Extensions;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// Verifies which device functions get a managed version (<see cref="ManagedVersionAnalysis"/>, #711, #730) and that
@@ -167,7 +167,7 @@ public class ManagedVersionAnalysisTests
         var source = GenerateManagedVersion("Functions", "PassesMethodGroup");
 
         Assert.Contains(
-            $"global::Kassyi.GSharp.Core.Gpu.ForUnroll(0, 2, global::ManagedVersionCases.Functions.{ManagedName("Functions", "AddAt")});",
+            $"global::Kassyi.Curius.Core.Gpu.ForUnroll(0, 2, global::ManagedVersionCases.Functions.{ManagedName("Functions", "AddAt")});",
             source);
     }
 
@@ -178,7 +178,7 @@ public class ManagedVersionAnalysisTests
         var source = GenerateManagedVersion("Functions", "PassesExtensionMethodGroup");
 
         Assert.Contains(
-            $"global::Kassyi.GSharp.Core.Gpu.ForUnroll(0, 2, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_bind<int[], int>(x, global::ManagedVersionCases.Extensions.{ManagedName("Extensions", "AddToIndex")}));",
+            $"global::Kassyi.Curius.Core.Gpu.ForUnroll(0, 2, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_bind<int[], int>(x, global::ManagedVersionCases.Extensions.{ManagedName("Extensions", "AddToIndex")}));",
             source);
     }
 
@@ -189,7 +189,7 @@ public class ManagedVersionAnalysisTests
         var source = GenerateManagedVersion("Functions", "PassesGenericExtensionMethodGroup");
 
         Assert.Contains(
-            $"global::Kassyi.GSharp.Core.Gpu.ForUnroll(0, 2, global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_bind<int[], int>(x, global::ManagedVersionCases.Extensions.{ManagedName("Extensions", "AddGeneric")}));",
+            $"global::Kassyi.Curius.Core.Gpu.ForUnroll(0, 2, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_bind<int[], int>(x, global::ManagedVersionCases.Extensions.{ManagedName("Extensions", "AddGeneric")}));",
             source);
     }
 
@@ -324,7 +324,7 @@ public class ManagedVersionAnalysisTests
     }
 
     private static string ManagedName(string type, string name) =>
-        GlobalCppNames.GetKernelDerivedName(GSharpInternalNames.ManagedVersion.MethodPrefix, GetMethod(type, name));
+        GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.ManagedVersion.MethodPrefix, GetMethod(type, name));
 
     private static IMethodSymbol GetMethod(string type, string name) => GetMethod(s_compilation, type, name);
 

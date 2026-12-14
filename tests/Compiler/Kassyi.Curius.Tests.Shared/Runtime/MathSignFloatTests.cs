@@ -1,11 +1,11 @@
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Differential;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// <c>Math.Sign</c> of a <c>float</c> or <c>double</c> gives -1, 0 or 1 as .NET does, and throws
@@ -24,7 +24,7 @@ public class MathSignFloatTests : TranspilerTestBase
 {
     private const string NaNMessage = "Function does not accept floating point Not-a-Number values.";
 
-    // mutant: __gsharp_sign_f64 with x >= 0 for the positive test (-0.0 gives 1)
+    // mutant: __curius_sign_f64 with x >= 0 for the positive test (-0.0 gives 1)
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(false)]
@@ -51,7 +51,7 @@ public class MathSignFloatTests : TranspilerTestBase
     }
 
     // mutant: the site of MathSignFloatTranspilerRule registered with System.OverflowException; the NaN test removed
-    // from __GSHARP_SIGN_NAN_CHECK for the CPU
+    // from __CURIUS_SIGN_NAN_CHECK for the CPU
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(false)]
@@ -70,7 +70,7 @@ public class MathSignFloatTests : TranspilerTestBase
         Assert.StartsWith(NaNMessage, exception.Message);
     }
 
-    // mutant: the NaN test removed from __gsharp_sign_f32 only (the double test above does not reach it)
+    // mutant: the NaN test removed from __curius_sign_f32 only (the double test above does not reach it)
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(false)]
@@ -128,7 +128,7 @@ public class MathSignFloatTests : TranspilerTestBase
         Assert.Equal([-1, 0, 1], result);
     }
 
-    // mutant: __GSHARP_SIGN_NAN_CHECK of the CUDA build without the GSHARP_CHECKED test (release CUDA stops the thread)
+    // mutant: __CURIUS_SIGN_NAN_CHECK of the CUDA build without the CURIUS_CHECKED test (release CUDA stops the thread)
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void Sign_NaN_ReleaseCuda_DoesNotTrap()

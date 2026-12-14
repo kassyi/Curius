@@ -1,10 +1,10 @@
 #nullable enable
 using System.Linq;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler.Managed;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler.Managed;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -20,9 +20,9 @@ public class ManagedStackRoutingTests
     {
         var method = GetMethod("EligibilityKernels", "StackDeviceWait");
 
-        Assert.Equal(GSharpInternalNames.StackModel.MethodPrefix,
+        Assert.Equal(CuriusInternalNames.StackModel.MethodPrefix,
             ManagedRouting.GetTargetPrefix(method, s_compilation, ManagedBodyKind.StackBody));
-        Assert.Equal(GSharpInternalNames.StackModel.MethodPrefix,
+        Assert.Equal(CuriusInternalNames.StackModel.MethodPrefix,
             ManagedRouting.GetRoutedReferencePrefix(method, s_compilation, ManagedBodyKind.StackBody));
     }
 
@@ -59,7 +59,7 @@ public class ManagedStackRoutingTests
         Assert.NotNull(routed);
         Assert.True(SymbolEqualityComparer.Default.Equals(GetMethod("EligibilityKernels", "WaitAndAdd"),
             routed.Value.Extension));
-        Assert.Equal(GSharpInternalNames.StackModel.MethodPrefix, routed.Value.Prefix);
+        Assert.Equal(CuriusInternalNames.StackModel.MethodPrefix, routed.Value.Prefix);
         Assert.Null(ManagedRouting.GetRoutedExtensionCall(symbol, s_compilation, ManagedBodyKind.Kernel));
     }
 
@@ -76,7 +76,7 @@ public class ManagedStackRoutingTests
         Assert.NotNull(bound);
         Assert.True(SymbolEqualityComparer.Default.Equals(GetMethod("EligibilityKernels", "WaitAt"),
             bound.Value.Extension));
-        Assert.Equal(GSharpInternalNames.StackModel.MethodPrefix, bound.Value.Prefix);
+        Assert.Equal(CuriusInternalNames.StackModel.MethodPrefix, bound.Value.Prefix);
         Assert.Null(ManagedRouting.GetBoundExtension(symbol, s_compilation, ManagedBodyKind.Kernel));
     }
 
@@ -90,10 +90,10 @@ public class ManagedStackRoutingTests
         var stack = GetHolderName(new ManagedAccessorSet(caller, s_compilation, isStackForm: true)
             .Spell(caller, "Target"));
 
-        Assert.StartsWith(GSharpInternalNames.ManagedVersion.AccessorPrefix, version, StringComparison.Ordinal);
-        Assert.StartsWith(GSharpInternalNames.StackModel.AccessorPrefix, stack, StringComparison.Ordinal);
-        Assert.False(stack.StartsWith(GSharpInternalNames.ManagedVersion.AccessorPrefix, StringComparison.Ordinal));
-        Assert.False(version.StartsWith(GSharpInternalNames.StackModel.AccessorPrefix, StringComparison.Ordinal));
+        Assert.StartsWith(CuriusInternalNames.ManagedVersion.AccessorPrefix, version, StringComparison.Ordinal);
+        Assert.StartsWith(CuriusInternalNames.StackModel.AccessorPrefix, stack, StringComparison.Ordinal);
+        Assert.False(stack.StartsWith(CuriusInternalNames.ManagedVersion.AccessorPrefix, StringComparison.Ordinal));
+        Assert.False(version.StartsWith(CuriusInternalNames.StackModel.AccessorPrefix, StringComparison.Ordinal));
     }
 
     // global::<type>.<holder>.Invoke: the holder

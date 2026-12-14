@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames;
+namespace Kassyi.Curius.Tests.Shared.Syntax.GlobalNames;
 
 // Entry points used to be {Type}_{Method}: both kernels below were exported as Entry_Host_RunKernel.
 public static partial class Entry_Host

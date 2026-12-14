@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Ir.Statements;
+namespace Kassyi.Curius.Compiler.Ir.Statements;
 
 /// <summary>A <see langword="while"/> loop: the condition is evaluated before every iteration.</summary>
 /// <param name="condition">The condition, a <see cref="bool"/> value.</param>

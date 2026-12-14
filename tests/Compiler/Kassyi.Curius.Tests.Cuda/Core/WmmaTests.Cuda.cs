@@ -1,16 +1,16 @@
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 public partial class WmmaTests
 {
     partial void AssertWmmaDialectSource(string source)
     {
         Assert.Contains(
-            "__gsharp_wmma_load<__gsharp_wmma_shape<16, 16, 16>, signed char, __gsharp_wmma_row_major>(&",
+            "__curius_wmma_load<__curius_wmma_shape<16, 16, 16>, signed char, __curius_wmma_row_major>(&",
             source
         );
-        Assert.Contains("__gsharp_wmma_store<__gsharp_wmma_shape<16, 16, 16>, int>(&", source);
+        Assert.Contains("__curius_wmma_store<__curius_wmma_shape<16, 16, 16>, int>(&", source);
     }
 
     [SkippableFact]

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Emits the data members of a device struct definition: the fields in declaration order or, for an explicit layout, in
@@ -29,11 +29,11 @@ internal static class StructMemberEmitter
     /// <summary>
     /// Emits the members of a <c>[StructLayout(LayoutKind.Explicit)]</c> struct in offset order: the fields that share
     /// an offset go into one anonymous <c>union</c>, the largest first, and a gap before a field or before
-    /// <c>StructLayout.Size</c> becomes <c>unsigned char __gsharp_pad_&lt;k&gt;[&lt;n&gt;];</c>.
+    /// <c>StructLayout.Size</c> becomes <c>unsigned char __curius_pad_&lt;k&gt;[&lt;n&gt;];</c>.
     /// </summary>
     /// <remarks>
     /// The members of an anonymous union are members of the struct, so member accesses keep their names. Partially
-    /// overlapping fields cannot be expressed (GSH0078 reports them); they are emitted in offset order without padding.
+    /// overlapping fields cannot be expressed (CURI0078 reports them); they are emitted in offset order without padding.
     /// </remarks>
     public static void WriteExplicitLayoutMembers(ref TranspileContext context, StructLayoutInfo layout)
     {
@@ -110,7 +110,7 @@ internal static class StructMemberEmitter
     /// <summary>
     /// Pads a struct whose members end at <paramref name="cursor"/> up to its device size, which
     /// <c>StructLayout.Size</c> can make larger than the members rounded up to the alignment:
-    /// <c>unsigned char __gsharp_pad_&lt;padIndex&gt;[&lt;n&gt;];</c>.
+    /// <c>unsigned char __curius_pad_&lt;padIndex&gt;[&lt;n&gt;];</c>.
     /// </summary>
     /// <remarks>
     /// [WHY] C++ rounds the size up to the alignment only; a larger StructLayout.Size needs explicit bytes (#621).
@@ -127,9 +127,9 @@ internal static class StructMemberEmitter
     private static bool GoesAfter(FieldLayout earlier, FieldLayout field) =>
         earlier.Offset > field.Offset || (earlier.Offset == field.Offset && earlier.Layout.Size < field.Layout.Size);
 
-    // unsigned char __gsharp_pad_<index>[<bytes>];
+    // unsigned char __curius_pad_<index>[<bytes>];
     private static void WritePadding(ref TranspileContext context, int index, int bytes) =>
-        context.Emitter.Writer.AppendLine($"unsigned char {GSharpInternalNames.Struct.PaddingPrefix}{index}[{bytes}];");
+        context.Emitter.Writer.AppendLine($"unsigned char {CuriusInternalNames.Struct.PaddingPrefix}{index}[{bytes}];");
 
     /// <summary>The C++ name of a struct member.</summary>
     public static string GetMemberName(ISymbol member, ref TranspileContext context) =>
@@ -240,7 +240,7 @@ internal static class StructMemberEmitter
 
         if (isArray)
         {
-            context.Emitter.Writer.Append("GSharpArray<");
+            context.Emitter.Writer.Append("CuriusArray<");
             if (isReadOnly)
             {
                 context.Emitter.Writer.Append("const ");

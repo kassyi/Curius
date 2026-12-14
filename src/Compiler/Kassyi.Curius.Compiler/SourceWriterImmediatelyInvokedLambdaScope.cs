@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>A zero-allocation scope that wraps content in a C++ immediately invoked lambda expression.</summary>
 public readonly ref struct SourceWriterImmediatelyInvokedLambdaScope

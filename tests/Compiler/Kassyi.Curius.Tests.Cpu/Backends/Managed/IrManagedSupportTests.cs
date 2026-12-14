@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends.Managed.Support;
+using Kassyi.Curius.Compiler.Backends.Managed.Support;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Managed;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Managed;
 
 /// <summary>The walk of <see cref="IrManagedSupport"/> over the decided bodies of the managed route inputs.</summary>
 [Category(TestCategory.Compiler)]

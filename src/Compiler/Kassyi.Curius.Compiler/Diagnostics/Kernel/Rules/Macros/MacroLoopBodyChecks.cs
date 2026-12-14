@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.Macros;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.Macros;
 
 /// <summary>
 /// Checks the lambda body of the loop macros (<c>Gpu.ForUnroll</c>, <c>Gpu.GridStrideLoop</c>): it takes the loop
@@ -22,7 +22,7 @@ internal static class MacroLoopBodyChecks
 
         if (GpuCodeConstraints.GetMacroLoopParameter(body, call.HasContext) is not { } loopParameter)
         {
-            context.ReportDiagnostic(GSharpDiagnostics.MacroLambdaRequiresParameter, invocation, macroName);
+            context.ReportDiagnostic(CuriusDiagnostics.MacroLambdaRequiresParameter, invocation, macroName);
             return;
         }
 
@@ -46,7 +46,7 @@ internal static class MacroLoopBodyChecks
             if (node is ReturnStatementSyntax)
             {
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.UnsupportedSyntax,
+                    CuriusDiagnostics.UnsupportedSyntax,
                     node,
                     $"return in a Gpu.{macroName} body");
             }
@@ -77,7 +77,7 @@ internal static class MacroLoopBodyChecks
             {
                 var kind = isWrite ? "assignment to" : "reference to";
                 context.ReportDiagnostic(
-                    GSharpDiagnostics.UnsupportedSyntax,
+                    CuriusDiagnostics.UnsupportedSyntax,
                     node,
                     $"{kind} the Gpu.{macroName} loop variable '{name}'");
             }

@@ -1,42 +1,42 @@
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Naming;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Naming;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>Verifies that renamed identifiers decode back to their C# names.</summary>
-public class GSharpNameEncodingTests
+public class CuriusNameEncodingTests
 {
     [Theory]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("__gsharp_id_3_template", "template")]
-    [InlineData("__gsharp_id_12_x1", "x1")]
-    [InlineData("__gsharp_id_template", "template")]
-    [InlineData("__gsharp_mb_Length", "Length")]
-    [InlineData("__gsharp_bf_Scale", "Scale.field")]
-    [InlineData("__gsharp_id_0__Value", "_Value")]
-    [InlineData("__gsharp_id__Value", "_Value")]
+    [InlineData("__curius_id_3_template", "template")]
+    [InlineData("__curius_id_12_x1", "x1")]
+    [InlineData("__curius_id_template", "template")]
+    [InlineData("__curius_mb_Length", "Length")]
+    [InlineData("__curius_bf_Scale", "Scale.field")]
+    [InlineData("__curius_id_0__Value", "_Value")]
+    [InlineData("__curius_id__Value", "_Value")]
     public void TryDecode_RenamedIdentifier_ReturnsCSharpName(string identifier, string expected)
     {
-        Assert.True(GSharpNameEncoding.TryDecode(identifier, out var name));
+        Assert.True(CuriusNameEncoding.TryDecode(identifier, out var name));
         Assert.Equal(expected, name);
     }
 
     [Theory]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("__gsharp_ctx")]
-    [InlineData("__gsharp_id_")]
-    [InlineData("__gsharp_mb_")]
-    [InlineData("__gsharp_bf_")]
-    [InlineData("__gsharp_gi_")]
-    [InlineData("__gsharp_gi_Scale__Run")]
-    [InlineData("__gsharp_gi_Scale_g1_bSystem__Int32")]
+    [InlineData("__curius_ctx")]
+    [InlineData("__curius_id_")]
+    [InlineData("__curius_mb_")]
+    [InlineData("__curius_bf_")]
+    [InlineData("__curius_gi_")]
+    [InlineData("__curius_gi_Scale__Run")]
+    [InlineData("__curius_gi_Scale_g1_bSystem__Int32")]
     [InlineData("data")]
     [InlineData("")]
     public void TryDecode_OtherIdentifier_ReturnsFalse(string identifier)
     {
-        Assert.False(GSharpNameEncoding.TryDecode(identifier, out var name));
+        Assert.False(CuriusNameEncoding.TryDecode(identifier, out var name));
         Assert.Equal(string.Empty, name);
     }
 
@@ -47,13 +47,13 @@ public class GSharpNameEncodingTests
     [Scenario(TestScenario.HappyPath)]
     public void DecodeText_GenericInstances_ReplacesThemWithTheirTypeArguments()
     {
-        const string Log = "fault in __gsharp_k_App__Kernels__Scale_g1_bSystem__Int32_e called from " +
-                           "__gsharp_fn_App__Outer_g1_bApp__Vec_e__Kernels__Map_g1_bSystem__Single_r1_e_o2 " +
-                           "(__gsharp_gi_Scale_g1_bSystem__Int32_e)";
+        const string Log = "fault in __curius_k_App__Kernels__Scale_g1_bSystem__Int32_e called from " +
+                           "__curius_fn_App__Outer_g1_bApp__Vec_e__Kernels__Map_g1_bSystem__Single_r1_e_o2 " +
+                           "(__curius_gi_Scale_g1_bSystem__Int32_e)";
 
         Assert.Equal("fault in App.Kernels.Scale<System.Int32> called from " +
                      "App.Outer<App.Vec>.Kernels.Map<System.Single[]>#2 (Scale<System.Int32>)",
-            GSharpNameEncoding.DecodeText(Log));
+            CuriusNameEncoding.DecodeText(Log));
     }
 
     [Fact]
@@ -62,10 +62,10 @@ public class GSharpNameEncodingTests
     public void DecodeText_PartialIdentifierMatches_ReplacesOnlyWholeRenamedIdentifiers()
     {
         const string Generated =
-            "int __gsharp_id_0_data = item.__gsharp_mb_Length; __gsharp_ctx->__gsharp_id_4_union = a__gsharp_id_1_b;";
+            "int __curius_id_0_data = item.__curius_mb_Length; __curius_ctx->__curius_id_4_union = a__curius_id_1_b;";
 
-        Assert.Equal("int data = item.Length; __gsharp_ctx->union = a__gsharp_id_1_b;",
-            GSharpNameEncoding.DecodeText(Generated));
+        Assert.Equal("int data = item.Length; __curius_ctx->union = a__curius_id_1_b;",
+            CuriusNameEncoding.DecodeText(Generated));
     }
 
     [Fact]
@@ -74,10 +74,10 @@ public class GSharpNameEncodingTests
     public void DescribeRenamedIdentifiers_MultipleOccurrences_ListsEachIdentifierOnce()
     {
         const string NvccOutput =
-            "error: identifier \"__gsharp_id_0_data\" is undefined\nerror: \"__gsharp_id_0_data\" redefined; see __gsharp_mb_register";
+            "error: identifier \"__curius_id_0_data\" is undefined\nerror: \"__curius_id_0_data\" redefined; see __curius_mb_register";
 
-        Assert.Equal("__gsharp_id_0_data = data, __gsharp_mb_register = register",
-            GSharpNameEncoding.DescribeRenamedIdentifiers(NvccOutput));
+        Assert.Equal("__curius_id_0_data = data, __curius_mb_register = register",
+            CuriusNameEncoding.DescribeRenamedIdentifiers(NvccOutput));
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class GSharpNameEncodingTests
     [Scenario(TestScenario.Boundary)]
     public void DescribeRenamedIdentifiers_WithoutRenamedIdentifiers_ReturnsEmpty()
     {
-        Assert.Equal(string.Empty, GSharpNameEncoding.DescribeRenamedIdentifiers("error C2065: 'x': undeclared"));
+        Assert.Equal(string.Empty, CuriusNameEncoding.DescribeRenamedIdentifiers("error C2065: 'x': undeclared"));
     }
 
     [Fact]
@@ -95,11 +95,11 @@ public class GSharpNameEncodingTests
     {
         var map = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["__gsharp_ty_VeryLongType_h0123456789"] = "VeryLongType"
+            ["__curius_ty_VeryLongType_h0123456789"] = "VeryLongType"
         };
 
-        const string Log = "error: in __gsharp_ty_VeryLongType_h0123456789 and __gsharp_id_0_data";
-        var decoded = GSharpNameEncoding.DecodeText(Log, map);
+        const string Log = "error: in __curius_ty_VeryLongType_h0123456789 and __curius_id_0_data";
+        var decoded = CuriusNameEncoding.DecodeText(Log, map);
 
         Assert.Equal("error: in VeryLongType and data", decoded);
     }
@@ -109,13 +109,13 @@ public class GSharpNameEncodingTests
     [Scenario(TestScenario.SadPath)]
     public void ParseSymbolFile_MismatchedHash_ThrowsInvalidOperationException()
     {
-        const string GsymContent = """
-            {"gsharp_symbols":"0123456789abcdef","dialect":"Cuda"}
-            {"cpp":"__gsharp_id_0_data","kind":"id","cs":"data","symbols":"0123456789abcdef","dialect":"Cuda"}
+        const string CsymContent = """
+            {"curius_symbols":"0123456789abcdef","dialect":"Cuda"}
+            {"cpp":"__curius_id_0_data","kind":"id","cs":"data","symbols":"0123456789abcdef","dialect":"Cuda"}
             """;
 
         var ex = Assert.Throws<InvalidOperationException>(() =>
-            GSharpNameEncoding.ParseSymbolFile(GsymContent, expectedHash: "fedcba9876543210"));
+            CuriusNameEncoding.ParseSymbolFile(CsymContent, expectedHash: "fedcba9876543210"));
 
         Assert.Contains("Symbol file hash '0123456789abcdef' does not match source hash 'fedcba9876543210'.", ex.Message);
     }
@@ -126,14 +126,14 @@ public class GSharpNameEncodingTests
     public void ParseSymbolFile_HeaderlessFileWithExpectedHash_ThrowsInvalidOperationException()
     {
         // The per-line "symbols" value matches the expected hash, but only the header counts.
-        const string GsymContent = """
-            {"cpp":"__gsharp_id_0_data","kind":"id","cs":"data","symbols":"0123456789abcdef","dialect":"Cuda"}
+        const string CsymContent = """
+            {"cpp":"__curius_id_0_data","kind":"id","cs":"data","symbols":"0123456789abcdef","dialect":"Cuda"}
             """;
 
         var ex = Assert.Throws<InvalidOperationException>(() =>
-            GSharpNameEncoding.ParseSymbolFile(GsymContent, expectedHash: "0123456789abcdef"));
+            CuriusNameEncoding.ParseSymbolFile(CsymContent, expectedHash: "0123456789abcdef"));
 
-        Assert.Contains("missing a matching 'gsharp_symbols' hash header", ex.Message);
+        Assert.Contains("missing a matching 'curius_symbols' hash header", ex.Message);
     }
 
     [Fact]
@@ -141,14 +141,14 @@ public class GSharpNameEncodingTests
     [Scenario(TestScenario.SadPath)]
     public void ParseErrorSitesFromSymbolFile_HeaderlessFileWithExpectedHash_ThrowsInvalidOperationException()
     {
-        const string GsymContent = """
+        const string CsymContent = """
             {"error_site":"1","file":"A.cs","line":"2","column":"3","member":"M","message":"m","symbols":"0123456789abcdef"}
             """;
 
         var ex = Assert.Throws<InvalidOperationException>(() =>
-            GSharpNameEncoding.ParseErrorSitesFromSymbolFile(GsymContent, expectedHash: "0123456789abcdef"));
+            CuriusNameEncoding.ParseErrorSitesFromSymbolFile(CsymContent, expectedHash: "0123456789abcdef"));
 
-        Assert.Contains("missing a matching 'gsharp_symbols' hash header", ex.Message);
+        Assert.Contains("missing a matching 'curius_symbols' hash header", ex.Message);
     }
 
     // The module context class and the module field name the module escaped injectively, and the demangle tool turns
@@ -156,8 +156,8 @@ public class GSharpNameEncodingTests
     [Theory]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Henicos.Benchmarks")]
-    [InlineData("Kassyi.GSharp.Tests.Cuda")]
+    [InlineData("Kassyi.Curius.Benchmarks")]
+    [InlineData("Kassyi.Curius.Tests.Cuda")]
     [InlineData("a_b_")]
     [InlineData("my-lib")]
     [InlineData("a{b}\"c")]
@@ -177,10 +177,10 @@ public class GSharpNameEncodingTests
     [Scenario(TestScenario.Boundary)]
     public void ModuleNames_EmptyOrLoneSurrogates_GiveTheModuleNameBack()
     {
-        Assert.Equal("GSharpModuleContext_", GSharpNameEncoding.GetModuleContextName(""));
-        Assert.Equal("GSharpModuleContext__x00d800", GSharpNameEncoding.GetModuleContextName("\uD800"));
-        Assert.Equal("GSharpModuleContext_a_x00dc00b", GSharpNameEncoding.GetModuleContextName("a\uDC00b"));
-        Assert.Equal("GSharpModuleContext__x01f680", GSharpNameEncoding.GetModuleContextName("🚀"));
+        Assert.Equal("CuriusModuleContext_", CuriusNameEncoding.GetModuleContextName(""));
+        Assert.Equal("CuriusModuleContext__x00d800", CuriusNameEncoding.GetModuleContextName("\uD800"));
+        Assert.Equal("CuriusModuleContext_a_x00dc00b", CuriusNameEncoding.GetModuleContextName("a\uDC00b"));
+        Assert.Equal("CuriusModuleContext__x01f680", CuriusNameEncoding.GetModuleContextName("🚀"));
         foreach (var moduleName in (string[])["", "\uD800", "a\uDC00b", "\uDC00\uD800", "\uD800x\uDBFF"])
         {
             AssertModuleNamesRoundTrip(moduleName);
@@ -189,15 +189,15 @@ public class GSharpNameEncodingTests
 
     private static void AssertModuleNamesRoundTrip(string moduleName)
     {
-        var contextName = GSharpNameEncoding.GetModuleContextName(moduleName);
+        var contextName = CuriusNameEncoding.GetModuleContextName(moduleName);
         var fieldName = AotModuleNames.GetModuleFieldName(moduleName);
 
         Assert.True(SyntaxFacts.IsValidIdentifier(contextName), contextName);
-        Assert.True(GSharpNameEncoding.TryDecode(contextName, out var decodedContext));
-        Assert.Equal($"GSharpModuleContext({moduleName})", decodedContext);
+        Assert.True(CuriusNameEncoding.TryDecode(contextName, out var decodedContext));
+        Assert.Equal($"CuriusModuleContext({moduleName})", decodedContext);
         Assert.True(SyntaxFacts.IsValidIdentifier(fieldName), fieldName);
-        Assert.True(GSharpNameEncoding.TryDecode(fieldName, out var decodedField));
-        Assert.Equal($"__gsharp_module({moduleName})", decodedField);
+        Assert.True(CuriusNameEncoding.TryDecode(fieldName, out var decodedField));
+        Assert.Equal($"__curius_module({moduleName})", decodedField);
     }
 
     [Fact]
@@ -205,13 +205,13 @@ public class GSharpNameEncodingTests
     [Scenario(TestScenario.HappyPath)]
     public void DecodeText_ModuleContextAndModuleField_ReplacesThemWithTheModuleName()
     {
-        const string Log = "CS0103: GSharpModuleContext_Henicos_x00002eBenchmarks.GetOrLoadModule(); " +
-            "__gsharp_module__x00002e_x00002fk_x00002efatbin.Value; MyGSharpModuleContext_a stays";
-        const string Expected = "CS0103: GSharpModuleContext(Henicos.Benchmarks).GetOrLoadModule(); " +
-            "__gsharp_module(./k.fatbin).Value; MyGSharpModuleContext_a stays";
+        const string Log = "CS0103: CuriusModuleContext_Kassyi_x00002eCurius_x00002eBenchmarks.GetOrLoadModule(); " +
+            "__curius_module__x00002e_x00002fk_x00002efatbin.Value; MyCuriusModuleContext_a stays";
+        const string Expected = "CS0103: CuriusModuleContext(Kassyi.Curius.Benchmarks).GetOrLoadModule(); " +
+            "__curius_module(./k.fatbin).Value; MyCuriusModuleContext_a stays";
 
-        Assert.Equal(Expected, GSharpNameEncoding.DecodeText(Log));
-        Assert.Equal(Expected, GSharpNameEncoding.DecodeText(Log, new Dictionary<string, string>()));
+        Assert.Equal(Expected, CuriusNameEncoding.DecodeText(Log));
+        Assert.Equal(Expected, CuriusNameEncoding.DecodeText(Log, new Dictionary<string, string>()));
     }
 
     // A name in the replacing spelling of earlier versions ('_' for '.') is not an escaped name and stays as it is;
@@ -219,13 +219,13 @@ public class GSharpNameEncodingTests
     [Theory]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("GSharpModuleContext__x00d83d_x00de80")]
-    [InlineData("GSharpModuleContext_Henicos_Benchmarks")]
-    [InlineData("GSharpModuleContext_a_x00002")]
-    [InlineData("GSharpModuleContext__x000041")]
+    [InlineData("CuriusModuleContext__x00d83d_x00de80")]
+    [InlineData("CuriusModuleContext_Kassyi_Curius_Benchmarks")]
+    [InlineData("CuriusModuleContext_a_x00002")]
+    [InlineData("CuriusModuleContext__x000041")]
     public void TryDecode_NotAnEscapedModuleName_ReturnsFalse(string identifier)
     {
-        Assert.False(GSharpNameEncoding.TryDecode(identifier, out var name));
+        Assert.False(CuriusNameEncoding.TryDecode(identifier, out var name));
         Assert.Equal(string.Empty, name);
     }
 }

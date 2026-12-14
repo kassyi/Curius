@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionInterceptors;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionInterceptors;
 
 /// <summary>
 /// Writes the source of a lowered <c>foreach</c>, which C# checks for null at the loop entry, through the null check

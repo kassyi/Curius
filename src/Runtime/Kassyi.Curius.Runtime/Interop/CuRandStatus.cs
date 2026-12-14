@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>Represents <c>curandStatus_t</c> return codes of the cuRAND library.</summary>
 public enum CuRandStatus

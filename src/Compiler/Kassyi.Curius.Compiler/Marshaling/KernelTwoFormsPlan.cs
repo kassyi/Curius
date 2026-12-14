@@ -1,10 +1,10 @@
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Helpers;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Transpiler;
 using Microsoft.CodeAnalysis;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Pre-computes and holds the plan for two-form CUDA kernel emission (by-value and by-address forms),
@@ -22,7 +22,7 @@ internal readonly record struct KernelTwoFormsPlan
     public string ByAddressKernelName { get; }
 
     /// <summary>The field suffix for the by-address function pointer.</summary>
-    public string ByAddressFieldSuffix => GSharpInternalNames.Launcher.ByAddressFieldSuffix;
+    public string ByAddressFieldSuffix => CuriusInternalNames.Launcher.ByAddressFieldSuffix;
 
     /// <summary>Whether each parameter at its ordinal index is passed by address in the by-address form.</summary>
     public EquatableArray<bool> ParameterPassedByAddress { get; }
@@ -91,7 +91,7 @@ internal readonly record struct KernelTwoFormsPlan
         }
 
         var byAddressName = hasTwoForms
-            ? kernelName + GSharpInternalNames.Kernel.InByAddressSuffix
+            ? kernelName + CuriusInternalNames.Kernel.InByAddressSuffix
             : kernelName;
 
         return new KernelTwoFormsPlan(

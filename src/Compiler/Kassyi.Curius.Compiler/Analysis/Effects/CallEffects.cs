@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The effects of calls for <see cref="ExpressionEffects"/>: invocations, local functions and delegates, the

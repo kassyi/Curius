@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>
 /// How a value of one type crosses the host-device boundary under one dialect, decided once by
@@ -91,25 +91,25 @@ internal abstract record TransferPlan(int? HostSize, int DeviceSize)
 
     /// <summary>
     /// An array or an array-like value (<c>Span&lt;T&gt;</c>, <c>ImmutableArray&lt;T&gt;</c>, ...). The host holds a
-    /// reference, from which the launcher builds a 16-byte <c>GSharpArrayProxy</c> (<see cref="HostProxySize"/>); the
-    /// device receives a <c>GSharpArray</c> of the dialect's array view size.
+    /// reference, from which the launcher builds a 16-byte <c>CuriusArrayProxy</c> (<see cref="HostProxySize"/>); the
+    /// device receives a <c>CuriusArray</c> of the dialect's array view size.
     /// </summary>
     /// <param name="Element">The plan of the element.</param>
     /// <param name="DeviceSize">The dialect's array view size.</param>
     public sealed record ArrayView(TransferPlan Element, int DeviceSize) : TransferPlan(HostProxySize, DeviceSize)
     {
-        /// <summary>The size of the <c>GSharpArrayProxy</c> that the launcher passes for the array.</summary>
+        /// <summary>The size of the <c>CuriusArrayProxy</c> that the launcher passes for the array.</summary>
         public const int HostProxySize = 16;
     }
 
     /// <summary>The value cannot cross the boundary; the diagnostic says why.</summary>
     /// <remarks>
     /// <para>
-    /// GSH0078 takes the planned type (<c>{0}</c>, which the reporting rule has) and <see cref="Reason"/>. GSH0079
+    /// CURI0078 takes the planned type (<c>{0}</c>, which the reporting rule has) and <see cref="Reason"/>. CURI0079
     /// takes <see cref="FieldTypeName"/> and <see cref="FieldPath"/>, both set; it is used only for a member of a
     /// struct. A planned type outside the user structs that has no device representation (<c>decimal</c> as a
-    /// parameter) is GSH0078 with the reason <c>'decimal' has no device representation</c>, as there is no field to
-    /// name; it keeps the type in <see cref="FieldTypeName"/>, so that a struct member of that type becomes GSH0079.
+    /// parameter) is CURI0078 with the reason <c>'decimal' has no device representation</c>, as there is no field to
+    /// name; it keeps the type in <see cref="FieldTypeName"/>, so that a struct member of that type becomes CURI0079.
     /// </para>
     /// <para>
     /// Unsupported anywhere in a plan is the plan of the whole: an array or a <c>Nullable&lt;T&gt;</c> of an
@@ -117,10 +117,10 @@ internal abstract record TransferPlan(int? HostSize, int DeviceSize)
     /// reason and the path from the struct, so that a check of the outermost plan finds it.
     /// </para>
     /// </remarks>
-    /// <param name="DiagnosticId">The ID of the diagnostic to report (GSH0078 or GSH0079).</param>
-    /// <param name="Reason">The reason, as the end of the GSH0078 message.</param>
+    /// <param name="DiagnosticId">The ID of the diagnostic to report (CURI0078 or CURI0079).</param>
+    /// <param name="Reason">The reason, as the end of the CURI0078 message.</param>
     /// <param name="FieldPath">
-    /// The dotted path of the member whose type has no device representation (GSH0079), otherwise
+    /// The dotted path of the member whose type has no device representation (CURI0079), otherwise
     /// <see langword="null"/>.
     /// </param>
     /// <param name="FieldTypeName">

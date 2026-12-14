@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir;
+namespace Kassyi.Curius.Compiler.Ir;
 
 /// <summary>Where the value of an <see cref="IrArgument"/> comes from.</summary>
 internal enum IrArgumentKind

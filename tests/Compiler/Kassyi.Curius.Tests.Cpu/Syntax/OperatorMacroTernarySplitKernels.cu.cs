@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
-namespace Kassyi.GSharp.Tests.Cpu.Syntax;
+namespace Kassyi.Curius.Tests.Cpu.Syntax;
 
 /// <summary>
 /// A conditional expression (<c>?:</c>) with an operator macro on one branch and a <c>Warp.ActiveMask()</c> split

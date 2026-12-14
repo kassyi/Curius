@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.Json;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Tests of <c>KnownDivergences.yaml</c>: the file parses, every entry names a case and columns that exist and an issue

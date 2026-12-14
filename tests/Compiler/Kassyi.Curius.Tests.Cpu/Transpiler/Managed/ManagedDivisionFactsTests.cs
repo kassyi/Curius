@@ -1,12 +1,12 @@
 #nullable enable
 using System.Numerics;
-using Kassyi.GSharp.Compiler.Analysis.Checks;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
+using Kassyi.Curius.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
 using Microsoft.CodeAnalysis;
-using Names = Kassyi.GSharp.Compiler.GSharpInternalNames.IntegerSemantics;
+using Names = Kassyi.Curius.Compiler.CuriusInternalNames.IntegerSemantics;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Managed;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Managed;
 
 /// <summary>
 /// Unit tests for <see cref="ManagedDivision"/> decision functions and facts (#1561, #718).

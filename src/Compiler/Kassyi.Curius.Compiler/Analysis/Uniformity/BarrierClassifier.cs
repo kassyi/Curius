@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Decides, for a <see cref="UniformityAnalysis"/>, whether a barrier or barrier-reaching call is divergent: in the
@@ -26,7 +26,7 @@ namespace Kassyi.GSharp.Compiler.Analysis;
 /// A block barrier is divergent only on a branch that varies within a block; a grid barrier also on one that varies
 /// between blocks. No divergent branch is certain at compile time: which threads take it depends on the launch (a block
 /// of one thread, or one whose X width is 1), which the compiler does not know (semantics charter §3). The divergence is
-/// a warning (GSH0083, GSH0084); the barriers that do diverge are caught at run time.
+/// a warning (CURI0083, CURI0084); the barriers that do diverge are caught at run time.
 /// </para>
 /// </remarks>
 internal sealed class BarrierClassifier(UniformityState state)

@@ -2,9 +2,9 @@
 # and before the rank specifier, which a launcher must still stage through a device buffer. The others pass a null
 # array, values by 'ref', 'in' and 'out', and a two-dimensional array; ModuleArgumentImports declares the same kernels
 # with [CudaImport].
-namespace: Kassyi.GSharp.Tests.Cuda
+namespace: Kassyi.Curius.Tests.Cuda
 className: ModuleArgumentKernels
-moduleName: module_arguments.gfatbin
+moduleName: module_arguments.cfatbin
 methods:
   - name: RecordPointerSpaceInRank
     entryPoint: RecordPointer

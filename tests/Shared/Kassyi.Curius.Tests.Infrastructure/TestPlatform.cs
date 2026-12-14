@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Infrastructure;
+namespace Kassyi.Curius.Tests.Infrastructure;
 
 /// <summary>
 /// Operating system platform required by a test when it cannot run meaningfully elsewhere.

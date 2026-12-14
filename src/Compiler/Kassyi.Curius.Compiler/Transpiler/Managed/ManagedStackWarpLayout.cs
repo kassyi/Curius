@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The visit counts that the stack form of a kernel or device function gives its warp collectives and the calls of
@@ -6,7 +6,7 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// </summary>
 /// <remarks>
 /// [WHY] <see cref="ManagedStackEligibility"/> keeps a function whose counts cannot be placed on its state machine, so a
-/// stack form never meets a collective or a call without a place. One that does is a G# bug: it throws instead of
+/// stack form never meets a collective or a call without a place. One that does is a Curius bug: it throws instead of
 /// taking site or offset 0, which would make two instances of a collective meet as one.
 /// </remarks>
 internal sealed class ManagedStackWarpLayout
@@ -80,5 +80,5 @@ internal sealed class ManagedStackWarpLayout
                 "that reaches a warp collective has no frame");
 
     private static InvalidOperationException InternalError(string what) =>
-        new($"G#: internal error: {what} on the managed stack model (please report this G# bug).");
+        new($"Curius: internal error: {what} on the managed stack model (please report this Curius bug).");
 }

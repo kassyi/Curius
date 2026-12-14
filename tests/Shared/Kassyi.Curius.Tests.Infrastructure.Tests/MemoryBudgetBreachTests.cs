@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 
-namespace Kassyi.GSharp.Tests.Infrastructure.Tests;
+namespace Kassyi.Curius.Tests.Infrastructure.Tests;
 
 /// <summary>
 /// Runs <see cref="MemoryBudgetFixtureTests"/> and the final check of this assembly in a child <c>dotnet test</c> with
@@ -19,7 +19,7 @@ public class MemoryBudgetBreachTests
     private static readonly TimeSpan s_timeout = TimeSpan.FromMinutes(5);
 
     private const string FinalCheck =
-        "Kassyi.GSharp.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget";
+        "Kassyi.Curius.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget";
 
     private static readonly string s_fixtureTest =
         $"{typeof(MemoryBudgetFixtureTests).FullName}." +
@@ -37,7 +37,7 @@ public class MemoryBudgetBreachTests
         Assert.Contains($"Failed {s_fixtureTest}", output, StringComparison.Ordinal);
         Assert.Contains($"Failed {FinalCheck}", output, StringComparison.Ordinal);
         Assert.Contains(
-            "The test host of Kassyi.GSharp.Tests.Infrastructure.Tests exceeded its memory budget",
+            "The test host of Kassyi.Curius.Tests.Infrastructure.Tests exceeded its memory budget",
             output,
             StringComparison.Ordinal
         );
@@ -84,8 +84,8 @@ public class MemoryBudgetBreachTests
             RepositoryPaths.Combine(
                 "tests",
                 "Shared",
-                "Kassyi.GSharp.Tests.Infrastructure.Tests",
-                "Kassyi.GSharp.Tests.Infrastructure.Tests.csproj"
+                "Kassyi.Curius.Tests.Infrastructure.Tests",
+                "Kassyi.Curius.Tests.Infrastructure.Tests.csproj"
             ),
             "--no-build",
             "-c", configuration,

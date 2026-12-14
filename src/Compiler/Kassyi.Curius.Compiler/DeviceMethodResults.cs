@@ -1,30 +1,30 @@
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The results of a device function that <see cref="GpuKernelGenerator"/> does not transpile: a generic declaration
-/// that is left out (GSH0123), a failure that stopped it (GSH0102), or an internal error (GSH0048).
+/// that is left out (CURI0123), a failure that stopped it (CURI0102), or an internal error (CURI0048).
 /// </summary>
 internal static class DeviceMethodResults
 {
     /// <summary>
-    /// The result of a generic device function that <see cref="GenericDefinitions.IsLeftOut"/> leaves out: GSH0123 at
+    /// The result of a generic device function that <see cref="GenericDefinitions.IsLeftOut"/> leaves out: CURI0123 at
     /// the name of <paramref name="bodyDeclaration"/>, where the analyzer reports it, and a record that says the
-    /// function was not transpiled (GSH0089 for a consumer).
+    /// function was not transpiled (CURI0089 for a consumer).
     /// </summary>
     public static TranspiledDeviceMethodResult LeftOutGeneric(IMethodSymbol methodSymbol,
         MethodDeclarationSyntax bodyDeclaration, Compilation compilation)
     {
-        var failure = new TranspileFailure(GSharpDiagnostics.GenericDeviceFunctionNotCompiled,
+        var failure = new TranspileFailure(CuriusDiagnostics.GenericDeviceFunctionNotCompiled,
             bodyDeclaration.Identifier.GetLocation(), [methodSymbol.Name, GenericDefinitions.NotSupportedReason]);
         return NotTranspiled(methodSymbol, compilation, failure, CreateFailedFunctionRecord(methodSymbol, ""));
     }
 
     /// <summary>
-    /// The result of an async device function that <see cref="AsyncDefinitions.IsLeftOut"/> leaves out: GSH0046 at each
+    /// The result of an async device function that <see cref="AsyncDefinitions.IsLeftOut"/> leaves out: CURI0046 at each
     /// place the analyzer reports it, stated as <c>#error</c> in both dialects. No body is written, so the function
     /// never runs without its builder.
     /// </summary>
@@ -32,13 +32,13 @@ internal static class DeviceMethodResults
         NotTranspiled(methodSymbol, compilation, CreateAsyncFailures(methodSymbol),
             CreateFailedFunctionRecord(methodSymbol, ""));
 
-    /// <summary>The failures of the left-out async <paramref name="method"/>: GSH0046 at each of <see cref="AsyncDefinitions.FindLocations"/>.</summary>
+    /// <summary>The failures of the left-out async <paramref name="method"/>: CURI0046 at each of <see cref="AsyncDefinitions.FindLocations"/>.</summary>
     public static ImmutableArray<TranspileFailure> CreateAsyncFailures(IMethodSymbol method)
     {
         var failures = ImmutableArray.CreateBuilder<TranspileFailure>();
         AsyncDefinitions.FindLocations(method)
             .AsStackEnumerable()
-            .Select(static location => new TranspileFailure(GSharpDiagnostics.AsyncYieldInKernelProhibited, location, []))
+            .Select(static location => new TranspileFailure(CuriusDiagnostics.AsyncYieldInKernelProhibited, location, []))
             .AddTo(failures);
         return failures.ToImmutable();
     }
@@ -67,7 +67,7 @@ internal static class DeviceMethodResults
             Export: export);
     }
 
-    /// <summary>A device function whose transpilation threw: the exception in both dialects (GSH0048).</summary>
+    /// <summary>A device function whose transpilation threw: the exception in both dialects (CURI0048).</summary>
     public static TranspiledDeviceMethodResult InternalError(IMethodSymbol methodSymbol, Compilation compilation,
         Exception exception)
     {
@@ -83,7 +83,7 @@ internal static class DeviceMethodResults
             // [WHY] This handler runs because the transpilation failed, so it must not fail itself: a throw here would
             // end the whole generator run (CS8785) and drop the code of every kernel, with the first failure unreported.
             // The class is read only for the managed forms of a function, which a failed one has none of, so the empty
-            // header is never used; both failures go into the GSH0048 text.
+            // header is never used; both failures go into the CURI0048 text.
             internalError += $"\nThe class of the function could not be named either:\n{naming}";
         }
 

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Naming;
+using Kassyi.Curius.Naming;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>Reads generated C++ with renamed user identifiers translated back to their C# names.</summary>
 /// <remarks>
@@ -9,5 +9,5 @@ namespace Kassyi.GSharp.Tests.Shared.Helpers;
 /// </remarks>
 public static class GeneratedNameExtensions
 {
-    public static string WithCSharpNames(this string generatedSource) => GSharpNameEncoding.DecodeText(generatedSource);
+    public static string WithCSharpNames(this string generatedSource) => CuriusNameEncoding.DecodeText(generatedSource);
 }

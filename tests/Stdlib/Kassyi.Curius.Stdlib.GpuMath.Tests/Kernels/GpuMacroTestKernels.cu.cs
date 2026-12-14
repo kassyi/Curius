@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.Kernels;
 
 public static partial class GpuMacroTestKernels
 {

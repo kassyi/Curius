@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// An integer <c>/</c> or <c>%</c> by 0 throws <see cref="DivideByZeroException"/> as in C# (#718 (Array and span
@@ -56,7 +56,7 @@ public class IntegerDivisionCheckTests : TranspilerTestBase
     }
 
     // The device function of a partial struct has a managed version as one of a class has (#1897 (A device function of a
-    // non-partial struct gets no managed version, so the managed path differs from the GPU without GSH0036))
+    // non-partial struct gets no managed version, so the managed path differs from the GPU without CURI0036))
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
@@ -139,7 +139,7 @@ public class IntegerDivisionCheckTests : TranspilerTestBase
         Assert.Equal([10, 0, 10, 10], o);
         if (!forceManaged)
         {
-            Assert.Equal(KernelFile + "(19,16)", exception.Data["GSharp.SourceLocation"]);
+            Assert.Equal(KernelFile + "(19,16)", exception.Data["Curius.SourceLocation"]);
         }
     }
 

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Building;
+namespace Kassyi.Curius.Compiler.Ir.Building;
 
 /// <summary>
 /// The locals and parameters of one build: one <see cref="IrVariable"/> per symbol and region, so that every reference

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The spliced bodies that <see cref="UniformityRecorder"/> is inside, innermost last, and the opaque ones among them,

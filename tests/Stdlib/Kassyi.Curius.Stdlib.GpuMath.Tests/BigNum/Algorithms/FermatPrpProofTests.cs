@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 using static FermatTestMath;
 
@@ -150,7 +150,7 @@ public class FermatPrpProofTests
     {
         using var context = Enter(e);
         var tempLeafPath = useDiskLeafStore
-            ? Path.Combine(Path.GetTempPath(), $"gsharp_prp_leaves_{Guid.NewGuid():N}.tmp")
+            ? Path.Combine(Path.GetTempPath(), $"curius_prp_leaves_{Guid.NewGuid():N}.tmp")
             : null;
         try
         {
@@ -251,7 +251,7 @@ public class FermatPrpProofTests
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
         const int E = 61;
-        var tempLeafPath = Path.Combine(Path.GetTempPath(), $"gsharp_prp_resume_{Guid.NewGuid():N}.leaves");
+        var tempLeafPath = Path.Combine(Path.GetTempPath(), $"curius_prp_resume_{Guid.NewGuid():N}.leaves");
         try
         {
             var checkpoints = new List<FermatPrpCheckpoint>();
@@ -509,7 +509,7 @@ public class FermatPrpProofTests
         var proof = hostRunner.LastProof;
         Assert.NotNull(proof);
 
-        var tempProofPath = Path.Combine(Path.GetTempPath(), $"henicos_proof_io_{Guid.NewGuid():N}.prp");
+        var tempProofPath = Path.Combine(Path.GetTempPath(), $"curius_proof_io_{Guid.NewGuid():N}.prp");
         try
         {
             Assert.Throws<ArgumentException>(() => proof.Save("   "));

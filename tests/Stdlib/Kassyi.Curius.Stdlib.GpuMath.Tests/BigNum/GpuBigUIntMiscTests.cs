@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [Category(TestCategory.Stdlib)]
 public class GpuBigUIntMiscTests
@@ -9,7 +9,7 @@ public class GpuBigUIntMiscTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
         using var a = new GpuBigUInt(context, 4);
         var hash = a.GetHashCode();
@@ -43,7 +43,7 @@ public class GpuBigUIntMiscTests
         //   (-1 returns 2^31, -33 throws CudaException)
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
 
         var error = Assert.Throws<ArgumentOutOfRangeException>(() => GpuBigUInt.CreatePowerOfTwo(context, 2, bitIndex));
         Assert.Equal("bitIndex", error.ParamName);
@@ -62,7 +62,7 @@ public class GpuBigUIntMiscTests
         // mutant: GpuBigUInt.CreatePowerOfTwo `ThrowIfNegative` -> `ThrowIfNegativeOrZero` (bitIndex 0)
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
 
         using var power = GpuBigUInt.CreatePowerOfTwo(context, 2, bitIndex);
 
@@ -83,7 +83,7 @@ public class GpuBigUIntMiscTests
         // mutant: GpuBigUInt.CreatePowerOfTwo `ThrowIfGreaterThanOrEqual` -> `ThrowIfGreaterThan` (32 in 1 word)
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var context = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        using var context = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
 
         var error = Assert.Throws<ArgumentOutOfRangeException>(
             () => GpuBigUInt.CreatePowerOfTwo(context, numWords, bitIndex));

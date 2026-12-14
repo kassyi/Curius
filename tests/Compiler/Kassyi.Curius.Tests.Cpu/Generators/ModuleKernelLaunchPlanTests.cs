@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.NativeApi;
 using Microsoft.CodeAnalysis;
 
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 /// <summary>
 /// The decisions of the module launcher planners, without generated text: how a YAML parameter type is read
@@ -39,7 +39,7 @@ public class ModuleKernelLaunchPlanTests
     [InlineData("v", "MyStruct", "Value", "MyStruct", "None")]
     [InlineData("v", "MyNamespace.Nullable<int>", "Value", "MyNamespace.Nullable<int>", "None")]
     [InlineData("v", "MyNamespace.ValueTuple<int, float>", "Value", "MyNamespace.ValueTuple<int, float>", "None")]
-    [InlineData("__gsharp_d_data", "int", "Value", "int", "None")]
+    [InlineData("__curius_d_data", "int", "Value", "int", "None")]
     [InlineData("callback", "Action", "Value", "Action", "None")]
     [InlineData("p", "float *", "Pointer", "float*", "None")]
     [InlineData("f", "delegate* unmanaged<int, void>", "Pointer", "delegate* unmanaged<int, void>", "None")]
@@ -256,7 +256,7 @@ public class ModuleKernelLaunchPlanTests
         [
             new(0, "callback", ModuleKernelParameterKind.Pointer, "delegate* unmanaged<int, void>", true, true),
             new(1, "compute", ModuleKernelParameterKind.Pointer, "delegate*<ref int, float>", true, true),
-            new(0, "__gsharp_d_count", ModuleKernelParameterKind.Value, "int", true, true),
+            new(0, "__curius_d_count", ModuleKernelParameterKind.Value, "int", true, true),
             new(1, "values", ModuleKernelParameterKind.Array, "float", true, true),
         ];
 

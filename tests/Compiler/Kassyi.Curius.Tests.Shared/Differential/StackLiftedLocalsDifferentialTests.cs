@@ -1,15 +1,15 @@
-#if GSHARP_BOTH_STACKS
+#if CURIUS_BOTH_STACKS
 #nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 // The kernels of StackLiftedLocalsDifferentialKernels on every path of the test assembly (the native and managed stack
-// models in Tests.Cpu, CUDA in Tests.Cuda), built with GSharpNativeBarrierModel=Stack and
-// GSharpManagedBarrierModel=Stack, against values computed here from the C# of each kernel
+// models in Tests.Cpu, CUDA in Tests.Cuda), built with CuriusNativeBarrierModel=Stack and
+// CuriusManagedBarrierModel=Stack, against values computed here from the C# of each kernel
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class StackLiftedLocalsDifferentialTests

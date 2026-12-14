@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Compiler.Transpiler;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Collects the direct callees of a set of syntax bodies from their Roslyn operations, together with the syntax node of

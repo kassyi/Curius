@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Tasks;
+using Kassyi.Curius.Compiler.Tasks;
 using Microsoft.Build.Framework;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 [Collection(TestCollections.GlobalStateSequential)]
 [Category(TestCategory.Compiler)]
@@ -26,7 +26,7 @@ public class CompileTaskBehaviorTests
         string? expectedArg)
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.SetEnv("GSHARP_TEST_NO_CUDA", null);
+        ctx.SetEnv("CURIUS_TEST_NO_CUDA", null);
         ctx.CreateDummySource(sourceName, "// source");
 
         var task = ctx.CreateTask(kind, [sourceName]);
@@ -106,7 +106,7 @@ public class CompileTaskBehaviorTests
     public void CompileTask_NoVswhere(CompileTaskKind kind, string sourceName)
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.SetEnv("GSHARP_TEST_NO_CUDA", null);
+        ctx.SetEnv("CURIUS_TEST_NO_CUDA", null);
         ctx.CreateDummySource(sourceName, "dummy");
         ctx.Runner.OverrideVswhere = true;
 
@@ -138,7 +138,7 @@ public class CompileTaskBehaviorTests
     public void CompileTask_PropagatesCancellationToken_ToProcessRunner(CompileTaskKind kind, string sourceName)
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.SetEnv("GSHARP_TEST_NO_CUDA", null);
+        ctx.SetEnv("CURIUS_TEST_NO_CUDA", null);
         ctx.CreateDummySource(sourceName, "// source");
 
         var task = ctx.CreateTask(kind, [sourceName]);
@@ -155,7 +155,7 @@ public class CompileTaskBehaviorTests
     public void CompileTask_CancelBeforeExecute_ReturnsFalseAndLogsWarning(CompileTaskKind kind, string sourceName)
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.SetEnv("GSHARP_TEST_NO_CUDA", null);
+        ctx.SetEnv("CURIUS_TEST_NO_CUDA", null);
         ctx.CreateDummySource(sourceName, "// source");
 
         var task = ctx.CreateTask(kind, [sourceName]);
@@ -178,7 +178,7 @@ public class CompileTaskBehaviorTests
         string sourceName)
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.SetEnv("GSHARP_TEST_NO_CUDA", null);
+        ctx.SetEnv("CURIUS_TEST_NO_CUDA", null);
         ctx.CreateDummySource(sourceName, "// source");
 
         var task = ctx.CreateTask(kind, [sourceName]);

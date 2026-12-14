@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>The kind of a <see cref="StructAbiMember"/>.</summary>
 public enum StructAbiMemberKind
@@ -37,7 +37,7 @@ public enum StructAbiMemberKind
 
     /// <summary>
     /// A compiler-generated field in <c>GetMembers()</c> that none of the other kinds explains. It has storage, so it is
-    /// listed rather than dropped, and the layout reports the struct as one the device cannot lay out (GSH0078).
+    /// listed rather than dropped, and the layout reports the struct as one the device cannot lay out (CURI0078).
     /// </summary>
     UnknownHiddenField,
 

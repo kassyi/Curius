@@ -1,15 +1,15 @@
 using System;
 using Xunit;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Infrastructure;
 
-// HNT0008: class-level [Trait] is reported even when a valid 3-axis attribute is present
+// CDEV0008: class-level [Trait] is reported even when a valid 3-axis attribute is present
 [Category(TestCategory.Compiler)]
 [Trait("IssueId", "177")]
 public class ClassWithRawTraitTests
 {
-    // HNT0008: method-level [Trait] is reported even when [Scenario] is present
+    // CDEV0008: method-level [Trait] is reported even when [Scenario] is present
     [Fact]
-    [Trait("DiagnosticId", "GSH0067")]
+    [Trait("DiagnosticId", "CURI0067")]
     [Scenario(TestScenario.SadPath)]
     public void MethodWithDiagnosticTrait()
     {
@@ -26,7 +26,7 @@ public class ClassWithRawTraitTests
     }
 }
 
-// HNT0008 and HNT0002: [Trait("Category", ...)] is rejected by HNT0008 and no longer satisfies HNT0002
+// CDEV0008 and CDEV0002: [Trait("Category", ...)] is rejected by CDEV0008 and no longer satisfies CDEV0002
 [Trait("Category", "GpuExecution")]
 public class LegacyCategoryTraitOnlyTests
 {

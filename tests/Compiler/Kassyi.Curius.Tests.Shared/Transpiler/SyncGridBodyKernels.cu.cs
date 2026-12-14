@@ -1,8 +1,8 @@
 // K20 has a label of the user that is the shape under test, not a jump target
 #pragma warning disable CS0164
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 public struct DeclarationAfterReturnBuffers
 {

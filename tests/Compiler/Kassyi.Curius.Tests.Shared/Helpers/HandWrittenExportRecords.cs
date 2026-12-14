@@ -1,8 +1,8 @@
 #nullable enable
 using System.Globalization;
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// Reads a hand-written <c>[assembly: GpuDeviceExport(...)]</c> test case and fills in the format version and prelude

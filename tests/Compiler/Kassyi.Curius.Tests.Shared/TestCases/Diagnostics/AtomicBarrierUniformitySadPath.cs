@@ -1,5 +1,5 @@
 using System.Threading;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 public static partial class AtomicBarrierUniformityAuditKernels
 {
@@ -17,7 +17,7 @@ public static partial class AtomicBarrierUniformityAuditKernels
     }
 
     // #1072: Interlocked.Add return value is not classified as thread-variant in SyncIntrinsicClassifier,
-    // so GSH0083 (for Gpu.SyncThreads() on a uniform local ref) is not reported inside the Interlocked.Add branch.
+    // so CURI0083 (for Gpu.SyncThreads() on a uniform local ref) is not reported inside the Interlocked.Add branch.
     [GpuKernel]
     public static void InterlockedBranchWithBarrierKernel(int[] outMask)
     {

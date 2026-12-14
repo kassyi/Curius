@@ -1,6 +1,6 @@
 #nullable enable
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace IrSequenceCases;
 

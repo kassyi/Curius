@@ -1,7 +1,7 @@
 #nullable enable
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for a variable passed to an <c>in</c> (or <c>ref readonly</c>) parameter of a device function

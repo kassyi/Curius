@@ -1,10 +1,10 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Runs the launches of an oracle under <see cref="KernelExecution.CSharp"/>: the generated launcher runs the kernel's
@@ -60,7 +60,7 @@ public static class SequentialOracle
     /// Runs <paramref name="body"/> once per GPU thread of <paramref name="shape"/>, as a generated launcher does
     /// under <see cref="KernelExecution.CSharp"/>, with each thread's context set and in the order that
     /// <see cref="Run"/> chose (the order of the linear index outside it). For C# methods that have no launcher:
-    /// kernels compiled at run time without the G# generator, and the oracle twins of the fuzzer, which are plain
+    /// kernels compiled at run time without the Curius generator, and the oracle twins of the fuzzer, which are plain
     /// methods.
     /// </summary>
     /// <param name="shape">The launch shape.</param>

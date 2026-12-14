@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 internal struct SyntaxListEnumerator<TNode>(SyntaxList<TNode> source) : IStackEnumerator<TNode>
     where TNode : SyntaxNode

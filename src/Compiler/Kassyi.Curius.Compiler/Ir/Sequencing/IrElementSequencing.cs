@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Ir.Sequencing;
+namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 
 /// <summary>
-/// The sequence of an array element read through its null check (<c>__gsharp_array_at</c>, a call that leaves the order
+/// The sequence of an array element read through its null check (<c>__curius_array_at</c>, a call that leaves the order
 /// of its arguments unspecified) when the array and the index interfere: both into deduced temporaries, the array
 /// first, as <see cref="ArrayNullCheck.TryAppendCheckedElement"/> writes it.
 /// </summary>

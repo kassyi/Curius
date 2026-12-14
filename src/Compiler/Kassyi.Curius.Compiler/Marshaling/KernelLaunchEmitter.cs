@@ -1,20 +1,20 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>Emits P/Invoke wrapper logic for launching CUDA kernels, including memory allocation, marshaling, and stream synchronization.</summary>
 internal static class KernelLaunchEmitter
 {
     // The device scratch of the grid strategy of AsParallel() aggregates (KernelHostModel.GridScratchSlotBytes)
-    private const string DeviceGridScratch = "d_" + GSharpInternalNames.StackLinq.GridScratch;
+    private const string DeviceGridScratch = "d_" + CuriusInternalNames.StackLinq.GridScratch;
 
     // The device regions of the arrays that array arguments, struct arguments and converted elements hold
     // (DeviceArrayRegions, ArraySharingMode.Table)
-    private const string DeviceArrays = GSharpInternalNames.Launcher.DeviceArrays;
+    private const string DeviceArrays = CuriusInternalNames.Launcher.DeviceArrays;
 
-    internal const string KernelParams = GSharpInternalNames.Launcher.KernelParams;
+    internal const string KernelParams = CuriusInternalNames.Launcher.KernelParams;
 
     // The epoch of the launch, passed as the hidden last kernel parameter
-    private const string LaunchEpoch = GSharpInternalNames.Launcher.Epoch;
-    private const string FunctionHandle = GSharpInternalNames.Launcher.FunctionHandle;
+    private const string LaunchEpoch = CuriusInternalNames.Launcher.Epoch;
+    private const string FunctionHandle = CuriusInternalNames.Launcher.FunctionHandle;
     private const string CudaDriverApiType = HostTypeNames.CudaDriverApi;
     private const string CudaExceptionType = HostTypeNames.CudaException;
     private const string IntPtrType = HostTypeNames.IntPtr;
@@ -194,7 +194,7 @@ internal static class KernelLaunchEmitter
         }
     }
 
-    // <call>);   or, for a launcher that reads the abort word, <call>[, hStream], __gsharp_hfunc, "<kernel>");
+    // <call>);   or, for a launcher that reads the abort word, <call>[, hStream], __curius_hfunc, "<kernel>");
     // (the checked build's call already passes the stream first)
     private static void WriteRecordRead(SourceWriter writer, string call, bool passesStream,
         in KernelHostModel kernel)
@@ -223,7 +223,7 @@ internal static class KernelLaunchEmitter
                         (shape.Kind == KernelParameterKind.CustomStruct && shape.IsByRef &&
                             !shape.IsDirectCudaValueStruct))));
 
-    // void** __gsharp_kernel_params = stackalloc void*[<parameters>[ + auto result][ + grid scratch] + epoch];
+    // void** __curius_kernel_params = stackalloc void*[<parameters>[ + auto result][ + grid scratch] + epoch];
     // Returns the number of slots.
     private static int WriteKernelParamsDeclaration(SourceWriter writer, in KernelHostModel kernel)
     {
@@ -467,7 +467,7 @@ internal static class KernelLaunchEmitter
         WriteArgumentPointer(writer, shape, paramIndex);
     }
 
-    // if (__gsharp_aliases?.IsMember(<k>) == true) { __gsharp_d_<ord> = __gsharp_aliases.GetDevicePointer(<k>); }
+    // if (__curius_aliases?.IsMember(<k>) == true) { __curius_d_<ord> = __curius_aliases.GetDevicePointer(<k>); }
     // else { <the caller's own region> }   (returns the else scope; an empty scope when the parameter is no member)
     // [WHY] A group of overlapping arguments has one region, which the launcher filled before the marshaling
     // (AliasGroupEmitter.WriteCudaGroups); a member takes its address in it instead of a copy of its own (#857)
@@ -496,17 +496,17 @@ internal static class KernelLaunchEmitter
             $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuMemAllocAsync(" +
             $"out {device}, ({IntPtrType}){size}, hStream));");
 
-    // " && !(__gsharp_aliases?.IsMember(<k>) == true)": a member's group copies it back and frees its region
+    // " && !(__curius_aliases?.IsMember(<k>) == true)": a member's group copies it back and frees its region
     private static string NotGroupMember(in ArraySharingPlan plan, int paramIndex) =>
         AliasGroupEmitter.MemberTest(plan.Aliases, paramIndex) is { } member ? $" && !({member})" : "";
 
     // An array-like argument:
-    // IntPtr* __gsharp_proxy_<ord> = stackalloc IntPtr[2];
+    // IntPtr* __curius_proxy_<ord> = stackalloc IntPtr[2];
     // A Nullable<array-like> (Memory<T>?):
-    // IntPtr* __gsharp_nullable_<ord> = stackalloc IntPtr[3];
-    // __gsharp_nullable_<ord>[0] = <name>.HasValue ? 1 : 0;
-    // IntPtr* __gsharp_proxy_<ord> = __gsharp_nullable_<ord> + 1;
-    // [WHY] The device takes a Memory<T>? as System_Nullable<GSharpArray<T>>, HasValue in its first byte and the array
+    // IntPtr* __curius_nullable_<ord> = stackalloc IntPtr[3];
+    // __curius_nullable_<ord>[0] = <name>.HasValue ? 1 : 0;
+    // IntPtr* __curius_proxy_<ord> = __curius_nullable_<ord> + 1;
+    // [WHY] The device takes a Memory<T>? as System_Nullable<CuriusArray<T>>, HasValue in its first byte and the array
     // at byte 8, as it takes every other Nullable<T>; the value of a default Memory<T> is a null array that has a value
     private static void WriteProxyDeclaration(SourceWriter writer, in KernelParameterShape shape)
     {
@@ -527,7 +527,7 @@ internal static class KernelLaunchEmitter
     private static string GetArgumentPointer(in KernelParameterShape shape) =>
         KernelHostNames.GetLocal(shape.IsNullableValue ? LauncherLocal.NullableProxy : LauncherLocal.Proxy, shape);
 
-    // __gsharp_kernel_params[<n>] = <argument pointer>;   or the device slot of a ref / out array that the kernel may
+    // __curius_kernel_params[<n>] = <argument pointer>;   or the device slot of a ref / out array that the kernel may
     // assign, which holds a copy of the proxy (ArrayReferenceWriteBack)
     private static void WriteArgumentPointer(SourceWriter writer, in KernelParameterShape shape, int paramIndex)
     {
@@ -540,7 +540,7 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"{KernelParams}[{paramIndex}] = {GetArgumentPointer(shape)};");
     }
 
-    // __gsharp_proxy_<ord>[0] = <null test> ? IntPtr.Zero : (IntPtr)GSharpArrayProxy.EmptyArrayData;
+    // __curius_proxy_<ord>[0] = <null test> ? IntPtr.Zero : (IntPtr)CuriusArrayProxy.EmptyArrayData;
     // [WHY] A null array (or a span-like value over none) is a null pointer, and an empty array a non-null one that is
     // never dereferenced, so that the device tells them apart as C# does; a copied array replaces it with its region
     private static void WriteArrayReference(SourceWriter writer, in KernelParameterShape shape, string proxy)
@@ -549,13 +549,13 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"{IntPtrType}.Zero : ({IntPtrType}){ArrayProxyType}.EmptyArrayData;");
     }
 
-    // ((int*)(__gsharp_proxy_<ord> + 1))[1] = 0;
-    // [WHY] The 4 bytes after the length (GSharpArray::flags) are reserved; stackalloc is not zeroed under
+    // ((int*)(__curius_proxy_<ord> + 1))[1] = 0;
+    // [WHY] The 4 bytes after the length (CuriusArray::flags) are reserved; stackalloc is not zeroed under
     // [SkipLocalsInit], and the device copies them into every local and field that takes the array
     private static void WriteReservedWord(SourceWriter writer, string proxy) =>
         writer.AppendLine($"((int*)({proxy} + 1))[1] = 0;");
 
-    // if ([<name> is not null && ]__gsharp_size_<ord> > 0), the null test before a table lookup only
+    // if ([<name> is not null && ]__curius_size_<ord> > 0), the null test before a table lookup only
     private static void WriteSizeTest(SourceWriter writer, in ArraySharingPlan plan, int paramIndex)
     {
         var shape = plan.Parameters[paramIndex];
@@ -563,8 +563,8 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"if ({notNull}{KernelHostNames.GetLocal(LauncherLocal.Size, shape)} > 0)");
     }
 
-    // Table:    if (!deviceArrays.TryGetRegion(<name>, out __gsharp_d_<ord>)) { <own region> } [else { <rent shadow> }]
-    // Pairwise: if (ReferenceEquals(<name>, <earlier>)) { __gsharp_d_<ord> = __gsharp_d_<earlier>; [<rent shadow>] } else if ...
+    // Table:    if (!deviceArrays.TryGetRegion(<name>, out __curius_d_<ord>)) { <own region> } [else { <rent shadow> }]
+    // Pairwise: if (ReferenceEquals(<name>, <earlier>)) { __curius_d_<ord> = __curius_d_<earlier>; [<rent shadow>] } else if ...
     //           else { <own region> }  (the shadow only when <earlier> does not copy back)
     // [WHY] An array argument is a reference: two arguments, or an argument and a struct field, that hold one array are
     // one object in C#, so the launcher gives them one device region (#721). An array that a holder before it already
@@ -676,7 +676,7 @@ internal static class KernelLaunchEmitter
         }
     }
 
-    // [WHY] The host and device layouts of the element differ (GSH0080), so the elements are converted into a shadow
+    // [WHY] The host and device layouts of the element differ (CURI0080), so the elements are converted into a shadow
     // array of the device layout, rented from ArrayPool, and the shadow is copied in one transfer.
     private static void WriteConvertedArrayMarshal(SourceWriter writer, in ArraySharingPlan plan, int paramIndex)
     {
@@ -917,7 +917,7 @@ internal static class KernelLaunchEmitter
         }
     }
 
-    // if (!(__gsharp_aliases?.IsMember(<k>) == true)) { <copy back> }
+    // if (!(__curius_aliases?.IsMember(<k>) == true)) { <copy back> }
     // (an empty scope when the parameter is no member)
     // [WHY] The group copied the member back with the other members (AliasGroupEmitter.WriteCudaCopyBack)
     private static SourceWriterScope WriteNotGroupMemberScope(SourceWriter writer, in ArraySharingPlan plan,
@@ -1047,7 +1047,7 @@ internal static class KernelLaunchEmitter
         }
     }
 
-    // if (__gsharp_d_<ord> != IntPtr.Zero[ && __gsharp_d_<ord> != __gsharp_d_<earlier holder>...]) cuMemFreeAsync(__gsharp_d_<ord>, hStream);
+    // if (__curius_d_<ord> != IntPtr.Zero[ && __curius_d_<ord> != __curius_d_<earlier holder>...]) cuMemFreeAsync(__curius_d_<ord>, hStream);
     // The launch's DeviceArrayRegions frees the region of an array that the table records (WriteCleanup); a pairwise
     // holder that took the region of a holder before it leaves the free to that holder
     private static void WriteParameterFree(SourceWriter writer, in ArraySharingPlan plan, int paramIndex,

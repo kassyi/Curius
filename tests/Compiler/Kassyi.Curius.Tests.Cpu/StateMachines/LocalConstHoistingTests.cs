@@ -2,16 +2,16 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// The local consts of a body that the CPU state machine splits are declared in front of its state switch, in the
@@ -23,7 +23,7 @@ namespace Kassyi.GSharp.Tests.Generators.StateMachines;
 public class LocalConstHoistingTests
 {
     private const string TestCase = "StateMachines/LocalConstLiftingCases.cu.cs";
-    private const string KernelsType = "Kassyi.GSharp.Tests.Shared.TestCases.StateMachines.LocalConstLiftingCases";
+    private const string KernelsType = "Kassyi.Curius.Tests.Shared.TestCases.StateMachines.LocalConstLiftingCases";
     private const int ThreadCount = 4;
 
     private static readonly Lazy<(Compilation Output, Assembly? Assembly, string Errors)> s_managed =
@@ -110,20 +110,20 @@ public class LocalConstHoistingTests
 
         var stateMachine = output.SyntaxTrees
             .SelectMany(static t => t.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
-            .Single(static m => m.Identifier.ValueText.StartsWith("__gsharp_statemachine_", StringComparison.Ordinal) &&
+            .Single(static m => m.Identifier.ValueText.StartsWith("__curius_statemachine_", StringComparison.Ordinal) &&
                                 m.Identifier.ValueText.EndsWith("__SiblingConstsOfOneName", StringComparison.Ordinal));
 
         // mutant: ContextLocalRewriter.CreateFrontDeclarationRenames.Rename `counts[name] < 2` -> `true` -> two consts
         // named K in one block (CS0128)
         // mutant: ContextLocalRewriter.VisitVariableDeclarator returns `visited` -> the references name a const that
         // is not declared (CS0103)
-        Assert.Equal(["__gsharp_const_1_K", "__gsharp_const_2_K"], ConstDeclaratorNames(stateMachine));
+        Assert.Equal(["__curius_const_1_K", "__curius_const_2_K"], ConstDeclaratorNames(stateMachine));
         var references = stateMachine.DescendantNodes()
             .OfType<IdentifierNameSyntax>()
             .Select(static n => n.Identifier.ValueText)
-            .Where(static n => n is "K" or "__gsharp_const_1_K" or "__gsharp_const_2_K")
+            .Where(static n => n is "K" or "__curius_const_1_K" or "__curius_const_2_K")
             .ToArray();
-        Assert.Equal(["__gsharp_const_1_K", "__gsharp_const_2_K"], references);
+        Assert.Equal(["__curius_const_1_K", "__curius_const_2_K"], references);
     }
 
     [Fact]

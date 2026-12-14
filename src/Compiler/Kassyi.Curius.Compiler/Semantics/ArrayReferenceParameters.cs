@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// How a kernel takes a <c>ref</c> or <c>out</c> parameter of an array-like type (<c>T[]</c>, a span, a memory, a

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>Represents the capture status of a CUDA stream.</summary>
 public enum CUstreamCaptureStatus

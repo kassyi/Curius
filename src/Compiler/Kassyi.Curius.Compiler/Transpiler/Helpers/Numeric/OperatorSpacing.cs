@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
 
 /// <summary>
 /// Keeps an operator that ends in <c>-</c> or <c>+</c> apart from an operand that begins with the same sign, which C++
@@ -20,7 +20,7 @@ internal static class OperatorSpacing
 
     // Whether the C++ of <expression> begins with <sign>: the leftmost operand, down to a prefix operator. A negated
     // numeric literal or an integer constant is written as its value, parenthesized when negative ((-5)), and an operator
-    // written as a Prelude call (__gsharp_neg_i32(x), IntegerSemantics) begins with its name, so neither begins with a
+    // written as a Prelude call (__curius_neg_i32(x), IntegerSemantics) begins with its name, so neither begins with a
     // sign.
     public static bool StartsWithSign(ExpressionSyntax expression, char sign, SemanticModel model)
     {

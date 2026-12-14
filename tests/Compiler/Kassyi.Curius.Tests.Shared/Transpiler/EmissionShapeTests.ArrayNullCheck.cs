@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 // Which array reads get the null check of #706 (TestCases/Transpiler/Emission/ArrayNullCheckShapeKernels.cu.cs)
 public partial class EmissionShapeTests
 {
-    private const string ArrayRef = "__gsharp_array_ref(";
-    private const string ArrayAt = "__gsharp_array_at(";
+    private const string ArrayRef = "__curius_array_ref(";
+    private const string ArrayAt = "__curius_array_at(";
 
     // A stack array local is never null, so no read of it is checked
     [Theory]
@@ -18,7 +18,7 @@ public partial class EmissionShapeTests
     {
         var kernel = KernelSource(Generate("ArrayNullCheckShapeKernels", dialect), "ElidedKernel");
 
-        Assert.DoesNotMatch(@"__gsharp_array_(ref|at)\(__gsharp_id_\d+_local\b", kernel);
+        Assert.DoesNotMatch(@"__curius_array_(ref|at)\(__curius_id_\d+_local\b", kernel);
     }
 
     // A kernel array parameter may be null whatever its annotation, as in a C# call, so its reads are checked, also
@@ -32,13 +32,13 @@ public partial class EmissionShapeTests
         var kernel = KernelSource(Generate("ArrayNullCheckShapeKernels", dialect), "ElidedKernel");
 
 #pragma warning disable RS0030 // Category 5: reads the generated C++ of the kernel, which has no syntax tree
-        Assert.Matches(Regex.Escape(ArrayRef) + @"__gsharp_id_\d+_values, ", kernel);
+        Assert.Matches(Regex.Escape(ArrayRef) + @"__curius_id_\d+_values, ", kernel);
 #pragma warning restore RS0030
 #pragma warning disable RS0030 // Category 5: reads the generated C++ of the kernel, which has no syntax tree
-        Assert.Matches(Regex.Escape(ArrayAt) + @"__gsharp_id_\d+_values, ", kernel);
+        Assert.Matches(Regex.Escape(ArrayAt) + @"__curius_id_\d+_values, ", kernel);
 #pragma warning restore RS0030
 #pragma warning disable RS0030 // Category 5: reads the generated C++ of the kernel, which has no syntax tree
-        Assert.Matches(Regex.Escape(ArrayRef) + @"__gsharp_id_\d+_bias, ", kernel);
+        Assert.Matches(Regex.Escape(ArrayRef) + @"__curius_id_\d+_bias, ", kernel);
 #pragma warning restore RS0030
     }
 
@@ -60,12 +60,12 @@ public partial class EmissionShapeTests
         Assert.Equal(9, Regex.Matches(kernel, Regex.Escape(ArrayAt)).Count);
 #pragma warning restore RS0030
 #pragma warning disable RS0030 // Category 5: reads the generated C++ of the kernel, which has no syntax tree
-        Assert.Single(Regex.Matches(kernel, Regex.Escape(ArrayAt + "__gsharp_id_1_written, ")));
+        Assert.Single(Regex.Matches(kernel, Regex.Escape(ArrayAt + "__curius_id_1_written, ")));
 #pragma warning restore RS0030
-        Assert.Contains(ArrayRef + "__gsharp_id_0_h.__gsharp_mb_Data, ", kernel, StringComparison.Ordinal);
-        Assert.Contains(ArrayAt + "__gsharp_id_1_written, ", kernel, StringComparison.Ordinal);
+        Assert.Contains(ArrayRef + "__curius_id_0_h.__curius_mb_Data, ", kernel, StringComparison.Ordinal);
+        Assert.Contains(ArrayAt + "__curius_id_1_written, ", kernel, StringComparison.Ordinal);
 #pragma warning disable RS0030 // Category 5: reads the generated C++ of the kernel, which has no syntax tree
-        Assert.Matches(Regex.Escape(ArrayRef) + @"__gsharp_id_\d+_copy, ", kernel);
+        Assert.Matches(Regex.Escape(ArrayRef) + @"__curius_id_\d+_copy, ", kernel);
 #pragma warning restore RS0030
     }
 
@@ -78,9 +78,9 @@ public partial class EmissionShapeTests
     {
         var kernel = KernelSource(Generate("ArrayNullCheckShapeKernels", dialect), "CheckedKernel");
 
-        Assert.Contains(ArrayRef + "__gsharp_id_3_tupled, ", kernel, StringComparison.Ordinal);
-        Assert.Contains(ArrayRef + "__gsharp_id_4_outWritten, ", kernel, StringComparison.Ordinal);
-        Assert.Contains(ArrayRef + "__gsharp_id_5_fnWritten, ", kernel, StringComparison.Ordinal);
+        Assert.Contains(ArrayRef + "__curius_id_3_tupled, ", kernel, StringComparison.Ordinal);
+        Assert.Contains(ArrayRef + "__curius_id_4_outWritten, ", kernel, StringComparison.Ordinal);
+        Assert.Contains(ArrayRef + "__curius_id_5_fnWritten, ", kernel, StringComparison.Ordinal);
     }
 
     // The array launcher writes 0 into the reserved word of every array argument, whose stackalloc'd proxy would
@@ -96,13 +96,13 @@ public partial class EmissionShapeTests
 
         foreach (var ordinal in (int[])[0, 1, 2])
         {
-            Assert.Contains($"((int*)(__gsharp_proxy_{ordinal} + 1))[1] = 0;", launcher, StringComparison.Ordinal);
+            Assert.Contains($"((int*)(__curius_proxy_{ordinal} + 1))[1] = 0;", launcher, StringComparison.Ordinal);
         }
 
         Assert.Contains(
-            "__gsharp_proxy_1[0] = global::Kassyi.GSharp.Runtime.Interop.ArrayPinning.IsNull(bias) ? " +
+            "__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(bias) ? " +
             "global::System.IntPtr.Zero : " +
-            "(global::System.IntPtr)global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.EmptyArrayData;",
+            "(global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;",
             launcher,
             StringComparison.Ordinal
         );
@@ -120,26 +120,26 @@ public partial class EmissionShapeTests
         var trees = GenerateTrees("ArrayNullCheckShapeKernels", dialect, withPath: true);
         var kernel = KernelSource(Generate("ArrayNullCheckShapeKernels", dialect, withPath: true), "CheckedKernel");
 
-        Assert.DoesNotContain("G#: a null array is read at", kernel, StringComparison.Ordinal);
+        Assert.DoesNotContain("Curius: a null array is read at", kernel, StringComparison.Ordinal);
 #pragma warning disable RS0030 // Category 5: reads the generated C++ of the kernel, which has no syntax tree
-        var check = Regex.Match(kernel, Regex.Escape(ArrayRef) + @"__gsharp_id_0_h\.__gsharp_mb_Data, (\d+)u\)\.length");
+        var check = Regex.Match(kernel, Regex.Escape(ArrayRef) + @"__curius_id_0_h\.__curius_mb_Data, (\d+)u\)\.length");
 #pragma warning restore RS0030
         Assert.True(check.Success, "h.Data.Length does not go through a site of the error site table.");
         var siteId = uint.Parse(check.Groups[1].Value, CultureInfo.InvariantCulture);
 
-        // new global::Kassyi.GSharp.Runtime.Aot.GSharpErrorSite(<site>u, <file>, <line>, <column>, <member>, <message>)
+        // new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(<site>u, <file>, <line>, <column>, <member>, <message>)
         var entry = Assert.Single(
             trees
                 .SelectMany(static tree => tree.GetRoot().DescendantNodes().OfType<ObjectCreationExpressionSyntax>())
                 .Where(static creation => creation.Type is QualifiedNameSyntax
                 {
-                    Right.Identifier.ValueText: nameof(GSharpErrorSite)
+                    Right.Identifier.ValueText: nameof(CuriusErrorSite)
                 }),
             creation => creation.ArgumentList?.Arguments[0].Expression is
                 LiteralExpressionSyntax { Token.Value: uint id } && id == siteId);
         var arguments = Assert.IsType<ArgumentListSyntax>(entry.ArgumentList).Arguments;
         object[] expected =
-            [siteId, "ArrayNullCheckShapeKernels.cu.cs", 44, 16, "CheckedKernel", "G#: a null array is read"];
+            [siteId, "ArrayNullCheckShapeKernels.cu.cs", 44, 16, "CheckedKernel", "Curius: a null array is read"];
         Assert.Equal(
             expected,
             arguments.Select(static argument =>
@@ -158,7 +158,7 @@ public partial class EmissionShapeTests
         var launcher = LauncherFrom(generated, start);
 
         Assert.Contains(
-            "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy.ThrowIfInvalid(values, \"values\");",
+            "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(values, \"values\");",
             launcher,
             StringComparison.Ordinal);
         Assert.DoesNotContain("ArgumentNullException", launcher, StringComparison.Ordinal);
@@ -176,20 +176,20 @@ public partial class EmissionShapeTests
         var generated = Generate("ArrayNullCheckShapeKernels", dialect);
         var kernel = KernelSource(generated, "BoundaryKernel");
 
-        Assert.Contains(ArrayAt + "__gsharp_id_0_p.__gsharp_mb_Data, ", kernel, StringComparison.Ordinal);
+        Assert.Contains(ArrayAt + "__curius_id_0_p.__curius_mb_Data, ", kernel, StringComparison.Ordinal);
 #pragma warning disable RS0030 // Category 5: reads the generated C++ of the kernel, which has no syntax tree
-        Assert.Single(Regex.Matches(kernel, Regex.Escape(ArrayRef + "__gsharp_id_1_h.__gsharp_mb_Data, ")));
+        Assert.Single(Regex.Matches(kernel, Regex.Escape(ArrayRef + "__curius_id_1_h.__curius_mb_Data, ")));
 #pragma warning restore RS0030
 #pragma warning disable RS0030 // Category 5: reads the generated C++ of the kernel, which has no syntax tree
-        Assert.Single(Regex.Matches(kernel, Regex.Escape(ArrayRef + "__gsharp_id_0_p.__gsharp_mb_Data, ")));
+        Assert.Single(Regex.Matches(kernel, Regex.Escape(ArrayRef + "__curius_id_0_p.__curius_mb_Data, ")));
 #pragma warning restore RS0030
 #pragma warning disable RS0030 // Category 5: reads the generated C++ of the kernel, which has no syntax tree
-        var structRef = @"__gsharp_struct_ref\(__gsharp_id_\d+_(made|p), " +
-            @"\[\]\(const auto& s\) \{ return " + Regex.Escape(ArrayRef) + @"s\.__gsharp_mb_Data, [^)]+\); \}\)";
+        var structRef = @"__curius_struct_ref\(__curius_id_\d+_(made|p), " +
+            @"\[\]\(const auto& s\) \{ return " + Regex.Escape(ArrayRef) + @"s\.__curius_mb_Data, [^)]+\); \}\)";
         Assert.Equal(2, Regex.Matches(kernel, structRef).Count);
 #pragma warning restore RS0030
 
-        var readFirst = generated.AsSpan(generated.LastIndexOf("ReadFirst(GSharpArray", StringComparison.Ordinal));
+        var readFirst = generated.AsSpan(generated.LastIndexOf("ReadFirst(CuriusArray", StringComparison.Ordinal));
         readFirst = readFirst[..readFirst.IndexOf('}')];
         Assert.DoesNotContain(ArrayAt, readFirst, StringComparison.Ordinal);
     }
@@ -215,7 +215,7 @@ public partial class EmissionShapeTests
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task ArrayNullCheck_MethodGroupOfACheckedDeviceFunction_IsGsh0003(string dialect)
+    public async Task ArrayNullCheck_MethodGroupOfACheckedDeviceFunction_IsCuri0003(string dialect)
     {
         var compilation = RoslynTestUtility.CreateCompilation(
             RoslynTestUtility.ReadTestCase("Transpiler/Emission/NonNullableDelegateKernels.cu.cs"));
@@ -223,7 +223,7 @@ public partial class EmissionShapeTests
 
         var generated = string.Join("\n", run.Output.SyntaxTrees.Where(t => !run.Input.SyntaxTrees.Contains(t)).Select(static t => t.ToString()));
         Assert.Contains(
-            "(14,40): GSH0003: The syntax 'a [GpuDeviceFunction] with a non-nullable array parameter (or a struct parameter that holds one) passed as a delegate' is not supported",
+            "(14,40): CURI0003: The syntax 'a [GpuDeviceFunction] with a non-nullable array parameter (or a struct parameter that holds one) passed as a delegate' is not supported",
             generated,
             StringComparison.Ordinal);
     }
@@ -240,13 +240,13 @@ public partial class EmissionShapeTests
 
         // One check per call: the field and the kernel parameter, which may be null as well
 #pragma warning disable RS0030 // Category 5: reads the generated C++ of the kernel, which has no syntax tree
-        Assert.Equal(2, Regex.Matches(kernel, Regex.Escape("__gsharp_array_not_null(")).Count);
+        Assert.Equal(2, Regex.Matches(kernel, Regex.Escape("__curius_array_not_null(")).Count);
 #pragma warning restore RS0030
-        Assert.Contains("__gsharp_array_not_null(__gsharp_id_0_h.__gsharp_mb_Data, ", kernel, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_array_not_null(__gsharp_id_1_values, ", kernel, StringComparison.Ordinal);
+        Assert.Contains("__curius_array_not_null(__curius_id_0_h.__curius_mb_Data, ", kernel, StringComparison.Ordinal);
+        Assert.Contains("__curius_array_not_null(__curius_id_1_values, ", kernel, StringComparison.Ordinal);
         // The local the call initializes is proven: neither its reads nor the call that passes it are checked
-        Assert.DoesNotMatch(@"__gsharp_array_(ref|at)\(__gsharp_id_\d+_data\b", kernel);
-        Assert.Matches(@"ReadFirst\(__gsharp_id_\d+_data\)", kernel);
+        Assert.DoesNotMatch(@"__curius_array_(ref|at)\(__curius_id_\d+_data\b", kernel);
+        Assert.Matches(@"ReadFirst\(__curius_id_\d+_data\)", kernel);
     }
 
     // A device function parameter may be null: the foreach over it checks its source once, at the loop entry
@@ -258,6 +258,6 @@ public partial class EmissionShapeTests
     {
         var source = Generate("ArrayNullCheckShapeKernels", dialect);
 
-        Assert.Matches(@"for\(auto __gsharp_id_\d+_v : __gsharp_array_ref\(__gsharp_id_0_a, """"G#: a null array is read at [^""]*""""\)\)", source);
+        Assert.Matches(@"for\(auto __curius_id_\d+_v : __curius_array_ref\(__curius_id_0_a, """"Curius: a null array is read at [^""]*""""\)\)", source);
     }
 }

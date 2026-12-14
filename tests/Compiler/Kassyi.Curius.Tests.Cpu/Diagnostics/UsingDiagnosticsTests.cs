@@ -1,6 +1,6 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// The analyzers reject a <c>using</c> that device code cannot dispose: one whose scope holds a barrier, where the CPU
@@ -17,7 +17,7 @@ public class UsingDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task BarrierInScopeOfUsing_BarrierInsideUsing_ReportsGsh0003AtBarrier(string dialect)
+    public async Task BarrierInScopeOfUsing_BarrierInsideUsing_ReportsCuri0003AtBarrier(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -27,10 +27,10 @@ public class UsingDiagnosticsTests
                 (Analyzer, 34, 9, 34, 26),
                 (Analyzer, 41, 13, 41, 30)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "barrier in the scope of a using"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "barrier in the scope of a using"));
     }
 
-    // Line 64: the class cannot be created (GSH0001), and the using has no struct to dispose (GSH0003, at 'var')
+    // Line 64: the class cannot be created (CURI0001), and the using has no struct to dispose (CURI0003, at 'var')
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -39,9 +39,9 @@ public class UsingDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Equal([(Analyzer, 64, 31, 64, 55)], diagnostics.Ranges(GSharpDiagnostics.ObjectCreationNotSupported.Id));
+        Assert.Equal([(Analyzer, 64, 31, 64, 55)], diagnostics.Ranges(CuriusDiagnostics.ObjectCreationNotSupported.Id));
         Assert.Equal(
             [(Analyzer, 64, 16, 64, 19)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "not a user struct"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "not a user struct"));
     }
 }

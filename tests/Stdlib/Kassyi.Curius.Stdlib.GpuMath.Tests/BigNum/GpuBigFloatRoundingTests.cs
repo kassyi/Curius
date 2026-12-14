@@ -1,8 +1,8 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
-/// Rounding contract of the big-float providers (#661): <see cref="GSharpKernelFloatProvider"/> (GPU) and
+/// Rounding contract of the big-float providers (#661): <see cref="CuriusKernelFloatProvider"/> (GPU) and
 /// <see cref="CSharpCpuBigFloatArithmetic"/> (CPU) return <c>RZ_p</c> of the exact value, the exact value rounded toward
 /// zero to <c>p = 32·n</c> bits for <c>n</c> result words, and throw <see cref="OverflowException"/> when the exponent
 /// of the result does not fit in <see cref="int"/>.
@@ -21,7 +21,7 @@ public class GpuBigFloatRoundingTests : IDisposable
     public GpuBigFloatRoundingTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1024, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;
@@ -29,7 +29,7 @@ public class GpuBigFloatRoundingTests : IDisposable
     public void Dispose() => _testWorkspace.Dispose();
 
     /// <summary>
-    /// The provider a case runs on: the G# kernels (<see cref="GSharpKernelFloatProvider"/>) or the C# reference
+    /// The provider a case runs on: the Curius kernels (<see cref="CuriusKernelFloatProvider"/>) or the C# reference
     /// (<see cref="CSharpCpuBigFloatArithmetic"/>).
     /// </summary>
     public enum Engine
@@ -41,7 +41,7 @@ public class GpuBigFloatRoundingTests : IDisposable
     // Normalize moves the top bit of the significand to the top of the result and changes the exponent by the same
     // shift; an exponent outside int throws OverflowException instead of wrapping around (#661 §4.10). The last value
     // on each side that fits is returned exactly.
-    // mutant: GSharpKernelFloatProvider.cs:NormalizeScaled `checked((int)(exponent - shift))` -> `unchecked(...)` (Gpu)
+    // mutant: CuriusKernelFloatProvider.cs:NormalizeScaled `checked((int)(exponent - shift))` -> `unchecked(...)` (Gpu)
     // mutant: CSharpCpuBigFloatArithmetic.cs:WriteNormalized `checked((int)(exponent - shift))` -> `unchecked(...)` (Cpu)
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
@@ -125,7 +125,7 @@ public class GpuBigFloatRoundingTests : IDisposable
         Assert.Equal((sig, (long)result.Exponent, result.IsNegative), actual);
     }
 
-    // a * b through the operator: the default visitor of the workspace (the G# kernels) for Engine.Gpu, a visitor with the
+    // a * b through the operator: the default visitor of the workspace (the Curius kernels) for Engine.Gpu, a visitor with the
     // CPU arithmetic for Engine.Cpu.
     private GpuBigFloat MultiplyByOperator(Engine engine, GpuBigFloat left, GpuBigFloat right)
     {
@@ -174,9 +174,9 @@ public class GpuBigFloatRoundingTests : IDisposable
     // P1: the significand, exponent and sign equal RZ_p of the exact rational value (BigFloatReference.RoundTowardZero).
     // P2: the result satisfies the definition of RZ by itself, R·2^e <= |v| < (R + 1)·2^e with R of exactly p bits, so a
     // mistake that the reference shares with the provider still fails.
-    // mutant: GSharpKernelFloatProvider.cs:Divide / CSharpCpuBigFloatArithmetic.cs:Divide `(resultSig.NumWords + rightSig.NumWords) * 32`
+    // mutant: CuriusKernelFloatProvider.cs:Divide / CSharpCpuBigFloatArithmetic.cs:Divide `(resultSig.NumWords + rightSig.NumWords) * 32`
     // -> `resultSig.NumWords * 32 * 2` (DivideNarrowByWide1, DivideNarrowByWide4 on both engines)
-    // mutant: GSharpKernelFloatProvider.cs:Reciprocal `valueSig.NumWords + resultSig.NumWords + 1` -> `2 * valueSig.NumWords + MarginWords`
+    // mutant: CuriusKernelFloatProvider.cs:Reciprocal `valueSig.NumWords + resultSig.NumWords + 1` -> `2 * valueSig.NumWords + MarginWords`
     // (ReciprocalOfThree8, Gpu)
     // mutant: CSharpCpuBigFloatArithmetic.cs:Reciprocal `RentTemp(quotientWords)` -> `RentTemp(resultSig.NumWords * 2)`
     // (ReciprocalOfThreeInNineWords, Cpu)
@@ -324,14 +324,14 @@ public class GpuBigFloatRoundingTests : IDisposable
     // The exponent of the result is computed without wrapping around: a result whose exponent fits in int is RZ_p of the
     // exact value even when an intermediate exponent does not, and a result whose exponent does not fit throws
     // OverflowException (#661 §4.1). The reference keeps the power of two apart, so the exponents never become shifts.
-    // mutant: GSharpKernelFloatProvider.cs:NormalizeScaled / CSharpCpuBigFloatArithmetic.cs:WriteNormalized `checked((int)(exponent - shift))` ->
+    // mutant: CuriusKernelFloatProvider.cs:NormalizeScaled / CSharpCpuBigFloatArithmetic.cs:WriteNormalized `checked((int)(exponent - shift))` ->
     // `unchecked(...)` (the *AboveMax and *BelowMin cases that reach NormalizeScaled; on the CPU also AddAboveMax and
     // AddBelowMin, whose result exponent goes through the same line since #775)
-    // mutant: GSharpKernelFloatProvider.cs:Multiply / CSharpCpuBigFloatArithmetic.cs:Multiply `(long)left.Exponent + right.Exponent` ->
+    // mutant: CuriusKernelFloatProvider.cs:Multiply / CSharpCpuBigFloatArithmetic.cs:Multiply `(long)left.Exponent + right.Exponent` ->
     // int (Multiply*)
-    // mutant: GSharpKernelFloatProvider.cs:Divide / CSharpCpuBigFloatArithmetic.cs:Divide `(long)left.Exponent - right.Exponent` ->
+    // mutant: CuriusKernelFloatProvider.cs:Divide / CSharpCpuBigFloatArithmetic.cs:Divide `(long)left.Exponent - right.Exponent` ->
     // int (DivideIntermediateBelowMin, DivideBelowMin)
-    // mutant: GSharpKernelFloatProvider.cs:Reciprocal / CSharpCpuBigFloatArithmetic.cs:Reciprocal `-(long)value.Exponent` -> `-value.Exponent`
+    // mutant: CuriusKernelFloatProvider.cs:Reciprocal / CSharpCpuBigFloatArithmetic.cs:Reciprocal `-(long)value.Exponent` -> `-value.Exponent`
     // (ReciprocalBelowMin; ReciprocalIntermediateBelowMin on the GPU)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
@@ -466,11 +466,11 @@ public class GpuBigFloatRoundingTests : IDisposable
     // equivalent: BigFloatAddAlignment.cs:LowIsSticky `<=` -> `<` (the boundary case is computed exactly, with the same bits)
     // equivalent: BigFloatAddAlignment.cs:StickyExponent `- 1` removed (2^(e_H - p) is still below the window and H is a multiple
     // of it, so H ± 2^(e_H - p) rounds like H ± L)
-    // mutant: GSharpKernelFloatProvider.cs:Add / CSharpCpuBigFloatArithmetic.cs:Add zero-L check removed
+    // mutant: CuriusKernelFloatProvider.cs:Add / CSharpCpuBigFloatArithmetic.cs:Add zero-L check removed
     // (ZeroLowFarDifference: H - sticky is one ulp low)
-    // mutant: GSharpKernelFloatProvider.cs:Add / CSharpCpuBigFloatArithmetic.cs:Add zero-H check removed
+    // mutant: CuriusKernelFloatProvider.cs:Add / CSharpCpuBigFloatArithmetic.cs:Add zero-H check removed
     // (ZeroHighFar*: the sticky bit instead of L)
-    // mutant: GSharpKernelFloatProvider.cs:ChooseSign `> 0 => (-2, ...)` -> `(-1, ...)` (every difference with |H| > |L|, Gpu)
+    // mutant: CuriusKernelFloatProvider.cs:ChooseSign `> 0 => (-2, ...)` -> `(-1, ...)` (every difference with |H| > |L|, Gpu)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(FarAddCasesOnBothEngines))]
@@ -492,7 +492,7 @@ public class GpuBigFloatRoundingTests : IDisposable
 
     // A far L does not keep a sum in range: H = 2^63·2^int.MaxValue in two words, normalized to one word, needs the
     // exponent int.MaxValue + 32, so Add throws OverflowException on the sticky path too (#661 §4.1), with either sign.
-    // mutant: GSharpKernelFloatProvider.cs:NormalizeScaled / CSharpCpuBigFloatArithmetic.cs:WriteNormalized `checked((int)(exponent - shift))`
+    // mutant: CuriusKernelFloatProvider.cs:NormalizeScaled / CSharpCpuBigFloatArithmetic.cs:WriteNormalized `checked((int)(exponent - shift))`
     // -> `unchecked(...)` (the exponent wraps around instead)
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
@@ -507,7 +507,7 @@ public class GpuBigFloatRoundingTests : IDisposable
     }
 
     // a + b, a - b and b - a through the operators, with exponents 2^31 + 2 apart: one-word operands give a two-word
-    // result (p = 64), on the G# kernels (Engine.Gpu) and on the CPU arithmetic (Engine.Cpu).
+    // result (p = 64), on the Curius kernels (Engine.Gpu) and on the CPU arithmetic (Engine.Cpu).
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(Engine.Gpu)]
@@ -642,9 +642,9 @@ public class GpuBigFloatRoundingTests : IDisposable
     // P1: Sqrt returns RZ_p(sqrt(a)), the reference RzSqrt (an integer square root of the test's own, checked against
     // r² <= A < (r + 1)²; not the product's). P2: the result satisfies the definition by itself,
     // R²·2^(2e) <= a < (R + 1)²·2^(2e) with R of exactly p bits, so an exact root (PerfectSquares) is returned exactly.
-    // mutant: GSharpKernelFloatProvider.cs:Sqrt `% 2 != 0` -> `% 2 == 0` (every case: the root of 2·a, or an odd shift)
-    // mutant: GSharpKernelFloatProvider.cs:Sqrt `checked((int)shift)` -> `checked((int)Math.Max(shift, 0))` (Width9, Width16, Width16ZeroLow)
-    // mutant: GSharpKernelFloatProvider.cs:Sqrt `2L * 32 * n` -> `2 * 32 * n` (ParityMin, ParityMinPlus1: E - t wraps)
+    // mutant: CuriusKernelFloatProvider.cs:Sqrt `% 2 != 0` -> `% 2 == 0` (every case: the root of 2·a, or an odd shift)
+    // mutant: CuriusKernelFloatProvider.cs:Sqrt `checked((int)shift)` -> `checked((int)Math.Max(shift, 0))` (Width9, Width16, Width16ZeroLow)
+    // mutant: CuriusKernelFloatProvider.cs:Sqrt `2L * 32 * n` -> `2 * 32 * n` (ParityMin, ParityMinPlus1: E - t wraps)
     // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtFloorEstimateShift `+ 48` -> `+ 47` (the estimate is twice the root)
     // mutant: GpuBigIntSqrtKernels.cu.cs:SqrtFloorCorrectionKernel `AddSmallSigned(trial, slackWords, -1)` removed (NearSquarePlus2R steps to
     //         r + 1,
@@ -830,14 +830,14 @@ public class GpuBigFloatRoundingTests : IDisposable
     // P1: Rsqrt returns RZ_p(1 / sqrt(a)), the reference RzRsqrt (the test's own integer square root of
     // floor(2^(2k) / s)). P2: the result satisfies the definition by itself, R²·2^(2e)·a <= 1 < (R + 1)²·2^(2e)·a with R of
     // exactly p bits, so an exact inverse root (a power of four) is returned exactly.
-    // mutant: GSharpKernelFloatProvider.cs:Rsqrt `resultSig.NumWords - words / 2` -> `resultSig.NumWords - words`
+    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `resultSig.NumWords - words / 2` -> `resultSig.NumWords - words`
     //         (Ladder3n4, Width1, Width4, Parity*: fewer than
     // p bits)
-    // mutant: GSharpKernelFloatProvider.cs:Rsqrt `if (shift > 0)` -> `if (true)` (OddExponentFullWidth, OddExponentFullWidthWide:
+    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `if (shift > 0)` -> `if (true)` (OddExponentFullWidth, OddExponentFullWidthWide:
     // the radicand loses its lowest bit and the result is 1 ulp too large)
-    // mutant: GSharpKernelFloatProvider.cs:Rsqrt `% 2 != 0` -> `% 2 == 0` (every case with an odd shift)
-    // mutant: GSharpKernelFloatProvider.cs:Rsqrt `- 32L * (words + marginWords)` -> `... + 1` (every case: twice the value)
-    // mutant: GSharpKernelFloatProvider.cs:Rsqrt `long shift = 32L * ...` -> `int shift = 32 * ...` (ParityMin, ParityMinPlus1)
+    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `% 2 != 0` -> `% 2 == 0` (every case with an odd shift)
+    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `- 32L * (words + marginWords)` -> `... + 1` (every case: twice the value)
+    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `long shift = 32L * ...` -> `int shift = 32 * ...` (ParityMin, ParityMinPlus1)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(RsqrtCasesOnBothEngines))]
@@ -1128,7 +1128,7 @@ public class GpuBigFloatRoundingTests : IDisposable
 
             // The significand 1: floor(2^T / 1) = 2^T needs T + 1 bits, so a working width of exactly T bits failed on
             // the GPU (the device correction did not converge).
-            // mutant: GSharpKernelFloatProvider.cs:Reciprocal `reciprocalWords * 32 - 1` -> `reciprocalWords * 32 - 0` (the
+            // mutant: CuriusKernelFloatProvider.cs:Reciprocal `reciprocalWords * 32 - 1` -> `reciprocalWords * 32 - 0` (the
             // four ReciprocalOfOne* cases on the GPU, and ReciprocalOfOneNearMin in the limit cases)
             // 1 / 2^3 in one word.
             ["ReciprocalOfOne1"] = Rcp(Pow2(3)),
@@ -1217,7 +1217,7 @@ public class GpuBigFloatRoundingTests : IDisposable
 
     private static IGpuBigFloatArithmetic Arithmetic(Engine engine) => engine switch
     {
-        Engine.Gpu => GSharpKernelFloatProvider.Instance,
+        Engine.Gpu => CuriusKernelFloatProvider.Instance,
         Engine.Cpu => CSharpCpuBigFloatArithmetic.Instance,
         _ => throw new ArgumentOutOfRangeException(nameof(engine), engine, "Unknown engine."),
     };

@@ -1,5 +1,5 @@
 // StackLinq terminals on several lines: their error site IDs must not depend on the line endings of the checkout
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
 namespace ErrorSiteLineEndingCases;

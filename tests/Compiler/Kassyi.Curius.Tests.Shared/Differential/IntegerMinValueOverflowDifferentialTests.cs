@@ -2,12 +2,12 @@
 using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Infrastructure;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.IntegerTrapAndCheckedDifferentialTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Differential.IntegerTrapAndCheckedDifferentialTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for <c>int.MinValue / -1</c> and <c>long.MinValue / -1L</c> overflow vs
@@ -290,7 +290,7 @@ public class IntegerMinValueOverflowDifferentialTests
     // One kernel and one test per shape of MinValue / -1 and MinValue % -1, int and long side by side. A remainder
     // that is stored directly is folded to 0 by nvcc even without the b == -1 check; the shapes that use the
     // remainder in an expression (RemPlusFive, RemCompare, RemCallCompare) are the ones that go wrong without it:
-    // with the check removed from __gsharp_rem_i32 / __gsharp_rem_i64 they give 0, 2 and 2 instead of 5, 1 and 1.
+    // with the check removed from __curius_rem_i32 / __curius_rem_i64 they give 0, 2 and 2 instead of 5, 1 and 1.
     // DivShift keeps the quotient in an expression too.
 
     [SkippableFact]

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Expands a <c>Gpu.SyncGrid(body)</c> into the statements of its body with a <c>Gpu.SyncGrid()</c> in each gap
@@ -83,7 +83,7 @@ internal static class SyncGridExpansion
         var element = expansion.Statements.Elements[index];
         var statement = ToStatement(element.Node);
         var bodyId = expansion.BodyIds[element.BodyIndex];
-        var label = $"{GSharpInternalNames.Lowering.SyncGridNextLabelPrefix}{bodyId}_{index}";
+        var label = $"{CuriusInternalNames.Lowering.SyncGridNextLabelPrefix}{bodyId}_{index}";
         if (element.HasBodyReturn)
         {
             statement = SyncGridBody.RewriteReturns(statement, DoneFlagName(bodyId), label);
@@ -260,7 +260,7 @@ internal static class SyncGridExpansion
             )
         );
 
-    private static string DoneFlagName(int bodyId) => $"{GSharpInternalNames.Lowering.SyncGridDonePrefix}{bodyId}";
+    private static string DoneFlagName(int bodyId) => $"{CuriusInternalNames.Lowering.SyncGridDonePrefix}{bodyId}";
 
     // Gpu.SyncGrid();
     // The statement carries the span of the Gpu.SyncGrid(body) it came from, for diagnostics. That span does not lead

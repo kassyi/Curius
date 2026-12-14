@@ -1,12 +1,12 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 [Collection(TestCollections.GlobalStateSequential)]
 public partial class SpillOrderBarrierDifferentialTests : TranspilerTestBase
@@ -121,7 +121,7 @@ public partial class SpillOrderBarrierDifferentialTests : TranspilerTestBase
     [Scenario(TestScenario.Boundary)]
     public void SpillOrder_OperatorMacroOnKernelValueParameterAcrossBarrier_PreservesContextMutations()
     {
-        var initialState = new Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextState { Offset = 100, Calls = 0 };
+        var initialState = new Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroContextState { Offset = 100, Calls = 0 };
         uint[] result = [0];
         uint[] calls = [0];
 
@@ -154,7 +154,7 @@ public partial class SpillOrderBarrierDifferentialTests : TranspilerTestBase
     [Scenario(TestScenario.Boundary)]
     public void SpillOrder_OperatorMacroOnDeviceValueParameterAcrossBarrier_PreservesContextMutations()
     {
-        var initialState = new Kassyi.GSharp.Tests.Shared.Syntax.OperatorMacroContextState { Offset = 50, Calls = 0 };
+        var initialState = new Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroContextState { Offset = 50, Calls = 0 };
         uint[] result = [0];
         uint[] calls = [0];
 

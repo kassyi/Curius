@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 // The evaluation of a seed whose oracle throws, or that expects an exception: every checked path must throw the same
 // exception and leave the writes the oracle made: every thread runs to its end or to its own exception, as on the GPU

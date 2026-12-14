@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>Represents function attributes that can be queried from a CUfunction handle.</summary>
 public enum CuFunctionAttribute

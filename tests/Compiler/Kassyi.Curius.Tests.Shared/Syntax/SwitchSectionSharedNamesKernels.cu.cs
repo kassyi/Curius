@@ -1,8 +1,8 @@
 using System;
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Kernels whose switch sections share an expression variable or a local function. In C# the switch block is one
@@ -220,7 +220,7 @@ public static partial class SwitchSectionSharedNamesKernels
     }
 
     // A recursive function that two sections use; the recursion spills on purpose
-#pragma warning disable GS0001
+#pragma warning disable CURI5001
     [GpuKernel]
     public static void SharedRecursiveFunctionKernel(int[] output, int mode)
     {
@@ -235,5 +235,5 @@ public static partial class SwitchSectionSharedNamesKernels
                 break;
         }
     }
-#pragma warning restore GS0001
+#pragma warning restore CURI5001
 }

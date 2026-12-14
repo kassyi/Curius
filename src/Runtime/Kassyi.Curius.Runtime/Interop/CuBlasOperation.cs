@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>Represents <c>cublasOperation_t</c>, the operation applied to a matrix operand.</summary>
 public enum CuBlasOperation

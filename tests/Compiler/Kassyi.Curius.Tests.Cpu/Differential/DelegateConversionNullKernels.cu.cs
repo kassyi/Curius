@@ -1,8 +1,8 @@
 #nullable disable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cpu.Differential;
+namespace Kassyi.Curius.Tests.Cpu.Differential;
 
 /// <summary>
 /// Kernels that call the delegate of a user-defined conversion, which is null: what the operator returns, whatever its

@@ -2,9 +2,9 @@
 // a[i], the function of a call before its arguments). MSVC reports its standard in _MSVC_LANG; __cplusplus stays
 // 199711L there without /Zc:__cplusplus.
 #if defined(_MSVC_LANG)
-static_assert(_MSVC_LANG >= 201703L, "G#: the generated C++ relies on the C++17 order of evaluation; compile it with C++17 or later");
+static_assert(_MSVC_LANG >= 201703L, "Curius: the generated C++ relies on the C++17 order of evaluation; compile it with C++17 or later");
 #else
-static_assert(__cplusplus >= 201703L, "G#: the generated C++ relies on the C++17 order of evaluation; compile it with C++17 or later");
+static_assert(__cplusplus >= 201703L, "Curius: the generated C++ relies on the C++17 order of evaluation; compile it with C++17 or later");
 #endif
 #include <cmath>
 #include <algorithm>
@@ -26,10 +26,10 @@ static_assert(__cplusplus >= 201703L, "G#: the generated C++ relies on the C++17
 #include <exception>
 
 // NaN and infinity: a C# constant such as float.NaN has no C++ literal (ConstexprLiteral)
-#define __gsharp_nan_f (std::numeric_limits<float>::quiet_NaN())
-#define __gsharp_inf_f (std::numeric_limits<float>::infinity())
-#define __gsharp_nan_d (std::numeric_limits<double>::quiet_NaN())
-#define __gsharp_inf_d (std::numeric_limits<double>::infinity())
+#define __curius_nan_f (std::numeric_limits<float>::quiet_NaN())
+#define __curius_inf_f (std::numeric_limits<float>::infinity())
+#define __curius_nan_d (std::numeric_limits<double>::quiet_NaN())
+#define __curius_inf_d (std::numeric_limits<double>::infinity())
 
 #define __device__
 #define __host__
@@ -52,18 +52,18 @@ static_assert(__cplusplus >= 201703L, "G#: the generated C++ relies on the C++17
 // A function that only a failing check calls: kept out of line and away from the code that does not fail, as the .NET
 // JIT keeps its throw helpers
 #if defined(_MSC_VER)
-#define __GSHARP_COLD __declspec(noinline)
+#define __CURIUS_COLD __declspec(noinline)
 #elif defined(__GNUC__) || defined(__clang__)
-#define __GSHARP_COLD __attribute__((noinline, cold))
+#define __CURIUS_COLD __attribute__((noinline, cold))
 #else
-#define __GSHARP_COLD
+#define __CURIUS_COLD
 #endif
 #if defined(_MSC_VER)
-#define GSHARP_EXPORT_INLINE inline
+#define CURIUS_EXPORT_INLINE inline
 #elif defined(__GNUC__) || defined(__clang__)
-#define GSHARP_EXPORT_INLINE inline __attribute__((used))
+#define CURIUS_EXPORT_INLINE inline __attribute__((used))
 #else
-#define GSHARP_EXPORT_INLINE inline
+#define CURIUS_EXPORT_INLINE inline
 #endif
 #define __shared__
 #if defined(_MSC_VER)

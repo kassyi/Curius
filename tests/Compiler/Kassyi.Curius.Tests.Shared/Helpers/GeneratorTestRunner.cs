@@ -1,10 +1,10 @@
 #nullable enable
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
-/// Runs the G# source generator and diagnostic analyzers on test sources, and starts the fluent assertion builders for
+/// Runs the Curius source generator and diagnostic analyzers on test sources, and starts the fluent assertion builders for
 /// them.
 /// </summary>
 public static class GeneratorTestRunner

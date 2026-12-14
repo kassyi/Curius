@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class RefReturnArgumentKernels
 {
@@ -18,7 +18,7 @@ public static partial class RefReturnArgumentKernels
     [SkipSnapshotConsistency("Sad Path")]
     public static void RefReturnArgumentKernel(int[] buffer)
     {
-        // GSH0062: the reference would be computed again on every resume
+        // CURI0062: the reference would be computed again on every resume
         IncrementAcrossBarrier(ref Select(buffer, ThreadIndex.X));
     }
 }

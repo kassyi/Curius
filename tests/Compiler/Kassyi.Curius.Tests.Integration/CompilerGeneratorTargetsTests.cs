@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Xml.Linq;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 /// <summary>
 /// The targets of the compiler project that run the build-time generator tool before CoreCompile. MSBuild skips such a
@@ -12,7 +12,7 @@ namespace Kassyi.GSharp.Tests.Integration;
 [Category(TestCategory.Compiler)]
 public class CompilerGeneratorTargetsTests
 {
-    private const string GeneratorDll = "Kassyi.GSharp.Compiler.Generators.dll";
+    private const string GeneratorDll = "Kassyi.Curius.Compiler.Generators.dll";
 
     public static TheoryData<string> GeneratorTargets()
     {
@@ -94,7 +94,7 @@ public class CompilerGeneratorTargetsTests
 
     private static IEnumerable<XElement> LoadTargets()
     {
-        var project = XDocument.Load(Path.Combine(RepositoryPaths.CompilerProject, "Kassyi.GSharp.Compiler.csproj"));
+        var project = XDocument.Load(Path.Combine(RepositoryPaths.CompilerProject, "Kassyi.Curius.Compiler.csproj"));
         return project.Root?.Elements("Target") ?? [];
     }
 

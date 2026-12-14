@@ -1,8 +1,8 @@
 #nullable enable
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// Pure unit tests for <see cref="CooperativeBlockSize"/> and <see cref="CooperativeLaunchOccupancy"/> diagnostic

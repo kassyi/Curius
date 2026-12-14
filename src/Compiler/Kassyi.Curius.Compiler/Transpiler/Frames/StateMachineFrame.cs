@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Frames;
+namespace Kassyi.Curius.Compiler.Transpiler.Frames;
 
 /// <summary>The frame of a CPU state machine, decided before the native or managed writer spells it.</summary>
 /// <param name="CopiedParameters">The by-value parameters copied into the frame on the first entry, in order.</param>

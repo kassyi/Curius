@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // The second library: device functions that use the first library's structs
 namespace XasmB

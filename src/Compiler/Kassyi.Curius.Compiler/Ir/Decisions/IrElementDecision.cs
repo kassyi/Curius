@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>Decisions for an <see cref="Expressions.IrElementReference"/> node (#1561).</summary>
 /// <param name="check">Whether the array receiver needs a null check.</param>

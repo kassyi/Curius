@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// How a user struct parameter, or the user struct element of an array-like parameter, crosses to one dialect's device:

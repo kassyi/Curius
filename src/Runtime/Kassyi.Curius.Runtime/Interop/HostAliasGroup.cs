@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>The state of one group of overlapping arguments of a launch (<see cref="HostAliasGroups"/>).</summary>
 internal struct HostAliasGroup

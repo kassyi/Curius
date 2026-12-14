@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class UnsupportedMathRoundTests : TranspilerTestBase
@@ -7,7 +7,7 @@ public class UnsupportedMathRoundTests : TranspilerTestBase
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task Round_WithDigitsOrMidpointRounding_ReportsGsh0109AtTheCall()
+    public async Task Round_WithDigitsOrMidpointRounding_ReportsCuri0109AtTheCall()
     {
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/UnsupportedMathRoundOverloads.cu.cs", s_analyzer)
@@ -26,7 +26,7 @@ public class UnsupportedMathRoundTests : TranspilerTestBase
         Assert.Equal(expected.Length, diagnostics.Length);
         for (int i = 0; i < expected.Length; i++)
         {
-            Assert.Equal(GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, diagnostics[i].Id);
+            Assert.Equal(CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id, diagnostics[i].Id);
             var span = diagnostics[i].Location.GetLineSpan();
             Assert.Equal((expected[i].Line, expected[i].StartColumn), (span.StartLinePosition.Line, span.StartLinePosition.Character));
             Assert.Equal((expected[i].Line, expected[i].EndColumn), (span.EndLinePosition.Line, span.EndLinePosition.Character));

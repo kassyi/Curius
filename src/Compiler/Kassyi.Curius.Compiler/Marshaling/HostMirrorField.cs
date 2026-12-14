@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>One field of the host mirror, in <see cref="StructAbiMembers"/> order.</summary>
 /// <param name="Member">The member of the struct that the field mirrors.</param>

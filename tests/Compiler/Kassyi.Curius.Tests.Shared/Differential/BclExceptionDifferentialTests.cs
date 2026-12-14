@@ -1,11 +1,11 @@
 #nullable enable
 using System;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Infrastructure;
 using Kassyi.ZeroAlloc.Linq;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for runtime checks and BCL exceptions: <see cref="Nullable{T}.Value"/> (<see cref="InvalidOperationException"/>,

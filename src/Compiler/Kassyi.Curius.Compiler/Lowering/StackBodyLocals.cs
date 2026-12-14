@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Makes the locals of a body lowered for the CPU stack models (<see cref="AstLoweringPipeline.LowerForStack"/>) valid
@@ -123,8 +123,8 @@ internal static class StackBodyLocals
             while (!symbolUses.AsStackEnumerable().All(ScopeOf(target), static (use, t) => IsInside(use, t)))
             {
                 target = FindScopeAbove(target) ?? throw new InvalidOperationException(
-                    $"G#: internal error: the uses of '{MessageText.Name(symbol)}' in a stack body lie outside the body " +
-                    "(please report this G# bug).");
+                    $"Curius: internal error: the uses of '{MessageText.Name(symbol)}' in a stack body lie outside the body " +
+                    "(please report this Curius bug).");
             }
 
             if (target == scope)
@@ -136,8 +136,8 @@ internal static class StackBodyLocals
             if (type is RefTypeSyntax)
             {
                 throw new InvalidOperationException(
-                    $"G#: internal error: the ref local '{MessageText.Name(symbol)}' of a stack body lies outside the scope of its " +
-                    "uses (please report this G# bug).");
+                    $"Curius: internal error: the ref local '{MessageText.Name(symbol)}' of a stack body lies outside the scope of its " +
+                    "uses (please report this Curius bug).");
             }
 
             var anchor = FindAnchor(target, declaration, symbolUses);
@@ -324,8 +324,8 @@ internal static class StackBodyLocals
                 ? $"'{MessageText.Name(functionSymbol)}'"
                 : "a local function";
             throw new InvalidOperationException(
-                $"G#: internal error: the local function {functionName} of a stack body captures " +
-                $"'{MessageText.Name(symbol)}', which cannot move to the scope of its uses (please report this G# bug).");
+                $"Curius: internal error: the local function {functionName} of a stack body captures " +
+                $"'{MessageText.Name(symbol)}', which cannot move to the scope of its uses (please report this Curius bug).");
         }
     }
 
@@ -348,8 +348,8 @@ internal static class StackBodyLocals
             if (name == symbol.Name && !declared.IsEqualTo(symbol))
             {
                 throw new InvalidOperationException(
-                    $"G#: internal error: the local '{MessageText.Name(symbol)}' of a stack body cannot move to the scope of its " +
-                    "uses, which declares another local of the same name (please report this G# bug).");
+                    $"Curius: internal error: the local '{MessageText.Name(symbol)}' of a stack body cannot move to the scope of its " +
+                    "uses, which declares another local of the same name (please report this Curius bug).");
             }
         }
     }
@@ -489,8 +489,8 @@ internal static class StackBodyLocals
             if (kept.Count > 0 && assignments.Count > 0)
             {
                 throw new InvalidOperationException(
-                    "G#: internal error: a declaration of a stack body keeps some of its locals and moves others " +
-                    "with a value (please report this G# bug).");
+                    "Curius: internal error: a declaration of a stack body keeps some of its locals and moves others " +
+                    "with a value (please report this Curius bug).");
             }
 
             if (kept.Count > 0)
@@ -525,8 +525,8 @@ internal static class StackBodyLocals
                 type = bodyModel.GetSymbol(first) is ILocalSymbol local
                     ? WrittenType(type, local)
                     : throw new InvalidOperationException(
-                        "G#: internal error: the type of an implicitly typed local of a stack body is not known " +
-                        "(please report this G# bug).");
+                        "Curius: internal error: the type of an implicitly typed local of a stack body is not known " +
+                        "(please report this Curius bug).");
             }
 
             var variables = new List<VariableDeclaratorSyntax>(declaration.Variables.Count);

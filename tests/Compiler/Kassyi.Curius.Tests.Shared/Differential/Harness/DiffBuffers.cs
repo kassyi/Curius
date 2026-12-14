@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// One named array of a differential case. An output lays its rows out as <c>r[row * Columns.Length + column]</c>, so a
@@ -981,7 +981,7 @@ public sealed class DiffBuffers
     }
 
     /// <summary>
-    /// Allocates and uploads device buffers (on <c>GSHARP_CUDA</c>) or pins host buffers (on CPU) for <c>Launch{Kernel}Ptr</c>
+    /// Allocates and uploads device buffers (on <c>CURIUS_CUDA</c>) or pins host buffers (on CPU) for <c>Launch{Kernel}Ptr</c>
     /// execution, copying modified buffers back to host arrays on disposal.
     /// </summary>
     public DiffPointerScope PinOrUpload() => new(this);

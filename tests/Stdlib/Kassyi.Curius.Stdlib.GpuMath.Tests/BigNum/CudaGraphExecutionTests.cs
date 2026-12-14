@@ -2,7 +2,7 @@
 using System.Buffers;
 using System.Runtime.ExceptionServices;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Collection("CudaGraphExclusive")]
@@ -19,7 +19,7 @@ public class CudaGraphExecutionTests
             try
             {
                 int numWords = 4;
-                using var ctx = new GpuWorkspace(numWords, GpuExecutionEngine.GSharpAot);
+                using var ctx = new GpuWorkspace(numWords, GpuExecutionEngine.CuriusAot);
                 using var a = new GpuBigUInt(ctx, numWords);
                 using var b = new GpuBigUInt(ctx, numWords);
                 using var c = new GpuBigUInt(ctx, numWords);
@@ -93,7 +93,7 @@ public class CudaGraphExecutionTests
             try
             {
                 int numWords = 1024;
-                using var ctx = new GpuWorkspace(numWords, GpuExecutionEngine.GSharpAot);
+                using var ctx = new GpuWorkspace(numWords, GpuExecutionEngine.CuriusAot);
                 using var a = new GpuBigUInt(ctx, numWords);
                 using var b = new GpuBigUInt(ctx, numWords);
                 using var c = new GpuBigUInt(ctx, numWords);
@@ -162,7 +162,7 @@ public class CudaGraphExecutionTests
 
         // Use an isolated CUDA context to ensure that the unrecoverable capture failure state
         // does not contaminate the shared global context or sequential test executions.
-        using (var ctx = new GpuWorkspace(4, GpuExecutionEngine.GSharpAot, useIsolatedContext: true))
+        using (var ctx = new GpuWorkspace(4, GpuExecutionEngine.CuriusAot, useIsolatedContext: true))
         using (ctx.ActivateContext())
         using (var a = new GpuBigUInt(ctx, 4))
         {
@@ -196,14 +196,14 @@ public class CudaGraphExecutionTests
 
         // 1. Abandon a stream in active capture mode inside a scoped workspace and dispose it
         {
-            using var leakingCtx = new GpuWorkspace(4, GpuExecutionEngine.GSharpAot);
+            using var leakingCtx = new GpuWorkspace(4, GpuExecutionEngine.CuriusAot);
             leakingCtx.Provider.BeginCapture(leakingCtx.Stream);
             // Intentionally omit EndCapture before exiting scope; Dispose() should safely abort and clean up
         }
 
         // 2. Immediately verify that a new workspace and stream capture operate without error (no CudaErrorStreamCaptureInvalidated)
         {
-            using var cleanCtx = new GpuWorkspace(4, GpuExecutionEngine.GSharpAot);
+            using var cleanCtx = new GpuWorkspace(4, GpuExecutionEngine.CuriusAot);
             using var a = new GpuBigUInt(cleanCtx, 4);
             using var b = new GpuBigUInt(cleanCtx, 4);
             using var c = new GpuBigUInt(cleanCtx, 4);
@@ -248,7 +248,7 @@ public class CudaGraphExecutionTests
         CudaCapability.EnsureGpuAvailable();
 
         int n = 4;
-        using var ctx = new GpuWorkspace(n * 4, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(n * 4, GpuExecutionEngine.CuriusAot);
         
         // Arrange
         using var a = new GpuBigUInt(ctx, new uint[] { 100, 0, 0, 0 });
@@ -321,7 +321,7 @@ public class CudaGraphExecutionTests
         CudaCapability.EnsureGpuAvailable();
 
         const int Words = 8;
-        using var ctx = new GpuWorkspace(Words, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(Words, GpuExecutionEngine.CuriusAot);
         using var value = new GpuBigUInt(ctx, new uint[] { 1, 2, 3, 4, 5, 6, 7, 8 });
         CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(ctx.Stream));
 
@@ -368,7 +368,7 @@ public class CudaGraphExecutionTests
         CudaCapability.EnsureGpuAvailable();
 
         const int Words = 4;
-        using var ctx = new GpuWorkspace(Words * 4, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(Words * 4, GpuExecutionEngine.CuriusAot);
         using var cleared = new GpuBigUInt(ctx, new uint[] { 5, 6, 7, 8 });
         // Warm the pool so that the capture allocates nothing new
         GpuBigUInt.CreatePowerOfTwo(ctx, Words, 0).Dispose();
@@ -411,7 +411,7 @@ public class CudaGraphExecutionTests
         CudaCapability.EnsureGpuAvailable();
 
         const int Words = 2;
-        using var ctx = new GpuWorkspace(Words * 8, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(Words * 8, GpuExecutionEngine.CuriusAot);
         using var array = new GpuBigFloatArray(ctx, 2, Words);
         // A significand as wide as the element: the copy is device to device, with no clear and no host read
         using var value = new GpuBigFloat(new GpuBigUInt(ctx, new uint[] { 7, 3 }), 5, isNegative: true);

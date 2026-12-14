@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 /// <summary>
 /// The parameters of one big-float <c>Exp</c> evaluation, chosen by <see cref="TranscendentalPlanner.PlanExp"/>.

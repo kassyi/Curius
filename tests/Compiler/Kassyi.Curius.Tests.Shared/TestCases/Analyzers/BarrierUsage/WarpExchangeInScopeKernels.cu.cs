@@ -1,10 +1,10 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 // Warp shuffles, votes and reductions in a using or fixed statement and in the scope of a using declaration, which the
-// CPU state machine does not split (GSH0062); a vote in a local function (GSH0062); a vote and a shuffle in a
+// CPU state machine does not split (CURI0062); a vote in a local function (CURI0062); a vote and a shuffle in a
 // Gpu.GridStrideLoop body, which the CPU lowering turns into a loop (no diagnostic)
 public static unsafe partial class WarpExchangeInScopeKernels
 {

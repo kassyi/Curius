@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>A generic struct that names its own construction in a property, nested in itself by value.</summary>
 public struct SwappableVector<T> where T : unmanaged

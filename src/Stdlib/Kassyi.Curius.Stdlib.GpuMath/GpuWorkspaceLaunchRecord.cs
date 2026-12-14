@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath;
+namespace Kassyi.Curius.Stdlib.GpuMath;
 
 /// <summary>
 /// Test-facing launch shapes and CUDA graph playback counters recorded on a <see cref="GpuWorkspace"/>.

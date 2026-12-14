@@ -1,10 +1,10 @@
 #nullable enable
 using System.IO;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
-/// Builds a G# library in memory, as its own build does (the generator runs on it and writes its device code export
+/// Builds a Curius library in memory, as its own build does (the generator runs on it and writes its device code export
 /// records), and returns it as a metadata reference for a consumer compilation (cross-assembly-device-code.md §3.11).
 /// </summary>
 public static class DeviceLibraryBuilder
@@ -13,7 +13,7 @@ public static class DeviceLibraryBuilder
 
     /// <summary>The library compiled from <paramref name="sources"/>, with the generator's output, as a reference.</summary>
     /// <param name="assemblyName">The assembly name of the library.</param>
-    /// <param name="options">Build properties for the generator (<c>build_property.GSharpExportDeviceCode</c>, ...).</param>
+    /// <param name="options">Build properties for the generator (<c>build_property.CuriusExportDeviceCode</c>, ...).</param>
     /// <param name="sources">The sources of the library.</param>
     public static MetadataReference Build(string assemblyName, Dictionary<string, string>? options, params string[] sources) =>
         BuildFiles(assemblyName, options, sources.Select((source, i) => ($"{assemblyName}_{i}.cs", source)).ToArray());
@@ -34,7 +34,7 @@ public static class DeviceLibraryBuilder
 
     /// <summary>
     /// The library as <see cref="Build"/> makes it, with the <c>MayThrow</c> trait left out of its records: a library
-    /// that an older G# built.
+    /// that an older Curius built.
     /// </summary>
     public static MetadataReference BuildWithoutMayThrowTrait(string assemblyName, Dictionary<string, string>? options,
         params string[] sources) =>
@@ -78,7 +78,7 @@ public static class DeviceLibraryBuilder
             var root = tree.GetRoot();
             var traits = root.DescendantNodes()
                 .OfType<AttributeArgumentSyntax>()
-                .Where(static argument => argument.NameEquals?.Name.Identifier.ValueText == Kassyi.GSharp.Compiler.Models.DeviceExportAttributeNames.Traits.MayThrow)
+                .Where(static argument => argument.NameEquals?.Name.Identifier.ValueText == Kassyi.Curius.Compiler.Models.DeviceExportAttributeNames.Traits.MayThrow)
                 .ToArray();
             if (traits.Length > 0)
             {

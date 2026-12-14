@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>The managed C# fallback keeps the type of a small <c>const</c> field read through <c>var</c> (#859).</summary>
 [TestTarget(ExecutionTarget.CpuExecution)]

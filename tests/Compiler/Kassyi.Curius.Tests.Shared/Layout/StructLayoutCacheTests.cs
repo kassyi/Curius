@@ -2,13 +2,13 @@
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
+using static Kassyi.Curius.Tests.Shared.Layout.TypeLayoutTestHelper;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
 /// The layout of a struct is computed once per dialect: the time of <see cref="TypeLayoutCalculator.GetStructLayout"/>
@@ -109,7 +109,7 @@ public class StructLayoutCacheTests
     public void GetStructLayout_NullableOfAStructHoldingFloat2_Converts()
     {
         const string Source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
             public struct HoldsFloat2 { public Float2 V; }
             public struct HoldsNullable { public HoldsFloat2? N; }
             """;
@@ -128,7 +128,7 @@ public class StructLayoutCacheTests
     {
         var type = string.Concat(Enumerable.Repeat("W<", 70)) + "int" + string.Concat(Enumerable.Repeat(">", 70));
         var source = $$"""
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             public struct W<T> where T : struct { public T Inner; }
 
@@ -175,7 +175,7 @@ public class StructLayoutCacheTests
     [Scenario(TestScenario.Boundary)]
     public void GetStructLayout_SameStructUnderTwoDialects_KeepsEachLayout()
     {
-        var compilation = RoslynTestUtility.CreateCompilation("public struct V { public byte A; public Kassyi.GSharp.Core.Float2 B; }");
+        var compilation = RoslynTestUtility.CreateCompilation("public struct V { public byte A; public Kassyi.Curius.Core.Float2 B; }");
         var structType = GetType(compilation, "V");
 
         var cuda = TypeLayoutCalculator.GetStructLayout(structType, s_cudaDialect);

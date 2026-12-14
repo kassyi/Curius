@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.Tests;
+namespace Kassyi.Curius.Benchmarks.Tests;
 
 [Category(TestCategory.Unit)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -6,7 +6,7 @@ public class ArithmeticTargetSelectionTests
 {
     // The default run (`arithmetic` without a target) leaves out ntt-product, whose matrix takes about 9 minutes; every
     // other benchmark stays in it, and a named target runs on its own.
-    // mutant: src/Apps/Henicos.Benchmarks/Program.cs ShouldRunArithmeticTarget `&& name != NamedOnlyArithmeticTarget`
+    // mutant: src/Apps/Kassyi.Curius.Benchmarks/Program.cs ShouldRunArithmeticTarget `&& name != NamedOnlyArithmeticTarget`
     //   -> removed (all runs ntt-product)
     [Theory]
     [Scenario(TestScenario.Boundary)]

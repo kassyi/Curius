@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Lowering;
 
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// Verifies which expressions <see cref="ExpressionTraps"/> says may raise a run-time error (#1275 (A fused StackLinq

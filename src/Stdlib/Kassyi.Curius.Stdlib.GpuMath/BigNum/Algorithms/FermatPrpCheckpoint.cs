@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// A point of the chain of <see cref="FermatAlgorithm.Run"/> that passed a Gerbicz-Li check, from which a run can

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // The order of the StackLinq reductions of big numbers without AsParallel(): Aggregate and the rounded Sum / Average
 // fold from the left as Enumerable.Aggregate does; the exact integer Sum / Average keep the balanced tree.
@@ -10,7 +10,7 @@ public class GpuBigNumberStackLinqFoldTests : IDisposable
     public GpuBigNumberStackLinqFoldTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1024 * 1024, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1024 * 1024, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Context => _testWorkspace.Workspace;

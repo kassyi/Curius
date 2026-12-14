@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 /// <summary>
 /// The barrier analyzer recognizes the synchronization intrinsics and the inlined macros by symbol, however they are
@@ -19,25 +19,25 @@ public class BarrierSpellingAnalyzerTests : TranspilerTestBase
 
         Assert.Equal(
             [
-                (GSharpDiagnostics.ExternalBarrierCallProhibited.Id, 15, 9, 15, 22),
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 24, 13, 24, 26),
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 37, 13, 37, 28),
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 53, 13, 53, 28),
-                (GSharpDiagnostics.IteratorBodyConstructNotSupported.Id, 65, 26, 65, 63),
-                (GSharpDiagnostics.LaunchDependentDivergentBarrier.Id, 78, 13, 78, 23)
+                (CuriusDiagnostics.ExternalBarrierCallProhibited.Id, 15, 9, 15, 22),
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 24, 13, 24, 26),
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 37, 13, 37, 28),
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 53, 13, 53, 28),
+                (CuriusDiagnostics.IteratorBodyConstructNotSupported.Id, 65, 26, 65, 63),
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 78, 13, 78, 23)
             ],
             actual);
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public async Task SpelledForUnrollBody_InlinedSuspendingCall_ReportsGSH0062()
+    public async Task SpelledForUnrollBody_InlinedSuspendingCall_ReportsCURI0062()
     {
         var actual = await RunAsync("Analyzers/BarrierUsage/MacroSpellingSuspendingCallKernels.cu.cs");
 
         Assert.Equal(
             [
-                (GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, 38, 60, 38, 107)
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 38, 60, 38, 107)
             ],
             actual);
     }

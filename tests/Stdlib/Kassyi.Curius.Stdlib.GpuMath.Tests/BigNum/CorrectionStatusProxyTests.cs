@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // The kernels take the correction status as a non-nullable uint[] status, so a launch needs the status words:
 // - a workspace that launches kernels (not CPU fallback) always has them, and passes all of them with their length;
@@ -14,7 +14,7 @@ public class CorrectionStatusProxyTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        using var workspace = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var workspace = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
 
         var status = workspace.CorrectionStatus;
         Assert.NotNull(status);
@@ -33,7 +33,7 @@ public class CorrectionStatusProxyTests
         GpuKernelLoader.ForceCpuFallback = true;
         try
         {
-            using var workspace = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+            using var workspace = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
             Assert.Null(workspace.CorrectionStatus);
             Assert.Equal(default, workspace.CorrectionStatusProxy);
 

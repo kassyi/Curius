@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// Buffer checks, signed addition, resizing shifts and powers of ten of <see cref="GpuBigIntMath"/>.
@@ -12,7 +12,7 @@ public sealed class GpuBigIntMathTests : IDisposable
     public GpuBigIntMathTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(4096, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(4096, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;

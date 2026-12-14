@@ -4,7 +4,7 @@ using BenchmarkDotNet.Exporters.Json;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Toolchains.InProcess.Emit;
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 /// <summary>
 /// BenchmarkDotNet configuration for CPU-only benchmarks (such as <see cref="GeneratorBenchmark"/>) that do not use the

@@ -1,13 +1,13 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
-/// Turns a read or write of a property with accessor functions of a struct that G# emits into a call of its getter or
+/// Turns a read or write of a property with accessor functions of a struct that Curius emits into a call of its getter or
 /// setter:
-/// <c>s.Sum</c> becomes <c>s.__gsharp_mb_Sum()</c>, <c>Sum</c> inside another accessor of the struct becomes
-/// <c>__gsharp_mb_Sum()</c>, and <c>s.Value = x</c> (including in an object or <c>with</c> initializer) becomes
-/// <c>s.__gsharp_mb_Value(x)</c>.
+/// <c>s.Sum</c> becomes <c>s.__curius_mb_Sum()</c>, <c>Sum</c> inside another accessor of the struct becomes
+/// <c>__curius_mb_Sum()</c>, and <c>s.Value = x</c> (including in an object or <c>with</c> initializer) becomes
+/// <c>s.__curius_mb_Value(x)</c>.
 /// </summary>
 /// <remarks>
 /// <c>StructPropertyEmitter</c> emits the getter and setter as member functions under the C++ name of the property

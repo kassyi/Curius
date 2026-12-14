@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Instantiation;
 
-namespace Kassyi.GSharp.Compiler.Extensions;
+namespace Kassyi.Curius.Compiler.Extensions;
 
 /// <summary>Provides zero-allocation extension methods for Roslyn <see cref="SemanticModel"/> queries.</summary>
 internal static class SemanticModelExtensions

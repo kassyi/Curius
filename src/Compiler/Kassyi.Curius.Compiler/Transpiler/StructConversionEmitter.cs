@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Emits user-defined struct conversion operators (<c>implicit operator</c> and <c>explicit operator</c>) as
-/// value-returning device functions (<c>__gsharp_fn_...__op_Implicit</c> / <c>__op_Explicit</c>).
+/// value-returning device functions (<c>__curius_fn_...__op_Implicit</c> / <c>__op_Explicit</c>).
 /// </summary>
 internal static class StructConversionEmitter
 {
@@ -27,7 +27,7 @@ internal static class StructConversionEmitter
 
     /// <summary>
     /// Whether <paramref name="conversion"/> is a user-defined struct conversion operator (<c>implicit operator</c> or
-    /// <c>explicit operator</c>) emitted as a value-returning device function (<c>__gsharp_fn_...__op_Implicit</c> /
+    /// <c>explicit operator</c>) emitted as a value-returning device function (<c>__curius_fn_...__op_Implicit</c> /
     /// <c>__op_Explicit</c>). A <c>ref struct</c> (such as <c>GpuBigIntRef</c>) keeps its inline C++ member conversion
     /// operators for <c>[GpuOperatorMacro]</c> buffer forwarding.
     /// </summary>

@@ -1,9 +1,9 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // The same kernel class and method name in two namespaces used to share one generated file (K.g.cs) and one entry
 // point (K_Run).
-namespace Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.First
+namespace Kassyi.Curius.Tests.Shared.Syntax.GlobalNames.First
 {
     public static partial class SameNamedKernels
     {
@@ -16,7 +16,7 @@ namespace Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.First
     }
 }
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax.GlobalNames.Second
+namespace Kassyi.Curius.Tests.Shared.Syntax.GlobalNames.Second
 {
     public static partial class SameNamedKernels
     {

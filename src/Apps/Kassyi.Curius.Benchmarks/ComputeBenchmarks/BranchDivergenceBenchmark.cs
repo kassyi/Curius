@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 public sealed class BranchDivergenceBenchmark(int count = 1_000_000) : IComputeBenchmark
 {
@@ -7,7 +7,7 @@ public sealed class BranchDivergenceBenchmark(int count = 1_000_000) : IComputeB
 
     private float[] _input = [];
     private float[] _dataCpu = [];
-    private float[] _dataGsharp = [];
+    private float[] _dataCurius = [];
     private float[] _dataNative = [];
 
     public string Name => $"Branch Divergence ({count:N0} elements)";
@@ -16,7 +16,7 @@ public sealed class BranchDivergenceBenchmark(int count = 1_000_000) : IComputeB
     {
         _input = new float[count];
         _dataCpu = new float[count];
-        _dataGsharp = new float[count];
+        _dataCurius = new float[count];
         _dataNative = new float[count];
 
         var rand = new Random(42);
@@ -50,10 +50,10 @@ public sealed class BranchDivergenceBenchmark(int count = 1_000_000) : IComputeB
         }
     }
 
-    public void RunGSharp()
+    public void RunCurius()
     {
-        Array.Copy(_input, _dataGsharp, count);
-        BranchDivergenceKernels.LaunchBranchDivergenceKernel(_dataGsharp, count, gridDimX: GridDim, blockDimX: BlockSize);
+        Array.Copy(_input, _dataCurius, count);
+        BranchDivergenceKernels.LaunchBranchDivergenceKernel(_dataCurius, count, gridDimX: GridDim, blockDimX: BlockSize);
     }
 
     public void RunNativeCuda()
@@ -64,13 +64,13 @@ public sealed class BranchDivergenceBenchmark(int count = 1_000_000) : IComputeB
 
     public void Verify()
     {
-        BenchmarkVerification.AssertClose("G#", _dataCpu, _dataGsharp, Tolerance);
+        BenchmarkVerification.AssertClose("Curius", _dataCpu, _dataCurius, Tolerance);
         BenchmarkVerification.AssertClose("Native", _dataCpu, _dataNative, Tolerance);
     }
 
     public IntPtr GetNativeFunction() => NativeKernelInvoker.FunctionBranchDivergence;
     public string NativeKernelName => "BranchDivergenceKernel_Native";
-    public string GSharpKernelName => "__gsharp_k_Henicos__Benchmarks__ComputeBenchmarks__BranchDivergenceKernels__BranchDivergenceKernel";
+    public string CuriusKernelName => "__curius_k_Kassyi__Curius__Benchmarks__ComputeBenchmarks__BranchDivergenceKernels__BranchDivergenceKernel";
 
     private uint GridDim => (uint)((count + BlockSize - 1) / BlockSize);
 }

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Decides which local declarations of a body move into the context struct (<see cref="ContextHoister"/>): those that
@@ -122,7 +122,7 @@ internal static class HoistedVariableAnalysis
         }
 
         // [WHY] A ref local cannot be a field of the managed frame class (CS9059). One that is not live after any split
-        // point is declared and used within one state, so it stays a local there (#1640); a live one is GSH0039
+        // point is declared and used within one state, so it stays a local there (#1640); a live one is CURI0039
         var staysLocal = key.Symbol != null && refLocalsNotLiveAcrossSplit != null &&
                          refLocalsNotLiveAcrossSplit.Contains(key.Symbol);
         var declEnd = decl.Span.End;

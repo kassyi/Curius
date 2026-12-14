@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Targets;
+namespace Kassyi.Curius.Compiler.Targets;
 
 /// <summary>
 /// The shared memory limit of the GPUs of one compute capability, as the CUDA Programming Guide ("Compute

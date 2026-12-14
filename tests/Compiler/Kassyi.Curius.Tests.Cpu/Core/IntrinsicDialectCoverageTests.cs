@@ -5,14 +5,14 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.NativeApi;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Every native name of the intrinsic YAML files (<c>src/NativeApi</c>) has a definition in each dialect, or the YAML
-/// declares that the dialect does not implement it (<c>unsupported</c>, GSH0054): a name that neither the dialect's
+/// declares that the dialect does not implement it (<c>unsupported</c>, CURI0054): a name that neither the dialect's
 /// prelude, the CUDA toolkit nor the C++ standard library defines fails the C++ build of a kernel that calls it, with
 /// no location in the user's source (#469, #717).
 /// </summary>
@@ -48,7 +48,7 @@ public class IntrinsicDialectCoverageTests
 
     // Every native name is defined by the dialect, by the CUDA toolkit or the C++ standard library, rewritten by the
     // lowering of the dialect, or declared unsupported by it.
-    // mutant: src/Compiler/Kassyi.GSharp.Compiler/Resources/Prelude/MathAndBitOps.hpp, `__clz` renamed to `__clz2`
+    // mutant: src/Compiler/Kassyi.Curius.Compiler/Resources/Prelude/MathAndBitOps.hpp, `__clz` renamed to `__clz2`
     // input: the CountLeadingZeros row of ptx_intrinsics.yml
     [Theory]
     [Scenario(TestScenario.HappyPath)]
@@ -76,7 +76,7 @@ public class IntrinsicDialectCoverageTests
     }
 
     // The managed CPU path runs the C# stub of each intrinsic: every row the CPU dialect implements forwards to a
-    // managed member (`managed:`, which the build of Kassyi.GSharp.Core checks exists), or is a warp collective that
+    // managed member (`managed:`, which the build of Kassyi.Curius.Core checks exists), or is a warp collective that
     // the lowering replaces with the managed shuffle helpers before the stub is reached. A row without either throws
     // GpuOnlyException in a managed launch with no diagnostic.
     // mutant: `managed: ManagedIntrinsics.PopCount` removed from the __popc row of ptx_intrinsics.yml
@@ -97,7 +97,7 @@ public class IntrinsicDialectCoverageTests
 
     // A dialect that declares a name unsupported replaces the call with a runtime failure, so its prelude keeps no
     // definition of the name that could be called by mistake.
-    // mutant: the CPU stubs of __gsharp_mbarrier_init kept in ThreadAndMemory.hpp
+    // mutant: the CPU stubs of __curius_mbarrier_init kept in ThreadAndMemory.hpp
     // input: the MBarrierInit row of ptx_intrinsics.yml
     [Theory]
     [Scenario(TestScenario.Boundary)]
@@ -118,18 +118,18 @@ public class IntrinsicDialectCoverageTests
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("__forceinline__ int __popc(uint32_t value) { return 0; }", true)]
-    [InlineData("template <typename T>\ninline void __gsharp_cp_async(T* dst,\n    const T* src) {\n}", true)]
-    [InlineData("__device__ __forceinline__ unsigned long long __gsharp_x(unsigned int a) {", true)]
-    [InlineData("#define __gsharp_x(a) (a)", true)]
-    [InlineData("    return __gsharp_x(value) + 1;", false)]
-    [InlineData("    unsigned int addr = (unsigned int)__gsharp_x(barrier);", false)]
-    [InlineData("    if (__gsharp_x(a)) {", false)]
-    [InlineData("inline int __gsharp_x(int a);", false)]
+    [InlineData("template <typename T>\ninline void __curius_cp_async(T* dst,\n    const T* src) {\n}", true)]
+    [InlineData("__device__ __forceinline__ unsigned long long __curius_x(unsigned int a) {", true)]
+    [InlineData("#define __curius_x(a) (a)", true)]
+    [InlineData("    return __curius_x(value) + 1;", false)]
+    [InlineData("    unsigned int addr = (unsigned int)__curius_x(barrier);", false)]
+    [InlineData("    if (__curius_x(a)) {", false)]
+    [InlineData("inline int __curius_x(int a);", false)]
     public void Defines_DefinitionsAndCalls_TellThemApart(string text, bool expected)
     {
         var name = text.Contains("__popc", StringComparison.Ordinal) ? "__popc"
-            : text.Contains("__gsharp_cp_async", StringComparison.Ordinal) ? "__gsharp_cp_async"
-            : "__gsharp_x";
+            : text.Contains("__curius_cp_async", StringComparison.Ordinal) ? "__curius_cp_async"
+            : "__curius_x";
 
         Assert.Equal(expected, Defines(text, name));
     }
@@ -140,11 +140,11 @@ public class IntrinsicDialectCoverageTests
     public void Unsupported_UnknownDialect_IsASchemaError()
     {
         const string Yaml = """
-            namespace: Kassyi.GSharp.Core
+            namespace: Kassyi.Curius.Core
             className: Gpu
             methods:
               - name: Probe
-                nativeName: __gsharp_probe
+                nativeName: __curius_probe
                 unsupported: [Metal]
                 returnType: void
             """;
@@ -159,11 +159,11 @@ public class IntrinsicDialectCoverageTests
     public void Unsupported_CpuWithManagedMember_IsASchemaError()
     {
         const string Yaml = """
-            namespace: Kassyi.GSharp.Core
+            namespace: Kassyi.Curius.Core
             className: Gpu
             methods:
               - name: Probe
-                nativeName: __gsharp_probe
+                nativeName: __curius_probe
                 managed: ManagedIntrinsics.Probe
                 unsupported: [Cpu]
                 returnType: void
@@ -202,7 +202,7 @@ public class IntrinsicDialectCoverageTests
     private static bool IsLoweredOnCpu(IntrinsicRow row)
     {
         if (row.ClassName.Contains('.', StringComparison.Ordinal) ||
-            s_core.Value.GetTypeByMetadataName("Kassyi.GSharp.Core." + row.ClassName) is not { } type)
+            s_core.Value.GetTypeByMetadataName("Kassyi.Curius.Core." + row.ClassName) is not { } type)
         {
             return false;
         }
@@ -216,7 +216,7 @@ public class IntrinsicDialectCoverageTests
     // writes it
     private static string ReadPrelude(string dialect)
     {
-        var resources = RepositoryPaths.Combine("src", "Compiler", "Kassyi.GSharp.Compiler", "Resources");
+        var resources = RepositoryPaths.Combine("src", "Compiler", "Kassyi.Curius.Compiler", "Resources");
         var text = new StringBuilder();
         Append(resources, dialect == "Cuda" ? "Prelude.cu" : "Prelude.cpp", text, []);
         return text.ToString();

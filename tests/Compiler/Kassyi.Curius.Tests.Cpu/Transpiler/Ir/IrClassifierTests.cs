@@ -1,13 +1,13 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Compiler.Lowering;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Lowering;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Verifies the classify pass of the IR (#1561): the split of each call, what it may write, that the tree is rebuilt
@@ -168,7 +168,7 @@ public class IrClassifierTests
     public void SplitClassifier_EveryCoreIntrinsic_MatchesTheLoweringAnnotation()
     {
         var compilation = Compilation;
-        var methods = new[] { "Kassyi.GSharp.Core.Gpu", "Kassyi.GSharp.Core.Warp", "Kassyi.GSharp.Core.Wmma",
+        var methods = new[] { "Kassyi.Curius.Core.Gpu", "Kassyi.Curius.Core.Warp", "Kassyi.Curius.Core.Wmma",
                 "System.Threading.Interlocked" }
             .Select(name => compilation.GetTypeByMetadataName(name) ??
                             throw new InvalidOperationException($"Type '{name}' not found."))

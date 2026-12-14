@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 [SkipSnapshotConsistency("Tests CPU and CUDA execution stability for unplanned goto loops with forward exits inside the loop range")]
 public static partial class GotoLoopForwardExitExecutionKernels

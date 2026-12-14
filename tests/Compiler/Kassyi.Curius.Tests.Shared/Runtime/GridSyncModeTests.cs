@@ -1,12 +1,12 @@
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// <c>Gpu.SyncGrid(GridSyncMode)</c>: the CUDA build calls the Deterministic barrier for the default and for
-/// <see cref="Kassyi.GSharp.Core.GridSyncMode.Deterministic"/>, and the Fast barrier for every constant spelling of
-/// <see cref="Kassyi.GSharp.Core.GridSyncMode.Fast"/>; both barriers order the writes of every block, on every path;
+/// <see cref="Kassyi.Curius.Core.GridSyncMode.Deterministic"/>, and the Fast barrier for every constant spelling of
+/// <see cref="Kassyi.Curius.Core.GridSyncMode.Fast"/>; both barriers order the writes of every block, on every path;
 /// and with Fast, a thread that fails before the barrier still makes the launch throw without leaving a block waiting.
 /// </summary>
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -17,8 +17,8 @@ public partial class GridSyncModeTests
     private const int BlockSize = 128;
     private const int Blocks = 4;
 
-    private const string DeterministicBarrier = "__gsharp_grid_sync();";
-    private const string FastBarrier = "__gsharp_grid_sync_fast();";
+    private const string DeterministicBarrier = "__curius_grid_sync();";
+    private const string FastBarrier = "__curius_grid_sync_fast();";
 
     [Fact]
     [Category(TestCategory.Compiler)]
@@ -26,7 +26,7 @@ public partial class GridSyncModeTests
     public void GridSyncMode_DeterministicMode_EmitsOnlyDeterministicBarrier()
     {
         var (source, failures) = TranspileTestRunner.TranspileMethod(typeof(GridSyncModeKernels),
-            nameof(GridSyncModeKernels.DeterministicOnlyKernel), isDevice: false, dialect: new GSharpCudaDialect());
+            nameof(GridSyncModeKernels.DeterministicOnlyKernel), isDevice: false, dialect: new CuriusCudaDialect());
 
         Assert.Empty(failures);
         Assert.Equal(1, Occurrences(source, DeterministicBarrier));
@@ -39,7 +39,7 @@ public partial class GridSyncModeTests
     public void GridSyncMode_FastMode_EmitsOnlyFastBarrier()
     {
         var (source, failures) = TranspileTestRunner.TranspileMethod(typeof(GridSyncModeKernels),
-            nameof(GridSyncModeKernels.FastOnlyKernel), isDevice: false, dialect: new GSharpCudaDialect());
+            nameof(GridSyncModeKernels.FastOnlyKernel), isDevice: false, dialect: new CuriusCudaDialect());
 
         Assert.Empty(failures);
         Assert.Equal(1, Occurrences(source, FastBarrier));
@@ -54,7 +54,7 @@ public partial class GridSyncModeTests
     public void GridSyncMode_EveryConstantSpelling_PicksBarrierOfItsMode()
     {
         var (source, failures) = TranspileTestRunner.TranspileMethod(typeof(GridSyncModeKernels),
-            nameof(GridSyncModeKernels.EveryModeSpellingKernel), isDevice: false, dialect: new GSharpCudaDialect());
+            nameof(GridSyncModeKernels.EveryModeSpellingKernel), isDevice: false, dialect: new CuriusCudaDialect());
 
         Assert.Empty(failures);
         var barriers = GridBarriers(source);
@@ -69,7 +69,7 @@ public partial class GridSyncModeTests
     public void GridSyncMode_FastInsideBody_KeepsModeAndInsertedBarriersAreDeterministic()
     {
         var (source, failures) = TranspileTestRunner.TranspileMethod(typeof(GridSyncModeKernels),
-            nameof(GridSyncModeKernels.FastInsideBodyKernel), isDevice: false, dialect: new GSharpCudaDialect());
+            nameof(GridSyncModeKernels.FastInsideBodyKernel), isDevice: false, dialect: new CuriusCudaDialect());
 
         Assert.Empty(failures);
         var barriers = GridBarriers(source);
@@ -144,7 +144,7 @@ public partial class GridSyncModeTests
         foreach (var line in source.AsSpan().EnumerateLines())
         {
             var trimmed = line.Trim();
-            if (trimmed.StartsWith("__gsharp_grid_sync", StringComparison.Ordinal))
+            if (trimmed.StartsWith("__curius_grid_sync", StringComparison.Ordinal))
             {
                 barriers.Add(trimmed.ToString());
             }

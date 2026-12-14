@@ -1,11 +1,11 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 #pragma warning disable CS0164 // The outer label of each chain stays so the inner label is a chained one; the gotos name the inner label
 /// <summary>
 /// Gotos to chained labels that the CPU state machine can lower: the first label, a label with a statement of its own,
-/// and an inner label from its own state (GSH0121 reports the other ones).
+/// and an inner label from its own state (CURI0121 reports the other ones).
 /// </summary>
 public static partial class ChainedLabelGotoDifferentialKernels
 {

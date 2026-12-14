@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 public static partial class FermatTrialFactoringKernels
 {
@@ -46,7 +46,7 @@ public static partial class FermatTrialFactoringKernels
     /// <param name="startOdd">The first candidate; thread <c>t</c> tests <c>startOdd + 2t</c>.</param>
     /// <param name="exp">The exponent of <c>N</c>.</param>
     /// <param name="results">The device buffer that receives the factors found (for example
-    /// <see cref="Kassyi.GSharp.Runtime.GpuBuffer{T}.ToProxy"/>); it must hold <paramref name="maxResults"/>
+    /// <see cref="Kassyi.Curius.Runtime.GpuBuffer{T}.ToProxy"/>); it must hold <paramref name="maxResults"/>
     /// elements.</param>
     /// <param name="resultCount">The device word that is increased by the number of factors found.</param>
     /// <param name="maxResults">The number of factors stored at most.</param>
@@ -58,8 +58,8 @@ public static partial class FermatTrialFactoringKernels
     public static void SearchFactors32(
         uint startOdd,
         uint exp,
-        GSharpArrayProxy results,
-        GSharpArrayProxy resultCount,
+        CuriusArrayProxy results,
+        CuriusArrayProxy resultCount,
         int maxResults,
         uint gridDimX,
         uint blockDimX,

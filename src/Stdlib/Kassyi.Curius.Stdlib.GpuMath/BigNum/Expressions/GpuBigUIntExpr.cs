@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// A lightweight value type wrapper that constructs and manages a lazy expression tree of unsigned GPU BigInteger arithmetic and bitwise operations.

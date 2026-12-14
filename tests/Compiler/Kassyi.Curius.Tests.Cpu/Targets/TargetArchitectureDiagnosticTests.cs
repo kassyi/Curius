@@ -1,17 +1,17 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Targets;
+namespace Kassyi.Curius.Tests.Shared.Targets;
 
 /// <summary>
-/// GSH0114, which the generator reports once per project with kernels when <c>GSharpTargetArchitectures</c> names a
-/// compute capability that has no launch limits in G#'s table, and the generated output, which the setting leaves as
+/// CURI0114, which the generator reports once per project with kernels when <c>CuriusTargetArchitectures</c> names a
+/// compute capability that has no launch limits in Curius's table, and the generated output, which the setting leaves as
 /// it is.
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class TargetArchitectureDiagnosticTests
 {
-    private const string Id = "GSH0114";
-    private const string ArchitecturesKey = "build_property.GSharpTargetArchitectures";
+    private const string Id = "CURI0114";
+    private const string ArchitecturesKey = "build_property.CuriusTargetArchitectures";
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
@@ -63,7 +63,7 @@ public class TargetArchitectureDiagnosticTests
 
         // CUDA calls the check in the C# execution branch; the CPU launchers make it inside the launch check, which
         // takes the dimensions and the limit of the target GPU
-        const string Limits = "global::Kassyi.GSharp.Runtime.LaunchLimits.";
+        const string Limits = "global::Kassyi.Curius.Runtime.LaunchLimits.";
         var isCuda = dialect == "Cuda";
         var check = isCuda
             ? Limits + "CheckTargetSharedMemory(sharedMemBytes, 0, "
@@ -87,11 +87,11 @@ public class TargetArchitectureDiagnosticTests
         {
             // In the C# execution branch of LaunchRun, before the kernel runs; the pointer launcher's branch throws
             var branchIndex = byDefault.IndexOf(
-                "if (global::Kassyi.GSharp.Runtime.GpuExecution.Current == " +
-                "global::Kassyi.GSharp.Runtime.KernelExecution.CSharp)",
+                "if (global::Kassyi.Curius.Runtime.GpuExecution.Current == " +
+                "global::Kassyi.Curius.Runtime.KernelExecution.CSharp)",
                 StringComparison.Ordinal);
             var runnerIndex = byDefault.IndexOf(
-                "global::Kassyi.GSharp.Runtime.Aot.CSharpKernelRunner.Run(", StringComparison.Ordinal);
+                "global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(", StringComparison.Ordinal);
             Assert.True(branchIndex >= 0 && callIndex > branchIndex && runnerIndex > callIndex);
             Assert.Equal(-1, ptrCallIndex);
         }

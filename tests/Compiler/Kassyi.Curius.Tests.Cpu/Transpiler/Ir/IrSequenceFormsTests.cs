@@ -1,18 +1,18 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Building;
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Sequencing;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Transpiler;
-using static Kassyi.GSharp.Tests.Shared.Transpiler.Ir.IrSequenceTestCases;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Building;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Sequencing;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Transpiler;
+using static Kassyi.Curius.Tests.Shared.Transpiler.Ir.IrSequenceTestCases;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// The sequences the sequence pass makes for each form on <c>IrSequenceCases.Forms</c>: which operands go into
@@ -150,7 +150,7 @@ public class IrSequenceFormsTests
             .DeclaringSyntaxReferences.Single().GetSyntax() as MethodDeclarationSyntax ??
             throw new InvalidOperationException("IncrementChain has no declaration.");
 
-        // x++ + x++ + x++ declares __gsharp_seq_0 to __gsharp_seq_3 in one lambda; the sum of the first two is the
+        // x++ + x++ + x++ declares __curius_seq_0 to __curius_seq_3 in one lambda; the sum of the first two is the
         // initializer of the third
         var written = IrSequenceTemporaries.OfSyntaxPath(declaration, compilation.GetSemanticModel(declaration.SyntaxTree));
 

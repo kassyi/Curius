@@ -5,18 +5,18 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Infrastructure;
-using Kassyi.GSharp.Tests.Shared.Helpers;
-using Kassyi.GSharp.Tests.Shared.TestCases.Layout;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.TestCases.Layout;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Layout.TransferPlannerTestHelper;
+using static Kassyi.Curius.Tests.Shared.Layout.TransferPlannerTestHelper;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 // The transfer plan against the runtime itself and against the layout model it replaces: every struct of
 // TestCases/Layout is planned under both dialects, the host size and offsets are compared with Unsafe.SizeOf and the
@@ -187,7 +187,7 @@ public class TransferPlannerTests
 
         foreach (var name in names)
         {
-            var metadataName = $"Kassyi.GSharp.Tests.Shared.TestCases.Layout.{name}";
+            var metadataName = $"Kassyi.Curius.Tests.Shared.TestCases.Layout.{name}";
             var a = first.GetTypeByMetadataName(metadataName) ?? throw new InvalidOperationException(metadataName);
             var b = second.GetTypeByMetadataName(metadataName) ?? throw new InvalidOperationException(metadataName);
             Assert.NotSame(a, b);

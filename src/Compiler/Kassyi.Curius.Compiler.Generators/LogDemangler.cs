@@ -1,37 +1,37 @@
-using Kassyi.GSharp.Naming;
+using Kassyi.Curius.Naming;
 
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
-/// Replaces renamed G# identifiers (<c>__gsharp_k_*</c>, <c>__gsharp_fn_*</c>, <c>__gsharp_ty_*</c>, <c>__gsharp_id_*</c>,
-/// <c>__gsharp_mb_*</c>, <c>__gsharp_tp_*</c>, <c>__gsharp_gi_*</c> and hash-shortened <c>_h</c> names) in a compiler
-/// or runtime log with their C# names, and the module name in the generated <c>GSharpModuleContext_*</c> class and
-/// <c>__gsharp_module_*</c> field
-/// (<c>GSharpModuleContext_My_x00002eLib</c> becomes <c>GSharpModuleContext(My.Lib)</c>).
+/// Replaces renamed Curius identifiers (<c>__curius_k_*</c>, <c>__curius_fn_*</c>, <c>__curius_ty_*</c>, <c>__curius_id_*</c>,
+/// <c>__curius_mb_*</c>, <c>__curius_tp_*</c>, <c>__curius_gi_*</c> and hash-shortened <c>_h</c> names) in a compiler
+/// or runtime log with their C# names, and the module name in the generated <c>CuriusModuleContext_*</c> class and
+/// <c>__curius_module_*</c> field
+/// (<c>CuriusModuleContext_My_x00002eLib</c> becomes <c>CuriusModuleContext(My.Lib)</c>).
 /// </summary>
 /// <remarks>
-/// Decoding goes through <see cref="GSharpNameEncoding"/>, the same source the compiler encodes with, so the two cannot drift.
-/// The <c>*.gsym.json</c> symbol maps come from an explicit path or from <c>obj/</c>, <c>src/</c> and <c>tests/</c> under the
-/// current directory; a map whose companion <c>.g.cu</c> / <c>.g.cpp</c> carries a <c>// gsharp-symbols:</c> header must
+/// Decoding goes through <see cref="CuriusNameEncoding"/>, the same source the compiler encodes with, so the two cannot drift.
+/// The <c>*.csym.json</c> symbol maps come from an explicit path or from <c>obj/</c>, <c>src/</c> and <c>tests/</c> under the
+/// current directory; a map whose companion <c>.g.cu</c> / <c>.g.cpp</c> carries a <c>// curius-symbols:</c> header must
 /// match that hash.
 /// </remarks>
 public static class LogDemangler
 {
-    private const string SymbolFileSuffix = ".gsym.json";
+    private const string SymbolFileSuffix = ".csym.json";
 
     private static readonly string[] s_discoveryRoots = ["obj", "src", "tests"];
 
     private const string Usage =
         """
         Usage:
-          dotnet run --project src/Compiler/Kassyi.GSharp.Compiler.Generators -- demangle [<log|->] [<symbols>]
-          <command> | dotnet run --project src/Compiler/Kassyi.GSharp.Compiler.Generators -- demangle - [<symbols>]
-          just gsharp-demangle <log|-> [symbols]
+          dotnet run --project src/Compiler/Kassyi.Curius.Compiler.Generators -- demangle [<log|->] [<symbols>]
+          <command> | dotnet run --project src/Compiler/Kassyi.Curius.Compiler.Generators -- demangle - [<symbols>]
+          just curius-demangle <log|-> [symbols]
 
         Arguments:
           <log|->     Log file to demangle, or '-' for standard input (default).
-          <symbols>   A *.gsym.json file, a companion *.g.cu / *.g.cpp file, or a directory to search.
-                      Default: every *.gsym.json under ./obj, ./src and ./tests.
+          <symbols>   A *.csym.json file, a companion *.g.cu / *.g.cpp file, or a directory to search.
+                      Default: every *.csym.json under ./obj, ./src and ./tests.
 
         Options:
           help, --help, -h   Show this help.
@@ -100,7 +100,7 @@ public static class LogDemangler
     {
         while (input.ReadLine() is { } line)
         {
-            output.WriteLine(GSharpNameEncoding.DecodeText(line, symbolMap));
+            output.WriteLine(CuriusNameEncoding.DecodeText(line, symbolMap));
         }
     }
 
@@ -116,7 +116,7 @@ public static class LogDemangler
                 continue;
             }
 
-            foreach (var entry in GSharpNameEncoding.ParseSymbolFile(content, companionHash))
+            foreach (var entry in CuriusNameEncoding.ParseSymbolFile(content, companionHash))
             {
                 map[entry.Key] = entry.Value;
             }
@@ -165,10 +165,10 @@ public static class LogDemangler
         }
 
         throw new InvalidOperationException(
-            $"Unsupported symbols path or missing companion .gsym.json: {explicitPath}");
+            $"Unsupported symbols path or missing companion .csym.json: {explicitPath}");
     }
 
-    /// <summary>The <c>// gsharp-symbols:</c> hash on line 1 of the artifact next to <paramref name="symbolFile"/>, if any.</summary>
+    /// <summary>The <c>// curius-symbols:</c> hash on line 1 of the artifact next to <paramref name="symbolFile"/>, if any.</summary>
     private static string? ReadCompanionHash(string symbolFile)
     {
         var sourceFile = symbolFile[..^SymbolFileSuffix.Length];
@@ -178,7 +178,7 @@ public static class LogDemangler
         }
 
         using var reader = File.OpenText(sourceFile);
-        return reader.ReadLine() is { } firstLine && GSharpNameEncoding.TryReadSymbolHeaderHash(firstLine, out var hash)
+        return reader.ReadLine() is { } firstLine && CuriusNameEncoding.TryReadSymbolHeaderHash(firstLine, out var hash)
             ? hash
             : null;
     }

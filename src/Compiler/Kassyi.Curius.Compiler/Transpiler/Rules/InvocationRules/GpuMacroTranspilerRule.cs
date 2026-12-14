@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
 /// <summary>
 /// Invocation transpiler rule that handles Gpu.InlinePtx and Gpu.Constant macro expansions, the grid barrier of
@@ -33,7 +33,7 @@ internal sealed class GpuMacroTranspilerRule : IInvocationTranspilerRule
         }
     }
 
-    // __gsharp_grid_sync() | __gsharp_grid_sync_fast(): the barrier of the constant mode, with no argument. [WHY] The
+    // __curius_grid_sync() | __curius_grid_sync_fast(): the barrier of the constant mode, with no argument. [WHY] The
     // mode selects the code of the barrier, not a value it reads, so no run-time branch is emitted. The CPU dialects
     // lower the call into a state of the kernel (StateMachineLowerer) before it gets here
     private static void TranspileGridSync(
@@ -45,17 +45,17 @@ internal sealed class GpuMacroTranspilerRule : IInvocationTranspilerRule
         switch (barrier)
         {
             case GridSyncBarrier.Deterministic:
-                context.Emitter.Writer.Append($"{GSharpInternalNames.Prelude.GridSync}()");
+                context.Emitter.Writer.Append($"{CuriusInternalNames.Prelude.GridSync}()");
                 return;
             case GridSyncBarrier.Fast:
-                context.Emitter.Writer.Append($"{GSharpInternalNames.Prelude.GridSyncFast}()");
+                context.Emitter.Writer.Append($"{CuriusInternalNames.Prelude.GridSyncFast}()");
                 return;
             case GridSyncBarrier.NotConstant:
-                context.Reporter.Fail(GSharpDiagnostics.MacroArgumentMustBeConstant, (SyntaxNode?)modeArgument ?? node,
+                context.Reporter.Fail(CuriusDiagnostics.MacroArgumentMustBeConstant, (SyntaxNode?)modeArgument ?? node,
                     GridSyncBarriers.ModeParameter, GridSyncBarriers.MacroName);
                 return;
             default:
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, (SyntaxNode?)modeArgument ?? node,
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, (SyntaxNode?)modeArgument ?? node,
                     GridSyncBarriers.UndefinedMode);
                 return;
         }
@@ -68,18 +68,18 @@ internal sealed class GpuMacroTranspilerRule : IInvocationTranspilerRule
             return;
         }
 
-        // The analyzer warns (GSH0054); the call becomes a runtime failure
+        // The analyzer warns (CURI0054); the call becomes a runtime failure
         if (!DialectCallSupport.SupportsInlinePtx(context.Emitter.Dialect))
         {
             var dialectName = context.Emitter.Dialect.Name;
-            context.Emitter.Writer.Append($"{GSharpInternalNames.Prelude.Unsupported}(\"{DialectCallSupport.GetInlinePtxUnsupportedMessage(dialectName)}\");");
+            context.Emitter.Writer.Append($"{CuriusInternalNames.Prelude.Unsupported}(\"{DialectCallSupport.GetInlinePtxUnsupportedMessage(dialectName)}\");");
             context.Emitter.Writer.AppendLine();
             if (!context.Emitter.Dialect.EmulatesThreadsWithStateMachine() || !context.Emitter.IsGpuKernelEntry)
             {
                 return;
             }
 
-            context.Emitter.Writer.AppendLine(GSharpInternalNames.StateMachine.Termination);
+            context.Emitter.Writer.AppendLine(CuriusInternalNames.StateMachine.Termination);
             context.Emitter.Writer.AppendLine("return;");
             return;
         }
@@ -88,7 +88,7 @@ internal sealed class GpuMacroTranspilerRule : IInvocationTranspilerRule
 
         if (!GpuCodeConstraints.IsInlinePtxText(argExpr, context.Query.SemanticModel))
         {
-            context.Reporter.Fail(GSharpDiagnostics.InlinePtxArgumentMustBeStringLiteral, argExpr);
+            context.Reporter.Fail(CuriusDiagnostics.InlinePtxArgumentMustBeStringLiteral, argExpr);
             return;
         }
 
@@ -123,7 +123,7 @@ internal sealed class GpuMacroTranspilerRule : IInvocationTranspilerRule
     }
 
     // <macro name>: the value of the constant string argument (a literal, nameof, a const field, a concatenation of
-    // constants). Any other argument is a failure (GSH0012), never an empty expression or the C# name of a field; an
+    // constants). Any other argument is a failure (CURI0012), never an empty expression or the C# name of a field; an
     // argument C# cannot bind is the C# compiler's error
     private static void TranspileConstant(InvocationExpressionSyntax node, GpuMacroCall call,
         ref TranspileContext context)
@@ -143,7 +143,7 @@ internal sealed class GpuMacroTranspilerRule : IInvocationTranspilerRule
 
         if (model.GetTypeSymbol(argument) is { TypeKind: not TypeKind.Error } && call.Method is { } method)
         {
-            context.Reporter.Fail(GSharpDiagnostics.MacroArgumentMustBeConstant, argument,
+            context.Reporter.Fail(CuriusDiagnostics.MacroArgumentMustBeConstant, argument,
                 method.Parameters[0].Name, method.Name);
         }
 

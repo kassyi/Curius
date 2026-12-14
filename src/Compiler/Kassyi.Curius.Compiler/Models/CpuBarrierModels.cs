@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler.Models;
+namespace Kassyi.Curius.Compiler.Models;
 
 /// <summary>
-/// The barrier models of the two CPU paths (<c>GSharpNativeBarrierModel</c>, <c>GSharpManagedBarrierModel</c>) and
-/// whether the project builds them (<c>GSharpTargetDialect</c> is not CUDA).
+/// The barrier models of the two CPU paths (<c>CuriusNativeBarrierModel</c>, <c>CuriusManagedBarrierModel</c>) and
+/// whether the project builds them (<c>CuriusTargetDialect</c> is not CUDA).
 /// </summary>
 internal readonly record struct CpuBarrierModels(
     NativeBarrierModel Native,

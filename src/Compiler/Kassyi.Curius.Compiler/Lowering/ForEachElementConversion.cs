@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// The conversion of each element that a <c>foreach</c> with an explicit loop variable type applies: C# converts every

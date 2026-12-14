@@ -4,13 +4,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Tests.DeviceLibrary;
-using Kassyi.GSharp.Tests.Shared.Helpers;
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.DeviceLibrary;
+using Kassyi.Curius.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 /// <summary>
 /// The managed path reports every access to memory that other GPU threads can see to the race entries: the kernels of

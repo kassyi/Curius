@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
 /// <see cref="StructPath"/>: the structs on the current path of one walk, a walk started inside another with its own
@@ -14,7 +14,7 @@ namespace Kassyi.GSharp.Tests.Shared.Layout;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class StructPathTests
 {
-    private const string Namespace = "Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs.";
+    private const string Namespace = "Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs.";
 
     // A walk that starts (null) while another is open on the same thread, as TransferPlanner.Plan does inside
     // DescribeLayoutDifference, does not see the structs of the outer walk

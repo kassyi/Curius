@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Writes the assignments of a property with accessor functions that read it or use its value (#908): a compound
@@ -15,9 +15,9 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 /// (<c>t[k++].P</c>), so that it is found once, and the operands are evaluated in that order into temporaries:
 /// </para>
 /// <code>
-/// ([&amp;]() { auto&amp;&amp; __gsharp_seq_0 = &lt;receiver&gt;; auto __gsharp_seq_1 = __gsharp_seq_0.P();
-///   auto __gsharp_seq_2 = &lt;value&gt;; auto __gsharp_seq_3 = (&lt;T&gt;)(&lt;operation&gt;);
-///   __gsharp_seq_0.P(__gsharp_seq_3); return __gsharp_seq_3; }())
+/// ([&amp;]() { auto&amp;&amp; __curius_seq_0 = &lt;receiver&gt;; auto __curius_seq_1 = __curius_seq_0.P();
+///   auto __curius_seq_2 = &lt;value&gt;; auto __curius_seq_3 = (&lt;T&gt;)(&lt;operation&gt;);
+///   __curius_seq_0.P(__curius_seq_3); return __curius_seq_3; }())
 /// </code>
 /// <para>
 /// The operation is the one an ordinary compound assignment or step writes (<see cref="CompoundOperator"/>). The getter
@@ -28,12 +28,12 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 /// <para>
 /// A property without a setter whose accessors use the <c>field</c> keyword can be stepped in a constructor of its
 /// struct (<c>R += 1</c>): C# reads it through the getter and writes the backing field, so the store is
-/// <c>__gsharp_self.__gsharp_bf_R = &lt;new value&gt;</c> instead of the setter call.
+/// <c>__curius_self.__curius_bf_R = &lt;new value&gt;</c> instead of the setter call.
 /// </para>
 /// </remarks>
 internal static class PropertyAccessorAssignment
 {
-    /// <summary>The GSH0003 text for a compound assignment or step of a property with accessor functions with an
+    /// <summary>The CURI0003 text for a compound assignment or step of a property with accessor functions with an
     /// operator that is
     /// user-defined or lifted.</summary>
     public const string UserDefinedOrLiftedOperator =
@@ -242,7 +242,7 @@ internal static class PropertyAccessorAssignment
 
     private static void Fail(ExpressionSyntax node, ref TranspileContext context)
     {
-        context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, UserDefinedOrLiftedOperator);
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, UserDefinedOrLiftedOperator);
         context.Visitor.AppendUnsupportedPlaceholder(node);
     }
 }

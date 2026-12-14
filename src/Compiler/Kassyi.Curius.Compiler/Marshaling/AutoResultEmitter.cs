@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Emits the auto result array of a value-returning kernel, one element per thread of the grid, for the CUDA launcher
@@ -14,12 +14,12 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// </remarks>
 internal static class AutoResultEmitter
 {
-    private const string Buffer = GSharpInternalNames.ReturnValue.Buffer;
-    private const string Size = GSharpInternalNames.ReturnValue.BufferSize;
-    private const string Shadow = GSharpInternalNames.ReturnValue.BufferShadow;
-    private const string Native = GSharpInternalNames.ReturnValue.BufferNative;
-    private const string TotalThreads = GSharpInternalNames.ReturnValue.TotalThreads;
-    private const string KernelParams = GSharpInternalNames.Launcher.KernelParams;
+    private const string Buffer = CuriusInternalNames.ReturnValue.Buffer;
+    private const string Size = CuriusInternalNames.ReturnValue.BufferSize;
+    private const string Shadow = CuriusInternalNames.ReturnValue.BufferShadow;
+    private const string Native = CuriusInternalNames.ReturnValue.BufferNative;
+    private const string TotalThreads = CuriusInternalNames.ReturnValue.TotalThreads;
+    private const string KernelParams = CuriusInternalNames.Launcher.KernelParams;
     private const string CudaDriverApiType = HostTypeNames.CudaDriverApi;
     private const string CudaExceptionType = HostTypeNames.CudaException;
     private const string IntPtrType = HostTypeNames.IntPtr;
@@ -30,8 +30,8 @@ internal static class AutoResultEmitter
     /// <summary>The pinned auto result (or its shadow) that the launchers pass to the native kernel or <c>cuMemcpyDtoHAsync_v2</c>.</summary>
     internal const string PinnedAutoResult = "p_" + Buffer;
 
-    // uint __gsharp_total_threads; checked { ... }
-    // <result>[] __gsharp_auto_result = new <result>[__gsharp_total_threads];
+    // uint __curius_total_threads; checked { ... }
+    // <result>[] __curius_auto_result = new <result>[__curius_total_threads];
     /// <summary>
     /// Emits the host array of the auto result, one element per thread of the launch, after the launch check
     /// (<see cref="LaunchLimitEmitter"/>) has rejected a zero dimension.
@@ -55,16 +55,16 @@ internal static class AutoResultEmitter
         writer.AppendLine($"{returnType}[] {Buffer} = new {returnType}[{TotalThreads}];");
     }
 
-    /// <summary>Emits <c>return __gsharp_auto_result;</c> for a value-returning kernel.</summary>
+    /// <summary>Emits <c>return __curius_auto_result;</c> for a value-returning kernel.</summary>
     internal static void WriteReturn(SourceWriter writer, in KernelHostModel kernel) =>
         writer.AppendLineIf(kernel.ReturnsValue, $"return {Buffer};");
 
-    /// <summary>CUDA: emits <c>IntPtr d___gsharp_auto_result = IntPtr.Zero;</c> for a value-returning kernel.</summary>
+    /// <summary>CUDA: emits <c>IntPtr d___curius_auto_result = IntPtr.Zero;</c> for a value-returning kernel.</summary>
     internal static void WriteCudaDeclaration(SourceWriter writer, in KernelHostModel kernel) =>
         writer.AppendLineIf(kernel.ReturnsValue, $"{IntPtrType} {DeviceAutoResult} = {IntPtrType}.Zero;");
 
-    // int __gsharp_auto_result_size = checked(__gsharp_auto_result.Length * sizeof(<result or shadow>));
-    // if (<size> > 0) { cuMemAllocAsync(out d___gsharp_auto_result, <size>); kernelParams[<slot>] = &d_...; }
+    // int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(<result or shadow>));
+    // if (<size> > 0) { cuMemAllocAsync(out d___curius_auto_result, <size>); kernelParams[<slot>] = &d_...; }
     // [WHY] The device writes the returned elements in its own layout, which a converted struct does not share; the size
     // is checked, as in the CPU launcher, since a large grid of a large struct would wrap
     /// <summary>CUDA: emits the device buffer of the auto result and its kernel parameter slot.</summary>
@@ -106,7 +106,7 @@ internal static class AutoResultEmitter
             return;
         }
 
-        // if (__gsharp_auto_result_size > 0 && d___gsharp_auto_result != IntPtr.Zero) { <pinned copy back> }
+        // if (__curius_auto_result_size > 0 && d___curius_auto_result != IntPtr.Zero) { <pinned copy back> }
         // The size is the one checked at the allocation (WriteCudaMarshal)
         writer.AppendLine($"if ({Size} > 0 && {DeviceAutoResult} != {IntPtrType}.Zero)");
         using (writer.Scope())
@@ -122,10 +122,10 @@ internal static class AutoResultEmitter
         }
     }
 
-    // if (__gsharp_auto_result_size > 0 && d___gsharp_auto_result != IntPtr.Zero) {
-    //   byte[] __gsharp_auto_result_shadow = ArrayPool<byte>.Shared.Rent(__gsharp_auto_result_size);
+    // if (__curius_auto_result_size > 0 && d___curius_auto_result != IntPtr.Zero) {
+    //   byte[] __curius_auto_result_shadow = ArrayPool<byte>.Shared.Rent(__curius_auto_result_size);
     //   try { fixed (byte* p = shadow) { <copy to host>; <synchronize> } <shadow span>; <Unmarshal_ loop> }
-    //   finally { ArrayPool<byte>.Shared.Return(__gsharp_auto_result_shadow); }
+    //   finally { ArrayPool<byte>.Shared.Return(__curius_auto_result_shadow); }
     // }
     // [WHY] The device wrote the returned structs in its layout: they are read into a shadow array of that layout and
     // converted element by element, as an [Out] array of such structs is (#704)
@@ -171,8 +171,8 @@ internal static class AutoResultEmitter
         writer.AppendLine($"if ({DeviceAutoResult} != {IntPtrType}.Zero) {CudaDriverApiType}.cuMemFreeAsync({DeviceAutoResult}, hStream);");
     }
 
-    // byte[]? __gsharp_auto_result_shadow = null;
-    // int __gsharp_auto_result_size = checked(__gsharp_auto_result.Length * sizeof(<shadow>));
+    // byte[]? __curius_auto_result_shadow = null;
+    // int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(<shadow>));
     /// <summary>
     /// CPU: emits the declarations of the shadow of a converted returned struct, before the <c>try</c> block; returns
     /// whether the kernel returns one.
@@ -189,8 +189,8 @@ internal static class AutoResultEmitter
         return true;
     }
 
-    // __gsharp_auto_result_shadow = ArrayPool<byte>.Shared.Rent(__gsharp_auto_result_size); <shadow span>;
-    // __gsharp_auto_result_native.Clear();
+    // __curius_auto_result_shadow = ArrayPool<byte>.Shared.Rent(__curius_auto_result_size); <shadow span>;
+    // __curius_auto_result_native.Clear();
     // [WHY] The native kernel writes the returned structs in the device layout, into a rented shadow array that is
     // converted back element by element after the call (#704). A rented array holds the bytes of an earlier use.
     /// <summary>CPU: emits the rented shadow of a converted returned struct, inside the <c>try</c> block.</summary>
@@ -206,7 +206,7 @@ internal static class AutoResultEmitter
         writer.AppendLine($"{Native}.Clear();");
     }
 
-    // fixed (<result>* p___gsharp_auto_result = __gsharp_auto_result), or of the shadow span for a converted struct
+    // fixed (<result>* p___curius_auto_result = __curius_auto_result), or of the shadow span for a converted struct
     /// <summary>CPU: emits the <c>fixed</c> statement that pins the auto result; returns whether it wrote one.</summary>
     internal static bool TryWriteCpuFixed(SourceWriter writer, in KernelHostModel kernel)
     {
@@ -239,8 +239,8 @@ internal static class AutoResultEmitter
         writer.AppendLineIf(kernel.IsCpuConvertedReturn,
             $"if ({Shadow} != null) {HostTypeNames.ArrayPoolShared}.Return({Shadow});");
 
-    // Span<<element shadow>> __gsharp_auto_result_native = MemoryMarshal.Cast<byte, <element shadow>>(
-    //     __gsharp_auto_result_shadow.AsSpan(0, __gsharp_auto_result_size));
+    // Span<<element shadow>> __curius_auto_result_native = MemoryMarshal.Cast<byte, <element shadow>>(
+    //     __curius_auto_result_shadow.AsSpan(0, __curius_auto_result_size));
     // The auto result array of a kernel that returns a converted struct, in the device layout (#704)
     private static void WriteShadowSpan(SourceWriter writer, in ParameterTransfer transfer)
     {
@@ -250,11 +250,11 @@ internal static class AutoResultEmitter
         writer.AppendLine($"({Shadow}.AsSpan(0, {Size}));");
     }
 
-    // for (int __gsharp_auto_result_index = 0; ...; __gsharp_auto_result_index++)
-    // { Unmarshal_<E>(ref __gsharp_auto_result[i], ref __gsharp_auto_result_native[i], hStream); }
+    // for (int __curius_auto_result_index = 0; ...; __curius_auto_result_index++)
+    // { Unmarshal_<E>(ref __curius_auto_result[i], ref __curius_auto_result_native[i], hStream); }
     private static void WriteUnmarshalLoop(SourceWriter writer, in ParameterTransfer transfer)
     {
-        const string Index = GSharpInternalNames.ReturnValue.BufferIndex;
+        const string Index = CuriusInternalNames.ReturnValue.BufferIndex;
         writer.AppendLine($"for (int {Index} = 0; {Index} < {Native}.Length; {Index}++)");
         using (writer.Scope())
         {

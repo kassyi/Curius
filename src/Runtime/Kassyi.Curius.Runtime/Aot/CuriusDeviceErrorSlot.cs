@@ -1,13 +1,13 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// Represents a 32-byte pinned host-mapped device error record shared with CUDA modules (#729).
 /// </summary>
 [StructLayout(LayoutKind.Sequential, Size = 32)]
-public struct GSharpDeviceErrorSlot
+public struct CuriusDeviceErrorSlot
 {
     /// <summary>
-    /// Low 16 bits: <see cref="GSharpErrorCode"/>; bit 16 (<c>0x10000u</c>): payload write completion flag.
+    /// Low 16 bits: <see cref="CuriusErrorCode"/>; bit 16 (<c>0x10000u</c>): payload write completion flag.
     /// </summary>
     public uint Code;
 

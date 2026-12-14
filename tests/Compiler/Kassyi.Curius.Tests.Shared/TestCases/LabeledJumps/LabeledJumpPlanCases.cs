@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.LabeledJumps;
+namespace Kassyi.Curius.Tests.Shared.TestCases.LabeledJumps;
 
 public static class LabeledJumpPlanCases
 {

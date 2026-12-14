@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// Numbers written into a <see cref="SourceWriter"/> (an interpolation hole or <c>Append(int)</c>) become C++ or C#

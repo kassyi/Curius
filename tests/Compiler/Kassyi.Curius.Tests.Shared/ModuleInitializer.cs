@@ -2,7 +2,7 @@
 
 // [assembly: CollectionBehavior(DisableTestParallelization = true)]
 
-namespace Kassyi.GSharp.Tests.Shared;
+namespace Kassyi.Curius.Tests.Shared;
 
 public static class ModuleInitializer
 {
@@ -13,7 +13,7 @@ public static class ModuleInitializer
         DiffEngine.DiffRunner.Disabled = true;
         VerifySourceGenerators.Initialize();
         Verifier.UseProjectRelativeDirectory("Snapshots");
-        Kassyi.GSharp.Core.Logger.WriteToConsole = false;
+        Kassyi.Curius.Core.Logger.WriteToConsole = false;
         TestConsole.Silence();
     }
 }

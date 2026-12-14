@@ -1,4 +1,4 @@
-// Self-tests of the Henicos repository plugin: pre-move classification/budget characterization (46 commands),
+// Self-tests of the Curius repository plugin: pre-move classification/budget characterization (46 commands),
 // moved budget/CPU-only project checks, worktree vs configRoot budget resolution, --gpu refuse/hint checks,
 // QueuedRun wire memoryMb (request, adopt, gpuTurn omission, JOB_QUEUE_PLUGINS=0, defaultTestMemoryMb),
 // and shortCommand prefix removal.
@@ -28,15 +28,15 @@ import {
 import { sharedTurnRefusal } from "./share-refusal.ts";
 import { checkCommandLanguage } from "./command-language-checks.ts";
 import { checkNameFilter } from "./name-filter-checks.ts";
-import { checkHenicosOffloadSources } from "./offload-source-checks.ts";
+import { checkCuriusOffloadSources } from "./offload-source-checks.ts";
 import {
-  checkHenicosEnvAllowlist,
-  checkHenicosOffloadProbe,
+  checkCuriusEnvAllowlist,
+  checkCuriusOffloadProbe,
   checkOffloadClassification,
   checkQueuedRunMemoryMb,
   checkRepoBaselineConfig,
 } from "./offload-checks.ts";
-import henicosPlugin, { ForwardingRecipes, isHenicosTest, selectsLargeMemory } from "./plugin.ts";
+import curiusPlugin, { ForwardingRecipes, isCuriusTest, selectsLargeMemory } from "./plugin.ts";
 import { shareDecision } from "./share-rules.ts";
 
 const require = createRequire(import.meta.url);
@@ -50,69 +50,69 @@ const justfileReader = require("../job-queue/plugins/just/justfile.js") as {
 
 const FixedBudgetsYaml = [
   "# fixed characterization budgets",
-  "Kassyi.GSharp.Compiler.Generators.Tests: 192",
-  "Kassyi.GSharp.Stdlib.GpuMath.Tests: 1536",
-  "Kassyi.GSharp.Tests.Cpu: 2880, stress 6720",
-  "Kassyi.GSharp.Tests.Cuda: 2496, stress 6784",
-  "Kassyi.GSharp.Tests.Integration: 128",
+  "Kassyi.Curius.Compiler.Generators.Tests: 192",
+  "Kassyi.Curius.Stdlib.GpuMath.Tests: 1536",
+  "Kassyi.Curius.Tests.Cpu: 2880, stress 6720",
+  "Kassyi.Curius.Tests.Cuda: 2496, stress 6784",
+  "Kassyi.Curius.Tests.Integration: 128",
   "",
 ].join("\n");
 
 const CharacterizationTable: readonly [string, boolean, number][] = [
-  ["dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu", true, 2880],
-  ["dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj -c Release", true, 2880],
-  ["dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --no-build", true, 2496],
-  ["dotnet test tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests -c Release", true, 1536],
-  ["dotnet test tests/Compiler/Kassyi.GSharp.Tests.Integration", true, 128],
-  ["dotnet.exe test tests/Compiler/Kassyi.GSharp.Compiler.Generators.Tests", true, 192],
-  ['"C:\\Program Files\\dotnet\\dotnet.exe" test tests/Compiler/Kassyi.GSharp.Tests.Cpu', true, 2880],
+  ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu", true, 2880],
+  ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj -c Release", true, 2880],
+  ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --no-build", true, 2496],
+  ["dotnet test tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests -c Release", true, 1536],
+  ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Integration", true, 128],
+  ["dotnet.exe test tests/Compiler/Kassyi.Curius.Compiler.Generators.Tests", true, 192],
+  ['"C:\\Program Files\\dotnet\\dotnet.exe" test tests/Compiler/Kassyi.Curius.Tests.Cpu', true, 2880],
   [
-    "dotnet test tests/Compiler/Kassyi.GSharp.Tests.Integration && dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu",
+    "dotnet test tests/Compiler/Kassyi.Curius.Tests.Integration && dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu",
     true,
     2880,
   ],
   [
-    "dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu && dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda",
+    "dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu && dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda",
     true,
     2880,
   ],
   ["dotnet test", true, 7232],
-  ["dotnet test Henicos.slnx -c Release", true, 7232],
+  ["dotnet test Curius.slnx -c Release", true, 7232],
   ["dotnet vstest bin/Debug/SomeTests.dll", true, 7232],
-  ["dotnet stryker -p Kassyi.GSharp.Compiler", true, 7232],
-  ["dotnet-stryker --project Kassyi.GSharp.Tests.Cpu", true, 2880],
+  ["dotnet stryker -p Kassyi.Curius.Compiler", true, 7232],
+  ["dotnet-stryker --project Kassyi.Curius.Tests.Cpu", true, 2880],
   ['dotnet test --filter "Category!=Stress&Category!=Benchmark"', true, 7232],
-  ['dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu --filter "Category!=Stress"', true, 2880],
-  ['dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Category!~Benchmark"', true, 2496],
-  ['dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu --filter "Category=Stress"', true, 6720],
-  ['dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Category=Benchmark"', true, 6784],
+  ['dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu --filter "Category!=Stress"', true, 2880],
+  ['dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter "Category!~Benchmark"', true, 2496],
+  ['dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu --filter "Category=Stress"', true, 6720],
+  ['dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter "Category=Benchmark"', true, 6784],
   // The test list of the name-filter share names Stress and runs no test: the normal budget
   [
-    'dotnet test "tests/Compiler/Kassyi.GSharp.Tests.Cuda" --no-build --list-tests --filter "(Name~A)&(Category=Stress|Category=Benchmark)"',
+    'dotnet test "tests/Compiler/Kassyi.Curius.Tests.Cuda" --no-build --list-tests --filter "(Name~A)&(Category=Stress|Category=Benchmark)"',
     true,
     2496,
   ],
   [
-    'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --no-build --filter "Category=Stress" --list-tests',
+    'dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --no-build --filter "Category=Stress" --list-tests',
     true,
     2496,
   ],
   // Only when no step runs a test: one that does is a stress run
   [
-    'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --list-tests --filter "Category=Stress" && dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Category=Stress"',
+    'dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --list-tests --filter "Category=Stress" && dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter "Category=Stress"',
     true,
     6784,
   ],
-  ['dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Category=Stress" ; echo --list-tests', true, 6784],
-  ['dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Category!=Stress|Category=Benchmark"', true, 6784],
-  ['dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu --filter "Category != Stress&Category!=Benchmark"', true, 2880],
-  ["dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu --filter \"Category!='Stress'\"", true, 6720],
-  ['dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu --filter "Category!=Foo-Stress"', true, 6720],
-  ['dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu --filter "FullyQualifiedName~Stressful"', true, 2880],
-  ['dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu --filter "Category=Benchmark.Long"', true, 6720],
+  ['dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter "Category=Stress" ; echo --list-tests', true, 6784],
+  ['dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter "Category!=Stress|Category=Benchmark"', true, 6784],
+  ['dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu --filter "Category != Stress&Category!=Benchmark"', true, 2880],
+  ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu --filter \"Category!='Stress'\"", true, 6720],
+  ['dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu --filter "Category!=Foo-Stress"', true, 6720],
+  ['dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu --filter "FullyQualifiedName~Stressful"', true, 2880],
+  ['dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu --filter "Category=Benchmark.Long"', true, 6720],
   ["just test", true, 7232],
   ["just -f justfile test-category Runtime", true, 7232],
-  ['just test-category Stress "--project" kassyi.gsharp.tests.cpu', true, 6720],
+  ['just test-category Stress "--project" kassyi.curius.tests.cpu', true, 6720],
   ["just test-differential-cuda", true, 2496],
   ["just test-checked", true, 2496],
   ["just test-gpu-trap", true, 2496],
@@ -128,22 +128,22 @@ const CharacterizationTable: readonly [string, boolean, number][] = [
   ["just doctest", false, 0],
   ["just queue-watch", false, 0],
   ["node scripts/human/test-stability.js --count 5", true, 7232],
-  ["node scripts/human/test-memory.js Kassyi.GSharp.Tests.Cpu", true, 2880],
+  ["node scripts/human/test-memory.js Kassyi.Curius.Tests.Cpu", true, 2880],
   ["node scripts/human/test-sanitized.js", true, 2880],
   ["node scripts/human/long-checks.js --dry-run", false, 0],
   ["node scripts/human/mutate.js --phase compiler", true, 2880],
   ["node scripts/human/mutate.js --phase=compiler", true, 2880],
   ["node scripts/human/mutate.js -- --phase compiler-cuda", true, 1536],
   ["node scripts/human/coverage-diff.js --base main", true, 7232],
-  ["dotnet build Henicos.slnx", false, 0],
-  ["dotnet build tests/Compiler/Kassyi.GSharp.Tests.Cpu -c Release", false, 0],
+  ["dotnet build Curius.slnx", false, 0],
+  ["dotnet build tests/Compiler/Kassyi.Curius.Tests.Cpu -c Release", false, 0],
   ["node scripts/human/fuzz-differential.js --minutes 5", false, 0],
   ['node -e "console.log(1)"', false, 0],
 ];
 
 const ShortCharacterizationTable: readonly [string, string][] = [
   [
-    "dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj -c Release",
+    "dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj -c Release",
     "test Tests.Cpu.csproj -c Release",
   ],
   [
@@ -156,9 +156,9 @@ const ShortCharacterizationTable: readonly [string, string][] = [
   ["just test-category Runtime", "test-category Runtime"],
   ["just doctest", "doctest"],
   ["just test-differential-cuda", "test-differential-cuda"],
-  ["dotnet build src/Compiler/Kassyi.GSharp.Compiler", "build Compiler"],
-  ["dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda", "test Tests.Cuda"],
-  ["dotnet build Henicos.slnx -c Release", "build Henicos.slnx -c Release"],
+  ["dotnet build src/Compiler/Kassyi.Curius.Compiler", "build Compiler"],
+  ["dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda", "test Tests.Cuda"],
+  ["dotnet build Curius.slnx -c Release", "build Curius.slnx -c Release"],
   ["node scripts/human/fuzz-differential.js --minutes 20", "fuzz-differential.js --minutes 20"],
   ["export CI=true; just test-differential-cpu > tmp/diff.log 2>&1", "test-differential-cpu"],
   ["echo hello", "echo hello"],
@@ -178,58 +178,58 @@ function contextFor(worktree: string, configRoot: string): BaseClientContext {
 /** Moved from self-test.ts: parseBudgets, 2-assembly budget assertions, and empty-budget fallback. */
 function checkMovedBudgetBasics(assert: AssertModule): void {
   const budgets = parseBudgets(
-    ["# comment", "Kassyi.GSharp.Tests.Cpu: 2880, stress 6720", "Kassyi.GSharp.Tests.Integration: 128", ""].join("\n"),
+    ["# comment", "Kassyi.Curius.Tests.Cpu: 2880, stress 6720", "Kassyi.Curius.Tests.Integration: 128", ""].join("\n"),
   );
   const withLarge = parseBudgets(
     [
-      "Kassyi.GSharp.Tests.Cuda: 2496, large 5000 # no stress value",
-      "Kassyi.GSharp.Tests.Full: 100, stress 200, large 300",
+      "Kassyi.Curius.Tests.Cuda: 2496, large 5000 # no stress value",
+      "Kassyi.Curius.Tests.Full: 100, stress 200, large 300",
     ].join("\n"),
   );
-  assert.deepStrictEqual(budgets.get("Kassyi.GSharp.Tests.Cpu"), { normal: 2880, stress: 6720, large: 6720 });
-  assert.deepStrictEqual(budgets.get("Kassyi.GSharp.Tests.Integration"), { normal: 128, stress: 128, large: 128 });
-  assert.deepStrictEqual(withLarge.get("Kassyi.GSharp.Tests.Cuda"), { normal: 2496, stress: 2496, large: 5000 });
-  assert.deepStrictEqual(withLarge.get("Kassyi.GSharp.Tests.Full"), { normal: 100, stress: 200, large: 300 });
+  assert.deepStrictEqual(budgets.get("Kassyi.Curius.Tests.Cpu"), { normal: 2880, stress: 6720, large: 6720 });
+  assert.deepStrictEqual(budgets.get("Kassyi.Curius.Tests.Integration"), { normal: 128, stress: 128, large: 128 });
+  assert.deepStrictEqual(withLarge.get("Kassyi.Curius.Tests.Cuda"), { normal: 2496, stress: 2496, large: 5000 });
+  assert.deepStrictEqual(withLarge.get("Kassyi.Curius.Tests.Full"), { normal: 100, stress: 200, large: 300 });
   const stress = (cmd: string): boolean => selectsCategory(cmd, ["Stress", "Benchmark"]);
   const large = selectsLargeMemory;
-  const memory = (command: string): number => testMemoryMb(command, isHenicosTest(command), budgets, stress, large);
+  const memory = (command: string): number => testMemoryMb(command, isCuriusTest(command), budgets, stress, large);
   const memoryLarge = (command: string): number =>
-    testMemoryMb(command, isHenicosTest(command), withLarge, stress, large);
+    testMemoryMb(command, isCuriusTest(command), withLarge, stress, large);
   assert.strictEqual(
-    memoryLarge('dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Category=LargeMemory"'),
+    memoryLarge('dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter "Category=LargeMemory"'),
     5000,
     "a LargeMemory run counts the large budget",
   );
   assert.strictEqual(
-    memoryLarge('dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Category!=LargeMemory"'),
+    memoryLarge('dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter "Category!=LargeMemory"'),
     2496,
     "a filter that leaves the LargeMemory tests out counts the normal budget",
   );
   assert.strictEqual(
-    memoryLarge('just test-category Stress "--project" kassyi.gsharp.tests.cuda'),
+    memoryLarge('just test-category Stress "--project" kassyi.curius.tests.cuda'),
     5000,
     "a Stress run counts the large budget: the LargeMemory tests carry Stress too",
   );
   assert.strictEqual(
-    memoryLarge('dotnet test tests/Compiler/Kassyi.GSharp.Tests.Full --filter "Category=Stress&Category!=LargeMemory"'),
+    memoryLarge('dotnet test tests/Compiler/Kassyi.Curius.Tests.Full --filter "Category=Stress&Category!=LargeMemory"'),
     200,
     "a Stress run that leaves the LargeMemory tests out counts the stress budget",
   );
-  assert.strictEqual(memory("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu"), 2880);
-  assert.strictEqual(memory('just test-category Stress "--project" kassyi.gsharp.tests.cpu'), 6720);
+  assert.strictEqual(memory("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu"), 2880);
+  assert.strictEqual(memory('just test-category Stress "--project" kassyi.curius.tests.cpu'), 6720);
   assert.strictEqual(memory("just test"), 2880 + 128, "a whole-solution run counts every test host");
   assert.strictEqual(
     memory('dotnet test --filter "Category!=Stress&Category!=Benchmark"'),
     2880 + 128,
     "a filter that leaves the stress tests out counts the normal budgets",
   );
-  assert.strictEqual(memory("dotnet build tests/Compiler/Kassyi.GSharp.Tests.Cpu"), 0, "a build takes no memory");
+  assert.strictEqual(memory("dotnet build tests/Compiler/Kassyi.Curius.Tests.Cpu"), 0, "a build takes no memory");
   assert.strictEqual(testMemoryMb("just test", true, new Map(), stress), 0, "without budgets nothing is held back");
 }
 
 /** Moved from self-test.ts: CPU-only test project detection for run --gpu hints. */
 function checkMovedCpuOnlyProjects(assert: AssertModule): void {
-  const tests = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-henicos-tests-"));
+  const tests = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-curius-tests-"));
   try {
     const project = (category: string, name: string, body: string): void => {
       fs.mkdirSync(path.join(tests, category, name), { recursive: true });
@@ -238,8 +238,8 @@ function checkMovedCpuOnlyProjects(assert: AssertModule): void {
         `<Project><PropertyGroup>${body}</PropertyGroup></Project>`,
       );
     };
-    project("Compiler", "Suite.Cpu", "<GSharpTargetDialect>Cpu</GSharpTargetDialect>");
-    project("Compiler", "Suite.Cuda", "<GSharpTargetDialect>Cuda</GSharpTargetDialect>");
+    project("Compiler", "Suite.Cpu", "<CuriusTargetDialect>Cpu</CuriusTargetDialect>");
+    project("Compiler", "Suite.Cuda", "<CuriusTargetDialect>Cuda</CuriusTargetDialect>");
     project("Stdlib", "Suite.Math", "<CudaCapability>89</CudaCapability>");
     const names = ["Suite.Cpu", "Suite.Cuda", "Suite.Math", "Suite.Missing"];
     const cpuOnly = (command: string): string[] => cpuOnlyTestProjects(command, names, tests, () => {});
@@ -261,7 +261,7 @@ function checkMovedCpuOnlyProjects(assert: AssertModule): void {
  * budgets file, plus worktree vs configRoot fallback and whole-solution sum.
  */
 function checkCharacterizationAndBudgets(assert: AssertModule, host: PluginHost): void {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-henicos-char-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-curius-char-"));
   try {
     const base = fs.realpathSync.native(dir);
     const wt = path.join(base, "wt");
@@ -271,7 +271,7 @@ function checkCharacterizationAndBudgets(assert: AssertModule, host: PluginHost)
     fs.mkdirSync(path.join(cfg, "tests"), { recursive: true });
     fs.mkdirSync(wtEmpty, { recursive: true });
     fs.writeFileSync(path.join(wt, "tests", "memory-budgets.yml"), FixedBudgetsYaml);
-    fs.writeFileSync(path.join(cfg, "tests", "memory-budgets.yml"), "Kassyi.GSharp.Tests.Cpu: 1111\n");
+    fs.writeFileSync(path.join(cfg, "tests", "memory-budgets.yml"), "Kassyi.Curius.Tests.Cpu: 1111\n");
 
     const ctx = contextFor(wt, cfg);
     for (const [command, expectedTest, expectedMemoryMb] of CharacterizationTable) {
@@ -282,12 +282,12 @@ function checkCharacterizationAndBudgets(assert: AssertModule, host: PluginHost)
 
     // Worktree budgets override configRoot; missing worktree budgets fall back to configRoot; missing both -> 0
     assert.strictEqual(
-      host.classify("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu", null, contextFor(wtEmpty, cfg)).memoryMb,
+      host.classify("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu", null, contextFor(wtEmpty, cfg)).memoryMb,
       1111,
       "falls back to configRoot budgets when worktree lacks the file",
     );
     assert.strictEqual(
-      host.classify("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu", null, contextFor(wtEmpty, wtEmpty)).memoryMb,
+      host.classify("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu", null, contextFor(wtEmpty, wtEmpty)).memoryMb,
       0,
       "missing budgets in both worktree and configRoot -> 0",
     );
@@ -304,22 +304,22 @@ function checkGpuCheckHook(assert: AssertModule, host: PluginHost): void {
   const expectedLongChecksRefusal =
     "long-checks queues each step through job-queue.js itself: " +
     "run 'just long-checks' directly without wrapping it in job-queue.js run.";
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-henicos-check-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-curius-check-"));
   try {
     const wt = fs.realpathSync.native(dir);
-    fs.mkdirSync(path.join(wt, "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu"), { recursive: true });
-    fs.mkdirSync(path.join(wt, "tests", "Compiler", "Kassyi.GSharp.Tests.Cuda"), { recursive: true });
+    fs.mkdirSync(path.join(wt, "tests", "Compiler", "Kassyi.Curius.Tests.Cpu"), { recursive: true });
+    fs.mkdirSync(path.join(wt, "tests", "Compiler", "Kassyi.Curius.Tests.Cuda"), { recursive: true });
     fs.writeFileSync(
       path.join(wt, "tests", "memory-budgets.yml"),
-      ["Kassyi.GSharp.Tests.Cpu: 2880", "Kassyi.GSharp.Tests.Cuda: 2496", ""].join("\n"),
+      ["Kassyi.Curius.Tests.Cpu: 2880", "Kassyi.Curius.Tests.Cuda: 2496", ""].join("\n"),
     );
     fs.writeFileSync(
-      path.join(wt, "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Kassyi.GSharp.Tests.Cpu.csproj"),
-      "<Project><PropertyGroup><GSharpTargetDialect>Cpu</GSharpTargetDialect></PropertyGroup></Project>",
+      path.join(wt, "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Kassyi.Curius.Tests.Cpu.csproj"),
+      "<Project><PropertyGroup><CuriusTargetDialect>Cpu</CuriusTargetDialect></PropertyGroup></Project>",
     );
     fs.writeFileSync(
-      path.join(wt, "tests", "Compiler", "Kassyi.GSharp.Tests.Cuda", "Kassyi.GSharp.Tests.Cuda.csproj"),
-      "<Project><PropertyGroup><GSharpTargetDialect>Cuda</GSharpTargetDialect></PropertyGroup></Project>",
+      path.join(wt, "tests", "Compiler", "Kassyi.Curius.Tests.Cuda", "Kassyi.Curius.Tests.Cuda.csproj"),
+      "<Project><PropertyGroup><CuriusTargetDialect>Cuda</CuriusTargetDialect></PropertyGroup></Project>",
     );
     const ctx = contextFor(wt, wt);
     const gpu = { name: "gpu", forcedExclusive: false };
@@ -329,19 +329,19 @@ function checkGpuCheckHook(assert: AssertModule, host: PluginHost): void {
     const longChecksGpu = host.check("just long-checks", gpu, ctx);
     assert.strictEqual(longChecksGpu.refuse, expectedLongChecksRefusal);
 
-    const cpuHint = host.check("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu", gpu, ctx);
+    const cpuHint = host.check("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu", gpu, ctx);
     assert.strictEqual(cpuHint.refuse, undefined, "CPU-only test project must warn via hint, never refuse");
     assert.strictEqual(cpuHint.hints?.length, 1);
-    assert.ok(cpuHint.hints?.[0]?.includes("Kassyi.GSharp.Tests.Cpu"));
-    assert.ok(cpuHint.hints?.[0]?.includes("GSharpTargetDialect Cpu"));
+    assert.ok(cpuHint.hints?.[0]?.includes("Kassyi.Curius.Tests.Cpu"));
+    assert.ok(cpuHint.hints?.[0]?.includes("CuriusTargetDialect Cpu"));
 
-    const cudaCheck = host.check("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda", gpu, ctx);
+    const cudaCheck = host.check("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda", gpu, ctx);
     assert.strictEqual(cudaCheck.refuse, undefined);
     assert.strictEqual(cudaCheck.hints, undefined);
 
     // §9.3 & §10.1: --gpu outside the command language is refused (3 lines unsplit, 4 lines when build-split)
     const outsideUnsplit = host.check(
-      "dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --no-build --filter Name~Foo",
+      "dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --no-build --filter Name~Foo",
       gpu,
       ctx,
     );
@@ -350,32 +350,32 @@ function checkGpuCheckHook(assert: AssertModule, host: PluginHost): void {
     assert.ok(outsideUnsplit.refuse.includes("Accepted form:"), "refusal shows accepted form");
     assert.ok(outsideUnsplit.refuse.includes("--gpu-exclusive"), "refusal mentions --gpu-exclusive");
     // When planBuildStep splits build+test, prepend build-split line and omit split-added --no-build from example
-    const outsideSplit = host.check("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter Name~Foo", gpu, ctx);
+    const outsideSplit = host.check("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter Name~Foo", gpu, ctx);
     assert.ok(outsideSplit.refuse !== undefined, "split command with unquoted filter must be refused");
     const splitLines = outsideSplit.refuse.split("\n");
     assert.strictEqual(splitLines.length, 4, "split refusal must be 4 lines");
     assert.ok(
-      splitLines[0]?.includes("dotnet build tests/Compiler/Kassyi.GSharp.Tests.Cuda") &&
+      splitLines[0]?.includes("dotnet build tests/Compiler/Kassyi.Curius.Tests.Cuda") &&
         splitLines[0]?.includes("would run first as a CPU job"),
       "line 0 names the CPU build job",
     );
     assert.ok(splitLines[1]?.includes("in test part at pos"), "line 1 states position is within the test part");
     assert.strictEqual(
       splitLines[2],
-      'Accepted form: dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Name~Foo"',
+      'Accepted form: dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter "Name~Foo"',
       "split-added --no-build is omitted from example and not listed as dropped",
     );
     // Same command with --gpu-exclusive is allowed
     const gpuExcl = { name: "gpu", forcedExclusive: true };
     assert.strictEqual(
-      host.check("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter Name~Foo", gpuExcl, ctx).refuse,
+      host.check("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter Name~Foo", gpuExcl, ctx).refuse,
       undefined,
       "--gpu-exclusive accepts commands outside the language",
     );
     // Build-split chain whose post-split test step is in the language is allowed under --gpu
     const buildSplitCmd =
-      "dotnet build tests/Compiler/Kassyi.GSharp.Tests.Cuda && " +
-      `dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --no-build --filter "${Kept}"`;
+      "dotnet build tests/Compiler/Kassyi.Curius.Tests.Cuda && " +
+      `dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --no-build --filter "${Kept}"`;
     assert.strictEqual(host.check(buildSplitCmd, gpu, ctx).refuse, undefined, "build-split into language passes");
     // Non-shared recipe under --gpu is refused; a recipe runs tests, so the generic example is not printed for it
     const nonSharedRefusal = host.check("just test-coverage", gpu, ctx).refuse;
@@ -386,7 +386,7 @@ function checkGpuCheckHook(assert: AssertModule, host: PluginHost): void {
     // Without --gpu (resource = null): long-checks still refuses double-queueing; plain CPU tests pass cleanly
     const longChecksCpu = host.check("just long-checks", null, ctx);
     assert.strictEqual(longChecksCpu.refuse, expectedLongChecksRefusal);
-    assert.deepStrictEqual(host.check("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu", null, ctx), {});
+    assert.deepStrictEqual(host.check("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu", null, ctx), {});
   } finally {
     removeDirectory(dir);
   }
@@ -442,8 +442,8 @@ const ShareTable: readonly [string, "shared" | "exclusive"][] = [
   ['dotnet test tests/X --filter "Category=GpuTrap"', "exclusive"],
   ['dotnet test tests/X --filter "Category=Stress"', "exclusive"],
   ['dotnet test tests/X --filter "Category=Benchmark"', "exclusive"],
-  [`dotnet test tests/X --filter "${Kept}" -e GSHARP_CUDA_TRAP_TESTS=1`, "exclusive"],
-  [`GSHARP_CUDA_TRAP_TESTS=1 dotnet test tests/X --filter "${Kept}"`, "exclusive"],
+  [`dotnet test tests/X --filter "${Kept}" -e CURIUS_CUDA_TRAP_TESTS=1`, "exclusive"],
+  [`CURIUS_CUDA_TRAP_TESTS=1 dotnet test tests/X --filter "${Kept}"`, "exclusive"],
   ["dotnet run --project tests/X", "exclusive"],
   [`dotnet test $(cat projects.txt) --filter "${Kept}"`, "exclusive"],
   [`dotnet test tests/X --filter "${Kept}`, "exclusive"],
@@ -484,7 +484,7 @@ const ShareTable: readonly [string, "shared" | "exclusive"][] = [
 
 /** Checks 3 to 7 of the share rules: the table, the environment, the plugin options. */
 function checkShareRules(assert: AssertModule, host: PluginHost): void {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-henicos-share-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-curius-share-"));
   try {
     const wt = fs.realpathSync.native(dir);
     const ctx = contextFor(wt, wt);
@@ -506,7 +506,7 @@ function checkShareRules(assert: AssertModule, host: PluginHost): void {
     // Verify shareReason codes per branch of shareDecision and classify
     const repoOptions = {
       exclusiveCategories: ["Stress", "Benchmark", "GpuTrap"],
-      exclusiveEnv: ["GSHARP_CUDA_TRAP_TESTS"],
+      exclusiveEnv: ["CURIUS_CUDA_TRAP_TESTS"],
       sharedRecipes: ["test", "test-differential-cuda"],
     };
     const reasonCtx = { ...ctx, options: repoOptions };
@@ -614,7 +614,7 @@ function checkShareRules(assert: AssertModule, host: PluginHost): void {
     );
     // The form the hook rewrites a plain CUDA dotnet test into (the queue refuses it under --gpu) is exclusive anyway
     assert.strictEqual(
-      refusal("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter Name~Foo"),
+      refusal("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter Name~Foo"),
       undefined,
       "a command the language refuses is classified exclusive: the hook's rewrite needs no reason",
     );
@@ -633,9 +633,9 @@ function checkShareRules(assert: AssertModule, host: PluginHost): void {
       "the reason is part of the share reason",
     );
 
-    const withEnv = (value: string, name = "GSHARP_CUDA_TRAP_TESTS") => ({ ...ctx, env: { [name]: value } });
+    const withEnv = (value: string, name = "CURIUS_CUDA_TRAP_TESTS") => ({ ...ctx, env: { [name]: value } });
     assert.strictEqual(host.classify(filtered, Gpu, withEnv("1")).share, "exclusive", "trap tests on in the env");
-    const lowerEnv = withEnv("1", "gsharp_cuda_trap_tests");
+    const lowerEnv = withEnv("1", "curius_cuda_trap_tests");
     assert.strictEqual(host.classify(filtered, Gpu, lowerEnv).share, "exclusive", "Windows reads names in any case");
     const cmd = { ...ctx, shell: "cmd" as const };
     assert.strictEqual(host.classify(filtered, Gpu, cmd).share, "shared", "cmd without a variable");
@@ -645,11 +645,11 @@ function checkShareRules(assert: AssertModule, host: PluginHost): void {
 
     const full = {
       exclusiveCategories: ["Stress", "Benchmark", "GpuTrap"],
-      exclusiveEnv: ["GSHARP_CUDA_TRAP_TESTS"],
+      exclusiveEnv: ["CURIUS_CUDA_TRAP_TESTS"],
       sharedRecipes: ["test", "test-coverage"],
     };
     const shareWith = (options: Record<string, unknown> | undefined, command = filtered) =>
-      new PluginHost([henicosPlugin], [options], wt, () => {}).classify(command, Gpu, ctx).share;
+      new PluginHost([curiusPlugin], [options], wt, () => {}).classify(command, Gpu, ctx).share;
     assert.strictEqual(shareWith(full), "shared", "the full options share");
     assert.notStrictEqual(shareWith(undefined), "shared", "no options: exclusive");
     for (const key of Object.keys(full)) {
@@ -675,7 +675,7 @@ function checkExclusiveReasonCli(assert: AssertModule): void {
   delete env[JobVariable];
   // The refusal needs the plugins loaded and the categories form classified as shared, whatever the parent sets
   delete env.JOB_QUEUE_PLUGINS;
-  delete env.GSHARP_CUDA_TRAP_TESTS;
+  delete env.CURIUS_CUDA_TRAP_TESTS;
   const client = (args: string[]): { status: number | null; stderr: string } =>
     spawnSync(process.execPath, [EntryScript, args[0] as string, "--port", port, ...args.slice(1)], {
       encoding: "utf8",
@@ -708,11 +708,11 @@ function checkExclusiveReasonCli(assert: AssertModule): void {
 
 /** The forms the hook rewrites to `run --gpu-exclusive`: --gpu would refuse them or the recipe has no share. */
 const HookExclusiveShapes: readonly string[] = [
-  "dotnet build Kassyi.GSharp.Tests.Cuda && dotnet test Kassyi.GSharp.Tests.Cuda",
-  "cd x && dotnet test ../Kassyi.GSharp.Tests.Cpu && dotnet test Kassyi.GSharp.Tests.Cuda",
-  'dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter "Name~A" | tee log',
-  "dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda/bin/Debug/net10.0/Kassyi.GSharp.Tests.Cuda.dll",
-  "dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda --filter FullyQualifiedName~Foo",
+  "dotnet build Kassyi.Curius.Tests.Cuda && dotnet test Kassyi.Curius.Tests.Cuda",
+  "cd x && dotnet test ../Kassyi.Curius.Tests.Cpu && dotnet test Kassyi.Curius.Tests.Cuda",
+  'dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter "Name~A" | tee log',
+  "dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda/bin/Debug/net10.0/Kassyi.Curius.Tests.Cuda.dll",
+  "dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda --filter FullyQualifiedName~Foo",
   "just mutate",
   "just mutate gpumath main",
   "just mutate gpumath > tmp/o.log 2>&1",
@@ -721,10 +721,10 @@ const HookExclusiveShapes: readonly string[] = [
   "just test-checked",
   "just bench",
   "just test-category Runtime",
-  'just test-memory Kassyi.GSharp.Tests.Cuda --filter "Name~A"',
+  'just test-memory Kassyi.Curius.Tests.Cuda --filter "Name~A"',
 ];
 
-/** Check 6 (mutant-verified): shortCommand with plugins matches pre-move display including Kassyi.GSharp. removal. */
+/** Check 6 (mutant-verified): shortCommand with plugins matches pre-move display including Kassyi.Curius. removal. */
 function checkShortCommandWithPlugins(assert: AssertModule, host: PluginHost): void {
   for (const [command, expected] of ShortCharacterizationTable) {
     assert.strictEqual(shortCommand(command, host), expected, `shortCommand for: ${command}`);
@@ -732,7 +732,7 @@ function checkShortCommandWithPlugins(assert: AssertModule, host: PluginHost): v
 }
 
 /**
- * Moved from lib-checks.ts: dialectOf reads `<GSharpTargetDialect> cpu </GSharpTargetDialect>` (lowercase, whitespace)
+ * Moved from lib-checks.ts: dialectOf reads `<CuriusTargetDialect> cpu </CuriusTargetDialect>` (lowercase, whitespace)
  * -> "cpu", missing -> null.
  */
 function checkDialectOf(assert: AssertModule): void {
@@ -741,14 +741,14 @@ function checkDialectOf(assert: AssertModule): void {
     const cpuProj = path.join(tempDir, "cpu.csproj");
     fs.writeFileSync(
       cpuProj,
-      "<Project><PropertyGroup>\r\n  <GSharpTargetDialect> cpu </GSharpTargetDialect>\r\n</PropertyGroup></Project>",
+      "<Project><PropertyGroup>\r\n  <CuriusTargetDialect> cpu </CuriusTargetDialect>\r\n</PropertyGroup></Project>",
     );
     assert.strictEqual(dialectOf(cpuProj), "cpu", "lowercase dialect with whitespace must return 'cpu'");
 
     const attrProj = path.join(tempDir, "attr.csproj");
     fs.writeFileSync(
       attrProj,
-      '<Project><PropertyGroup><GSharpTargetDialect Condition="true">Cpu</GSharpTargetDialect></PropertyGroup></Project>',
+      '<Project><PropertyGroup><CuriusTargetDialect Condition="true">Cpu</CuriusTargetDialect></PropertyGroup></Project>',
     );
     assert.strictEqual(dialectOf(attrProj), "cpu", "dialect tag with attributes must return 'cpu'");
 
@@ -757,7 +757,7 @@ function checkDialectOf(assert: AssertModule): void {
       noneProj,
       "<Project><PropertyGroup>\r\n  <TargetFramework>net9.0</TargetFramework>\r\n</PropertyGroup></Project>",
     );
-    assert.strictEqual(dialectOf(noneProj), null, "project without GSharpTargetDialect must return null");
+    assert.strictEqual(dialectOf(noneProj), null, "project without CuriusTargetDialect must return null");
   } finally {
     try {
       fs.rmSync(tempDir, { recursive: true, force: true });
@@ -855,17 +855,17 @@ function checkMutateShare(assert: AssertModule, host: PluginHost, repoRoot: stri
     const res = host.classify(cmd, Gpu, repoCtx);
     assert.deepStrictEqual([res.share, res.shareReason], ["exclusive", "not-language"], `non-language: ${cmd}`);
   }
-  const trapRes = host.classify("just mutate gpumath", Gpu, { ...repoCtx, env: { GSHARP_CUDA_TRAP_TESTS: "1" } });
+  const trapRes = host.classify("just mutate gpumath", Gpu, { ...repoCtx, env: { CURIUS_CUDA_TRAP_TESTS: "1" } });
   assert.deepStrictEqual([trapRes.share, trapRes.shareReason], ["exclusive", "exclusive-env"]);
 
   // Synthetic worktree checks: malformed, empty filter, unknown key, lowercase category=stress, cwd != worktree, junction
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-henicos-mutate-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-curius-mutate-"));
   try {
     const base = fs.realpathSync.native(dir);
     const wt = path.join(base, "wt");
     const otherCwd = path.join(base, "other-cwd");
     const outsideDir = path.join(base, "outside");
-    const cfgDir = path.join(wt, "tests", "Stdlib", "Kassyi.GSharp.Stdlib.GpuMath.Tests");
+    const cfgDir = path.join(wt, "tests", "Stdlib", "Kassyi.Curius.Stdlib.GpuMath.Tests");
     fs.mkdirSync(cfgDir, { recursive: true });
     fs.mkdirSync(otherCwd, { recursive: true });
     fs.mkdirSync(outsideDir, { recursive: true });
@@ -977,7 +977,7 @@ function checkMutateShare(assert: AssertModule, host: PluginHost, repoRoot: stri
     fs.mkdirSync(linkParent, { recursive: true });
     fs.symlinkSync(
       outsideDir,
-      path.join(linkParent, "Kassyi.GSharp.Stdlib.GpuMath.Tests"),
+      path.join(linkParent, "Kassyi.Curius.Stdlib.GpuMath.Tests"),
       process.platform === "win32" ? "junction" : "dir",
     );
     const linkCtx = contextFor(wtLink, repoRoot);
@@ -1313,11 +1313,11 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
   assert.strictEqual(
     extractExample(
       formatOutsideLanguageRefusal(
-        'dotnet test --results-directory tests/A tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests --no-build --filter "(Name~A|Name~B)"',
+        'dotnet test --results-directory tests/A tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests --no-build --filter "(Name~A|Name~B)"',
         "bash",
       ),
     ),
-    'dotnet test tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests --no-build --filter "Name~A|Name~B"',
+    'dotnet test tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests --no-build --filter "Name~A|Name~B"',
     "the value of --results-directory is dropped with it and never taken for the project",
   );
   assert.ok(
@@ -1325,9 +1325,9 @@ function checkOutsideLanguageRefusal(assert: AssertModule): void {
     "the recipe builds before it tests, so a dropped --no-build would run other binaries",
   );
   for (const runner of [
-    '"X:\\__dummy__\\Program Files\\dotnet\\dotnet.exe" test tests/Compiler/Kassyi.GSharp.Tests.Cpu',
-    "node scripts/human/test-memory.js Kassyi.GSharp.Tests.Cpu",
-    "dotnet-stryker --project Kassyi.GSharp.Tests.Cpu",
+    '"X:\\__dummy__\\Program Files\\dotnet\\dotnet.exe" test tests/Compiler/Kassyi.Curius.Tests.Cpu',
+    "node scripts/human/test-memory.js Kassyi.Curius.Tests.Cpu",
+    "dotnet-stryker --project Kassyi.Curius.Tests.Cpu",
     "dotnet stryker",
   ]) {
     assert.ok(noFormOf(runner)?.includes("the generic example would run other tests"), `no generic example: ${runner}`);
@@ -1475,7 +1475,7 @@ function checkCompiles(assert: AssertModule, host: PluginHost): void {
     ["just test-checked --no-build", true], // --no-build is the filter parameter there, not an argument
     ["just test-sanitized --no-build", true],
     ['just test-stability 1 false true "" --filter test --no-build', true], // "test" is an argument, not the recipe
-    ["node scripts/human/test-memory.js Kassyi.GSharp.Tests.Cpu --no-build", true], // a script's options are not read
+    ["node scripts/human/test-memory.js Kassyi.Curius.Tests.Cpu --no-build", true], // a script's options are not read
     ["just mutate gpumath --no-build", true],
     ["node scripts/human/test-stability.js --count 3 --no-build", true],
     ["just test --no-build && just test", true],
@@ -1524,7 +1524,7 @@ function checkCompiles(assert: AssertModule, host: PluginHost): void {
     ["dotnet build X && just test --no-build", undefined],
   ];
   for (const [command, expected] of cases) {
-    assert.strictEqual(henicosPlugin.compiles(command), expected, `henicos compiles: ${command}`);
+    assert.strictEqual(curiusPlugin.compiles(command), expected, `curius compiles: ${command}`);
   }
   const together: [string, boolean | undefined][] = [
     ["just test", true],
@@ -1578,8 +1578,8 @@ export async function checks(assert: AssertModule): Promise<void> {
     JOB_QUEUE_PLUGINS: undefined,
   });
   assert.ok(
-    host.plugins.some((p) => p.name === "./scripts/human/job-queue-henicos"),
-    "henicos plugin loaded from repo config",
+    host.plugins.some((p) => p.name === "./scripts/human/job-queue-curius"),
+    "curius plugin loaded from repo config",
   );
 
   checkCompiles(assert, host);
@@ -1591,20 +1591,20 @@ export async function checks(assert: AssertModule): Promise<void> {
   checkShareRules(assert, host);
   checkExclusiveReasonCli(assert);
   checkMutateShare(assert, host, loaded.configRoot);
-  const henicosOptions = loaded.config.plugins?.find((p) => p.name === "./scripts/human/job-queue-henicos")?.options;
+  const curiusOptions = loaded.config.plugins?.find((p) => p.name === "./scripts/human/job-queue-curius")?.options;
   checkSharedRecipeFilters(
     assert,
     host,
     loaded.configRoot,
-    henicosOptions?.sharedRecipes,
-    henicosOptions?.exclusiveEnv,
+    curiusOptions?.sharedRecipes,
+    curiusOptions?.exclusiveEnv,
   );
   await quietly(() => checkQueuedRunMemoryMb(assert, host, FixedBudgetsYaml));
   checkShortCommandWithPlugins(assert, host);
   checkOffloadClassification(assert, host, loaded.configRoot);
-  checkHenicosEnvAllowlist(assert, host, loaded.configRoot);
-  await checkHenicosOffloadProbe(assert, loaded.configRoot);
-  await checkHenicosOffloadSources(assert, loaded.configRoot);
+  checkCuriusEnvAllowlist(assert, host, loaded.configRoot);
+  await checkCuriusOffloadProbe(assert, loaded.configRoot);
+  await checkCuriusOffloadSources(assert, loaded.configRoot);
   await checkNameFilter(assert);
   await checkCommandLanguage(assert);
 }

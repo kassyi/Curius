@@ -1,13 +1,13 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public static class GpuConstantMacroNames
 {
     public const string Width = "WIDTH_MACRO";
 }
 
-// Gpu.Constant writes the value of a constant string argument, the macro name; any other argument reports GSH0012
+// Gpu.Constant writes the value of a constant string argument, the macro name; any other argument reports CURI0012
 public static partial class GpuConstantArgumentKernels
 {
     private const string Macro = "FOO_MACRO";

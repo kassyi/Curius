@@ -2,7 +2,7 @@ using System;
 
 namespace Lookalike;
 
-// User types that share the names of the GPU-only types of Kassyi.GSharp.Core; their members run on the host
+// User types that share the names of the GPU-only types of Kassyi.Curius.Core; their members run on the host
 public static class ThreadIndex
 {
     public static int X => 0;

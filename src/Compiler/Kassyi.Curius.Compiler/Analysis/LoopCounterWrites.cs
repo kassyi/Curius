@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 // Whether something other than the step of a for loop writes its counter: the proofs that read the counter as an
 // iteration index or as a value the step cannot overflow hold only when nothing else does

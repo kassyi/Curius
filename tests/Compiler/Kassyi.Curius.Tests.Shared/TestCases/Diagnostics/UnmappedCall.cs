@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Immutable;
 using System.Numerics;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-[assembly: BclIntrinsicMap("UnmappedCallTest.HostBits", "Lzc", ["System.UInt32"], "__gsharp_lzc_32")]
+[assembly: BclIntrinsicMap("UnmappedCallTest.HostBits", "Lzc", ["System.UInt32"], "__curius_lzc_32")]
 
 namespace UnmappedCallTest
 {
@@ -15,7 +15,7 @@ namespace UnmappedCallTest
 
     public static partial class UnmappedCallKernels
     {
-        // Methods of other assemblies that no dialect implements: GSH0109 at each call
+        // Methods of other assemblies that no dialect implements: CURI0109 at each call
         [GpuKernel]
         [SkipSnapshotConsistency("Diagnostics case")]
         public static void UnmappedKernel(float[] f, int[] i, long[] l, short[] s, double[] d)
@@ -50,7 +50,7 @@ namespace UnmappedCallTest
         {
         }
 
-        // Mapped, emitted or written by a rule: no GSH0109
+        // Mapped, emitted or written by a rule: no CURI0109
         [GpuKernel]
         [SkipSnapshotConsistency("Diagnostics case")]
         public static void MappedKernel(int[] i, uint[] u, ulong[] l, ImmutableArray<int> imm)

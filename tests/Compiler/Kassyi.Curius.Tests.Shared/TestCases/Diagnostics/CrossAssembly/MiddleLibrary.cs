@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A library whose device function calls one of InnerLibrary.cs, another assembly
 namespace XasmMiddle

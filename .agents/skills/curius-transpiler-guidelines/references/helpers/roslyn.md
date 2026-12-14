@@ -3,7 +3,7 @@
 Part of the [helper catalog](../helpers.md), which also explains how to read the tables (paths, and a method called on
 a receiver written with a leading dot) and where a new helper goes.
 
-Roslyn-only queries with no G# meaning: node to symbol or type, original-span locations, syntax and operation helpers.
+Roslyn-only queries with no Curius meaning: node to symbol or type, original-span locations, syntax and operation helpers.
 
 | Intent | Use | Do not write |
 | ----- | ----- | ----- |

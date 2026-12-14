@@ -1,10 +1,10 @@
-namespace Kassyi.GSharp.Runtime.Aot;
+namespace Kassyi.Curius.Runtime.Aot;
 
 /// <summary>
 /// The error site and the thread and block coordinates of a runtime error, as one value to map to an exception.
 /// </summary>
 /// <param name="SiteId">
-/// The local error site ID, or a builtin message ID with <see cref="GSharpErrorMapper.BuiltinSiteFlag"/> set.
+/// The local error site ID, or a builtin message ID with <see cref="CuriusErrorMapper.BuiltinSiteFlag"/> set.
 /// </param>
 /// <param name="ModuleId">The module ID associated with the site table.</param>
 /// <param name="ThreadLinear">The packed thread coordinates.</param>

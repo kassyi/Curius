@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // The samples of sections 1 and 8 of docs/spec/en/04_guides/11_deep_struct_marshaling_guide.md, as written there apart
 // from the bodies the guide leaves out; a change to those samples is checked here.

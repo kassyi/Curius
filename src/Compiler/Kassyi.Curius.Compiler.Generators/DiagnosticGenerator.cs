@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>Generates strongly-typed DiagnosticDescriptor C# definitions from diagnostics.yml.</summary>
 public static partial class DiagnosticGenerator
@@ -17,10 +17,10 @@ public static partial class DiagnosticGenerator
         var diagnostics = DiagnosticCatalogReader.Read(inputFile);
         Directory.CreateDirectory(outputDir);
         var source = GenerateSource(diagnostics);
-        File.WriteAllText(Path.Combine(outputDir, "GSharpDiagnostics.g.cs"), source, Encoding.UTF8);
+        File.WriteAllText(Path.Combine(outputDir, "CuriusDiagnostics.g.cs"), source, Encoding.UTF8);
     }
 
-    /// <summary>Generates the C# source code string containing GSharpDiagnostics descriptors.</summary>
+    /// <summary>Generates the C# source code string containing CuriusDiagnostics descriptors.</summary>
     public static string GenerateSource(IReadOnlyList<DiagnosticDefinition> diagnostics)
     {
         using var writer = new SourceWriter();
@@ -30,9 +30,9 @@ public static partial class DiagnosticGenerator
         writer.Line("using System.Collections.Immutable;");
         writer.Line("using Microsoft.CodeAnalysis;");
         writer.Line();
-        writer.Line("namespace Kassyi.GSharp.Compiler.Diagnostics;");
+        writer.Line("namespace Kassyi.Curius.Compiler.Diagnostics;");
         writer.Line();
-        writer.Line("public static partial class GSharpDiagnostics");
+        writer.Line("public static partial class CuriusDiagnostics");
 
         using (writer.Scope())
         {
@@ -136,7 +136,7 @@ public static partial class DiagnosticGenerator
         else if (!IsValidId(diag.Id))
         {
             writer.Line($"#error Invalid diagnostic ID format '{diag.Id}' in diagnostics.yml. " +
-                $"Expected 3 alphanumeric characters followed by 4 digits (e.g. GSH0001).");
+                $"Expected 3 alphanumeric characters followed by 4 digits (e.g. CURI0001).");
         }
         else if (!seenIds.Add(diag.Id))
         {

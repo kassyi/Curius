@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.Text;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>The C++ that the generator writes for <c>nint</c> and <c>nuint</c> in device code.</summary>
 public class NativeIntegerEmissionTests
@@ -27,11 +27,11 @@ public class NativeIntegerEmissionTests
         var generated = sb.ToString();
 
         Assert.DoesNotContain("System_UIntPtr", generated, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_lzc_64((unsigned long long int)(", generated, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_tzc_64((unsigned long long int)(", generated, StringComparison.Ordinal);
+        Assert.Contains("__curius_lzc_64((unsigned long long int)(", generated, StringComparison.Ordinal);
+        Assert.Contains("__curius_tzc_64((unsigned long long int)(", generated, StringComparison.Ordinal);
         Assert.Contains("__popcll((unsigned long long int)(", generated, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_log2_64((unsigned long long int)(", generated, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_rotl64((unsigned long long int)(", generated, StringComparison.Ordinal);
-        Assert.Contains("__gsharp_rotr64((unsigned long long int)(", generated, StringComparison.Ordinal);
+        Assert.Contains("__curius_log2_64((unsigned long long int)(", generated, StringComparison.Ordinal);
+        Assert.Contains("__curius_rotl64((unsigned long long int)(", generated, StringComparison.Ordinal);
+        Assert.Contains("__curius_rotr64((unsigned long long int)(", generated, StringComparison.Ordinal);
     }
 }

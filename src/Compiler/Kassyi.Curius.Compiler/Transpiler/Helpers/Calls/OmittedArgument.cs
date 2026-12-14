@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.Calls;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
 /// <summary>
 /// What the C++ output passes for an optional parameter that a call omits, decided before anything is written
@@ -56,7 +56,7 @@ internal readonly record struct OmittedArgument(
     /// <summary>
     /// Writes the argument as <see cref="Plan"/> decided it for <paramref name="parameter"/>. An <c>in</c> or
     /// <c>ref readonly</c> parameter is a C++ pointer, and C# passes a reference to a temporary that holds the value,
-    /// so the value is wrapped in <c>__gsharp_temp_address&lt;T&gt;(</c>.
+    /// so the value is wrapped in <c>__curius_temp_address&lt;T&gt;(</c>.
     /// </summary>
     public void Append(IParameterSymbol parameter, ref TranspileContext context)
     {
@@ -64,7 +64,7 @@ internal readonly record struct OmittedArgument(
                         parameter.RefKind is RefKind.In or RefKind.RefReadOnlyParameter;
         if (byAddress)
         {
-            context.Emitter.Writer.Append(GSharpInternalNames.Prelude.TempAddress);
+            context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempAddress);
             context.Emitter.Writer.Append('<');
             context.Emitter.Dialect.AppendType(ref context, parameter.Type);
             context.Emitter.Writer.Append(">(");
@@ -88,7 +88,7 @@ internal readonly record struct OmittedArgument(
                 }
                 else
                 {
-                    context.Emitter.Writer.Append(GSharpInternalNames.Prelude.StringView).Append("{}");
+                    context.Emitter.Writer.Append(CuriusInternalNames.Prelude.StringView).Append("{}");
                 }
 
                 break;

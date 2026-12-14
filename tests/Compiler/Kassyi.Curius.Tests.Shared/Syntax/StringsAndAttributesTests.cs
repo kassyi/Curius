@@ -1,13 +1,13 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public struct Pair_StringsTest<T> where T : unmanaged
 {
     public T First;
     public T Second;
 }
-#pragma warning disable GSH0018 // Roslyn TranspileMethod input; lines 15, 17, 29 are pinned by existing snapshots
+#pragma warning disable CURI0018 // Roslyn TranspileMethod input; lines 15, 17, 29 are pinned by existing snapshots
 public class StringsAndAttributesTarget
 {
     public static void StringInterpolationPrintf(uint[] data)
@@ -46,7 +46,7 @@ public class StringsAndAttributesTarget
         output[0] = p.First + p.Second;
     }
 }
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
 public class StringsAndAttributesTests : TranspilerTestBase
 {
     [Fact]
@@ -61,7 +61,7 @@ public class StringsAndAttributesTests : TranspilerTestBase
         Assert.Empty(diagnostics);
         if (!CurrentDialect.Capabilities.HasFlag(DialectCapabilities.InlineAssembly))
         {
-            Assert.Contains("__gsharp_unsupported(", cudaSource);
+            Assert.Contains("__curius_unsupported(", cudaSource);
         }
 
         await Verify(cudaSource);
@@ -91,8 +91,8 @@ public class StringsAndAttributesTests : TranspilerTestBase
 
         // The analyzer reports the string variable (UnsupportedConstructDiagnosticsTests); the transpiler records the
         // failure, also at the nameof, whose value stays a string and is never written as nameof(...)
-        diagnostics.AssertFails(GSharpDiagnostics.StringNotSupported);
-        Assert.Contains(diagnostics, static f => f.Descriptor.Id == GSharpDiagnostics.StringNotSupported.Id &&
+        diagnostics.AssertFails(CuriusDiagnostics.StringNotSupported);
+        Assert.Contains(diagnostics, static f => f.Descriptor.Id == CuriusDiagnostics.StringNotSupported.Id &&
             f.Location.SourceTree?.GetText().ToString(f.Location.SourceSpan) == "nameof(output)");
         await Verify(cudaSource);
     }

@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties of the result buffers of the direct methods (GpuBigIntMath, GpuBigIntDivRem), against a BigInteger oracle
 // computed from the host inputs, at operand widths 1, 2, 33 and 64 words and the unequal pairs between them:
@@ -20,7 +20,7 @@ public sealed class DirectMethodWidthTests : IDisposable
     public DirectMethodWidthTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;
@@ -62,7 +62,7 @@ public sealed class DirectMethodWidthTests : IDisposable
     public void Shifts_FollowTheirBounds(int aWords) => DirectCases.Shifts(Workspace, aWords);
 
     // A failed division leaves a wider quotient buffer as it was: the words above the quotient are cleared after it
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntMath.cs DivideByUInt32Core with
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntMath.cs DivideByUInt32Core with
     // `ResultBuffers.ClearAbove` before the division (words 1 and 2 of the buffer are cleared)
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -227,7 +227,7 @@ internal static class DirectCases
         var allOnesB = AllOnes(32 * bWords);
 
         // All ones + all ones carries out of the wider operand: exact one word wider, zeros above in a wider buffer
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntMath.cs AddCore -> provider Add with
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntMath.cs AddCore -> provider Add with
         // the operand width (the wider buffer keeps 0xDEADBEEF above, the narrow operand is read past its end)
         ExpectExact(workspace, allOnesA + allOnesB, wide + 3,
             r => GpuBigIntMath.Add(Value(workspace, allOnesA, aWords), Value(workspace, allOnesB, bWords), r));
@@ -298,7 +298,7 @@ internal static class DirectCases
         var wide = Math.Max(aWords, bWords);
 
         // The product into a buffer wider than both operands together: exact, zeros above
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntMath.cs MulCore `<` -> `!=` (rejected)
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntMath.cs MulCore `<` -> `!=` (rejected)
         ExpectExact(workspace, a * b, aWords + bWords + 2,
             r => GpuBigIntMath.Mul(Value(workspace, a, aWords), Value(workspace, b, bWords), r));
         ExpectRejected(workspace, aWords + bWords - 1,
@@ -380,7 +380,7 @@ internal static class DirectCases
                 r => GpuBigIntMath.ShiftLeft(Value(workspace, a, aWords), k, r));
 
             // In the operand width: checked; up to 3 bits fit, more is a domain error
-            // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntMath.cs ShiftLeftCore without the
+            // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntMath.cs ShiftLeftCore without the
             // fit check (the shifted-out bits are dropped silently)
             if (k <= 3)
             {

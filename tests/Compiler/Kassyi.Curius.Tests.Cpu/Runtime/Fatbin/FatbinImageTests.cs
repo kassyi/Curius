@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime.Fatbin;
+namespace Kassyi.Curius.Tests.Shared.Runtime.Fatbin;
 
 [Category(TestCategory.Runtime)]
 public class FatbinImageTests
@@ -14,7 +14,7 @@ public class FatbinImageTests
             magic: 0xBA55ED50,
             version: 1,
             payloadSize: 100,
-            hasGSharpSignature: false,
+            hasCuriusSignature: false,
             payload: ReadOnlyMemory<byte>.Empty,
             signature: ReadOnlyMemory<byte>.Empty,
             items: Array.Empty<FatbinItemInfo>());
@@ -30,7 +30,7 @@ public class FatbinImageTests
             magic: 0xBA55ED50,
             version: 1,
             payloadSize: 100,
-            hasGSharpSignature: false,
+            hasCuriusSignature: false,
             payload: ReadOnlyMemory<byte>.Empty,
             signature: ReadOnlyMemory<byte>.Empty,
             items: Array.Empty<FatbinItemInfo>());
@@ -42,7 +42,7 @@ public class FatbinImageTests
             magic: 0xBA55ED50,
             version: 1,
             payloadSize: 100,
-            hasGSharpSignature: true,
+            hasCuriusSignature: true,
             payload: ReadOnlyMemory<byte>.Empty,
             signature: new byte[10], // Bad length
             items: Array.Empty<FatbinItemInfo>());
@@ -57,7 +57,7 @@ public class FatbinImageTests
             magic: 0xBA55ED50,
             version: 1,
             payloadSize: 100,
-            hasGSharpSignature: true,
+            hasCuriusSignature: true,
             payload: ReadOnlyMemory<byte>.Empty,
             signature: new byte[64],
             items: Array.Empty<FatbinItemInfo>());

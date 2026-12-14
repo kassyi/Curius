@@ -1,6 +1,6 @@
 // Correct uses of the GpuMath views; GpuMathViewEscapeTests checks that this file compiles without diagnostics, which
 // shows that the errors of GpuMathViewEscape.cs come from the escapes and not from a broken reference.
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 namespace GpuMathViewEscapeValidCases;
 
@@ -45,8 +45,8 @@ public static class Uses
 
     // A vector result in a local, and an owned array passed as the target view
     public static int VectorResult(
-        Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions.IGpuBigIntVectorExpression expression,
-        Kassyi.GSharp.Stdlib.GpuMath.GpuWorkspace workspace,
+        Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions.IGpuBigIntVectorExpression expression,
+        Kassyi.Curius.Stdlib.GpuMath.GpuWorkspace workspace,
         GpuBigUIntArray target)
     {
         GpuBigIntArrayView result = expression.Evaluate(workspace, targetResult: target);

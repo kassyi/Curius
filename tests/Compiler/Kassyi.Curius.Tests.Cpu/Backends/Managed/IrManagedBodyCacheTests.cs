@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends.Managed;
+using Kassyi.Curius.Compiler.Backends.Managed;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Managed;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Managed;
 
 /// <summary>The cache of the managed route result.</summary>
 [Category(TestCategory.Compiler)]
@@ -30,6 +30,6 @@ public class IrManagedBodyCacheTests
         cache.For(IrManagedInputs.Profile(), front);
 
         Assert.Throws<InvalidOperationException>(() =>
-            cache.For(ManagedBodyProfile.Create(new GSharpCudaDialect()), front));
+            cache.For(ManagedBodyProfile.Create(new CuriusCudaDialect()), front));
     }
 }

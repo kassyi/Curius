@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>
 /// Finds methods, constructors, accessors and local functions whose bodies are the same after
@@ -9,7 +9,7 @@ public static class CloneGroupFinder
 {
     // The compiler is parsed with its own symbol, as the full-source compilation of the tests parses it
     internal static readonly CSharpParseOptions s_parseOptions =
-        new(LanguageVersion.Preview, DocumentationMode.None, preprocessorSymbols: ["GSHARP_COMPILER"]);
+        new(LanguageVersion.Preview, DocumentationMode.None, preprocessorSymbols: ["CURIUS_COMPILER"]);
 
     /// <summary>
     /// Groups the bodies of <paramref name="sources"/> that have the same normalized token sequence; see

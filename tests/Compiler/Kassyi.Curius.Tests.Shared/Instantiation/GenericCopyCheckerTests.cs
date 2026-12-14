@@ -1,10 +1,10 @@
 #nullable enable
 
-using Kassyi.GSharp.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Instantiation;
 using Microsoft.CodeAnalysis.Text;
-using static Kassyi.GSharp.Tests.Shared.Instantiation.GenericCopyTestSupport;
+using static Kassyi.Curius.Tests.Shared.Instantiation.GenericCopyTestSupport;
 
-namespace Kassyi.GSharp.Tests.Shared.Instantiation;
+namespace Kassyi.Curius.Tests.Shared.Instantiation;
 
 /// <summary>
 /// Verifies the checker of the closed copies: a copy that differs from its declaration anywhere, by a rewrite the plan

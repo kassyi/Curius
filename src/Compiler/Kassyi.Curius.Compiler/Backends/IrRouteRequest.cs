@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends;
+namespace Kassyi.Curius.Compiler.Backends;
 
 /// <summary>Which backend families are asked to take the IR route.</summary>
 [Flags]

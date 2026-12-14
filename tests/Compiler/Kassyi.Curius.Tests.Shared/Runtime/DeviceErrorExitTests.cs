@@ -1,10 +1,10 @@
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Tests.Shared.Differential;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// A CUDA thread that fails a device check records the error and exits: the threads that do not fail run to the end,
@@ -146,8 +146,8 @@ public partial class DeviceErrorExitTests
             return;
         }
 
-        Assert.Equal(thread, exception.Data["GSharp.ThreadIndex"]);
-        Assert.Equal(block, exception.Data["GSharp.BlockIndex"]);
+        Assert.Equal(thread, exception.Data["Curius.ThreadIndex"]);
+        Assert.Equal(block, exception.Data["Curius.BlockIndex"]);
     }
 
     // On CUDA the tests need the driver; the CPU paths need nothing

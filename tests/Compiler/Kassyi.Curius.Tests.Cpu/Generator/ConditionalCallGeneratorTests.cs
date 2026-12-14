@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// The generated managed files decide <c>[Conditional]</c> again, with the parse options of the compilation and none
@@ -18,7 +18,7 @@ public class ConditionalCallGeneratorTests
 
     // The managed version of a function of CallOps, which the managed bodies call
     private static string ManagedName(string function) =>
-        GSharpInternalNames.ManagedVersion.MethodPrefix + "ConditionalCallCase__CallOps__" + function;
+        CuriusInternalNames.ManagedVersion.MethodPrefix + "ConditionalCallCase__CallOps__" + function;
 
     private static (GeneratorRunResult Result, Compilation Output) Run()
     {

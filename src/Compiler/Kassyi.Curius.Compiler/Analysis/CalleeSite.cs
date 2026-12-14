@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>One callee reached from a body and the syntax of the operation that makes the call.</summary>
 /// <param name="Callee">The called method, constructor, accessor, conversion, operator, or method-group target.</param>
@@ -10,7 +10,7 @@ internal readonly record struct CalleeSite(IMethodSymbol Callee, SyntaxNode Site
     /// <c>&amp;&amp;</c>/<c>||</c> over a user-defined <c>&amp;</c>/<c>|</c>), which the stack paths do not yet
     /// follow.
     /// </summary>
-    // [WHY] GSH0062 stops every operator macro whose target suspends until the stack models give the expansion a
+    // [WHY] CURI0062 stops every operator macro whose target suspends until the stack models give the expansion a
     // barrier frame (#2273); the callers skip these sites until then
     public static bool IsOperatorMacro(CalleeSite site, Compilation compilation) =>
         site.Site is BinaryExpressionSyntax or PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax &&

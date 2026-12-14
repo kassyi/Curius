@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // The device code of MutantSwitches_Instrumented.cs before Stryker.NET mutated it: MutantSwitchGeneratorTests compares
 // the managed code the generator emits for the two files

@@ -1,7 +1,7 @@
 // ReSharper disable All
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 // Reproductions of struct handling gaps. A kernel that breaks the build (internal compiler error or a C++ compile error)
 // cannot carry a test-level Skip, so it sits behind a conditional symbol named in the #if above it. Define the symbol on

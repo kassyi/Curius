@@ -2,7 +2,7 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Unit tests for <see cref="DiffLaunches"/> and <see cref="DiffCases"/> covering uncast method-group binding

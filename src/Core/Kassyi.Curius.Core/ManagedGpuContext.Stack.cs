@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 public static partial class ManagedGpuContext
 {
@@ -15,12 +15,12 @@ public static partial class ManagedGpuContext
     /// <exception cref="InvalidOperationException">Called outside a managed stack launch.</exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
     // ReSharper disable once UnusedMember.Global -- Public API for code generators
-    public static void __gsharp_stack_block_barrier(string place)
+    public static void __curius_stack_block_barrier(string place)
     {
         if (t_stackThread is not { Launch: { } launch } self)
         {
             throw new InvalidOperationException(
-                "G#: a block barrier of the stack model was reached outside a managed launch");
+                "Curius: a block barrier of the stack model was reached outside a managed launch");
         }
 
         self.WaitPlace = place;
@@ -42,12 +42,12 @@ public static partial class ManagedGpuContext
     /// </exception>
     [EditorBrowsable(EditorBrowsableState.Never)]
     // ReSharper disable once UnusedMember.Global -- Public API for code generators
-    public static void __gsharp_stack_grid_barrier(string place)
+    public static void __curius_stack_grid_barrier(string place)
     {
         if (t_stackThread is not { Launch: { } launch } self)
         {
             throw new InvalidOperationException(
-                "G#: a grid sync of the stack model was reached outside a managed launch");
+                "Curius: a grid sync of the stack model was reached outside a managed launch");
         }
 
         if (!launch.Cooperative)
@@ -68,7 +68,7 @@ public static partial class ManagedGpuContext
     {
         if (self.Launch?.State is not { } state)
         {
-            throw new InvalidOperationException("G#: a stack thread cannot run without a launch block state");
+            throw new InvalidOperationException("Curius: a stack thread cannot run without a launch block state");
         }
 
         t_stackThread = self;

@@ -1,15 +1,15 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using static System.Math;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public static partial class MathMethodGroupDiagnosticKernels
 {
     public delegate int DivRemDelegate(int a, int b, out int remainder);
 
     // The members that the transpiler writes as a lambda (Math.DivRem with the out argument, Sign of a float or
-    // double), qualified or through using static: no GSH0003
+    // double), qualified or through using static: no CURI0003
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void WritableGroupsKernel(int[] result)
@@ -25,7 +25,7 @@ public static partial class MathMethodGroupDiagnosticKernels
                     simpleDivRem(7, 2, out _);
     }
 
-    // The other mapped members have no lambda: GSH0003, qualified or through using static
+    // The other mapped members have no lambda: CURI0003, qualified or through using static
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void OtherGroupsKernel(double[] result)

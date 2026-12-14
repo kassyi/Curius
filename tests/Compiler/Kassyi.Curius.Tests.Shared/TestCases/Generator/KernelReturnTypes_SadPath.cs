@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using System;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Generator;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Generator;
 
 public partial class TestKernelReturnTypesSadPath
 {

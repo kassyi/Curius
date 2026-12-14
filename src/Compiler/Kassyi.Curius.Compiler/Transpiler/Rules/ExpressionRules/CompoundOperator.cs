@@ -1,14 +1,14 @@
-using Kassyi.GSharp.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// The operator of a compound assignment or of an increment or decrement, as the forms that evaluate its operands into
-/// temporaries write it (<c>__gsharp_seq_1</c> and <c>__gsharp_seq_2</c> below): <c>(a&lt;op&gt;b)</c>, a function
-/// (<c>__gsharp_add_i32(a,b)</c> for int and long arithmetic, #722; <c>fmodf(a,b)</c> for a floating-point remainder,
+/// temporaries write it (<c>__curius_seq_1</c> and <c>__curius_seq_2</c> below): <c>(a&lt;op&gt;b)</c>, a function
+/// (<c>__curius_add_i32(a,b)</c> for int and long arithmetic, #722; <c>fmodf(a,b)</c> for a floating-point remainder,
 /// #727), or a shift whose count is masked (<c>(a&gt;&gt;(b&amp;31))</c>). A division whose divisor may be 0 passes the
-/// place of its check last (<c>__gsharp_div_i32(a,b,&lt;site&gt;)</c>, #718).
+/// place of its check last (<c>__curius_div_i32(a,b,&lt;site&gt;)</c>, #718).
 /// </summary>
 /// <param name="Operator">The C++ binary operator (<c>+=</c> gives <c>+</c>).</param>
 /// <param name="Helper">The function that replaces the operator, or null.</param>

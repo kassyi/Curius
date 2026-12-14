@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class GpuKernelAnalyzerTests
 :  TranspilerTestBase{
@@ -6,14 +6,14 @@ public class GpuKernelAnalyzerTests
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("GSH-01", "Analyzers/GpuKernel/Foreach_InGpuKernel.cu.cs", "GSH0007")]
-    [InlineData("GSH-02", "Analyzers/GpuKernel/LinqQuery_InGpuKernel.cu.cs", "GSH0008")]
-    [InlineData("GSH-03", "Analyzers/GpuKernel/ImplicitVar_WithoutSuffix_InGpuKernel.cu.cs", "GSH0009")]
-    [InlineData("GSH-19", "Analyzers/ManualEnumeratorSadPath.cs", "GSH0019")]
-    [InlineData("SYN-49", "Analyzers/UnsupportedInterlockedOverload.cs", "GSH0109")]
-    [InlineData("SYN-68", "Analyzers/UnsupportedMathMethod.cs", "GSH0109")]
-    [InlineData("SYN-155", "Analyzers/UnsupportedBitOperationsMethod.cs", "GSH0109")]
-    [InlineData("GSH-36", "Analyzers/KernelClassMustBePartial_SadPath.cs", "GSH0036")]
+    [InlineData("CURI-01", "Analyzers/GpuKernel/Foreach_InGpuKernel.cu.cs", "CURI0007")]
+    [InlineData("CURI-02", "Analyzers/GpuKernel/LinqQuery_InGpuKernel.cu.cs", "CURI0008")]
+    [InlineData("CURI-03", "Analyzers/GpuKernel/ImplicitVar_WithoutSuffix_InGpuKernel.cu.cs", "CURI0009")]
+    [InlineData("CURI-19", "Analyzers/ManualEnumeratorSadPath.cs", "CURI0019")]
+    [InlineData("SYN-49", "Analyzers/UnsupportedInterlockedOverload.cs", "CURI0109")]
+    [InlineData("SYN-68", "Analyzers/UnsupportedMathMethod.cs", "CURI0109")]
+    [InlineData("SYN-155", "Analyzers/UnsupportedBitOperationsMethod.cs", "CURI0109")]
+    [InlineData("CURI-36", "Analyzers/KernelClassMustBePartial_SadPath.cs", "CURI0036")]
     public async Task GpuKernelAnalyzer_KernelWithErrorConstruct_ReportsTheGivenDiagnostic(
         string featureId,
         string testCasePath,
@@ -25,15 +25,15 @@ public class GpuKernelAnalyzerTests
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    // Note: GSH-02b uses .cu.txt instead of .cu.cs to prevent SnapshotTestCaseGenerator from picking it up.
-    // If it were .cu.cs, the G# transpiler would attempt to compile the LINQ method syntax (which is invalid in C++),
+    // Note: CURI-02b uses .cu.txt instead of .cu.cs to prevent SnapshotTestCaseGenerator from picking it up.
+    // If it were .cu.cs, the Curius transpiler would attempt to compile the LINQ method syntax (which is invalid in C++),
     // causing a fatal MSVC/nvcc compiler error during the E2E backend tests (Tests.Cpu / Tests.Cuda).
-    [InlineData("GSH-02b", "Analyzers/GpuKernel/LinqMethod_InGpuKernel.cu.txt", new[] { "GSH0008", "GSH0008", "GSH0008" })]
-    [InlineData("GEN-36", "Analyzers/MacroArgumentSadPath.cs", new[] { "GSH0012", "GSH0006", "GSH0003" })]
-    [InlineData("GSH-16", "Analyzers/UnrollHintSadPath.cs", new[] { "GSH0016", "GSH0017" })]
-    [InlineData("GSH-32-Sad", "Analyzers/UnrollStaticDeterminism_SadPath.cs", new[] { "GSH0032", "GSH0032", "GSH0032", "GSH0033", "GSH0033" })]
-    [InlineData("GSH-30", "Analyzers/SyncGridCooperativeSadPath.cs", new[] { "GSH0030", "GSH0030", "GSH0030", "GSH0030", "GSH0030", "GSH0030", "GSH0030", "GSH0030" })]
-    [InlineData("GSH-34-Sad", "Analyzers/ParamsProhibited_SadPath.cs", new[] { "GSH0034", "GSH0034" })]
+    [InlineData("CURI-02b", "Analyzers/GpuKernel/LinqMethod_InGpuKernel.cu.txt", new[] { "CURI0008", "CURI0008", "CURI0008" })]
+    [InlineData("GEN-36", "Analyzers/MacroArgumentSadPath.cs", new[] { "CURI0012", "CURI0006", "CURI0003" })]
+    [InlineData("CURI-16", "Analyzers/UnrollHintSadPath.cs", new[] { "CURI0016", "CURI0017" })]
+    [InlineData("CURI-32-Sad", "Analyzers/UnrollStaticDeterminism_SadPath.cs", new[] { "CURI0032", "CURI0032", "CURI0032", "CURI0033", "CURI0033" })]
+    [InlineData("CURI-30", "Analyzers/SyncGridCooperativeSadPath.cs", new[] { "CURI0030", "CURI0030", "CURI0030", "CURI0030", "CURI0030", "CURI0030", "CURI0030", "CURI0030" })]
+    [InlineData("CURI-34-Sad", "Analyzers/ParamsProhibited_SadPath.cs", new[] { "CURI0034", "CURI0034" })]
     public async Task GpuKernelAnalyzer_KernelWithMultipleDiagnostics_ReportsMultipleExpectedDiagnostics(
         string featureId,
         string testCasePath,
@@ -45,9 +45,9 @@ public class GpuKernelAnalyzerTests
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("GSH-00", "Analyzers/GpuKernel/ValidSyntax_InGpuKernel.cu.cs")]
-    [InlineData("GSH-32-Happy", "Analyzers/UnrollStaticDeterminism_HappyPath.cs")]
-    [InlineData("GSH-34-Happy", "Analyzers/ParamsProhibited_HappyPath.cs")]
+    [InlineData("CURI-00", "Analyzers/GpuKernel/ValidSyntax_InGpuKernel.cu.cs")]
+    [InlineData("CURI-32-Happy", "Analyzers/UnrollStaticDeterminism_HappyPath.cs")]
+    [InlineData("CURI-34-Happy", "Analyzers/ParamsProhibited_HappyPath.cs")]
     public async Task GpuKernelAnalyzer_ValidKernelConstruct_HasNoErrors(string featureId, string testCasePath)
     {
         await GeneratorTestRunner.TestAnalyzer(testCasePath, s_analyzer)
@@ -61,25 +61,25 @@ public class GpuKernelAnalyzerTests
         var diagnostics = await GeneratorTestRunner.TestAnalyzer("Analyzers/GpuKernel/LookalikeGpuMacros_InGpuKernel.cu.cs", s_analyzer)
                                                  .GetDiagnosticsAsync();
 
-        Assert.DoesNotContain(diagnostics, d => d.Id == GSharpDiagnostics.MacroArgumentMustBeConstant.Id);
-        Assert.DoesNotContain(diagnostics, d => d.Id == GSharpDiagnostics.InlinePtxArgumentMustBeStringLiteral.Id);
-        Assert.DoesNotContain(diagnostics, d => d.Id == GSharpDiagnostics.SyncGridRequiresCooperativeKernel.Id);
-        Assert.DoesNotContain(diagnostics, d => d.Id == GSharpDiagnostics.UnrollFactorMustBeNonNegativeConstant.Id);
-        Assert.DoesNotContain(diagnostics, d => d.Id == GSharpDiagnostics.UnrollHintMustPrecedeLoop.Id);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CuriusDiagnostics.MacroArgumentMustBeConstant.Id);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CuriusDiagnostics.InlinePtxArgumentMustBeStringLiteral.Id);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CuriusDiagnostics.SyncGridRequiresCooperativeKernel.Id);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CuriusDiagnostics.UnrollFactorMustBeNonNegativeConstant.Id);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CuriusDiagnostics.UnrollHintMustPrecedeLoop.Id);
     }
 
     // The type of an operator, of an accessor and of a struct, generic or inside a partial class, is reported; so is
     // the class around an extension block (a block cannot be partial); the partial forms are not
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task EnclosingTypesMustBePartial_MembersAndStructShapes_ReportsGSH0036AtIdentifierSpan()
+    public async Task EnclosingTypesMustBePartial_MembersAndStructShapes_ReportsCURI0036AtIdentifierSpan()
     {
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/EnclosingTypeMustBePartial_Members_SadPath.cs", s_analyzer)
             .GetDiagnosticsAsync();
 
         var actual = diagnostics
-            .Where(d => d.Id == GSharpDiagnostics.KernelClassMustBePartial.Id)
+            .Where(d => d.Id == CuriusDiagnostics.KernelClassMustBePartial.Id)
             .OrderBy(d => d.Location.GetLineSpan().StartLinePosition.Line)
             .Select(d =>
             {
@@ -106,7 +106,7 @@ public class GpuKernelAnalyzerTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task EnclosingTypesMustBePartial_NonPartialOuterTypes_ReportsGSH0036AtIdentifierSpan()
+    public async Task EnclosingTypesMustBePartial_NonPartialOuterTypes_ReportsCURI0036AtIdentifierSpan()
     {
         const string ExpectedMessageFormat =
             "The type '{0}' that contains or encloses GPU code must be declared partial to support source generation of contexts and launch methods.";
@@ -114,7 +114,7 @@ public class GpuKernelAnalyzerTests
         var diagnostics = await GeneratorTestRunner.TestAnalyzer("Analyzers/EnclosingTypeMustBePartial_SadPath.cs", s_analyzer)
                                                  .GetDiagnosticsAsync();
         var actual = diagnostics
-            .Where(d => d.Id == GSharpDiagnostics.KernelClassMustBePartial.Id)
+            .Where(d => d.Id == CuriusDiagnostics.KernelClassMustBePartial.Id)
             .OrderBy(d => d.Location.GetLineSpan().StartLinePosition.Line)
             .Select(d =>
             {
@@ -168,7 +168,7 @@ public class GpuKernelAnalyzerTests
 
         Assert.Equal(
             [
-                (GSharpDiagnostics.StringNotSupported.Id, 159, 9, 159, 12)
+                (CuriusDiagnostics.StringNotSupported.Id, 159, 9, 159, 12)
             ],
             actual);
     }
@@ -181,8 +181,8 @@ public class GpuKernelAnalyzerTests
             .Select(static d => d.Id)
             .ToHashSet(StringComparer.Ordinal);
 
-        Assert.NotEmpty(GSharpDiagnostics.Reported);
-        foreach (var descriptor in GSharpDiagnostics.Reported)
+        Assert.NotEmpty(CuriusDiagnostics.Reported);
+        foreach (var descriptor in CuriusDiagnostics.Reported)
         {
             Assert.Contains(descriptor.Id, supportedIds);
         }

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Splitting;
 
-namespace Kassyi.GSharp.Compiler.Ir.Reconverging;
+namespace Kassyi.Curius.Compiler.Ir.Reconverging;
 
 /// <summary>A split-lowered body with condition uniformity decided and reconvergence regions inserted.</summary>
 /// <param name="body">The body with uniformity classified and reconvergence regions inserted.</param>

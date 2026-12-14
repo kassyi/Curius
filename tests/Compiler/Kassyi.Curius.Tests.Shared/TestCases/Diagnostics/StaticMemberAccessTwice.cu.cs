@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// #461: each static field reference is one GSH0065
+// #461: each static field reference is one CURI0065
 public static partial class StaticMemberAccessTwiceKernels
 {
     private static int s_counter = 3;

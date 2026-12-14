@@ -1,8 +1,8 @@
 using BenchmarkDotNet.Order;
-using Henicos.Benchmarks.ComputeBenchmarks;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Benchmarks.ComputeBenchmarks;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Henicos.Benchmarks;
+namespace Kassyi.Curius.Benchmarks;
 
 /// <summary>
 /// Runs an <see cref="IComputeBenchmark"/> under BenchmarkDotNet. Each GPU run is wrapped in CUDA events and the
@@ -29,7 +29,7 @@ public abstract class ComputeBenchmarkAdapter
     public void Cpu() => _benchmark.RunReferenceCpu();
 
     [Benchmark]
-    public void GSharpGpu() => RunTimed(_benchmark.RunGSharp);
+    public void CuriusGpu() => RunTimed(_benchmark.RunCurius);
 
     [Benchmark]
     public void NativeCuda() => RunTimed(_benchmark.RunNativeCuda);

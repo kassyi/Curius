@@ -1,7 +1,7 @@
 using System;
-using static Kassyi.GSharp.Tests.Shared.Syntax.SpanSortTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Syntax.SpanSortTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// <c>MemoryExtensions.Sort</c> with custom comparers and comparisons in device code (#625).
@@ -23,7 +23,7 @@ public partial class SpanSortCustomOrderTests : SpanKernelPathTestBase
 
         Run(managed, () => SpanSortKernels.LaunchSortComparerKernel(data, 7, gridDimX: GridDimX, blockDimX: BlockDimX));
 
-        // mutant: MemoryExtensionsTranspilerRule writes __gsharp_sort without the comparer (the #625 bug)
+        // mutant: MemoryExtensionsTranspilerRule writes __curius_sort without the comparer (the #625 bug)
         var expected = (int[])input.Clone();
         MemoryExtensions.Sort(expected.AsSpan(), comparer);
         AssertSameOrder(expected, data, comparer.Compare, $"comparer length {length}");
@@ -139,7 +139,7 @@ public partial class SpanSortCustomOrderTests : SpanKernelPathTestBase
         var data = (SortRecord[])input.Clone();
         Run(managed, () => SpanSortKernels.LaunchSortComparableKernel(data, gridDimX: GridDimX, blockDimX: BlockDimX));
 
-        // mutant: Sort.hpp __gsharp_sort_down_heap `compare(keys[child - 1], keys[child]) < 0` -> `<= 0`
+        // mutant: Sort.hpp __curius_sort_down_heap `compare(keys[child - 1], keys[child]) < 0` -> `<= 0`
         // (equal keys move)
         var expected = (SortRecord[])input.Clone();
         MemoryExtensions.Sort(expected.AsSpan());

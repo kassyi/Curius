@@ -1,9 +1,9 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// <see cref="LaunchLimits"/>: the limits of every GPU (#799), the block count of a launch counted without wrapping
@@ -68,7 +68,7 @@ public class LaunchLimitsTests
             LaunchLimits.CheckLaunch(gridX, gridY, gridZ, blockX, blockY, blockZ, Kernel));
 
         Assert.Equal(paramName, exception.ParamName);
-        Assert.StartsWith("G#: ", exception.Message);
+        Assert.StartsWith("Curius: ", exception.Message);
         Assert.Contains(Kernel, exception.Message);
     }
 
@@ -112,7 +112,7 @@ public class LaunchLimitsTests
             LaunchLimits.GetManagedContextCount(blocks, blockX, blockY, blockZ, Kernel));
 
         Assert.Contains("managed CPU path", exception.Message);
-        Assert.Contains("https://github.com/kassyi/GSharp/issues/1443", exception.Message);
+        Assert.Contains("https://github.com/kassyi/Curius/issues/1443", exception.Message);
         Assert.Contains(Kernel, exception.Message);
     }
 
@@ -147,8 +147,8 @@ public class LaunchLimitsTests
 
         Assert.Equal("sharedMemBytes", exception.ParamName);
         Assert.StartsWith(
-            "G#: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared " +
-            "memory per block of the target GPU sm_86 (GSharpTargetArchitectures); the GPU rejects the launch with " +
+            "Curius: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared " +
+            "memory per block of the target GPU sm_86 (CuriusTargetArchitectures); the GPU rejects the launch with " +
             "CUDA_ERROR_INVALID_VALUE (Kernels.TestKernel).",
             exception.Message);
     }

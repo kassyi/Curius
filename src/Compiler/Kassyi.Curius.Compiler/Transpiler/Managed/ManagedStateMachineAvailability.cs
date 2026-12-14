@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Instantiation;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Whether the managed state machine of a suspending device function can be emitted as valid C# into the partial type
@@ -11,21 +11,21 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// <para>
 /// [WHY] An assembly that exports its device code emits the state machines whatever its dialect, so a library that
 /// built on main (CUDA, without kernels) must not stop building for them. A state machine is left out, and its record
-/// says so (<c>DeviceExportRecord.ManagedStateMachine</c>, GSH0089 for a consumer on the C++ dialect), when it could not
+/// says so (<c>DeviceExportRecord.ManagedStateMachine</c>, CURI0089 for a consumer on the C++ dialect), when it could not
 /// compile: a containing type that is not partial, a file-local type that its body names, that its frame would hold
 /// or that contains it (<see cref="FileLocalNames"/>), a suspending callee that has no state machine, an instance
 /// device function (<c>!method.IsStatic</c>, which would otherwise emit a <c>static</c> state machine), or a generic
-/// function that uses its type parameters, whose declaration is not transpiled (GSH0123).
+/// function that uses its type parameters, whose declaration is not transpiled (CURI0123).
 /// </para>
 /// <para>
 /// The frame is as visible as the function (public or internal), narrowed to what the types it holds allow
 /// (<see cref="GeneratedMemberAccessibility"/>): a frame that holds a private nested type of the function's class is a
 /// private class nested in that class, which only that class and the types nested in it can name. Such a function also
-/// gets entries as visible as the function (<c>__gsharp_number_frame_</c>, <c>__gsharp_enter_</c>), which create,
+/// gets entries as visible as the function (<c>__curius_number_frame_</c>, <c>__curius_enter_</c>), which create,
 /// number and run the frame held as an <see cref="object"/>, so a caller of any class that C# lets call the function
 /// can run it. The context of a kernel and
 /// the frame of a device function ask <see cref="GetCallForm"/> how they hold a callee's frame; a kernel whose callee
-/// has no frame at all (a file-local type, GSH0119) throws on the managed path, and a device function whose callee
+/// has no frame at all (a file-local type, CURI0119) throws on the managed path, and a device function whose callee
 /// has none has no state machine.
 /// </para>
 /// </remarks>
@@ -175,7 +175,7 @@ internal static class ManagedStateMachineAvailability
             return known;
         }
 
-        // A cycle is not a device function G# emits (recursion is GSH0003); its result is the first function's
+        // A cycle is not a device function Curius emits (recursion is CURI0003); its result is the first function's
         if (!visiting.Add(method))
         {
             return Accessibility.Public;
@@ -368,7 +368,7 @@ internal static class ManagedStateMachineAvailability
     /// </summary>
     internal static bool AreContainingTypesPartial(IMethodSymbol method)
     {
-        // The block of an extension member cannot be partial: the members that G# adds go into the class around it
+        // The block of an extension member cannot be partial: the members that Curius adds go into the class around it
         for (var type = ExtensionBlocks.GetHostType(method); type != null; type = type.ContainingType)
         {
             if (!type.DeclaringSyntaxReferences

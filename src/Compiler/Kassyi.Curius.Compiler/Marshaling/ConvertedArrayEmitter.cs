@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Emits the element-by-element conversion of an array-like parameter whose element lays out differently on the device,
@@ -12,7 +12,7 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// </remarks>
 internal static class ConvertedArrayEmitter
 {
-    // for (int __gsharp_index_<ord> = 0; __gsharp_index_<ord> < __gsharp_native_<ord>.Length; __gsharp_index_<ord>++)
+    // for (int __curius_index_<ord> = 0; __curius_index_<ord> < __curius_native_<ord>.Length; __curius_index_<ord>++)
     private static void WriteElementLoopHeader(SourceWriter writer, in KernelParameterShape shape)
     {
         var index = KernelHostNames.GetLocal(LauncherLocal.ElementIndex, shape);
@@ -20,10 +20,10 @@ internal static class ConvertedArrayEmitter
         writer.AppendLine($"for (int {index} = 0; {index} < {native}.Length; {index}++)");
     }
 
-    // Span<<element shadow>> __gsharp_native_<ord> = MemoryMarshal.Cast<byte, <element shadow>>(
-    //     __gsharp_shadow_<ord>.AsSpan(0, __gsharp_size_<ord>));
-    // Span<<element>> __gsharp_host_<ord> = <argument span>;                     (ReadOnlySpan for a read-only container)
-    // __gsharp_native_<ord> spans the rented bytes in the device layout; __gsharp_host_<ord> spans the argument
+    // Span<<element shadow>> __curius_native_<ord> = MemoryMarshal.Cast<byte, <element shadow>>(
+    //     __curius_shadow_<ord>.AsSpan(0, __curius_size_<ord>));
+    // Span<<element>> __curius_host_<ord> = <argument span>;                     (ReadOnlySpan for a read-only container)
+    // __curius_native_<ord> spans the rented bytes in the device layout; __curius_host_<ord> spans the argument
     internal static void WriteShadowAndHostSpans(SourceWriter writer, in KernelParameterShape shape,
         in ParameterTransfer transfer)
     {
@@ -40,7 +40,7 @@ internal static class ConvertedArrayEmitter
         writer.AppendLine($"{span}<{element}> {host} = {shape.SpanExpression};");
     }
 
-    // for (...) { Marshal_<E>(ref __gsharp_host_<ord>[__gsharp_index_<ord>], ref __gsharp_native_<ord>[__gsharp_index_<ord>], false, <allocations>,
+    // for (...) { Marshal_<E>(ref __curius_host_<ord>[__curius_index_<ord>], ref __curius_native_<ord>[__curius_index_<ord>], false, <allocations>,
     // hStream); }, through the spans of WriteShadowAndHostSpans. <allocations> records what Marshal_ allocates: the CUDA
     // launcher's DeviceArrayRegions, or the CPU launcher's list of GCHandles of the parameter.
     internal static void WriteElementMarshalLoop(SourceWriter writer, in KernelParameterShape shape,
@@ -67,7 +67,7 @@ internal static class ConvertedArrayEmitter
         }
     }
 
-    // for (...) { Unmarshal_<E>(ref __gsharp_host_<ord>[__gsharp_index_<ord>], ref __gsharp_native_<ord>[__gsharp_index_<ord>], hStream); },
+    // for (...) { Unmarshal_<E>(ref __curius_host_<ord>[__curius_index_<ord>], ref __curius_native_<ord>[__curius_index_<ord>], hStream); },
     // through the spans of WriteShadowAndHostSpans
     internal static void WriteElementUnmarshalLoop(SourceWriter writer, in KernelParameterShape shape,
         in ParameterTransfer transfer)

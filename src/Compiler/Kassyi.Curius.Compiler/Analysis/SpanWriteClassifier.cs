@@ -1,14 +1,14 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Transpiler;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Classifies <c>Span&lt;T&gt;</c>, <c>ReadOnlySpan&lt;T&gt;</c>, <c>MemoryExtensions</c>, and <c>System.Array</c>
 /// methods and properties by their Roslyn symbols (#731). Any member of those four types outside the allowlist is
-/// classified as <c>Unsupported</c> so the transpiler and analyzer report <c>GSH0003</c> rather than emitting an
+/// classified as <c>Unsupported</c> so the transpiler and analyzer report <c>CURI0003</c> rather than emitting an
 /// uncompilable C++ member call.
 /// </summary>
 internal static class SpanWriteClassifier
@@ -60,7 +60,7 @@ internal static class SpanWriteClassifier
         }
 
         // [WHY] ImmutableArray<T> is an array view in device code, like an array; its AsSpan() is the view itself.
-        // Its other members have no device form and are reported as calls the dialect does not implement (GSH0109)
+        // Its other members have no device form and are reported as calls the dialect does not implement (CURI0109)
         if (IsImmutableArray(owner))
         {
             return original is { Name: "AsSpan", IsStatic: false, Parameters.Length: 0 }
@@ -277,7 +277,7 @@ internal static class SpanWriteClassifier
         $"Property '{symbol.ContainingType.Name}.{symbol.Name}'";
 
     /// <summary>
-    /// Reports GSH0003 and emits an unsupported placeholder if <paramref name="node"/> refers to a span or array method
+    /// Reports CURI0003 and emits an unsupported placeholder if <paramref name="node"/> refers to a span or array method
     /// without invoking it (#731, #1118).
     /// </summary>
     public static bool TryFailUninvoked(SyntaxNode node, ref TranspileContext context)
@@ -287,7 +287,7 @@ internal static class SpanWriteClassifier
             ClassifyMethod(uninvokedMethod) != SpanMemberKind.None)
         {
             context.Reporter.Fail(
-                GSharpDiagnostics.UnsupportedSyntax,
+                CuriusDiagnostics.UnsupportedSyntax,
                 node,
                 FormatUnsupportedMethod(uninvokedMethod));
             context.Visitor.AppendUnsupportedPlaceholder(node);

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Decides which parameters a module (kernel) launcher can pass, for <c>[CudaImport]</c> methods and YAML

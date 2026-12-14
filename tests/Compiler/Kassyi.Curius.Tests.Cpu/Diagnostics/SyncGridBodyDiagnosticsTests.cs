@@ -1,11 +1,11 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// The constructs of a <c>Gpu.SyncGrid(body)</c> that the lowering of a <c>return</c> in the body cannot keep (#626): a
 /// declaration after the return that cannot be split into a declaration and an assignment, and a <c>goto</c> that leaves
-/// its statement of the body. The analyzer reports them as GSH0003 at the statement.
+/// its statement of the body. The analyzer reports them as CURI0003 at the statement.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class SyncGridBodyDiagnosticsTests
@@ -16,7 +16,7 @@ public class SyncGridBodyDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task UnsplittableDeclarationAfterReturn_StatementOrder_ReportsGsh0003AtStatement(string dialect)
+    public async Task UnsplittableDeclarationAfterReturn_StatementOrder_ReportsCuri0003AtStatement(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/SyncGridBodySadPath.cs", dialect);
 
@@ -28,7 +28,7 @@ public class SyncGridBodyDiagnosticsTests
                 (Analyzer, 50, 13, 50, 42),
                 (Analyzer, 51, 13, 51, 40)
             ],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "after a return in a Gpu.SyncGrid body"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "after a return in a Gpu.SyncGrid body"));
     }
 
     // goto end leaves its statement; goto next stays in the for statement
@@ -36,12 +36,12 @@ public class SyncGridBodyDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task GotoAcrossTheGaps_ControlFlowJump_ReportsGsh0003AtGoto(string dialect)
+    public async Task GotoAcrossTheGaps_ControlFlowJump_ReportsCuri0003AtGoto(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/SyncGridBodySadPath.cs", dialect);
 
         Assert.Equal(
             [(Analyzer, 64, 27, 64, 36)],
-            diagnostics.Ranges(GSharpDiagnostics.UnsupportedSyntax.Id, "goto out of a statement of a Gpu.SyncGrid body"));
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "goto out of a statement of a Gpu.SyncGrid body"));
     }
 }

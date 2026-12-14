@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
 
-namespace Kassyi.GSharp.Compiler.Ir.Decisions.Invariants;
+namespace Kassyi.Curius.Compiler.Ir.Decisions.Invariants;
 
 /// <summary>Checks I30 field invariants for the getter, receiver copy and setter decisions (#1561).</summary>
 internal static class IrAccessorDecisionInvariants

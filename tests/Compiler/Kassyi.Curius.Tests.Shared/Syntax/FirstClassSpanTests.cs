@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// C# 14 first-class spans convert an array receiver to <see cref="ReadOnlySpan{T}"/> for an extension method call.

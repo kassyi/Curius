@@ -4,11 +4,11 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using Kassyi.GSharp.Compiler.Tasks.Helpers;
+using Kassyi.Curius.Compiler.Tasks.Helpers;
 using Microsoft.Build.Framework;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Tasks;
+namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 public class ProcessRunnerTests
 {
@@ -170,7 +170,7 @@ public class ProcessRunnerTests
     {
         // Not an exit code of a wrapper, and no fallback to /bin/sh for a script without #!.
         Skip.If(OperatingSystem.IsWindows(), "Execute permissions and #! lines are Unix only.");
-        var directory = Directory.CreateTempSubdirectory("gsharp-process-runner-");
+        var directory = Directory.CreateTempSubdirectory("curius-process-runner-");
         try
         {
             var program = Path.Combine(directory.FullName, "program");
@@ -256,7 +256,7 @@ public class ProcessRunnerTests
         var runner = new ProcessRunner();
 
         // An actual executable process is required to test the post-start kill callback across OSes.
-        var startInfo = Kassyi.GSharp.Tests.Shared.Helpers.ShellCommand.Sleep(10);
+        var startInfo = Kassyi.Curius.Tests.Shared.Helpers.ShellCommand.Sleep(10);
         using var cts = new CancellationTokenSource();
 
         var task = runner.RunAsync(startInfo, cts.Token);

@@ -1,11 +1,11 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 public partial class PointerLaunchDifferentialTests
 {
@@ -41,7 +41,7 @@ public partial class PointerLaunchDifferentialTests
     [Scenario(TestScenario.SadPath)]
     public void LaunchPtr_NoDataWithLength_RejectsProxy()
     {
-        var noData = new GSharpArrayProxy { Length = 3 };
+        var noData = new CuriusArrayProxy { Length = 3 };
 
         var error = Assert.Throws<ArgumentException>(() =>
             PointerLaunchDifferentialKernels.LaunchTwoLengthsKernelPtr(Proxy(4), noData, Proxy(2)));
@@ -63,7 +63,7 @@ public partial class PointerLaunchDifferentialTests
         a.CopyToDevice(new int[LongLength]);
 
         PointerLaunchDifferentialKernels.LaunchTwoLengthsKernelPtr(
-            a, new GSharpArrayProxy(GSharpArrayProxy.EmptyArrayData, 0), lengths.ToProxy(), blockDimX: 32);
+            a, new CuriusArrayProxy(CuriusArrayProxy.EmptyArrayData, 0), lengths.ToProxy(), blockDimX: 32);
         GpuKernelLoader.SynchronizeDevice();
 
         int[] result = new int[2];
@@ -128,5 +128,5 @@ public partial class PointerLaunchDifferentialTests
     }
 
     // A proxy with a fake address for the checks, which reject it before anything reads the memory
-    private static GSharpArrayProxy Proxy(int length) => new(new IntPtr(0x1000), length);
+    private static CuriusArrayProxy Proxy(int length) => new(new IntPtr(0x1000), length);
 }

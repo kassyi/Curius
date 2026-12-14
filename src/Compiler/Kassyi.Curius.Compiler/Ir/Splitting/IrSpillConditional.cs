@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Splitting;
+namespace Kassyi.Curius.Compiler.Ir.Splitting;
 
 /// <summary>
 /// The <c>?:</c>, <c>&amp;&amp;</c>, <c>||</c> or <c>??</c> <see cref="IrSpillStep.Node"/>, whose conditionally

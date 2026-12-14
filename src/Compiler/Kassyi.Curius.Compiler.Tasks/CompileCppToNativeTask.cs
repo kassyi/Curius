@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Kassyi.GSharp.Compiler.Tasks;
+namespace Kassyi.Curius.Compiler.Tasks;
 
 /// <summary>
 /// MSBuild task that compiles C++ host shadow translation units into object files in parallel and links each
@@ -25,16 +25,16 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
     /// Gets or sets the native sanitizers to enable when compiling host C++ kernels (e.g., <c>address;undefined</c>,
     /// <c>address</c>, or <c>undefined</c>). Empty leaves sanitizers disabled.
     /// </summary>
-    public string GSharpNativeSanitizers { get; set; } = string.Empty;
+    public string CuriusNativeSanitizers { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets the native barrier model (<c>StateMachine</c> or <c>Stack</c>); <c>Stack</c> enables
     /// stack-clash probing on GCC/Clang.
     /// </summary>
-    public string GSharpNativeBarrierModel { get; set; } = string.Empty;
+    public string CuriusNativeBarrierModel { get; set; } = string.Empty;
 
     /// <summary>Gets or sets a value indicating whether to compile for multiple architectures (x64, arm64).</summary>
-    public bool GSharpMultiTarget
+    public bool CuriusMultiTarget
     {
         get; set;
     }
@@ -67,10 +67,10 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
     {
         _architectures = GetTargetArchitectures();
 
-        if (!NativeSanitizerParser.TryParse(GSharpNativeSanitizers, out _sanitizers, out var invalidToken))
+        if (!NativeSanitizerParser.TryParse(CuriusNativeSanitizers, out _sanitizers, out var invalidToken))
         {
             Log.LogError(
-                $"Unknown GSharpNativeSanitizers value '{invalidToken}' in '{GSharpNativeSanitizers}'. " +
+                $"Unknown CuriusNativeSanitizers value '{invalidToken}' in '{CuriusNativeSanitizers}'. " +
                 "Supported values are 'address' and 'undefined' (separated by ';' or ','), or empty to disable " +
                 "sanitizers.");
             return false;
@@ -81,7 +81,7 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
             Log.LogWarning(MsvcToolchain.UndefinedSanitizerUnsupportedWarning);
         }
 
-        var trimmedModel = (GSharpNativeBarrierModel ?? string.Empty).AsSpan().Trim();
+        var trimmedModel = (CuriusNativeBarrierModel ?? string.Empty).AsSpan().Trim();
         if (trimmedModel.IsEmpty ||
             trimmedModel.Equals("StateMachine".AsSpan(), StringComparison.OrdinalIgnoreCase))
         {
@@ -94,7 +94,7 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
         else
         {
             Log.LogError(
-                $"GSharpNativeBarrierModel value '{GSharpNativeBarrierModel}' is invalid. " +
+                $"CuriusNativeBarrierModel value '{CuriusNativeBarrierModel}' is invalid. " +
                 "Supported values are 'StateMachine' and 'Stack'.");
             return false;
         }
@@ -357,7 +357,7 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
     private static TaskItem CreateDllOutputItem(string outputDllPath)
     {
         var item = new TaskItem(outputDllPath);
-        item.SetMetadata("LogicalName", $"Kassyi.GSharp.Kernels.{Path.GetFileName(outputDllPath)}");
+        item.SetMetadata("LogicalName", $"Kassyi.Curius.Kernels.{Path.GetFileName(outputDllPath)}");
         return item;
     }
 
@@ -365,5 +365,5 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
     internal static string HostArchitecture =>
         RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
 
-    private string[] GetTargetArchitectures() => GSharpMultiTarget ? ["x64", "arm64"] : [HostArchitecture];
+    private string[] GetTargetArchitectures() => CuriusMultiTarget ? ["x64", "arm64"] : [HostArchitecture];
 }

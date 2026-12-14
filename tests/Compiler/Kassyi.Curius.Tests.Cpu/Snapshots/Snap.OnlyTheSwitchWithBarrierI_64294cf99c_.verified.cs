@@ -10,17 +10,17 @@
     }
 
     {
-        var __gsharp_switch_temp_0 = flag;
-        if (__gsharp_switch_temp_0 == 1)
-            goto __gsharp_SwitchSection_0_0;
-        goto __gsharp_SwitchEnd_0;
+        var __curius_switch_temp_0 = flag;
+        if (__curius_switch_temp_0 == 1)
+            goto __curius_SwitchSection_0_0;
+        goto __curius_SwitchEnd_0;
     }
 
-    __gsharp_SwitchSection_0_0:
+    __curius_SwitchSection_0_0:
         ;
     Gpu.SyncThreads();
-    goto __gsharp_SwitchEnd_0;
-    __gsharp_SwitchEnd_0:
+    goto __curius_SwitchEnd_0;
+    __curius_SwitchEnd_0:
         ;
 }
 }

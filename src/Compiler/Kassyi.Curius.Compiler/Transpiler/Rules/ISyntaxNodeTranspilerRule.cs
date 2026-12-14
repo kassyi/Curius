@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules;
 
 /// <summary>
 /// Defines a non-generic strategy for transpiling a Roslyn <see cref="SyntaxNode"/> into target dialect code.

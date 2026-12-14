@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Seekable disk-backed <see cref="IPietrzakLeafStore"/> keeping host RAM usage <c>O(ResidueWords)</c> during multi-day

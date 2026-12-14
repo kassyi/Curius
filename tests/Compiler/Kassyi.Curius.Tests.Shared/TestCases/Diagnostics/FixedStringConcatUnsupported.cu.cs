@@ -1,9 +1,9 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // The string of fixed (char* p = text) is the view that the device holds: a concatenation is a string that the device
-// cannot make, which is GSH0002 at the expression
+// cannot make, which is CURI0002 at the expression
 [SkipSnapshotConsistency("Diagnostics case")]
 public static unsafe partial class FixedStringConcatKernels
 {

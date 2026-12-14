@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Properties of deep vector expressions, built in a loop, against a BigInteger oracle computed from the host inputs:
 // - evaluating, measuring (Capacity, Length, Count) and disposing such an expression does not take stack space per
@@ -18,7 +18,7 @@ public sealed class VectorDeepChainTests
     private const int SmallStack = 256 * 1024;
 
     // e = e + s_k or e - s_k: every level is a scalar node over the level below
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Expressions/VectorWalk.cs EvaluateDirect -> recursion at
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/VectorWalk.cs EvaluateDirect -> recursion at
     // every level (`!level.Recurses` -> `false`; the test host ends with a stack overflow)
     [Theory]
     [InlineData(8)]

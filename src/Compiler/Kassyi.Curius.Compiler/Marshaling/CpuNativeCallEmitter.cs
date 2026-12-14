@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Emits the call of the CPU native launcher export, which both CPU launchers make: the delegate of
@@ -7,12 +7,12 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// </summary>
 internal static class CpuNativeCallEmitter
 {
-    private const string FunctionHandle = GSharpInternalNames.Launcher.FunctionHandle;
+    private const string FunctionHandle = CuriusInternalNames.Launcher.FunctionHandle;
     private const string ModulePath = CpuHostLaunchEmitter.ModulePathExpression;
-    private const string GridBlockCount = GSharpInternalNames.Launcher.GridBlockCount;
+    private const string GridBlockCount = CuriusInternalNames.Launcher.GridBlockCount;
 
-    // __gsharp_hfunc(<launch dimensions>, __gsharp_launch_block_count, <arguments>[, p___gsharp_auto_result]);
-    // CpuKernelLoader.ThrowIfNativeError(__gsharp_module.NativeLibraryPath);
+    // __curius_hfunc(<launch dimensions>, __curius_launch_block_count, <arguments>[, p___curius_auto_result]);
+    // CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
     // The call of the delegate of Launch{Kernel} and of the function pointer of Launch{Kernel}Ptr
     internal static void WriteCall(SourceWriter writer, in KernelHostModel kernel,
         in CpuNativeArgumentPlan arguments)
@@ -95,10 +95,10 @@ internal static class CpuNativeCallEmitter
         }
     }
 
-    // Nullable<GSharpArrayProxy> __gsharp_nullable_<ord> = <name>.HasValue ? <proxy> : null;   (Memory<T>? and the like)
+    // Nullable<CuriusArrayProxy> __curius_nullable_<ord> = <name>.HasValue ? <proxy> : null;   (Memory<T>? and the like)
     // <proxy> is the pinned array's proxy of Launch{Kernel}, or with <copyCallerProxy> the copy of <name>.Value of
     // Launch{Kernel}Ptr
-    // [WHY] The native launcher takes System_Nullable<GSharpArray<T>> by address; HasValue is the C# value's own, so a
+    // [WHY] The native launcher takes System_Nullable<CuriusArray<T>> by address; HasValue is the C# value's own, so a
     // default Memory<T> passes as a null array that has a value
     internal static void WriteNullableProxies(SourceWriter writer, in KernelHostModel kernel,
         in CpuNativeArgumentPlan arguments, bool copyCallerProxy)
@@ -128,17 +128,17 @@ internal static class CpuNativeCallEmitter
         }
     }
 
-    // new GSharpArrayProxy { Data = <proxy>.Data, Length = <proxy>.Length }
+    // new CuriusArrayProxy { Data = <proxy>.Data, Length = <proxy>.Length }
     // [WHY] The reserved Flags of the caller's proxy stay behind: every launcher passes them as 0
     internal static void WriteProxyCopy(SourceWriter writer, string proxy) =>
         writer.Append($"new {HostTypeNames.ArrayProxy} {{ Data = {proxy}.Data, Length = {proxy}.Length }}");
 
     // An argument passed as it is:
-    // new GSharpArrayProxy { Data = (IntPtr)__gsharp_p_<ord>, Length = <length> }
+    // new CuriusArrayProxy { Data = (IntPtr)__curius_p_<ord>, Length = <length> }
     // A converted array:
-    // new GSharpArrayProxy { Data = <null test> ? IntPtr.Zero : (IntPtr)__gsharp_p_<ord>, Length = <length> }
+    // new CuriusArrayProxy { Data = <null test> ? IntPtr.Zero : (IntPtr)__curius_p_<ord>, Length = <length> }
     // [WHY] The shadow of a null array is an empty rented array, whose pinned address is not null
-    // A converted member of a group: ... : <member> ? <buffer address> : (IntPtr)__gsharp_p_<ord> ...
+    // A converted member of a group: ... : <member> ? <buffer address> : (IntPtr)__curius_p_<ord> ...
     internal static void WriteArrayProxy(SourceWriter writer, in KernelParameterShape shape,
         (string Member, string Pointer)? group)
     {

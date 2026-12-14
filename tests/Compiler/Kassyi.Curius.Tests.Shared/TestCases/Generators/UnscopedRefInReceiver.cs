@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Generators;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Generators;
 
 public struct UnscopedRefPair
 {

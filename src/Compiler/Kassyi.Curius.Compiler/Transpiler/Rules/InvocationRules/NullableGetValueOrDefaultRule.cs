@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 
 /// <summary>
 /// Writes <c>Nullable&lt;T&gt;.GetValueOrDefault()</c> and <c>GetValueOrDefault(T)</c>, which the
@@ -9,8 +9,8 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
 /// C# evaluates the receiver (a variable is passed by reference), then the argument, and the method reads the fields
 /// last. The receiver is written twice and the argument only when there is no value, so this short form is used only
 /// when evaluating them writes nothing and cannot fail; otherwise both are evaluated into temporaries in that order:
-/// <c>([&amp;]() { auto&amp;&amp; __gsharp_seq_0 = &lt;opt&gt;; int __gsharp_seq_1 = &lt;fallback&gt;;
-/// return __gsharp_seq_0.HasValue?__gsharp_seq_0.Value:__gsharp_seq_1; }())</c>.
+/// <c>([&amp;]() { auto&amp;&amp; __curius_seq_0 = &lt;opt&gt;; int __curius_seq_1 = &lt;fallback&gt;;
+/// return __curius_seq_0.HasValue?__curius_seq_0.Value:__curius_seq_1; }())</c>.
 /// </remarks>
 internal sealed class NullableGetValueOrDefaultRule : IInvocationTranspilerRule
 {

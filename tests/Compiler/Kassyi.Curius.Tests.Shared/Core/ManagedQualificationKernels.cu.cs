@@ -1,9 +1,9 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A namespace that the kernels below reach only through using directives. The managed fallback copies the kernel body
 // into a generated file that has none of them, so every name from here must come out fully qualified there.
-namespace Kassyi.GSharp.Tests.Shared.Core.Qualification
+namespace Kassyi.Curius.Tests.Shared.Core.Qualification
 {
     public struct QualifyPair
     {
@@ -98,15 +98,15 @@ namespace Kassyi.GSharp.Tests.Shared.Core.Qualification
     }
 }
 
-namespace Kassyi.GSharp.Tests.Shared.Core
+namespace Kassyi.Curius.Tests.Shared.Core
 {
     using System.Runtime.CompilerServices;
-    using Kassyi.GSharp.Tests.Shared.Core.Qualification;
-    using static Kassyi.GSharp.Tests.Shared.Core.Qualification.QualifyConstants;
-    using static Kassyi.GSharp.Tests.Shared.Core.Qualification.QualifyMath;
-    using static Kassyi.GSharp.Tests.Shared.Core.Qualification.QualifyMode;
+    using Kassyi.Curius.Tests.Shared.Core.Qualification;
+    using static Kassyi.Curius.Tests.Shared.Core.Qualification.QualifyConstants;
+    using static Kassyi.Curius.Tests.Shared.Core.Qualification.QualifyMath;
+    using static Kassyi.Curius.Tests.Shared.Core.Qualification.QualifyMode;
     using Kassyi.ZeroAlloc.Linq;
-    using Q = Kassyi.GSharp.Tests.Shared.Core.Qualification;
+    using Q = Kassyi.Curius.Tests.Shared.Core.Qualification;
 
     public static partial class ManagedQualificationKernels
     {

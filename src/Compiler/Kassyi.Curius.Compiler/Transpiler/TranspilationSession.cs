@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 internal readonly ref struct TranspilationSession
 {
@@ -37,13 +37,13 @@ internal readonly ref struct TranspilationSession
         if (methodSymbol != null && !GpuCodeConstraints.HasSupportedReturnType(methodSymbol, dialect))
         {
             reportFailure?.Invoke(new TranspileFailure(
-                GSharpDiagnostics.KernelReturnMustBeVoidOrBlittable,
+                CuriusDiagnostics.KernelReturnMustBeVoidOrBlittable,
                 methodSymbol.Locations.Length > 0 ? methodSymbol.Locations[0] : Location.None,
                 [methodSymbol.Name, GpuCodeConstraints.FormatReturnType(methodSymbol)]
             ));
 #pragma warning disable RS0030 // Allowed: Used for error message generation only (not a hot path).
             var error =
-                $"// GSharp Transpilation failed for {methodSymbol.Name}. Return type {methodSymbol.ReturnType.ToDisplayString()} is not supported.";
+                $"// Curius Transpilation failed for {methodSymbol.Name}. Return type {methodSymbol.ReturnType.ToDisplayString()} is not supported.";
 #pragma warning restore RS0030
             return new TranspilationSession(null, methodSymbol, error);
         }

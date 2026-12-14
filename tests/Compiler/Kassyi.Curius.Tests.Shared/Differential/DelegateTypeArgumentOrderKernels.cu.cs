@@ -1,8 +1,8 @@
 #nullable disable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>A struct that a delegate returns.</summary>
 public struct DelegatePair

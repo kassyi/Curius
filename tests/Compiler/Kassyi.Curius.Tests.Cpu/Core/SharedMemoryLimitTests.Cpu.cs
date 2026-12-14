@@ -1,10 +1,10 @@
 #nullable enable
 using System;
 using System.Linq;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 public partial class SharedMemoryLimitTests
 {
@@ -136,6 +136,6 @@ public partial class SharedMemoryLimitTests
         var exception = Assert.Throws<InvalidOperationException>(() =>
             Run(true, () => SharedMemoryHugeStaticKernels.LaunchHugeStaticKernel(output, blockDimX: 1)));
 
-        Assert.Equal("G#: the static shared memory of a declaration could not be allocated", exception.Message);
+        Assert.Equal("Curius: the static shared memory of a declaration could not be allocated", exception.Message);
     }
 }

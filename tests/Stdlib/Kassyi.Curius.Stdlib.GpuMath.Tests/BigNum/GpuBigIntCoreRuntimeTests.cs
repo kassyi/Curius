@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using static Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.GpuBigIntCoreTestHelpers;
+using static Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.GpuBigIntCoreTestHelpers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Collection(TestCollections.GlobalStateSequential)]
@@ -22,7 +22,7 @@ public class GpuBigIntCoreRuntimeTests
         // Stress test the internal pools (e.g. _carryBufferPool, _tempPool) to expose concurrency issues
         // across multiple concurrent threads sharing the same GpuWorkspace instance.
         var exceptions = new ConcurrentBag<Exception>();
-        using var sharedCtx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var sharedCtx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
 
         Parallel.For(0, 100, i =>
         {
@@ -63,7 +63,7 @@ public class GpuBigIntCoreRuntimeTests
     {
         CudaCapability.EnsureGpuAvailable();
         // Expose missing kernel fusion & temporary memory leaks in ExpressionEvaluator.
-        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.GSharpAot);
+        using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
         using var a = new GpuBigUInt(ctx, new uint[] { 100, 0, 0, 0 });
         using var b = new GpuBigUInt(ctx, new uint[] { 200, 0, 0, 0 });
         using var c = new GpuBigUInt(ctx, new uint[] { 300, 0, 0, 0 });
@@ -82,7 +82,7 @@ public class GpuBigIntCoreRuntimeTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
-        var engine = GpuExecutionEngine.GSharpAot;
+        var engine = GpuExecutionEngine.CuriusAot;
         using var context = new GpuWorkspace(1024, engine);
 
         const int OperandWords = 256;

@@ -1,9 +1,9 @@
 // ReSharper disable All
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 public delegate int IrNullByRefFn(ref int total, out int doubled, in int step);
 

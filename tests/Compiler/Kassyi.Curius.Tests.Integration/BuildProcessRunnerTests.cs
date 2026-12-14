@@ -2,7 +2,7 @@
 using System.Diagnostics;
 using FluentAssertions;
 
-namespace Kassyi.GSharp.Tests.Integration;
+namespace Kassyi.Curius.Tests.Integration;
 
 [Category(TestCategory.Compiler)]
 public sealed class BuildProcessRunnerTests : IDisposable
@@ -133,7 +133,7 @@ public sealed class BuildProcessRunnerTests : IDisposable
         // Spawn the sleeping grandchild through an intermediate node process that exits right away, so that
         // process.Kill(entireProcessTree: true) on the outer child cannot walk the dead intermediate process to reach
         // the grandchild, while the grandchild still inherits the redirected stdout and stderr file descriptors (1, 2).
-        var pidFile = Path.Combine(Path.GetTempPath(), $"gsharp-grandchild-{Guid.NewGuid():N}.pid");
+        var pidFile = Path.Combine(Path.GetTempPath(), $"curius-grandchild-{Guid.NewGuid():N}.pid");
         var innerScript =
             "const { spawn } = require('child_process');" +
             "const fs = require('fs');" +

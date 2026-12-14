@@ -1,90 +1,90 @@
 # Identifiers the compiler emits into generated host and device code. Each top-level key becomes a nested class of
-# GSharpInternalNames. A name is either `Name: value` or `Name: { Value: value, Prelude: File.hpp }`; Prelude names the
+# CuriusInternalNames. A name is either `Name: value` or `Name: { Value: value, Prelude: File.hpp }`; Prelude names the
 # file that declares the identifier, relative to Resources/Prelude (`../Prelude.cu` is the CUDA prelude), which the build
-# and PreludeInternalNamesTests check. A name may also carry `Managed: File.cs`, a Kassyi.GSharp.Core source that
+# and PreludeInternalNamesTests check. A name may also carry `Managed: File.cs`, a Kassyi.Curius.Core source that
 # declares the same identifier for managed (C#) kernels; the build checks that too.
 # A name ending in Prefix is followed by a counter or another name, and its value ends in `_`.
-# Only names that something outside one emitter also spells belong here; see the remarks on GSharpInternalNames.
+# Only names that something outside one emitter also spells belong here; see the remarks on CuriusInternalNames.
 
 Kernel:
   Summary: Names that belong to one kernel, followed by the body of its entry point name (GlobalCppNames.GetKernelDerivedName).
   Names:
-    LaunchExportPrefix: __gsharp_launch_
-    ContextPrefix: __gsharp_context_
-    StateMachinePrefix: __gsharp_statemachine_
-    InByAddressSuffix: __gsharp_in_by_address
+    LaunchExportPrefix: __curius_launch_
+    ContextPrefix: __curius_context_
+    StateMachinePrefix: __curius_statemachine_
+    InByAddressSuffix: __curius_in_by_address
 
 StateMachine:
   Summary: Per-thread state machine context (CPU dialects).
   Names:
-    Context: { Value: __gsharp_ctx, Prelude: WarpAndHints.hpp }
-    State: __gsharp_state
-    YieldedForGridSync: __gsharp_yielded_for_grid_sync
+    Context: { Value: __curius_ctx, Prelude: WarpAndHints.hpp }
+    State: __curius_state
+    YieldedForGridSync: __curius_yielded_for_grid_sync
     # Set when the thread stops at a block barrier (Gpu.SyncThreads); the launcher keeps it waiting there until every
     # thread of the block that has not finished waits too
-    YieldedForBlockBarrier: __gsharp_yielded_for_block_barrier
+    YieldedForBlockBarrier: __curius_yielded_for_block_barrier
     # The incoming value of a by-value parameter that the body writes; the state machine reads the copy in its context
-    CopiedParameterPrefix: __gsharp_in_
-    AllContexts: { Value: __gsharp_all_contexts, Prelude: WarpAndHints.hpp }
+    CopiedParameterPrefix: __curius_in_
+    AllContexts: { Value: __curius_all_contexts, Prelude: WarpAndHints.hpp }
     # The warp collectives of a thread (#1468): the two values it published last, which slot it writes next, the round
     # of the launcher it runs in, and whether it waits for the lanes of a mask
-    WarpRecordType: { Value: __gsharp_warp_record, Prelude: WarpAndHints.hpp }
-    WarpRecords: { Value: __gsharp_warp_records, Prelude: WarpAndHints.hpp }
-    WarpRecordNext: { Value: __gsharp_warp_record_next, Prelude: WarpAndHints.hpp }
-    WarpRound: { Value: __gsharp_warp_round, Prelude: WarpAndHints.hpp }
-    WarpWaiting: { Value: __gsharp_warp_waiting, Prelude: WarpAndHints.hpp }
+    WarpRecordType: { Value: __curius_warp_record, Prelude: WarpAndHints.hpp }
+    WarpRecords: { Value: __curius_warp_records, Prelude: WarpAndHints.hpp }
+    WarpRecordNext: { Value: __curius_warp_record_next, Prelude: WarpAndHints.hpp }
+    WarpRound: { Value: __curius_warp_round, Prelude: WarpAndHints.hpp }
+    WarpWaiting: { Value: __curius_warp_waiting, Prelude: WarpAndHints.hpp }
     # How often a frame reached each warp collective of its body
-    WarpVisits: { Value: __gsharp_warp_visits, Prelude: WarpAndHints.hpp }
+    WarpVisits: { Value: __curius_warp_visits, Prelude: WarpAndHints.hpp }
     # The branches and loops a thread is inside in a kernel that reaches Warp.ActiveMask() (#844), innermost last, and
     # whether it waits where one of them ends for the other lanes that entered it, since which round and where
-    WarpRegions: { Value: __gsharp_warp_regions, Prelude: WarpAndHints.hpp }
-    WarpInstanceType: { Value: __gsharp_warp_instance, Prelude: WarpAndHints.hpp }
-    WarpRegionDepth: { Value: __gsharp_warp_region_depth, Prelude: WarpAndHints.hpp }
-    WarpReconverging: { Value: __gsharp_warp_reconverging, Prelude: WarpAndHints.hpp }
-    WarpReconvergeRound: { Value: __gsharp_warp_reconverge_round, Prelude: WarpAndHints.hpp }
-    WarpReconvergeLocation: { Value: __gsharp_warp_reconverge_location, Prelude: WarpAndHints.hpp }
+    WarpRegions: { Value: __curius_warp_regions, Prelude: WarpAndHints.hpp }
+    WarpInstanceType: { Value: __curius_warp_instance, Prelude: WarpAndHints.hpp }
+    WarpRegionDepth: { Value: __curius_warp_region_depth, Prelude: WarpAndHints.hpp }
+    WarpReconverging: { Value: __curius_warp_reconverging, Prelude: WarpAndHints.hpp }
+    WarpReconvergeRound: { Value: __curius_warp_reconverge_round, Prelude: WarpAndHints.hpp }
+    WarpReconvergeLocation: { Value: __curius_warp_reconverge_location, Prelude: WarpAndHints.hpp }
     # The round in which the waiting lanes of the warp were last decided (kept by its lane 0) and whether this lane goes on
-    WarpDecidedRound: { Value: __gsharp_warp_decided_round, Prelude: WarpAndHints.hpp }
-    WarpMayPass: { Value: __gsharp_warp_may_pass, Prelude: WarpAndHints.hpp }
+    WarpDecidedRound: { Value: __curius_warp_decided_round, Prelude: WarpAndHints.hpp }
+    WarpMayPass: { Value: __curius_warp_may_pass, Prelude: WarpAndHints.hpp }
     # The managed path numbers the frames of a thread to tell the paths through device functions apart (the native
     # path uses the offset of the frame in the kernel context)
-    WarpPath: __gsharp_warp_path
-    NumberWarpPaths: __gsharp_number_warp_paths
+    WarpPath: __curius_warp_path
+    NumberWarpPaths: __curius_number_warp_paths
 
 SuspendingCall:
   Summary: >-
     Device functions that reach a barrier (CPU dialects). Each one is a state machine with its own frame; the kernel
     context is passed down as the root, which owns the values the thread published at warp collectives.
   Names:
-    Root: { Value: __gsharp_root, Prelude: WarpAndHints.hpp }
-    FrameTypePrefix: __gsharp_frame_
-    CallFramePrefix: __gsharp_call_frame_
+    Root: { Value: __curius_root, Prelude: WarpAndHints.hpp }
+    FrameTypePrefix: __curius_frame_
+    CallFramePrefix: __curius_call_frame_
     # The entries of a managed frame that is private to its class (it holds a private nested type), through which a
     # caller of another class creates and numbers the frame it holds as an object, and runs the state machine on it.
     # Followed by the body of the function's name (GlobalCppNames.GetKernelDerivedName).
-    NumberFramePrefix: __gsharp_number_frame_
-    EnterPrefix: __gsharp_enter_
-    Result: __gsharp_result
-    # Marks a call to a device function that may suspend: __gsharp_resume(call, frameIndex[, result]).
-    ResumeCall: __gsharp_resume
+    NumberFramePrefix: __curius_number_frame_
+    EnterPrefix: __curius_enter_
+    Result: __curius_result
+    # Marks a call to a device function that may suspend: __curius_resume(call, frameIndex[, result]).
+    ResumeCall: __curius_resume
 
 ManagedVersion:
   Summary: >-
     The managed C# of operator macros (#711). A device function that expands one, directly or through a device function
-    it calls, gets a managed version in its partial class, which the managed bodies G# emits call instead of it.
+    it calls, gets a managed version in its partial class, which the managed bodies Curius emits call instead of it.
   Names:
     # Followed by the body of the function's name (GlobalCppNames.GetKernelDerivedName).
-    MethodPrefix: __gsharp_managed_
+    MethodPrefix: __curius_managed_
     # The temporaries of one expanded operator macro: the result of an inner operator macro, or an operand evaluated
-    # before it in the C# order (__gsharp_macro_tmp_<n>).
-    MacroTempPrefix: __gsharp_macro_tmp_
+    # before it in the C# order (__curius_macro_tmp_<n>).
+    MacroTempPrefix: __curius_macro_tmp_
     # The nested class that holds the [UnsafeAccessor] stub through which a managed body calls an operator macro target it
     # cannot name (ManagedAccessorSet): followed by the body of the body's function name and a counter
-    # (__gsharp_accessor_<path>_<n>).
-    AccessorPrefix: __gsharp_accessor_
+    # (__curius_accessor_<path>_<n>).
+    AccessorPrefix: __curius_accessor_
     # Binds the receiver of a reduced extension method group to its managed version at the time the delegate is created
-    # (__gsharp_bind(receiver, global::Type.__gsharp_managed_F), #940).
-    Bind: { Value: __gsharp_bind, Managed: ManagedGpuContext.Bind.cs }
+    # (__curius_bind(receiver, global::Type.__curius_managed_F), #940).
+    Bind: { Value: __curius_bind, Managed: ManagedGpuContext.Bind.cs }
 
 StackModel:
   Summary: >-
@@ -92,16 +92,16 @@ StackModel:
     written, which each GPU thread runs on a stack of its own.
   Names:
     # Followed by the body of the function's name (GlobalCppNames.GetKernelDerivedName).
-    MethodPrefix: __gsharp_stackmodel_
+    MethodPrefix: __curius_stackmodel_
     # The nested class that holds the [UnsafeAccessor] stub through which a stack form calls a target it cannot name
     # (ManagedAccessorSet): followed by the body of the function's name and a counter
-    # (__gsharp_stackaccessor_<path>_<n>). A prefix of its own, so that the stubs of a function's stack form and of its
+    # (__curius_stackaccessor_<path>_<n>). A prefix of its own, so that the stubs of a function's stack form and of its
     # managed version never share a name.
-    AccessorPrefix: __gsharp_stackaccessor_
+    AccessorPrefix: __curius_stackaccessor_
     # The block barrier of a stack form: the GPU thread waits in it until the scheduler runs it again. It takes the place of the barrier in the source.
-    BlockBarrier: { Value: __gsharp_stack_block_barrier, Managed: ManagedGpuContext.Stack.cs }
+    BlockBarrier: { Value: __curius_stack_block_barrier, Managed: ManagedGpuContext.Stack.cs }
     # The grid barrier of a stack form: the GPU thread waits in it until every block reaches the end of the phase. It takes the place of the grid sync in the source.
-    GridBarrier: { Value: __gsharp_stack_grid_barrier, Managed: ManagedGpuContext.Stack.cs }
+    GridBarrier: { Value: __curius_stack_grid_barrier, Managed: ManagedGpuContext.Stack.cs }
 
 RaceAccess:
   Summary: >-
@@ -109,54 +109,54 @@ RaceAccess:
     can see is reported to one of three entries (read, write, atomic) before it is made. The entries do nothing yet.
   Names:
     # The three entries, with the address and the size of the location and the site number of the access
-    Read: { Value: __gsharp_race_read, Managed: ManagedGpuContext.RaceAccess.cs }
-    Write: { Value: __gsharp_race_write, Managed: ManagedGpuContext.RaceAccess.cs }
-    Atomic: { Value: __gsharp_race_atomic, Managed: ManagedGpuContext.RaceAccess.cs }
+    Read: { Value: __curius_race_read, Managed: ManagedGpuContext.RaceAccess.cs }
+    Write: { Value: __curius_race_write, Managed: ManagedGpuContext.RaceAccess.cs }
+    Atomic: { Value: __curius_race_atomic, Managed: ManagedGpuContext.RaceAccess.cs }
     # What the generated code calls, in an expression: they take the location by reference (it is evaluated once, in the
     # C# order), report it to an entry and hand it back
-    Load: { Value: __gsharp_race_load, Managed: ManagedGpuContext.RaceAccess.cs }
-    ReadReference: { Value: __gsharp_race_read_ref, Managed: ManagedGpuContext.RaceAccess.cs }
-    WriteReference: { Value: __gsharp_race_write_ref, Managed: ManagedGpuContext.RaceAccess.cs }
-    UpdateReference: { Value: __gsharp_race_update_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    Load: { Value: __curius_race_load, Managed: ManagedGpuContext.RaceAccess.cs }
+    ReadReference: { Value: __curius_race_read_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    WriteReference: { Value: __curius_race_write_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    UpdateReference: { Value: __curius_race_update_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     # The write to an out parameter, which may not be assigned yet and so cannot be passed by ref
-    WriteOutput: { Value: __gsharp_race_write_out, Managed: ManagedGpuContext.RaceAccess.cs }
+    WriteOutput: { Value: __curius_race_write_out, Managed: ManagedGpuContext.RaceAccess.cs }
     # array[index] = value whose value may throw or write memory: the element is checked after the value, as in C#
-    Store: { Value: __gsharp_race_store, Managed: ManagedGpuContext.RaceAccess.cs }
+    Store: { Value: __curius_race_store, Managed: ManagedGpuContext.RaceAccess.cs }
     # target ??= value: the target is staged and read (CoalesceTarget), the write is reported when the value is assigned
     # (CoalesceValue, which runs only then); the address is kept in a local StagePrefix<n>
-    CoalesceTarget: { Value: __gsharp_race_coalesce_target, Managed: ManagedGpuContext.RaceAccess.cs }
-    CoalesceValue: { Value: __gsharp_race_coalesce_value, Managed: ManagedGpuContext.RaceAccess.cs }
-    AtomicReference: { Value: __gsharp_race_atomic_ref, Managed: ManagedGpuContext.RaceAccess.cs }
-    AtomicRead: { Value: __gsharp_race_atomic_read, Managed: ManagedGpuContext.RaceAccess.cs }
+    CoalesceTarget: { Value: __curius_race_coalesce_target, Managed: ManagedGpuContext.RaceAccess.cs }
+    CoalesceValue: { Value: __curius_race_coalesce_value, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicReference: { Value: __curius_race_atomic_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicRead: { Value: __curius_race_atomic_read, Managed: ManagedGpuContext.RaceAccess.cs }
     # A call whose location argument is evaluated after its operands (named arguments in another order): the operands
     # are kept, the location reports
-    AtomicAt: { Value: __gsharp_race_atomic_at, Managed: ManagedGpuContext.RaceAccess.cs }
-    AtomicAtCompare: { Value: __gsharp_race_atomic_at_compare, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicAt: { Value: __curius_race_atomic_at, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicAtCompare: { Value: __curius_race_atomic_at_compare, Managed: ManagedGpuContext.RaceAccess.cs }
     # The conversion of a ulong or nuint index of an ordered store, which overflows at its place
-    WideIndex: { Value: __gsharp_race_wide_index, Managed: ManagedGpuContext.RaceAccess.cs }
+    WideIndex: { Value: __curius_race_wide_index, Managed: ManagedGpuContext.RaceAccess.cs }
     # An atomic operation with operands: the location is staged (out into a local StagePrefix<n>), each operand is
     # evaluated, the last one reports. A compare-and-swap keeps its first operand (out into FirstPrefix<n>).
-    AtomicStage: { Value: __gsharp_race_atomic_stage, Managed: ManagedGpuContext.RaceAccess.cs }
-    AtomicValue: { Value: __gsharp_race_atomic_value, Managed: ManagedGpuContext.RaceAccess.cs }
-    AtomicFirst: { Value: __gsharp_race_atomic_first, Managed: ManagedGpuContext.RaceAccess.cs }
-    AtomicCompare: { Value: __gsharp_race_atomic_compare, Managed: ManagedGpuContext.RaceAccess.cs }
-    StagePrefix: __gsharp_race_stage_
-    FirstPrefix: __gsharp_race_first_
+    AtomicStage: { Value: __curius_race_atomic_stage, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicValue: { Value: __curius_race_atomic_value, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicFirst: { Value: __curius_race_atomic_first, Managed: ManagedGpuContext.RaceAccess.cs }
+    AtomicCompare: { Value: __curius_race_atomic_compare, Managed: ManagedGpuContext.RaceAccess.cs }
+    StagePrefix: __curius_race_stage_
+    FirstPrefix: __curius_race_first_
     # target = value whose value may wait for the other threads of the block (a barrier or a warp collective of the stack
     # model): the write is reported after the value, in the epoch it happens in
-    Assign: { Value: __gsharp_race_assign, Managed: ManagedGpuContext.RaceAccess.cs }
+    Assign: { Value: __curius_race_assign, Managed: ManagedGpuContext.RaceAccess.cs }
     # The race detector's hooks at the start of every block and after a block barrier released its threads
-    BeginBlock: { Value: __gsharp_race_begin_block, Managed: ManagedGpuContext.RaceAccess.cs }
-    Barrier: { Value: __gsharp_race_barrier, Managed: ManagedGpuContext.RaceAccess.cs }
+    BeginBlock: { Value: __curius_race_begin_block, Managed: ManagedGpuContext.RaceAccess.cs }
+    Barrier: { Value: __curius_race_barrier, Managed: ManagedGpuContext.RaceAccess.cs }
     # The ranges of memory that a launch passes to the detector: the pinned pointer of an argument (PinPrefix, followed by a
     # counter) and the span of the ranges
-    PinPrefix: __gsharp_race_pin_
-    Ranges: __gsharp_race_ranges
+    PinPrefix: __curius_race_pin_
+    Ranges: __curius_race_ranges
     # The table of the access sites of a generated method (a ManagedRaceSite array, in source order) and the number of its
     # first site; both followed by the name of the method they belong to
-    RegisterSites: { Value: __gsharp_race_register_sites, Managed: ManagedGpuContext.RaceAccess.cs }
-    SitesPrefix: __gsharp_race_sites_
-    FirstSitePrefix: __gsharp_race_first_site_
+    RegisterSites: { Value: __curius_race_register_sites, Managed: ManagedGpuContext.RaceAccess.cs }
+    SitesPrefix: __curius_race_sites_
+    FirstSitePrefix: __curius_race_first_site_
 
 DynamicSharedMemory:
   Summary: >-
@@ -165,107 +165,107 @@ DynamicSharedMemory:
     parameter.
   Names:
     # Followed by the body of the kernel's entry point name (GlobalCppNames.GetKernelDerivedName).
-    TableTypePrefix: __gsharp_dsmem_
-    Table: __gsharp_dsmem
-    TableStorage: __gsharp_dsmem_storage
+    TableTypePrefix: __curius_dsmem_
+    Table: __curius_dsmem
+    TableStorage: __curius_dsmem_storage
 
 Lowering:
   Summary: Lowering temporaries and labels. Prefixes are followed by a counter or a user-derived name.
   Names:
-    LabelPrefix: __gsharp_
-    WarpTempPrefix: __gsharp_warp_temp_
-    CallTempPrefix: __gsharp_call_temp_
-    ArgumentTempPrefix: __gsharp_arg_temp_
+    LabelPrefix: __curius_
+    WarpTempPrefix: __curius_warp_temp_
+    CallTempPrefix: __curius_call_temp_
+    ArgumentTempPrefix: __curius_arg_temp_
     # The reference a stack keeps across a split instead of selecting the location again (ref var t = ref <location>)
-    ReferenceTempPrefix: __gsharp_ref_temp_
+    ReferenceTempPrefix: __curius_ref_temp_
     # The temporaries of EvaluationOrder: the emitter declares them, but like the lowering temporaries above they keep
     # the C# order of evaluation, so they share the group
-    SequenceTempPrefix: __gsharp_seq_
-    ConditionTempPrefix: __gsharp_cond_temp_
-    # Marks the operator false or true test of a lowered user-defined && or ||: __gsharp_truth_test(<left temporary>).
-    TruthTest: __gsharp_truth_test
+    SequenceTempPrefix: __curius_seq_
+    ConditionTempPrefix: __curius_cond_temp_
+    # Marks the operator false or true test of a lowered user-defined && or ||: __curius_truth_test(<left temporary>).
+    TruthTest: __curius_truth_test
     # The receiver of a null-conditional access that the managed copy writes as a pattern variable, so that an extension
     # method called on one of its bindings is the static call the semantic model chose:
     # r is { } <name> ? M(<name>[i]) : ...
-    ConditionalReceiverPrefix: __gsharp_cond_receiver_
+    ConditionalReceiverPrefix: __curius_cond_receiver_
     # The governing value of a switch statement that lowering flattens because a section holds a split point
-    # (SwitchStatementFlattener); its labels are __gsharp_SwitchSection_<id>_<section> and __gsharp_SwitchEnd_<id>
-    SwitchTempPrefix: __gsharp_switch_temp_
-    AggregateTemp: __gsharp_tmp
-    TupleTempPrefix: __gsharp_tuple_
-    CoalesceTarget: __gsharp_coalesce_target
-    CoalesceTemp: __gsharp_coalesce_tmp
-    SwitchStatePrefix: __gsharp_switch_
-    ConstructorPrefix: __gsharp_ctor_
-    ConstructorSelf: __gsharp_self
-    ReceiverParameter: __gsharp_this
-    ForEachSourcePrefix: __gsharp_foreach_src_
-    ForEachIndexPrefix: __gsharp_foreach_i_
+    # (SwitchStatementFlattener); its labels are __curius_SwitchSection_<id>_<section> and __curius_SwitchEnd_<id>
+    SwitchTempPrefix: __curius_switch_temp_
+    AggregateTemp: __curius_tmp
+    TupleTempPrefix: __curius_tuple_
+    CoalesceTarget: __curius_coalesce_target
+    CoalesceTemp: __curius_coalesce_tmp
+    SwitchStatePrefix: __curius_switch_
+    ConstructorPrefix: __curius_ctor_
+    ConstructorSelf: __curius_self
+    ReceiverParameter: __curius_this
+    ForEachSourcePrefix: __curius_foreach_src_
+    ForEachIndexPrefix: __curius_foreach_i_
     # Per-iteration 64-bit counter of a keyed loop on CUDA, reset in front of the loop and incremented in its body or after its label:
-    # unsigned long long __gsharp_iteration_<n> = 0ull;
-    IterationCounterPrefix: __gsharp_iteration_
+    # unsigned long long __curius_iteration_<n> = 0ull;
+    IterationCounterPrefix: __curius_iteration_
     # The hidden last parameter of a CUDA device function that reaches Warp.ActiveMask(), and the argument that fills it: the lanes of the
     # caller that are in the same iteration of its loops (0xFFFFFFFFu from a kernel). Warp.ActiveMask() in the function narrows to them:
-    # unsigned int __gsharp_iteration_mask
-    IterationMask: __gsharp_iteration_mask
+    # unsigned int __curius_iteration_mask
+    IterationMask: __curius_iteration_mask
     # The raw element of a C++ range-for whose loop variable converts it with a .NET conversion helper (#995):
-    # for (auto __gsharp_foreach_e_<n> : <source>) { int x = __gsharp_to_i32(__gsharp_foreach_e_<n>); ... }
-    ForEachElementPrefix: __gsharp_foreach_e_
+    # for (auto __curius_foreach_e_<n> : <source>) { int x = __curius_to_i32(__curius_foreach_e_<n>); ... }
+    ForEachElementPrefix: __curius_foreach_e_
     # The index of a foreach over a constant string, which reads each UTF-16 code unit (ConstantStringForEach):
-    # for(int __gsharp_foreach_s_<n> = 0; ...) { char c = __gsharp_string_char(u"...", __gsharp_foreach_s_<n>); ... }
-    ForEachStringIndexPrefix: __gsharp_foreach_s_
-    UnrollIndexPrefix: __gsharp_unroll_
-    # The unsigned index of a Gpu.GridStrideLoop and its count and step, each read once before the loop (__gsharp_gsl_<n>,
-    # __gsharp_gsl_n_<n>, __gsharp_gsl_s_<n>); the C++ emitter and the managed rewrite both spell them
-    GridStrideIndexPrefix: __gsharp_gsl_
-    GridStrideCountPrefix: __gsharp_gsl_n_
-    GridStrideStepPrefix: __gsharp_gsl_s_
+    # for(int __curius_foreach_s_<n> = 0; ...) { char c = __curius_string_char(u"...", __curius_foreach_s_<n>); ... }
+    ForEachStringIndexPrefix: __curius_foreach_s_
+    UnrollIndexPrefix: __curius_unroll_
+    # The unsigned index of a Gpu.GridStrideLoop and its count and step, each read once before the loop (__curius_gsl_<n>,
+    # __curius_gsl_n_<n>, __curius_gsl_s_<n>); the C++ emitter and the managed rewrite both spell them
+    GridStrideIndexPrefix: __curius_gsl_
+    GridStrideCountPrefix: __curius_gsl_n_
+    GridStrideStepPrefix: __curius_gsl_s_
     # The same three of a Gpu.GridStrideLoop whose body splits the state machine, which the CPU lowering turns into a loop
     # (PreLoweringExpander): names of their own, so that they never meet those of a loop that an emitter writes
-    LoweredGridStrideIndexPrefix: __gsharp_lgsl_
-    LoweredGridStrideCountPrefix: __gsharp_lgsl_n_
-    LoweredGridStrideStepPrefix: __gsharp_lgsl_s_
-    # The done flag of a Gpu.SyncGrid(body) with a return (__gsharp_sg_done_<body>) and the label after the statement that
-    # returns (__gsharp_sg_next_<body>_<statement>); the CUDA emitter and the CPU lowering both spell them
-    SyncGridDonePrefix: __gsharp_sg_done_
-    SyncGridNextLabelPrefix: __gsharp_sg_next_
-    # The end of a loop body where the lanes that continue wait for the others (__gsharp_ReconvergeContinue_<n>, #844)
-    ReconvergeContinueLabelPrefix: __gsharp_ReconvergeContinue_
-    # The rendezvous point at a forward goto target (__gsharp_ReconvergeJoin_<site>)
-    ReconvergeJoinLabelPrefix: __gsharp_ReconvergeJoin_
+    LoweredGridStrideIndexPrefix: __curius_lgsl_
+    LoweredGridStrideCountPrefix: __curius_lgsl_n_
+    LoweredGridStrideStepPrefix: __curius_lgsl_s_
+    # The done flag of a Gpu.SyncGrid(body) with a return (__curius_sg_done_<body>) and the label after the statement that
+    # returns (__curius_sg_next_<body>_<statement>); the CUDA emitter and the CPU lowering both spell them
+    SyncGridDonePrefix: __curius_sg_done_
+    SyncGridNextLabelPrefix: __curius_sg_next_
+    # The end of a loop body where the lanes that continue wait for the others (__curius_ReconvergeContinue_<n>, #844)
+    ReconvergeContinueLabelPrefix: __curius_ReconvergeContinue_
+    # The rendezvous point at a forward goto target (__curius_ReconvergeJoin_<site>)
+    ReconvergeJoinLabelPrefix: __curius_ReconvergeJoin_
     # The continue and break targets that the emitter writes for a labeled loop or switch that a labeled break or
-    # continue jumps to (__gsharp_LabeledContinue_<id>_<name>, __gsharp_LabeledBreak_<id>_<name>, #1990)
-    LabeledBreakLabelPrefix: __gsharp_LabeledBreak_
-    LabeledContinueLabelPrefix: __gsharp_LabeledContinue_
-    # The label after a Gpu.SingleThread body with a return (__gsharp_st_end_<body>), which a return of the body jumps to;
+    # continue jumps to (__curius_LabeledContinue_<id>_<name>, __curius_LabeledBreak_<id>_<name>, #1990)
+    LabeledBreakLabelPrefix: __curius_LabeledBreak_
+    LabeledContinueLabelPrefix: __curius_LabeledContinue_
+    # The label after a Gpu.SingleThread body with a return (__curius_st_end_<body>), which a return of the body jumps to;
     # the C++ emitter and the managed rewrite both spell it
-    SingleThreadEndLabelPrefix: __gsharp_st_end_
+    SingleThreadEndLabelPrefix: __curius_st_end_
     # A ref struct or stackalloc pointer local that a state machine declares again on every resume (ResumeLocals): the
     # index of the loop that zeroes its stackalloc memory where it is declared, and the managed stackalloc storage that the
-    # local is bound to there (__gsharp_resume_storage_<local>)
-    ResumeFillIndex: __gsharp_resume_fill
-    ResumeStoragePrefix: __gsharp_resume_storage_
-    # The C++ array behind a stackalloc pointer (int __gsharp_stack_<local>[n]; int* <local> = __gsharp_stack_<local>;), so
+    # local is bound to there (__curius_resume_storage_<local>)
+    ResumeFillIndex: __curius_resume_fill
+    ResumeStoragePrefix: __curius_resume_storage_
+    # The C++ array behind a stackalloc pointer (int __curius_stack_<local>[n]; int* <local> = __curius_stack_<local>;), so
     # that the pointer can be incremented and assigned like the C# pointer
-    StackStoragePrefix: __gsharp_stack_
+    StackStoragePrefix: __curius_stack_
     # A label of the user whose name another label of the body also has, in the managed output
-    # (__gsharp_label_<ordinal>_<name>); lowering can flatten sibling scopes into one block, and C# forbids two labels of
+    # (__curius_label_<ordinal>_<name>); lowering can flatten sibling scopes into one block, and C# forbids two labels of
     # one name there (CS0140, CS0158). The C++ output names labels by symbol instead
-    ManagedLabelPrefix: __gsharp_label_
+    ManagedLabelPrefix: __curius_label_
     # A local function of a split body whose name another declaration of the body also has, in the managed output
-    # (__gsharp_localfn_<ordinal>_<name>); the state machine writes the local functions of the body in front of its
+    # (__curius_localfn_<ordinal>_<name>); the state machine writes the local functions of the body in front of its
     # switch, where sibling scopes of the source meet. The C++ output names local functions by symbol instead
-    ManagedLocalFunctionPrefix: __gsharp_localfn_
+    ManagedLocalFunctionPrefix: __curius_localfn_
     # A const of a split body whose name another declaration of the body also has, in the managed output
-    # (__gsharp_const_<ordinal>_<name>); the state machine writes the consts of the body in front of its switch, where
+    # (__curius_const_<ordinal>_<name>); the state machine writes the consts of the body in front of its switch, where
     # sibling scopes of the source meet. The C++ output names locals by symbol instead
-    ManagedConstPrefix: __gsharp_const_
+    ManagedConstPrefix: __curius_const_
 
 Iterator:
   Summary: Labels synthesized by inlining a device iterator body into a foreach site (IteratorInliner).
   Names:
-    EndLabelPrefix: __gsharp_iter_end_
-    NextLabelPrefix: __gsharp_iter_next_
+    EndLabelPrefix: __curius_iter_end_
+    NextLabelPrefix: __curius_iter_next_
 
 Using:
   Summary: >-
@@ -274,514 +274,514 @@ Using:
     catch disposes the resource and rethrows, the end of the body calls Dispose, and each jump out of the body goes
     through an exit label that calls Dispose before it jumps on (UsingCpuEmitter).
   Names:
-    ScopeGuard: { Value: __gsharp_using_scope, Prelude: StandardTypes.hpp }
-    Dispose: { Value: __gsharp_dispose, Prelude: StandardTypes.hpp }
-    Enter: { Value: __gsharp_using_enter, Prelude: ErrorChannel.hpp }
-    DisposeFailed: { Value: __gsharp_using_dispose_failed, Prelude: ErrorChannel.hpp }
-    Leave: { Value: __gsharp_using_leave, Prelude: ErrorChannel.hpp }
-    GuardPrefix: __gsharp_using_guard_
-    ResourcePrefix: __gsharp_using_resource_
-    # The state that __gsharp_using_enter returns, in the catch of a using
-    Outer: __gsharp_using_outer
-    # __gsharp_using_exit_<using>_<exit>: the label of a jump out of the body of a using
-    ExitPrefix: __gsharp_using_exit_
-    # __gsharp_using_done_<using>: the end of a body that has exit labels after it
-    DonePrefix: __gsharp_using_done_
+    ScopeGuard: { Value: __curius_using_scope, Prelude: StandardTypes.hpp }
+    Dispose: { Value: __curius_dispose, Prelude: StandardTypes.hpp }
+    Enter: { Value: __curius_using_enter, Prelude: ErrorChannel.hpp }
+    DisposeFailed: { Value: __curius_using_dispose_failed, Prelude: ErrorChannel.hpp }
+    Leave: { Value: __curius_using_leave, Prelude: ErrorChannel.hpp }
+    GuardPrefix: __curius_using_guard_
+    ResourcePrefix: __curius_using_resource_
+    # The state that __curius_using_enter returns, in the catch of a using
+    Outer: __curius_using_outer
+    # __curius_using_exit_<using>_<exit>: the label of a jump out of the body of a using
+    ExitPrefix: __curius_using_exit_
+    # __curius_using_done_<using>: the end of a body that has exit labels after it
+    DonePrefix: __curius_using_done_
     # The value of a return that leaves a using, kept while the usings it leaves are disposed
-    ReturnValue: __gsharp_using_return
+    ReturnValue: __curius_using_return
 
 Launcher:
   Summary: Locals of the CPU C++ launcher and the managed wrappers. Kernel parameters share their scope.
   Names:
-    Contexts: __gsharp_contexts
-    Error: __gsharp_launch_error
-    TotalBlocks: __gsharp_total_blocks
+    Contexts: __curius_contexts
+    Error: __curius_launch_error
+    TotalBlocks: __curius_total_blocks
     # The number of blocks of the launch, counted in 64 bits by the managed wrapper (LaunchLimits.CheckLaunch) and
     # passed to the native launcher, and the number of thread contexts of the managed path
-    GridBlockCount: __gsharp_launch_block_count
-    ContextCount: __gsharp_context_count
-    ThreadsPerBlock: __gsharp_threads_per_block
-    BlockLoopIndex: __gsharp_block_index
-    ThreadLoopIndex: __gsharp_thread_index
-    ContextThreadIndex: __gsharp_ctx_tid
+    GridBlockCount: __curius_launch_block_count
+    ContextCount: __curius_context_count
+    ThreadsPerBlock: __curius_threads_per_block
+    BlockLoopIndex: __curius_block_index
+    ThreadLoopIndex: __curius_thread_index
+    ContextThreadIndex: __curius_ctx_tid
     # The reference to the context of the thread being stepped, taken once per step
-    ThreadContextRef: __gsharp_thread_ctx
-    LinearThreadIndex: __gsharp_linear_tid
-    ContextItem: __gsharp_launch_ctx
-    AnyActive: __gsharp_any_active
-    CudaContextScope: __gsharp_cuda_context_scope
+    ThreadContextRef: __curius_thread_ctx
+    LinearThreadIndex: __curius_linear_tid
+    ContextItem: __curius_launch_ctx
+    AnyActive: __curius_any_active
+    CudaContextScope: __curius_cuda_context_scope
     # The CUDA launcher's DeviceArrayRegions: one device region per host array that its struct arguments hold (#707)
-    DeviceArrays: __gsharp_device_arrays
+    DeviceArrays: __curius_device_arrays
     # The arguments of a launch that overlap (HostAliasGroups, #857): the groups, the pinned address, byte length and
     # element size of each compared argument, and the pinned pointer of each, followed by the parameter ordinal; on the
     # CPU, the copy that the [In] members of a group share and the element index of a member in it
-    Aliases: __gsharp_aliases
-    AliasRanges: __gsharp_alias_ranges
-    AliasPinPrefix: __gsharp_alias_pin_
-    AliasCopyPrefix: __gsharp_alias_copy_
-    AliasStartPrefix: __gsharp_alias_start_
-    AliasReferencePrefix: __gsharp_alias_ref_
+    Aliases: __curius_aliases
+    AliasRanges: __curius_alias_ranges
+    AliasPinPrefix: __curius_alias_pin_
+    AliasCopyPrefix: __curius_alias_copy_
+    AliasStartPrefix: __curius_alias_start_
+    AliasReferencePrefix: __curius_alias_ref_
     # A ref / out array parameter that the kernel may assign (KernelParameterKind.ArrayReference): the slot that holds
-    # its GSharpArray during the launch (a device allocation on CUDA, a local on the CPU), the copy that the CUDA
+    # its CuriusArray during the launch (a device allocation on CUDA, a local on the CPU), the copy that the CUDA
     # launcher reads back into, the value it resolves to, and the element offset of a candidate argument; the slot that
     # a parameter takes when the caller passed it the variable of an earlier parameter (the earlier one's slot)
-    ReferenceSlotPrefix: __gsharp_slot_
-    ReferenceSlotSharedPrefix: __gsharp_slot_at_
-    ReferenceReadBackPrefix: __gsharp_back_
-    ReferenceValuePrefix: __gsharp_assigned_
-    ReferenceOffset: __gsharp_offset
+    ReferenceSlotPrefix: __curius_slot_
+    ReferenceSlotSharedPrefix: __curius_slot_at_
+    ReferenceReadBackPrefix: __curius_back_
+    ReferenceValuePrefix: __curius_assigned_
+    ReferenceOffset: __curius_offset
     # A group of converted elements (HostAliasStaging): the loop over the groups, the host elements and their device
     # layout of one group, the loop over its elements, and the handles that the CPU Marshal_ calls pin
-    AliasGroup: __gsharp_alias_group
-    AliasHost: __gsharp_alias_host
-    AliasNative: __gsharp_alias_native
-    AliasIndex: __gsharp_alias_index
-    AliasHandles: __gsharp_alias_handles
+    AliasGroup: __curius_alias_group
+    AliasHost: __curius_alias_host
+    AliasNative: __curius_alias_native
+    AliasIndex: __curius_alias_index
+    AliasHandles: __curius_alias_handles
     # The arrays that the struct arguments hold, which the launcher compares by address with its other arguments (#1849)
-    AliasHeld: __gsharp_alias_held
+    AliasHeld: __curius_alias_held
     # The CPU launcher's HostArrayCopies: one copy per host array that the kernel gets instead of the caller's (#985)
-    ArrayCopies: __gsharp_array_copies
+    ArrayCopies: __curius_array_copies
     # Field suffix for the by-address kernel function handle on CUDA (#1940)
-    ByAddressFieldSuffix: __gsharp_by_address
-    GridDimX: __gsharp_grid_dim_x
-    GridDimY: __gsharp_grid_dim_y
-    GridDimZ: __gsharp_grid_dim_z
-    BlockDimX: __gsharp_block_dim_x
-    BlockDimY: __gsharp_block_dim_y
-    BlockDimZ: __gsharp_block_dim_z
-    BlockX: __gsharp_bx
-    BlockY: __gsharp_by
-    BlockZ: __gsharp_bz
-    ThreadX: __gsharp_tx
-    ThreadY: __gsharp_ty
-    ThreadZ: __gsharp_tz
+    ByAddressFieldSuffix: __curius_by_address
+    GridDimX: __curius_grid_dim_x
+    GridDimY: __curius_grid_dim_y
+    GridDimZ: __curius_grid_dim_z
+    BlockDimX: __curius_block_dim_x
+    BlockDimY: __curius_block_dim_y
+    BlockDimZ: __curius_block_dim_z
+    BlockX: __curius_bx
+    BlockY: __curius_by
+    BlockZ: __curius_bz
+    ThreadX: __curius_tx
+    ThreadY: __curius_ty
+    ThreadZ: __curius_tz
     # The sharedMemBytes of the launch, a parameter of the native launcher
-    SharedMemBytes: __gsharp_shared_mem_bytes
+    SharedMemBytes: __curius_shared_mem_bytes
     # The native launcher of a cooperative kernel (#664): the contexts and shared memory arenas of every block, the state
     # of each block at the end of a grid phase, and whether the next phase starts
-    GridContexts: __gsharp_grid_contexts
-    BlockArenas: __gsharp_block_arenas
-    BlockStatus: __gsharp_block_status
-    NextGridPhase: __gsharp_next_grid_phase
+    GridContexts: __curius_grid_contexts
+    BlockArenas: __curius_block_arenas
+    BlockStatus: __curius_block_status
+    NextGridPhase: __curius_next_grid_phase
     # Whether a thread of the block reached Gpu.SyncGrid in the last step
-    GridSyncReached: __gsharp_grid_sync_reached
+    GridSyncReached: __curius_grid_sync_reached
     # Set by the launcher of a cooperative kernel when no thread of a block can run while some wait at Gpu.SyncThreads and
     # others at Gpu.SyncGrid (#2421)
-    BarrierSplit: __gsharp_barrier_split
-    StructArgumentPrefix: __gsharp_arg_
-    LayoutProbe: __gsharp_layout_probe
+    BarrierSplit: __curius_barrier_split
+    StructArgumentPrefix: __curius_arg_
+    LayoutProbe: __curius_layout_probe
     # The round of a block, and whether a thread ran in it, in a kernel that reaches a warp collective (#1468)
-    Round: __gsharp_round
-    Stepped: __gsharp_stepped
+    Round: __curius_round
+    Stepped: __curius_stepped
     # Managed host launch wrappers (#406): fixed locals, per-kernel member prefixes, and per-parameter local prefixes
-    KernelParams: __gsharp_kernel_params
+    KernelParams: __curius_kernel_params
     # The epoch of a CUDA launch (LaunchErrorRecords.NextLaunchEpoch): the launcher's local and the hidden last
     # parameter of the CUDA kernel, which the kernel stores into the Prelude's LaunchEpoch
-    Epoch: __gsharp_epoch
-    FunctionHandle: __gsharp_hfunc
+    Epoch: __curius_epoch
+    FunctionHandle: __curius_hfunc
     # The using alias of the module context class (AotModuleNames.GetModuleContextName) in a CPU build, which holds the
     # path of the native library for the whole assembly
-    ModuleContext: __gsharp_module
+    ModuleContext: __curius_module
     # The nested root class of a kernel class that holds the classes of its generated static fields, and those classes:
     # the error site table, the CUDA function fields of the launchers and the module fields. Each holder is a class of
     # its own, so that its initialization does not wait for the static initializers of the user's class
-    GeneratedRoot: __gsharp_host
-    ErrorSiteHolder: __gsharp_sites
-    FunctionHolder: __gsharp_functions
-    ModuleHolder: __gsharp_modules
-    PinnedHandle: __gsharp_handle
-    ContextIndex: __gsharp_context_index
-    ThreadAtBlockBarrier: __gsharp_thread_at_block_barrier
-    ThreadAtGridSync: __gsharp_thread_at_grid_sync
-    AnyGridActive: __gsharp_any_grid_active
-    FirstFinishedBlock: __gsharp_first_finished_block
-    AnyBlockAtGridSync: __gsharp_any_block_at_grid_sync
-    BlockAtGridSyncFlag: __gsharp_block_at_grid_sync_flag
-    AnyBlockActive: __gsharp_any_block_active
+    GeneratedRoot: __curius_host
+    ErrorSiteHolder: __curius_sites
+    FunctionHolder: __curius_functions
+    ModuleHolder: __curius_modules
+    PinnedHandle: __curius_handle
+    ContextIndex: __curius_context_index
+    ThreadAtBlockBarrier: __curius_thread_at_block_barrier
+    ThreadAtGridSync: __curius_thread_at_grid_sync
+    AnyGridActive: __curius_any_grid_active
+    FirstFinishedBlock: __curius_first_finished_block
+    AnyBlockAtGridSync: __curius_any_block_at_grid_sync
+    BlockAtGridSyncFlag: __curius_block_at_grid_sync_flag
+    AnyBlockActive: __curius_any_block_active
     # The first exception of a thread of a managed launch; the launch throws it at its end (the other threads run on)
-    FirstFailure: __gsharp_first_failure
+    FirstFailure: __curius_first_failure
     # The exception that ends the step of a thread of a managed launch
-    Failure: __gsharp_failure
-    FunctionPointerFieldPrefix: __gsharp_hfunc_
-    LayoutCheckedFieldPrefix: __gsharp_layout_checked_
-    DelegateTypePrefix: __gsharp_delegate_
+    Failure: __curius_failure
+    FunctionPointerFieldPrefix: __curius_hfunc_
+    LayoutCheckedFieldPrefix: __curius_layout_checked_
+    DelegateTypePrefix: __curius_delegate_
     # The method that a container writes for each kernel of a nested class the module context cannot name (a private
     # or protected class), so that the module context warms the kernel up through it; the rest of the name is the body
     # of the kernel's entry point name
-    WarmupRelayPrefix: __gsharp_warmup_
-    DevicePointerPrefix: __gsharp_d_
-    ProxyPrefix: __gsharp_proxy_
-    NullableProxyPrefix: __gsharp_nullable_
+    WarmupRelayPrefix: __curius_warmup_
+    DevicePointerPrefix: __curius_d_
+    ProxyPrefix: __curius_proxy_
+    NullableProxyPrefix: __curius_nullable_
     # The AotContexts shadow struct of a Nullable<T>, and the key of its Marshal_ / Unmarshal_ methods; the rest of the
     # name is the marshal key of T
-    NullableShadowPrefix: __gsharp_nullable_of_
+    NullableShadowPrefix: __curius_nullable_of_
     # The AotContexts shadow struct of a ValueTuple, and the key of its Marshal_ / Unmarshal_ methods; the rest of the
     # name is the element count and the marshal keys of its element types, joined by _
-    TupleShadowPrefix: __gsharp_tuple_of_
+    TupleShadowPrefix: __curius_tuple_of_
     # The C++ alias of a System_ValueTuple whose layout a kernel entry point asserts (TupleLayoutAssertEmitter), followed
     # by the tuple's marshal key: offsetof cannot take a template argument list with a comma
-    TupleLayoutPrefix: __gsharp_tuple_layout_
+    TupleLayoutPrefix: __curius_tuple_layout_
     # The same alias of a System_Nullable whose value is spelled with a comma (NullableLayoutAssertEmitter)
-    NullableLayoutPrefix: __gsharp_nullable_layout_
-    NativePrefix: __gsharp_native_
-    PinnedPrefix: __gsharp_p_
-    PinnedTempPrefix: __gsharp_p_temp_
-    ScalarPointerPrefix: __gsharp_ptr_
-    InValuePrefix: __gsharp_in_val_
-    SizePrefix: __gsharp_size_
-    ShadowPrefix: __gsharp_shadow_
-    SharedShadowPrefix: __gsharp_shared_shadow_
-    AllocatedPointersPrefix: __gsharp_allocated_ptrs_
-    ElementIndexPrefix: __gsharp_index_
-    HostSpanPrefix: __gsharp_host_
-    ElementPrefix: __gsharp_element_
-    CopySourcePrefix: __gsharp_source_
-    CopyBufferPrefix: __gsharp_copy_
-    CopyIndexPrefix: __gsharp_copy_index_
+    NullableLayoutPrefix: __curius_nullable_layout_
+    NativePrefix: __curius_native_
+    PinnedPrefix: __curius_p_
+    PinnedTempPrefix: __curius_p_temp_
+    ScalarPointerPrefix: __curius_ptr_
+    InValuePrefix: __curius_in_val_
+    SizePrefix: __curius_size_
+    ShadowPrefix: __curius_shadow_
+    SharedShadowPrefix: __curius_shared_shadow_
+    AllocatedPointersPrefix: __curius_allocated_ptrs_
+    ElementIndexPrefix: __curius_index_
+    HostSpanPrefix: __curius_host_
+    ElementPrefix: __curius_element_
+    CopySourcePrefix: __curius_source_
+    CopyBufferPrefix: __curius_copy_
+    CopyIndexPrefix: __curius_copy_index_
     # The C# execution of a launcher (KernelExecution.CSharp): the linear index of the GPU thread that the lambda runs,
     # the copy of the auto result and of each argument that the lambda captures, and the pinned pointer and length of
     # a span argument
-    CSharpThread: __gsharp_csharp_thread
-    CSharpResult: __gsharp_csharp_result
-    CSharpArgumentPrefix: __gsharp_csharp_arg_
-    CSharpPinnedPrefix: __gsharp_csharp_pin_
-    CSharpLengthPrefix: __gsharp_csharp_len_
+    CSharpThread: __curius_csharp_thread
+    CSharpResult: __curius_csharp_result
+    CSharpArgumentPrefix: __curius_csharp_arg_
+    CSharpPinnedPrefix: __curius_csharp_pin_
+    CSharpLengthPrefix: __curius_csharp_len_
     # The launchers of external modules ([CudaImport], YAML moduleName): the struct that packs the arguments of a
     # method (PackContext), followed by the method's number in the class, and its local; the local of each kernel
     # argument and of an 'out' value, followed by the parameter ordinal. The static field that holds the bytes of a
-    # module is named by GSharpNameEncoding.GetModuleFieldName, which demangle decodes
-    NativeContextTypePrefix: __gsharp_native_context_
-    NativeContext: __gsharp_native_context
-    KernelArgumentPrefix: __gsharp_karg_
-    OutValuePrefix: __gsharp_out_
+    # module is named by CuriusNameEncoding.GetModuleFieldName, which demangle decodes
+    NativeContextTypePrefix: __curius_native_context_
+    NativeContext: __curius_native_context
+    KernelArgumentPrefix: __curius_karg_
+    OutValuePrefix: __curius_out_
 
 ReturnValue:
   Summary: The buffer that a kernel returning a value writes into, the device-side locals that fill it, and the launcher locals that convert a returned struct whose layouts differ.
   Names:
-    Buffer: __gsharp_auto_result
-    BufferSize: __gsharp_auto_result_size
-    BufferShadow: __gsharp_auto_result_shadow
-    BufferNative: __gsharp_auto_result_native
-    BufferIndex: __gsharp_auto_result_index
-    GlobalThreadIndex: __gsharp_global_tid
-    TotalThreads: __gsharp_total_threads
+    Buffer: __curius_auto_result
+    BufferSize: __curius_auto_result_size
+    BufferShadow: __curius_auto_result_shadow
+    BufferNative: __curius_auto_result_native
+    BufferIndex: __curius_auto_result_index
+    GlobalThreadIndex: __curius_global_tid
+    TotalThreads: __curius_total_threads
 
 Prelude:
   Summary: Functions and globals that the Prelude declares, used by the emitters or by the runtime loader.
   Names:
-    HostLastError: { Value: __gsharp_host_last_error, Prelude: ErrorChannel.hpp }
-    ActiveErrorSlot: { Value: __gsharp_active_error_slot, Prelude: ErrorChannel.hpp }
-    Unsupported: { Value: __gsharp_unsupported, Prelude: ErrorChannel.hpp }
-    Trap: { Value: __gsharp_trap, Prelude: ErrorChannel.hpp }
+    HostLastError: { Value: __curius_host_last_error, Prelude: ErrorChannel.hpp }
+    ActiveErrorSlot: { Value: __curius_active_error_slot, Prelude: ErrorChannel.hpp }
+    Unsupported: { Value: __curius_unsupported, Prelude: ErrorChannel.hpp }
+    Trap: { Value: __curius_trap, Prelude: ErrorChannel.hpp }
     # A failed check ends the kernel step of its thread: Trap, TrapSite, TrapAbort and Unsupported report, then throw
-    # __gsharp_step_abort, which the native launcher catches around the step of each thread. TrapAbort is Trap under the
+    # __curius_step_abort, which the native launcher catches around the step of each thread. TrapAbort is Trap under the
     # name that the CUDA prelude defines as well, where the trap stops the thread
-    TrapAbort: { Value: __gsharp_trap_abort, Prelude: ErrorChannel.hpp }
-    StepAbort: { Value: __gsharp_step_abort, Prelude: ErrorChannel.hpp }
+    TrapAbort: { Value: __curius_trap_abort, Prelude: ErrorChannel.hpp }
+    StepAbort: { Value: __curius_step_abort, Prelude: ErrorChannel.hpp }
     # The array that a C# array read (Length, an element, foreach) goes through: a null array fails with
     # NullReferenceException on every build; declared by ErrorChannel.hpp and the CUDA prelude
-    ArrayRef: { Value: __gsharp_array_ref, Prelude: ErrorChannel.hpp }
+    ArrayRef: { Value: __curius_array_ref, Prelude: ErrorChannel.hpp }
     # The call of a delegate that may be null, and the null test of a delegate; on the device the null literal of a delegate type
     # is NullDelegate<result type>, whose call fails with NullReferenceException
-    DelegateCall: { Value: __gsharp_delegate_call, Prelude: ErrorChannel.hpp }
-    DelegateIsNull: { Value: __gsharp_delegate_is_null, Prelude: ErrorChannel.hpp }
-    DelegateCopy: { Value: __gsharp_delegate_copy, Prelude: ErrorChannel.hpp }
-    NullDelegate: { Value: __gsharp_null_delegate, Prelude: ../Prelude.cu }
+    DelegateCall: { Value: __curius_delegate_call, Prelude: ErrorChannel.hpp }
+    DelegateIsNull: { Value: __curius_delegate_is_null, Prelude: ErrorChannel.hpp }
+    DelegateCopy: { Value: __curius_delegate_copy, Prelude: ErrorChannel.hpp }
+    NullDelegate: { Value: __curius_null_delegate, Prelude: ../Prelude.cu }
     # The ArraySegment<T> of a foreach: a default one has no array and fails with InvalidOperationException
-    SegmentRef: { Value: __gsharp_segment_ref, Prelude: ErrorChannel.hpp }
+    SegmentRef: { Value: __curius_segment_ref, Prelude: ErrorChannel.hpp }
     # The array a StackLinq query starts from: a null array fails with ArgumentNullException (source)
-    SourceArgument: { Value: __gsharp_source_argument, Prelude: ErrorChannel.hpp }
+    SourceArgument: { Value: __curius_source_argument, Prelude: ErrorChannel.hpp }
     # An element of such an array, checked after the array and the index are evaluated (C# order)
-    ArrayAt: { Value: __gsharp_array_at, Prelude: ErrorChannel.hpp }
+    ArrayAt: { Value: __curius_array_at, Prelude: ErrorChannel.hpp }
     # The checked conversion of a ulong array index to long before the array is checked for null or bounds (#1988)
-    ArrayIndexU64: { Value: __gsharp_array_index_u64, Prelude: Types.hpp }
+    ArrayIndexU64: { Value: __curius_array_index_u64, Prelude: Types.hpp }
     # The array of a Gpu.NotNull call: a null array fails with NullReferenceException, a null kernel argument included
-    ArrayNotNull: { Value: __gsharp_array_not_null, Prelude: ErrorChannel.hpp }
+    ArrayNotNull: { Value: __curius_array_not_null, Prelude: ErrorChannel.hpp }
     # A by-value struct argument of a device function: the non-nullable array fields it reaches, checked at the call
-    StructRef: { Value: __gsharp_struct_ref, Prelude: ErrorChannel.hpp }
-    ConsumeLastError: { Value: __gsharp_consume_last_error, Prelude: ErrorChannel.hpp }
-    ConsumeLastErrorDetails: { Value: __gsharp_consume_last_error_details, Prelude: ErrorChannel.hpp }
-    TrapSite: { Value: __gsharp_trap_site, Prelude: ErrorChannel.hpp }
+    StructRef: { Value: __curius_struct_ref, Prelude: ErrorChannel.hpp }
+    ConsumeLastError: { Value: __curius_consume_last_error, Prelude: ErrorChannel.hpp }
+    ConsumeLastErrorDetails: { Value: __curius_consume_last_error_details, Prelude: ErrorChannel.hpp }
+    TrapSite: { Value: __curius_trap_site, Prelude: ErrorChannel.hpp }
     # A failed check inside the scope of a using on CUDA: records, disposes the guards the check leaves, ends the thread
-    TrapUnwind: { Value: __gsharp_trap_unwind, Prelude: ../Prelude.cu }
-    ErrorSlot: { Value: __gsharp_error_slot, Prelude: ../Prelude.cu }
+    TrapUnwind: { Value: __curius_trap_unwind, Prelude: ../Prelude.cu }
+    ErrorSlot: { Value: __curius_error_slot, Prelude: ../Prelude.cu }
     # The records and abort words of the CUDA launches with an epoch, and the epoch of the running launch (a block's
     # shared variable that every thread of a kernel sets first)
-    LaunchErrors: { Value: __gsharp_launch_errors, Prelude: ../Prelude.cu }
-    LaunchEpoch: { Value: __gsharp_launch_epoch, Prelude: ../Prelude.cu }
-    ErrorModuleId: { Value: __gsharp_error_module_id, Prelude: ../Prelude.cu }
-    BuiltinMessageId: { Value: __gsharp_builtin_message_id, Prelude: ../Prelude.cu }
+    LaunchErrors: { Value: __curius_launch_errors, Prelude: ../Prelude.cu }
+    LaunchEpoch: { Value: __curius_launch_epoch, Prelude: ../Prelude.cu }
+    ErrorModuleId: { Value: __curius_error_module_id, Prelude: ../Prelude.cu }
+    BuiltinMessageId: { Value: __curius_builtin_message_id, Prelude: ../Prelude.cu }
     # The CUDA grid barrier of Gpu.SyncGrid(GridSyncMode): Deterministic (also the syncs of a Gpu.SyncGrid(body))
     # and Fast
-    GridSync: { Value: __gsharp_grid_sync, Prelude: ../Prelude.cu }
-    GridSyncFast: { Value: __gsharp_grid_sync_fast, Prelude: ../Prelude.cu }
-    SetThreadIndex: { Value: __gsharp_set_thread_idx, Prelude: ThreadAndMemory.hpp }
+    GridSync: { Value: __curius_grid_sync, Prelude: ../Prelude.cu }
+    GridSyncFast: { Value: __curius_grid_sync_fast, Prelude: ../Prelude.cu }
+    SetThreadIndex: { Value: __curius_set_thread_idx, Prelude: ThreadAndMemory.hpp }
     # The two halves of SetThreadIndex: the block and grid values, which a launcher sets once per block, and threadIdx
-    SetBlockIndex: { Value: __gsharp_set_block_idx, Prelude: ThreadAndMemory.hpp }
-    SetThreadOnlyIndex: { Value: __gsharp_set_thread_only_idx, Prelude: ThreadAndMemory.hpp }
+    SetBlockIndex: { Value: __curius_set_block_idx, Prelude: ThreadAndMemory.hpp }
+    SetThreadOnlyIndex: { Value: __curius_set_thread_only_idx, Prelude: ThreadAndMemory.hpp }
     # Gpu.GridStrideLoop: declared by ThreadAndMemory.hpp for the CPU dialects and by the CUDA prelude, and by
     # ManagedGpuContext for the loop that the CPU lowering expands (PreLoweringExpander)
-    GridStrideStart: { Value: __gsharp_grid_stride_start, Prelude: ThreadAndMemory.hpp, Managed: ManagedGpuContext.GridStride.cs }
-    GridStrideStep: { Value: __gsharp_grid_stride_step, Prelude: ThreadAndMemory.hpp, Managed: ManagedGpuContext.GridStride.cs }
-    GridStrideCount: { Value: __gsharp_grid_stride_count, Prelude: ThreadAndMemory.hpp, Managed: ManagedGpuContext.GridStride.cs }
-    GridStrideIndex: { Value: __gsharp_grid_stride_index, Prelude: ThreadAndMemory.hpp, Managed: ManagedGpuContext.GridStride.cs }
+    GridStrideStart: { Value: __curius_grid_stride_start, Prelude: ThreadAndMemory.hpp, Managed: ManagedGpuContext.GridStride.cs }
+    GridStrideStep: { Value: __curius_grid_stride_step, Prelude: ThreadAndMemory.hpp, Managed: ManagedGpuContext.GridStride.cs }
+    GridStrideCount: { Value: __curius_grid_stride_count, Prelude: ThreadAndMemory.hpp, Managed: ManagedGpuContext.GridStride.cs }
+    GridStrideIndex: { Value: __curius_grid_stride_index, Prelude: ThreadAndMemory.hpp, Managed: ManagedGpuContext.GridStride.cs }
     # The extern dynamic shared memory buffer of the CUDA prelude; the CPU dialects place dynamic declarations in the
     # arena of ThreadAndMemory.hpp instead.
-    DynamicSharedMemory: { Value: __gsharp_dynamic_smem, Prelude: ../Prelude.cu }
+    DynamicSharedMemory: { Value: __curius_dynamic_smem, Prelude: ../Prelude.cu }
     # Declared by the CUDA prelude only.
-    DynamicSharedMemorySize: { Value: __gsharp_dynamic_smem_size, Prelude: ../Prelude.cu }
-    DynamicSharedMemoryInit: { Value: __gsharp_dsmem_init, Prelude: ../Prelude.cu }
-    DynamicSharedMemoryPlace: { Value: __gsharp_dsmem_place, Prelude: ../Prelude.cu }
-    ResetSharedMemory: { Value: __gsharp_reset_smem, Prelude: ThreadAndMemory.hpp }
+    DynamicSharedMemorySize: { Value: __curius_dynamic_smem_size, Prelude: ../Prelude.cu }
+    DynamicSharedMemoryInit: { Value: __curius_dsmem_init, Prelude: ../Prelude.cu }
+    DynamicSharedMemoryPlace: { Value: __curius_dsmem_place, Prelude: ../Prelude.cu }
+    ResetSharedMemory: { Value: __curius_reset_smem, Prelude: ThreadAndMemory.hpp }
     # The shared memory arena of a block, and the call that makes a block of a cooperative kernel use its own (#664)
-    SharedMemoryArena: { Value: __gsharp_block_smem, Prelude: ThreadAndMemory.hpp }
-    BindSharedMemory: { Value: __gsharp_bind_smem, Prelude: ThreadAndMemory.hpp }
+    SharedMemoryArena: { Value: __curius_block_smem, Prelude: ThreadAndMemory.hpp }
+    BindSharedMemory: { Value: __curius_bind_smem, Prelude: ThreadAndMemory.hpp }
     # The frames of the blocks that one OpenMP thread runs in one launch of a state machine kernel
-    BlockFrames: { Value: __gsharp_block_frames, Prelude: ThreadAndMemory.hpp }
+    BlockFrames: { Value: __curius_block_frames, Prelude: ThreadAndMemory.hpp }
     # The grid phases of the native launcher of a cooperative kernel (#664)
-    BlockAtGridSync: { Value: __gsharp_block_at_grid_sync, Prelude: ThreadAndMemory.hpp }
-    BlockFinished: { Value: __gsharp_block_finished, Prelude: ThreadAndMemory.hpp }
-    EndGridPhase: { Value: __gsharp_end_grid_phase, Prelude: ThreadAndMemory.hpp }
-    ReportRepresentativeFinished: { Value: __gsharp_report_representative_finished, Prelude: ThreadAndMemory.hpp }
+    BlockAtGridSync: { Value: __curius_block_at_grid_sync, Prelude: ThreadAndMemory.hpp }
+    BlockFinished: { Value: __curius_block_finished, Prelude: ThreadAndMemory.hpp }
+    EndGridPhase: { Value: __curius_end_grid_phase, Prelude: ThreadAndMemory.hpp }
+    ReportRepresentativeFinished: { Value: __curius_report_representative_finished, Prelude: ThreadAndMemory.hpp }
     # A block whose threads wait at Gpu.SyncThreads and at Gpu.SyncGrid at once (#2421): the status of the block, the check
     # that finds it and the report that names the lowest such block (or the lowest block whose thread 0 finished) after
     # the phase
-    BlockBarrierSplit: { Value: __gsharp_block_barrier_split, Prelude: ThreadAndMemory.hpp }
-    BlockRepresentativeFinished: { Value: __gsharp_block_representative_finished, Prelude: ThreadAndMemory.hpp }
-    BlockBarrierMeetsGridSync: { Value: __gsharp_block_barrier_meets_grid_sync, Prelude: ThreadAndMemory.hpp }
-    ReportPhaseBlocks: { Value: __gsharp_report_phase_blocks, Prelude: ThreadAndMemory.hpp }
+    BlockBarrierSplit: { Value: __curius_block_barrier_split, Prelude: ThreadAndMemory.hpp }
+    BlockRepresentativeFinished: { Value: __curius_block_representative_finished, Prelude: ThreadAndMemory.hpp }
+    BlockBarrierMeetsGridSync: { Value: __curius_block_barrier_meets_grid_sync, Prelude: ThreadAndMemory.hpp }
+    ReportPhaseBlocks: { Value: __curius_report_phase_blocks, Prelude: ThreadAndMemory.hpp }
     # A CPU SharedMemory<T> declaration: a constant count is static (a buffer of its own), any other count is dynamic (a
     # region of the launch's sharedMemBytes); the native launcher resets the arena of each block
-    AllocateStaticSharedMemory: { Value: __gsharp_allocate_smem_static, Prelude: ThreadAndMemory.hpp }
-    AllocateDynamicSharedMemory: { Value: __gsharp_allocate_smem_dynamic, Prelude: ThreadAndMemory.hpp }
+    AllocateStaticSharedMemory: { Value: __curius_allocate_smem_static, Prelude: ThreadAndMemory.hpp }
+    AllocateDynamicSharedMemory: { Value: __curius_allocate_smem_dynamic, Prelude: ThreadAndMemory.hpp }
     # A warp collective publishes the value of the lane before its state boundary; the launcher runs the lane again when
     # the lanes of the mask have met, and reports lanes that never meet (#1468)
-    WarpPublish: { Value: __gsharp_warp_publish, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
-    WarpSyncRead: { Value: __gsharp_warp_sync_read, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
-    WarpCanRun: { Value: __gsharp_warp_can_run, Prelude: WarpAndHints.hpp }
-    WarpReportStall: { Value: __gsharp_warp_report_stall, Prelude: WarpAndHints.hpp }
+    WarpPublish: { Value: __curius_warp_publish, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
+    WarpSyncRead: { Value: __curius_warp_sync_read, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
+    WarpCanRun: { Value: __curius_warp_can_run, Prelude: WarpAndHints.hpp }
+    WarpReportStall: { Value: __curius_warp_report_stall, Prelude: WarpAndHints.hpp }
     # Warp.ActiveMask() publishes without a mask and reads the lanes that published the same call in the same round; a
     # method that reaches it enters and leaves its thread-dependent branches and loops, and the lanes that entered one
     # wait for each other where it ends (#844)
-    WarpActiveMaskRead: { Value: __gsharp_warp_active_mask_read, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
-    WarpRegionEnter: { Value: __gsharp_warp_region_enter, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
-    WarpRegionLeave: { Value: __gsharp_warp_region_leave, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
-    WarpReconvergeArrive: { Value: __gsharp_warp_reconverge_arrive, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
-    WarpReconvergePass: { Value: __gsharp_warp_reconverge_pass, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
-    WarpShuffleReadSync: { Value: __gsharp_warp_shuffle_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
-    WarpShuffleReadDownSync: { Value: __gsharp_warp_shuffle_read_down_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
-    WarpShuffleReadUpSync: { Value: __gsharp_warp_shuffle_read_up_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
-    WarpShuffleReadXorSync: { Value: __gsharp_warp_shuffle_read_xor_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
-    WarpMatchAnyRead: { Value: __gsharp_warp_match_any_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
-    WarpMatchAllRead: { Value: __gsharp_warp_match_all_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
+    WarpActiveMaskRead: { Value: __curius_warp_active_mask_read, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
+    WarpRegionEnter: { Value: __curius_warp_region_enter, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
+    WarpRegionLeave: { Value: __curius_warp_region_leave, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
+    WarpReconvergeArrive: { Value: __curius_warp_reconverge_arrive, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
+    WarpReconvergePass: { Value: __curius_warp_reconverge_pass, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }
+    WarpShuffleReadSync: { Value: __curius_warp_shuffle_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
+    WarpShuffleReadDownSync: { Value: __curius_warp_shuffle_read_down_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
+    WarpShuffleReadUpSync: { Value: __curius_warp_shuffle_read_up_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
+    WarpShuffleReadXorSync: { Value: __curius_warp_shuffle_read_xor_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
+    WarpMatchAnyRead: { Value: __curius_warp_match_any_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
+    WarpMatchAllRead: { Value: __curius_warp_match_all_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.cs }
     # The reads of the warp votes and reductions after their state boundary (#845)
-    WarpBallotRead: { Value: __gsharp_warp_ballot_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
-    WarpAllRead: { Value: __gsharp_warp_all_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
-    WarpAnyRead: { Value: __gsharp_warp_any_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
-    WarpReduceAddRead: { Value: __gsharp_warp_reduce_add_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
-    WarpReduceMinRead: { Value: __gsharp_warp_reduce_min_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
-    WarpReduceMaxRead: { Value: __gsharp_warp_reduce_max_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
-    WarpReduceAndRead: { Value: __gsharp_warp_reduce_and_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
-    WarpReduceOrRead: { Value: __gsharp_warp_reduce_or_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
-    WarpReduceXorRead: { Value: __gsharp_warp_reduce_xor_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
-    Log2For32: { Value: __gsharp_log2_32, Prelude: MathAndBitOps.hpp }
-    Log2For64: { Value: __gsharp_log2_64, Prelude: MathAndBitOps.hpp }
-    RotateLeftFor32: { Value: __gsharp_rotl32, Prelude: MathAndBitOps.hpp }
-    RotateLeftFor64: { Value: __gsharp_rotl64, Prelude: MathAndBitOps.hpp }
-    RotateRightFor32: { Value: __gsharp_rotr32, Prelude: MathAndBitOps.hpp }
-    RotateRightFor64: { Value: __gsharp_rotr64, Prelude: MathAndBitOps.hpp }
-    LeadingZeroCountFor32: { Value: __gsharp_lzc_32, Prelude: MathAndBitOps.hpp }
-    LeadingZeroCountFor64: { Value: __gsharp_lzc_64, Prelude: MathAndBitOps.hpp }
-    TrailingZeroCountFor32: { Value: __gsharp_tzc_32, Prelude: MathAndBitOps.hpp }
-    TrailingZeroCountFor64: { Value: __gsharp_tzc_64, Prelude: MathAndBitOps.hpp }
-    TempAddress: { Value: __gsharp_temp_address, Prelude: StandardTypes.hpp }
-    TempMutableAddress: { Value: __gsharp_temp_mutable_address, Prelude: StandardTypes.hpp }
-    # The type T as one name: __gsharp_type<long long>{} is the default value of a type that is written with several
+    WarpBallotRead: { Value: __curius_warp_ballot_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
+    WarpAllRead: { Value: __curius_warp_all_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
+    WarpAnyRead: { Value: __curius_warp_any_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
+    WarpReduceAddRead: { Value: __curius_warp_reduce_add_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
+    WarpReduceMinRead: { Value: __curius_warp_reduce_min_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
+    WarpReduceMaxRead: { Value: __curius_warp_reduce_max_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
+    WarpReduceAndRead: { Value: __curius_warp_reduce_and_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
+    WarpReduceOrRead: { Value: __curius_warp_reduce_or_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
+    WarpReduceXorRead: { Value: __curius_warp_reduce_xor_read_sync, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpVotes.cs }
+    Log2For32: { Value: __curius_log2_32, Prelude: MathAndBitOps.hpp }
+    Log2For64: { Value: __curius_log2_64, Prelude: MathAndBitOps.hpp }
+    RotateLeftFor32: { Value: __curius_rotl32, Prelude: MathAndBitOps.hpp }
+    RotateLeftFor64: { Value: __curius_rotl64, Prelude: MathAndBitOps.hpp }
+    RotateRightFor32: { Value: __curius_rotr32, Prelude: MathAndBitOps.hpp }
+    RotateRightFor64: { Value: __curius_rotr64, Prelude: MathAndBitOps.hpp }
+    LeadingZeroCountFor32: { Value: __curius_lzc_32, Prelude: MathAndBitOps.hpp }
+    LeadingZeroCountFor64: { Value: __curius_lzc_64, Prelude: MathAndBitOps.hpp }
+    TrailingZeroCountFor32: { Value: __curius_tzc_32, Prelude: MathAndBitOps.hpp }
+    TrailingZeroCountFor64: { Value: __curius_tzc_64, Prelude: MathAndBitOps.hpp }
+    TempAddress: { Value: __curius_temp_address, Prelude: StandardTypes.hpp }
+    TempMutableAddress: { Value: __curius_temp_mutable_address, Prelude: StandardTypes.hpp }
+    # The type T as one name: __curius_type<long long>{} is the default value of a type that is written with several
     # words or as a pointer, where a plain long long{} or int*{} is not a functional cast (DefaultValue)
-    TypedValue: { Value: __gsharp_type, Prelude: StandardTypes.hpp }
+    TypedValue: { Value: __curius_type, Prelude: StandardTypes.hpp }
     # A stack array viewed as a span (StackArrayLocals.AppendView). Declared by Types.hpp and by the CUDA prelude.
-    StackAllocSpan: { Value: __gsharp_stackalloc_span, Prelude: Types.hpp }
+    StackAllocSpan: { Value: __curius_stackalloc_span, Prelude: Types.hpp }
     # The null checks of the array operands of System.Array methods (SpanMemberTranspilerRule). Declared by Types.hpp and
     # by the CUDA prelude.
-    ArrayArgument: { Value: __gsharp_array_argument, Prelude: Types.hpp }
-    CopyArguments: { Value: __gsharp_copy_arguments, Prelude: Types.hpp }
+    ArrayArgument: { Value: __curius_array_argument, Prelude: Types.hpp }
+    CopyArguments: { Value: __curius_copy_arguments, Prelude: Types.hpp }
     # The zero fill of a stackalloc outside a declaration (StackAllocEmitter). Declared by Types.hpp and by the CUDA prelude.
-    StackAllocZero: { Value: __gsharp_stackalloc_zero, Prelude: Types.hpp }
+    StackAllocZero: { Value: __curius_stackalloc_zero, Prelude: Types.hpp }
     # The UTF-16 code unit at a run-time index of a constant string (ConstantStringElement, ConstantStringForEach).
     # Declared by Types.hpp and by the CUDA prelude.
-    StringChar: { Value: __gsharp_string_char, Prelude: Types.hpp }
+    StringChar: { Value: __curius_string_char, Prelude: Types.hpp }
     # A C# string that device code holds: a view of constant UTF-16 code units (DeviceStringValue, DeviceStringEmitter).
     # StringView.hpp is not in the prelude: a module gets it only when its device code names the type
     # (NativeModuleAssembler.OnDemandHeaders).
-    StringView: { Value: __gsharp_string, Prelude: StringView.hpp }
-    StringOf: { Value: __gsharp_string_of, Prelude: StringView.hpp }
-    StringLength: { Value: __gsharp_string_length, Prelude: StringView.hpp }
-    StringAt: { Value: __gsharp_string_at, Prelude: StringView.hpp }
-    StringEquals: { Value: __gsharp_string_equals, Prelude: StringView.hpp }
-    StringIsNullOrEmpty: { Value: __gsharp_string_is_null_or_empty, Prelude: StringView.hpp }
+    StringView: { Value: __curius_string, Prelude: StringView.hpp }
+    StringOf: { Value: __curius_string_of, Prelude: StringView.hpp }
+    StringLength: { Value: __curius_string_length, Prelude: StringView.hpp }
+    StringAt: { Value: __curius_string_at, Prelude: StringView.hpp }
+    StringEquals: { Value: __curius_string_equals, Prelude: StringView.hpp }
+    StringIsNullOrEmpty: { Value: __curius_string_is_null_or_empty, Prelude: StringView.hpp }
     # NaN and infinity of float and double, which have no C++ literal (ConstexprLiteral). Declared by Platform.hpp for
     # the CPU dialects and by the CUDA prelude (../Prelude.cu).
-    NaNSingle: { Value: __gsharp_nan_f, Prelude: Platform.hpp }
-    InfinitySingle: { Value: __gsharp_inf_f, Prelude: Platform.hpp }
-    NaNDouble: { Value: __gsharp_nan_d, Prelude: Platform.hpp }
-    InfinityDouble: { Value: __gsharp_inf_d, Prelude: Platform.hpp }
+    NaNSingle: { Value: __curius_nan_f, Prelude: Platform.hpp }
+    InfinitySingle: { Value: __curius_inf_f, Prelude: Platform.hpp }
+    NaNDouble: { Value: __curius_nan_d, Prelude: Platform.hpp }
+    InfinityDouble: { Value: __curius_inf_d, Prelude: Platform.hpp }
 
 Sort:
   Summary: >-
     MemoryExtensions.Sort in device code (Sort.hpp, both dialects): the introsort of .NET, run in place by the calling
     thread, with the default order, a comparison (a lambda also wraps a comparer struct) or the CompareTo of a user struct.
   Names:
-    Keys: { Value: __gsharp_sort, Prelude: Sort.hpp }
-    KeysComparable: { Value: __gsharp_sort_comparable, Prelude: Sort.hpp }
-    Pairs: { Value: __gsharp_sort_pairs, Prelude: Sort.hpp }
-    PairsComparable: { Value: __gsharp_sort_pairs_comparable, Prelude: Sort.hpp }
+    Keys: { Value: __curius_sort, Prelude: Sort.hpp }
+    KeysComparable: { Value: __curius_sort_comparable, Prelude: Sort.hpp }
+    Pairs: { Value: __curius_sort_pairs, Prelude: Sort.hpp }
+    PairsComparable: { Value: __curius_sort_pairs_comparable, Prelude: Sort.hpp }
     # The members that a user struct declares for IComparer<T>.Compare and IComparable<T>.CompareTo (SortComparisonMembers)
-    CompareMember: __gsharp_compare
-    CompareToMember: __gsharp_compare_to
+    CompareMember: __curius_compare
+    CompareToMember: __curius_compare_to
     # The lambda that MemoryExtensionsTranspilerRule writes around them: the copy of the comparer struct and the two keys
-    ComparerCapture: __gsharp_comparer
-    LeftOperand: __gsharp_left
-    RightOperand: __gsharp_right
+    ComparerCapture: __curius_comparer
+    LeftOperand: __curius_left
+    RightOperand: __curius_right
 
 StackLinq:
   Summary: Fused StackLinq chains in device code (StackLinqFusionRule).
   Names:
-    # The prefix of the C++ type parameters of a device function that takes StackLinq queries, __gsharp_tq_<n>
+    # The prefix of the C++ type parameters of a device function that takes StackLinq queries, __curius_tq_<n>
     # (StackLinqParameterTypes, StackLinqParameterTemplate)
-    ParameterTypePrefix: __gsharp_tq_
-    ClampCount: { Value: __gsharp_clamp_count, Prelude: ../StackLinq.cuh }
-    LinqEquals: { Value: __gsharp_linq_equals, Prelude: ../StackLinq.cuh }
-    LinqIsNaN: { Value: __gsharp_linq_is_nan, Prelude: ../StackLinq.cuh }
+    ParameterTypePrefix: __curius_tq_
+    ClampCount: { Value: __curius_clamp_count, Prelude: ../StackLinq.cuh }
+    LinqEquals: { Value: __curius_linq_equals, Prelude: ../StackLinq.cuh }
+    LinqIsNaN: { Value: __curius_linq_is_nan, Prelude: ../StackLinq.cuh }
     # The Block strategy of AsParallel() aggregates (CUDA only)
-    BlockRank: { Value: __gsharp_block_rank, Prelude: ../Prelude.cu }
-    BlockSize: { Value: __gsharp_block_size, Prelude: ../Prelude.cu }
-    BlockReduce: { Value: __gsharp_block_reduce, Prelude: ../Prelude.cu }
-    Plus: { Value: __gsharp_plus, Prelude: ../Prelude.cu }
-    # The exact integer Sum: a 64-bit accumulator for int and uint, __gsharp_wide_sum (128 bits) for long and ulong, and the
+    BlockRank: { Value: __curius_block_rank, Prelude: ../Prelude.cu }
+    BlockSize: { Value: __curius_block_size, Prelude: ../Prelude.cu }
+    BlockReduce: { Value: __curius_block_reduce, Prelude: ../Prelude.cu }
+    Plus: { Value: __curius_plus, Prelude: ../Prelude.cu }
+    # The exact integer Sum: a 64-bit accumulator for int and uint, __curius_wide_sum (128 bits) for long and ulong, and the
     # range check of the result (OverflowException)
-    WideSum: { Value: __gsharp_wide_sum, Prelude: IntegerSemantics.hpp }
-    WideFromInt64: { Value: __gsharp_wide_from_i64, Prelude: IntegerSemantics.hpp }
-    WideFromUInt64: { Value: __gsharp_wide_from_u64, Prelude: IntegerSemantics.hpp }
-    WideAddInt64: { Value: __gsharp_wide_add_i64, Prelude: IntegerSemantics.hpp }
-    WideAddUInt64: { Value: __gsharp_wide_add_u64, Prelude: IntegerSemantics.hpp }
-    NarrowSumInt32: { Value: __gsharp_sum_i32, Prelude: ../StackLinq.cuh }
-    NarrowSumUInt32: { Value: __gsharp_sum_u32, Prelude: ../StackLinq.cuh }
-    NarrowSumInt64: { Value: __gsharp_sum_i64, Prelude: ../StackLinq.cuh }
-    NarrowSumUInt64: { Value: __gsharp_sum_u64, Prelude: ../StackLinq.cuh }
+    WideSum: { Value: __curius_wide_sum, Prelude: IntegerSemantics.hpp }
+    WideFromInt64: { Value: __curius_wide_from_i64, Prelude: IntegerSemantics.hpp }
+    WideFromUInt64: { Value: __curius_wide_from_u64, Prelude: IntegerSemantics.hpp }
+    WideAddInt64: { Value: __curius_wide_add_i64, Prelude: IntegerSemantics.hpp }
+    WideAddUInt64: { Value: __curius_wide_add_u64, Prelude: IntegerSemantics.hpp }
+    NarrowSumInt32: { Value: __curius_sum_i32, Prelude: ../StackLinq.cuh }
+    NarrowSumUInt32: { Value: __curius_sum_u32, Prelude: ../StackLinq.cuh }
+    NarrowSumInt64: { Value: __curius_sum_i64, Prelude: ../StackLinq.cuh }
+    NarrowSumUInt64: { Value: __curius_sum_u64, Prelude: ../StackLinq.cuh }
     # The Grid strategy (cooperative CUDA kernels): the hidden last kernel parameter and the reduction over the grid
-    GridScratch: __gsharp_grid_scratch
-    GridBlockRank: { Value: __gsharp_grid_block_rank, Prelude: ../Prelude.cu }
-    GridBlockCount: { Value: __gsharp_grid_block_count, Prelude: ../Prelude.cu }
-    GridReduce: { Value: __gsharp_grid_reduce, Prelude: ../Prelude.cu }
+    GridScratch: __curius_grid_scratch
+    GridBlockRank: { Value: __curius_grid_block_rank, Prelude: ../Prelude.cu }
+    GridBlockCount: { Value: __curius_grid_block_count, Prelude: ../Prelude.cu }
+    GridReduce: { Value: __curius_grid_reduce, Prelude: ../Prelude.cu }
     # Temporaries and prefixes of a fused loop (StackLinqFusionRule and its stage and terminal strategies)
-    ValuePrefix: __gsharp_val_
-    LoopIndex: __gsharp_i
-    FusionSource: __gsharp_fusion_src
-    FusionLow: __gsharp_fusion_lo
-    FusionHigh: __gsharp_fusion_hi
-    FusionResult: __gsharp_fusion_res
-    StagePrefix: __gsharp_stage_
+    ValuePrefix: __curius_val_
+    LoopIndex: __curius_i
+    FusionSource: __curius_fusion_src
+    FusionLow: __curius_fusion_lo
+    FusionHigh: __curius_fusion_hi
+    FusionResult: __curius_fusion_res
+    StagePrefix: __curius_stage_
 
 Wmma:
   Summary: Tensor Core warp matrix fragment types and tags (nvcuda::wmma).
   Names:
-    Fragment: { Value: __gsharp_wmma_fragment, Prelude: WarpAndHints.hpp }
-    Shape: { Value: __gsharp_wmma_shape, Prelude: WarpAndHints.hpp }
-    MatrixA: { Value: __gsharp_wmma_matrix_a, Prelude: WarpAndHints.hpp }
-    MatrixB: { Value: __gsharp_wmma_matrix_b, Prelude: WarpAndHints.hpp }
-    Accumulator: { Value: __gsharp_wmma_accumulator, Prelude: WarpAndHints.hpp }
-    RowMajor: { Value: __gsharp_wmma_row_major, Prelude: WarpAndHints.hpp }
-    ColMajor: { Value: __gsharp_wmma_col_major, Prelude: WarpAndHints.hpp }
+    Fragment: { Value: __curius_wmma_fragment, Prelude: WarpAndHints.hpp }
+    Shape: { Value: __curius_wmma_shape, Prelude: WarpAndHints.hpp }
+    MatrixA: { Value: __curius_wmma_matrix_a, Prelude: WarpAndHints.hpp }
+    MatrixB: { Value: __curius_wmma_matrix_b, Prelude: WarpAndHints.hpp }
+    Accumulator: { Value: __curius_wmma_accumulator, Prelude: WarpAndHints.hpp }
+    RowMajor: { Value: __curius_wmma_row_major, Prelude: WarpAndHints.hpp }
+    ColMajor: { Value: __curius_wmma_col_major, Prelude: WarpAndHints.hpp }
 
 Struct:
   Summary: Members that the device definition of an explicit layout struct adds to fill the gaps between its fields.
   Names:
-    PaddingPrefix: __gsharp_pad_
+    PaddingPrefix: __curius_pad_
 
 IntegerSemantics:
   Summary: >-
     The C# integer operators and float-to-integer conversions whose result C++ leaves undefined (signed overflow,
     shift counts, >>>, out-of-range conversions), declared for both dialects by IntegerSemantics.hpp (#722, #724).
   Names:
-    AddInt32: { Value: __gsharp_add_i32, Prelude: IntegerSemantics.hpp }
-    AddInt64: { Value: __gsharp_add_i64, Prelude: IntegerSemantics.hpp }
-    SubtractInt32: { Value: __gsharp_sub_i32, Prelude: IntegerSemantics.hpp }
-    SubtractInt64: { Value: __gsharp_sub_i64, Prelude: IntegerSemantics.hpp }
-    MultiplyInt32: { Value: __gsharp_mul_i32, Prelude: IntegerSemantics.hpp }
-    MultiplyInt64: { Value: __gsharp_mul_i64, Prelude: IntegerSemantics.hpp }
-    NegateInt32: { Value: __gsharp_neg_i32, Prelude: IntegerSemantics.hpp }
-    NegateInt64: { Value: __gsharp_neg_i64, Prelude: IntegerSemantics.hpp }
-    ShiftLeftInt32: { Value: __gsharp_shl_i32, Prelude: IntegerSemantics.hpp }
-    ShiftLeftInt64: { Value: __gsharp_shl_i64, Prelude: IntegerSemantics.hpp }
-    UnsignedShiftRightInt32: { Value: __gsharp_ushr_i32, Prelude: IntegerSemantics.hpp }
-    UnsignedShiftRightInt64: { Value: __gsharp_ushr_i64, Prelude: IntegerSemantics.hpp }
-    ConvertToInt32: { Value: __gsharp_to_i32, Prelude: IntegerSemantics.hpp }
-    ConvertToUInt32: { Value: __gsharp_to_u32, Prelude: IntegerSemantics.hpp }
-    ConvertToInt64: { Value: __gsharp_to_i64, Prelude: IntegerSemantics.hpp }
-    ConvertToUInt64: { Value: __gsharp_to_u64, Prelude: IntegerSemantics.hpp }
+    AddInt32: { Value: __curius_add_i32, Prelude: IntegerSemantics.hpp }
+    AddInt64: { Value: __curius_add_i64, Prelude: IntegerSemantics.hpp }
+    SubtractInt32: { Value: __curius_sub_i32, Prelude: IntegerSemantics.hpp }
+    SubtractInt64: { Value: __curius_sub_i64, Prelude: IntegerSemantics.hpp }
+    MultiplyInt32: { Value: __curius_mul_i32, Prelude: IntegerSemantics.hpp }
+    MultiplyInt64: { Value: __curius_mul_i64, Prelude: IntegerSemantics.hpp }
+    NegateInt32: { Value: __curius_neg_i32, Prelude: IntegerSemantics.hpp }
+    NegateInt64: { Value: __curius_neg_i64, Prelude: IntegerSemantics.hpp }
+    ShiftLeftInt32: { Value: __curius_shl_i32, Prelude: IntegerSemantics.hpp }
+    ShiftLeftInt64: { Value: __curius_shl_i64, Prelude: IntegerSemantics.hpp }
+    UnsignedShiftRightInt32: { Value: __curius_ushr_i32, Prelude: IntegerSemantics.hpp }
+    UnsignedShiftRightInt64: { Value: __curius_ushr_i64, Prelude: IntegerSemantics.hpp }
+    ConvertToInt32: { Value: __curius_to_i32, Prelude: IntegerSemantics.hpp }
+    ConvertToUInt32: { Value: __curius_to_u32, Prelude: IntegerSemantics.hpp }
+    ConvertToInt64: { Value: __curius_to_i64, Prelude: IntegerSemantics.hpp }
+    ConvertToUInt64: { Value: __curius_to_u64, Prelude: IntegerSemantics.hpp }
     # x / y and x % y where y may be 0 (DivideByZeroException on every build), or -1 for a
     # dividend that may be MinValue (the GPU result, which x86 idiv traps on and nvcc folds as UB)
-    DivideInt32: { Value: __gsharp_div_i32, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
-    DivideInt64: { Value: __gsharp_div_i64, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
-    DivideUInt32: { Value: __gsharp_div_u32, Prelude: IntegerDivision.hpp }
-    DivideUInt64: { Value: __gsharp_div_u64, Prelude: IntegerDivision.hpp }
-    RemainderInt32: { Value: __gsharp_rem_i32, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
-    RemainderInt64: { Value: __gsharp_rem_i64, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
-    RemainderUInt32: { Value: __gsharp_rem_u32, Prelude: IntegerDivision.hpp }
-    RemainderUInt64: { Value: __gsharp_rem_u64, Prelude: IntegerDivision.hpp }
+    DivideInt32: { Value: __curius_div_i32, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DivideInt64: { Value: __curius_div_i64, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DivideUInt32: { Value: __curius_div_u32, Prelude: IntegerDivision.hpp }
+    DivideUInt64: { Value: __curius_div_u64, Prelude: IntegerDivision.hpp }
+    RemainderInt32: { Value: __curius_rem_i32, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
+    RemainderInt64: { Value: __curius_rem_i64, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
+    RemainderUInt32: { Value: __curius_rem_u32, Prelude: IntegerDivision.hpp }
+    RemainderUInt64: { Value: __curius_rem_u64, Prelude: IntegerDivision.hpp }
     # Math.Abs of a signed integer: OverflowException for the minimum value on every build (#947)
-    AbsInt32: { Value: __gsharp_abs_i32, Prelude: IntegerDivision.hpp }
-    AbsInt64: { Value: __gsharp_abs_i64, Prelude: IntegerDivision.hpp }
-    AbsInt16: { Value: __gsharp_abs_i16, Prelude: IntegerDivision.hpp }
-    AbsSByte: { Value: __gsharp_abs_i8, Prelude: IntegerDivision.hpp }
+    AbsInt32: { Value: __curius_abs_i32, Prelude: IntegerDivision.hpp }
+    AbsInt64: { Value: __curius_abs_i64, Prelude: IntegerDivision.hpp }
+    AbsInt16: { Value: __curius_abs_i16, Prelude: IntegerDivision.hpp }
+    AbsSByte: { Value: __curius_abs_i8, Prelude: IntegerDivision.hpp }
     # Math.DivRem(a, b, out remainder) of int and long: the checks of / and %, the plain form for a proven divisor; the
     # managed form gives the GPU result of MinValue / -1 where .NET throws OverflowException
-    DivRemOutInt32: { Value: __gsharp_divrem_out_i32, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
-    DivRemOutInt64: { Value: __gsharp_divrem_out_i64, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
-    DivRemOutPlain: { Value: __gsharp_divrem_out_plain, Prelude: IntegerDivision.hpp }
+    DivRemOutInt32: { Value: __curius_divrem_out_i32, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DivRemOutInt64: { Value: __curius_divrem_out_i64, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DivRemOutPlain: { Value: __curius_divrem_out_plain, Prelude: IntegerDivision.hpp }
     # Math.Sign of a float or double: ArithmeticException for NaN where the build checks
-    SignSingle: { Value: __gsharp_sign_f32, Prelude: IntegerDivision.hpp }
-    SignDouble: { Value: __gsharp_sign_f64, Prelude: IntegerDivision.hpp }
+    SignSingle: { Value: __curius_sign_f32, Prelude: IntegerDivision.hpp }
+    SignDouble: { Value: __curius_sign_f64, Prelude: IntegerDivision.hpp }
     # The signed ones above are also the managed form of a division that may divide the minimum by -1 (the GPU result
     # where .NET throws OverflowException); x /= y and x %= y of such an int or long target, by reference
-    DivideAssignInt32: { Value: __gsharp_div_assign_i32, Managed: ManagedGpuContext.IntegerDivision.cs }
-    DivideAssignInt64: { Value: __gsharp_div_assign_i64, Managed: ManagedGpuContext.IntegerDivision.cs }
-    RemainderAssignInt32: { Value: __gsharp_rem_assign_i32, Managed: ManagedGpuContext.IntegerDivision.cs }
-    RemainderAssignInt64: { Value: __gsharp_rem_assign_i64, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DivideAssignInt32: { Value: __curius_div_assign_i32, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DivideAssignInt64: { Value: __curius_div_assign_i64, Managed: ManagedGpuContext.IntegerDivision.cs }
+    RemainderAssignInt32: { Value: __curius_rem_assign_i32, Managed: ManagedGpuContext.IntegerDivision.cs }
+    RemainderAssignInt64: { Value: __curius_rem_assign_i64, Managed: ManagedGpuContext.IntegerDivision.cs }
     # A compound assignment of a location in memory whose value writes it: the reader finds the location once and reads
     # it before the value (out into a local DivisionCurrentPrefix<n>), the store divides and stores
-    ReadReferenceInt32: { Value: __gsharp_read_ref_i32, Managed: ManagedGpuContext.IntegerDivision.cs }
-    ReadReferenceInt64: { Value: __gsharp_read_ref_i64, Managed: ManagedGpuContext.IntegerDivision.cs }
-    DivideStoreInt32: { Value: __gsharp_div_store_i32, Managed: ManagedGpuContext.IntegerDivision.cs }
-    DivideStoreInt64: { Value: __gsharp_div_store_i64, Managed: ManagedGpuContext.IntegerDivision.cs }
-    RemainderStoreInt32: { Value: __gsharp_rem_store_i32, Managed: ManagedGpuContext.IntegerDivision.cs }
-    RemainderStoreInt64: { Value: __gsharp_rem_store_i64, Managed: ManagedGpuContext.IntegerDivision.cs }
-    DivisionCurrentPrefix: __gsharp_div_current_
+    ReadReferenceInt32: { Value: __curius_read_ref_i32, Managed: ManagedGpuContext.IntegerDivision.cs }
+    ReadReferenceInt64: { Value: __curius_read_ref_i64, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DivideStoreInt32: { Value: __curius_div_store_i32, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DivideStoreInt64: { Value: __curius_div_store_i64, Managed: ManagedGpuContext.IntegerDivision.cs }
+    RemainderStoreInt32: { Value: __curius_rem_store_i32, Managed: ManagedGpuContext.IntegerDivision.cs }
+    RemainderStoreInt64: { Value: __curius_rem_store_i64, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DivisionCurrentPrefix: __curius_div_current_
     # The same for a property whose receiver is found once: a value type through a reference to its variable, a
     # reference type by the object it holds; the getter and the setter are static lambdas
-    ReadProperty: { Value: __gsharp_read_property, Managed: ManagedGpuContext.IntegerDivision.cs }
-    ReadPropertyOf: { Value: __gsharp_read_property_of, Managed: ManagedGpuContext.IntegerDivision.cs }
-    DividePropertyStore: { Value: __gsharp_div_property_store, Managed: ManagedGpuContext.IntegerDivision.cs }
-    RemainderPropertyStore: { Value: __gsharp_rem_property_store, Managed: ManagedGpuContext.IntegerDivision.cs }
-    DividePropertyStoreOf: { Value: __gsharp_div_property_store_of, Managed: ManagedGpuContext.IntegerDivision.cs }
-    RemainderPropertyStoreOf: { Value: __gsharp_rem_property_store_of, Managed: ManagedGpuContext.IntegerDivision.cs }
+    ReadProperty: { Value: __curius_read_property, Managed: ManagedGpuContext.IntegerDivision.cs }
+    ReadPropertyOf: { Value: __curius_read_property_of, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DividePropertyStore: { Value: __curius_div_property_store, Managed: ManagedGpuContext.IntegerDivision.cs }
+    RemainderPropertyStore: { Value: __curius_rem_property_store, Managed: ManagedGpuContext.IntegerDivision.cs }
+    DividePropertyStoreOf: { Value: __curius_div_property_store_of, Managed: ManagedGpuContext.IntegerDivision.cs }
+    RemainderPropertyStoreOf: { Value: __curius_rem_property_store_of, Managed: ManagedGpuContext.IntegerDivision.cs }
 
 NativeStack:
-  Summary: Per-thread native stacks (GSharpNativeBarrierModel=Stack).
+  Summary: Per-thread native stacks (CuriusNativeBarrierModel=Stack).
   Names:
-    Barrier: { Value: __gsharp_stack_barrier, Prelude: StackThreads.hpp }
-    Resume: { Value: __gsharp_stack_resume, Prelude: StackThreads.hpp }
-    BlockType: { Value: __gsharp_stack_block, Prelude: StackThreads.hpp }
-    PoolType: { Value: __gsharp_stack_pool, Prelude: StackThreads.hpp }
-    ThreadType: { Value: __gsharp_stack_thread, Prelude: StackThreads.hpp }
-    ThreadLimit: { Value: __gsharp_stack_thread_limit, Prelude: StackThreads.hpp }
-    CaptureFp: { Value: __gsharp_stack_capture_fp, Prelude: StackThreads.hpp }
-    LaunchCount: { Value: __gsharp_stack_launch_count, Prelude: StackThreads.hpp }
-    GetLaunchCount: { Value: __gsharp_stack_get_launch_count, Prelude: StackThreads.hpp }
-    Body: __gsharp_stack_body
-    Fp: __gsharp_stack_fp
-    Stacks: __gsharp_stack_stacks
-    Block: __gsharp_stack
+    Barrier: { Value: __curius_stack_barrier, Prelude: StackThreads.hpp }
+    Resume: { Value: __curius_stack_resume, Prelude: StackThreads.hpp }
+    BlockType: { Value: __curius_stack_block, Prelude: StackThreads.hpp }
+    PoolType: { Value: __curius_stack_pool, Prelude: StackThreads.hpp }
+    ThreadType: { Value: __curius_stack_thread, Prelude: StackThreads.hpp }
+    ThreadLimit: { Value: __curius_stack_thread_limit, Prelude: StackThreads.hpp }
+    CaptureFp: { Value: __curius_stack_capture_fp, Prelude: StackThreads.hpp }
+    LaunchCount: { Value: __curius_stack_launch_count, Prelude: StackThreads.hpp }
+    GetLaunchCount: { Value: __curius_stack_get_launch_count, Prelude: StackThreads.hpp }
+    Body: __curius_stack_body
+    Fp: __curius_stack_fp
+    Stacks: __curius_stack_stacks
+    Block: __curius_stack
 
 StackWarp:
   Summary: >-
@@ -792,39 +792,39 @@ StackWarp:
     # the build checks every mark. Frame and Visits are names of the generated code; the names of Warp.ActiveMask() and
     # the reconvergence regions are marked once a runtime declares them.
     # The hidden parameter of a function that reaches a collective: the offset of its frame in the counts
-    Frame: __gsharp_warp_frame
+    Frame: __curius_warp_frame
     # The counts of a kernel, a local array of its stack form
-    Visits: __gsharp_stack_warp_visits
-    Begin: { Value: __gsharp_stack_warp_begin, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    Visits: __curius_stack_warp_visits
+    Begin: { Value: __curius_stack_warp_begin, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
     # Publish, leave the stack for the scheduler, read: one collective
-    Meet: { Value: __gsharp_stack_warp_meet, Prelude: StackThreads.hpp }
-    Yield: { Value: __gsharp_stack_yield, Prelude: StackThreads.hpp }
-    Self: { Value: __gsharp_stack_warp_self, Prelude: StackThreads.hpp }
-    FrameAt: { Value: __gsharp_stack_warp_frame_at, Prelude: StackThreads.hpp }
-    ThreadType: { Value: __gsharp_stack_warp_thread, Prelude: StackThreads.hpp }
-    BlockType: { Value: __gsharp_stack_warp_block, Prelude: StackThreads.hpp }
-    FrameType: { Value: __gsharp_stack_warp_frame, Prelude: StackThreads.hpp }
+    Meet: { Value: __curius_stack_warp_meet, Prelude: StackThreads.hpp }
+    Yield: { Value: __curius_stack_yield, Prelude: StackThreads.hpp }
+    Self: { Value: __curius_stack_warp_self, Prelude: StackThreads.hpp }
+    FrameAt: { Value: __curius_stack_warp_frame_at, Prelude: StackThreads.hpp }
+    ThreadType: { Value: __curius_stack_warp_thread, Prelude: StackThreads.hpp }
+    BlockType: { Value: __curius_stack_warp_block, Prelude: StackThreads.hpp }
+    FrameType: { Value: __curius_stack_warp_frame, Prelude: StackThreads.hpp }
     # One function per collective (WarpShuffleShape.StackFunction): the frame, the site and the place come first, then
     # the arguments of the C# call
-    ShuffleSync: { Value: __gsharp_stack_warp_shuffle_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    ShuffleUpSync: { Value: __gsharp_stack_warp_shuffle_up_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    ShuffleDownSync: { Value: __gsharp_stack_warp_shuffle_down_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    ShuffleXorSync: { Value: __gsharp_stack_warp_shuffle_xor_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    BallotSync: { Value: __gsharp_stack_warp_ballot_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    AllSync: { Value: __gsharp_stack_warp_all_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    AnySync: { Value: __gsharp_stack_warp_any_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    ReduceAddSync: { Value: __gsharp_stack_warp_reduce_add_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    ReduceMinSync: { Value: __gsharp_stack_warp_reduce_min_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    ReduceMaxSync: { Value: __gsharp_stack_warp_reduce_max_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    ReduceAndSync: { Value: __gsharp_stack_warp_reduce_and_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    ReduceOrSync: { Value: __gsharp_stack_warp_reduce_or_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    ReduceXorSync: { Value: __gsharp_stack_warp_reduce_xor_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    MatchAnySync: { Value: __gsharp_stack_warp_match_any_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    MatchAllSync: { Value: __gsharp_stack_warp_match_all_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    SyncWarp: { Value: __gsharp_stack_warp_syncwarp, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    ActiveMask: { Value: __gsharp_stack_warp_active_mask, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    ShuffleSync: { Value: __curius_stack_warp_shuffle_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    ShuffleUpSync: { Value: __curius_stack_warp_shuffle_up_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    ShuffleDownSync: { Value: __curius_stack_warp_shuffle_down_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    ShuffleXorSync: { Value: __curius_stack_warp_shuffle_xor_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    BallotSync: { Value: __curius_stack_warp_ballot_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    AllSync: { Value: __curius_stack_warp_all_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    AnySync: { Value: __curius_stack_warp_any_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    ReduceAddSync: { Value: __curius_stack_warp_reduce_add_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    ReduceMinSync: { Value: __curius_stack_warp_reduce_min_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    ReduceMaxSync: { Value: __curius_stack_warp_reduce_max_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    ReduceAndSync: { Value: __curius_stack_warp_reduce_and_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    ReduceOrSync: { Value: __curius_stack_warp_reduce_or_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    ReduceXorSync: { Value: __curius_stack_warp_reduce_xor_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    MatchAnySync: { Value: __curius_stack_warp_match_any_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    MatchAllSync: { Value: __curius_stack_warp_match_all_sync, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    SyncWarp: { Value: __curius_stack_warp_syncwarp, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    ActiveMask: { Value: __curius_stack_warp_active_mask, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
     # The reconvergence regions of a method that reaches Warp.ActiveMask() (ReconvergenceInserter): enter, leave by a
     # jump, and arrive at the end, wait for the other lanes and pass it, in one call
-    RegionEnter: { Value: __gsharp_stack_warp_region_enter, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    RegionLeave: { Value: __gsharp_stack_warp_region_leave, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
-    Reconverge: { Value: __gsharp_stack_warp_reconverge, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    RegionEnter: { Value: __curius_stack_warp_region_enter, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    RegionLeave: { Value: __curius_stack_warp_region_leave, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }
+    Reconverge: { Value: __curius_stack_warp_reconverge, Prelude: StackThreads.hpp, Managed: ManagedGpuContext.StackWarp.cs }

@@ -1,7 +1,7 @@
 #nullable disable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// The same conditional as <see cref="ConditionalStackArrayKernels.ConditionalKernel"/> in a file without nullable

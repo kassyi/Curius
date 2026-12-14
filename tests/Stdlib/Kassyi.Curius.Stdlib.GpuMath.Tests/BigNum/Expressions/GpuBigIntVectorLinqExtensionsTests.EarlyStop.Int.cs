@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Any and All stop at the deciding element, as System.Linq: an element that throws after it does not throw. Every
 // expected value or exception type comes from the same inputs through System.Linq. This file: integer chains.

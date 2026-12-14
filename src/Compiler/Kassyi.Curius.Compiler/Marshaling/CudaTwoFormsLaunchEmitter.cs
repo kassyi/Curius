@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Emits dynamic two-form kernel selection and parameter marshaling for CUDA kernels with by-address in parameters.
@@ -18,7 +18,7 @@ internal static class CudaTwoFormsLaunchEmitter
     /// </summary>
     public static void WriteFunctionFields(SourceWriter writer, in KernelEmission kernel, string moduleName)
     {
-        const string FunctionType = "global::Kassyi.GSharp.Runtime.Aot.CudaKernelFunction";
+        const string FunctionType = "global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction";
         var field = KernelHostNames.GetFunctionPointerFieldName(kernel.MemberKey);
         var moduleContextName = AotModuleNames.GetModuleContextName(moduleName);
 
@@ -26,7 +26,7 @@ internal static class CudaTwoFormsLaunchEmitter
         using (writer.Parentheses())
         {
             writer.Append($"\"{kernel.Host.KernelName}\", ");
-            writer.Append($"global::Kassyi.GSharp.Generated.{moduleContextName}.GetFatbin");
+            writer.Append($"global::Kassyi.Curius.Generated.{moduleContextName}.GetFatbin");
         }
         writer.AppendLine(";");
 
@@ -38,7 +38,7 @@ internal static class CudaTwoFormsLaunchEmitter
             using (writer.Parentheses())
             {
                 writer.Append($"\"{byAddressKernelName}\", ");
-                writer.Append($"global::Kassyi.GSharp.Generated.{moduleContextName}.GetFatbin");
+                writer.Append($"global::Kassyi.Curius.Generated.{moduleContextName}.GetFatbin");
             }
             writer.AppendLine(";");
         }
@@ -51,7 +51,7 @@ internal static class CudaTwoFormsLaunchEmitter
     public static void WriteDynamicSelection(SourceWriter writer, in KernelEmission kernel, in ArraySharingPlan plan)
     {
         var parameters = kernel.Host.Parameters;
-        writer.Append("bool __gsharp_in_aliased = ");
+        writer.Append("bool __curius_in_aliased = ");
 
         var first = true;
         for (var i = 0; i < parameters.Length; i++)
@@ -78,12 +78,12 @@ internal static class CudaTwoFormsLaunchEmitter
         }
 
         writer.AppendLine(";");
-        writer.AppendLine("if (__gsharp_in_aliased)");
+        writer.AppendLine("if (__curius_in_aliased)");
         using (writer.Scope())
         {
             var className = kernel.Host.ClassQualifiedName;
             var byAddressField = KernelHostNames.GetFunctionPointerFieldName(kernel.MemberKey) + kernel.Host.TwoFormsPlan.ByAddressFieldSuffix;
-            writer.Append($"{GSharpInternalNames.Launcher.FunctionHandle} = ");
+            writer.Append($"{CuriusInternalNames.Launcher.FunctionHandle} = ");
             writer.Append($"{KernelHostNames.GetFunctionExpression(className, byAddressField)}.Resolve");
             using (writer.Parentheses())
             {
@@ -105,7 +105,7 @@ internal static class CudaTwoFormsLaunchEmitter
         var shape = plan.Parameters[paramIndex];
         var valLocal = KernelHostNames.GetLocal(LauncherLocal.InValue, shape);
         writer.AppendLine($"{shape.TypeName} {valLocal} = {shape.Identifier};");
-        writer.AppendLine("if (__gsharp_in_aliased)");
+        writer.AppendLine("if (__curius_in_aliased)");
         using (writer.Scope())
         {
             KernelLaunchEmitter.WriteRefOrOutScalarMarshal(writer, plan, paramIndex);
@@ -126,7 +126,7 @@ internal static class CudaTwoFormsLaunchEmitter
         SourceWriter writer, in ArraySharingPlan plan, int paramIndex, string native)
     {
         var shape = plan.Parameters[paramIndex];
-        writer.AppendLine("if (__gsharp_in_aliased)");
+        writer.AppendLine("if (__curius_in_aliased)");
         using (writer.Scope())
         {
             KernelLaunchEmitter.WriteRefOrOutStructMarshal(writer, plan, paramIndex, native);

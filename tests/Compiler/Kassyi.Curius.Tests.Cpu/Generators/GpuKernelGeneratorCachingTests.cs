@@ -1,13 +1,13 @@
-using Kassyi.GSharp.Compiler.Aot;
+using Kassyi.Curius.Compiler.Aot;
 using System.Text;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis.Text;
 
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Generators;
+namespace Kassyi.Curius.Tests.Shared.Generators;
 
 /// <summary>
 /// Records which steps of <see cref="GpuKernelGenerator"/> rerun after an edit (<c>Unchanged</c> / <c>Modified</c>)
@@ -67,7 +67,7 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
 
         Record(report, "After editing one kernel body", driver.RunGenerators(EditOneKernel(compilation)));
 
-        var snapshots = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Generators", "Snapshots");
+        var snapshots = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Generators", "Snapshots");
         Directory.CreateDirectory(snapshots);
         return Verifier.Verify(report.ToString(), "txt")
             .UseDirectory(snapshots)
@@ -219,7 +219,7 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
     {
         // Kept inline: paired directly with IteratorBefore for iterator cache invalidation.
         const string KernelSource = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNamespace.IteratorCaching;
 
@@ -242,7 +242,7 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
         // Kept inline: edited via string.Replace between compilations to test iterator cache invalidation.
         const string IteratorBefore = """
             using System.Collections.Generic;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNamespace.IteratorCaching;
 
@@ -300,7 +300,7 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
         var wrapperBefore = Assert.Single(
             first.GetRunResult().Results.Single().GeneratedSources,
             static s => s.HintName.EndsWith("DynamicSharedMemoryCachingKernels.g.cs", StringComparison.Ordinal));
-        Assert.DoesNotContain("__gsharp_dsmem", wrapperBefore.SourceText.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_dsmem", wrapperBefore.SourceText.ToString(), StringComparison.Ordinal);
 
         var incremental = first.RunGenerators(after);
 
@@ -313,8 +313,8 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
         var wrapper = Assert.Single(
             result.GeneratedSources,
             static s => s.HintName.EndsWith("DynamicSharedMemoryCachingKernels.g.cs", StringComparison.Ordinal));
-        Assert.Contains("__gsharp_dsmem_storage;", wrapper.SourceText.ToString(), StringComparison.Ordinal);
-        Assert.Contains("__gsharp_id_2_tid,__gsharp_dsmem)", wrapper.SourceText.ToString(), StringComparison.Ordinal);
+        Assert.Contains("__curius_dsmem_storage;", wrapper.SourceText.ToString(), StringComparison.Ordinal);
+        Assert.Contains("__curius_id_2_tid,__curius_dsmem)", wrapper.SourceText.ToString(), StringComparison.Ordinal);
 
         AssertSameOutput(CreateDriver("Cuda").RunGenerators(after), incremental);
     }
@@ -333,7 +333,7 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
 
         var first = CreateDriver("Cpu").RunGenerators(before);
         var sourcesBefore = first.GetRunResult().Results.Single().GeneratedSources;
-        Assert.DoesNotContain("__gsharp_managed_", GetWrapper(sourcesBefore), StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_managed_", GetWrapper(sourcesBefore), StringComparison.Ordinal);
         // Add writes through its ref parameter, so its copy exists (to report the write); Sum has no version yet
         Assert.DoesNotContain(sourcesBefore,
             static s => s.HintName.EndsWith("ManagedVersionHelpers.DeviceStateMachines.g.cs", StringComparison.Ordinal) &&
@@ -347,7 +347,7 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
             .SelectMany(static run => run.Outputs));
         Assert.Equal(IncrementalStepRunReason.Modified, kernelOutput.Reason);
 
-        var managedName = GSharpInternalNames.ManagedVersion.MethodPrefix +
+        var managedName = CuriusInternalNames.ManagedVersion.MethodPrefix +
                           "TestNamespace__ManagedVersionCaching__ManagedVersionHelpers__Sum";
         Assert.Contains($"ManagedVersionHelpers.{managedName}(tid, n)", GetWrapper(result.GeneratedSources),
             StringComparison.Ordinal);
@@ -357,7 +357,7 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
         Assert.Contains($"public static int {managedName}(int a, int b)", version.SourceText.ToString(),
             StringComparison.Ordinal);
         // Add has a managed version of its own (it writes through its ref parameter), which the expansion calls
-        var addName = GSharpInternalNames.ManagedVersion.MethodPrefix +
+        var addName = CuriusInternalNames.ManagedVersion.MethodPrefix +
                       "TestNamespace__ManagedVersionCaching__ManagedVersionHelpers__Add";
         Assert.Contains($"ManagedVersionHelpers.{addName}(ref z, x, y);", version.SourceText.ToString(),
             StringComparison.Ordinal);

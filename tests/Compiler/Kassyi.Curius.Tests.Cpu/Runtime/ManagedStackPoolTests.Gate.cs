@@ -2,11 +2,11 @@
 using System;
 using System.Runtime.ExceptionServices;
 using System.Threading;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime.Aot;
-using static Kassyi.GSharp.Tests.Cpu.Runtime.ManagedStackPoolContexts;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime.Aot;
+using static Kassyi.Curius.Tests.Cpu.Runtime.ManagedStackPoolContexts;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 // The launches that find the pool's gate held by another thread when they rent or return their threads, and whose wait
 // for the gate is interrupted or fails: every thread must still go back to the pool

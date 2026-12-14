@@ -1,8 +1,8 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 // A lambda passed to a call adds to the call's result what it captures and the thread indices it reads; its own
 // parameters count as uniform, since the call decides what it passes

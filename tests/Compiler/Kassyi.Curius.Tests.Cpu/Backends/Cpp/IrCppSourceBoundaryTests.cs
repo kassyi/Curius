@@ -1,8 +1,8 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
-/// Guards the IR C++ writer folder (<c>src/Compiler/Kassyi.GSharp.Compiler/Backends/Cpp/</c>) against Roslyn syntax /
+/// Guards the IR C++ writer folder (<c>src/Compiler/Kassyi.Curius.Compiler/Backends/Cpp/</c>) against Roslyn syntax /
 /// semantic-model leakage and dialect-capability checks in its <c>Ir*.cs</c> / <c>IIr*.cs</c> sources.
 /// </summary>
 [Category(TestCategory.Compiler)]
@@ -27,7 +27,7 @@ public class IrCppSourceBoundaryTests
     [Scenario(TestScenario.HappyPath)]
     public void BackendsCppIrFiles_DoNotContainForbiddenWords()
     {
-        var root = RepositoryPaths.Combine("src", "Compiler", "Kassyi.GSharp.Compiler", "Backends", "Cpp");
+        var root = RepositoryPaths.Combine("src", "Compiler", "Kassyi.Curius.Compiler", "Backends", "Cpp");
         var files = Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories)
             .Where(static path =>
             {

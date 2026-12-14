@@ -2,13 +2,13 @@
 using System;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 public partial class NullArrayFieldTests
 {
     private const string KernelFile = "NullArrayFieldKernels.cu.cs";
-    private const string NullReadMessage = "G#: a null array is read at ";
-    private const string NullReadSiteMessage = "G#: a null array is read in ";
+    private const string NullReadMessage = "Curius: a null array is read at ";
+    private const string NullReadSiteMessage = "Curius: a null array is read in ";
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
@@ -261,7 +261,7 @@ public partial class NullArrayFieldTests
     }
 
     // The native CPU build names the place of the receiver: in a kernel body as the site of the kernel's error site
-    // table (GSharp.SourceLocation), in a device function, which has no table, in the message. The managed path throws
+    // table (Curius.SourceLocation), in a device function, which has no table, in the message. The managed path throws
     // .NET's own exception
     private void AssertNullRead(bool forceManaged, string place, Action launch, bool inDeviceFunction = false)
     {
@@ -277,7 +277,7 @@ public partial class NullArrayFieldTests
             return;
         }
 
-        Assert.Equal(KernelFile + place, exception.Data["GSharp.SourceLocation"]);
+        Assert.Equal(KernelFile + place, exception.Data["Curius.SourceLocation"]);
         Assert.StartsWith(NullReadSiteMessage, exception.Message, StringComparison.Ordinal);
     }
 }

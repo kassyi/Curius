@@ -1,10 +1,10 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Differential.MathDifferentialInputs;
+using static Kassyi.Curius.Tests.Shared.Differential.MathDifferentialInputs;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for transcendental (<see cref="Math"/>, <see cref="MathF"/>) and <see cref="FastMath"/>

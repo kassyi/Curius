@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Compiler.Layout;
+namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>
 /// Decides, once per type and dialect, how a value crosses the host-device boundary (<see cref="TransferPlan"/>).
@@ -158,7 +158,7 @@ internal static class TransferPlanner
         {
             var typeName = TypeLayoutCalculator.FormatTypeName(structType);
             return new TransferPlan.Unsupported(
-                GSharpDiagnostics.StructLayoutNotRepresentable.Id,
+                CuriusDiagnostics.StructLayoutNotRepresentable.Id,
                 $"'{typeName}' has no device representation",
                 null,
                 typeName
@@ -170,7 +170,7 @@ internal static class TransferPlanner
         {
             return unsupported is { IsMissingDeviceType: true, FieldType: { } fieldType }
                 ? new TransferPlan.Unsupported(
-                    GSharpDiagnostics.FieldTypeHasNoDeviceRepresentation.Id,
+                    CuriusDiagnostics.FieldTypeHasNoDeviceRepresentation.Id,
                     unsupported.Reason,
                     unsupported.FieldPath,
                     TypeLayoutCalculator.FormatTypeName(fieldType)
@@ -245,7 +245,7 @@ internal static class TransferPlanner
 
     // The plan of a struct whose member cannot cross, worded as the layout model words a nested struct's problem
     // (TypeLayoutCalculator.FindUnsupportedLayout): a type without a device representation below the member is
-    // GSH0079 with the path from the struct, anything else GSH0078 with the member's reason
+    // CURI0079 with the path from the struct, anything else CURI0078 with the member's reason
     private static TransferPlan.Unsupported FromMember(StructAbiMember member, TransferPlan.Unsupported problem)
     {
         var reason = $"field '{member.Name}' of type '{TypeLayoutCalculator.FormatTypeName(member.Type)}': {problem.Reason}";
@@ -260,7 +260,7 @@ internal static class TransferPlanner
                 ? problem.FieldPath
                 : $"{member.Name}.{problem.FieldPath}";
         return new TransferPlan.Unsupported(
-            GSharpDiagnostics.FieldTypeHasNoDeviceRepresentation.Id,
+            CuriusDiagnostics.FieldTypeHasNoDeviceRepresentation.Id,
             reason,
             path,
             problem.FieldTypeName
@@ -291,5 +291,5 @@ internal static class TransferPlanner
     }
 
     private static TransferPlan.Unsupported Unsupported(string reason) =>
-        new(GSharpDiagnostics.StructLayoutNotRepresentable.Id, reason, null, null);
+        new(CuriusDiagnostics.StructLayoutNotRepresentable.Id, reason, null, null);
 }

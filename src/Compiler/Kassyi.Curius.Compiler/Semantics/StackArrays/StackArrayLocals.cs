@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
 /// The locals that the transpiler declares as a C++ stack array (<c>VariableDeclarationTranspilerRule</c>): a local
@@ -63,7 +63,7 @@ internal static class StackArrayLocals
 
     /// <summary>
     /// Whether <paramref name="local"/> is a stack array local that is a C++ array, which a span needs a view for.
-    /// An empty span local is already a <c>GSharpArray&lt;T&gt;</c>.
+    /// An empty span local is already a <c>CuriusArray&lt;T&gt;</c>.
     /// </summary>
     internal static bool NeedsView(ILocalSymbol local, Compilation compilation) =>
         IsStackArray(local, out _) &&
@@ -71,7 +71,7 @@ internal static class StackArrayLocals
 
     /// <summary>
     /// Whether <paramref name="expression"/> names a stack array local that is a C++ array, which a span needs
-    /// <c>StackArrayLocalsEmitter.AppendView</c> for. An empty span local is already a <c>GSharpArray&lt;T&gt;</c>
+    /// <c>StackArrayLocalsEmitter.AppendView</c> for. An empty span local is already a <c>CuriusArray&lt;T&gt;</c>
     /// (<c>VariableDeclarationTranspilerRule</c>), so it is written as it is.
     /// </summary>
     public static bool NeedsView(ExpressionSyntax expression, SemanticModel semanticModel) =>

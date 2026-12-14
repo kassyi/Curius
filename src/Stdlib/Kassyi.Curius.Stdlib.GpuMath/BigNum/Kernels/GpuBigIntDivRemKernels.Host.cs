@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 public static partial class GpuBigIntDivRemKernels
 {
@@ -9,7 +9,7 @@ public static partial class GpuBigIntDivRemKernels
     internal static IntPtr ResolveReciprocalNewtonRaphsonMegaKernel()
     {
         WarmupFunctionPointerReciprocalNewtonRaphsonMegaKernel();
-        return __gsharp_host.__gsharp_functions.__gsharp_hfunc_ReciprocalNewtonRaphsonMegaKernel.Resolve();
+        return __curius_host.__curius_functions.__curius_hfunc_ReciprocalNewtonRaphsonMegaKernel.Resolve();
     }
 
     /// <summary>
@@ -19,6 +19,6 @@ public static partial class GpuBigIntDivRemKernels
     internal static IntPtr ResolveModPowNttMegaKernel()
     {
         WarmupFunctionPointerModPowNttMegaKernel();
-        return __gsharp_host.__gsharp_functions.__gsharp_hfunc_ModPowNttMegaKernel.Resolve();
+        return __curius_host.__curius_functions.__curius_hfunc_ModPowNttMegaKernel.Resolve();
     }
 }

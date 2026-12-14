@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
 /// <summary>
 /// The C++ spelling of an element of a <see cref="System.ValueTuple"/>: the device type <c>System_ValueTuple</c> has the

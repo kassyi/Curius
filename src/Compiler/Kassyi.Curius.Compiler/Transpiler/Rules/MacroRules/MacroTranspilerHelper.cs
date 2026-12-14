@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.MacroRules;
 
 /// <summary>
 /// Provides shared helper utilities and scope managers for GPU macro transpilation rules.
@@ -56,7 +56,7 @@ internal static class MacroTranspilerHelper
         if (GpuCodeConstraints.GetMacroLoopParameter(lambdaExpr, call.HasContext) is not
             { Identifier.Text.Length: > 0 } param)
         {
-            context.Reporter.Fail(GSharpDiagnostics.MacroLambdaRequiresParameter, invocation, macroName);
+            context.Reporter.Fail(CuriusDiagnostics.MacroLambdaRequiresParameter, invocation, macroName);
             return false;
         }
 

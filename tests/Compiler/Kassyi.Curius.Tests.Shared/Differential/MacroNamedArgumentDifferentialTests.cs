@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for <c>Gpu.ForUnroll</c> and <c>Gpu.GridStrideLoop</c> with reordered named arguments: the start,

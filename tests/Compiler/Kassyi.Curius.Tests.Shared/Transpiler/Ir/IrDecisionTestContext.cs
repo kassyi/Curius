@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Shared factory for <see cref="IrDecisionContext"/> in IR decision tests (#1561).

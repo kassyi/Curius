@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Expands a <c>foreach</c> statement over a <c>[GpuDeviceFunction]</c> iterator into an inline scoped block where each
@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// </summary>
 internal static class IteratorInliner
 {
-    /// <summary>Maximum number of consumer <c>foreach</c> body copies before reporting GSH0073.</summary>
+    /// <summary>Maximum number of consumer <c>foreach</c> body copies before reporting CURI0073.</summary>
     public const int MaxBodyCopies = 32;
 
     /// <summary>Unsupported syntax reason reported when a <c>foreach</c> targets an iterator whose body is not in the compilation.</summary>
@@ -58,7 +58,7 @@ internal static class IteratorInliner
         );
         var syntheticForEach = SyntaxFactory.ForEachStatement(
             SyntaxFactory.IdentifierName("var"),
-            SyntaxFactory.Identifier("__gsharp_item"),
+            SyntaxFactory.Identifier("__curius_item"),
             syntheticInvocation,
             SyntaxFactory.Block()
         );
@@ -74,7 +74,7 @@ internal static class IteratorInliner
 
     /// <summary>
     /// Expands <paramref name="forEachNode"/> over <paramref name="iteratorMethod"/> into a two-statement block consisting
-    /// of the scoped expansion block and the trailing <c>__gsharp_iter_end_&lt;r&gt;:;</c> label.
+    /// of the scoped expansion block and the trailing <c>__curius_iter_end_&lt;r&gt;:;</c> label.
     /// </summary>
     public static BlockSyntax Expand(
         ForEachStatementSyntax forEachNode,
@@ -89,7 +89,7 @@ internal static class IteratorInliner
         if (!TryGetInlinableSyntax(iteratorMethod, compilation, out var iteratorDecl) ||
             iteratorDecl.Body is not { } iteratorBody)
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, forEachNode, IteratorWithoutBody);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, forEachNode, IteratorWithoutBody);
             return SyntaxFactory.Block();
         }
 
@@ -105,7 +105,7 @@ internal static class IteratorInliner
         var site = new IteratorCallSite(annotatedForEach, iteratorMethod, sourceInvocation);
         AddParameterLocals(expansionStatements, site, stampedParamList, context, ref argumentTempCounter);
 
-        var endLabel = $"{GSharpInternalNames.Iterator.EndLabelPrefix}{iteratorRegion}";
+        var endLabel = $"{CuriusInternalNames.Iterator.EndLabelPrefix}{iteratorRegion}";
         var yieldRewriter = new IteratorYieldRewriter(
             annotatedForEach,
             loopVariableType,
@@ -116,7 +116,7 @@ internal static class IteratorInliner
         var rewrittenBody = yieldRewriter.Rewrite(stampedBody, ref regionCounter);
         expansionStatements.AddRange(rewrittenBody.Statements);
 
-        // { <paramLocals>; <rewrittenBody> } __gsharp_iter_end_<r>: ;
+        // { <paramLocals>; <rewrittenBody> } __curius_iter_end_<r>: ;
         var expansionBlock = SyntaxFactory.Block(expansionStatements)
             .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.ScopedBlockAnnotationKind));
         var endLabeledStmt = SyntaxFactory.LabeledStatement(
@@ -395,7 +395,7 @@ internal static class IteratorInliner
         return paramIndices;
     }
 
-    // <ParamType> __gsharp_arg_temp_<n> = <arg>; for each argument in the order written, which argExpressions then
+    // <ParamType> __curius_arg_temp_<n> = <arg>; for each argument in the order written, which argExpressions then
     // passes by parameter index
     private static void SpillArguments(
         ImmutableArray<StatementSyntax>.Builder statements,
@@ -414,9 +414,9 @@ internal static class IteratorInliner
             }
 
             var paramSyntax = annotatedParameters[paramIdx];
-            var tempName = $"{GSharpInternalNames.Lowering.ArgumentTempPrefix}{argumentTempCounter++}";
+            var tempName = $"{CuriusInternalNames.Lowering.ArgumentTempPrefix}{argumentTempCounter++}";
 
-            // <ParamType> __gsharp_arg_temp_<n> = <arg>;
+            // <ParamType> __curius_arg_temp_<n> = <arg>;
             var tempDeclarator = SyntaxFactory.VariableDeclarator(SyntaxFactory.Identifier(tempName))
                 .WithInitializer(SyntaxFactory.EqualsValueClause(arguments[lexIdx].Expression));
             var tempDecl = SyntaxFactory.VariableDeclaration(

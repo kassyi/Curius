@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The text of a device function in both dialects and the sites of its throws, which go with it to every module that
@@ -14,7 +14,7 @@ internal readonly record struct DeviceFunctionTexts(
     {
         var cudaFailures = new FailureCollector();
         var cppFailures = new FailureCollector();
-        var cudaDialect = new GSharpCudaDialect();
+        var cudaDialect = new CuriusCudaDialect();
         var cppDialect = new StandardCppDialect();
 
         var cudaSignature = MethodTranspiler.GenerateCudaSignature(in plan, cudaFailures.Fail, cudaDialect);

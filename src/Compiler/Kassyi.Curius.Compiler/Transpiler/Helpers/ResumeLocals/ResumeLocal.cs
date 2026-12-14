@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Helpers.ResumeLocals;
+namespace Kassyi.Curius.Compiler.Transpiler.Helpers.ResumeLocals;
 
 /// <summary>A hoisted local that a state machine declares again on every resume, and how.</summary>
 /// <param name="Declarator">The declarator of the local in the lowered body (with its original-span annotation).</param>

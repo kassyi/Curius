@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // A unary operation into a buffer of its own. The bound is given by the derived node when it is built.
 internal abstract class SignedUnaryExpression(IGpuBigIntExpression target, long bits)

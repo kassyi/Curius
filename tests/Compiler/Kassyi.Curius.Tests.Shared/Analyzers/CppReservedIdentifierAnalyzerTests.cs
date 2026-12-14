@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 public class CppReservedIdentifierAnalyzerTests : TranspilerTestBase
 {
-    private const string DoubleUnderscoreId = "GSH0055";
-    private const string RetiredCppKeywordId = "GSH0056";
+    private const string DoubleUnderscoreId = "CURI0055";
+    private const string RetiredCppKeywordId = "CURI0056";
     private static readonly GpuKernelAnalyzer s_analyzer = new();
 
     [Fact]
@@ -19,11 +19,11 @@ public class CppReservedIdentifierAnalyzerTests : TranspilerTestBase
 
         Assert.All(reported, d => Assert.Equal(DiagnosticSeverity.Error, d.Severity));
         Assert.Equal(
-            new[] { "__Helper", "__gsharp_state", "__tmp", "a__b", "items" },
+            new[] { "__Helper", "__curius_state", "__tmp", "a__b", "items" },
             reported.Select(d => GetReportedIdentifier(d).ValueText).Order(StringComparer.Ordinal).ToArray());
         // The parameter items is reported for the reserved field of its element struct, which the message names
         Assert.Contains(
-            "GSH_57_ReservedFieldStruct.__gsharp_value",
+            "CURI_57_ReservedFieldStruct.__curius_value",
             reported.Single(d => GetReportedIdentifier(d).ValueText == "items").GetMessage());
         Assert.DoesNotContain(diagnostics, d => d.Id == RetiredCppKeywordId);
     }

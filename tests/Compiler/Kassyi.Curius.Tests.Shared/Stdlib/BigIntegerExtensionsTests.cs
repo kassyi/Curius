@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Stdlib;
+namespace Kassyi.Curius.Tests.Stdlib;
 
 [Category(TestCategory.Unit)]
 public class BigIntegerExtensionsTests

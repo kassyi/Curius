@@ -7,8 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IsRoslynComponent>true</IsRoslynComponent>
-    <!-- Compiles the encoder half of the shared GSharpNameEncoding, which writes through SourceWriter. -->
-    <DefineConstants>$(DefineConstants);GSHARP_COMPILER</DefineConstants>
+    <!-- Compiles the encoder half of the shared CuriusNameEncoding, which writes through SourceWriter. -->
+    <DefineConstants>$(DefineConstants);CURIUS_COMPILER</DefineConstants>
     <PolySharpExcludeGeneratedTypes>
       System.Runtime.CompilerServices.SkipLocalsInitAttribute;
       System.Runtime.CompilerServices.CallerArgumentExpressionAttribute;
@@ -18,20 +18,20 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Kassyi.GSharp.Tests" />
-    <InternalsVisibleTo Include="Kassyi.GSharp.Tests.Cuda" />
-    <InternalsVisibleTo Include="Kassyi.GSharp.Tests.Cpu" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Tests" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Tests.Cuda" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Tests.Cpu" />
     <!-- The generator benchmark measures the build of the intermediate representation -->
-    <InternalsVisibleTo Include="Henicos.Benchmarks" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Benchmarks" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Shared with Runtime so build-time (GSH0057) and runtime key validation use one implementation. -->
+    <!-- Shared with Runtime so build-time (CURI0057) and runtime key validation use one implementation. -->
     <Compile Include="..\..\Shared\Cryptography\Ed25519Field.cs" Link="Cryptography\Ed25519Field.cs" />
     <Compile Include="..\..\Shared\Cryptography\Ed25519PublicKeyValidator.cs" Link="Cryptography\Ed25519PublicKeyValidator.cs" />
     <Compile Include="..\..\Shared\Cryptography\Ed25519PublicKeyStatus.cs" Link="Cryptography\Ed25519PublicKeyStatus.cs" />
     <!-- Shared with the build tasks, which translate nvcc / host compiler output back to C# names. -->
-    <Compile Include="..\..\Shared\Naming\GSharpNameEncoding.cs" Link="Naming\GSharpNameEncoding.cs" />
+    <Compile Include="..\..\Shared\Naming\CuriusNameEncoding.cs" Link="Naming\CuriusNameEncoding.cs" />
     <Compile Include="..\..\Shared\Naming\SymbolFileReader.cs" Link="Naming\SymbolFileReader.cs" />
     <Compile Include="..\..\Shared\Naming\GlobalNamePath.cs" Link="Naming\GlobalNamePath.cs" />
     <Compile Include="..\..\Shared\Naming\GlobalNameSegment.cs" Link="Naming\GlobalNameSegment.cs" />
@@ -39,7 +39,7 @@
     <!-- One table of the exception types with an error code of their own, read by the compiler and the runtime. -->
     <Compile Include="..\..\Shared\Errors\ThrowableException.cs" Link="Errors\ThrowableException.cs" />
     <Compile Include="..\..\Shared\Errors\ThrowableExceptions.cs" Link="Errors\ThrowableExceptions.cs" />
-    <!-- Shared with the build tasks, so nvcc and the target launch limits read GSharpTargetArchitectures alike. -->
+    <!-- Shared with the build tasks, so nvcc and the target launch limits read CuriusTargetArchitectures alike. -->
     <Compile Include="..\..\Shared\Cuda\CudaArchitectureList.cs" Link="Cuda\CudaArchitectureList.cs" />
     <Compile Include="..\..\Shared\Cuda\NvccGencode.cs" Link="Cuda\NvccGencode.cs" />
     <!-- Shared with the build tasks: the line that names the functions whose spills are not reported. -->
@@ -63,12 +63,12 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Kassyi.GSharp.Compiler.Generators\Kassyi.GSharp.Compiler.Generators.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" ExcludeAssets="all" SkipGetTargetFrameworkProperties="true" SetConfiguration="Configuration=$(Configuration)" />
-    <ProjectReference Include="..\Kassyi.GSharp.Compiler.Tasks\Kassyi.GSharp.Compiler.Tasks.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Kassyi.Curius.Compiler.Generators\Kassyi.Curius.Compiler.Generators.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" ExcludeAssets="all" SkipGetTargetFrameworkProperties="true" SetConfiguration="Configuration=$(Configuration)" />
+    <ProjectReference Include="..\Kassyi.Curius.Compiler.Tasks\Kassyi.Curius.Compiler.Tasks.csproj" ReferenceOutputAssembly="false" />
     <!-- Builds StackLinq first, which exports its netstandard2.0 sources for IncludeEmbeddedStackLinq -->
     <ProjectReference Include="..\..\ZeroAlloc\Kassyi.ZeroAlloc.Linq\Kassyi.ZeroAlloc.Linq.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" ExcludeAssets="all" SkipGetTargetFrameworkProperties="true" SetConfiguration="Configuration=$(Configuration)" />
-    <!-- Repository-internal analyzers (HNT0003: a type matched by name without its namespace); not packed -->
-    <ProjectReference Include="..\..\..\tests\Shared\Kassyi.GSharp.Tests.Generators\Kassyi.GSharp.Tests.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <!-- Repository-internal analyzers (CDEV0003: a type matched by name without its namespace); not packed -->
+    <ProjectReference Include="..\..\..\tests\Shared\Kassyi.Curius.Tests.Generators\Kassyi.Curius.Tests.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
@@ -77,7 +77,7 @@
     <None Include="build\**" Pack="true" PackagePath="build\" />
 
     <!-- Pack Custom MSBuild Tasks -->
-    <None Include="..\Kassyi.GSharp.Compiler.Tasks\$(BaseOutputPath)$(Configuration)\netstandard2.0\Kassyi.GSharp.Compiler.Tasks.dll" Pack="true" PackagePath="tasks\netstandard2.0\" Visible="false" />
+    <None Include="..\Kassyi.Curius.Compiler.Tasks\$(BaseOutputPath)$(Configuration)\netstandard2.0\Kassyi.Curius.Compiler.Tasks.dll" Pack="true" PackagePath="tasks\netstandard2.0\" Visible="false" />
 
     <!-- Analyzer Output -->
     <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers\dotnet\cs" Visible="false" />
@@ -113,58 +113,58 @@
        the sources. The generator writes a fresh <name>.new directory, which then replaces the output directory: files
        that it no longer writes are not compiled, and a build reading the output meanwhile never finds it empty while
        the generator runs, only for the moment of the move. -->
-  <Target Name="GenerateYamlDialects" BeforeTargets="CoreCompile" Inputs="@(DialectYamlFiles);$(MSBuildThisFileDirectory)..\Kassyi.GSharp.Compiler.Generators\$(BaseOutputPath)$(Configuration)\net10.0\Kassyi.GSharp.Compiler.Generators.dll" Outputs="$(IntermediateOutputPath)GeneratedDialects.stamp">
+  <Target Name="GenerateYamlDialects" BeforeTargets="CoreCompile" Inputs="@(DialectYamlFiles);$(MSBuildThisFileDirectory)..\Kassyi.Curius.Compiler.Generators\$(BaseOutputPath)$(Configuration)\net10.0\Kassyi.Curius.Compiler.Generators.dll" Outputs="$(IntermediateOutputPath)GeneratedDialects.stamp">
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedDialects.new" />
     <MakeDir Directories="$(IntermediateOutputPath)GeneratedDialects.new" />
-    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../Kassyi.GSharp.Compiler.Generators/$(BaseOutputPath)$(Configuration)/net10.0/Kassyi.GSharp.Compiler.Generators.dll&quot; dialects &quot;$(MSBuildThisFileDirectory)Dialects&quot; &quot;$(IntermediateOutputPath)GeneratedDialects.new&quot;" />
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../Kassyi.Curius.Compiler.Generators/$(BaseOutputPath)$(Configuration)/net10.0/Kassyi.Curius.Compiler.Generators.dll&quot; dialects &quot;$(MSBuildThisFileDirectory)Dialects&quot; &quot;$(IntermediateOutputPath)GeneratedDialects.new&quot;" />
     <ItemGroup>
-      <_GSharpGeneratedDialects Include="$(IntermediateOutputPath)GeneratedDialects.new\*" />
+      <_CuriusGeneratedDialects Include="$(IntermediateOutputPath)GeneratedDialects.new\*" />
     </ItemGroup>
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedDialects" />
     <MakeDir Directories="$(IntermediateOutputPath)GeneratedDialects" />
-    <Move SourceFiles="@(_GSharpGeneratedDialects)" DestinationFolder="$(IntermediateOutputPath)GeneratedDialects" />
+    <Move SourceFiles="@(_CuriusGeneratedDialects)" DestinationFolder="$(IntermediateOutputPath)GeneratedDialects" />
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedDialects.new" />
     <Touch Files="$(IntermediateOutputPath)GeneratedDialects.stamp" AlwaysCreate="true" />
   </Target>
 
-  <Target Name="GenerateDiagnostics" BeforeTargets="CoreCompile" Inputs="$(MSBuildThisFileDirectory)Diagnostics\diagnostics.yml;$(MSBuildThisFileDirectory)..\Kassyi.GSharp.Compiler.Generators\$(BaseOutputPath)$(Configuration)\net10.0\Kassyi.GSharp.Compiler.Generators.dll" Outputs="$(IntermediateOutputPath)GeneratedDiagnostics.stamp">
+  <Target Name="GenerateDiagnostics" BeforeTargets="CoreCompile" Inputs="$(MSBuildThisFileDirectory)Diagnostics\diagnostics.yml;$(MSBuildThisFileDirectory)..\Kassyi.Curius.Compiler.Generators\$(BaseOutputPath)$(Configuration)\net10.0\Kassyi.Curius.Compiler.Generators.dll" Outputs="$(IntermediateOutputPath)GeneratedDiagnostics.stamp">
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedDiagnostics.new" />
     <MakeDir Directories="$(IntermediateOutputPath)GeneratedDiagnostics.new" />
-    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../Kassyi.GSharp.Compiler.Generators/$(BaseOutputPath)$(Configuration)/net10.0/Kassyi.GSharp.Compiler.Generators.dll&quot; diagnostics &quot;$(MSBuildThisFileDirectory)Diagnostics/diagnostics.yml&quot; &quot;$(IntermediateOutputPath)GeneratedDiagnostics.new&quot;" />
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../Kassyi.Curius.Compiler.Generators/$(BaseOutputPath)$(Configuration)/net10.0/Kassyi.Curius.Compiler.Generators.dll&quot; diagnostics &quot;$(MSBuildThisFileDirectory)Diagnostics/diagnostics.yml&quot; &quot;$(IntermediateOutputPath)GeneratedDiagnostics.new&quot;" />
     <ItemGroup>
-      <_GSharpGeneratedDiagnostics Include="$(IntermediateOutputPath)GeneratedDiagnostics.new\*" />
+      <_CuriusGeneratedDiagnostics Include="$(IntermediateOutputPath)GeneratedDiagnostics.new\*" />
     </ItemGroup>
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedDiagnostics" />
     <MakeDir Directories="$(IntermediateOutputPath)GeneratedDiagnostics" />
-    <Move SourceFiles="@(_GSharpGeneratedDiagnostics)" DestinationFolder="$(IntermediateOutputPath)GeneratedDiagnostics" />
+    <Move SourceFiles="@(_CuriusGeneratedDiagnostics)" DestinationFolder="$(IntermediateOutputPath)GeneratedDiagnostics" />
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedDiagnostics.new" />
     <Touch Files="$(IntermediateOutputPath)GeneratedDiagnostics.stamp" AlwaysCreate="true" />
   </Target>
 
-  <Target Name="GeneratePrelude" BeforeTargets="CoreCompile" Inputs="@(PreludeResourceFiles);$(MSBuildThisFileDirectory)Resources\InternalNames.yml;$(MSBuildThisFileDirectory)..\Kassyi.GSharp.Compiler.Generators\$(BaseOutputPath)$(Configuration)\net10.0\Kassyi.GSharp.Compiler.Generators.dll" Outputs="$(IntermediateOutputPath)GeneratedPrelude.stamp">
+  <Target Name="GeneratePrelude" BeforeTargets="CoreCompile" Inputs="@(PreludeResourceFiles);$(MSBuildThisFileDirectory)Resources\InternalNames.yml;$(MSBuildThisFileDirectory)..\Kassyi.Curius.Compiler.Generators\$(BaseOutputPath)$(Configuration)\net10.0\Kassyi.Curius.Compiler.Generators.dll" Outputs="$(IntermediateOutputPath)GeneratedPrelude.stamp">
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedPrelude.new" />
     <MakeDir Directories="$(IntermediateOutputPath)GeneratedPrelude.new" />
-    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../Kassyi.GSharp.Compiler.Generators/$(BaseOutputPath)$(Configuration)/net10.0/Kassyi.GSharp.Compiler.Generators.dll&quot; prelude &quot;$(MSBuildThisFileDirectory)Resources&quot; &quot;$(IntermediateOutputPath)GeneratedPrelude.new&quot;" />
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../Kassyi.Curius.Compiler.Generators/$(BaseOutputPath)$(Configuration)/net10.0/Kassyi.Curius.Compiler.Generators.dll&quot; prelude &quot;$(MSBuildThisFileDirectory)Resources&quot; &quot;$(IntermediateOutputPath)GeneratedPrelude.new&quot;" />
     <ItemGroup>
-      <_GSharpGeneratedPrelude Include="$(IntermediateOutputPath)GeneratedPrelude.new\*" />
+      <_CuriusGeneratedPrelude Include="$(IntermediateOutputPath)GeneratedPrelude.new\*" />
     </ItemGroup>
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedPrelude" />
     <MakeDir Directories="$(IntermediateOutputPath)GeneratedPrelude" />
-    <Move SourceFiles="@(_GSharpGeneratedPrelude)" DestinationFolder="$(IntermediateOutputPath)GeneratedPrelude" />
+    <Move SourceFiles="@(_CuriusGeneratedPrelude)" DestinationFolder="$(IntermediateOutputPath)GeneratedPrelude" />
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedPrelude.new" />
     <Touch Files="$(IntermediateOutputPath)GeneratedPrelude.stamp" AlwaysCreate="true" />
   </Target>
 
-  <Target Name="GenerateInternalNames" BeforeTargets="CoreCompile" Inputs="$(MSBuildThisFileDirectory)Resources\InternalNames.yml;@(PreludeResourceFiles);$(MSBuildThisFileDirectory)..\..\Core\Kassyi.GSharp.Core\ManagedGpuContext.cs;$(MSBuildThisFileDirectory)..\Kassyi.GSharp.Compiler.Generators\$(BaseOutputPath)$(Configuration)\net10.0\Kassyi.GSharp.Compiler.Generators.dll" Outputs="$(IntermediateOutputPath)GeneratedInternalNames.stamp">
+  <Target Name="GenerateInternalNames" BeforeTargets="CoreCompile" Inputs="$(MSBuildThisFileDirectory)Resources\InternalNames.yml;@(PreludeResourceFiles);$(MSBuildThisFileDirectory)..\..\Core\Kassyi.Curius.Core\ManagedGpuContext.cs;$(MSBuildThisFileDirectory)..\Kassyi.Curius.Compiler.Generators\$(BaseOutputPath)$(Configuration)\net10.0\Kassyi.Curius.Compiler.Generators.dll" Outputs="$(IntermediateOutputPath)GeneratedInternalNames.stamp">
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedInternalNames.new" />
     <MakeDir Directories="$(IntermediateOutputPath)GeneratedInternalNames.new" />
-    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../Kassyi.GSharp.Compiler.Generators/$(BaseOutputPath)$(Configuration)/net10.0/Kassyi.GSharp.Compiler.Generators.dll&quot; internal-names &quot;$(MSBuildThisFileDirectory)Resources/InternalNames.yml&quot; &quot;$(MSBuildThisFileDirectory)Resources/Prelude&quot; &quot;$(MSBuildThisFileDirectory)../../Core/Kassyi.GSharp.Core&quot; &quot;$(IntermediateOutputPath)GeneratedInternalNames.new&quot;" />
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../Kassyi.Curius.Compiler.Generators/$(BaseOutputPath)$(Configuration)/net10.0/Kassyi.Curius.Compiler.Generators.dll&quot; internal-names &quot;$(MSBuildThisFileDirectory)Resources/InternalNames.yml&quot; &quot;$(MSBuildThisFileDirectory)Resources/Prelude&quot; &quot;$(MSBuildThisFileDirectory)../../Core/Kassyi.Curius.Core&quot; &quot;$(IntermediateOutputPath)GeneratedInternalNames.new&quot;" />
     <ItemGroup>
-      <_GSharpGeneratedInternalNames Include="$(IntermediateOutputPath)GeneratedInternalNames.new\*" />
+      <_CuriusGeneratedInternalNames Include="$(IntermediateOutputPath)GeneratedInternalNames.new\*" />
     </ItemGroup>
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedInternalNames" />
     <MakeDir Directories="$(IntermediateOutputPath)GeneratedInternalNames" />
-    <Move SourceFiles="@(_GSharpGeneratedInternalNames)" DestinationFolder="$(IntermediateOutputPath)GeneratedInternalNames" />
+    <Move SourceFiles="@(_CuriusGeneratedInternalNames)" DestinationFolder="$(IntermediateOutputPath)GeneratedInternalNames" />
     <RemoveDir Directories="$(IntermediateOutputPath)GeneratedInternalNames.new" />
     <Touch Files="$(IntermediateOutputPath)GeneratedInternalNames.stamp" AlwaysCreate="true" />
   </Target>

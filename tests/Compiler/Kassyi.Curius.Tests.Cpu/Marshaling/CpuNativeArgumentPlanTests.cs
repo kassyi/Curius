@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Verifies the native argument plan of the CPU launcher: the type each kernel parameter has in the call of the native
@@ -10,7 +10,7 @@ namespace Kassyi.GSharp.Tests.Shared.Marshaling;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class CpuNativeArgumentPlanTests
 {
-    private const string ArrayProxy = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy";
+    private const string ArrayProxy = "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy";
     private const string NullableArrayProxy = "global::System.Nullable<" + ArrayProxy + ">*";
     private const string Int32 = "global::System.Int32";
     private const string ShuffledShadow = "global::Native.Arguments.AotContexts.Shuffled";
@@ -23,8 +23,8 @@ public class CpuNativeArgumentPlanTests
         RoslynTestUtility.ReadTestCase("Marshaling/CpuNativeArgumentSource.cs")
     );
 
-    // Every array-like goes as a GSharpArrayProxy value built from its pinned data; only a Nullable<array-like> goes as
-    // the address of a Nullable<GSharpArrayProxy>, so that the native launcher sees whether it has a value
+    // Every array-like goes as a CuriusArrayProxy value built from its pinned data; only a Nullable<array-like> goes as
+    // the address of a Nullable<CuriusArrayProxy>, so that the native launcher sees whether it has a value
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Create_ArrayLikeParameters_PassProxies()
@@ -92,7 +92,7 @@ public class CpuNativeArgumentPlanTests
             [
                 new CpuNativeArgument("global::System.Nullable<" + Int32 + ">*", CpuNativeArgumentForm.ValueAddress),
                 new CpuNativeArgument(
-                    "global::Native.Arguments.AotContexts.__gsharp_nullable_of_Holder*",
+                    "global::Native.Arguments.AotContexts.__curius_nullable_of_Holder*",
                     CpuNativeArgumentForm.ShadowAddress),
                 new CpuNativeArgument("global::System.Nullable<" + Int32 + ">*", CpuNativeArgumentForm.PinnedAddress)
             ],
@@ -113,7 +113,7 @@ public class CpuNativeArgumentPlanTests
     }
 
     // The pointer launcher takes the caller's proxies: an array-like goes as the proxy itself, a Nullable<array-like>
-    // as the address of a copy of the caller's GSharpArrayProxy?
+    // as the address of a copy of the caller's CuriusArrayProxy?
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void CreateForPointerLauncher_ArrayLikeParameters_PassTheCallersProxies()

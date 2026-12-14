@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>Decisions for an <see cref="Expressions.IrCoalesce"/> node (#1561).</summary>
 /// <param name="leftForm">How <see langword="null"/> is represented for the left operand.</param>

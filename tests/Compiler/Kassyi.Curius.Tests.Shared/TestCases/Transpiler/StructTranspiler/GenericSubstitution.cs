@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.TestCases.StructTranspiler;
+namespace Kassyi.Curius.Tests.TestCases.StructTranspiler;
 
 public struct Pair<TA, TB>
 {

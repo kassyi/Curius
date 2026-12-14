@@ -1,9 +1,9 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Cuda.Differential;
+namespace Kassyi.Curius.Tests.Cuda.Differential;
 
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]

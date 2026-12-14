@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Ir.Building;
+namespace Kassyi.Curius.Compiler.Ir.Building;
 
 /// <summary>Builds the IR of an expression from its <see cref="IOperation"/>.</summary>
 /// <remarks>
@@ -213,7 +213,7 @@ internal static class IrExpressionBuilder
             return Opaque(operation, failure, category, context);
         }
 
-        // Whether the call splits and what it writes are G#'s decisions, made by the classify pass
+        // Whether the call splits and what it writes are Curius's decisions, made by the classify pass
         return new IrCall(method, receiver, WithExtensionReceiver(operation, arguments),
             IrCallClassification.Unclassified, type, category, source);
     }

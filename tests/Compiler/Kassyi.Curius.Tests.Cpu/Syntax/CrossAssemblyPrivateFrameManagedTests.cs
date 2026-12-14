@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Tests.DeviceLibrary;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.DeviceLibrary;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// The kernels of <see cref="CrossAssemblyPrivateFrameKernels"/> and <see cref="CrossAssemblyProtectedFrameKernels"/>

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// The oldest NVIDIA driver the runtime runs on.
@@ -32,7 +32,7 @@ internal static class CudaDriverVersion
     /// <param name="reportedVersion">The version <c>cuDriverGetVersion</c> returned.</param>
     /// <returns>The message naming the version found and the version required.</returns>
     public static string DescribeUnsupported(int reportedVersion) =>
-        $"The installed NVIDIA driver supports CUDA {Format(reportedVersion)}, but G# requires a driver for "
+        $"The installed NVIDIA driver supports CUDA {Format(reportedVersion)}, but Curius requires a driver for "
         + $"CUDA {Format(Minimum)} or newer (driver branch {MinimumDriverBranch} or newer; {MinimumLinuxDriver} or "
         + "newer on Linux). Update the NVIDIA driver.";
 

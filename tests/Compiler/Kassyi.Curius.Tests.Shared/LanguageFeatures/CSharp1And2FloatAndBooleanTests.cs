@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Tests.Shared.Syntax;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
-namespace Kassyi.GSharp.Tests.Shared.LanguageFeatures.CSharp1And2;
+namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2;
 
 /// <summary>
 /// Floating-point and boolean operators of C# 1 in device code (NaN and infinity, short-circuit evaluation, compound assignment, precedence), run on the managed path and the native path of the project; the expected values are computed by the same C# on the host.

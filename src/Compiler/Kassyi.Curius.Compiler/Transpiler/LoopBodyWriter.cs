@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Emits the body of a loop statement (<c>for</c>, <c>while</c>, <c>do-while</c>, range <c>foreach</c>, constant-string
@@ -11,7 +11,7 @@ internal static class LoopBodyWriter
     /// Writes <paramref name="body"/> as the body of <paramref name="loop"/>. When <paramref name="loop"/> has no
     /// enclosing label that needs a continue target, delegates directly to
     /// <see cref="RoslynToCudaVisitor.VisitStatementOrBlock"/>; otherwise wraps the body in its own block followed by
-    /// <c>__gsharp_LabeledContinue_&lt;id&gt;_&lt;name&gt;:;</c>.
+    /// <c>__curius_LabeledContinue_&lt;id&gt;_&lt;name&gt;:;</c>.
     /// </summary>
     public static void Write(StatementSyntax loop, StatementSyntax body, ref TranspileContext context)
     {

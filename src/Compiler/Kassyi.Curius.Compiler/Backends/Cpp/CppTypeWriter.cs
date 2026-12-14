@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Backends.Cpp;
+namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
 /// Emits C++ type spellings, storage types (<c>SharedMemory&lt;T&gt;</c> as <c>T*</c>), and parameter signatures
@@ -74,7 +74,7 @@ internal static class CppTypeWriter
     }
 
     /// <summary>
-    /// Emits the target C++ parameter type: an array as <c>GSharpArray&lt;T&gt;</c> (<c>const T</c> with
+    /// Emits the target C++ parameter type: an array as <c>CuriusArray&lt;T&gt;</c> (<c>const T</c> with
     /// <c>[GpuReadOnly]</c>), a <c>SharedMemory&lt;T&gt;</c> as <c>T*</c>, and a pointer for <c>ref</c> / <c>out</c>
     /// (and <c>in</c> outside kernels or when <paramref name="isPassedByAddress"/> holds); a kernel's <c>ref</c> array
     /// that <paramref name="isArrayPassedByValue"/> names is a value.
@@ -115,11 +115,11 @@ internal static class CppTypeWriter
         else if (typeSymbol is { SpecialType: SpecialType.System_String })
         {
             // A string parameter is a view of UTF-16 code units (StringView.hpp, added to a module that names it)
-            context.Writer.Append(GSharpInternalNames.Prelude.StringView);
+            context.Writer.Append(CuriusInternalNames.Prelude.StringView);
         }
         else if (isArray)
         {
-            context.Writer.Append("GSharpArray<");
+            context.Writer.Append("CuriusArray<");
             if (isReadOnly)
             {
                 context.Writer.Append("const ");
@@ -161,7 +161,7 @@ internal static class CppTypeWriter
     {
         if (typeSymbol.TryGetArrayLikeElementType(out var elementType))
         {
-            context.Writer.Append("GSharpArray<");
+            context.Writer.Append("CuriusArray<");
             AppendType(in context, elementType);
             context.Writer.Append(">");
             return true;
@@ -181,7 +181,7 @@ internal static class CppTypeWriter
         if (typeSymbol is IFunctionPointerTypeSymbol)
         {
             // [WHY] Function pointers have no type-then-name C++ spelling and host pointers are invalid on the device.
-            // Declaration sites report GSH0003; this placeholder only keeps the emitted signature well-formed.
+            // Declaration sites report CURI0003; this placeholder only keeps the emitted signature well-formed.
             context.Writer.Append("void*");
             return true;
         }
@@ -204,7 +204,7 @@ internal static class CppTypeWriter
         {
             if (WmmaTypeSyntaxHelper.TryGetShapeDimensions(typeSymbol, out var sm, out var sn, out var sk))
             {
-                context.Writer.Append($"{GSharpInternalNames.Wmma.Shape}<{sm}, {sn}, {sk}>");
+                context.Writer.Append($"{CuriusInternalNames.Wmma.Shape}<{sm}, {sn}, {sk}>");
                 return true;
             }
 
@@ -225,9 +225,9 @@ internal static class CppTypeWriter
 
         var role = fragmentType.Name switch
         {
-            TypeConstants.WmmaTypes.MatrixA => GSharpInternalNames.Wmma.MatrixA,
-            TypeConstants.WmmaTypes.MatrixB => GSharpInternalNames.Wmma.MatrixB,
-            _ => GSharpInternalNames.Wmma.Accumulator
+            TypeConstants.WmmaTypes.MatrixA => CuriusInternalNames.Wmma.MatrixA,
+            TypeConstants.WmmaTypes.MatrixB => CuriusInternalNames.Wmma.MatrixB,
+            _ => CuriusInternalNames.Wmma.Accumulator
         };
 
         if (!WmmaTypeSyntaxHelper.TryGetShapeDimensions(fragmentType.TypeArguments[0], out var m, out var n, out var k))
@@ -235,7 +235,7 @@ internal static class CppTypeWriter
             (m, n, k) = (0, 0, 0);
         }
 
-        context.Writer.Append(GSharpInternalNames.Wmma.Fragment);
+        context.Writer.Append(CuriusInternalNames.Wmma.Fragment);
         using (context.Writer.InlineScope("<", ">"))
         {
             context.Writer.Append($"{role}, {m}, {n}, {k}, ");
@@ -283,7 +283,7 @@ internal static class CppTypeWriter
                 // A string parameter is a view of UTF-16 code units, as in the parameter list of a device function
                 if (invoke.Parameters[i].Type.SpecialType == SpecialType.System_String)
                 {
-                    context.Writer.Append(GSharpInternalNames.Prelude.StringView);
+                    context.Writer.Append(CuriusInternalNames.Prelude.StringView);
                 }
                 else
                 {
@@ -329,7 +329,7 @@ internal static class CppTypeWriter
     }
 
     /// <summary>
-    /// Writes the null of the delegate type <paramref name="delegateType"/> on the device: <c>__gsharp_null_delegate&lt;R&gt;{}</c>
+    /// Writes the null of the delegate type <paramref name="delegateType"/> on the device: <c>__curius_null_delegate&lt;R&gt;{}</c>
     /// with the result type <c>R</c> of its <c>Invoke</c>, a value whose call fails as C# throws
     /// <see cref="NullReferenceException"/> (a delegate there is a closure or a function pointer, never null, so
     /// <c>nullptr</c> would give <c>auto f = nullptr</c>).
@@ -348,7 +348,7 @@ internal static class CppTypeWriter
             return false;
         }
 
-        context.Writer.Append(GSharpInternalNames.Prelude.NullDelegate);
+        context.Writer.Append(CuriusInternalNames.Prelude.NullDelegate);
         context.Writer.Append('<');
         AppendDelegateResult(in context, invoke);
         context.Writer.Append(">{}");

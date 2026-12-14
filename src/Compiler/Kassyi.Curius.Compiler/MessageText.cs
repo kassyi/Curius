@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The C# spelling of a user symbol in the text of a message for people: a diagnostic, or the message of a run-time

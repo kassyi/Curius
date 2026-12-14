@@ -1,6 +1,6 @@
 // ReSharper disable All
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 /// <summary>
 /// Provides reusable zero-allocation GPU device primitives for low-level multi-limb arithmetic,

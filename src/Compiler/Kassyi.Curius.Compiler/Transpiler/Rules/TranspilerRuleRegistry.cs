@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules;
 using DeclarationRules;
 using ExpressionInterceptors;
 using ExpressionRules;

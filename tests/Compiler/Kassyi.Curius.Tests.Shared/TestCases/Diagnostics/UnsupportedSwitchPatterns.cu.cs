@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public struct SwitchPoint
 {
@@ -8,7 +8,7 @@ public struct SwitchPoint
     public int Y;
 }
 
-// GSH0003: switch expression arms whose pattern is not a constant or a discard
+// CURI0003: switch expression arms whose pattern is not a constant or a discard
 public static partial class UnsupportedSwitchPatternKernels
 {
     [GpuKernel]

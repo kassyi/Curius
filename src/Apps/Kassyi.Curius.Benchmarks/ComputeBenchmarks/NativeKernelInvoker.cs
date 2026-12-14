@@ -1,5 +1,5 @@
 
-namespace Henicos.Benchmarks.ComputeBenchmarks;
+namespace Kassyi.Curius.Benchmarks.ComputeBenchmarks;
 
 /// <summary>
 /// Launches the hand-written CUDA kernels of <c>Native/*.cu</c> (compiled into <see cref="FatbinName"/>) that read or
@@ -8,7 +8,7 @@ namespace Henicos.Benchmarks.ComputeBenchmarks;
 /// </summary>
 public static partial class NativeKernelInvoker
 {
-    public const string FatbinName = "native_benchmarks.gfatbin";
+    public const string FatbinName = "native_benchmarks.cfatbin";
 
     private const string Sgemm = "SgemmKernel_Native";
     private const string Sha256 = "Sha256Kernel_Native";

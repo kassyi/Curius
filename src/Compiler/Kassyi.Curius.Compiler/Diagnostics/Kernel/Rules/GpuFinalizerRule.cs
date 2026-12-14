@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
-/// Reports a finalizer (<c>~T()</c>) that carries <c>[GpuKernel]</c> or <c>[GpuDeviceFunction]</c> (GSH0003): the GC
+/// Reports a finalizer (<c>~T()</c>) that carries <c>[GpuKernel]</c> or <c>[GpuDeviceFunction]</c> (CURI0003): the GC
 /// runs a finalizer on the host, and the generator transpiles only methods, so the attribute would have no effect.
 /// </summary>
 /// <remarks>
@@ -12,7 +12,7 @@ internal sealed class GpuFinalizerRule : ISyntaxValidationRule<DestructorDeclara
 {
     public static readonly GpuFinalizerRule Instance = new();
 
-    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(GSharpDiagnostics.UnsupportedSyntax);
+    public ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(CuriusDiagnostics.UnsupportedSyntax);
 
     private GpuFinalizerRule()
     {
@@ -23,7 +23,7 @@ internal sealed class GpuFinalizerRule : ISyntaxValidationRule<DestructorDeclara
     {
         var span = TextSpan.FromBounds(node.TildeToken.SpanStart, node.Identifier.Span.End);
         context.ReportDiagnostic(
-            GSharpDiagnostics.UnsupportedSyntax,
+            CuriusDiagnostics.UnsupportedSyntax,
             Location.Create(node.SyntaxTree, span),
             node.Kind().ToString());
     }

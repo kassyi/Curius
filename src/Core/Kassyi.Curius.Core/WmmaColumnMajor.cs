@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Specifies that a warp matrix A or B tile is stored in column-major order (<c>nvcuda::wmma::col_major</c>),

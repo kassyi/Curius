@@ -1,8 +1,8 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
 
-/// <summary>The GSH0118 analysis: where a method writes an array that is <c>[GpuReadOnly]</c>.</summary>
+/// <summary>The CURI0118 analysis: where a method writes an array that is <c>[GpuReadOnly]</c>.</summary>
 /// <remarks>
 /// <c>[GpuReadOnly]</c> promises that no thread writes the array while the kernel runs, through any alias. The writes
 /// the compiler can see are: an element assignment, <c>++</c> and compound assignment, a <c>ref</c> or <c>out</c>

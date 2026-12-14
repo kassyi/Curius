@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
 /// Dispatches advanced arbitrary-precision arithmetic operations (NTT multiplication, Lehmer GCD, iterative reciprocal/rsqrt solvers) to GPU device kernels.
@@ -368,7 +368,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     /// </summary>
     internal static ModPowExponentPlan ReadModPowExponentPlan(GpuWorkspace workspace, GpuBigUInt exponent) =>
         ModPowExponentPlan.FromBitLength(
-            GSharpKernelProvider.Instance.KernelBasicMath.GetWideBitLength(workspace, exponent));
+            CuriusKernelProvider.Instance.KernelBasicMath.GetWideBitLength(workspace, exponent));
 
     private static GpuBigIntDivRemKernels.AotContexts.ModPowNtt BuildModPowContext(
         GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,
@@ -558,7 +558,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         }
     }
 
-    internal static void LaunchTranspose(GpuWorkspace workspace, GSharpArrayProxy input, GSharpArrayProxy output,
+    internal static void LaunchTranspose(GpuWorkspace workspace, CuriusArrayProxy input, CuriusArrayProxy output,
         int width, int height)
     {
         var gridDimX = (uint)((width + 31) / 32);

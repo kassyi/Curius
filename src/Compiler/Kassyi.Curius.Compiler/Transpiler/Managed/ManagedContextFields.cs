@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Transpiler.Frames;
+using Kassyi.Curius.Compiler.Transpiler.Frames;
 
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Discovers, validates, and names the hoisted fields for a managed execution context class.
@@ -16,12 +16,12 @@ internal static class ManagedContextFields
     /// <remarks>
     /// [WHY] A class cannot hold a ref field (CS9059), and generated code that does not compile hides every analyzer
     /// diagnostic of the build; the frame class leaves the ref local out and the body only throws, behind the error
-    /// that each held ref local is (GSH0039 or GSH0003, #1640).
+    /// that each held ref local is (CURI0039 or CURI0003, #1640).
     /// </remarks>
     public static string CreateHeldRefLocalThrow(string methodName, VariableDeclaratorSyntax refLocal) =>
         $"throw new global::System.NotSupportedException(\"{methodName} cannot run on the CPU: the ref local " +
         $"'{refLocal.Identifier.ValueText}' cannot be kept across a barrier or a call that may suspend " +
-        $"({GSharpDiagnostics.CrossBarrierRefStructProhibited.Id}).\");";
+        $"({CuriusDiagnostics.CrossBarrierRefStructProhibited.Id}).\");";
 
     /// <summary>
     /// Categorizes hoisted fields into regular context fields and the ref struct and stackalloc pointer locals that are
@@ -220,7 +220,7 @@ internal static class ManagedContextFields
     // The temporary that receives the result of a suspending call has no symbol; the lowering names it with this prefix
     internal static bool IsCallTemp(VariableDeclaratorSyntax declarator) =>
         declarator.Identifier.ValueText.StartsWith(
-            GSharpInternalNames.Lowering.CallTempPrefix, StringComparison.Ordinal);
+            CuriusInternalNames.Lowering.CallTempPrefix, StringComparison.Ordinal);
 
     // [WHY] The call that fills the temporary runs where it is called, with the locals of that state. A resume
     // re-declares the temporary before the switch, so it keeps the call out of the declaration: the argument locals
@@ -256,7 +256,7 @@ internal static class ManagedContextFields
 
     // The names that the locals left in the body, the parameters of its lambdas and its local functions declare. A
     // catch variable and a query range variable cannot occur: a kernel rejects try / catch
-    // (ExceptionHandlingInKernelProhibited) and query expressions (GSH0003)
+    // (ExceptionHandlingInKernelProhibited) and query expressions (CURI0003)
     private static HashSet<string> FindDeclaredNames(SyntaxNode body)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
@@ -298,7 +298,7 @@ internal static class ManagedContextFields
 
     // [WHY] Every field of a context class needs its own name. A local that shares its name takes the name of its field
     // in the C++ context struct, which carries the declaration ordinal and the region; user identifiers cannot contain
-    // '__' (GSH0055), so that name collides with nothing the user writes. A function-scope name does not depend on the
+    // '__' (CURI0055), so that name collides with nothing the user writes. A function-scope name does not depend on the
     // dialect.
     private static string GetDistinctName(ISymbol declared, int region) =>
         CppNameResolver.Resolve(declared, declared.Name, s_cppDialect, region).ToString();

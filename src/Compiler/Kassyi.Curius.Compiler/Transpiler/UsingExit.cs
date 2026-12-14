@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// One way out of the body of a <c>using</c>: the jumps of one kind to one target share it, and its exit label disposes

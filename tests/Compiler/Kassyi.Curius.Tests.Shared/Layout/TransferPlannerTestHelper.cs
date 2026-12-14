@@ -8,20 +8,20 @@ using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Helpers;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Infrastructure;
-using Kassyi.GSharp.Tests.Shared.Helpers;
-using Kassyi.GSharp.Tests.Shared.TestCases.Layout;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Helpers;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.TestCases.Layout;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 internal static class TransferPlannerTestHelper
 {
@@ -147,7 +147,7 @@ internal static class TransferPlannerTestHelper
     private static void CompareUnsupportedLayout(TransferPlan plan, UnsupportedLayout unsupported, string where,
         List<string> failures)
     {
-        var expectedId = unsupported.IsMissingDeviceType ? "GSH0079" : "GSH0078";
+        var expectedId = unsupported.IsMissingDeviceType ? "CURI0079" : "CURI0078";
         var expectedTypeName = unsupported.FieldType is { } fieldType
             ? TypeLayoutCalculator.FormatTypeName(fieldType)
             : null;
@@ -180,7 +180,7 @@ internal static class TransferPlannerTestHelper
             : unsupportedMember.Member.Kind == StructAbiMemberKind.InlineArrayElement ? memberProblem.FieldPath
             : $"{unsupportedMember.Member.Name}.{memberProblem.FieldPath}";
         if (plan is not TransferPlan.Unsupported actual ||
-            actual.DiagnosticId != (expectedPath is null ? "GSH0078" : "GSH0079") ||
+            actual.DiagnosticId != (expectedPath is null ? "CURI0078" : "CURI0079") ||
             !actual.Reason.EndsWith($": {memberProblem.Reason}", StringComparison.Ordinal) ||
             actual.FieldPath != expectedPath ||
             actual.FieldTypeName != memberProblem.FieldTypeName)
@@ -340,7 +340,7 @@ internal static class TransferPlannerTestHelper
     {
         var (compilation, _, _) = GetContext(Path.Combine("Layout", "HostLayoutCases.cs"));
         var probes = compilation.GetTypeByMetadataName(
-            $"Kassyi.GSharp.Tests.Shared.TestCases.Layout.{nameof(TransferPlanProbes)}") ??
+            $"Kassyi.Curius.Tests.Shared.TestCases.Layout.{nameof(TransferPlanProbes)}") ??
             throw new InvalidOperationException(nameof(TransferPlanProbes));
         foreach (var method in probes.GetMembers().OfType<IMethodSymbol>().Where(
             static m => m.MethodKind == MethodKind.Ordinary))

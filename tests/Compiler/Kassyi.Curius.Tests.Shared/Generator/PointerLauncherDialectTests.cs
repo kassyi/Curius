@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// Verifies that the CPU dialect emits the same launchers as the CUDA dialect: <c>Launch{Name}</c>, the untyped
@@ -36,15 +36,15 @@ public class PointerLauncherDialectTests
         var members = LaunchMembers(RoslynTestUtility.ReadTestCase("Generator/KernelOverload_Overloaded.cu.cs"), dialect);
 
         Assert.Contains(members, static m => m.StartsWith(
-            "Public OverloadTest.K.LaunchRunPtr(None Kassyi.GSharp.Runtime.GpuBuffer<int>",
+            "Public OverloadTest.K.LaunchRunPtr(None Kassyi.Curius.Runtime.GpuBuffer<int>",
             StringComparison.Ordinal));
         Assert.Contains(members, static m => m.StartsWith(
-            "Public OverloadTest.K.LaunchRunPtr(None Kassyi.GSharp.Runtime.GpuBuffer<float>",
+            "Public OverloadTest.K.LaunchRunPtr(None Kassyi.Curius.Runtime.GpuBuffer<float>",
             StringComparison.Ordinal));
         Assert.Equal(
             2,
             members.Count(static m => m.StartsWith("Private ", StringComparison.Ordinal) &&
-                                      m.Contains("Ptr(None Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy",
+                                      m.Contains("Ptr(None Kassyi.Curius.Runtime.Interop.CuriusArrayProxy",
                                           StringComparison.Ordinal))
         );
     }

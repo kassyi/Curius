@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 /// <summary>
 /// Contains kernels for Stream Compaction operations, including the Work-Efficient Parallel Prefix Sum (Exclusive Scan).
-/// This implementation is built from scratch in C# utilizing G#'s zero-allocation device execution paradigm.
+/// This implementation is built from scratch in C# utilizing Curius's zero-allocation device execution paradigm.
 /// </summary>
 public static partial class GpuStreamCompactionKernels
 {

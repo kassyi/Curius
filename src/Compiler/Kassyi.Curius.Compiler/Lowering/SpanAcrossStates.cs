@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.ResumeLocals;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.ResumeLocals;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// Finds the span locals that the CPU state machine declares again on every resume (<see cref="ResumeLocals"/>) and
@@ -12,17 +12,17 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 /// <para>
 /// [WHY] A span local is redeclared with its default value before the state switch on every resume, so it keeps a value
 /// from one state into another only inside one call of the state function, through <c>goto case</c>. A state that a
-/// resume enters (<c>__gsharp_state = n; return;</c>) and that reads the span before it declares or assigns it, or that
+/// resume enters (<c>__curius_state = n; return;</c>) and that reads the span before it declares or assigns it, or that
 /// reaches such a read through <c>goto case</c> without writing the span, reads <c>default</c>. The analyzer's flow
 /// graph misses the splits that lowering adds (the reconvergence points of <c>Warp.ActiveMask()</c>), the loops that
 /// bring a state back, and a span that a suspending call writes through <c>out</c>; the lowered body has all of them.
-/// Until the CPU paths keep a thread's stack, each one is GSH0039.
+/// Until the CPU paths keep a thread's stack, each one is CURI0039.
 /// </para>
 /// <para>
 /// A write is a declaration or assignment of the whole local, or an <c>out</c> argument of a call that does not
 /// suspend. The <c>out</c> argument of a suspending call is a write only when its callee does not split after writing
 /// the parameter (<see cref="OutParameterSplit"/>); otherwise the callee wrote it in a state that does not run again
-/// after the resume. A span that the analyzer reports as GSH0039 is left out
+/// after the resume. A span that the analyzer reports as CURI0039 is left out
 /// (<see cref="HeldRefLocal.IsReportedLive"/> makes the same split for <c>ref</c> locals).
 /// </para>
 /// </remarks>
@@ -96,7 +96,7 @@ internal static class SpanAcrossStates
         {
             if (node is AssignmentExpressionSyntax
                 {
-                    Left: IdentifierNameSyntax { Identifier.ValueText: GSharpInternalNames.StateMachine.State },
+                    Left: IdentifierNameSyntax { Identifier.ValueText: CuriusInternalNames.StateMachine.State },
                     Right: LiteralExpressionSyntax { Token.Value: int state }
                 })
             {
@@ -158,7 +158,7 @@ internal static class SpanAcrossStates
         return entries.Overlaps(live);
     }
 
-    // Leaves out the spans that the analyzer reports as GSH0039 itself: a local of a declaration statement that is live
+    // Leaves out the spans that the analyzer reports as CURI0039 itself: a local of a declaration statement that is live
     // after a split
     private static ImmutableArray<VariableDeclaratorSyntax> RemoveReportedByAnalyzer(
         ImmutableArray<VariableDeclaratorSyntax>.Builder carried, SemanticModel semanticModel,
@@ -205,7 +205,7 @@ internal static class SpanAcrossStates
         return (symbols, fields);
     }
 
-    // The fields whose symbol is live after a split of the flow graph: the ones that GSH0039 of the analyzer reports
+    // The fields whose symbol is live after a split of the flow graph: the ones that CURI0039 of the analyzer reports
     private static HashSet<VariableDeclaratorSyntax> FindReportedByAnalyzer(SplicedFlowGraph graph,
         LivenessRecorder liveness, List<ISymbol> symbols, List<VariableDeclaratorSyntax> fields)
     {
@@ -307,7 +307,7 @@ internal static class SpanAcrossStates
         {
             var suspends = node.Expression is IdentifierNameSyntax
             {
-                Identifier.ValueText: GSharpInternalNames.SuspendingCall.ResumeCall
+                Identifier.ValueText: CuriusInternalNames.SuspendingCall.ResumeCall
             };
             _suspendingCallDepth += suspends ? 1 : 0;
             base.VisitInvocationExpression(node);

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // A generic struct that holds a larger construction of itself (CS0523): G<int>, G<G<int>>, ... never repeat
 [SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]

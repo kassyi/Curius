@@ -1,16 +1,16 @@
 #nullable enable
 using System.Collections.Immutable;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Analysis;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.NullChecks;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Analysis;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.NullChecks;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -20,7 +20,7 @@ public class ActiveMaskIterationPlanTests
         PlanKernel(string kernelBody, string methodSignature = "public static void TestKernel(uint[] result, int n)", bool isDeviceFunction = false)
     {
         var source = $$"""
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -41,7 +41,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction, new CuriusCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -349,7 +349,7 @@ public class ActiveMaskIterationPlanTests
     {
         var source = """
             using System.Collections.Generic;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -384,7 +384,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new CuriusCudaDialect());
 
         Assert.Empty(plan.KeyedLoops);
         Assert.Equal(0, plan.CounterCount);
@@ -472,7 +472,7 @@ public class ActiveMaskIterationPlanTests
     {
         var source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -510,7 +510,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new CuriusCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -560,7 +560,7 @@ public class ActiveMaskIterationPlanTests
     {
         var source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -596,7 +596,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new CuriusCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -738,7 +738,7 @@ public class ActiveMaskIterationPlanTests
     {
         var source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -795,7 +795,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new CuriusCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -931,7 +931,7 @@ public class ActiveMaskIterationPlanTests
     {
         var source = """
             #nullable enable
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -957,7 +957,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new CuriusCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -979,7 +979,7 @@ public class ActiveMaskIterationPlanTests
     public void Plan_NonInvocationBodyCallsInUniformFor_KeysByLoopVariableAndSkipsBclProperties()
     {
         var source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -1034,7 +1034,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new CuriusCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -1202,7 +1202,7 @@ public class ActiveMaskIterationPlanTests
     {
         var source = """
             #nullable enable
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -1243,7 +1243,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new CuriusCudaDialect());
 
         var accesses = methodDecl.DescendantNodes()
             .OfType<ConditionalAccessExpressionSyntax>()
@@ -1254,7 +1254,7 @@ public class ActiveMaskIterationPlanTests
             .ToArray();
         Assert.Equal(3, accesses.Length);
 
-        var receiver = SyntaxFactory.IdentifierName("__gsharp_cond_receiver");
+        var receiver = SyntaxFactory.IdentifierName("__curius_cond_receiver");
 
         // 1. row?[t + 32 * i] = Warp.ActiveMask()
         var boundSimple = ConditionalAccess.BindReceiver(accesses[0].WhenNotNull, receiver, compilation);
@@ -1289,7 +1289,7 @@ public class ActiveMaskIterationPlanTests
     {
         var source = """
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -1356,7 +1356,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new CuriusCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is MemberAccessExpressionSyntax
@@ -1381,7 +1381,7 @@ public class ActiveMaskIterationPlanTests
         PlanKernelCalling(string calleeBody, string kernelBody)
     {
         var source = $$"""
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -1408,7 +1408,7 @@ public class ActiveMaskIterationPlanTests
             .OfType<MethodDeclarationSyntax>()
             .Single(static m => m.Identifier.Text == "TestKernel");
         var methodSymbol = Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(methodDecl));
-        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new GSharpCudaDialect());
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, model, methodSymbol, isDeviceFunction: false, new CuriusCudaDialect());
         var calls = methodDecl.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Where(static inv => inv.Expression is IdentifierNameSyntax { Identifier.ValueText: "Callee" })
@@ -1439,7 +1439,7 @@ public class ActiveMaskIterationPlanTests
             result[t + 128] = Callee();
             """);
 
-        Assert.True(IterationMaskParameters.Takes(callee, new GSharpCudaDialect(), compilation));
+        Assert.True(IterationMaskParameters.Takes(callee, new CuriusCudaDialect(), compilation));
         Assert.Equal(2, calls.Length);
         Assert.True(plan.TryGetKeys(calls[0], out var inLoopKeys));
         Assert.Equal("i", Assert.Single(inLoopKeys).LoopVariable?.Name);
@@ -1451,7 +1451,7 @@ public class ActiveMaskIterationPlanTests
     public void Plan_CallOfDeviceFunctionThroughAnotherOne_KeysTheCall()
     {
         var source = $$"""
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace TestNs;
 
@@ -1489,7 +1489,7 @@ public class ActiveMaskIterationPlanTests
             model,
             Assert.IsAssignableFrom<IMethodSymbol>(model.GetDeclaredSymbol(kernel)),
             isDeviceFunction: false,
-            new GSharpCudaDialect());
+            new CuriusCudaDialect());
         var call = kernel.DescendantNodes()
             .OfType<InvocationExpressionSyntax>()
             .Single(static inv => inv.Expression is IdentifierNameSyntax { Identifier.ValueText: "Callee" });
@@ -1515,7 +1515,7 @@ public class ActiveMaskIterationPlanTests
             }
             """);
 
-        Assert.False(IterationMaskParameters.Takes(callee, new GSharpCudaDialect(), compilation));
+        Assert.False(IterationMaskParameters.Takes(callee, new CuriusCudaDialect(), compilation));
         Assert.Empty(plan.KeyedLoops);
         Assert.False(plan.TryGetKeys(Assert.Single(calls), out _));
     }

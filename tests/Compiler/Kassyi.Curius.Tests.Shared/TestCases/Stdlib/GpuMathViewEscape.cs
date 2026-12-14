@@ -1,7 +1,7 @@
 // Uses of the GpuMath views (ref struct) that C# rejects; GpuMathViewEscapeTests checks each diagnostic and its span.
 // Keep the line layout: the test pins the line and column of every error.
 using System.Collections.Generic;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 namespace GpuMathViewEscapeCases;
 
@@ -78,8 +78,8 @@ public class HolderOfResult
     private GpuBigIntArrayView _result;                                 // RS11: a vector result in a field of a class
 
     public void Keep(
-        Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions.IGpuBigIntVectorExpression expression,
-        Kassyi.GSharp.Stdlib.GpuMath.GpuWorkspace workspace)
+        Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions.IGpuBigIntVectorExpression expression,
+        Kassyi.Curius.Stdlib.GpuMath.GpuWorkspace workspace)
     {
         _result = expression.Evaluate(workspace);
     }
@@ -88,8 +88,8 @@ public class HolderOfResult
 public static class VectorResultEscapes
 {
     public static void Captured(
-        Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions.IGpuBigIntVectorExpression expression,
-        Kassyi.GSharp.Stdlib.GpuMath.GpuWorkspace workspace)
+        Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions.IGpuBigIntVectorExpression expression,
+        Kassyi.Curius.Stdlib.GpuMath.GpuWorkspace workspace)
     {
         var result = expression.Evaluate(workspace);
         System.Func<int> lambda = () => result.Length;                  // RS11: an integer result captured
@@ -97,9 +97,9 @@ public static class VectorResultEscapes
     }
 
     public static void Boxed(
-        Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions.IGpuBigFloatVectorExpression floats,
-        Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions.IGpuBoolVectorExpression mask,
-        Kassyi.GSharp.Stdlib.GpuMath.GpuWorkspace workspace)
+        Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions.IGpuBigFloatVectorExpression floats,
+        Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions.IGpuBoolVectorExpression mask,
+        Kassyi.Curius.Stdlib.GpuMath.GpuWorkspace workspace)
     {
         object floatResult = floats.Evaluate(workspace);                // RS11: a float result boxed
         object maskResult = mask.Evaluate(workspace);                   // RS11: a mask boxed

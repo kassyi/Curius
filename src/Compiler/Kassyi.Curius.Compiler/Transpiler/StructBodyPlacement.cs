@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Where the body of a member function of a struct is written (<see cref="StructEmissionGroup.DefersBodies"/>).</summary>
 internal enum StructBodyPlacement

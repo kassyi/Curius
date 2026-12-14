@@ -9,7 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Isolates the CUDA fault seeds that may raise a real GPU fault (a CUDA exception cell that is a known divergence: an
@@ -23,15 +23,15 @@ namespace Kassyi.GSharp.Tests.Shared.Differential;
 public static class CudaTrapSubprocessRunner
 {
     /// <summary>Environment variable set on the isolated child process to select a single <c>Case#ShapeIndex:Seed</c> target.</summary>
-    public const string TargetEnvVar = "GSHARP_DIFF_CUDA_TRAP_TARGET";
+    public const string TargetEnvVar = "CURIUS_DIFF_CUDA_TRAP_TARGET";
 
     /// <summary>Environment variable set on the isolated child process pointing to the file where the structured trap result is written.</summary>
-    public const string ResultFileEnvVar = "GSHARP_DIFF_CUDA_TRAP_RESULT_FILE";
+    public const string ResultFileEnvVar = "CURIUS_DIFF_CUDA_TRAP_RESULT_FILE";
 
     /// <summary>Environment variable enabling all fault seeds/shapes on CUDA instead of <see cref="CudaTrapSampling.FirstFaultPerCase"/>.</summary>
-    public const string FullTrapsEnvVar = "GSHARP_DIFF_FULL_CUDA_TRAPS";
+    public const string FullTrapsEnvVar = "CURIUS_DIFF_FULL_CUDA_TRAPS";
 
-    private const string ResultPrefix = "GSHARP_CUDA_TRAP_RESULT|";
+    private const string ResultPrefix = "CURIUS_CUDA_TRAP_RESULT|";
 
     // [WHY] a test that plays the child must not set the process-wide variables: every differential test running in
     // parallel would then see itself as a child and return an empty report, so it would pass without comparing anything
@@ -142,8 +142,8 @@ public static class CudaTrapSubprocessRunner
             { } inner => inner.GetType().FullName ?? inner.GetType().Name,
             null => "",
         };
-        string memberName = actual.Data["GSharp.MemberName"] as string ?? "";
-        string sourceLoc = actual.Data["GSharp.SourceLocation"] as string ?? "";
+        string memberName = actual.Data["Curius.MemberName"] as string ?? "";
+        string sourceLoc = actual.Data["Curius.SourceLocation"] as string ?? "";
         string paramName = actual is ArgumentException argEx ? (argEx.ParamName ?? "") : "";
         string message = Convert.ToBase64String(Encoding.UTF8.GetBytes(actual.Message));
         return $"{ResultPrefix}THREW|{exType}|{innerType}|{memberName}|{sourceLoc}|{paramName}|{message}";
@@ -196,7 +196,7 @@ public static class CudaTrapSubprocessRunner
     {
         var (testAssemblyPath, fullTestMethodName) = ResolveCallingTestMethod();
         string targetValue = FormatTarget(caseName, shapeIndex, seed);
-        string resultFilePath = Path.Combine(Path.GetTempPath(), $"gsharp-cuda-trap-{Guid.NewGuid():N}.txt");
+        string resultFilePath = Path.Combine(Path.GetTempPath(), $"curius-cuda-trap-{Guid.NewGuid():N}.txt");
 
         var psi = new ProcessStartInfo("dotnet")
         {
@@ -339,12 +339,12 @@ public static class CudaTrapSubprocessRunner
 
         if (!string.IsNullOrEmpty(memberName))
         {
-            ex.Data["GSharp.MemberName"] = memberName;
+            ex.Data["Curius.MemberName"] = memberName;
         }
 
         if (!string.IsNullOrEmpty(sourceLoc))
         {
-            ex.Data["GSharp.SourceLocation"] = sourceLoc;
+            ex.Data["Curius.SourceLocation"] = sourceLoc;
         }
 
         return ex;

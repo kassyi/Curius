@@ -1,9 +1,9 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>
 /// Warns about a dynamic <c>SharedMemory&lt;T&gt;</c> declaration, or a call to a device function that reaches one,
 /// that only some threads of a block reach, and about a dynamic declaration whose count depends on the thread
-/// (GSH0077).
+/// (CURI0077).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -25,7 +25,7 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
 /// </remarks>
 internal static class DynamicSharedMemoryDivergenceValidator
 {
-    /// <summary>Reports GSH0077 in the body of the kernel or device function <paramref name="method"/>.</summary>
+    /// <summary>Reports CURI0077 in the body of the kernel or device function <paramref name="method"/>.</summary>
     public static void Analyze(SyntaxNodeAnalysisContext context, MethodDeclarationSyntax method,
         SemanticModel semanticModel, MethodFlowGraph flow)
     {
@@ -60,13 +60,13 @@ internal static class DynamicSharedMemoryDivergenceValidator
         var name = declarator.Identifier.ValueText;
         if (uniformity.IsReachedByPartOfBlock(creation))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.DivergentDynamicSharedMemory, creation,
+            context.ReportDiagnostic(CuriusDiagnostics.DivergentDynamicSharedMemory, creation,
                 $"Only some threads of the block reach the dynamic SharedMemory<T> declaration '{name}'");
         }
 
         if (uniformity.IsThreadVariant(count))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.DivergentDynamicSharedMemory, count,
+            context.ReportDiagnostic(CuriusDiagnostics.DivergentDynamicSharedMemory, count,
                 $"The count of the dynamic SharedMemory<T> declaration '{name}' depends on the thread");
         }
     }
@@ -83,7 +83,7 @@ internal static class DynamicSharedMemoryDivergenceValidator
 
         if (uniformity.IsReachedByPartOfBlock(invocation))
         {
-            context.ReportDiagnostic(GSharpDiagnostics.DivergentDynamicSharedMemory, invocation,
+            context.ReportDiagnostic(CuriusDiagnostics.DivergentDynamicSharedMemory, invocation,
                 $"Only some threads of the block reach the call to '{callee.Name}', which reaches a dynamic " +
                 "SharedMemory<T> declaration");
         }

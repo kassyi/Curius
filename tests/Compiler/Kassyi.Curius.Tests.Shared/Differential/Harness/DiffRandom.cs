@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// The seeded generator of the differential tests: SplitMix64 (Steele, Lea and Flood, "Fast Splittable Pseudorandom

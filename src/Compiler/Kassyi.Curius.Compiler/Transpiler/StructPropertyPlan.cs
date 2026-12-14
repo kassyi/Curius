@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
-/// The accessor member functions of a struct property whose accessors G# emits
+/// The accessor member functions of a struct property whose accessors Curius emits
 /// (<see cref="StructAbiMembers.HasAccessorFunctions"/>), decided before anything is written
 /// (<see cref="StructPropertyEmitter"/> writes them).
 /// </summary>

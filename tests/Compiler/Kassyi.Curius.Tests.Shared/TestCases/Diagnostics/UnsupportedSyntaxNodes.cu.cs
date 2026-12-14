@@ -1,8 +1,8 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// GSH0003: syntax that no transpiler rule handles, and function pointer types
+// CURI0003: syntax that no transpiler rule handles, and function pointer types
 public static unsafe partial class UnsupportedSyntaxNodeKernels
 {
     [GpuKernel]
@@ -30,7 +30,7 @@ public static unsafe partial class UnsupportedSyntaxNodeKernels
         data[0] = CallPointer(fn, data[0]);
     }
 
-    // GSH0002: an implicitly typed string variable
+    // CURI0002: an implicitly typed string variable
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void StringVariableKernel(int[] data)
@@ -39,7 +39,7 @@ public static unsafe partial class UnsupportedSyntaxNodeKernels
         data[0] = 1;
     }
 
-    // GSH0003 also where checked or unchecked is a part of a constant, which the transpiler writes as its value
+    // CURI0003 also where checked or unchecked is a part of a constant, which the transpiler writes as its value
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void NestedUncheckedConstantKernel(int[] data)

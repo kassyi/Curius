@@ -1,9 +1,9 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Runs <see cref="SharedMemoryZeroSizeKernels"/> on CUDA and on both CPU paths, native and managed (#1790). CUDA has

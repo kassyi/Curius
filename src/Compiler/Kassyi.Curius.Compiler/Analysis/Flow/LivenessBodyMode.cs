@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// How an opaque body that <see cref="LivenessRecorder"/> enters runs (<see cref="LivenessBodyFrame"/>).

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>The kind of a jump out of the body of a <c>using</c>.</summary>
 internal enum UsingExitKind

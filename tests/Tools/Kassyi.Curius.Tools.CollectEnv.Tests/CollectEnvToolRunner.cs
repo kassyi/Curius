@@ -1,7 +1,7 @@
 #nullable enable
 using System.Diagnostics;
 
-namespace Kassyi.GSharp.Tools.CollectEnv.Tests;
+namespace Kassyi.Curius.Tools.CollectEnv.Tests;
 
 /// <summary>Runs tools/collect-env/collect-env.cs as a process and collects its output.</summary>
 internal static class CollectEnvToolRunner

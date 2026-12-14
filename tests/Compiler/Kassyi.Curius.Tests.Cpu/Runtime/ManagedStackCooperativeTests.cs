@@ -3,11 +3,11 @@ using System;
 using System.Globalization;
 using System.Runtime.ExceptionServices;
 using System.Threading;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 [Collection(TestCollections.DeviceExclusive)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -17,8 +17,8 @@ public class ManagedStackCooperativeTests
     private const string BarrierPlace = "Probe.cs(1,1)";
     private const string GridPlace = "Probe.cs(2,1)";
 
-    private const string MemoryLimitEnvVar = "GSHARP_TEST_STACK_MEMORY_LIMIT_BYTES";
-    private const string ThreadLimitEnvVar = "GSHARP_TEST_STACK_THREAD_LIMIT";
+    private const string MemoryLimitEnvVar = "CURIUS_TEST_STACK_MEMORY_LIMIT_BYTES";
+    private const string ThreadLimitEnvVar = "CURIUS_TEST_STACK_THREAD_LIMIT";
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -31,7 +31,7 @@ public class ManagedStackCooperativeTests
         ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.CoopWarmup",
             reachesWarpCollective: false, cooperative: true, _ =>
             {
-                ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+                ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
             });
 
         int idleBefore = ManagedStackRunner.IdleThreadCount;
@@ -48,7 +48,7 @@ public class ManagedStackCooperativeTests
                         throw new InvalidOperationException("thread 0 failed before grid sync");
                     }
 
-                    ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+                    ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
                 }));
 
         Assert.Equal("thread 0 failed before grid sync", ex.Message);
@@ -58,7 +58,7 @@ public class ManagedStackCooperativeTests
         ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.CoopAfterFailure",
             reachesWarpCollective: false, cooperative: true, tid =>
             {
-                ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+                ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
                 reached[tid] = 1;
             });
 
@@ -185,7 +185,7 @@ public class ManagedStackCooperativeTests
 
         // The first launch leaves at least 32 idle workers in the pool
         ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.ReuseWarmup",
-            reachesWarpCollective: false, cooperative: true, _ => ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace));
+            reachesWarpCollective: false, cooperative: true, _ => ManagedGpuContext.__curius_stack_grid_barrier(GridPlace));
         Assert.True(ManagedStackRunner.IdleThreadCount >= (int)(blocks * threadsPerBlock));
         int createdBefore = ManagedStackRunner.CreatedThreadCount;
         string? previous = Environment.GetEnvironmentVariable(MemoryLimitEnvVar);
@@ -196,7 +196,7 @@ public class ManagedStackCooperativeTests
             ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.ReuseUnderMemoryLimit",
                 reachesWarpCollective: false, cooperative: true, tid =>
                 {
-                    ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+                    ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
                     reached[tid] = 1;
                 });
         }
@@ -222,7 +222,7 @@ public class ManagedStackCooperativeTests
         // Without the limit, so that the first launch fits whatever the pool holds; it leaves 1000 idle workers, which
         // the process counts among its threads
         ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.ReuseThreadWarmup",
-            reachesWarpCollective: false, cooperative: true, _ => ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace));
+            reachesWarpCollective: false, cooperative: true, _ => ManagedGpuContext.__curius_stack_grid_barrier(GridPlace));
         Assert.True(ManagedStackRunner.IdleThreadCount >= (int)(blocks * threadsPerBlock));
         int createdBefore = ManagedStackRunner.CreatedThreadCount;
         string? previous = Environment.GetEnvironmentVariable(ThreadLimitEnvVar);
@@ -233,7 +233,7 @@ public class ManagedStackCooperativeTests
             ManagedStackRunner.Run(blocks, 1, 1, threadsPerBlock, 1, 1, 0, "Test.ReuseUnderThreadLimit",
                 reachesWarpCollective: false, cooperative: true, tid =>
                 {
-                    ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+                    ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
                     reached[tid] = 1;
                 });
         }
@@ -247,7 +247,7 @@ public class ManagedStackCooperativeTests
     }
 
     private static string Split(string kernel, string barrierThread, string block, string gridSyncThread) =>
-        $"G#: thread {barrierThread} of block {block} of {kernel} waits at Gpu.SyncThreads at {BarrierPlace} while " +
+        $"Curius: thread {barrierThread} of block {block} of {kernel} waits at Gpu.SyncThreads at {BarrierPlace} while " +
         $"thread {gridSyncThread} of its block waits at Gpu.SyncGrid at {GridPlace}; every thread of a block must " +
         "wait at the same barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch " +
         "that depends on the thread; remove it only where Gpu.SyncGrid follows it directly";
@@ -296,10 +296,10 @@ public class ManagedStackCooperativeTests
             {
                 if (waitsAtBarrier())
                 {
-                    ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                    ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                 }
 
-                ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+                ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
                 written[tid] = 1;
             });
         return written;
@@ -350,8 +350,8 @@ public class ManagedStackCooperativeTests
                     return;
                 }
 
-                ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
-                ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+                ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
+                ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
                 written[tid] = 1;
             });
 
@@ -399,11 +399,11 @@ public class ManagedStackCooperativeTests
                         case 2:
                             throw new InvalidOperationException("thread 2 failed");
                         case 0:
-                            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                             break;
                     }
 
-                    ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+                    ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
                 }));
 
         Assert.Equal("thread 2 failed", ex.Message);
@@ -434,10 +434,10 @@ public class ManagedStackCooperativeTests
                     if (ManagedGpuContext.BlockIdxY == 1 && ManagedGpuContext.ThreadIdxX == 1 &&
                         ManagedGpuContext.ThreadIdxY == 0)
                     {
-                        ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                        ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                     }
 
-                    ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+                    ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
                 }));
 
         Assert.Equal(Split("Test.Mixed2d", "(1,0,0)", "(0,1,0)", "(0,0,0)"), ex.Message);
@@ -453,13 +453,13 @@ public class ManagedStackCooperativeTests
         RunWithin(TimeSpan.FromSeconds(60), () => written = RunCooperative("Test.AfterGridSync", 2, 1, 4, 1, (tid, a) =>
         {
             a[tid] = 10;
-            ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+            ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
             if (ManagedGpuContext.ThreadIdxX == 3)
             {
                 return;
             }
 
-            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
             a[tid] = 20;
         }));
 
@@ -489,11 +489,11 @@ public class ManagedStackCooperativeTests
                         case 0:
                             return;
                         case 1:
-                            ManagedGpuContext.__gsharp_stack_block_barrier(BarrierPlace);
+                            ManagedGpuContext.__curius_stack_block_barrier(BarrierPlace);
                             break;
                     }
 
-                    ManagedGpuContext.__gsharp_stack_grid_barrier(GridPlace);
+                    ManagedGpuContext.__curius_stack_grid_barrier(GridPlace);
                 }));
 
         Assert.Equal(Split("Test.FinishedAndSplit", "(1,0,0)", "(0,0,0)", "(2,0,0)"), ex.Message);

@@ -1,25 +1,25 @@
 ---
-title: "GSharpArrayProxy Struct (G#)"
-site: "G# Documentation"
+title: "CuriusArrayProxy Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
-description: "A managed proxy struct representing the memory layout of the native GSharpArray<T> struct in CUDA."
+description: "A managed proxy struct representing the memory layout of the native CuriusArray<T> struct in CUDA."
 ---
 
-## GSharpArrayProxy Struct
+## CuriusArrayProxy Struct
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime.Interop`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime.Interop`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
-A managed proxy struct representing the 16-byte memory layout of the native `GSharpArray<T>` struct in CUDA. It is the
+A managed proxy struct representing the 16-byte memory layout of the native `CuriusArray<T>` struct in CUDA. It is the
 type of the array parameters of the `Launch{Kernel}Ptr` launchers and of the array fields of the native shadow structs
 (`AotContexts`): the kernel sees `Data` as the array and `Length` as its `Length`.
 
 ```csharp
 [StructLayout(LayoutKind.Explicit, Size = 16)]
-public struct GSharpArrayProxy
+public struct CuriusArrayProxy
 ```
 
 A `null` array is `Data == IntPtr.Zero`. An empty array has a non-null `Data` that is never dereferenced
@@ -29,14 +29,14 @@ A `null` array is `Data == IntPtr.Zero`. An empty array has a non-null `Data` th
 
 | Name | Description |
 | --- | --- |
-| [GSharpArrayProxy(IntPtr, int)](#gsharparrayproxyintptr-int) | Initializes a proxy for `length` elements at `data`. |
+| [CuriusArrayProxy(IntPtr, int)](#curiusarrayproxyintptr-int) | Initializes a proxy for `length` elements at `data`. |
 
-## GSharpArrayProxy(IntPtr, int)
+## CuriusArrayProxy(IntPtr, int)
 
 Initializes a proxy for `length` elements at `data`, with [Flags](#flags) `0`.
 
 ```csharp
-public GSharpArrayProxy(IntPtr data, int length);
+public CuriusArrayProxy(IntPtr data, int length);
 ```
 
 #### Parameters
@@ -84,7 +84,7 @@ public int Length;
 
 ## Flags
 
-Reserved (`int`) at byte offset `12`, `GSharpArray<T>::flags` on the device. The launchers write `0` and the device
+Reserved (`int`) at byte offset `12`, `CuriusArray<T>::flags` on the device. The launchers write `0` and the device
 does not read it; the caller's value never reaches the device.
 
 ```csharp
@@ -104,14 +104,14 @@ public const nint EmptyArrayData = 256;
 ## Remarks
 
 There is no conversion from `IntPtr`: a pointer alone has no length, and a proxy made from one would let the kernel see
-`Length == 0`. Build a proxy with the [constructor](#gsharparrayproxyintptr-int), or with
+`Length == 0`. Build a proxy with the [constructor](#curiusarrayproxyintptr-int), or with
 [GpuBuffer\<T\>.ToProxy](GpuBuffer.md#toproxy) for a device buffer.
 
 The `Launch{Kernel}Ptr` launchers pass an array argument as a C# call passes an array: a `null` proxy
 (`Data == IntPtr.Zero`) is a `null` array and an empty one (`EmptyArrayData`, length `0`) an empty array, whatever the
 nullable annotation of the parameter. They reject only a proxy that describes no array, before the launch: a negative
 `Length` (`ArgumentOutOfRangeException`), and `Data == IntPtr.Zero` with a `Length` other than `0` (`ArgumentException`).
-A `Memory<T>?`, `ReadOnlyMemory<T>?`, `ArraySegment<T>?` or `ImmutableArray<T>?` parameter takes a `GSharpArrayProxy?`:
+A `Memory<T>?`, `ReadOnlyMemory<T>?`, `ArraySegment<T>?` or `ImmutableArray<T>?` parameter takes a `CuriusArrayProxy?`:
 `null` has no value, and a proxy has one, also a `null` proxy (`default(Memory<T>)` in C#).
 
 The CPU dialect emits the same `Launch{Kernel}Ptr` launchers, which take host addresses: `Data` points to host memory
@@ -122,19 +122,19 @@ place. They run only on the native CPU path for now; on the managed path
 
 ## Examples
 
-### Constructing a GSharpArrayProxy
+### Constructing a CuriusArrayProxy
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
 // Execution Context: Host (CPU)
 // A null array, and 1024 elements at an address that the caller owns
-GSharpArrayProxy none = default;
-var proxy = new GSharpArrayProxy(new IntPtr(0x7000_0000), 1024);
+CuriusArrayProxy none = default;
+var proxy = new CuriusArrayProxy(new IntPtr(0x7000_0000), 1024);
 Console.WriteLine($"Null: {none.Data}, Proxy Ptr: {proxy.Data}, Length: {proxy.Length}");
 ```
 

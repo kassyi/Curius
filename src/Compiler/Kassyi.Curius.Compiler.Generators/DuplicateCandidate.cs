@@ -1,7 +1,7 @@
 #nullable enable
 using System.Collections.Immutable;
 
-namespace Kassyi.GSharp.Compiler.Generators;
+namespace Kassyi.Curius.Compiler.Generators;
 
 /// <summary>A method a pull request added, with the methods that already existed at its base and look like the same helper.</summary>
 /// <param name="Added">The added method, as it is at the head.</param>

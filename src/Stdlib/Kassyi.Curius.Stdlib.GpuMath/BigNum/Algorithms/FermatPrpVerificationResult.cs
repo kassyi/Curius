@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>The outcome of <see cref="FermatAlgorithm.VerifyProof"/>.</summary>
 public readonly record struct FermatPrpVerificationResult

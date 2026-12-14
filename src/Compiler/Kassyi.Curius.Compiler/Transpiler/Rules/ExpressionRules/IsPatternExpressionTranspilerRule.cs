@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
 /// Transpiles pattern matching expressions (such as <c>x is null</c> or <c>x is not null</c>) for array-like and nullable array-like types.
@@ -21,7 +21,7 @@ public sealed class IsPatternExpressionTranspilerRule : SyntaxNodeTranspilerRule
         // A type test that no rule writes needs the run-time type of a heap object
         if (HasTypeTest(node.Pattern))
         {
-            context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, TypeTests.RuntimeTypeNeeded);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, TypeTests.RuntimeTypeNeeded);
             context.Visitor.AppendUnsupportedPlaceholder(node);
             return;
         }

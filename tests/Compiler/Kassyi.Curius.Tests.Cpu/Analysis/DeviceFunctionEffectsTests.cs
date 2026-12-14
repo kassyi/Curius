@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Analysis;
+namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
 /// Verifies what <see cref="DeviceFunctionEffects"/> says a call of a function may write (#608): nothing, its ref / out
@@ -101,9 +101,9 @@ public class DeviceFunctionEffectsTests
     [InlineData("System.Math", "Max", nameof(DeviceFunctionEffect.None))]
     [InlineData("System.MathF", "Sqrt", nameof(DeviceFunctionEffect.None))]
     [InlineData("System.Numerics.BitOperations", "PopCount", nameof(DeviceFunctionEffect.None))]
-    [InlineData("Kassyi.GSharp.Core.Gpu", "AtomicAdd", nameof(DeviceFunctionEffect.Memory))]
-    [InlineData("Kassyi.GSharp.Core.Gpu", "SyncThreads", nameof(DeviceFunctionEffect.Memory))]
-    [InlineData("Kassyi.GSharp.Core.Gpu", "AddWithCarry", nameof(DeviceFunctionEffect.RefParameters))]
+    [InlineData("Kassyi.Curius.Core.Gpu", "AtomicAdd", nameof(DeviceFunctionEffect.Memory))]
+    [InlineData("Kassyi.Curius.Core.Gpu", "SyncThreads", nameof(DeviceFunctionEffect.Memory))]
+    [InlineData("Kassyi.Curius.Core.Gpu", "AddWithCarry", nameof(DeviceFunctionEffect.RefParameters))]
     public void Classify_IntrinsicWithoutBody_ByDeclaration(string type, string name, string expected) =>
         Assert.Equal(Enum.Parse<DeviceFunctionEffect>(expected), Classify(type, name));
 

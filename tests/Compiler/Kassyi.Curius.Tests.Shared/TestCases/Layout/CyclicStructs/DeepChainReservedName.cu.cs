@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Layout.CyclicStructs;
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
 
 // Valid C#: Root reaches Shared through 7 structs in its first field and directly in its second; Shared holds a
 // member with a name reserved in C++, which the search must find however deep Shared was first met

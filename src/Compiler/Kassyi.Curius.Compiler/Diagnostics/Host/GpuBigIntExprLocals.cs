@@ -1,9 +1,9 @@
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Diagnostics.Host;
+namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 
 /// <summary>
-/// The <c>GpuBigIntExpr</c> locals of one operation block (GSH0005): which ones a declaration names, which ones keep
+/// The <c>GpuBigIntExpr</c> locals of one operation block (CURI0005): which ones a declaration names, which ones keep
 /// their value (<see cref="GpuBigIntExprUses"/>), and which locals a copy goes into.
 /// </summary>
 internal sealed class GpuBigIntExprLocals(GpuBigIntExprTypes types)
@@ -26,7 +26,7 @@ internal sealed class GpuBigIntExprLocals(GpuBigIntExprTypes types)
     /// <summary>Records <paramref name="local"/>; false when it was recorded already.</summary>
     public bool Track(ILocalSymbol local) => _tracked.Add(local);
 
-    /// <summary>Records <paramref name="local"/> as declared at <paramref name="location"/>, where GSH0005 goes.
+    /// <summary>Records <paramref name="local"/> as declared at <paramref name="location"/>, where CURI0005 goes.
     /// </summary>
     public void Declare(ILocalSymbol local, Location location) => _declared.Add((local, location));
 
@@ -72,7 +72,7 @@ internal sealed class GpuBigIntExprLocals(GpuBigIntExprTypes types)
         }
     }
 
-    /// <summary>Reports GSH0005 at each declared local that does not keep its value.</summary>
+    /// <summary>Reports CURI0005 at each declared local that does not keep its value.</summary>
     public void ReportDropped(OperationBlockAnalysisContext context)
     {
         foreach (var (local, location) in _declared)
@@ -80,7 +80,7 @@ internal sealed class GpuBigIntExprLocals(GpuBigIntExprTypes types)
             if (!_kept.Contains(local))
             {
                 context.ReportDiagnostic(Diagnostic.Create(
-                    GSharpDiagnostics.GpuBigIntExprDirectAssignment,
+                    CuriusDiagnostics.GpuBigIntExprDirectAssignment,
                     location,
                     local.Name));
             }

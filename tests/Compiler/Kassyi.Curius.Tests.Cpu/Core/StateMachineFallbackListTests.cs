@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Cpu.Core;
+namespace Kassyi.Curius.Tests.Cpu.Core;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Compiler)]
@@ -16,7 +16,7 @@ public class StateMachineFallbackListTests
     internal static bool IsManagedStackBuild() =>
         typeof(StateMachineFallbackListTests).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
-            .Any(static a => string.Equals(a.Key, "GSharpManagedBarrierModel", StringComparison.OrdinalIgnoreCase) &&
+            .Any(static a => string.Equals(a.Key, "CuriusManagedBarrierModel", StringComparison.OrdinalIgnoreCase) &&
                              string.Equals(a.Value, "Stack", StringComparison.OrdinalIgnoreCase));
 
     [SkippableFact]
@@ -25,10 +25,10 @@ public class StateMachineFallbackListTests
     {
         var isNative = NativeStackTests.IsStackBuild();
         var isManaged = IsManagedStackBuild();
-        Skip.IfNot(isNative || isManaged, "Runs only when GSharpNativeBarrierModel=Stack or GSharpManagedBarrierModel=Stack.");
+        Skip.IfNot(isNative || isManaged, "Runs only when CuriusNativeBarrierModel=Stack or CuriusManagedBarrierModel=Stack.");
 
-#if GSHARP_NATIVE_STACK || GSHARP_MANAGED_STACK
-        var generatedSource = Kassyi.GSharp.Generated.GSharpStateMachineFallbacks.Source;
+#if CURIUS_NATIVE_STACK || CURIUS_MANAGED_STACK
+        var generatedSource = Kassyi.Curius.Generated.CuriusStateMachineFallbacks.Source;
 #else
         var generatedSource = string.Empty;
 #endif
@@ -36,7 +36,7 @@ public class StateMachineFallbackListTests
         AssertSorted(actualRows);
 
         var expectedPath = RepositoryPaths.Combine(
-            "tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Core", "StateMachineFallbacks.expected.txt");
+            "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Core", "StateMachineFallbacks.expected.txt");
         Assert.True(File.Exists(expectedPath), $"Missing expected fallback list: {expectedPath}");
 
         var expectedRows = ParseExpectedRows(File.ReadAllText(expectedPath), isNative, isManaged);

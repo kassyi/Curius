@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// The C# modifier of an argument passed to a parameter of a <see cref="RefKind"/> in the code the managed path writes

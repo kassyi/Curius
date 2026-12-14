@@ -1,5 +1,5 @@
 
-namespace Kassyi.GSharp.Runtime.Interop;
+namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
 /// A helper class to measure precise GPU kernel execution time using CUDA Events.

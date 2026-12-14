@@ -1,9 +1,9 @@
 #nullable enable
 using System;
 using System.Collections.Immutable;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 // The span-like arguments: a default value is over no array, one over an empty array is not default
 public static partial class ArrayArgumentNullEmptyDifferentialKernels

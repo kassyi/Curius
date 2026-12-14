@@ -1,13 +1,13 @@
 using System.IO;
 using System.Linq;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Lowering;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Lowering;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Generators.StateMachines;
+namespace Kassyi.Curius.Tests.Generators.StateMachines;
 
 /// <summary>
 /// Tier 2 tests for a declaration whose declarators <see cref="ContextHoister"/> partly moves into the context (#1257):
@@ -38,8 +38,8 @@ public class MixedHoistDeclarationLoweringTests
         var block = Assert.IsType<BlockSyntax>(loop.Parent);
         SyntaxAssert.Equivalent(
             [
-                "__gsharp_ctx->a = 1;",
-                "int b = __gsharp_ctx->a + 1;"
+                "__curius_ctx->a = 1;",
+                "int b = __curius_ctx->a + 1;"
             ],
             block.Statements.TakeWhile(static s => s is not ForStatementSyntax));
     }

@@ -1,13 +1,13 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>
 /// The incremental steps that give the kernel and device function translations the native stack switch
 /// (<see cref="GeneratorConfig.RunsOnNativeStacks"/>).
 /// </summary>
 /// <remarks>
-/// The stack form is translated only when the build asks for it (<c>GSharpNativeBarrierModel=Stack</c> on a C++
+/// The stack form is translated only when the build asks for it (<c>CuriusNativeBarrierModel=Stack</c> on a C++
 /// dialect), so the translation takes the switch: the attribute's context passes through to a step that sees the
 /// configuration. The transform reruns on every compilation anyway, so this loses no caching; the tracked steps are the
 /// translations, whose results compare by value as before.

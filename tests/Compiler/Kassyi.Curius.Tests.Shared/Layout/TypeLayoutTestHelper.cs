@@ -2,18 +2,18 @@
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Tests.Infrastructure;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Tests.Infrastructure;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 internal static class TypeLayoutTestHelper
 {
-    internal static readonly ITranspilerDialect s_cudaDialect = new GSharpCudaDialect();
+    internal static readonly ITranspilerDialect s_cudaDialect = new CuriusCudaDialect();
     internal static readonly ITranspilerDialect s_cpuDialect = new StandardCppDialect();
 
     internal static (Compilation Compilation, SyntaxTree Tree, SemanticModel Model) GetContext() =>

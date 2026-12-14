@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Compiler.Aot;
-using Kassyi.GSharp.Compiler.Instantiation;
-using Kassyi.GSharp.Compiler.Models;
-using Kassyi.GSharp.Compiler.Targets;
-using Kassyi.GSharp.Compiler.Transpiler.Managed;
+using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Compiler.Targets;
+using Kassyi.Curius.Compiler.Transpiler.Managed;
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 // The generator's own reports of the ref locals and spans that the CPU state machines would keep in their frames
 // (HeldRefLocalSite), and, when both CPU paths run on stacks, of the cross-barrier locals of the kernels that fall back
@@ -45,10 +45,10 @@ internal static class HeldRefLocalReports
         SemanticModel Model,
         FallbackContext Context);
 
-    // GSH0003 at the ref locals that the CPU state machines would keep in their frames (HeldRefLocalSite), GSH0039 and
-    // GSH0121 (which only the generator reports; a goto across a barrier is GSH0040, the analyzer's); a device
+    // CURI0003 at the ref locals that the CPU state machines would keep in their frames (HeldRefLocalSite), CURI0039 and
+    // CURI0121 (which only the generator reports; a goto across a barrier is CURI0040, the analyzer's); a device
     // function's sites once, however many results it has. A CUDA build emits managed state machines only for the
-    // device functions it exports, so it reports only their GSH0121 (ChainedLabelJumpChecks.FindReported). Under
+    // device functions it exports, so it reports only their CURI0121 (ChainedLabelJumpChecks.FindReported). Under
     // BothOnStacks, state-machine-only held ref / span sites of stack-eligible methods are skipped unless the method
     // belongs to a fallback kernel closure, and any kernel falling back to the state machine triggers the safety net.
     internal static void ReportHeldRefLocals(SourceProductionContext context,
@@ -207,13 +207,13 @@ internal static class HeldRefLocalReports
         {
             foreach (var local in CrossBarrierLocals.Find(target.Declaration, target.Model))
             {
-                if (local.Descriptor.Id == GSharpDiagnostics.IteratorBodyConstructNotSupported.Id ||
+                if (local.Descriptor.Id == CuriusDiagnostics.IteratorBodyConstructNotSupported.Id ||
                     !reported.Add((local.Descriptor.Id, local.Location)))
                 {
                     continue;
                 }
 
-                if (local.Descriptor.Id == GSharpDiagnostics.CrossBarrierRefStructProhibited.Id)
+                if (local.Descriptor.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id)
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
                         local.Descriptor,
@@ -224,7 +224,7 @@ internal static class HeldRefLocalReports
                             target.Context.PathLabel,
                             target.Context.WhySentence)));
                 }
-                else if (local.Descriptor.Id == GSharpDiagnostics.CrossBarrierLocalPointerProhibited.Id)
+                else if (local.Descriptor.Id == CuriusDiagnostics.CrossBarrierLocalPointerProhibited.Id)
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
                         local.Descriptor,

@@ -2,16 +2,16 @@
 using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Compiler.Layout;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Infrastructure;
-using Kassyi.GSharp.Tests.Shared.TestCases.Layout;
+using Kassyi.Curius.Compiler.Layout;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Shared.TestCases.Layout;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
-using static Kassyi.GSharp.Tests.Shared.Layout.TypeLayoutTestHelper;
+using static Kassyi.Curius.Tests.Shared.Layout.TypeLayoutTestHelper;
 
-namespace Kassyi.GSharp.Tests.Shared.Layout;
+namespace Kassyi.Curius.Tests.Shared.Layout;
 
 public class TypeLayoutCalculatorTests
 {

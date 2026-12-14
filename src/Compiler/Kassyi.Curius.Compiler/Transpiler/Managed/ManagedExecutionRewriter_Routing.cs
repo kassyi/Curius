@@ -1,6 +1,6 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
-// Routing (#711): a managed body that G# emits calls the managed version of a device function that has one
+// Routing (#711): a managed body that Curius emits calls the managed version of a device function that has one
 // (ManagedVersionAnalysis.HasManagedVersion) instead of the user's method, in every form that names it: a call F(a),
 // T.F(a), F<int>(a), a reduced extension call x.F(a), and a method group passed on (Gpu.ForUnroll(0, n, F)). The other
 // device functions stay the user's methods.
@@ -85,7 +85,7 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     // T.F or T.F<int> (static) or r.F / p->F (instance call) that calls a routed device function; a reduced extension
-    // method group x.F or x.F<int> that names one (__gsharp_bind(x, global::T.<prefix>F), #940); null otherwise. A
+    // method group x.F or x.F<int> that names one (__curius_bind(x, global::T.<prefix>F), #940); null otherwise. A
     // reduced extension call x.F(a) is routed with the static call it becomes (RouteExtensionCall)
     private ExpressionSyntax? TryRouteMemberAccess(MemberAccessExpressionSyntax node, SyntaxNode? visited)
     {
@@ -118,7 +118,7 @@ internal sealed partial class ManagedExecutionRewriter
         return null;
     }
 
-    // global::Kassyi.GSharp.Core.ManagedGpuContext.__gsharp_bind<<receiver type>, <parameter types>[, <return type>]>(<receiver>, <callee>)
+    // global::Kassyi.Curius.Core.ManagedGpuContext.__curius_bind<<receiver type>, <parameter types>[, <return type>]>(<receiver>, <callee>)
     private static ExpressionSyntax SpellBindCall(
         ExpressionSyntax receiver,
         IMethodSymbol reduced,
@@ -130,7 +130,7 @@ internal sealed partial class ManagedExecutionRewriter
         using var writer = new SourceWriter();
         writer.Append(ManagedNames.Context)
             .Append('.')
-            .Append(GSharpInternalNames.ManagedVersion.Bind)
+            .Append(CuriusInternalNames.ManagedVersion.Bind)
             .Append('<');
         writer.AppendCsharpTypeName(typeArgumentsList[0]);
         for (var i = 1; i < typeArgumentsList.Length; i++)
@@ -168,7 +168,7 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     // A reduced extension method is routed with its call only (RouteExtensionCall).
-    // An instance method is routed only when invoked; instance method groups are rejected (GSH0003).
+    // An instance method is routed only when invoked; instance method groups are rejected (CURI0003).
     private bool TryGetRoutedMethod(ExpressionSyntax node, [NotNullWhen(true)] out IMethodSymbol? method,
         [NotNullWhen(true)] out string? prefix)
     {

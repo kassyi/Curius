@@ -3,12 +3,12 @@ using System;
 using System.Linq;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// The lanes of a warp meet at the instance of a collective that each reaches on the same static call path for the
 /// same time, whichever model the CPU paths run: the visits add up over every call through the same call site and over
-/// the copies of a <see cref="Kassyi.GSharp.Core.Gpu.ForUnroll"/> body, and every block counts from 0. The expected
+/// the copies of a <see cref="Kassyi.Curius.Core.Gpu.ForUnroll"/> body, and every block counts from 0. The expected
 /// values follow that rule; a GPU that disagrees shares the root of the shuffles that lanes reach a different number of
 /// times.
 /// </summary>

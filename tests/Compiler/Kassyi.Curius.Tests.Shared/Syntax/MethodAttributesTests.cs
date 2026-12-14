@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public partial class MethodAttributesTests
     : TranspilerTestBase
@@ -10,7 +10,7 @@ public partial class MethodAttributesTests
     private const string NoinlineModifier = "__noinline__";
 
     // Device functions are emitted under their global name, which ends with the C# method name.
-    private const string FunctionName = @"__gsharp_fn_\w+__";
+    private const string FunctionName = @"__curius_fn_\w+__";
 
     [GeneratedRegex($@"{ForceinlineDevice}\s+\w+\s+{FunctionName}AggressiveInlinedFunc\b")]
     private static partial Regex AggressiveInlinedRegex();
@@ -36,7 +36,7 @@ public partial class MethodAttributesTests
 
         var diagnostics = new List<TranspileFailure>();
         var cudaSource = MethodTranspiler.GenerateCudaSource(methodDecl, semanticModel, d => diagnostics.Add(d), true,
-            new GSharpCudaDialect(), out var _);
+            new CuriusCudaDialect(), out var _);
         return (cudaSource, diagnostics);
     }
 

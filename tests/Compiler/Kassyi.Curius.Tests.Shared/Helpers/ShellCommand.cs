@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// Builds start information for small shell commands that exist on every supported OS, so process tests do not depend on

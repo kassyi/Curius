@@ -1,7 +1,7 @@
 #nullable enable
 using System.Runtime.CompilerServices;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// Differential tests for non-suspending struct instance <c>[GpuDeviceFunction]</c> methods across managed, native,

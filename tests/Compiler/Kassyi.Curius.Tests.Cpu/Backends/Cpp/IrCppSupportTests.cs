@@ -1,19 +1,19 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Backends;
-using Kassyi.GSharp.Compiler.Backends.Cpp;
-using Kassyi.GSharp.Compiler.Backends.Cpp.Support;
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Classifying;
-using Kassyi.GSharp.Compiler.Ir.Decisions;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
-using Kassyi.GSharp.Compiler.Ir.Sequencing;
-using Kassyi.GSharp.Compiler.Ir.Statements;
-using Kassyi.GSharp.Compiler.Marshaling;
-using Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
-using static Kassyi.GSharp.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
+using Kassyi.Curius.Compiler.Backends;
+using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp.Support;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Classifying;
+using Kassyi.Curius.Compiler.Ir.Decisions;
+using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Sequencing;
+using Kassyi.Curius.Compiler.Ir.Statements;
+using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
+using static Kassyi.Curius.Tests.Cpu.Backends.Cpp.IrBodyLoweringTests;
 
-namespace Kassyi.GSharp.Tests.Cpu.Backends.Cpp;
+namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
 /// The table of the forms the C++ writer spells (<see cref="IrCppSupport"/>): the statement and leaf rows, the nodes
@@ -182,7 +182,7 @@ public class IrCppSupportTests
         ];
 
         var stack = CppBodyProfile.For(new StackCppDialect());
-        var cuda = CppBodyProfile.For(new GSharpCudaDialect());
+        var cuda = CppBodyProfile.For(new CuriusCudaDialect());
         foreach (var node in nodes)
         {
             var expected = IrCppSupport.Of(node, null, s_plain);
@@ -198,7 +198,7 @@ public class IrCppSupportTests
         var assignment = Decided(ReasonCases, ReasonType, "UnsupportedAssignment");
 
         var stackKeys = IrCppSupport.Check(assignment, CppBodyProfile.For(new StackCppDialect()));
-        var cudaKeys = IrCppSupport.Check(assignment, CppBodyProfile.For(new GSharpCudaDialect()));
+        var cudaKeys = IrCppSupport.Check(assignment, CppBodyProfile.For(new CuriusCudaDialect()));
 
         Assert.NotEmpty(stackKeys);
         Assert.NotEmpty(cudaKeys);
@@ -215,7 +215,7 @@ public class IrCppSupportTests
         var method = Decided(DeviceFunctionCases, DeviceFunctionType, "NullForms");
 
         var plainKeys = IrCppSupport.Check(method, s_plain).Select(static key => key.ToString()).ToArray();
-        var cudaKeys = IrCppSupport.Check(method, CppBodyProfile.For(new GSharpCudaDialect()))
+        var cudaKeys = IrCppSupport.Check(method, CppBodyProfile.For(new CuriusCudaDialect()))
             .Select(static key => key.ToString())
             .ToArray();
 

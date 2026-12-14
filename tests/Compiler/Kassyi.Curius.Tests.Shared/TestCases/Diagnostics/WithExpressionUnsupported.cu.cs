@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Diagnostics;
+namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 public record WithRecordClass(int X);
 
@@ -35,7 +35,7 @@ public struct WithSetBodyStruct
     }
 }
 
-// GSH0003: 'with' that the device cannot emit. A struct 'with' that assigns a field or a property is supported.
+// CURI0003: 'with' that the device cannot emit. A struct 'with' that assigns a field or a property is supported.
 public static partial class WithExpressionUnsupportedKernels
 {
     [GpuDeviceFunction]

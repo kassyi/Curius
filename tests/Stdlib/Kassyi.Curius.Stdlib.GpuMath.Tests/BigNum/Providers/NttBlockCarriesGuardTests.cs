@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Providers;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Providers;
 
 /// <summary>
 /// Tests the host check that a block-carry buffer holds one carry for every chunk the NTT carry kernel resolves.
@@ -11,7 +11,7 @@ public class NttBlockCarriesGuardTests
     // A product of maxProductWords words resolved in chunkSize-word chunks writes ceil(maxProductWords / chunkSize)
     // carries; a buffer of exactly that many words is enough. The cases are the ModPow products of n = 99 (511 words),
     // n = 100 (516 words) and n = 200 (1016 words) in 256-word chunks, and a product that fills its last chunk exactly.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs
     //   ThrowIfBlockCarriesTooSmall `blockCarryWords < carryCount` -> `blockCarryWords <= carryCount` (every case fails)
     [Theory]
     [Category(TestCategory.Stdlib)]
@@ -32,7 +32,7 @@ public class NttBlockCarriesGuardTests
 
     // One word fewer than the number of chunks lets the kernel write past the buffer, so the check throws. The first
     // case is #606: the 2 words sized for 1024-word chunks against the 3 chunks of 256 words of a 516-word product.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs
     //   ThrowIfBlockCarriesTooSmall `(maxProductWords + chunkSize - 1) / chunkSize` -> `maxProductWords / chunkSize`
     //   (every case fails: a partly filled last chunk is no longer counted)
     [Theory]
@@ -51,7 +51,7 @@ public class NttBlockCarriesGuardTests
 
     // Mega-kernel carry and add/sub scans exchange state across 32-thread warps and 32-warp shared buffers, so every
     // positive multiple of 32 up to 1024 threads per block is accepted.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfInvalidMegaKernelBlockDim
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfInvalidMegaKernelBlockDim
     //   `blockDim > CooperativeMegaKernelLauncher.MaxThreadsPerBlock`
     //   -> `blockDim >= CooperativeMegaKernelLauncher.MaxThreadsPerBlock` (1024u throws)
     [Theory]
@@ -74,7 +74,7 @@ public class NttBlockCarriesGuardTests
 
     // Zero, non-multiples of 32, and values above 1024 threads per block break chunk sizing or warp-32 shared scans
     // and must throw ArgumentOutOfRangeException before allocating NTT workspace buffers.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfInvalidMegaKernelBlockDim
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfInvalidMegaKernelBlockDim
     //   `blockDim % CooperativeMegaKernelLauncher.WarpSize != 0` -> removed (260u, 31u, 33u do not throw)
     [Theory]
     [Category(TestCategory.Stdlib)]
@@ -98,9 +98,9 @@ public class NttBlockCarriesGuardTests
 
     // Up to StridedColumnMaxTransformLength (65536), strided column NTT accepts blockDim < 256; above 65536,
     // TransposeTileBatches accepts blockDim >= 256.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfStridedColumnBlockDimTooSmall
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfStridedColumnBlockDimTooSmall
     //   `transformLength > GpuBigIntNttKernels.StridedColumnMaxTransformLength` -> `>=` (65536 with 32u throws)
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfStridedColumnBlockDimTooSmall
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfStridedColumnBlockDimTooSmall
     //   `blockDim < StridedColumnMinBlockDim` -> `<= StridedColumnMinBlockDim` (131072 with 256u throws)
     [Theory]
     [Category(TestCategory.Stdlib)]
@@ -124,7 +124,7 @@ public class NttBlockCarriesGuardTests
 
     // Above StridedColumnMaxTransformLength (65536), TransposeTileBatches moves 32x32 tiles with 8 warps (256
     // threads), so blockDim < 256 must throw ArgumentOutOfRangeException before allocating NTT workspace buffers.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfStridedColumnBlockDimTooSmall
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:ThrowIfStridedColumnBlockDimTooSmall
     //   `blockDim < StridedColumnMinBlockDim` -> removed (32u, 96u, 224u at 131072 do not throw)
     [Theory]
     [Category(TestCategory.Stdlib)]

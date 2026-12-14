@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
-namespace Henicos.Cli;
+namespace Kassyi.Curius.DemoApp;
 
 /// <summary>BenchmarkDotNet performance comparisons for Fermat PRP algorithms on CPU vs GPU across multiple exponents.</summary>
 [MemoryDiagnoser]
@@ -17,8 +17,8 @@ public class FermatBenchmarks
     private BigInteger _n;
     private BigInteger _a;
     private BigInteger _exponent;
-    private FermatAlgorithm? _gsharpRunner;
-    private FermatAlgorithm GsharpRunner => _gsharpRunner ?? throw new InvalidOperationException("FermatAlgorithm runner has not been initialized. Call Setup() first.");
+    private FermatAlgorithm? _curiusRunner;
+    private FermatAlgorithm CuriusRunner => _curiusRunner ?? throw new InvalidOperationException("FermatAlgorithm runner has not been initialized. Call Setup() first.");
     private nint _vramBefore;
 
     [GlobalSetup]
@@ -29,7 +29,7 @@ public class FermatBenchmarks
         _a = 2;
         _exponent = _n - 1;
         // Base 2 (as the BigInteger baseline): for even E, base 3 divides N and the test ends without squaring.
-        _gsharpRunner = new FermatAlgorithm(E, 2);
+        _curiusRunner = new FermatAlgorithm(E, 2);
     }
 
     [IterationSetup]
@@ -58,24 +58,24 @@ public class FermatBenchmarks
     }
 
     [Benchmark]
-    public bool GSharpKernelPhase12()
+    public bool CuriusKernelPhase12()
     {
         if (E >= 5000)
         {
             return false; // Skip to avoid GPU Timeout/TDR
         }
 
-        return GsharpRunner.Run().IsProbablePrime;
+        return CuriusRunner.Run().IsProbablePrime;
     }
 
     [Benchmark]
-    public void GSharpKernelChunk100()
+    public void CuriusKernelChunk100()
     {
         if (E >= 5000)
         {
             return; // Skip to avoid GPU Timeout/TDR
         }
 
-        GsharpRunner.RunBenchmarkChunk();
+        CuriusRunner.RunBenchmarkChunk();
     }
 }

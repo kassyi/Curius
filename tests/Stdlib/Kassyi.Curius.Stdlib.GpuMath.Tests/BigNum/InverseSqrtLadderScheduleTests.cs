@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
 /// The table of levels of the precision-doubling inverse square root: the words of each level, the sizes and shifts a
@@ -43,7 +43,7 @@ public class InverseSqrtLadderScheduleTests
 
     // The words of the levels: p_F = max(3, floor(h / 2) + m + 1), each one below floor(p / 2) + 1 down to 3, and 2.
     // The examples are written out by hand from that rule, and the largest one is the example of the derivation.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `p = p / 2 + 1` -> `p = (p + 1) / 2`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `p = p / 2 + 1` -> `p = (p + 1) / 2`
     // input: 1001, 501 (the levels 1002 -> 501 instead of 502)
     [Theory]
     [Scenario(TestScenario.HappyPath)]
@@ -58,7 +58,7 @@ public class InverseSqrtLadderScheduleTests
 
     // The levels start at 2 words and end at max(3, floor(h / 2) + m + 1); each level takes the one below as its Y_q,
     // and the first takes the initial guess, which has 2 words.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `var q = i == 0 ? 2 : levels[i - 1].P` -> `var q = i == 0 ? 3 : levels[i - 1].P`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `var q = i == 0 ? 2 : levels[i - 1].P` -> `var q = i == 0 ? 3 : levels[i - 1].P`
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(ShapeInputs))]
@@ -80,7 +80,7 @@ public class InverseSqrtLadderScheduleTests
     // The bound D < 2^(32 dw - 22) of the derivation needs 64 q >= 32 p + 32 (the square of Y_q has at least the
     // words of Y^2 / 2^(32 (p - 1))) and p - q <= dw - 1 (Y_q lacks at most dw - 1 low words of Y). ceil(p / 2) for q
     // fails the first one at every even p.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `p = p / 2 + 1` -> `p = (p + 1) / 2`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `p = p / 2 + 1` -> `p = (p + 1) / 2`
     // input: any shape with an even level above 2 words
     [Theory]
     [Scenario(TestScenario.Boundary)]
@@ -97,7 +97,7 @@ public class InverseSqrtLadderScheduleTests
     // The transform length of a level holds its product A_k * S of p + 1 + a words and the products of the other
     // steps (Y_q^2 of 2q words, Y_q * D of q + dw words), and is a power of two no larger than needed. The last level
     // has no twiddle shift, and the shift of each level is the base-2 logarithm of the last length over its own.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:ProductLength `p + 1 + Math.Min(p + 1, operandWords)` -> `p + Math.Min(p + 1, operandWords)`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:ProductLength `p + 1 + Math.Min(p + 1, operandWords)` -> `p + Math.Min(p + 1, operandWords)`
     // input: any shape; the product of a level then has one word too many for the length
     [Theory]
     [Scenario(TestScenario.Boundary)]
@@ -131,8 +131,8 @@ public class InverseSqrtLadderScheduleTests
     // S is the p + 1 words of Y_q^2 from SFirstWord up, A_k is the top a words of X, the constant is 2^(64p + 60) with
     // the zero words that A_k lacks (padWords) taken off, and D and dY are cut at the bits that scale each to its
     // words.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `SFirstWord: 2 * q - p - 1` -> `SFirstWord: p >= 4 && p % 2 == 0 ? 0 : 2 * q - p - 1`
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `DShiftBits: 32 * a + 28` -> `DShiftBits: 32 * a + 29`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `SFirstWord: 2 * q - p - 1` -> `SFirstWord: p >= 4 && p % 2 == 0 ? 0 : 2 * q - p - 1`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:CreateLevel `DShiftBits: 32 * a + 28` -> `DShiftBits: 32 * a + 29`
     // input: any shape; p = 4 has q = 3 and an even p
     [Theory]
     [Scenario(TestScenario.HappyPath)]
@@ -163,7 +163,7 @@ public class InverseSqrtLadderScheduleTests
 
     // The result x = floor(Y_F / 2^s) with s = 32 p_F - 16 h - 32 m - 2: 30 guard bits for an even h, 14 for an odd
     // one, more when the last level is widened to 3 words; never negative.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `32 * lastWords - 16 * operandWords - 32 * marginWords - 2` -> `32 * lastWords - 16 * operandWords - 32 * marginWords - 3`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `32 * lastWords - 16 * operandWords - 32 * marginWords - 2` -> `32 * lastWords - 16 * operandWords - 32 * marginWords - 3`
     // input: h = 2, m = 0 (30 guard bits expected)
     [Theory]
     [Scenario(TestScenario.Boundary)]
@@ -179,7 +179,7 @@ public class InverseSqrtLadderScheduleTests
 
     // A shape near the largest product a mega-kernel can have (2^24 words) has about 25 levels, so a buffer of 40
     // entries suffices; a smaller one runs out of room here.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `stackalloc int[40]` -> `stackalloc int[20]`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `stackalloc int[40]` -> `stackalloc int[20]`
     // input: h = m = 2^22 (the last level has 2^21 + 2^22 + 1 words)
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -206,8 +206,8 @@ public class InverseSqrtLadderScheduleTests
     // The widest product A_k * S of the last level, p_F + 1 + min(p_F + 1, h) words, is at most 2^24 (the most a
     // mega-kernel transforms); one word more is an error that names the larger of the two parameters. The guard
     // compares the product, not the words of the last level: h = 2^24 - 2 has a last level of only 2^23 words.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `productWords > CooperativeMegaKernelLauncher.MaxProductWords` -> `productWords >= CooperativeMegaKernelLauncher.MaxProductWords`
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `productWords > CooperativeMegaKernelLauncher.MaxProductWords` -> `productWords > long.MaxValue`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `productWords > CooperativeMegaKernelLauncher.MaxProductWords` -> `productWords >= CooperativeMegaKernelLauncher.MaxProductWords`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `productWords > CooperativeMegaKernelLauncher.MaxProductWords` -> `productWords > long.MaxValue`
     // input: (2^24 - 3, 0) has exactly 2^24 words and passes; (2^24 - 2, 0) has two more
     [Theory]
     [Scenario(TestScenario.SadPath)]
@@ -227,7 +227,7 @@ public class InverseSqrtLadderScheduleTests
 
     // The product of exactly 2^24 words is still allowed: h = 2^24 - 3 has p_F = 2^23 - 1 and a product of
     // 2^23 + 2^23 words, and its last level transforms 2^24 points.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `productWords > CooperativeMegaKernelLauncher.MaxProductWords` -> `productWords >= CooperativeMegaKernelLauncher.MaxProductWords`
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:Build `productWords > CooperativeMegaKernelLauncher.MaxProductWords` -> `productWords >= CooperativeMegaKernelLauncher.MaxProductWords`
     // input: (2^24 - 3, 0)
     [Theory]
     [Scenario(TestScenario.Boundary)]
@@ -243,7 +243,7 @@ public class InverseSqrtLadderScheduleTests
 
     // The launcher splits the ladder at the first level above a length, which needs the lengths to never decrease; a
     // schedule that decreases is refused, and equal neighbours (the common case below 1024 points) are allowed.
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:ThrowIfLengthsDecrease
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/InverseSqrtLadderSchedule.cs:ThrowIfLengthsDecrease
     //         `levels[i].Length < levels[i - 1].Length` -> `levels[i].Length <= levels[i - 1].Length`
     // mutant: InverseSqrtLadderSchedule.cs:ThrowIfLengthsDecrease `levels[i].Length < levels[i - 1].Length` ->
     //         `levels[i].Length > levels[i - 1].Length`

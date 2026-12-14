@@ -1,6 +1,6 @@
 #nullable enable
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 using static FermatTestMath;
 
@@ -100,7 +100,7 @@ public class FermatPrpProofSmallOrderTests
 
         // N is prime and a^(N-1) = 1, so a composite verdict is wrong; the forgery reaches the verdict because all three
         // final checks pass, so only the order rule can refuse it.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsOrderRuleViolated `return verdictPower.AsSpan().SequenceEqual(endpointPower);` -> `return false;`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsOrderRuleViolated `return verdictPower.AsSpan().SequenceEqual(endpointPower);` -> `return false;`
         Assert.True(BigInteger.ModPow(@base, n - 1, n).IsOne, "The vector is not for a prime modulus.");
         var verification = FermatAlgorithm.VerifyProof(proof);
 
@@ -113,8 +113,8 @@ public class FermatPrpProofSmallOrderTests
     {
         // E = 87: N is prime, 25 divides (N - 1) / 2 and L = 325 = 5^2 * 13. The forgery claims u_E * h^i and u_K * h^j with
         // h of order 25 and j - i a unit mod 5, so the claimed a^(N-1) has order 25 and is only removed by L, not by 65.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Visit `Result *= power;` -> `Result *= prime;` (L = 65)
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsOrderRuleViolated `return verdictPower.AsSpan().SequenceEqual(endpointPower);` -> `return false;`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfOrderSmoothPart.cs:Visit `Result *= power;` -> `Result *= prime;` (L = 65)
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsOrderRuleViolated `return verdictPower.AsSpan().SequenceEqual(endpointPower);` -> `return false;`
         const int E = 87;
         using var context = Enter(E);
         var n = ModulusOf(E);
@@ -143,7 +143,7 @@ public class FermatPrpProofSmallOrderTests
         // E = 3, base 3, k = 1: u_K = 39 and the witnesses [30, 14] pass the final check of copies 0 and 1 and fail copy 2
         // (Python model, drawn among the forgeries through elements of order 5 and 13). The order rule would not refuse
         // it either: it fails before a verdict is reached.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:Verify `copy < xs.Length` -> `copy < xs.Length - 1`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:Verify `copy < xs.Length` -> `copy < xs.Length - 1`
         var proof = BuildProof(3, 3, 1, "11", "39", ["30", "14"]);
 
         var verification = FermatAlgorithm.VerifyProof(proof);
@@ -162,7 +162,7 @@ public class FermatPrpProofSmallOrderTests
         // copy that fails (or acceptance, for the one draw that passes all three) is the model's. A mixing that uses fewer
         // challenges per row, a row that does not depend on every column or a different hash order changes the failing copy of
         // many of them.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:FoldClaims `left = MulPow64(xs[j], challenge, left);` -> `left = MulPow64(xs[j], j == i % m ? challenge : 1UL << 63, left);` (diagonal mixing)
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:FoldClaims `left = MulPow64(xs[j], challenge, left);` -> `left = MulPow64(xs[j], j == i % m ? challenge : 1UL << 63, left);` (diagonal mixing)
         const int E = 3;
         var n = ModulusOf(E);
         var generator = 2;
@@ -215,7 +215,7 @@ public class FermatPrpProofSmallOrderTests
         var verification = FermatAlgorithm.VerifyProof(proof);
 
         // The composite verdict stays valid; L > 1 makes the order rule run (so that the rows of the rule are not skipped).
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsOrderRuleViolated `return verdictPower.AsSpan().SequenceEqual(endpointPower);` -> `return !verdictPower.AsSpan().SequenceEqual(endpointPower);`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsOrderRuleViolated `return verdictPower.AsSpan().SequenceEqual(endpointPower);` -> `return !verdictPower.AsSpan().SequenceEqual(endpointPower);`
         Assert.False(PrpReference(e, @base).IsProbablePrime);
         Assert.True(smoothPart > 1, "The order rule is not exercised.");
         Assert.True(verification.IsValid, verification.FailureReason);
@@ -229,7 +229,7 @@ public class FermatPrpProofSmallOrderTests
     {
         // Property: an honest proof is valid, with the verdict of the reference, for every host exponent (2..31), four bases
         // and the smallest and the deepest tree, so the order rule never refuses a proof that it should certify.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsOrderRuleViolated `return verdictPower.AsSpan().SequenceEqual(endpointPower);` -> `return !verdictPower.AsSpan().SequenceEqual(endpointPower);`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsOrderRuleViolated `return verdictPower.AsSpan().SequenceEqual(endpointPower);` -> `return !verdictPower.AsSpan().SequenceEqual(endpointPower);`
         // input: every composite N(E) with L > 1 in the sweep (L = 1 skips the rule, e.g. E = 21 at the sweep bound)
         var composites = 0;
         var compositesWithRule = 0;
@@ -292,7 +292,7 @@ public class FermatPrpProofSmallOrderTests
         Assert.DoesNotContain("Final Pietrzak check", verification.FailureReason);
 
         // The public path divides up to 2^28.
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:Verify `HalfOrderSmoothPart.PrimeBound` -> `HalfOrderSmoothPart.PrimeBound >> 2`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:Verify `HalfOrderSmoothPart.PrimeBound` -> `HalfOrderSmoothPart.PrimeBound >> 2`
         Assert.Contains("primes up to 268435456", verification.FailureReason);
     }
 

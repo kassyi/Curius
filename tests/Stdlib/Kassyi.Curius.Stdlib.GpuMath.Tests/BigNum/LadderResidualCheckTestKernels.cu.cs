@@ -1,8 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // [WHY] This file stays out of Kernels/ for the reason given in NttLevelProductTestKernels: it calls an internal device
 // function of GpuMath

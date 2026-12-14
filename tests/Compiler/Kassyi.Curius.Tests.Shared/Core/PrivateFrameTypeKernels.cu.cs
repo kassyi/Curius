@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 // Device functions that wait at a barrier and keep a private nested struct across it. The managed fallback runs them as
 // state machines whose frames hold that struct: the frames are generated into the function's class, where C# lets them

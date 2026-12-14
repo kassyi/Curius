@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using BenchmarkDotNet.Running;
 using Cocona;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
-namespace Henicos.Cli;
+namespace Kassyi.Curius.DemoApp;
 
 /// <summary>Command-line interface entry point for executing Fermat tests, benchmarks, and profiling suites.</summary>
 // ReSharper disable once UnusedMember.Global -- Used implicitly by CLI execution
@@ -25,7 +25,7 @@ internal class Program
         Logger<Program>.Info("Calculating the expected verdict via CPU BigInteger (a^(N-1) mod N)...");
         var expected = BigInteger.ModPow(a, n - 1, n).IsOne;
 
-        Logger<Program>.Info("Executing GPU GSharp Runner...");
+        Logger<Program>.Info("Executing GPU Curius Runner...");
         var result = runner.Run();
 
         Logger<Program>.Info($"Probable prime: {result.IsProbablePrime} (small divisor: {result.SmallDivisor?.ToString() ?? "none"})");
@@ -34,12 +34,12 @@ internal class Program
         Logger<Program>.Info($"Match?        : {expected == result.IsProbablePrime}");
     }
 
-    [Command("profile", Description = "Profile the GSharp GPU execution and output M-Digit/s throughput")]
+    [Command("profile", Description = "Profile the Curius GPU execution and output M-Digit/s throughput")]
     public void Profile([Option('e', Description = "Fermat Exponent (E)")] int e = 10000,
         [Option('i', Description = "Number of warmup/profile iterations")]
         int iterations = 2)
     {
-        Logger<Program>.Info($"Profiling GSharp FermatAlgorithm for E={e} (Iterations: {iterations})...");
+        Logger<Program>.Info($"Profiling Curius FermatAlgorithm for E={e} (Iterations: {iterations})...");
 
         // Output for AI schedule hints
         var estimatedSeconds = 15 + (iterations * e / 500);
@@ -72,7 +72,7 @@ internal class Program
     }
 
     [Command("profile-chunk",
-        Description = "Profile the GSharp Chunk GPU execution to avoid TDR and get immediate M-Digit/s throughput")]
+        Description = "Profile the Curius Chunk GPU execution to avoid TDR and get immediate M-Digit/s throughput")]
     public void ProfileChunk([Option('e', Description = "Fermat Exponent (E)")] int e = 10000,
         [Option('i', Description = "Number of warmup/profile iterations")]
         int iterations = 2,
@@ -80,7 +80,7 @@ internal class Program
         int chunkSize = 100)
     {
         Logger<Program>.Info(
-            $"Profiling GSharp Chunk Benchmark for E={e}, ChunkSize={chunkSize} (Iterations: {iterations})...");
+            $"Profiling Curius Chunk Benchmark for E={e}, ChunkSize={chunkSize} (Iterations: {iterations})...");
 
         // Output for AI schedule hints
         var estimatedSeconds = 15 + (iterations * 2); // Module loading + fast chunks (2s per iter)

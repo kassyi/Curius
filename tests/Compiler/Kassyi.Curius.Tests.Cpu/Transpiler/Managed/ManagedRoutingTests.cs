@@ -4,12 +4,12 @@ using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Transpiler;
-using Kassyi.GSharp.Tests.Shared;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Transpiler;
+using Kassyi.Curius.Tests.Shared;
 
-namespace Kassyi.GSharp.Tests.Cpu.Transpiler.Managed;
+namespace Kassyi.Curius.Tests.Cpu.Transpiler.Managed;
 
 [Category(TestCategory.Compiler)]
 public class ManagedRoutingTests
@@ -133,7 +133,7 @@ public class ManagedRoutingTests
     {
         var method = GetMethod("Functions", "Direct");
         var expectedRoutedName = GlobalCppNames.GetKernelDerivedName(
-            GSharpInternalNames.ManagedVersion.MethodPrefix, method);
+            CuriusInternalNames.ManagedVersion.MethodPrefix, method);
 
         Assert.Equal(expectedRoutedName, ManagedRouting.GetMemberName(method, routed: true));
         Assert.Equal("Direct", ManagedRouting.GetMemberName(method, routed: false));
@@ -194,7 +194,7 @@ public class ManagedRoutingTests
     public void SpellCallee_ReceiverImplicitThisAndStatic_SpellsExpectedSyntax()
     {
         const string source = """
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace SpellCalleeCases;
 
@@ -217,7 +217,7 @@ public class ManagedRoutingTests
         var instGen = type.GetMembers("InstGen").OfType<IMethodSymbol>().Single();
         var stat = type.GetMembers("Stat").OfType<IMethodSymbol>().Single();
 
-        const string prefix = GSharpInternalNames.ManagedVersion.MethodPrefix;
+        const string prefix = CuriusInternalNames.ManagedVersion.MethodPrefix;
         var expectedInstName = GlobalCppNames.GetKernelDerivedName(prefix, inst);
         var expectedInstGenName = GlobalCppNames.GetKernelDerivedName(prefix, instGen);
         var expectedStatName = GlobalCppNames.GetKernelDerivedName(prefix, stat);

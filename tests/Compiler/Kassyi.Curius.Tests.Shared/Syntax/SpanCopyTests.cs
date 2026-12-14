@@ -1,7 +1,7 @@
 using System;
-using static Kassyi.GSharp.Tests.Shared.Syntax.SpanWriteTestHelpers;
+using static Kassyi.Curius.Tests.Shared.Syntax.SpanWriteTestHelpers;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Differential and property tests for <c>Span&lt;T&gt;</c> and <c>ReadOnlySpan&lt;T&gt;</c> CopyTo
@@ -24,7 +24,7 @@ public partial class SpanCopyTests : SpanKernelPathTestBase
         var expected = (int[])input.Clone();
         expected.AsSpan(srcOffset, count).CopyTo(expected.AsSpan(dstOffset, count));
 
-        // mutant: Types.hpp GSharpArray<T>::TryCopyTo always copies forward (corrupts srcOffset < dstOffset overlap)
+        // mutant: Types.hpp CuriusArray<T>::TryCopyTo always copies forward (corrupts srcOffset < dstOffset overlap)
         Run(managed, () => SpanWriteKernels.LaunchCopyToSameBufferKernel(
             actual, srcOffset, dstOffset, count, gridDimX: GridDimX, blockDimX: BlockDimX));
 
@@ -116,7 +116,7 @@ public partial class SpanCopyTests : SpanKernelPathTestBase
             .TryCopyTo(expectedDst.AsSpan(dstOffset, dstCount));
 
         var ok = new int[1];
-        // mutant: Types.hpp GSharpArray<T>::TryCopyTo `Length > destination.Length`
+        // mutant: Types.hpp CuriusArray<T>::TryCopyTo `Length > destination.Length`
         // -> `Length >= destination.Length` (exact fit fails)
         Run(managed, () => SpanWriteKernels.LaunchTryCopyToSliceKernel(
             source: new SpanSliceReadSource { Buffer = src, Offset = srcOffset, Count = srcCount },

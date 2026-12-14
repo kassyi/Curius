@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 using Microsoft.CodeAnalysis.Text;
 
-namespace Kassyi.GSharp.Tests.Generators;
+namespace Kassyi.Curius.Tests.Generators;
 
 /// <summary>
 /// Reports tests that check nothing or can hide a failure (issue #597, the machine-checkable items of
@@ -16,15 +16,15 @@ namespace Kassyi.GSharp.Tests.Generators;
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-///   <item><description>HNT0004: a test method (<c>[Fact]</c>, <c>[Theory]</c>, <c>[SkippableFact]</c> ...) that
+///   <item><description>CDEV0004: a test method (<c>[Fact]</c>, <c>[Theory]</c>, <c>[SkippableFact]</c> ...) that
 ///   reaches no call to <c>Xunit.Assert</c>, <c>VerifyXunit.Verifier</c> or a <c>FluentAssertions</c> member. Calls to
 ///   methods declared in the same compilation are followed (helpers, base class members, method groups), and from an
 ///   abstract, virtual or interface member on to its overrides and implementations. Lambdas and local functions are
 ///   part of the method that declares them.</description></item>
-///   <item><description>HNT0005: <c>System.Diagnostics.Debug.Assert</c> in a test method.</description></item>
-///   <item><description>HNT0006: an unseeded random source anywhere in a test assembly: <c>new System.Random()</c>,
+///   <item><description>CDEV0005: <c>System.Diagnostics.Debug.Assert</c> in a test method.</description></item>
+///   <item><description>CDEV0006: an unseeded random source anywhere in a test assembly: <c>new System.Random()</c>,
 ///   <c>Random.Shared</c>, <c>System.Security.Cryptography.RandomNumberGenerator</c>.</description></item>
-///   <item><description>HNT0007: <c>catch</c> or <c>catch (Exception)</c> without a <c>when</c> filter in a test
+///   <item><description>CDEV0007: <c>catch</c> or <c>catch (Exception)</c> without a <c>when</c> filter in a test
 ///   method whose handler drops the exception. A handler keeps it when it assigns the exception variable or passes it
 ///   (also inside a larger expression) to a method other than a Console / test output / Debug / Trace writer, calls an
 ///   assertion, or ends in a <c>throw</c> with no <c>return</c>, <c>break</c> or <c>continue</c> before it (a thrown
@@ -40,35 +40,35 @@ public class TestStrengthAnalyzer : DiagnosticAnalyzer
 
 #pragma warning disable RS2008 // Repository-internal analyzer; not shipped, so release tracking does not apply.
     public static readonly DiagnosticDescriptor TestMethodWithoutAssertion = new(
-        id: "HNT0004",
+        id: "CDEV0004",
         title: "Test method checks nothing",
         messageFormat: "Test method '{0}' never reaches an assertion (Xunit.Assert, VerifyXunit.Verifier or FluentAssertions), not even through the methods it calls. Check its results.",
-        category: "GSharpTestArchitecture",
+        category: "CuriusTestArchitecture",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         customTags: WellKnownDiagnosticTags.CompilationEnd);
 
     public static readonly DiagnosticDescriptor DebugAssertInTest = new(
-        id: "HNT0005",
+        id: "CDEV0005",
         title: "Debug.Assert in a test method",
         messageFormat: "Debug.Assert is removed from Release builds, so this check does not run there. Use an xUnit Assert member.",
-        category: "GSharpTestArchitecture",
+        category: "CuriusTestArchitecture",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor UnseededRandom = new(
-        id: "HNT0006",
+        id: "CDEV0006",
         title: "Unseeded random source in a test assembly",
         messageFormat: "{0} gives different inputs on every run, so a failure cannot be reproduced. Use new Random(seed) with a fixed seed.",
-        category: "GSharpTestArchitecture",
+        category: "CuriusTestArchitecture",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
     public static readonly DiagnosticDescriptor BroadCatchInTest = new(
-        id: "HNT0007",
+        id: "CDEV0007",
         title: "Catch of every exception in a test method",
         messageFormat: "'{0}' catches every exception and drops it, so a failure of the code under test can pass unnoticed. Catch a narrow type, add a 'when' filter, record the exception and assert on it, or use Assert.Throws.",
-        category: "GSharpTestArchitecture",
+        category: "CuriusTestArchitecture",
         defaultSeverity: DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 #pragma warning restore RS2008
@@ -118,7 +118,7 @@ public class TestStrengthAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>
-    /// HNT0006: the unseeded random sources.
+    /// CDEV0006: the unseeded random sources.
     /// </summary>
     private sealed class RandomSources(INamedTypeSymbol? randomType, INamedTypeSymbol? randomNumberGeneratorType)
     {
@@ -159,7 +159,7 @@ public class TestStrengthAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>
-    /// The types HNT0004, HNT0005 and HNT0007 compare against; each may be missing from a compilation.
+    /// The types CDEV0004, CDEV0005 and CDEV0007 compare against; each may be missing from a compilation.
     /// </summary>
     private sealed class KnownTypes(Compilation compilation)
     {
@@ -204,7 +204,7 @@ public class TestStrengthAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>
-    /// What one method body does, as far as HNT0004 needs it.
+    /// What one method body does, as far as CDEV0004 needs it.
     /// </summary>
     /// <param name="Asserts">
     /// The body (with its lambdas and local functions) calls an assertion member directly.

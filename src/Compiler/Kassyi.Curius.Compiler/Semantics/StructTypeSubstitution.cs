@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>Replaces the type parameters of a constructed generic struct with its type arguments.</summary>
 internal static class StructTypeSubstitution

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>What the decision pass decided for an <see cref="Expressions.IrIncrement"/>.</summary>
 /// <param name="helper">The Prelude helper that performs the step, or <see langword="null"/>.</param>

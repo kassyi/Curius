@@ -1,13 +1,13 @@
 #nullable enable
 using System.Globalization;
 using System.Runtime.Loader;
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Tests.Shared.Differential;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Tests.Shared.Differential;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff.Tests;
+namespace Kassyi.Curius.Tools.FuzzDiff.Tests;
 
 /// <summary>
 /// Property and soundness tests for <see cref="FuzzReducer"/>, <see cref="FuzzFailureSignature"/>,
@@ -38,9 +38,9 @@ public class FuzzReducerTests
         CompilesWithZeroDiagnosticsAndSimulateShiftMismatch(
             reduction.ReducedSource,
             out bool reducedStillFails,
-            out var reducedGshDiags);
+            out var reducedCuriusDiags);
 
-        // The reduced kernel must preserve the failure, shrink to <= 15 statements and 0 helper [GpuDeviceFunction] methods, and emit 0 GSH* diagnostics.
+        // The reduced kernel must preserve the failure, shrink to <= 15 statements and 0 helper [GpuDeviceFunction] methods, and emit 0 CURI* diagnostics.
         // mutant: FuzzReducer.CoarseRemoveStatementsInMethod(): change `for (int chunkIndex = granularity - 1; chunkIndex >= 0; chunkIndex--)` to `for (int chunkIndex = granularity - 1; chunkIndex >= granularity; chunkIndex--)`
         // input: Synthetic100StatementKernel (102 statements, 3 [GpuDeviceFunction] helpers HelperStep1 -> HelperStep2 -> HelperLeafShiftBug with planted `a >>> b` bug)
         Assert.True(reducedStillFails, "Reduced kernel must still reproduce the planted mismatch.");
@@ -48,7 +48,7 @@ public class FuzzReducerTests
             reduction.ReducedStatementCount <= 15,
             $"Expected reduced kernel to have <= 15 statements, but got {reduction.ReducedStatementCount}.{Environment.NewLine}{reduction.ReducedSource}");
         Assert.Equal(0, reduction.ReducedDeviceFunctionCount);
-        Assert.Empty(reducedGshDiags);
+        Assert.Empty(reducedCuriusDiags);
 
         var specBatch = FuzzReducer.GenerateSpeculativeBatchCandidates(
             synthetic100LineSource,
@@ -58,7 +58,7 @@ public class FuzzReducerTests
 
         Assert.Equal(16, specBatch.Candidates.Count);
         var batchAssembly = FuzzTestCompilationHelper.CompileToInMemoryAssembly("SpeculativeBatch16Assembly", specBatch.KernelsSource);
-        Assert.NotNull(batchAssembly.GetType("Kassyi.GSharp.Tests.Shared.Differential.FuzzBatchKernels"));
+        Assert.NotNull(batchAssembly.GetType("Kassyi.Curius.Tests.Shared.Differential.FuzzBatchKernels"));
 
         var bestCandidate = FuzzReducer.SelectBestSpeculativeCandidate(
             specBatch,
@@ -83,9 +83,9 @@ public class FuzzReducerTests
             """
             #nullable enable
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
-            namespace Kassyi.GSharp.Tests.Shared.Differential;
+            namespace Kassyi.Curius.Tests.Shared.Differential;
 
             public static partial class DualBugKernels
             {
@@ -160,9 +160,9 @@ public class FuzzReducerTests
             """
             #nullable enable
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
-            namespace Kassyi.GSharp.Tests.Shared.Differential;
+            namespace Kassyi.Curius.Tests.Shared.Differential;
 
             public struct FuzzWrapInt
             {
@@ -222,9 +222,9 @@ public class FuzzReducerTests
             #nullable enable
             #pragma warning disable CS0162, CS0219, CS1717, CS1718
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
-            namespace Kassyi.GSharp.Tests.Shared.Differential;
+            namespace Kassyi.Curius.Tests.Shared.Differential;
 
             public static partial class SyntheticReduceKernels
             {
@@ -286,10 +286,10 @@ public class FuzzReducerTests
     private static bool CompilesWithZeroDiagnosticsAndSimulateShiftMismatch(
         string candidateSource,
         out bool mismatchReproduced,
-        out Diagnostic[] gshDiagnostics)
+        out Diagnostic[] curiusDiagnostics)
     {
         mismatchReproduced = false;
-        gshDiagnostics = [];
+        curiusDiagnostics = [];
 
         var compilation = FuzzTestCompilationHelper.CreateCompilation(
             candidateSource,
@@ -305,7 +305,7 @@ public class FuzzReducerTests
             optionsProvider: configProvider);
         driver.RunGeneratorsAndUpdateCompilation(compilation, out var outputCompilation, out var generatorDiags);
 
-        var gshList = new List<Diagnostic>();
+        var curiusList = new List<Diagnostic>();
         foreach (var d in outputCompilation.GetDiagnostics())
         {
             if (d.Severity == DiagnosticSeverity.Error)
@@ -313,10 +313,10 @@ public class FuzzReducerTests
                 return false;
             }
 
-            if (d.Id.StartsWith("GSH", StringComparison.Ordinal) &&
+            if (d.Id.StartsWith("CURI", StringComparison.Ordinal) &&
                 d.Severity is DiagnosticSeverity.Error or DiagnosticSeverity.Warning)
             {
-                gshList.Add(d);
+                curiusList.Add(d);
             }
         }
 
@@ -327,15 +327,15 @@ public class FuzzReducerTests
                 return false;
             }
 
-            if (d.Id.StartsWith("GSH", StringComparison.Ordinal) &&
+            if (d.Id.StartsWith("CURI", StringComparison.Ordinal) &&
                 d.Severity is DiagnosticSeverity.Error or DiagnosticSeverity.Warning)
             {
-                gshList.Add(d);
+                curiusList.Add(d);
             }
         }
 
-        gshDiagnostics = gshList.ToArray();
-        if (gshDiagnostics.Length > 0)
+        curiusDiagnostics = curiusList.ToArray();
+        if (curiusDiagnostics.Length > 0)
         {
             return false;
         }
@@ -377,8 +377,8 @@ public class FuzzReducerTests
         try
         {
             var asm = alc.LoadFromStream(peStream);
-            var oracleType = asm.GetType("Kassyi.GSharp.Tests.Shared.Differential.SyntheticReduceKernels");
-            var brokenType = asm.GetType("Kassyi.GSharp.Tests.Shared.Differential.SyntheticReduceKernels_Broken");
+            var oracleType = asm.GetType("Kassyi.Curius.Tests.Shared.Differential.SyntheticReduceKernels");
+            var brokenType = asm.GetType("Kassyi.Curius.Tests.Shared.Differential.SyntheticReduceKernels_Broken");
             if (oracleType is null || brokenType is null)
             {
                 return false;

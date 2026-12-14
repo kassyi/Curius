@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
 /// Provides extension methods for zero-allocation stack-based LINQ operations on <see cref="IGpuBigNumber{TSelf}"/> sequences.

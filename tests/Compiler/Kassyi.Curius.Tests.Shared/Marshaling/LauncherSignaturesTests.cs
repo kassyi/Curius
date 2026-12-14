@@ -1,18 +1,18 @@
-using Kassyi.GSharp.Compiler;
-using Kassyi.GSharp.Compiler.Extensions;
-using Kassyi.GSharp.Compiler.Marshaling;
+using Kassyi.Curius.Compiler;
+using Kassyi.Curius.Compiler.Extensions;
+using Kassyi.Curius.Compiler.Marshaling;
 
-namespace Kassyi.GSharp.Tests.Shared.Marshaling;
+namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
 /// Verifies the launcher signatures that the host model plans: the parameter types the launchers are written with
-/// are the ones the duplicate check (GSH0059) compares, and the check picks the same kernel whatever the order of the
+/// are the ones the duplicate check (CURI0059) compares, and the check picks the same kernel whatever the order of the
 /// kernels.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class LauncherSignaturesTests
 {
-    private const string Proxy = "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy";
+    private const string Proxy = "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy";
     private const string Ints = "global::System.Int32[]";
 
     private static readonly string s_source = RoslynTestUtility.ReadTestCase("Marshaling/LauncherSignatureSource.cs");
@@ -112,16 +112,16 @@ public class LauncherSignaturesTests
             new LauncherParameter("in", "global::System.Int16", "ref global::System.Int16", null),
             LauncherSignatures.GetParameter(shapes[11], LauncherKind.Managed));
         Assert.Equal(
-            new LauncherParameter("", "global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy?",
-                "global::System.Nullable<global::Kassyi.GSharp.Runtime.Interop.GSharpArrayProxy>", null),
+            new LauncherParameter("", "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy?",
+                "global::System.Nullable<global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy>", null),
             LauncherSignatures.GetParameter(shapes[2], LauncherKind.Pointer));
         Assert.Equal(
             new LauncherParameter("", "global::System.IntPtr", "global::System.IntPtr", null),
             LauncherSignatures.GetParameter(shapes[8], LauncherKind.TypedPointer));
         // optional: a typed buffer that takes null, compared without its ?
         Assert.Equal(
-            new LauncherParameter("", "global::Kassyi.GSharp.Runtime.GpuBuffer<global::System.Single>?",
-                "global::Kassyi.GSharp.Runtime.GpuBuffer<global::System.Single>", null),
+            new LauncherParameter("", "global::Kassyi.Curius.Runtime.GpuBuffer<global::System.Single>?",
+                "global::Kassyi.Curius.Runtime.GpuBuffer<global::System.Single>", null),
             LauncherSignatures.GetParameter(shapes[1], LauncherKind.TypedPointer));
         Assert.Equal(
             new LauncherParameter("", "global::System.Int32", "global::System.Int32", "3"),
@@ -167,7 +167,7 @@ public class LauncherSignaturesTests
             conflicts.ToArray());
     }
 
-    // The constant {key}_Source exists only with GSharpEmitSource, so it collides only then
+    // The constant {key}_Source exists only with CuriusEmitSource, so it collides only then
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]

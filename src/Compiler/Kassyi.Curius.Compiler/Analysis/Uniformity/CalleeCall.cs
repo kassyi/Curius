@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// A device function analyzed for a call whose arguments vary as <see cref="Masks"/> says: the key of the analyses in

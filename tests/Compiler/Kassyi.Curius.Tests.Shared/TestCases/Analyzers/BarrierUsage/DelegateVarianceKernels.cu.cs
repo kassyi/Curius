@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 // A call through a delegate may run any body, so what it returns, or leaves in its out and ref arguments, is
 // thread-variant: the analysis does not follow which lambda or local function the delegate holds

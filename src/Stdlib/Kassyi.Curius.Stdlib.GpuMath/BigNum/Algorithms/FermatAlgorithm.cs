@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Fermat probable-prime (PRP) test of <c>N(E) = 2^(2E+1) - 2^E + 11 = 2X^2 - X + 11</c> (<c>X = 2^E</c>), the number
-/// G# was started for (<c>E = 71428571</c>, about 43 million digits).
+/// Curius was started for (<c>E = 71428571</c>, about 43 million digits).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -368,7 +368,7 @@ public sealed class FermatAlgorithm : IDisposable
         ThrowIfFallbackModeChanged();
         try
         {
-            // Written out (not '?.') so that the ownership analyzer (GSH0022) sees the call.
+            // Written out (not '?.') so that the ownership analyzer (CURI0022) sees the call.
             if (_proofSession != null)
             {
                 _proofSession.Dispose();

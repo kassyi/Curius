@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>Answers whether a symbol, or a position in source, belongs to device code.</summary>
 /// <remarks>
-/// A G# function runs on the device when it carries <c>[GpuKernel]</c> or <c>[GpuDeviceFunction]</c>. Checks that need
+/// A Curius function runs on the device when it carries <c>[GpuKernel]</c> or <c>[GpuDeviceFunction]</c>. Checks that need
 /// one of the two specifically (a kernel entry point, an instance device function) still test that attribute directly.
 /// </remarks>
 internal static class GpuExecutionSpace

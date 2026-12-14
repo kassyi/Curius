@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// Transpiles one method of a test compilation into target dialect C++ source, for tests that check the emitted text
@@ -18,7 +18,7 @@ public static class TranspileTestRunner
         var methodDecl = (MethodDeclarationSyntax)methodSymbol.DeclaringSyntaxReferences[0].GetSyntax();
 
         var diagnostics = new List<TranspileFailure>();
-        dialect ??= new GSharpCudaDialect();
+        dialect ??= new CuriusCudaDialect();
         var cudaSource =
             MethodTranspiler.GenerateCudaSource(methodDecl, semanticModel, diagnostics.Add, isDevice,
                 dialect, out _);
@@ -54,7 +54,7 @@ public static class TranspileTestRunner
         var methodDecl = (MethodDeclarationSyntax)methodSymbol.DeclaringSyntaxReferences[0].GetSyntax();
 
         var diagnostics = new List<TranspileFailure>();
-        dialect ??= new GSharpCudaDialect();
+        dialect ??= new CuriusCudaDialect();
         var cudaSource =
             MethodTranspiler.GenerateCudaSource(methodDecl, semanticModel, diagnostics.Add, isDevice,
                 dialect, out _);

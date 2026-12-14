@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.StackArrays;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 
 /// <summary>
-/// The GSH0091 analysis of one method body, the only type <see cref="StackArrayEscapeRule"/> calls: collects the
+/// The CURI0091 analysis of one method body, the only type <see cref="StackArrayEscapeRule"/> calls: collects the
 /// declarations, assignments, calls and returns, propagates to each local the storages it may point into until nothing
 /// changes, and returns the uses that let a storage outlive its scope.
 /// </summary>

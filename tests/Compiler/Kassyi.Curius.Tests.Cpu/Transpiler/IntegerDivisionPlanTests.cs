@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Analysis.Checks;
-using Kassyi.GSharp.Compiler.Transpiler.Helpers.Numeric;
-using Kassyi.GSharp.Compiler.Transpiler.Rules.InvocationRules;
+using Kassyi.Curius.Compiler.Analysis.Checks;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
+using Kassyi.Curius.Compiler.Transpiler.Rules.InvocationRules;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Verifies which integer divisions <see cref="IntegerSemantics"/> writes as a Prelude function with a divisor check
@@ -23,16 +23,16 @@ public class IntegerDivisionPlanTests
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("VariableDivisor", "__gsharp_div_i32")]
-    [InlineData("VariableRemainder", "__gsharp_rem_i32")]
-    [InlineData("UnsignedDivisor", "__gsharp_div_u32")]
-    [InlineData("LongDivisor", "__gsharp_div_i64")]
-    [InlineData("UnsignedLongRemainder", "__gsharp_rem_u64")]
-    [InlineData("ByteDivisor", "__gsharp_div_i32")]
-    [InlineData("MinusOneDivisor", "__gsharp_div_i32")]
-    [InlineData("LongMinusOneRemainder", "__gsharp_rem_i64")]
-    [InlineData("CompoundDivision", "__gsharp_div_i32")]
-    [InlineData("NarrowCompoundRemainder", "__gsharp_rem_i32")]
+    [InlineData("VariableDivisor", "__curius_div_i32")]
+    [InlineData("VariableRemainder", "__curius_rem_i32")]
+    [InlineData("UnsignedDivisor", "__curius_div_u32")]
+    [InlineData("LongDivisor", "__curius_div_i64")]
+    [InlineData("UnsignedLongRemainder", "__curius_rem_u64")]
+    [InlineData("ByteDivisor", "__curius_div_i32")]
+    [InlineData("MinusOneDivisor", "__curius_div_i32")]
+    [InlineData("LongMinusOneRemainder", "__curius_rem_i64")]
+    [InlineData("CompoundDivision", "__curius_div_i32")]
+    [InlineData("NarrowCompoundRemainder", "__curius_rem_i32")]
     public void Helper_DivisorThatMayBeZeroOrMinusOne_IsTheCheckedPreludeFunction(string name, string expected)
     {
         var helper = GetHelper(name);
@@ -56,8 +56,8 @@ public class IntegerDivisionPlanTests
 
     [Theory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData("__gsharp_add_i32")]
-    [InlineData("__gsharp_shl_i64")]
+    [InlineData("__curius_add_i32")]
+    [InlineData("__curius_shl_i64")]
     [InlineData("fmodf")]
     public void TakesErrorSite_HelperOtherThanADivision_IsFalse(string helper) =>
         Assert.False(IntegerSemantics.TakesErrorSite(helper));
@@ -65,21 +65,21 @@ public class IntegerDivisionPlanTests
     // mutant: ManagedDivision.Plan without MayDivideMinimumByMinusOne rewrites the divisions that cannot reach it
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("VariableDivisor", "__gsharp_div_i32", "Call")]
-    [InlineData("VariableRemainder", "__gsharp_rem_i32", "Call")]
-    [InlineData("LongDivisor", "__gsharp_div_i64", "Call")]
-    [InlineData("MinusOneDivisor", "__gsharp_div_i32", "Call")]
-    [InlineData("LongMinusOneRemainder", "__gsharp_rem_i64", "Call")]
-    [InlineData("CompoundDivision", "__gsharp_div_assign_i32", "AssignByReference")]
-    [InlineData("PropertyCompound", "__gsharp_div_i32", "Reassign")]
-    [InlineData("IndexerWithRepeatableArgument", "__gsharp_div_i32", "Reassign")]
-    [InlineData("CompoundWithWritingValue", "__gsharp_div_assign_i32", "AssignByReference")]
-    [InlineData("CompoundWritingItsLocal", "__gsharp_div_i32", "Reassign")]
-    [InlineData("CompoundWritingItsElement", "__gsharp_div_store_i32", "ReadFirst")]
-    [InlineData("ElementPropertyCompound", "__gsharp_div_property_store", "PropertyByReference")]
-    [InlineData("PropertyWritingItsReceiver", "__gsharp_div_property_store", "PropertyByReference")]
-    [InlineData("ObjectPropertyCompound", "__gsharp_div_property_store_of", "PropertyOfObject")]
-    [InlineData("RefCallReceiverProperty", "__gsharp_div_property_store", "PropertyByReference")]
+    [InlineData("VariableDivisor", "__curius_div_i32", "Call")]
+    [InlineData("VariableRemainder", "__curius_rem_i32", "Call")]
+    [InlineData("LongDivisor", "__curius_div_i64", "Call")]
+    [InlineData("MinusOneDivisor", "__curius_div_i32", "Call")]
+    [InlineData("LongMinusOneRemainder", "__curius_rem_i64", "Call")]
+    [InlineData("CompoundDivision", "__curius_div_assign_i32", "AssignByReference")]
+    [InlineData("PropertyCompound", "__curius_div_i32", "Reassign")]
+    [InlineData("IndexerWithRepeatableArgument", "__curius_div_i32", "Reassign")]
+    [InlineData("CompoundWithWritingValue", "__curius_div_assign_i32", "AssignByReference")]
+    [InlineData("CompoundWritingItsLocal", "__curius_div_i32", "Reassign")]
+    [InlineData("CompoundWritingItsElement", "__curius_div_store_i32", "ReadFirst")]
+    [InlineData("ElementPropertyCompound", "__curius_div_property_store", "PropertyByReference")]
+    [InlineData("PropertyWritingItsReceiver", "__curius_div_property_store", "PropertyByReference")]
+    [InlineData("ObjectPropertyCompound", "__curius_div_property_store_of", "PropertyOfObject")]
+    [InlineData("RefCallReceiverProperty", "__curius_div_property_store", "PropertyByReference")]
     public void ManagedPlan_DivisionThatMayDivideMinimumByMinusOne_CallsTheContext(string name, string helper,
         string form)
     {
@@ -90,9 +90,9 @@ public class IntegerDivisionPlanTests
         Assert.Equal(
             plan.Form switch
             {
-                ManagedDivisionForm.ReadFirst => "__gsharp_read_ref_i32",
-                ManagedDivisionForm.PropertyByReference => "__gsharp_read_property",
-                ManagedDivisionForm.PropertyOfObject => "__gsharp_read_property_of",
+                ManagedDivisionForm.ReadFirst => "__curius_read_ref_i32",
+                ManagedDivisionForm.PropertyByReference => "__curius_read_property",
+                ManagedDivisionForm.PropertyOfObject => "__curius_read_property_of",
                 _ => null
             },
             plan.Reader
@@ -153,10 +153,10 @@ public class IntegerDivisionPlanTests
     // mutant: ManagedDivision.MayNeedHelper answering false for a call (.NET throws OverflowException for MinValue / -1)
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("DivRemVariable", "__gsharp_divrem_out_i32")]
-    [InlineData("DivRemLongVariable", "__gsharp_divrem_out_i64")]
-    [InlineData("DivRemMinusOne", "__gsharp_divrem_out_i32")]
-    [InlineData("DivRemNamedMinusOneFirst", "__gsharp_divrem_out_i32")]
+    [InlineData("DivRemVariable", "__curius_divrem_out_i32")]
+    [InlineData("DivRemLongVariable", "__curius_divrem_out_i64")]
+    [InlineData("DivRemMinusOne", "__curius_divrem_out_i32")]
+    [InlineData("DivRemNamedMinusOneFirst", "__curius_divrem_out_i32")]
     public void ManagedPlan_DivRemThatMayDivideMinimumByMinusOne_CallsTheContext(string name, string helper) =>
         Assert.Equal(new ManagedDivisionPlan(helper, ManagedDivisionForm.Call), GetManagedPlan(name));
 

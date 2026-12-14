@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Specifies a pattern format string used to map members of a class or struct into CUDA C++ intrinsic names.
@@ -13,7 +13,7 @@ public sealed class CudaIntrinsicPatternAttribute(string pattern) : Attribute
     /// <summary>
     /// Gets the composite format pattern string.
     /// </summary>
-    // ReSharper disable once UnusedAutoPropertyAccessor.Global -- Consumed by GSharp Transpiler
-    // ReSharper disable once UnusedMember.Global -- Consumed by GSharp Transpiler
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global -- Consumed by Curius Transpiler
+    // ReSharper disable once UnusedMember.Global -- Consumed by Curius Transpiler
     public string Pattern { get; } = pattern;
 }

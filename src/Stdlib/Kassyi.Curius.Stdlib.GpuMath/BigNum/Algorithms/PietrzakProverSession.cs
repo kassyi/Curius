@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// Owns a <see cref="PietrzakSchedule"/> and its <see cref="IPietrzakLeafStore"/> during a forward squaring chain,

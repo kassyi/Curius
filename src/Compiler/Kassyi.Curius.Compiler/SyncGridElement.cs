@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 /// <summary>A statement of a flattened <c>Gpu.SyncGrid(body)</c> and the body it was written in.</summary>
 /// <param name="Node">

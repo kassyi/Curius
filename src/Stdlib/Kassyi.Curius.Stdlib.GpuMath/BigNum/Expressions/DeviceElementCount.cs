@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>
 /// The number of elements of a vector expression after evaluation: a host value, or a device word with
@@ -49,7 +49,7 @@ internal readonly record struct DeviceElementCount(IntPtr Base, int Skip, int Li
     }
 
     // The one count word as a kernel array, or a null array for a host count
-    private GSharpArrayProxy BaseProxy => IsStatic ? default : new GSharpArrayProxy(Base, 1);
+    private CuriusArrayProxy BaseProxy => IsStatic ? default : new CuriusArrayProxy(Base, 1);
 
     /// <summary>The kernel argument for this count.</summary>
     public GpuBigIntVectorKernels.AotContexts.ElementCount ToContext() =>

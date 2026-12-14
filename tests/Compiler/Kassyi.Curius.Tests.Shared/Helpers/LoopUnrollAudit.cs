@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Helpers;
+namespace Kassyi.Curius.Tests.Shared.Helpers;
 
 /// <summary>
 /// Derives the expected <c>#pragma unroll</c> output and diagnostics for a method straight from its
@@ -75,7 +75,7 @@ public static class LoopUnrollAudit
 
             if (keyword is null)
             {
-                result.Add(new ExpectedHint(null, GSharpDiagnostics.UnrollHintMustPrecedeLoop.Id, null));
+                result.Add(new ExpectedHint(null, CuriusDiagnostics.UnrollHintMustPrecedeLoop.Id, null));
                 continue;
             }
 
@@ -93,7 +93,7 @@ public static class LoopUnrollAudit
             }
             else
             {
-                result.Add(new ExpectedHint(null, GSharpDiagnostics.UnrollFactorMustBeNonNegativeConstant.Id, null));
+                result.Add(new ExpectedHint(null, CuriusDiagnostics.UnrollFactorMustBeNonNegativeConstant.Id, null));
             }
         }
 

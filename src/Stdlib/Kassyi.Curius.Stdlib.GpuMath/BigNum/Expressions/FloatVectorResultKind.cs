@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>A floating-point result: the target holds all three components.</summary>
 internal readonly struct FloatVectorResultKind
@@ -63,8 +63,8 @@ internal readonly struct FloatVectorResultKind
             input.Significands.ToProxy(),
             input.Exponents.ToProxy(),
             input.Signs.ToProxy(),
-            new GSharpArrayProxy(predicates, input.Length),
-            new GSharpArrayProxy(scan, input.Length),
+            new CuriusArrayProxy(predicates, input.Length),
+            new CuriusArrayProxy(scan, input.Length),
             input.Length,
             input.WordsPerElement,
             count.ToScanContext(),

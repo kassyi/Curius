@@ -1,4 +1,4 @@
-namespace Henicos.Benchmarks.Comparison;
+namespace Kassyi.Curius.Benchmarks.Comparison;
 
 /// <summary>Summary statistics of the samples of one side, in nanoseconds per operation.</summary>
 public readonly record struct SampleSummary(int Count, double Median, double Mean, double Min, double Max)

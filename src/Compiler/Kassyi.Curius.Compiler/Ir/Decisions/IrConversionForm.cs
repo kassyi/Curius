@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Ir.Decisions;
+namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
 /// <summary>How an <see cref="Expressions.IrConversion"/> is written.</summary>
 internal enum IrConversionForm

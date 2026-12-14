@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
-using Kassyi.GSharp.Compiler.Dialects;
-using Kassyi.GSharp.Compiler.Transpiler;
+using Kassyi.Curius.Compiler.Dialects;
+using Kassyi.Curius.Compiler.Transpiler;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -19,7 +19,7 @@ public class StatementPreludeTests
     {
         // Synthesize a detached DeclarationExpressionSyntax ("out var x") not bound in the SemanticModel's tree.
         // When lowered trees lose original node annotations, GetTypeSymbol returns null.
-        // StatementPrelude.Emit must throw an InvalidOperationException (which GpuKernelGenerator translates to GSH0048)
+        // StatementPrelude.Emit must throw an InvalidOperationException (which GpuKernelGenerator translates to CURI0048)
         // rather than silently emitting "void x;" or "auto x;".
         var tree = s_compilation.SyntaxTrees.Single();
         var model = s_compilation.GetSemanticModel(tree);

@@ -1,7 +1,7 @@
 // StringBuilder is banned in the code that emits source so that it goes through this writer; this is the one writer that owns one.
 #pragma warning disable RS0030
 
-namespace Kassyi.GSharp.Compiler;
+namespace Kassyi.Curius.Compiler;
 
 #pragma warning disable IDE0060 // Remove unused parameter
 #pragma warning disable IDE0051 // Remove unused private members

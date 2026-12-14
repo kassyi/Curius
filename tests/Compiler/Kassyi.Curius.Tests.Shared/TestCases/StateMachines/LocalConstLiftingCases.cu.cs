@@ -1,7 +1,7 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.StateMachines;
+namespace Kassyi.Curius.Tests.Shared.TestCases.StateMachines;
 
 // Local consts of bodies that the CPU state machine splits: the lowering declares every const of the body in front of
 // its state switch. The case label kernels run only on the managed path, from an in-memory build: the native C++ writes

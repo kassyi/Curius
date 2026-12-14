@@ -1,4 +1,4 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using SpillSuppressionLibrary;
 
 namespace SpillSuppressionConsumer
@@ -6,7 +6,7 @@ namespace SpillSuppressionConsumer
     // MarkedKernel calls each library function directly; each unmarked kernel reaches one of them in one way only
     public static partial class Kernels
     {
-#pragma warning disable GS0001
+#pragma warning disable CURI5001
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]
         public static void MarkedKernel(int[] d)
@@ -14,7 +14,7 @@ namespace SpillSuppressionConsumer
             d[0] = Lib.F(d[1]) + Lib.Relay(d[2]) + Lib.F2(d[1]) + Lib.FGetter(d[1]) + Lib.FViaFn(d[1]) +
                 Lib.FCtor(d[1]);
         }
-#pragma warning restore GS0001
+#pragma warning restore CURI5001
 
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]

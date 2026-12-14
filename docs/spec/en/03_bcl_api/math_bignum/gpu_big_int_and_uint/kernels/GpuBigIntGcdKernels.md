@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntGcdKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntGcdKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "CUDA kernel implementations for Greatest Common Divisor (GCD) algorithms."
@@ -10,10 +10,10 @@ description: "CUDA kernel implementations for Greatest Common Divisor (GCD) algo
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains native G# (CUDA) kernels and device functions used for Greatest Common Divisor (GCD) and modular inverse computations, including Lehmer's GCD matrix reductions and Extended Binary GCD on the GPU.
+Contains native Curius (CUDA) kernels and device functions used for Greatest Common Divisor (GCD) and modular inverse computations, including Lehmer's GCD matrix reductions and Extended Binary GCD on the GPU.
 
 ```csharp
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
@@ -165,14 +165,14 @@ The context structure containing modulus pointer `M`, working buffers `U`, `V`, 
 ### Internal Kernel Usage
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: G# Kernel (GPU)
-// Configure a Matrix2x2ApplyContext for launching ApplyMatrix2x2Kernel via the G# execution pipeline.
+// Execution Context: Curius Kernel (GPU)
+// Configure a Matrix2x2ApplyContext for launching ApplyMatrix2x2Kernel via the Curius execution pipeline.
 var ctx = new GpuBigIntGcdKernels.AotContexts.Matrix2x2ApplyContext
 {
     U0 = 1,
@@ -186,7 +186,7 @@ Console.WriteLine($"Matrix2x2ApplyContext configured: NumWords={ctx.NumWords}, d
 
 ## Remarks
 
-This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the G# Roslyn Source Generator and launched via the `GpuWorkspace`.
+This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the Curius Roslyn Source Generator and launched via the `GpuWorkspace`.
 
 ## See also
 

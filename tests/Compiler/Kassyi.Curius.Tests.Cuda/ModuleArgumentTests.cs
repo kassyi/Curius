@@ -1,10 +1,10 @@
 #nullable enable
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 
-namespace Kassyi.GSharp.Tests.Cuda;
+namespace Kassyi.Curius.Tests.Cuda;
 
 /// <summary>
 /// The arguments a module launcher passes to a hand-written kernel (<c>Native/module_arguments.cu</c>), through the
@@ -461,7 +461,7 @@ public class ModuleArgumentTests
         Assert.Equal((1, 110), (a, b));
     }
 
-    // cuPointerGetAttribute(CU_POINTER_ATTRIBUTE_MEMORY_TYPE), which Kassyi.GSharp.Runtime does not bind
+    // cuPointerGetAttribute(CU_POINTER_ATTRIBUTE_MEMORY_TYPE), which Kassyi.Curius.Runtime does not bind
     private static unsafe int GetMemoryType(ulong address, out uint memoryType)
     {
         var library = NativeLibrary.Load(OperatingSystem.IsWindows() ? "nvcuda.dll" : "libcuda.so.1");

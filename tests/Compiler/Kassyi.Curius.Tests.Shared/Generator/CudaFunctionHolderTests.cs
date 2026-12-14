@@ -1,19 +1,19 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.NativeApi;
 
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
 /// The CUDA function fields of the launchers are not members of the user's kernel class: a static initializer of that
 /// class that calls a launcher runs before the static field initializers of the generated part of the class, and would
-/// read null fields. They are in the leaf class <c>__gsharp_functions</c> of the nested root class
-/// <c>__gsharp_host</c>; the leaf has no static constructor and so initializes when its first field is read, and the
+/// read null fields. They are in the leaf class <c>__curius_functions</c> of the nested root class
+/// <c>__curius_host</c>; the leaf has no static constructor and so initializes when its first field is read, and the
 /// root has no static field.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class CudaFunctionHolderTests
 {
-    private const string FieldPrefix = "__gsharp_hfunc_";
+    private const string FieldPrefix = "__curius_hfunc_";
 
     private static readonly string s_source = RoslynTestUtility.ReadTestCase("Generator/CudaFunctionHolder.cu.cs");
 
@@ -28,10 +28,10 @@ public class CudaFunctionHolderTests
         Assert.DoesNotContain(
             kernels.GetMembers().OfType<IFieldSymbol>(),
             static f => f.Name.StartsWith(FieldPrefix, StringComparison.Ordinal));
-        var root = Assert.Single(kernels.GetTypeMembers("__gsharp_host"));
+        var root = Assert.Single(kernels.GetTypeMembers("__curius_host"));
         Assert.Equal((Accessibility.Internal, true), (root.DeclaredAccessibility, root.IsStatic));
         Assert.Empty(root.GetMembers().OfType<IFieldSymbol>());
-        var holder = Assert.Single(root.GetTypeMembers("__gsharp_functions"));
+        var holder = Assert.Single(root.GetTypeMembers("__curius_functions"));
         Assert.Equal((Accessibility.Internal, true), (holder.DeclaredAccessibility, holder.IsStatic));
         var fields = holder.GetMembers()
             .OfType<IFieldSymbol>()
@@ -42,7 +42,7 @@ public class CudaFunctionHolderTests
             [
                 (FieldPrefix + "FillKernel", Accessibility.Internal, true, true),
                 (FieldPrefix + "ReadKernel", Accessibility.Internal, true, true),
-                (FieldPrefix + "ReadKernel__gsharp_by_address", Accessibility.Internal, true, true),
+                (FieldPrefix + "ReadKernel__curius_by_address", Accessibility.Internal, true, true),
             ],
             fields);
     }
@@ -56,8 +56,8 @@ public class CudaFunctionHolderTests
 
         Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
         var kernels = Assert.IsAssignableFrom<INamedTypeSymbol>(output.GetTypeByMetadataName("HolderTest.HolderKernels"));
-        var root = Assert.Single(kernels.GetTypeMembers("__gsharp_host"));
-        Assert.Equal(["__gsharp_sites"], root.GetTypeMembers().Select(static t => t.Name).ToArray());
+        var root = Assert.Single(kernels.GetTypeMembers("__curius_host"));
+        Assert.Equal(["__curius_sites"], root.GetTypeMembers().Select(static t => t.Name).ToArray());
     }
 
     // A class with kernels and a [CudaImport] method gets the root class from two generated parts, the function leaf from
@@ -81,11 +81,11 @@ public class CudaFunctionHolderTests
             .ToArray();
         Assert.True(errors.Length == 0, string.Join(Environment.NewLine, errors));
         var kernels = Assert.IsAssignableFrom<INamedTypeSymbol>(output.GetTypeByMetadataName("HolderTest.HolderKernels"));
-        var root = Assert.Single(kernels.GetTypeMembers("__gsharp_host"));
+        var root = Assert.Single(kernels.GetTypeMembers("__curius_host"));
         Assert.Equal(2, root.DeclaringSyntaxReferences.Length);
         var leaves = root.GetTypeMembers().Select(static t => t.Name).ToHashSet(StringComparer.Ordinal);
-        Assert.Contains("__gsharp_functions", leaves);
-        Assert.Contains("__gsharp_modules", leaves);
+        Assert.Contains("__curius_functions", leaves);
+        Assert.Contains("__curius_modules", leaves);
     }
 
     // Every launcher names the field through the class and the holder
@@ -99,11 +99,11 @@ public class CudaFunctionHolderTests
             .ToString();
 
         Assert.Contains(
-            "global::HolderTest.HolderKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_FillKernel.Resolve", wrapper,
+            "global::HolderTest.HolderKernels.__curius_host.__curius_functions.__curius_hfunc_FillKernel.Resolve", wrapper,
             StringComparison.Ordinal);
         Assert.Contains(
-            "global::HolderTest.HolderKernels.__gsharp_host.__gsharp_functions.__gsharp_hfunc_ReadKernel__gsharp_by_address.Resolve",
+            "global::HolderTest.HolderKernels.__curius_host.__curius_functions.__curius_hfunc_ReadKernel__curius_by_address.Resolve",
             wrapper, StringComparison.Ordinal);
-        Assert.DoesNotContain("HolderKernels.__gsharp_hfunc_", wrapper, StringComparison.Ordinal);
+        Assert.DoesNotContain("HolderKernels.__curius_hfunc_", wrapper, StringComparison.Ordinal);
     }
 }

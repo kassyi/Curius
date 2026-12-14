@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Kassyi.GSharp.Tests.Shared.Differential;
+namespace Kassyi.Curius.Tests.Shared.Differential;
 
 // Generic and concrete delegates matching KernelHostNames.LaunchOptions (exact 9-param optional tail).
 public delegate void DiffLaunch<in T1>(

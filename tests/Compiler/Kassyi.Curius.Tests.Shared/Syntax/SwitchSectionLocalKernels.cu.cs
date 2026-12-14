@@ -1,8 +1,8 @@
 // ReSharper disable All
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>A struct declared in one switch section and assigned in another (<see cref="SwitchSectionLocalKernels"/>).</summary>
 public struct SwitchPair
@@ -204,7 +204,7 @@ public static partial class SwitchSectionLocalKernels
         data[1] = 7;
     }
 
-    // A goto past an array alias and a span over it: both are GSharpArray<T>, which has a default constructor
+    // A goto past an array alias and a span over it: both are CuriusArray<T>, which has a default constructor
     [GpuKernel]
     public static void GotoPastArrayAliasKernel(int[] data, int flag)
     {

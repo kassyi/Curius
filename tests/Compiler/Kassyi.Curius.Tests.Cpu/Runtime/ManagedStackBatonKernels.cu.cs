@@ -1,7 +1,7 @@
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Cpu.Runtime;
+namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 [SkipSnapshotConsistency("Verified by ManagedStackBatonTests across wait modes")]
 public static partial class ManagedStackBatonKernels

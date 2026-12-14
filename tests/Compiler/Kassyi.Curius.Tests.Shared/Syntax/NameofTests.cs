@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// <c>nameof</c> in device code is the constant C# gives it: its length and the comparisons of constant strings are

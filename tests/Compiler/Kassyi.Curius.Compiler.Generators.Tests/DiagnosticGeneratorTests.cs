@@ -2,7 +2,7 @@ using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Compiler.Generators.Tests;
+namespace Kassyi.Curius.Compiler.Generators.Tests;
 
 /// <summary>
 /// The <c>diagnostics</c> mode: the strings of <c>diagnostics.yml</c> reach the generated descriptors exactly, and a
@@ -37,7 +37,7 @@ public class DiagnosticGeneratorTests
         var input = scratch.Write(
             "diagnostics.yml",
             "- name: Probe\n" +
-            "  id: GSH9999\n" +
+            "  id: CURI9999\n" +
             $"  title: {quoted}\n" +
             $"  messageFormat: {quoted}\n" +
             $"  category: {quoted}\n" +
@@ -48,10 +48,10 @@ public class DiagnosticGeneratorTests
         var result = GeneratorRun.Run("diagnostics", input, scratch.Combine("out"));
 
         Assert.Equal(0, result.ExitCode);
-        var root = GeneratorRun.ParseWithoutErrors(File.ReadAllText(scratch.Combine("out", "GSharpDiagnostics.g.cs")));
+        var root = GeneratorRun.ParseWithoutErrors(File.ReadAllText(scratch.Combine("out", "CuriusDiagnostics.g.cs")));
         var literals = GeneratorRun.StringLiteralValues(root);
         Assert.Equal(4, literals.Count(l => l == text));
-        Assert.Contains("GSH9999", literals);
+        Assert.Contains("CURI9999", literals);
     }
 
     [Fact]
@@ -59,12 +59,12 @@ public class DiagnosticGeneratorTests
     public void RepositoryDiagnostics_GenerateParsableSource()
     {
         using var scratch = new ScratchDirectory();
-        var input = RepositoryPaths.Combine("src", "Compiler", "Kassyi.GSharp.Compiler", "Diagnostics", "diagnostics.yml");
+        var input = RepositoryPaths.Combine("src", "Compiler", "Kassyi.Curius.Compiler", "Diagnostics", "diagnostics.yml");
 
         var result = GeneratorRun.Run("diagnostics", input, scratch.Combine("out"));
 
         Assert.Equal(0, result.ExitCode);
-        var source = File.ReadAllText(scratch.Combine("out", "GSharpDiagnostics.g.cs"));
+        var source = File.ReadAllText(scratch.Combine("out", "CuriusDiagnostics.g.cs"));
         GeneratorRun.ParseWithoutErrors(source);
         Assert.DoesNotContain("#error", source, StringComparison.Ordinal);
     }
@@ -73,14 +73,14 @@ public class DiagnosticGeneratorTests
     [Scenario(TestScenario.SadPath)]
     [InlineData("name: Probe\n", 1, "The file must hold a YAML list of diagnostics.")]
     [InlineData("- Probe\n", 1, "Each diagnostic must be a mapping.")]
-    [InlineData("- name: Probe\n  id: GSH9999\n  name: Again\n", 3, "Duplicate key 'name'.")]
+    [InlineData("- name: Probe\n  id: CURI9999\n  name: Again\n", 3, "Duplicate key 'name'.")]
     [InlineData("- name: Probe\n  severity: Error\n", 2, "Unknown key 'severity'.")]
     [InlineData("- name: Probe\n  isObsolete: yes\n", 2, "The value of 'isObsolete' must be true or false, not 'yes'.")]
     public void FileThatIsNotAList_FailsWithFileAndLine(string yaml, int line, string message)
     {
         using var scratch = new ScratchDirectory();
         var input = scratch.Write("diagnostics.yml", yaml);
-        var stale = scratch.Write("out/GSharpDiagnostics.g.cs", "// stale");
+        var stale = scratch.Write("out/CuriusDiagnostics.g.cs", "// stale");
 
         var result = GeneratorRun.Run("diagnostics", input, scratch.Combine("out"));
 
@@ -93,10 +93,10 @@ public class DiagnosticGeneratorTests
     [Scenario(TestScenario.SadPath)]
     public void InvalidSeverity_IsAnErrorDirective()
     {
-        var source = DiagnosticGenerator.GenerateSource([Definition("Probe", "GSH9999", "Fatal")]);
+        var source = DiagnosticGenerator.GenerateSource([Definition("Probe", "CURI9999", "Fatal")]);
 
         Assert.Contains(
-            "#error Invalid defaultSeverity 'Fatal' in diagnostics.yml (ID: GSH9999).",
+            "#error Invalid defaultSeverity 'Fatal' in diagnostics.yml (ID: CURI9999).",
             source,
             StringComparison.Ordinal);
     }
@@ -107,8 +107,8 @@ public class DiagnosticGeneratorTests
     {
         DiagnosticDefinition[] definitions =
         [
-            Definition("Current", "GSH9998", "Error"),
-            Definition("Retired", "GSH9999", "Warning", isObsolete: true),
+            Definition("Current", "CURI9998", "Error"),
+            Definition("Retired", "CURI9999", "Warning", isObsolete: true),
         ];
 
         var root = GeneratorRun.ParseWithoutErrors(DiagnosticGenerator.GenerateSource(definitions));

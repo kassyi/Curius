@@ -2,11 +2,11 @@ using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.TestCases.Layout;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.TestCases.Layout;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Category(TestCategory.Alignment)]

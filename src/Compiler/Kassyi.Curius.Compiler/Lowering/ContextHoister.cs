@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>Hoists local variables that cross execution barriers into a shared context struct.</summary>
 /// <param name="copiedParameters">Parameters that live in the frame of the method (see <see cref="LoweredStateMachine.CopiedParameters"/>).</param>
@@ -69,7 +69,7 @@ public class ContextHoister(
     private readonly HashSet<string> _copiedParameters = [];
 
     // Marks the block of the statements that a split declaration became, which SpliceStatements removes again
-    private static readonly SyntaxAnnotation s_spliceAnnotation = new("GSharpHoistedDeclarationSplice");
+    private static readonly SyntaxAnnotation s_spliceAnnotation = new("CuriusHoistedDeclarationSplice");
 
     /// <summary>
     /// Whether the block of the last <see cref="Hoist"/> has a split point. Without one the block is returned as it is, so
@@ -175,8 +175,8 @@ public class ContextHoister(
     // [WHY] A loop without a barrier stays a for statement. When its variable is hoisted, the declaration would
     // initialize a local that no access reads, so the initializers assign the context field instead. When some
     // declarators stay locals, all of them run in front of the loop in the order written, as in a declaration (#1257).
-    // for (__gsharp_ctx-><variable> = <initializer>, ...; <condition>; <incrementors>) <body>
-    // { <type> <remaining>; __gsharp_ctx-><variable> = <initializer>; ... for (; <condition>; <incrementors>) <body> }
+    // for (__curius_ctx-><variable> = <initializer>, ...; <condition>; <incrementors>) <body>
+    // { <type> <remaining>; __curius_ctx-><variable> = <initializer>; ... for (; <condition>; <incrementors>) <body> }
     public override SyntaxNode? VisitForStatement(ForStatementSyntax node)
     {
         var visited = (ForStatementSyntax?)base.VisitForStatement(node)
@@ -267,7 +267,7 @@ public class ContextHoister(
         }
     }
 
-    // __gsharp_ctx-><variable> = <value>
+    // __curius_ctx-><variable> = <value>
     private static AssignmentExpressionSyntax AssignContextField(VariableDeclaratorSyntax variable,
         ExpressionSyntax value) =>
         SyntaxFactory.AssignmentExpression(
@@ -346,7 +346,7 @@ public class ContextHoister(
     // [WHY] The member name keeps the original span of the replaced node, so that the transpiler resolves it to the
     // hoisted local's symbol and emits the same C++ name as the context struct field. The outer MemberAccessExpression
     // also keeps the original span and any foreach receiver annotations so `GetTypeSymbol(node.Expression)` and
-    // `node.Expression.HasAnnotations(...)` on an enclosing member access (`(__gsharp_ctx->arr).Length`) continue to see
+    // `node.Expression.HasAnnotations(...)` on an enclosing member access (`(__curius_ctx->arr).Length`) continue to see
     // the hoisted variable's original expression.
     // The original token keeps a verbatim '@' for the managed C# fallback.
     internal static MemberAccessExpressionSyntax CreateContextAccess(SyntaxToken identifier, SyntaxNode original)
@@ -355,7 +355,7 @@ public class ContextHoister(
         var spilledTypeAnnotations = original.GetAnnotations(LoweringAnnotations.SpilledTypeSpanAnnotationKind);
         return SyntaxFactory.MemberAccessExpression(
             SyntaxKind.PointerMemberAccessExpression,
-            SyntaxFactory.IdentifierName(GSharpInternalNames.StateMachine.Context),
+            SyntaxFactory.IdentifierName(CuriusInternalNames.StateMachine.Context),
             SyntaxFactory.IdentifierName(identifier.WithoutTrivia())
                 .WithAdditionalAnnotations(spanAnnotations)
                 .WithAdditionalAnnotations(spilledTypeAnnotations)

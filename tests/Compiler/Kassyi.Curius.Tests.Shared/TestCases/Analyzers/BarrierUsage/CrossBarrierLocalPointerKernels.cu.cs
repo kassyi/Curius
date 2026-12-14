@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.BarrierUsage;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.BarrierUsage;
 
 public static partial class CrossBarrierLocalPointerKernels
 {
@@ -11,7 +11,7 @@ public static partial class CrossBarrierLocalPointerKernels
         int* localArr = stackalloc int[10];
         localArr[0] = 1;
 
-        // GSH0041: stackalloc pointer cannot cross barrier
+        // CURI0041: stackalloc pointer cannot cross barrier
         Gpu.SyncThreads();
 
         localArr[0] = 2;
@@ -24,7 +24,7 @@ public static partial class CrossBarrierLocalPointerKernels
         int localVal = 42;
         int* ptr = &localVal;
 
-        // GSH0041: local address pointer cannot cross barrier
+        // CURI0041: local address pointer cannot cross barrier
         Gpu.SyncThreads();
 
         *ptr = 100;

@@ -1,9 +1,9 @@
 #nullable enable
 using System;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Runtime;
+namespace Kassyi.Curius.Tests.Shared.Runtime;
 
 /// <summary>
 /// <see cref="ModuleKernelArguments.Flatten{T}"/>: the elements of a multidimensional array as one span in row-major

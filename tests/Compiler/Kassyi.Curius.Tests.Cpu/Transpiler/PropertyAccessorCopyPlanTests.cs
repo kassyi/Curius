@@ -1,8 +1,8 @@
 #nullable enable
 #pragma warning disable CS0649, CS8656
-using Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
+using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The copy of the receiver that a read of a getter which may change its struct is called on (#610):

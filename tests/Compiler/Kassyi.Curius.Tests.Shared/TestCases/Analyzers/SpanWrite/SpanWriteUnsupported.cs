@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.TestCases.Analyzers.SpanWrite;
+namespace Kassyi.Curius.Tests.TestCases.Analyzers.SpanWrite;
 
 public struct SpanWriteDescComparer : IComparer<int>
 {

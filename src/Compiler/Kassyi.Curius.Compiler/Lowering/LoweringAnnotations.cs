@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir;
 
-namespace Kassyi.GSharp.Compiler.Lowering;
+namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
 /// The syntax annotations that the lowering passes attach to the tree they produce. The emitters
@@ -10,10 +10,10 @@ namespace Kassyi.GSharp.Compiler.Lowering;
 public static class LoweringAnnotations
 {
     /// <summary>Annotation kind that records the span of the original node a lowered node was derived from.</summary>
-    public const string OriginalSpanAnnotationKind = "GSharpOriginalSpan";
+    public const string OriginalSpanAnnotationKind = "CuriusOriginalSpan";
 
     /// <summary>Annotation kind that marks a call to a device function that reaches a barrier (see <see cref="SuspensionAnalysis"/>).</summary>
-    public const string SuspendingCallAnnotationKind = "GSharpSuspendingCall";
+    public const string SuspendingCallAnnotationKind = "CuriusSuspendingCall";
 
     /// <summary>
     /// Data of a <see cref="SuspendingCallAnnotationKind"/> annotation on a call whose callee returns a value. The state
@@ -29,7 +29,7 @@ public static class LoweringAnnotations
     /// is one of <see cref="BlockBarrierAnnotationData"/>, <see cref="GridBarrierAnnotationData"/> and the
     /// <c>Shuffle*AnnotationData</c> constants.
     /// </summary>
-    public const string SyncIntrinsicAnnotationKind = "GSharpSyncIntrinsic";
+    public const string SyncIntrinsicAnnotationKind = "CuriusSyncIntrinsic";
 
     /// <summary>Data of a <see cref="SyncIntrinsicAnnotationKind"/> annotation on <c>Gpu.SyncThreads()</c>.</summary>
     public const string BlockBarrierAnnotationData = "Block";
@@ -103,73 +103,73 @@ public static class LoweringAnnotations
     public const string StateMachineReturnAnnotationKind = "StateMachineReturn";
 
     /// <summary>Annotation kind that marks the root block of a state machine with a split point (#944).</summary>
-    public const string SplitStateMachineAnnotationKind = "GSharpSplitStateMachine";
+    public const string SplitStateMachineAnnotationKind = "CuriusSplitStateMachine";
 
     /// <summary>Annotation that marks the root block of a state machine with a split point.</summary>
     public static readonly SyntaxAnnotation SplitStateMachineAnnotation = new(SplitStateMachineAnnotationKind);
 
     /// <summary>
     /// Annotation kind that marks a lowered <c>foreach</c> array/span source receiver
-    /// (<c>__gsharp_foreach_src_&lt;id&gt;</c>) so <c>.Length</c> (<c>.Count</c> of a segment) emits as <c>.length</c>.
+    /// (<c>__curius_foreach_src_&lt;id&gt;</c>) so <c>.Length</c> (<c>.Count</c> of a segment) emits as <c>.length</c>.
     /// </summary>
-    public const string ForEachArraySourceAnnotationKind = "GSharpForEachArraySource";
+    public const string ForEachArraySourceAnnotationKind = "CuriusForEachArraySource";
 
     /// <summary>
     /// Annotation kind that marks an expression of a lowered tree that the transpiler writes through the null check of a
     /// C# array read (<c>ArrayNullCheck</c>, #706); its data is the place of the user's expression. Set on the source of
     /// a lowered <c>foreach</c>, which C# checks once at the loop entry.
     /// </summary>
-    public const string ArrayNullCheckAnnotationKind = "GSharpArrayNullCheck";
+    public const string ArrayNullCheckAnnotationKind = "CuriusArrayNullCheck";
 
     /// <summary>
     /// Annotation kind of the source of a lowered <c>foreach</c> over an <c>ArraySegment&lt;T&gt;</c>, which the
     /// transpiler writes through the check of a default segment (<c>InvalidOperationException</c>); its data is the
     /// place of the user's expression.
     /// </summary>
-    public const string SegmentCheckAnnotationKind = "GSharpSegmentCheck";
+    public const string SegmentCheckAnnotationKind = "CuriusSegmentCheck";
 
     /// <summary>
     /// Annotation kind that marks a lowered <c>foreach</c> loop index declarator
-    /// (<c>__gsharp_foreach_i_&lt;id&gt;</c>) as <see cref="int"/> when hoisted into a context struct.
+    /// (<c>__curius_foreach_i_&lt;id&gt;</c>) as <see cref="int"/> when hoisted into a context struct.
     /// </summary>
-    public const string ForEachIndexAnnotationKind = "GSharpForEachIndex";
+    public const string ForEachIndexAnnotationKind = "CuriusForEachIndex";
 
     /// <summary>
     /// Annotation kind that marks a synthesized <see cref="BlockSyntax"/> whose C++ scope braces must be preserved by
     /// <c>RoslynToCudaVisitor.VisitBlock</c>.
     /// </summary>
-    public const string ScopedBlockAnnotationKind = "GSharpScopedBlock";
+    public const string ScopedBlockAnnotationKind = "CuriusScopedBlock";
 
     /// <summary>
-    /// Annotation kind that marks the declarator of an argument temporary (<c>__gsharp_arg_temp_&lt;n&gt;</c>) of a
+    /// Annotation kind that marks the declarator of an argument temporary (<c>__curius_arg_temp_&lt;n&gt;</c>) of a
     /// suspending call or a warp shuffle. Its hoisted field takes the type the argument converts to (the parameter's), not
     /// the argument's own type, so that the temporary passes wherever the argument did.
     /// </summary>
-    public const string ArgumentTempAnnotationKind = "GSharpArgumentTemp";
+    public const string ArgumentTempAnnotationKind = "CuriusArgumentTemp";
 
     /// <summary>
     /// Annotation kind that marks the declarator, and each use, of a reference that a lowering pass declared
-    /// (<c>ref var __gsharp_ref_temp_&lt;n&gt; = ref ...;</c>, <see cref="Kassyi.GSharp.Compiler.Ir.Splitting.IrSpillReference"/>). The reference is not
+    /// (<c>ref var __curius_ref_temp_&lt;n&gt; = ref ...;</c>, <see cref="Kassyi.Curius.Compiler.Ir.Splitting.IrSpillReference"/>). The reference is not
     /// in the source, so no symbol says that it is a ref local; the transpiler reads the mark instead
     /// (<c>RefLocals.IsCompilerMade</c>), and takes its type from the spilled type span of the declarator.
     /// </summary>
-    public const string RefTempAnnotationKind = "GSharpRefTemp";
+    public const string RefTempAnnotationKind = "CuriusRefTemp";
 
     /// <summary>
     /// Annotation kind that records the span of the original expression that a lowering temporary
-    /// (<c>__gsharp_arg_temp_&lt;n&gt;</c>, <c>__gsharp_warp_temp_&lt;n&gt;</c>, <c>__gsharp_call_temp_&lt;n&gt;</c>) was
+    /// (<c>__curius_arg_temp_&lt;n&gt;</c>, <c>__curius_warp_temp_&lt;n&gt;</c>, <c>__curius_call_temp_&lt;n&gt;</c>) was
     /// spilled from, so that <see cref="SemanticModelExtensions.GetTypeSymbol"/> and
     /// <see cref="SemanticModelExtensions.GetConvertedTypeSymbol"/> can resolve the temporary's type without colliding with
     /// <see cref="OriginalSpanAnnotationKind"/> symbol identity.
     /// </summary>
-    public const string SpilledTypeSpanAnnotationKind = "GSharp.SpilledTypeSpan";
+    public const string SpilledTypeSpanAnnotationKind = "Curius.SpilledTypeSpan";
 
     /// <summary>
     /// Marks a statement that the split pass of the IR wrote out (<see cref="IrSplitLoweringPass"/>): every operand C#
     /// evaluates before a split is already in a temporary and every split is at the top of its statement, so the
     /// syntax-based passes that hoist split points out of expressions leave it as it is.
     /// </summary>
-    public const string IrLoweredAnnotationKind = "GSharpIrLowered";
+    public const string IrLoweredAnnotationKind = "CuriusIrLowered";
 
     /// <summary>
     /// Annotation kind that <see cref="LabeledJumpMarker"/> puts on a loop or <c>switch</c> statement that a labeled
@@ -177,7 +177,7 @@ public static class LoweringAnnotations
     /// as data: <see cref="LabeledStatementSplitter"/> detaches the label from such a statement, so the jumps find their
     /// target by this number, not by the name.
     /// </summary>
-    public const string LabeledJumpTargetAnnotationKind = "GSharpLabeledJumpTarget";
+    public const string LabeledJumpTargetAnnotationKind = "CuriusLabeledJumpTarget";
 
     /// <summary>
     /// Copies the <see cref="OriginalSpanAnnotationKind"/> annotations of <paramref name="original"/>, the node that

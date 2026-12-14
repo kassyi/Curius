@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>One kernel of a <see cref="KernelClassModel"/>, with what its siblings decide.</summary>
 /// <param name="Host">The kernel's own launch ABI.</param>
@@ -8,12 +8,12 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 /// <param name="IsOverloaded">Whether another <c>[GpuKernel]</c> of the class has the same name.</param>
 /// <param name="IsIndistinguishable">
 /// Whether an earlier kernel of the class already has one of the kernel's launchers or its warmup method with the same
-/// parameter types (GSH0059, <see cref="LauncherSignatures.FindConflicts"/>), so its host members are left out.
+/// parameter types (CURI0059, <see cref="LauncherSignatures.FindConflicts"/>), so its host members are left out.
 /// </param>
 /// <param name="CudaSource">The CUDA source of the kernel.</param>
 /// <param name="CppSource">The C++ source of the kernel.</param>
 /// <param name="ManagedCSharpSource">The managed fallback of the kernel.</param>
-/// <param name="InternalError">The exception that stopped the transpilation (GSH0048), or empty.</param>
+/// <param name="InternalError">The exception that stopped the transpilation (CURI0048), or empty.</param>
 /// <param name="ErrorSites">
 /// The source locations of the run-time error sites of the kernel, which the class reports by site ID.
 /// </param>
@@ -35,7 +35,7 @@ internal readonly record struct KernelEmission(
     public string GetSource(bool isCuda) => isCuda ? CudaSource : CppSource;
 
     /// <summary>
-    /// Whether the kernel has launchers (GSH0059, GSH0106 and GSH0108 leave them out), so that its class needs the
+    /// Whether the kernel has launchers (CURI0059, CURI0106 and CURI0108 leave them out), so that its class needs the
     /// members they use.
     /// </summary>
     public bool HasLaunchers => !IsIndistinguishable && !Host.HasReservedLaunchParameterName &&

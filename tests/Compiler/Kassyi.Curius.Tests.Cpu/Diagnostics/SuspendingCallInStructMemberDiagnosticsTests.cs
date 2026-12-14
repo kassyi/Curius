@@ -1,13 +1,13 @@
-using static Kassyi.GSharp.Tests.Shared.Helpers.DiagnosticOrigin;
+using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
-namespace Kassyi.GSharp.Tests.Shared.Diagnostics;
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A struct member body that device code runs (constructor, member initializer, accessor, conversion operator, the
 /// truth operators that a <c>&amp;&amp;</c> over an operator macro calls, a <c>Dispose</c> that a device <c>using</c>
 /// calls, a <c>Compare</c> or <c>CompareTo</c> that a device <c>Sort</c> calls) is not turned into a state machine, so
 /// a call there of a device function that reaches a barrier, or of a warp shuffle, <c>Gpu.SyncWarp</c>,
-/// <c>Warp.ActiveMask()</c> or <c>Gpu.SyncGrid()</c>, is GSH0062 at the call, with or without
+/// <c>Warp.ActiveMask()</c> or <c>Gpu.SyncGrid()</c>, is CURI0062 at the call, with or without
 /// <c>[GpuDeviceFunction]</c> on the member, and once however many GPU methods use the struct. Members that only the
 /// host calls, a struct that no device code uses, a class and a static device function of a struct are not reported.
 /// </summary>
@@ -16,7 +16,7 @@ public class SuspendingCallInStructMemberDiagnosticsTests
 {
     private const string TestCase = "Diagnostics/SuspendingCallInStructMember.cs";
 
-    private static readonly string Id = GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id;
+    private static readonly string Id = CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id;
 
     private const string Callee =
         "is a device function that reaches Gpu.SyncThreads() or a warp shuffle, so it cannot be called ";
@@ -25,7 +25,7 @@ public class SuspendingCallInStructMemberDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task StructMemberBody_SuspendingCall_ReportsGsh0062OnceAtEachCall(string dialect)
+    public async Task StructMemberBody_SuspendingCall_ReportsCuri0062OnceAtEachCall(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -53,10 +53,10 @@ public class SuspendingCallInStructMemberDiagnosticsTests
                 (Analyzer, 322, 50, 322, 67),
                 (Analyzer, 343, 13, 343, 27)
             ],
-            Sorted(diagnostics.Ranges(GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id)));
+            Sorted(diagnostics.Ranges(CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id)));
         Assert.All(
             diagnostics,
-            static d => Assert.Equal(GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, d.Id));
+            static d => Assert.Equal(CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, d.Id));
     }
 
     [Theory]
@@ -104,7 +104,7 @@ public class SuspendingCallInStructMemberDiagnosticsTests
         var stated = KernelDiagnostics.FindStatedFailures(run);
         Assert.Equal(21, stated.Count);
         Assert.All(stated, static f => Assert.True(f.IsReported, f.Failure));
-        Assert.All(stated, static f => Assert.EndsWith("GSH0062", f.Failure, StringComparison.Ordinal));
+        Assert.All(stated, static f => Assert.EndsWith("CURI0062", f.Failure, StringComparison.Ordinal));
     }
 
     private static List<(DiagnosticOrigin, int, int, int, int)> Sorted(
@@ -117,7 +117,7 @@ public class SuspendingCallInStructMemberDiagnosticsTests
 
     private static int[] StartLines(ImmutableArray<ReportedDiagnostic> diagnostics, string member) =>
         diagnostics
-            .Ranges(GSharpDiagnostics.SuspendingCallInUnsupportedContext.Id, Callee + member)
+            .Ranges(CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, Callee + member)
             .Select(static r => r.StartLine)
             .Order()
             .ToArray();

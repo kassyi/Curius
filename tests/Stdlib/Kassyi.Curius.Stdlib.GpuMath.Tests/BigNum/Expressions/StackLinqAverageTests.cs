@@ -1,5 +1,5 @@
 #nullable enable
-namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.Expressions;
+namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Expressions;
 
 // Properties of the StackLinq Average of big integers, against a BigInteger oracle computed from the host inputs:
 // - the value is the sum divided by the count, truncated toward zero as C# integer division, for elements of
@@ -18,7 +18,7 @@ public sealed class StackLinqAverageTests : IDisposable
     public StackLinqAverageTests()
     {
         CudaCapability.EnsureGpuAvailable();
-        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.GSharpAot);
+        _testWorkspace = new GpuTestWorkspace(1 << 16, GpuExecutionEngine.CuriusAot);
     }
 
     private GpuWorkspace Workspace => _testWorkspace.Workspace;
@@ -40,7 +40,7 @@ public sealed class StackLinqAverageTests : IDisposable
         AverageCases.Unsigned(Workspace, count);
 
     // The count buffer outlived the expression (one live buffer per Average that nobody disposed)
-    // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntStackLinqExtensions.cs Average -> the count
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntStackLinqExtensions.cs Average -> the count
     // uploaded into a GpuBigUInt leaf of the first element's width
     [Fact]
     [Scenario(TestScenario.SadPath)]

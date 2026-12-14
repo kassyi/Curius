@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 
-namespace Kassyi.GSharp.Compiler.Backends.Cpp.Support;
+namespace Kassyi.Curius.Compiler.Backends.Cpp.Support;
 
 /// <summary>
 /// The row of the C++ writer for the sequences the sequence pass makes: the lambda that declares the temporaries and

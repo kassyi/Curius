@@ -1,5 +1,5 @@
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A library whose device function throws an exception type of its own: the throw's site travels in the record
 namespace DeviceThrowCase

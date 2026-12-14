@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Transpiler;
+namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>How the receiver of a call is passed to a C++ free function.</summary>
 internal enum ReceiverForm : byte

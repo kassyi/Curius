@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Runtime;
+namespace Kassyi.Curius.Runtime;
 
 /// <summary>
 /// Represents a CUDA stream for asynchronous concurrent execution.

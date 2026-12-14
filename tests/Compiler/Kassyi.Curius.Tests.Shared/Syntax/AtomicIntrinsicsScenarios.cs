@@ -4,7 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 /// <summary>
 /// Launches and checks the kernels of <see cref="AtomicIntrinsicsKernels"/> through a runner, so that the native dialects

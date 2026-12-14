@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
-using static Kassyi.GSharp.Core.Gpu;
+using static Kassyi.Curius.Core.Gpu;
 
 namespace ManagedVersionCases;
 

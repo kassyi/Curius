@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Marshaling;
+namespace Kassyi.Curius.Compiler.Marshaling;
 
 /// <summary>
 /// Emits the typed <c>Launch{Name}Ptr</c> of an overloaded kernel, which takes <c>GpuBuffer&lt;T&gt;</c> and forwards
@@ -7,7 +7,7 @@ namespace Kassyi.GSharp.Compiler.Marshaling;
 internal static class TypedPointerLaunchEmitter
 {
     // The Launch{Name}Ptr of an overloaded kernel: device pointers are typed GpuBuffer<T>, so C# selects the
-    // overload, and the wrapper forwards them to the private implementation: an array as GSharpArrayProxy with the
+    // overload, and the wrapper forwards them to the private implementation: an array as CuriusArrayProxy with the
     // buffer's length, a ref / out parameter as its device pointer.
     /// <summary>Emits the typed pointer launcher of the overloaded <paramref name="kernel"/>.</summary>
     public static void Write(SourceWriter writer, in KernelEmission kernel, Accessibility accessibility)
@@ -41,7 +41,7 @@ internal static class TypedPointerLaunchEmitter
                     var kind = PointerLaunchPlan.Classify(p);
                     writer.Append((PointerLaunchPlan.IsProxy(kind), LauncherSignatures.TakesNullBuffer(p)) switch
                     {
-                        // A GSharpArrayProxy? of a Memory<T>? has no value for a null buffer
+                        // A CuriusArrayProxy? of a Memory<T>? has no value for a null buffer
                         (true, true) when kind == PointerArgumentKind.NullableArray => "?.ToProxy()",
                         (true, true) => "?.ToProxy() ?? default",
                         (true, false) => ".ToProxy()",

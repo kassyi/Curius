@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel;
+namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 
 /// <summary>Device iterators: the shape of the method and the bodies of <c>foreach</c> loops over one (<see cref="KernelBarrierValidator"/>).</summary>
 internal static class DeviceIteratorChecks
@@ -14,7 +14,7 @@ internal static class DeviceIteratorChecks
         if (!methodSymbol.IsStatic)
         {
             scan.Context.ReportDiagnostic(
-                GSharpDiagnostics.IteratorShapeNotSupported,
+                CuriusDiagnostics.IteratorShapeNotSupported,
                 scan.Method.Identifier.GetLocation(),
                 methodSymbol.Name,
                 "iterator methods must be static");
@@ -24,7 +24,7 @@ internal static class DeviceIteratorChecks
         if (methodSymbol.IsGenericMethod)
         {
             scan.Context.ReportDiagnostic(
-                GSharpDiagnostics.IteratorShapeNotSupported,
+                CuriusDiagnostics.IteratorShapeNotSupported,
                 scan.Method.Identifier.GetLocation(),
                 methodSymbol.Name,
                 "generic iterator methods are not supported");
@@ -35,7 +35,7 @@ internal static class DeviceIteratorChecks
         {
             var formattedReturnType = IteratorTypeResolver.FormatType(methodSymbol.ReturnType);
             scan.Context.ReportDiagnostic(
-                GSharpDiagnostics.IteratorShapeNotSupported,
+                CuriusDiagnostics.IteratorShapeNotSupported,
                 scan.Method.Identifier.GetLocation(),
                 methodSymbol.Name,
                 $"return type must be System.Collections.Generic.IEnumerable<T>, not '{formattedReturnType}'");
@@ -45,7 +45,7 @@ internal static class DeviceIteratorChecks
         if (IteratorTypeResolver.TryGetUnsupportedElementTypeReason(elementType, out var reason))
         {
             scan.Context.ReportDiagnostic(
-                GSharpDiagnostics.IteratorShapeNotSupported,
+                CuriusDiagnostics.IteratorShapeNotSupported,
                 scan.Method.Identifier.GetLocation(),
                 methodSymbol.Name,
                 reason);
@@ -55,7 +55,7 @@ internal static class DeviceIteratorChecks
         if (IteratorTypeResolver.IsRecursiveIterator(methodSymbol, scan.SemanticModel.Compilation))
         {
             scan.Context.ReportDiagnostic(
-                GSharpDiagnostics.IteratorShapeNotSupported,
+                CuriusDiagnostics.IteratorShapeNotSupported,
                 scan.Method.Identifier.GetLocation(),
                 methodSymbol.Name,
                 "recursive iterators are not supported");

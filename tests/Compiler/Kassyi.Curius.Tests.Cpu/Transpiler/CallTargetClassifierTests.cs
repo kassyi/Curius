@@ -2,16 +2,16 @@
 #pragma warning disable CS0649
 using System.Collections.Immutable;
 using System.Threading;
-using Kassyi.GSharp.Compiler.Semantics;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Semantics;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Kassyi.ZeroAlloc.Linq;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler;
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// The decision what a call in GPU code calls, and the text of its diagnostic (<c>CallTargetClassifier.Classify</c>,
-/// GSH0107 and GSH0109), without running the transpiler.
+/// CURI0107 and CURI0109), without running the transpiler.
 /// </summary>
 [Category(TestCategory.Unit)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -45,7 +45,7 @@ public class CallTargetClassifierTests
     private static CallTargetPlan Classify(string caller, string method, ITranspilerDialect? dialect = null)
     {
         var (call, called, model) = FindCall(caller, method);
-        return CallTargetClassifier.Classify(called, call, model, dialect ?? new GSharpCudaDialect());
+        return CallTargetClassifier.Classify(called, call, model, dialect ?? new CuriusCudaDialect());
     }
 
     [Theory]
@@ -87,7 +87,7 @@ public class CallTargetClassifierTests
         var plan = Classify(caller, method);
 
         Assert.Equal(CallTargetKind.Unemitted, plan.Kind);
-        Assert.Equal("GSH0107", plan.Descriptor.Id);
+        Assert.Equal("CURI0107", plan.Descriptor.Id);
         Assert.Contains(reason, plan.Detail, StringComparison.Ordinal);
     }
 
@@ -106,7 +106,7 @@ public class CallTargetClassifierTests
         var plan = Classify(caller, method, new StandardCppDialect());
 
         Assert.Equal(CallTargetKind.Unmapped, plan.Kind);
-        Assert.Equal("GSH0109", plan.Descriptor.Id);
+        Assert.Equal("CURI0109", plan.Descriptor.Id);
         Assert.Equal(new object[] { display, "StandardCppDialect", detail }, plan.MessageArgs);
     }
 
@@ -123,7 +123,7 @@ public class CallTargetClassifierTests
         var plan = Classify(caller, nameof(Gpu.SingleThread));
 
         Assert.Equal(CallTargetKind.MisusedMacro, plan.Kind);
-        Assert.Equal("GSH0003", plan.Descriptor.Id);
+        Assert.Equal("CURI0003", plan.Descriptor.Id);
         Assert.Equal(new object[] { syntax }, plan.MessageArgs);
         var targetNode = plan.ReportAt is ArgumentSyntax argument ? argument.Expression : plan.ReportAt;
         Assert.NotNull(targetNode);
@@ -148,12 +148,12 @@ public class CallTargetClassifierTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void ClassifyUntyped_NameofReached_ReturnsNameofStringAsGsh0002()
+    public void ClassifyUntyped_NameofReached_ReturnsNameofStringAsCuri0002()
     {
         var plan = ClassifyUntyped(nameof(CallTargetCases.IndexesNameof));
 
         Assert.Equal(CallTargetKind.NameofString, plan.Kind);
-        Assert.Equal("GSH0002", plan.Descriptor.Id);
+        Assert.Equal("CURI0002", plan.Descriptor.Id);
         Assert.Empty(plan.MessageArgs);
     }
 
@@ -161,12 +161,12 @@ public class CallTargetClassifierTests
     [InlineData(nameof(CallTargetCases.CallsDynamic), CallTargetClassifier.UnboundCall)]
     [InlineData(nameof(CallTargetCases.CallsFunctionPointer), CallTargetClassifier.FunctionPointerCall)]
     [Scenario(TestScenario.SadPath)]
-    public void ClassifyUntyped_CallWithoutMethod_ReturnsUnboundAsGsh0003(string caller, string syntax)
+    public void ClassifyUntyped_CallWithoutMethod_ReturnsUnboundAsCuri0003(string caller, string syntax)
     {
         var plan = ClassifyUntyped(caller);
 
         Assert.Equal(CallTargetKind.Unbound, plan.Kind);
-        Assert.Equal("GSH0003", plan.Descriptor.Id);
+        Assert.Equal("CURI0003", plan.Descriptor.Id);
         Assert.Equal(new object[] { syntax }, plan.MessageArgs);
     }
 
@@ -176,7 +176,7 @@ public class CallTargetClassifierTests
     public void ClassifyUntyped_CallSynthesizedByLowering_ReturnsSynthesized()
     {
         var (_, _, model) = FindCall(nameof(CallTargetCases.CallsMarked), nameof(CallTargetHelpers.Marked));
-        var synthesized = (InvocationExpressionSyntax)SyntaxFactory.ParseExpression("__gsharp_grid_stride_step()");
+        var synthesized = (InvocationExpressionSyntax)SyntaxFactory.ParseExpression("__curius_grid_stride_step()");
 
         var plan = CallTargetClassifier.ClassifyUntyped(synthesized, model);
 
@@ -184,7 +184,7 @@ public class CallTargetClassifierTests
         Assert.False(plan.IsFailure);
     }
 
-    // A name that does not exist is the C# compiler's error: no failure of G#, only the placeholder
+    // A name that does not exist is the C# compiler's error: no failure of Curius, only the placeholder
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void ClassifyUntyped_NameCSharpCannotBind_ReturnsNotCSharpWithoutFailure()
@@ -244,13 +244,13 @@ public static class CallTargetCases
     public static int CallsMarked(int v) => CallTargetHelpers.Marked(v);
 
     public static ulong CallsLibraryDevice(ulong v) =>
-        Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels.GoldilocksArithmetic.GoldilocksPow(v, 2UL);
+        Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.GoldilocksArithmetic.GoldilocksPow(v, 2UL);
 
     public static int CallsMath(int v) => Math.Abs(v);
 
-#pragma warning disable GSH0018, GSH0042 // Syntax input parsed by RoslynTestUtility.GetCallerSourceContext for CallTargetClassifierTests
+#pragma warning disable CURI0018, CURI0042 // Syntax input parsed by RoslynTestUtility.GetCallerSourceContext for CallTargetClassifierTests
     public static void CallsIntrinsic() => Gpu.SyncThreads();
-#pragma warning restore GSH0018, GSH0042
+#pragma warning restore CURI0018, CURI0042
 
     public static int CallsInterlocked(int[] counter) => Interlocked.Add(ref counter[0], 1);
 
@@ -273,7 +273,7 @@ public static class CallTargetCases
 
     public static int CallsGetValueOrDefault(int? v) => v.GetValueOrDefault();
 
-#pragma warning disable GSH0018 // Syntax input parsed by RoslynTestUtility.GetCallerSourceContext for CallTargetClassifierTests (includes intentional GSH0003 misused-macro cases)
+#pragma warning disable CURI0018 // Syntax input parsed by RoslynTestUtility.GetCallerSourceContext for CallTargetClassifierTests (includes intentional CURI0003 misused-macro cases)
     public static void CallsSingleThreadLambda()
     {
         Gpu.SingleThread(() => CallTargetHelpers.Body());
@@ -285,7 +285,7 @@ public static class CallTargetCases
     }
 
     public static void CallsSingleThreadInExpression() => Gpu.SingleThread(() => CallTargetHelpers.Body());
-#pragma warning restore GSH0018
+#pragma warning restore CURI0018
 
     public static int CallsMemorySlice(Memory<int> m) => m.Slice(1, 2).Length + m.Slice(1).Length;
 

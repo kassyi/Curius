@@ -1,7 +1,7 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Xunit;
 
-namespace Kassyi.GSharp.Tests.Shared.Core;
+namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
 /// Structs with <c>[StructLayout(Size = n)]</c> (#621): the launcher reads the elements at the CLR stride, which is
@@ -53,7 +53,7 @@ public class StructSizeTests
         Assert.Equal(42, o[0]);
     }
 
-    // The device rounds the 6-byte struct up to 8 bytes; the launcher converts the array element by element (GSH0080)
+    // The device rounds the 6-byte struct up to 8 bytes; the launcher converts the array element by element (CURI0080)
     [Fact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Scenario(TestScenario.Boundary)]

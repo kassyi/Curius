@@ -1,11 +1,11 @@
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Compiler.Analysis;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// Which uses of a by-value parameter may change it, for the parameters that <see cref="LivenessRecorder"/> follows
-/// (GSH0039, #965).
+/// (CURI0039, #965).
 /// </summary>
 internal static class ParameterChanges
 {

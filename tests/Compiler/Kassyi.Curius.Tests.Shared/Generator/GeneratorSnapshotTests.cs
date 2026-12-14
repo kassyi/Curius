@@ -1,10 +1,10 @@
-using Kassyi.GSharp.Compiler.NativeApi;
-using Kassyi.GSharp.Compiler.Helpers;
+using Kassyi.Curius.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.Helpers;
 #nullable enable
-namespace Kassyi.GSharp.Tests.Shared.Generator;
+namespace Kassyi.Curius.Tests.Shared.Generator;
 
 [Category(TestCategory.Compiler)]
-public partial class GeneratorSnapshotTests : Kassyi.GSharp.Tests.Shared.Helpers.TranspilerTestBase
+public partial class GeneratorSnapshotTests : Kassyi.Curius.Tests.Shared.Helpers.TranspilerTestBase
 {
     private class GpuAttributeRemover : CSharpSyntaxRewriter
     {
@@ -46,7 +46,7 @@ public partial class GeneratorSnapshotTests : Kassyi.GSharp.Tests.Shared.Helpers
     private static string GetSnapshotsDirectory()
     {
         var rootDir = RepositoryPaths.Root;
-        var snapshotDir = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "Generator", "Snapshots");
+        var snapshotDir = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Generator", "Snapshots");
         if (!Directory.Exists(snapshotDir))
         {
             Directory.CreateDirectory(snapshotDir);
@@ -57,17 +57,17 @@ public partial class GeneratorSnapshotTests : Kassyi.GSharp.Tests.Shared.Helpers
 
     public static TheoryData<string> GetSnapshotTestCases() => SnapshotTestCaseSource.GetTestCases();
 
-    private const string StdlibAssemblyName = "Kassyi.GSharp.Stdlib.GpuMath";
+    private const string StdlibAssemblyName = "Kassyi.Curius.Stdlib.GpuMath";
 
     // The options are those of a project that exports its device code (the default): a snapshot holds the managed state
     // machines of the suspending device functions (*.DeviceStateMachines.g.cs) on both dialects, while the build of
-    // Tests.Cuda (GSharpExportDeviceCode=false) does not emit them.
+    // Tests.Cuda (CuriusExportDeviceCode=false) does not emit them.
     // [WHY] A standard library kernel is compiled against the standard library itself, which holds the device code
     // records of the kernel file's own functions; a real build compiles the file with the rest of its assembly and
-    // imports nothing from itself. The test assemblies export nothing (GSharpExportDeviceCode=false in their projects)
+    // imports nothing from itself. The test assemblies export nothing (CuriusExportDeviceCode=false in their projects)
     private static Dictionary<string, string>? CreateSnapshotOptions(bool isStdlibKernel) =>
         isStdlibKernel
-            ? new Dictionary<string, string> { ["build_property.GSharpDeviceImportExclude"] = StdlibAssemblyName }
+            ? new Dictionary<string, string> { ["build_property.CuriusDeviceImportExclude"] = StdlibAssemblyName }
             : null;
 
     private static bool IsStdlibKernel(string sourceDir) =>
@@ -91,8 +91,8 @@ public partial class GeneratorSnapshotTests : Kassyi.GSharp.Tests.Shared.Helpers
         // [WHY] A standard library kernel keeps the standard library's reference: the kernel file uses its other types
         // (BufferContext, ...), which the snapshot does not compile from source. The removal by path that stood here never
         // matched (MegaCompilationCache references the library through an image, without a path), so the snapshots were
-        // made with the reference; its records are kept out by GSharpDeviceImportExclude instead (CreateSnapshotOptions)
-        var compilation = Kassyi.GSharp.Tests.Shared.Helpers.RoslynTestUtility.CreateCompilationAt(files.ToArray())
+        // made with the reference; its records are kept out by CuriusDeviceImportExclude instead (CreateSnapshotOptions)
+        var compilation = Kassyi.Curius.Tests.Shared.Helpers.RoslynTestUtility.CreateCompilationAt(files.ToArray())
             .WithAssemblyName("SnapshotTest");
 
         // The other kernel files of a standard library directory compile as plain C#, without their kernel attributes
@@ -180,7 +180,7 @@ public partial class GeneratorSnapshotTests : Kassyi.GSharp.Tests.Shared.Helpers
             generators: new ISourceGenerator[] { generator.AsSourceGenerator(), cudaGenerator.AsSourceGenerator() },
             additionalTexts: null,
             parseOptions: parseOptions,
-            optionsProvider: new Kassyi.GSharp.Tests.Shared.Helpers.TestAnalyzerConfigOptionsProvider(dialect, options));
+            optionsProvider: new Kassyi.Curius.Tests.Shared.Helpers.TestAnalyzerConfigOptionsProvider(dialect, options));
 
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out _, out var generatorDiagnostics);
 
@@ -216,7 +216,7 @@ public partial class GeneratorSnapshotTests : Kassyi.GSharp.Tests.Shared.Helpers
     {
         AssertLeftAligned(runResult);
         var nonSharedTrees = runResult.GeneratedTrees
-            .Where(t => !t.FilePath.Contains("GSharpShared") || t.FilePath.Contains("DeviceCode"))
+            .Where(t => !t.FilePath.Contains("CuriusShared") || t.FilePath.Contains("DeviceCode"))
             .OrderBy(t => t.FilePath)
             .Select(t => $"// File: {Path.GetFileName(t.FilePath)}\n{t.GetText().ToString()}");
         var combinedSource = string.Join("\n\n", nonSharedTrees);
@@ -261,7 +261,7 @@ public partial class GeneratorSnapshotTests : Kassyi.GSharp.Tests.Shared.Helpers
             generators: new[] { generator.AsSourceGenerator() },
             additionalTexts: null,
             parseOptions: parseOptions,
-            optionsProvider: new Kassyi.GSharp.Tests.Shared.Helpers.TestAnalyzerConfigOptionsProvider(DialectName));
+            optionsProvider: new Kassyi.Curius.Tests.Shared.Helpers.TestAnalyzerConfigOptionsProvider(DialectName));
 
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out _, out _);
 
@@ -293,9 +293,9 @@ public partial class GeneratorSnapshotTests : Kassyi.GSharp.Tests.Shared.Helpers
 
         var snapshotDirs = new[]
         {
-            RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Shared", "Generator", "Snapshots"),
-            RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cpu", "Snapshots"),
-            RepositoryPaths.Combine("tests", "Compiler", "Kassyi.GSharp.Tests.Cuda", "Snapshots")
+            RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Generator", "Snapshots"),
+            RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Snapshots"),
+            RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cuda", "Snapshots")
         };
 
         var snapshotFiles = snapshotDirs
@@ -340,7 +340,7 @@ public partial class GeneratorSnapshotTests : Kassyi.GSharp.Tests.Shared.Helpers
             generators: [generator.AsSourceGenerator()],
             additionalTexts: null,
             parseOptions: parseOptions,
-            optionsProvider: new Kassyi.GSharp.Tests.Shared.Helpers.TestAnalyzerConfigOptionsProvider(DialectName));
+            optionsProvider: new Kassyi.Curius.Tests.Shared.Helpers.TestAnalyzerConfigOptionsProvider(DialectName));
 
         driver.RunGeneratorsAndUpdateCompilation(compilation, out var outputCompilation, out var generatorDiagnostics);
         Assert.Empty(generatorDiagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning));
@@ -354,7 +354,7 @@ public partial class GeneratorSnapshotTests : Kassyi.GSharp.Tests.Shared.Helpers
         Assert.Empty(generatedFileWarnings);
     }
 
-    [GeneratedRegex(@"^[A-Z]{3}-\d{2}(_\d{2})?_")]
+    [GeneratedRegex(@"^[A-Z]{3,4}-\d{2}(_\d{2})?_")]
     private static partial Regex PureNameRegex();
 }
 

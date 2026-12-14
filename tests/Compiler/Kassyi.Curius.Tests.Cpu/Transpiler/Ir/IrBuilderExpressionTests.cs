@@ -1,9 +1,9 @@
 #nullable enable
-using Kassyi.GSharp.Compiler.Ir;
-using Kassyi.GSharp.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Expressions;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace Kassyi.GSharp.Tests.Shared.Transpiler.Ir;
+namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 
 /// <summary>
 /// Verifies the node the IR builder makes for each kind of expression (#1561), and the expressions it keeps as opaque
@@ -60,7 +60,7 @@ public class IrBuilderExpressionTests
     {
         var statement = IrTestCases.Statement(IrTestCases.BuildCase("Compound"));
         var compound = Assert.IsType<IrCompoundAssignment>(
-            Assert.IsType<Kassyi.GSharp.Compiler.Ir.Statements.IrExpressionStatement>(statement).Expression);
+            Assert.IsType<Kassyi.Curius.Compiler.Ir.Statements.IrExpressionStatement>(statement).Expression);
 
         Assert.Equal("(ref b += 1)", IrPrinter.Print(compound));
         Assert.Equal(IrConversionKind.Numeric, compound.InConversion);

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tests.DeviceLibrary;
+namespace Kassyi.Curius.Tests.DeviceLibrary;
 
 /// <summary>
 /// A converted struct (it holds an array) with internal fields: a launcher generated in another assembly cannot name

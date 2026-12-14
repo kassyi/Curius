@@ -1,10 +1,10 @@
 #nullable enable
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers.PendingBugs;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.PendingBugs;
 
-// #490: Direct Gpu.SyncThreads() inside Gpu.GridStrideLoop lambda reports GSH0037 (DivergentBarrierProhibited).
+// #490: Direct Gpu.SyncThreads() inside Gpu.GridStrideLoop lambda reports CURI0037 (DivergentBarrierProhibited).
 [SkipSnapshotConsistency("Pending bug verification")]
 public static partial class GridStrideLoopBarrierKernels
 {

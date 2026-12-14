@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // A generic struct with a constructor, which the library uses as Box<int> only; an iterator; a function that depends on
 // parallel execution

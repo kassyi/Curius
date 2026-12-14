@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Compiler.NativeApi;
+namespace Kassyi.Curius.Compiler.NativeApi;
 
 /// <summary>
 /// Plans the launcher of a method of a YAML <c>moduleName</c> binding from the parameter types as written, read by

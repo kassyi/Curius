@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// The exception that a kernel launched on the managed path throws when two GPU threads of one block access the same
@@ -6,7 +6,7 @@ namespace Kassyi.GSharp.Core;
 /// </summary>
 /// <remarks>
 /// <para>
-/// On the GPU the result of such a pair of accesses is undefined, so G# reports it instead of choosing a result. The
+/// On the GPU the result of such a pair of accesses is undefined, so Curius reports it instead of choosing a result. The
 /// message names the memory (an argument and the element, shared memory or the device heap), the two accesses with
 /// their place in the source and the two threads, and the form that orders them. Two accesses are ordered by a block
 /// barrier (<c>Gpu.SyncThreads()</c>) or, between lanes of one warp, by a <c>Gpu.SyncWarp</c> whose mask holds both

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-namespace Kassyi.GSharp.Tests.Shared.TestCases.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers;
 
 // One kernel of each kind whose launcher would be a declaration error in the generated C#, and an unrelated direct call
 // of a kernel. The generator emits nothing for the rejected kernels, so the C# build reaches the analyzers.
@@ -64,7 +64,7 @@ public static class GeneratedCodeHost
     public static void Run(int[] o) => GeneratedCodeKernels.Valid(o);
 }
 
-// A kernel without a body has nothing to launch (GSH0003)
+// A kernel without a body has nothing to launch (CURI0003)
 public static partial class GeneratedCodeExtern
 {
     [GpuKernel]

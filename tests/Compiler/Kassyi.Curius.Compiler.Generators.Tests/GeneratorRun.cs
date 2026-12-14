@@ -1,10 +1,10 @@
 using System.Linq;
-using Kassyi.GSharp.Compiler.Generators;
+using Kassyi.Curius.Compiler.Generators;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Compiler.Generators.Tests;
+namespace Kassyi.Curius.Compiler.Generators.Tests;
 
 /// <summary>The result of one run of the generator tool's entry point.</summary>
 internal sealed record GeneratorResult(int ExitCode, string StandardError);
@@ -60,7 +60,7 @@ internal sealed class ScratchDirectory : IDisposable
 {
     public ScratchDirectory()
     {
-        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gsharp-generator-tests", Guid.NewGuid().ToString("N"));
+        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "curius-generator-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path);
     }
 

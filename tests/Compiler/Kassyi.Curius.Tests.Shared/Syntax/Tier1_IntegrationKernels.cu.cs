@@ -3,11 +3,11 @@
 using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Stdlib.GpuMath;
 
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 [InlineArray(4)]
 public struct Tier1FixedArray
@@ -172,7 +172,7 @@ public static partial class Tier1IntegrationKernels
             results[tid] = sum;
         });
 
-        // GBI-31: a barrier in the body of GridStrideLoop is GSH0037 (the CPU dialects do not split that body), so the
+        // GBI-31: a barrier in the body of GridStrideLoop is CURI0037 (the CPU dialects do not split that body), so the
         // shared memory is written and read around a barrier that every thread of the block reaches. The test launches
         // one block of count threads, so thread t handled element t in the loop.
         int t = ThreadIndex.X;
@@ -193,7 +193,7 @@ public static partial class Tier1IntegrationKernels
             int bitwise = (a << 1) | (b >> 1) ^ 0xFF;
             bitwise &= ~1;
 
-            // Complex ternary (GSH-01)
+            // Complex ternary (CURI-01)
             float finalVal = (bitwise > 0)
                 ? (dynamicSharedMem[t] > 10.0f ? 10.0f : dynamicSharedMem[t])
                 : 0.0f;

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Represents a <c>32 x 8 x 16</c> warp matrix tile (<c>M = 32, N = 8, K = 16</c>; matrix A is <c>32 x 16</c>,

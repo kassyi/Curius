@@ -1,16 +1,16 @@
 using System.Buffers.Binary;
 
-namespace Kassyi.GSharp.Runtime.Fatbin;
+namespace Kassyi.Curius.Runtime.Fatbin;
 
 /// <summary>
-/// Provides defensive parsing and inspection for NVIDIA FATBIN binaries (.fatbin, .gfatbin).
+/// Provides defensive parsing and inspection for NVIDIA FATBIN binaries (.fatbin, .cfatbin).
 /// </summary>
 public static class FatbinParser
 {
     /// <summary>
-    /// Recommended file extension for G#-signed fatbins.
+    /// Recommended file extension for Curius-signed fatbins.
     /// </summary>
-    public const string GSharpFatbinExtension = ".gfatbin";
+    public const string CuriusFatbinExtension = ".cfatbin";
 
     /// <summary>
     /// Standard NVIDIA FATBIN ELF magic number (0xBA55ED50).
@@ -37,9 +37,9 @@ public static class FatbinParser
     private const int ItemNameLengthOffset = 0x24;
 
     /// <summary>
-    /// Size of the G# appended Ed25519 digital signature in bytes.
+    /// Size of the Curius appended Ed25519 digital signature in bytes.
     /// </summary>
-    public const int GSharpSignatureSize = 64;
+    public const int CuriusSignatureSize = 64;
 
     /// <summary>
     /// Attempts to defensively parse a fatbin binary span.
@@ -99,9 +99,9 @@ public static class FatbinParser
             return false;
         }
 
-        var hasGSharpSignature = (ulong)span.Length == totalPayloadSize + GSharpSignatureSize;
+        var hasCuriusSignature = (ulong)span.Length == totalPayloadSize + CuriusSignatureSize;
         var (payloadMemory, signatureMemory) =
-            ResolveBuffers(span, memory, isMemoryBacked, (int)totalPayloadSize, hasGSharpSignature);
+            ResolveBuffers(span, memory, isMemoryBacked, (int)totalPayloadSize, hasCuriusSignature);
 
         if (!TryParseItems(span, header.HeaderSize, (int)totalPayloadSize, out var items))
         {
@@ -112,7 +112,7 @@ public static class FatbinParser
             header.Magic,
             header.Version,
             totalPayloadSize,
-            hasGSharpSignature,
+            hasCuriusSignature,
             payloadMemory,
             signatureMemory,
             items.AsReadOnly());
@@ -152,20 +152,20 @@ public static class FatbinParser
         ReadOnlyMemory<byte> memory,
         bool isMemoryBacked,
         int totalPayloadSize,
-        bool hasGSharpSignature)
+        bool hasCuriusSignature)
     {
         if (isMemoryBacked)
         {
             var payload = memory[..totalPayloadSize];
-            var signature = hasGSharpSignature
-                ? memory.Slice(totalPayloadSize, GSharpSignatureSize)
+            var signature = hasCuriusSignature
+                ? memory.Slice(totalPayloadSize, CuriusSignatureSize)
                 : ReadOnlyMemory<byte>.Empty;
             return (payload, signature);
         }
 
         var unmanagedPayload = span[..totalPayloadSize].ToArray();
-        var unmanagedSignature = hasGSharpSignature
-            ? span.Slice(totalPayloadSize, GSharpSignatureSize).ToArray()
+        var unmanagedSignature = hasCuriusSignature
+            ? span.Slice(totalPayloadSize, CuriusSignatureSize).ToArray()
             : ReadOnlyMemory<byte>.Empty;
         return (unmanagedPayload, unmanagedSignature);
     }

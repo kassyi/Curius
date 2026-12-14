@@ -1,13 +1,13 @@
 using System.Collections.Immutable;
-using Kassyi.GSharp.Compiler.Diagnostics;
-using Kassyi.GSharp.Compiler.Diagnostics.Host;
-using Kassyi.GSharp.Tests.Infrastructure;
-using Kassyi.GSharp.Tests.Shared.Helpers;
+using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics.Host;
+using Kassyi.Curius.Tests.Infrastructure;
+using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Kassyi.GSharp.Tests.Shared.Analyzers;
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 [Category(TestCategory.Compiler)]
 public class StackLinqChainAnalyzerTests : AnalyzerTestBase
@@ -104,7 +104,7 @@ public class StackLinqChainAnalyzerTests : AnalyzerTestBase
 
         var (diagnostics, _) = await AnalyzeAsync(source);
         var slq = Assert.Single(diagnostics);
-        Assert.Equal(GSharpDiagnostics.StackLinqChainTooDeep.Id, slq.Id);
+        Assert.Equal(CuriusDiagnostics.StackLinqChainTooDeep.Id, slq.Id);
     }
 
     [Theory]
@@ -128,7 +128,7 @@ public class StackLinqChainAnalyzerTests : AnalyzerTestBase
 
         var (diagnostics, root) = await AnalyzeAsync(BuildTestClassSource(expr));
         var slq = Assert.Single(diagnostics);
-        Assert.Equal(GSharpDiagnostics.StackLinqChainTooDeep.Id, slq.Id);
+        Assert.Equal(CuriusDiagnostics.StackLinqChainTooDeep.Id, slq.Id);
 
         var outermostInvocation = root.DescendantNodes().OfType<InvocationExpressionSyntax>().First();
         Assert.Equal(outermostInvocation.GetLocation().GetLineSpan().Span, slq.Location.GetLineSpan().Span);
@@ -156,12 +156,12 @@ public class StackLinqChainAnalyzerTests : AnalyzerTestBase
             .GetDiagnosticsAsync();
 
         var slq0001 = diagnostics
-            .Where(d => d.Id == GSharpDiagnostics.StackLinqChainTooDeep.Id)
+            .Where(d => d.Id == CuriusDiagnostics.StackLinqChainTooDeep.Id)
             .OrderBy(d => d.Location.SourceSpan.Start)
             .ToArray();
 
         Assert.Equal(2, slq0001.Length);
-        Assert.All(slq0001, d => Assert.Equal(GSharpDiagnostics.StackLinqChainTooDeep.Id, d.Id));
+        Assert.All(slq0001, d => Assert.Equal(CuriusDiagnostics.StackLinqChainTooDeep.Id, d.Id));
         Assert.Equal(sumInvocations[0].GetLocation().GetLineSpan().Span, slq0001[0].Location.GetLineSpan().Span);
         Assert.Equal(sumInvocations[1].GetLocation().GetLineSpan().Span, slq0001[1].Location.GetLineSpan().Span);
     }
@@ -191,7 +191,7 @@ public class StackLinqChainAnalyzerTests : AnalyzerTestBase
         var compilationWithAnalyzers = compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer));
         var allDiagnostics = await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync();
         var slq0001 = allDiagnostics
-            .Where(d => d.Id == GSharpDiagnostics.StackLinqChainTooDeep.Id)
+            .Where(d => d.Id == CuriusDiagnostics.StackLinqChainTooDeep.Id)
             .OrderBy(d => d.Location.SourceSpan.Start)
             .ToImmutableArray();
         return (slq0001, root);
