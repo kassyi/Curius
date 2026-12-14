@@ -198,11 +198,22 @@ export async function checkQueuedRunMemoryMb(
 /** Moved from plugin-checks.ts: real repo baseline config check. */
 export async function checkRepoBaselineConfig(assert: AssertModule): Promise<void> {
   // A saved config that still names the plugin under its former id is refused, not loaded without the plugin
-  const formerPlugin = "./scripts/human/job-queue-henicos"; // curius-rename: keep
-  assert.throws(
-    () => validateConfig({ version: 1, entry: "scripts/human/job-queue.js", plugins: [{ name: formerPlugin }] }),
-    /renamed to \.\/scripts\/human\/job-queue-curius/,
-  );
+  // The folder resolver accepts a trailing slash, backslashes and `.` segments, so those spellings are refused too
+  for (const formerPlugin of [
+    "./scripts/human/job-queue-henicos", // curius-rename: keep
+    "./scripts/human/job-queue-henicos/", // curius-rename: keep
+    ".\\scripts\\human\\job-queue-henicos", // curius-rename: keep
+    "./scripts/./human/job-queue-henicos", // curius-rename: keep
+  ]) {
+    assert.throws(
+      () => validateConfig({ version: 1, entry: "scripts/human/job-queue.js", plugins: [{ name: formerPlugin }] }),
+      /renamed to \.\/scripts\/human\/job-queue-curius/,
+      formerPlugin,
+    );
+  }
+  for (const currentPlugin of ["./scripts/human/job-queue-curius", "./scripts/human/job-queue-curius/"]) {
+    validateConfig({ version: 1, entry: "scripts/human/job-queue.js", plugins: [{ name: currentPlugin }] });
+  }
   await withConfigEnv(undefined, () => {
     const repoConfig = loadConfig({ mode: "status", fromDirectory: path.dirname(EntryScript), warn: () => {} });
     assert.deepStrictEqual(repoConfig.config.plugins, [
