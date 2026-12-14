@@ -36,10 +36,6 @@ permissions:
   pull-requests: read
   issues: write
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
-  cancel-in-progress: true
-
 jobs:
   review:
     name: G# first-pass review
@@ -54,6 +50,9 @@ jobs:
           github.event.comment.author_association == 'COLLABORATOR') &&
         contains(github.event.comment.body, '/gemini-review')) ||
       github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -81,6 +80,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [ ! -f scripts/human/pr-review.js ]; then
+            echo "scripts/human/pr-review.js is not on the default branch yet; skipping."
+            exit 0
+          fi
           args=(--pr "$PR_NUMBER" --repo "$GITHUB_REPOSITORY")
           if [ "${DRY_RUN:-false}" = "true" ]; then args+=(--dry-run); fi
           node scripts/human/pr-review.js "${args[@]}"

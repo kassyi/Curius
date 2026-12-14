@@ -89,6 +89,7 @@ function errorOf(response) {
 
 /**
  * Why a Gemini API key cannot be used for the review, or '' when the response is not a key/credit failure.
+ * Transient 429 rate-limit / per-minute quota errors are intentionally NOT classified as 'no-credit' so callers retry them.
  */
 function keyFailureOf(response) {
   const { status, message } = errorOf(response);
@@ -101,7 +102,7 @@ function keyFailureOf(response) {
   if ((response.status === 400 || response.status === 403) && /api[_ ]key|not valid|unauthenticated/i.test(message)) {
     return 'unauthorized';
   }
-  if ((response.status === 403 || response.status === 429) && /billing|credit|quota|budget|paid tier/i.test(message)) {
+  if (response.status === 403 && /billing|credit|budget|paid tier/i.test(message)) {
     return 'no-credit';
   }
   if (response.status === 403 && status === 'PERMISSION_DENIED') {
@@ -222,20 +223,40 @@ async function waitForBatch(fetchFn, key, id, { pollMs, deadline, sleep, now, ti
   }
 }
 
-/** Extracts the non-thought text parts of a GenerateContentResponse. */
-function extractResponseText(response) {
+/**
+ * Extracts and validates the non-thought text of a GenerateContentResponse.
+ * Rejects incomplete finish reasons (anything other than STOP) and empty/whitespace-only output.
+ * @returns {{text: string} | {error: string}}
+ */
+function extractCandidateResult(response) {
   const candidates = response && Array.isArray(response.candidates) ? response.candidates : [];
   if (candidates.length === 0) {
-    return null;
+    return { error: 'empty' };
   }
-  const parts = candidates[0]?.content?.parts;
+  const candidate = candidates[0];
+  const finishReason = candidate && candidate.finishReason ? String(candidate.finishReason) : '';
+  if (finishReason && finishReason !== 'STOP') {
+    return { error: `incomplete:${finishReason}` };
+  }
+  const parts = candidate?.content?.parts;
   if (!Array.isArray(parts)) {
-    return null;
+    return { error: finishReason || 'empty' };
   }
-  return parts
+  const text = parts
     .filter((part) => !part.thought && typeof part.text === 'string')
     .map((part) => part.text)
-    .join('\n');
+    .join('\n')
+    .trim();
+  if (text.length === 0) {
+    return { error: 'empty' };
+  }
+  return { text };
+}
+
+/** Extracts the non-thought text parts of a GenerateContentResponse, or null when empty/incomplete. */
+function extractResponseText(response) {
+  const outcome = extractCandidateResult(response);
+  return 'text' in outcome ? outcome.text : null;
 }
 
 /**
@@ -265,13 +286,7 @@ async function fetchResults(fetchFn, key, id, clock, completedBatch) {
       results.set(customId, { error: String(entry.error.status || entry.error.message || 'error') });
       continue;
     }
-    const text = extractResponseText(entry.response);
-    if (text !== null) {
-      results.set(customId, { text });
-    } else {
-      const reason = entry.response?.candidates?.[0]?.finishReason ?? 'empty';
-      results.set(customId, { error: String(reason) });
-    }
+    results.set(customId, extractCandidateResult(entry.response));
   }
   return results;
 }
@@ -289,5 +304,6 @@ module.exports = {
   createBatch,
   waitForBatch,
   fetchResults,
+  extractCandidateResult,
   extractResponseText,
 };

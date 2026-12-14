@@ -57,7 +57,7 @@ jobs:
               --jq '[.[] | select(.name == "agent-reviewed" or .name == "human-reviewed")] | length' \
               | awk '{ s += $1 } END { print s + 0 }')
             comments=$(gh api --paginate "repos/$REPO/issues/$pr/comments" \
-              --jq "[.[] | select($people)] | length" \
+              --jq "[.[] | select($people and ((.body // \"\") | test(\"^\\\\s*/gemini-review\\\\s*$\") | not))] | length" \
               | awk '{ s += $1 } END { print s + 0 }')
             reviews=$(gh api --paginate "repos/$REPO/pulls/$pr/reviews" \
               --jq "[.[] | select($people and .state != \"PENDING\" and .state != \"DISMISSED\")] | length" \

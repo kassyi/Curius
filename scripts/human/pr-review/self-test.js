@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { isSkippedPath, packDiff } = require('./diff');
-const { runPrReview, CommentMarker, SkipNoCredit } = require('./flow');
+const { runPrReview, CommentMarker, SkipNoCredit, selectOwnedStickyCommentId } = require('./flow');
 const { BaseUrl } = require('./api');
 
 const KeyOne = 'AIzaSyFakePrKeyOne0123456789abcdefgh-p1Q2';
@@ -157,12 +157,55 @@ test('updates existing sticky comment instead of posting a duplicate', async () 
   assert.equal(h.updated[0].commentId, 777);
 });
 
-test('workflow checks out default branch and never runs untrusted fork PR code with secrets', () => {
+test('workflow checks out default branch, scopes concurrency to review job, and never runs fork PR code with secrets', () => {
   const root = path.resolve(__dirname, '..', '..', '..');
   const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'gsharp-pr-review.yml'), 'utf8');
   assert.ok(workflow.includes('head.repo.full_name == github.repository'), 'pull_request must skip forks');
   assert.ok(workflow.includes('/gemini-review'), 'issue_comment trigger must require /gemini-review');
   assert.ok(workflow.includes('scripts/human/pr-review.js'), 'workflow must invoke pr-review.js');
+  assert.ok(!/^concurrency:/m.test(workflow), 'concurrency must be job-scoped so skipped runs do not cancel active reviews');
+  assert.ok(/^    concurrency:/m.test(workflow), 'review job must own concurrency');
+});
+
+test('selectOwnedStickyCommentId ignores spoofed human comments and selects only bot-owned sticky comment', () => {
+  const comments = [
+    { id: 101, user: { login: 'someone' }, body: `${CommentMarker}\nspoofed` },
+    { id: 102, user: { login: 'github-actions[bot]' }, body: `quoted ${CommentMarker}` },
+    { id: 103, user: { login: 'github-actions[bot]' }, body: `${CommentMarker}\nreal review` },
+  ];
+  assert.equal(selectOwnedStickyCommentId(comments, CommentMarker, 'github-actions[bot]'), 103);
+  assert.equal(selectOwnedStickyCommentId(comments.slice(0, 2), CommentMarker, 'github-actions[bot]'), null);
+});
+
+test('missing text patch is reported as omitted rather than skipped', () => {
+  const packed = packDiff([
+    { filename: 'src/Compiler/Huge.cs', status: 'modified', additions: 5000, deletions: 0 },
+    { filename: 'tests/A.verified.cs', status: 'modified', additions: 10, deletions: 0, patch: '+x' },
+  ]);
+  assert.deepEqual(packed.omitted, ['src/Compiler/Huge.cs']);
+  assert.deepEqual(packed.skipped, ['tests/A.verified.cs']);
+});
+
+test('empty or MAX_TOKENS Gemini response fails without overwriting existing comment', async () => {
+  const emptyFetch = async () => ({
+    status: 200,
+    text: async () => JSON.stringify({
+      candidates: [{ finishReason: 'STOP', content: { parts: [{ text: '   ' }] } }],
+    }),
+  });
+  const h1 = makeDeps({ fetchFn: emptyFetch, files: [{ filename: 'src/Compiler/A.cs', patch: '+int x;' }], existingCommentId: 55 });
+  assert.equal(await runPrReview({ prNumber: 99, dryRun: false, env: { GEMINI_API_KEY: KeyOne } }, h1.deps), 1);
+  assert.equal(h1.updated.length, 0);
+
+  const truncatedFetch = async () => ({
+    status: 200,
+    text: async () => JSON.stringify({
+      candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: '- **[Parity]** partial' }] } }],
+    }),
+  });
+  const h2 = makeDeps({ fetchFn: truncatedFetch, files: [{ filename: 'src/Compiler/A.cs', patch: '+int x;' }], existingCommentId: 55 });
+  assert.equal(await runPrReview({ prNumber: 99, dryRun: false, env: { GEMINI_API_KEY: KeyOne } }, h2.deps), 1);
+  assert.equal(h2.updated.length, 0);
 });
 
 async function runSelfTest() {

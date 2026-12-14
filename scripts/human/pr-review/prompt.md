@@ -28,3 +28,4 @@ Other general-purpose review bots (CodeRabbit / Qodo) already review style, nami
 - If there are no concrete G#-specific issues in the diff, output **only**:
   `No G#-specific issues found.`
 - Keep the total response concise (under 150 lines). Do not summarize what the PR does.
+- Do not include external URLs, Markdown links, or images in the output.

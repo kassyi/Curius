@@ -41,8 +41,10 @@ function formatComment({ pr, model, thinkingLevel, packed, reviewText, usage }) 
   if (packed.skipped.length > 0) {
     metaParts.push(`skipped ${packed.skipped.length} (snapshots/binaries)`);
   }
-  if (packed.omitted.length > 0) {
-    metaParts.push(`omitted ${packed.omitted.length} for size limit`);
+  const missingFromApi = Math.max(0, (pr.changedFiles ?? 0) - (packed.included.length + packed.skipped.length + packed.omitted.length));
+  const totalOmitted = packed.omitted.length + missingFromApi;
+  if (totalOmitted > 0) {
+    metaParts.push(`omitted ${totalOmitted} (size/API limit)`);
   }
   if (usage && typeof usage.promptTokenCount === 'number') {
     const outTokens = (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0);
@@ -91,7 +93,7 @@ async function runPrReview(options, deps) {
     }
 
     const pr = deps.getPullRequest(options.prNumber);
-    const files = deps.getPullRequestFiles(options.prNumber);
+    const files = deps.getPullRequestFiles(pr);
     const packed = packDiff(files, options.limitChars ?? DefaultInputLimitChars);
 
     note(`PR #${pr.number} (${pr.title}) @ ${String(pr.headSha ?? '').slice(0, 8)}`);
@@ -138,11 +140,26 @@ async function runPrReview(options, deps) {
   }
 }
 
+/** Selects the sticky comment ID only when it starts with `marker` and belongs to `expectedLogin`. */
+function selectOwnedStickyCommentId(comments, marker, expectedLogin) {
+  if (!expectedLogin) {
+    return null;
+  }
+  const found = comments.find((c) => (
+    typeof c.body === 'string' &&
+    c.body.trimStart().startsWith(marker) &&
+    c.user &&
+    c.user.login === expectedLogin
+  ));
+  return found ? found.id : null;
+}
+
 module.exports = {
   CommentMarker,
   CommentLimit,
   SkipNoCredit,
   buildUserContent,
   formatComment,
+  selectOwnedStickyCommentId,
   runPrReview,
 };

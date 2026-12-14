@@ -630,13 +630,14 @@ function fakeGeminiApi({
   const reply = (status, body) => ({ status, text: async () => (typeof body === 'string' ? body : JSON.stringify(body)) });
   const fetchFn = async (url, init) => {
     clock.t += RequestMs;
-    if (url.startsWith('https://api.anthropic.com')) {
+    const parsedUrl = new URL(url);
+    if (parsedUrl.origin === 'https://api.anthropic.com') {
       const key = init.headers['x-api-key'];
-      calls.push({ route: `${init.method} ${url.replace('https://api.anthropic.com', '')}`, key });
+      calls.push({ route: `${init.method} ${parsedUrl.pathname}`, key });
       return reply(400, { type: 'error', error: { type: 'invalid_request_error', message: `Your credit balance is too low (${key})` } });
     }
     const key = init.headers['x-goog-api-key'];
-    const route = `${init.method} ${url.replace(geminiApi.BaseUrl, '')}`;
+    const route = `${init.method} ${parsedUrl.pathname}`;
     calls.push({ route, key });
     if (route === `POST /v1beta/models/${expectedModel}:batchGenerateContent`) {
       const body = JSON.parse(init.body);
@@ -750,6 +751,20 @@ test('invalid GEMINI_THINKING_LEVEL or DUPLICATE_REVIEW_PROVIDER fails closed wi
   assert.equal(await badThinking.run(), 1);
   const badProvider = harness({ env: { GEMINI_API_KEY: GeminiKeyOne, DUPLICATE_REVIEW_PROVIDER: 'vertex' }, api, merges: Merges });
   assert.equal(await badProvider.run(), 1);
+});
+
+test('Gemini transient 429 quota errors are not classified as no-credit, and empty/MAX_TOKENS answers are rejected', () => {
+  assert.equal(geminiApi.keyFailureOf({ status: 429, json: { error: { status: 'RESOURCE_EXHAUSTED', message: 'Quota exceeded for metric' } }, text: '' }), '');
+  assert.equal(geminiApi.keyFailureOf({ status: 403, json: { error: { status: 'PERMISSION_DENIED', message: 'Billing account has no credit' } }, text: '' }), 'no-credit');
+  assert.deepEqual(geminiApi.extractCandidateResult({
+    candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: 'a.cs:1 A | du' }] } }],
+  }), { error: 'incomplete:MAX_TOKENS' });
+  assert.deepEqual(geminiApi.extractCandidateResult({
+    candidates: [{ finishReason: 'STOP', content: { parts: [{ thought: true, text: 'only thought' }, { text: '   ' }] } }],
+  }), { error: 'empty' });
+  assert.deepEqual(geminiApi.extractCandidateResult({
+    candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'ok' }] } }],
+  }), { text: 'ok' });
 });
 
 /** Runs every test; returns the number that failed. */

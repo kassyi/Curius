@@ -36,6 +36,7 @@ function priorityOf(filePath) {
  */
 function packDiff(files, limitChars = DefaultInputLimitChars) {
   const skipped = [];
+  const omitted = [];
   const candidates = [];
   for (const file of files) {
     if (isSkippedPath(file.filename)) {
@@ -43,7 +44,8 @@ function packDiff(files, limitChars = DefaultInputLimitChars) {
       continue;
     }
     if (!file.patch) {
-      skipped.push(file.filename);
+      // Text file whose patch GitHub omitted (e.g. oversized diff) must be disclosed as omitted, not skipped
+      omitted.push(file.filename);
       continue;
     }
     candidates.push(file);
@@ -57,7 +59,6 @@ function packDiff(files, limitChars = DefaultInputLimitChars) {
 
   const sections = [];
   const included = [];
-  const omitted = [];
   let used = 0;
 
   for (const file of ordered) {

@@ -23,7 +23,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { runPrReview } = require('./pr-review/flow');
+const { runPrReview, selectOwnedStickyCommentId } = require('./pr-review/flow');
 const { DefaultInputLimitChars } = require('./pr-review/diff');
 
 const root = path.resolve(__dirname, '..', '..');
@@ -53,6 +53,12 @@ function gh(args, input) {
   return result.stdout;
 }
 
+function resolveAuthorLogin() {
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    return 'github-actions[bot]';
+  }
+  return gh(['api', 'user', '--jq', '.login']).trim();
+}
 function resolveRepo(explicit) {
   if (explicit) {
     return explicit;
@@ -100,19 +106,20 @@ function main(argv) {
         number: data.number,
         title: data.title ?? '',
         body: data.body ?? '',
+        baseSha: data.base?.sha ?? '',
         headSha: data.head?.sha ?? '',
+        changedFiles: Number(data.changed_files ?? 0),
       };
     },
-    getPullRequestFiles: (prNumber) => {
-      const raw = gh(['api', '--paginate', '--slurp', `repos/${repo}/pulls/${prNumber}/files?per_page=100`]);
-      const pages = JSON.parse(raw);
-      return pages.flat();
+    getPullRequestFiles: (pr) => {
+      // Pin the diff to the exact baseSha...headSha snapshot that the comment cites.
+      const compare = JSON.parse(gh(['api', `repos/${repo}/compare/${pr.baseSha}...${pr.headSha}`]));
+      return Array.isArray(compare.files) ? compare.files : [];
     },
     findExistingCommentId: (prNumber, marker) => {
       const raw = gh(['api', '--paginate', '--slurp', `repos/${repo}/issues/${prNumber}/comments?per_page=100`]);
       const comments = JSON.parse(raw).flat();
-      const found = comments.find((c) => typeof c.body === 'string' && c.body.includes(marker));
-      return found ? found.id : null;
+      return selectOwnedStickyCommentId(comments, marker, resolveAuthorLogin());
     },
     createComment: (prNumber, body) => {
       const tmpFile = path.join(os.tmpdir(), `gsharp-pr-review-${prNumber}-${process.pid}.json`);

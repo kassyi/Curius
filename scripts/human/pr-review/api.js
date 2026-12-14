@@ -99,12 +99,11 @@ async function generateReview(fetchFn, keys, systemPrompt, userContent, label, l
     const name = label(index);
     const response = await sendWithRetry(fetchFn, keys[index], model, body, { sleep });
     if (response.status >= 200 && response.status < 300 && response.json) {
-      const text = geminiBatch.extractResponseText(response.json);
-      if (text === null) {
-        const reason = response.json.candidates?.[0]?.finishReason ?? 'empty';
-        throw new ApiError(`${name}: Gemini returned no text (finishReason: ${reason})`);
+      const outcome = geminiBatch.extractCandidateResult(response.json);
+      if ('error' in outcome) {
+        throw new ApiError(`${name}: Gemini returned unusable output (${outcome.error})`);
       }
-      return { index, text: text.trim(), usage: response.json.usageMetadata ?? null };
+      return { index, text: outcome.text, usage: response.json.usageMetadata ?? null };
     }
     const failure = geminiBatch.keyFailureOf(response);
     if (failure) {
