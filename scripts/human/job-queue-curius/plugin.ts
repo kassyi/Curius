@@ -278,7 +278,17 @@ const CuriusLocalOnlyEnv = [
 
 // MSBuild reads every environment variable as a property (case-insensitively), and the runtime, VSTest and NuGet
 // read their own families, so a caller variable of these families changes what a remote run would build or test.
-const CuriusLocalOnlyEnvPrefixes = ["Curius", "DOTNET_", "COMPlus_", "VSTEST_", "MSBUILD", "NUGET_"] as const;
+// The former project name stays a local-only prefix: a variable still set under the old name (a private signing key in
+// a saved command, an offload opt-out in a shell profile) keeps the job on this machine instead of reaching a worker.
+const CuriusLocalOnlyEnvPrefixes = [
+  "Curius",
+  "GSharp", // curius-rename: keep
+  "DOTNET_",
+  "COMPlus_",
+  "VSTEST_",
+  "MSBUILD",
+  "NUGET_",
+] as const;
 
 // Set on every run of a machine (MSBUILDDISABLENODEREUSE=1 avoids file locks on Windows; DOTNET_ROOT and
 // DOTNET_INSTALL_DIR are set by actions/setup-dotnet and SDK installs, DOTNET_MULTILEVEL_LOOKUP by the GitHub runner
