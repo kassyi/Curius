@@ -113,7 +113,7 @@ public static partial class AotContexts
 public const string FloatAtomicAddMatrixKernel_Source = @"// FloatAtomicAddMatrixKernel reaches 2 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel {
 static constexpr int Slots = 2;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x44e1656ffcc274e6ull ? 0 : Key == 0x44e1666ffcc27699ull ? 1 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x4c3a17a43bd038a8ull ? 0 : Key == 0x4c3a18a43bd03a5bull ? 1 : -1;
 unsigned int cursor;
 unsigned int offset[2];
 unsigned int size[2];
@@ -127,8 +127,8 @@ int __curius_id_3_tid = (int)threadIdx.x;
 int __curius_id_4_row = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_id_3_tid);
 __shared__ float __curius_id_5_staticStored[64];
 __shared__ float __curius_id_6_staticReduction[64];
-float* __curius_id_7_dynamicStored = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel::Slot<0x44e1656ffcc274e6ull>>(__curius_dsmem, (unsigned long long)(long long)((int)blockDim.x) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
-float* __curius_id_8_dynamicReduction = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel::Slot<0x44e1666ffcc27699ull>>(__curius_dsmem, (unsigned long long)(long long)((int)blockDim.x) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
+float* __curius_id_7_dynamicStored = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel::Slot<0x4c3a17a43bd038a8ull>>(__curius_dsmem, (unsigned long long)(long long)((int)blockDim.x) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
+float* __curius_id_8_dynamicReduction = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__FloatAtomicAddMatrixKernels__FloatAtomicAddMatrixKernel::Slot<0x4c3a18a43bd03a5bull>>(__curius_dsmem, (unsigned long long)(long long)((int)blockDim.x) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
 if(__curius_id_4_row>=__curius_array_ref(__curius_id_0_left, 461478231u).length)
 {
 return;

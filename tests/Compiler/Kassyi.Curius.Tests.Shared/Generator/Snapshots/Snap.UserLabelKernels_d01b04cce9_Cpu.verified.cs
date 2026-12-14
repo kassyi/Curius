@@ -3780,7 +3780,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_buffer={ (int*)__curius_allocate_smem_static(0xd641be77be88b067ull, (4) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_buffer={ (int*)__curius_allocate_smem_static(0xc0386c2b813304d5ull, (4) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_2_buffer[__curius_ctx->__curius_id_1_tid]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
 __curius_id_3_sync:;
 __curius_yielded_for_block_barrier=true;
@@ -3898,7 +3898,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__UserLabelKernels__LabeledBarrierKernel(int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__UserLabelKernels__LabeledBarrierKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> buffer = new global::Kassyi.Curius.Core.SharedMemory<int>(4, 0xd641be77be88b067UL);
+global::Kassyi.Curius.Core.SharedMemory<int> buffer = new global::Kassyi.Curius.Core.SharedMemory<int>(4, 0xc0386c2b813304d5UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.output = __curius_in_output;
 }

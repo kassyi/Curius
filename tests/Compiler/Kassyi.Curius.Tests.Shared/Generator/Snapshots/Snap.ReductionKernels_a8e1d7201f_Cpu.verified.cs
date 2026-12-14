@@ -121,7 +121,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_3_sdata={ (float*)__curius_allocate_smem_static(0x80cb9df64cf94963ull, (8) * sizeof(float), alignof(float)) };
+__curius_ctx->__curius_id_3_sdata={ (float*)__curius_allocate_smem_static(0x770e984564408857ull, (8) * sizeof(float), alignof(float)) };
 __curius_ctx->__curius_id_4_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_5_i=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x*2),__curius_ctx->__curius_id_4_tid);
 __curius_ctx->__curius_id_6_sum=0.0f;
@@ -370,7 +370,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel(global::Kassyi.Curius.Core.Float4[] __curius_in_input, float[] __curius_in_output, int __curius_in_n, __curius_context_Kassyi__Curius__Benchmarks__ComputeBenchmarks__ReductionKernels__ReductionKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<float> sdata = new(8, 0x80cb9df64cf94963UL);
+global::Kassyi.Curius.Core.SharedMemory<float> sdata = new(8, 0x770e984564408857UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.input = __curius_in_input;
 __curius_ctx.output = __curius_in_output;

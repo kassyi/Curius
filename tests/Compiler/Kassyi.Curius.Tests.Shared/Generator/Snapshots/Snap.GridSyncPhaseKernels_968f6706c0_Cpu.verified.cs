@@ -186,8 +186,8 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_3_staticCopy={ (int*)__curius_allocate_smem_static(0xa87fc7c9cb75d112ull, (32) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_4_dynamicCopy={ (int*)__curius_allocate_smem_dynamic(0xa87fc8c9cb75d2c5ull, (long long)(__curius_ctx->__curius_id_2_n), sizeof(int), alignof(int), ""GridSyncPhaseKernels.cs(20,27)"") };
+__curius_ctx->__curius_id_3_staticCopy={ (int*)__curius_allocate_smem_static(0xdba9222925f64d08ull, (32) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_4_dynamicCopy={ (int*)__curius_allocate_smem_dynamic(0xdba9232925f64ebbull, (long long)(__curius_ctx->__curius_id_2_n), sizeof(int), alignof(int), ""GridSyncPhaseKernels.cs(20,27)"") };
 __curius_ctx->__curius_id_5_tid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
 __curius_ctx->__curius_id_6_local=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_staticCopy[__curius_ctx->__curius_id_6_local]=__curius_add_i32(__curius_mul_i32(1000,(int)blockIdx.x),__curius_ctx->__curius_id_6_local);
@@ -358,8 +358,8 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__GridSyncPhaseKernels__SharedMemoryAcrossGridSyncKernel(int[] __curius_in_buffer, int[] __curius_in_output, int __curius_in_n, __curius_context_Kassyi__Curius__Tests__Shared__Core__GridSyncPhaseKernels__SharedMemoryAcrossGridSyncKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> staticCopy = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0xa87fc7c9cb75d112UL);
-global::Kassyi.Curius.Core.SharedMemory<int> dynamicCopy = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0xa87fc8c9cb75d2c5UL);
+global::Kassyi.Curius.Core.SharedMemory<int> staticCopy = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0xdba9222925f64d08UL);
+global::Kassyi.Curius.Core.SharedMemory<int> dynamicCopy = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0xdba9232925f64ebbUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.buffer = __curius_in_buffer;
 __curius_ctx.output = __curius_in_output;
@@ -370,7 +370,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-dynamicCopy = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.n, 0xa87fc8c9cb75d2c5UL, "GridSyncPhaseKernels.cs(20,27)");
+dynamicCopy = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.n, 0xdba9232925f64ebbUL, "GridSyncPhaseKernels.cs(20,27)");
 __curius_ctx.tid = global::Kassyi.Curius.Core.BlockIndex.X * global::Kassyi.Curius.Core.BlockDimension.X + global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.local = global::Kassyi.Curius.Core.ThreadIndex.X;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref staticCopy[__curius_ctx.local], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__GridSyncPhaseKernels__SharedMemoryAcrossGridSyncKernel) = 1000 * global::Kassyi.Curius.Core.BlockIndex.X + __curius_ctx.local;

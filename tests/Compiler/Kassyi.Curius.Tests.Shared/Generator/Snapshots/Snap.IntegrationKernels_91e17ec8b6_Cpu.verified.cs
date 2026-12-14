@@ -530,7 +530,7 @@ __curius_array_at(__curius_ctx->__curius_id_7_results, __curius_id_9_tid, 114240
 }
 }
 __curius_ctx->__curius_id_32_t=(int)threadIdx.x;
-__curius_ctx->__curius_id_33_dynamicSharedMem={ (float*)__curius_allocate_smem_dynamic(0x132f3873a3a7dea1ull, (long long)(__curius_ctx->__curius_id_3_dynamicSharedSize), sizeof(float), alignof(float), ""Tier1_IntegrationKernels.cs(181,48)"") };
+__curius_ctx->__curius_id_33_dynamicSharedMem={ (float*)__curius_allocate_smem_dynamic(0x4e638e5c4e4994efull, (long long)(__curius_ctx->__curius_id_3_dynamicSharedSize), sizeof(float), alignof(float), ""Tier1_IntegrationKernels.cs(181,48)"") };
 if(__curius_ctx->__curius_id_32_t<__curius_ctx->__curius_id_2_count)
 {
 __curius_ctx->__curius_id_33_dynamicSharedMem[__curius_ctx->__curius_id_32_t]=__curius_array_at(__curius_ctx->__curius_id_7_results, __curius_ctx->__curius_id_32_t, 256409802u);
@@ -706,7 +706,7 @@ return next;
 #pragma warning disable CS8500 // The context is pinned by the launcher for the whole launch; a frame is a field of a pinned context
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationKernels__AllInOneKernel(global::Kassyi.Curius.Tests.Shared.Syntax.Tier1IntegrationInputs __curius_in_inputs, global::Kassyi.Curius.Tests.Shared.Syntax.Tier1IntegrationOutputs __curius_in_outputs, int __curius_in_count, int __curius_in_dynamicSharedSize, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationKernels__AllInOneKernel* __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<float> dynamicSharedMem = global::Kassyi.Curius.Core.SharedMemory<float>.FindDynamic(0x132f3873a3a7dea1UL);
+global::Kassyi.Curius.Core.SharedMemory<float> dynamicSharedMem = global::Kassyi.Curius.Core.SharedMemory<float>.FindDynamic(0x4e638e5c4e4994efUL);
 if (__curius_ctx->__curius_state == 0) {
 __curius_ctx->inputs = __curius_in_inputs;
 __curius_ctx->outputs = __curius_in_outputs;
@@ -819,7 +819,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curiu
 }
 
 __curius_ctx->t = global::Kassyi.Curius.Core.ThreadIndex.X;
-dynamicSharedMem = new global::Kassyi.Curius.Core.SharedMemory<float>(__curius_ctx->dynamicSharedSize, 0x132f3873a3a7dea1UL, "Tier1_IntegrationKernels.cs(181,48)");
+dynamicSharedMem = new global::Kassyi.Curius.Core.SharedMemory<float>(__curius_ctx->dynamicSharedSize, 0x4e638e5c4e4994efUL, "Tier1_IntegrationKernels.cs(181,48)");
 if (__curius_ctx->t < __curius_ctx->count)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dynamicSharedMem[__curius_ctx->t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationKernels__AllInOneKernel + 4) = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx->results[__curius_ctx->t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationKernels__AllInOneKernel + 5);

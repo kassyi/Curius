@@ -90,27 +90,27 @@ template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tes
 template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NoParameterHelper(TDsmem* __curius_dsmem);
 
 template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper(int __curius_id_0_n, int __curius_id_1_val, TDsmem* __curius_dsmem){
-int* __curius_id_2_inner = (int*)__curius_dsmem_place<TDsmem::template Slot<0x84b31862e77be173ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_2_inner = (int*)__curius_dsmem_place<TDsmem::template Slot<0xdc9522379bc2bcb1ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_2_inner[(int)threadIdx.x]=__curius_mul_i32(__curius_id_1_val,2);
 __syncthreads();
 return __curius_id_2_inner[(int)threadIdx.x];
 }
 
 template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper(int __curius_id_0_n, int __curius_id_1_val, TDsmem* __curius_dsmem){
-int* __curius_id_2_inner = (int*)__curius_dsmem_place<TDsmem::template Slot<0x5e40b7025ff4f720ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_2_inner = (int*)__curius_dsmem_place<TDsmem::template Slot<0x0e1c427da58a9e0aull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_2_inner[(int)threadIdx.x]=__curius_mul_i32(__curius_id_1_val,2);
 __syncthreads();
 return __curius_id_2_inner[(int)threadIdx.x];
 }
 
 template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainHelper(int __curius_id_0_n, int __curius_id_1_val, TDsmem* __curius_dsmem){
-int* __curius_id_2_inner = (int*)__curius_dsmem_place<TDsmem::template Slot<0x622419c8fd194e8dull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_2_inner = (int*)__curius_dsmem_place<TDsmem::template Slot<0xecc54f9eeb7187b7ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_2_inner[(int)threadIdx.x]=__curius_mul_i32(__curius_id_1_val,2);
 return __curius_id_2_inner[(int)threadIdx.x];
 }
 
 template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper(int __curius_id_0_n, int __curius_id_1_val, bool __curius_id_2_write, TDsmem* __curius_dsmem){
-int* __curius_id_3_s = (int*)__curius_dsmem_place<TDsmem::template Slot<0x8e9b2cbfc1a4ab1eull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_s = (int*)__curius_dsmem_place<TDsmem::template Slot<0xb08532fd35b897acull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 if(__curius_id_2_write)
 {
 __curius_id_3_s[(int)threadIdx.x]=__curius_id_1_val;
@@ -120,7 +120,7 @@ return __curius_id_3_s[__curius_rem_i32((int)threadIdx.x+1,__curius_id_0_n,""Att
 }
 
 template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainPersistHelper(int __curius_id_0_n, int __curius_id_1_val, bool __curius_id_2_write, TDsmem* __curius_dsmem){
-int* __curius_id_3_s = (int*)__curius_dsmem_place<TDsmem::template Slot<0x0e0c1dfb8c6d9238ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_s = (int*)__curius_dsmem_place<TDsmem::template Slot<0x664ae53fac37bc92ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 if(__curius_id_2_write)
 {
 __curius_id_3_s[(int)threadIdx.x]=__curius_id_1_val;
@@ -139,7 +139,7 @@ return (__curius_id_1_write?0:__curius_id_2_s[((int)threadIdx.x+1)%32]);
 
 template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper(int __curius_id_0_count, int __curius_id_1_writeStart, int __curius_id_2_val, TDsmem* __curius_dsmem){
 int __curius_id_3_tid = (int)threadIdx.x;
-int* __curius_id_4_s = (int*)__curius_dsmem_place<TDsmem::template Slot<0xa9215b4dd44568e3ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_4_s = (int*)__curius_dsmem_place<TDsmem::template Slot<0xfbd49e33829aeaf9ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 if(__curius_id_3_tid>=__curius_id_1_writeStart&&__curius_id_3_tid<__curius_id_0_count)
 {
 __curius_id_4_s[__curius_id_3_tid]=__curius_mul_i32(__curius_id_2_val,2);
@@ -152,7 +152,7 @@ return __curius_id_5_r;
 
 template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(int __curius_id_0_n, int __curius_id_1_depth, TDsmem* __curius_dsmem){
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_s = (int*)__curius_dsmem_place<TDsmem::template Slot<0x7bd5bf3595ca0873ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_s = (int*)__curius_dsmem_place<TDsmem::template Slot<0x31e0cef00e7bec7dull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 if(__curius_id_1_depth==0)
 {
 __curius_id_3_s[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,1);
@@ -169,7 +169,7 @@ return __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemor
 
 template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NoParameterHelper(TDsmem* __curius_dsmem){
 int __curius_id_0_tid = (int)threadIdx.x;
-int* __curius_id_1_s = (int*)__curius_dsmem_place<TDsmem::template Slot<0x1125921b811ab22cull>>(__curius_dsmem, (unsigned long long)(long long)((int)blockDim.x) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_1_s = (int*)__curius_dsmem_place<TDsmem::template Slot<0x4ca9bba04358fb16ull>>(__curius_dsmem, (unsigned long long)(long long)((int)blockDim.x) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_1_s[__curius_id_0_tid]=__curius_mul_i32(__curius_id_0_tid,3);
 return __curius_id_1_s[__curius_id_0_tid];
 }
@@ -204,7 +204,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper(int __curius_in_n, int __curius_in_val, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper __curius_ctx, ref int __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> inner = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0x84b31862e77be173UL);
+global::Kassyi.Curius.Core.SharedMemory<int> inner = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0xdc9522379bc2bcb1UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.n = __curius_in_n;
 __curius_ctx.val = __curius_in_val;
@@ -214,7 +214,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-inner = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.n, 0x84b31862e77be173UL, "DeviceDynamicSharedMemoryKernels.cs(16,21)");
+inner = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.n, 0xdc9522379bc2bcb1UL, "DeviceDynamicSharedMemoryKernels.cs(16,21)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref inner[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper) = __curius_ctx.val * 2;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __curius_ctx.__curius_state = 1;
@@ -253,7 +253,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper(int __curius_in_n, int __curius_in_val, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper __curius_ctx, ref int __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> inner = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0x5e40b7025ff4f720UL);
+global::Kassyi.Curius.Core.SharedMemory<int> inner = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0x0e1c427da58a9e0aUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.n = __curius_in_n;
 __curius_ctx.val = __curius_in_val;
@@ -263,7 +263,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-inner = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.n, 0x5e40b7025ff4f720UL, "DeviceDynamicSharedMemoryKernels.cs(38,21)");
+inner = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.n, 0x0e1c427da58a9e0aUL, "DeviceDynamicSharedMemoryKernels.cs(38,21)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref inner[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper) = __curius_ctx.val * 2;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = true;
 __curius_ctx.__curius_state = 1;
@@ -292,7 +292,7 @@ private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainHelper(int n, int val)
 {
-var inner = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0x622419c8fd194e8dUL, "DeviceDynamicSharedMemoryKernels.cs(67,21)");
+var inner = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0xecc54f9eeb7187b7UL, "DeviceDynamicSharedMemoryKernels.cs(67,21)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref inner[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainHelper) = val * 2;
 return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in inner[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainHelper + 1);
 }
@@ -317,7 +317,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper(int __curius_in_n, int __curius_in_val, bool __curius_in_write, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper __curius_ctx, ref int __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> s = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0x8e9b2cbfc1a4ab1eUL);
+global::Kassyi.Curius.Core.SharedMemory<int> s = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0xb08532fd35b897acUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.n = __curius_in_n;
 __curius_ctx.val = __curius_in_val;
@@ -328,7 +328,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-s = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.n, 0x8e9b2cbfc1a4ab1eUL, "DeviceDynamicSharedMemoryKernels.cs(88,17)");
+s = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.n, 0xb08532fd35b897acUL, "DeviceDynamicSharedMemoryKernels.cs(88,17)");
 if (__curius_ctx.write)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref s[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper) = __curius_ctx.val;
@@ -361,7 +361,7 @@ private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainPersistHelper(int n, int val, bool write)
 {
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0x0e0c1dfb8c6d9238UL, "DeviceDynamicSharedMemoryKernels.cs(111,17)");
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0x664ae53fac37bc92UL, "DeviceDynamicSharedMemoryKernels.cs(111,17)");
 if (write)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref s[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainPersistHelper) = val;
@@ -380,7 +380,7 @@ private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tes
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__StaticPersistHelper(int val, bool write)
 {
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0xc76f97385d61e1dfUL);
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0x621141d6918a95edUL);
 if (write)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref s[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__StaticPersistHelper) = val;
@@ -412,7 +412,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper(int __curius_in_count, int __curius_in_writeStart, int __curius_in_val, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper __curius_ctx, ref int __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> s = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0xa9215b4dd44568e3UL);
+global::Kassyi.Curius.Core.SharedMemory<int> s = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0xfbd49e33829aeaf9UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.count = __curius_in_count;
 __curius_ctx.writeStart = __curius_in_writeStart;
@@ -424,7 +424,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-s = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.count, 0xa9215b4dd44568e3UL, "DeviceDynamicSharedMemoryKernels.cs(159,17)");
+s = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.count, 0xfbd49e33829aeaf9UL, "DeviceDynamicSharedMemoryKernels.cs(159,17)");
 if (__curius_ctx.tid >= __curius_ctx.writeStart && __curius_ctx.tid < __curius_ctx.count)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref s[__curius_ctx.tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper) = __curius_ctx.val * 2;
@@ -466,7 +466,7 @@ private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__S
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(int n, int depth)
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0x7bd5bf3595ca0873UL, "DeviceDynamicSharedMemoryKernels.cs(189,17)");
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0x31e0cef00e7bec7dUL, "DeviceDynamicSharedMemoryKernels.cs(189,17)");
 if (depth == 0)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref s[tid], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec) = tid + 1;
@@ -493,7 +493,7 @@ public static int __curius_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDy
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NoParameterHelper()
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(global::Kassyi.Curius.Core.BlockDimension.X, 0x1125921b811ab22cUL, "DeviceDynamicSharedMemoryKernels.cs(285,17)");
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(global::Kassyi.Curius.Core.BlockDimension.X, 0x4ca9bba04358fb16UL, "DeviceDynamicSharedMemoryKernels.cs(285,17)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref s[tid], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NoParameterHelper) = tid * 3;
 return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in s[tid], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NoParameterHelper + 1);
 }
@@ -507,7 +507,7 @@ private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tes
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper(int n, int val)
 {
-var inner = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0x84b31862e77be173UL, "DeviceDynamicSharedMemoryKernels.cs(16,21)");
+var inner = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0xdc9522379bc2bcb1UL, "DeviceDynamicSharedMemoryKernels.cs(16,21)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref inner[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper) = val * 2;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("DeviceDynamicSharedMemoryKernels.cs(18,9)");
 return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in inner[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper + 1);
@@ -522,7 +522,7 @@ private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper(int n, int val)
 {
-var inner = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0x5e40b7025ff4f720UL, "DeviceDynamicSharedMemoryKernels.cs(38,21)");
+var inner = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0x0e1c427da58a9e0aUL, "DeviceDynamicSharedMemoryKernels.cs(38,21)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref inner[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper) = val * 2;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("DeviceDynamicSharedMemoryKernels.cs(40,9)");
 return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in inner[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper + 1);
@@ -537,7 +537,7 @@ private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper(int n, int val, bool write)
 {
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0x8e9b2cbfc1a4ab1eUL, "DeviceDynamicSharedMemoryKernels.cs(88,17)");
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0xb08532fd35b897acUL, "DeviceDynamicSharedMemoryKernels.cs(88,17)");
 if (write)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref s[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper) = val;
@@ -557,7 +557,7 @@ private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper(int count, int writeStart, int val)
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0xa9215b4dd44568e3UL, "DeviceDynamicSharedMemoryKernels.cs(159,17)");
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0xfbd49e33829aeaf9UL, "DeviceDynamicSharedMemoryKernels.cs(159,17)");
 if (tid >= writeStart && tid < count)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref s[tid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper) = val * 2;
@@ -647,7 +647,7 @@ public static partial class AotContexts
 public const string SuspendingCallerKernel_Source = @"// SuspendingCallerKernel reaches 2 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingCallerKernel {
 static constexpr int Slots = 2;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x84b31862e77be173ull ? 0 : Key == 0xd8d3c5e7a76b4685ull ? 1 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x68dcf56aae4faa57ull ? 0 : Key == 0xdc9522379bc2bcb1ull ? 1 : -1;
 unsigned int cursor;
 unsigned int offset[2];
 unsigned int size[2];
@@ -658,7 +658,7 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKer
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingCallerKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingCallerKernel::Slot<0xd8d3c5e7a76b4685ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingCallerKernel::Slot<0x68dcf56aae4faa57ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_3_outer[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,100);
 __syncthreads();
 int __curius_id_4_helperResult = __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper(__curius_id_1_n,__curius_id_2_tid,__curius_dsmem);
@@ -777,7 +777,7 @@ finally
 public const string HelperOnlyKernel_Source = @"// HelperOnlyKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__HelperOnlyKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x5e40b7025ff4f720ull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x0e1c427da58a9e0aull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -902,7 +902,7 @@ finally
 public const string HelperAndCallerKernel_Source = @"// HelperAndCallerKernel reaches 2 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__HelperAndCallerKernel {
 static constexpr int Slots = 2;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x5e40b7025ff4f720ull ? 0 : Key == 0x7047eeed6a045198ull ? 1 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x0e1c427da58a9e0aull ? 0 : Key == 0x5b9c992dd5ae54daull ? 1 : -1;
 unsigned int cursor;
 unsigned int offset[2];
 unsigned int size[2];
@@ -913,7 +913,7 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKer
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__HelperAndCallerKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__HelperAndCallerKernel::Slot<0x7047eeed6a045198ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__HelperAndCallerKernel::Slot<0x5b9c992dd5ae54daull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_3_outer[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,100);
 __syncthreads();
 int __curius_id_4_helperResult = __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper(__curius_id_1_n,__curius_id_2_tid,__curius_dsmem);
@@ -1032,7 +1032,7 @@ finally
 public const string PlainCallerKernel_Source = @"// PlainCallerKernel reaches 2 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainCallerKernel {
 static constexpr int Slots = 2;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x3890c35093ada06bull ? 0 : Key == 0x622419c8fd194e8dull ? 1 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x7fc2cad4d958cbe1ull ? 0 : Key == 0xecc54f9eeb7187b7ull ? 1 : -1;
 unsigned int cursor;
 unsigned int offset[2];
 unsigned int size[2];
@@ -1043,7 +1043,7 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKer
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainCallerKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainCallerKernel::Slot<0x3890c35093ada06bull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainCallerKernel::Slot<0x7fc2cad4d958cbe1ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_3_outer[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,100);
 __syncthreads();
 int __curius_id_4_helperResult = __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainHelper(__curius_id_1_n,__curius_id_2_tid,__curius_dsmem);
@@ -1162,7 +1162,7 @@ finally
 public const string SuspendingPersistKernel_Source = @"// SuspendingPersistKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x8e9b2cbfc1a4ab1eull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0xb08532fd35b897acull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -1289,7 +1289,7 @@ finally
 public const string PlainPersistKernel_Source = @"// PlainPersistKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainPersistKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x0e0c1dfb8c6d9238ull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x664ae53fac37bc92ull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -1528,7 +1528,7 @@ finally
 public const string GrowAfterCallerKernel_Source = @"// GrowAfterCallerKernel reaches 2 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowAfterCallerKernel {
 static constexpr int Slots = 2;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x03275e9f903bff9bull ? 0 : Key == 0xa9215b4dd44568e3ull ? 1 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x7a0f4686f964d581ull ? 0 : Key == 0xfbd49e33829aeaf9ull ? 1 : -1;
 unsigned int cursor;
 unsigned int offset[2];
 unsigned int size[2];
@@ -1540,7 +1540,7 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKer
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_3_tid = (int)threadIdx.x;
 int __curius_id_4_h1 = __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper(__curius_id_1_small,0,__curius_id_3_tid,__curius_dsmem);
-int* __curius_id_5_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowAfterCallerKernel::Slot<0x03275e9f903bff9bull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_2_large) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_5_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowAfterCallerKernel::Slot<0x7a0f4686f964d581ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_2_large) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_5_outer[__curius_id_3_tid]=__curius_add_i32(__curius_id_3_tid,100);
 __syncthreads();
 int __curius_id_6_h2 = __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper(__curius_id_2_large,__curius_id_1_small,__curius_id_3_tid,__curius_dsmem);
@@ -1663,7 +1663,7 @@ finally
 public const string RecursiveKernel_Source = @"// RecursiveKernel reaches 2 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__RecursiveKernel {
 static constexpr int Slots = 2;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x514817400221aa76ull ? 0 : Key == 0x7bd5bf3595ca0873ull ? 1 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x31e0cef00e7bec7dull ? 0 : Key == 0xc1bf3efab8214c6cull ? 1 : -1;
 unsigned int cursor;
 unsigned int offset[2];
 unsigned int size[2];
@@ -1674,7 +1674,7 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKer
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__RecursiveKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__RecursiveKernel::Slot<0x514817400221aa76ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__RecursiveKernel::Slot<0xc1bf3efab8214c6cull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_3_outer[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,100);
 int __curius_id_4_r = __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(__curius_id_1_n,2,__curius_dsmem);
 __curius_array_at(__curius_id_0_output, __curius_id_2_tid, 1358187636u)=__curius_add_i32(__curius_id_3_outer[__curius_id_2_tid],__curius_id_4_r);
@@ -1791,7 +1791,7 @@ finally
 public const string NestedScopeKernel_Source = @"// NestedScopeKernel reaches 2 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NestedScopeKernel {
 static constexpr int Slots = 2;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x3d770cff060c8b52ull ? 0 : Key == 0x3d770dff060c8d05ull ? 1 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0xe8d3c708c1dcbb78ull ? 0 : Key == 0xe8d3c808c1dcbd2bull ? 1 : -1;
 unsigned int cursor;
 unsigned int offset[2];
 unsigned int size[2];
@@ -1808,7 +1808,7 @@ for(int __curius_id_5_round = 0;__curius_id_5_round<2;__curius_id_5_round++)
 {
 if(__curius_id_1_n>0)
 {
-int* __curius_id_6_a = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NestedScopeKernel::Slot<0x3d770dff060c8d05ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_6_a = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NestedScopeKernel::Slot<0xe8d3c808c1dcbd2bull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 if(__curius_id_5_round==0)
 {
 __curius_id_6_a[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,1);
@@ -1818,7 +1818,7 @@ else
 __curius_id_3_inner=__curius_id_6_a[__curius_id_2_tid];
 }
 }
-int* __curius_id_7_b = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NestedScopeKernel::Slot<0x3d770cff060c8b52ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_7_b = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NestedScopeKernel::Slot<0xe8d3c708c1dcbb78ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_7_b[__curius_id_2_tid]=__curius_add_i32(1000,__curius_id_2_tid);
 __curius_id_4_outer=__curius_id_7_b[__curius_id_2_tid];
 }
@@ -1936,7 +1936,7 @@ finally
 public const string ZeroThenGrowKernel_Source = @"// ZeroThenGrowKernel reaches 2 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__ZeroThenGrowKernel {
 static constexpr int Slots = 2;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x989c8b7d9b352ae3ull ? 0 : Key == 0xa9215b4dd44568e3ull ? 1 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0xc731ce2afb4f4d15ull ? 0 : Key == 0xfbd49e33829aeaf9ull ? 1 : -1;
 unsigned int cursor;
 unsigned int offset[2];
 unsigned int size[2];
@@ -1947,7 +1947,7 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKer
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__ZeroThenGrowKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_3_tid = (int)threadIdx.x;
-int* __curius_id_4_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__ZeroThenGrowKernel::Slot<0x989c8b7d9b352ae3ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_small) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_4_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__ZeroThenGrowKernel::Slot<0xc731ce2afb4f4d15ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_small) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 if(__curius_id_3_tid<__curius_id_1_small)
 {
 __curius_id_4_outer[__curius_id_3_tid]=__curius_add_i32(__curius_id_3_tid,100);
@@ -2074,7 +2074,7 @@ finally
 public const string MiddleCallerKernel_Source = @"// MiddleCallerKernel reaches 2 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__MiddleCallerKernel {
 static constexpr int Slots = 2;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x622419c8fd194e8dull ? 0 : Key == 0xe9e3e359170e8a1eull ? 1 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0xecc54f9eeb7187b7ull ? 0 : Key == 0xf179b3a75945c174ull ? 1 : -1;
 unsigned int cursor;
 unsigned int offset[2];
 unsigned int size[2];
@@ -2085,7 +2085,7 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKer
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__MiddleCallerKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__MiddleCallerKernel::Slot<0xe9e3e359170e8a1eull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__MiddleCallerKernel::Slot<0xf179b3a75945c174ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_3_outer[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,100);
 __syncthreads();
 int __curius_id_4_helperResult = __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Middle(__curius_id_1_n,__curius_id_2_tid,__curius_dsmem);
@@ -2204,7 +2204,7 @@ finally
 public const string NoParameterCallerKernel_Source = @"// NoParameterCallerKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NoParameterCallerKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x1125921b811ab22cull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x4ca9bba04358fb16ull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -2325,7 +2325,7 @@ finally
 public const string NestedFunctionCallerKernel_Source = @"// NestedFunctionCallerKernel reaches 3 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NestedFunctionCallerKernel {
 static constexpr int Slots = 3;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x1125921b811ab22cull ? 0 : Key == 0x622419c8fd194e8dull ? 1 : Key == 0xd3a5cf7b48c876f0ull ? 2 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x4ca9bba04358fb16ull ? 0 : Key == 0xeb0d8510bd0d9f8aull ? 1 : Key == 0xecc54f9eeb7187b7ull ? 2 : -1;
 unsigned int cursor;
 unsigned int offset[3];
 unsigned int size[3];
@@ -2336,7 +2336,7 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKer
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NestedFunctionCallerKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NestedFunctionCallerKernel::Slot<0xd3a5cf7b48c876f0ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NestedFunctionCallerKernel::Slot<0xeb0d8510bd0d9f8aull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_3_outer[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,100);
 __syncthreads();
 auto __curius_id_4_CallPlainHelper = [&](int __curius_id_5_val) {
@@ -2464,7 +2464,7 @@ finally
 public const string NegativeCountKernel_Source = @"// NegativeCountKernel reaches 3 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel {
 static constexpr int Slots = 3;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x0c3a506c39b2a5dbull ? 0 : Key == 0x0c3a516c39b2a78eull ? 1 : Key == 0x0c3a526c39b2a941ull ? 2 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x70235b0106d3af14ull ? 0 : Key == 0x70235c0106d3b0c7ull ? 1 : Key == 0x70235e0106d3b42dull ? 2 : -1;
 unsigned int cursor;
 unsigned int offset[3];
 unsigned int size[3];
@@ -2475,10 +2475,10 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKer
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_3_tid = (int)threadIdx.x;
-int* __curius_id_4_first = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel::Slot<0x0c3a526c39b2a941ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_4_first = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel::Slot<0x70235c0106d3b0c7ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_4_first[__curius_id_3_tid]=__curius_id_3_tid;
-int* __curius_id_5_second = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel::Slot<0x0c3a516c39b2a78eull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_2_negative) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
-int* __curius_id_6_third = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel::Slot<0x0c3a506c39b2a5dbull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_5_second = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel::Slot<0x70235b0106d3af14ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_2_negative) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_6_third = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel::Slot<0x70235e0106d3b42dull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_6_third[__curius_id_3_tid]=__curius_add_i32(1000,__curius_id_3_tid);
 __syncthreads();
 __curius_array_at(__curius_id_0_output, __curius_id_3_tid, 209445152u)=__curius_id_4_first[__curius_id_3_tid];

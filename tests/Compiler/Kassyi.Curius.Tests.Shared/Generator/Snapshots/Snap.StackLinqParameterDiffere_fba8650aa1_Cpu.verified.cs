@@ -54,7 +54,7 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }
 
 template <typename __curius_tq_0> inline int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumInSharedMemory(__curius_tq_0 __curius_id_0_query, int __curius_id_1_count){
-int* __curius_id_2_shared = (int*)__curius_allocate_smem_dynamic(0x57f3a5a06cd21a62ull, (long long)(__curius_id_1_count), sizeof(int), alignof(int), ""StackLinqParameterDifferentialKernels.cs(37,22)"");
+int* __curius_id_2_shared = (int*)__curius_allocate_smem_dynamic(0x2d27a1c5fa53a948ull, (long long)(__curius_id_1_count), sizeof(int), alignof(int), ""StackLinqParameterDifferentialKernels.cs(37,22)"");
 ([&]() {
 auto&& __curius_seq_0 = __curius_id_2_shared[0];
 int __curius_seq_1 = Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__curius_id_0_query);
@@ -83,7 +83,7 @@ public partial class StackLinqParameterDifferentialKernels
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumInSharedMemory(global::Kassyi.ZeroAlloc.Linq.StackEnumerable<global::Kassyi.ZeroAlloc.Linq.ArrayEnumerator<int>, int> query, int count)
 {
-var shared = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0x57f3a5a06cd21a62UL, "StackLinqParameterDifferentialKernels.cs(37,22)");
+var shared = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0x2d27a1c5fa53a948UL, "StackLinqParameterDifferentialKernels.cs(37,22)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumInSharedMemory) = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(query);
 return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in shared[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumInSharedMemory + 1);
 }

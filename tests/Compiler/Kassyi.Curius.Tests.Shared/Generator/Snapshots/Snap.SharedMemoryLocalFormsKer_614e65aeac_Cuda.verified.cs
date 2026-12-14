@@ -146,7 +146,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier(int __curius_in_index, __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier __curius_ctx, ref global::Kassyi.Curius.Core.SharedMemory<int> __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> memory = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x805cb449d9c113c8UL);
+global::Kassyi.Curius.Core.SharedMemory<int> memory = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x2e01c6aecb8fc382UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.index = __curius_in_index;
 }
@@ -182,7 +182,7 @@ private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static global::Kassyi.Curius.Core.SharedMemory<int> __curius_stackmodel_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier(int index)
 {
-var memory = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x805cb449d9c113c8UL);
+var memory = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x2e01c6aecb8fc382UL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref memory[index], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier) = 100 + index;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("SharedMemoryLocalFormsKernels.cs(38,9)");
 return memory;

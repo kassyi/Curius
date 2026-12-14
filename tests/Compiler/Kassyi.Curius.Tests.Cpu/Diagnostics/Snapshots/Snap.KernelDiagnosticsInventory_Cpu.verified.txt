@@ -8,7 +8,7 @@
 (29,19)-(29,36) CURI0109 analyzer: The method 'object.GetHashCode()' has no implementation in the 'StandardCppDialect' dialect and cannot be called from GPU code
 
 ## Analyzers/GpuKernel/StringTernary_InGpuKernel.cu.cs
-(5,21)-(5,53) CURI0036 analyzer: The type 'CURI_01_StringTernary_InGpuKernel' that contains or encloses GPU code must be declared partial to support source generation of contexts and launch methods.
+(5,21)-(5,54) CURI0036 analyzer: The type 'CURI_01_StringTernary_InGpuKernel' that contains or encloses GPU code must be declared partial to support source generation of contexts and launch methods.
 (12,9)-(12,15) CURI0002 analyzer: The string type is not supported in GPU kernels
 
 ## Analyzers/DelegateEscapeSadPath.cs

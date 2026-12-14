@@ -96,9 +96,9 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_sStatic={ (int*)__curius_allocate_smem_static(0x5df351f09946480full, (256) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_4_sDyn1={ (int*)__curius_allocate_smem_dynamic(0x5df350f09946465cull, (long long)(__curius_ctx->__curius_id_1_dynSize), sizeof(int), alignof(int), ""ConcurrencyAndWarpKernels.cs(18,35)"") };
-__curius_ctx->__curius_id_5_sDyn2={ (float*)__curius_allocate_smem_dynamic(0x5df353f099464b75ull, (long long)(__curius_ctx->__curius_id_1_dynSize), sizeof(float), alignof(float), ""ConcurrencyAndWarpKernels.cs(19,37)"") };
+__curius_ctx->__curius_id_3_sStatic={ (int*)__curius_allocate_smem_static(0xd50be37365844f91ull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_4_sDyn1={ (int*)__curius_allocate_smem_dynamic(0xd50be27365844ddeull, (long long)(__curius_ctx->__curius_id_1_dynSize), sizeof(int), alignof(int), ""ConcurrencyAndWarpKernels.cs(18,35)"") };
+__curius_ctx->__curius_id_5_sDyn2={ (float*)__curius_allocate_smem_dynamic(0xd50be17365844c2bull, (long long)(__curius_ctx->__curius_id_1_dynSize), sizeof(float), alignof(float), ""ConcurrencyAndWarpKernels.cs(19,37)"") };
 __curius_ctx->__curius_id_3_sStatic[__curius_ctx->__curius_id_2_tid]=__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_tid, 816080162u);
 __curius_ctx->__curius_id_4_sDyn1[__curius_ctx->__curius_id_2_tid]=__curius_mul_i32(__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_tid, 1232396550u),2);
 __curius_ctx->__curius_id_5_sDyn2[__curius_ctx->__curius_id_2_tid]=3.14f;
@@ -218,9 +218,9 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel(int[] __curius_in_data, int __curius_in_dynSize, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> sStatic = new global::Kassyi.Curius.Core.SharedMemory<int>(256, 0x5df351f09946480fUL);
-global::Kassyi.Curius.Core.SharedMemory<int> sDyn1 = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0x5df350f09946465cUL);
-global::Kassyi.Curius.Core.SharedMemory<float> sDyn2 = global::Kassyi.Curius.Core.SharedMemory<float>.FindDynamic(0x5df353f099464b75UL);
+global::Kassyi.Curius.Core.SharedMemory<int> sStatic = new global::Kassyi.Curius.Core.SharedMemory<int>(256, 0xd50be37365844f91UL);
+global::Kassyi.Curius.Core.SharedMemory<int> sDyn1 = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0xd50be27365844ddeUL);
+global::Kassyi.Curius.Core.SharedMemory<float> sDyn2 = global::Kassyi.Curius.Core.SharedMemory<float>.FindDynamic(0xd50be17365844c2bUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.data = __curius_in_data;
 __curius_ctx.dynSize = __curius_in_dynSize;
@@ -231,8 +231,8 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-sDyn1 = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.dynSize, 0x5df350f09946465cUL, "ConcurrencyAndWarpKernels.cs(18,35)");
-sDyn2 = new global::Kassyi.Curius.Core.SharedMemory<float>(__curius_ctx.dynSize, 0x5df353f099464b75UL, "ConcurrencyAndWarpKernels.cs(19,37)");
+sDyn1 = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.dynSize, 0xd50be27365844ddeUL, "ConcurrencyAndWarpKernels.cs(18,35)");
+sDyn2 = new global::Kassyi.Curius.Core.SharedMemory<float>(__curius_ctx.dynSize, 0xd50be17365844c2bUL, "ConcurrencyAndWarpKernels.cs(19,37)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref sStatic[__curius_ctx.tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel) = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.data[__curius_ctx.tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel + 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref sDyn1[__curius_ctx.tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel + 2) = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.data[__curius_ctx.tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel + 3) * 2;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref sDyn2[__curius_ctx.tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel + 4) = 3.14f;
@@ -442,7 +442,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_sMem={ (int*)__curius_allocate_smem_static(0x3aa7476078bdb4e9ull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_sMem={ (int*)__curius_allocate_smem_static(0xcbf03bebb3791aafull, (256) * sizeof(int), alignof(int)) };
 if(__curius_ctx->__curius_id_2_tid<__curius_ctx->__curius_id_1_size)
 {
 __curius_ctx->__curius_id_3_sMem[__curius_ctx->__curius_id_2_tid]=__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_2_tid, 1213243930u);
@@ -566,7 +566,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryReverseKernel(int[] __curius_in_data, int __curius_in_size, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryReverseKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> sMem = new global::Kassyi.Curius.Core.SharedMemory<int>(256, 0x3aa7476078bdb4e9UL);
+global::Kassyi.Curius.Core.SharedMemory<int> sMem = new global::Kassyi.Curius.Core.SharedMemory<int>(256, 0xcbf03bebb3791aafUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.data = __curius_in_data;
 __curius_ctx.size = __curius_in_size;

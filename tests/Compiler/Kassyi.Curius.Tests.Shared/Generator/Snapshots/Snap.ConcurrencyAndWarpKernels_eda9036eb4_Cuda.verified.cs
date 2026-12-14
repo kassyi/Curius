@@ -118,7 +118,7 @@ public static partial class AotContexts
 public const string SharedMemoryKernel_Source = @"// SharedMemoryKernel reaches 2 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel {
 static constexpr int Slots = 2;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x5df350f09946465cull ? 0 : Key == 0x5df353f099464b75ull ? 1 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0xd50be17365844c2bull ? 0 : Key == 0xd50be27365844ddeull ? 1 : -1;
 unsigned int cursor;
 unsigned int offset[2];
 unsigned int size[2];
@@ -130,8 +130,8 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels_
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_2_tid = (int)threadIdx.x;
 __shared__ int __curius_id_3_sStatic[256];
-int* __curius_id_4_sDyn1 = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel::Slot<0x5df350f09946465cull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_dynSize) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
-float* __curius_id_5_sDyn2 = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel::Slot<0x5df353f099464b75ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_dynSize) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
+int* __curius_id_4_sDyn1 = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel::Slot<0xd50be27365844ddeull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_dynSize) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+float* __curius_id_5_sDyn2 = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel::Slot<0xd50be17365844c2bull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_dynSize) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
 __curius_id_3_sStatic[__curius_id_2_tid]=__curius_array_at(__curius_id_0_data, __curius_id_2_tid, 816080162u);
 __curius_id_4_sDyn1[__curius_id_2_tid]=__curius_mul_i32(__curius_array_at(__curius_id_0_data, __curius_id_2_tid, 1232396550u),2);
 __curius_id_5_sDyn2[__curius_id_2_tid]=3.14f;

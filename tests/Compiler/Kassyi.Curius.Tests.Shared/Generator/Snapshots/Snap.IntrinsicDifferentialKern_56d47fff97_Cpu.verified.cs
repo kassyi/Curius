@@ -3901,7 +3901,7 @@ __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_blockStart=__curius_mul_i32((int)blockIdx.x,32);
-__curius_ctx->__curius_id_4_smem={ (int*)__curius_allocate_smem_static(0xe2af1e575bcdd166ull, (32) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_4_smem={ (int*)__curius_allocate_smem_static(0x6bac12e5f10866b0ull, (32) * sizeof(int), alignof(int)) };
 if(__curius_ctx->__curius_id_2_tid<16)
 {
 __curius_cp_async(&__curius_ctx->__curius_id_4_smem[__curius_ctx->__curius_id_2_tid],&__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_add_i32(__curius_ctx->__curius_id_3_blockStart,__curius_ctx->__curius_id_2_tid), 997984846u));
@@ -4046,7 +4046,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__IntrinsicDifferentialKernels__CopyAsyncAndSleepKernel(int[] __curius_in_input, int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Differential__IntrinsicDifferentialKernels__CopyAsyncAndSleepKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> smem = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0xe2af1e575bcdd166UL);
+global::Kassyi.Curius.Core.SharedMemory<int> smem = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0x6bac12e5f10866b0UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.input = __curius_in_input;
 __curius_ctx.output = __curius_in_output;

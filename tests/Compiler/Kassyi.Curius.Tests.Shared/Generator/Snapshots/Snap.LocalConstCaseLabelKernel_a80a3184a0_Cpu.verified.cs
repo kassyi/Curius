@@ -2038,7 +2038,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_s = (int*)__curius_allocate_smem_static(0x3219077aee3028e1ull, (4) * sizeof(int), alignof(int));
+int* __curius_id_3_s = (int*)__curius_allocate_smem_static(0x61270dd163bc4ef3ull, (4) * sizeof(int), alignof(int));
 __curius_id_3_s[__curius_id_2_tid]=__curius_id_2_tid;
 __curius_array_at(__curius_id_0_result, __curius_id_2_tid, 1409060319u)=__curius_id_3_s[__curius_id_2_tid];
 __curius_state=-1;
@@ -2153,7 +2153,7 @@ case 0:
 {
 const int N = 4;
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-global::Kassyi.Curius.Core.SharedMemory<int> s = new global::Kassyi.Curius.Core.SharedMemory<int>(N, 0x3219077aee3028e1UL);
+global::Kassyi.Curius.Core.SharedMemory<int> s = new global::Kassyi.Curius.Core.SharedMemory<int>(N, 0x61270dd163bc4ef3UL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref s[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalConstCaseLabelKernels__LocalConstSharedMemoryCountKernel) = tid;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(result, tid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in s[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalConstCaseLabelKernels__LocalConstSharedMemoryCountKernel + 2), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalConstCaseLabelKernels__LocalConstSharedMemoryCountKernel + 1);
 __curius_ctx.__curius_state = -1;

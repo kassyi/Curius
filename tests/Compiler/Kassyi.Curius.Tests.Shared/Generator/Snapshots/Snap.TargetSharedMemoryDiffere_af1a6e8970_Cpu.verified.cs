@@ -86,7 +86,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_s={ (unsigned int*)__curius_allocate_smem_dynamic(0xd74e53868f61e737ull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(unsigned int), alignof(unsigned int), ""TargetSharedMemoryDifferentialKernels.cs(16,17)"") };
+__curius_ctx->__curius_id_2_s={ (unsigned int*)__curius_allocate_smem_dynamic(0x0acdd0ada993c56dull, (long long)(__curius_ctx->__curius_id_1_n), sizeof(unsigned int), alignof(unsigned int), ""TargetSharedMemoryDifferentialKernels.cs(16,17)"") };
 __curius_ctx->__curius_id_3_tid=(int)threadIdx.x;
 for(__curius_ctx->__curius_id_4_i=__curius_ctx->__curius_id_3_tid;__curius_ctx->__curius_id_4_i<__curius_ctx->__curius_id_1_n;__curius_ctx->__curius_id_4_i=__curius_add_i32(__curius_ctx->__curius_id_4_i,(int)blockDim.x))
 {
@@ -214,7 +214,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__TargetSharedMemoryDifferentialKernels__FillAndSumKernel(uint[] __curius_in_output, int __curius_in_n, __curius_context_Kassyi__Curius__Tests__Shared__Differential__TargetSharedMemoryDifferentialKernels__FillAndSumKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<uint> s = global::Kassyi.Curius.Core.SharedMemory<uint>.FindDynamic(0xd74e53868f61e737UL);
+global::Kassyi.Curius.Core.SharedMemory<uint> s = global::Kassyi.Curius.Core.SharedMemory<uint>.FindDynamic(0x0acdd0ada993c56dUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.output = __curius_in_output;
 __curius_ctx.n = __curius_in_n;
@@ -224,7 +224,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-s = new global::Kassyi.Curius.Core.SharedMemory<uint>(__curius_ctx.n, 0xd74e53868f61e737UL, "TargetSharedMemoryDifferentialKernels.cs(16,17)");
+s = new global::Kassyi.Curius.Core.SharedMemory<uint>(__curius_ctx.n, 0x0acdd0ada993c56dUL, "TargetSharedMemoryDifferentialKernels.cs(16,17)");
 __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 for (__curius_ctx.i = __curius_ctx.tid; __curius_ctx.i < __curius_ctx.n; __curius_ctx.i += global::Kassyi.Curius.Core.BlockDimension.X)
 {

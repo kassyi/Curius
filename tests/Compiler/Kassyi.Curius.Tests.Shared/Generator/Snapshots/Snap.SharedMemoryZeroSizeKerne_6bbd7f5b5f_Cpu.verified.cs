@@ -23,7 +23,7 @@ internal static class CuriusSharedCpuDeviceCode
 public const string Source = @"inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__EmptyInDeviceFunction(int __curius_id_0_tid);
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__EmptyInDeviceFunction(int __curius_id_0_tid){
-long long* __curius_id_1_empty = (long long*)__curius_allocate_smem_static(0xf7aecdb682baaf58ull, (0) * sizeof(long long), alignof(long long));
+long long* __curius_id_1_empty = (long long*)__curius_allocate_smem_static(0x0b786b40a4243166ull, (0) * sizeof(long long), alignof(long long));
 return __curius_id_0_tid;
 }
 
@@ -92,9 +92,9 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_empty={ (int*)__curius_allocate_smem_static(0x765339552d6fb83full, (0) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_3_emptyDoubles={ (double*)__curius_allocate_smem_static(0x765338552d6fb68cull, (0) * sizeof(double), alignof(double)) };
-__curius_ctx->__curius_id_4_data={ (int*)__curius_allocate_smem_static(0x76533b552d6fbba5ull, (4) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_empty={ (int*)__curius_allocate_smem_static(0xf023cfce3255d621ull, (0) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_emptyDoubles={ (double*)__curius_allocate_smem_static(0xf023cece3255d46eull, (0) * sizeof(double), alignof(double)) };
+__curius_ctx->__curius_id_4_data={ (int*)__curius_allocate_smem_static(0xf023cdce3255d2bbull, (4) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_4_data[__curius_ctx->__curius_id_1_tid]=__curius_mul_i32(10,__curius_add_i32(__curius_ctx->__curius_id_1_tid,1));
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -215,9 +215,9 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__EmptyBesideUsedKernel(int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__EmptyBesideUsedKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> empty = new global::Kassyi.Curius.Core.SharedMemory<int>(0, 0x765339552d6fb83fUL);
-global::Kassyi.Curius.Core.SharedMemory<double> emptyDoubles = new global::Kassyi.Curius.Core.SharedMemory<double>(global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryZeroSizeKernels.NoElements, 0x765338552d6fb68cUL);
-global::Kassyi.Curius.Core.SharedMemory<int> data = new global::Kassyi.Curius.Core.SharedMemory<int>(4, 0x76533b552d6fbba5UL);
+global::Kassyi.Curius.Core.SharedMemory<int> empty = new global::Kassyi.Curius.Core.SharedMemory<int>(0, 0xf023cfce3255d621UL);
+global::Kassyi.Curius.Core.SharedMemory<double> emptyDoubles = new global::Kassyi.Curius.Core.SharedMemory<double>(global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryZeroSizeKernels.NoElements, 0xf023cece3255d46eUL);
+global::Kassyi.Curius.Core.SharedMemory<int> data = new global::Kassyi.Curius.Core.SharedMemory<int>(4, 0xf023cdce3255d2bbUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.output = __curius_in_output;
 }
@@ -420,7 +420,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-int* __curius_id_1_empty = (int*)__curius_allocate_smem_static(0x8e83fc80939e1014ull, (0) * sizeof(int), alignof(int));
+int* __curius_id_1_empty = (int*)__curius_allocate_smem_static(0x140a62e426fb439eull, (0) * sizeof(int), alignof(int));
 __curius_array_at(__curius_id_0_output, 0, 1724591270u)=__curius_id_1_empty[0];
 __curius_state=-1;
 return;
@@ -532,7 +532,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-var empty = new global::Kassyi.Curius.Core.SharedMemory<int>(0, 0x8e83fc80939e1014UL);
+var empty = new global::Kassyi.Curius.Core.SharedMemory<int>(0, 0x140a62e426fb439eUL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, 0, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in empty[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__ReadEmptyKernel + 1), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__ReadEmptyKernel);
 __curius_ctx.__curius_state = -1;
 return;

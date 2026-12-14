@@ -50,7 +50,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_shared={ (int*)__curius_allocate_smem_static(0x03b69bc16ee586d8ull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_shared={ (int*)__curius_allocate_smem_static(0x12200e0da837e542ull, (256) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_3_shared[__curius_ctx->__curius_id_2_tid]=__curius_ctx->__curius_id_0_value;
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -194,7 +194,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__Exchange(int __curius_in_value, int __curius_in_length, __curius_frame_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__Exchange __curius_ctx, ref int __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x03b69bc16ee586d8UL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x12200e0da837e542UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.value = __curius_in_value;
 __curius_ctx.length = __curius_in_length;
@@ -353,7 +353,7 @@ private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__S
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__Exchange(int value, int length)
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x03b69bc16ee586d8UL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x12200e0da837e542UL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[tid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__Exchange) = value;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("NonRecursiveDeviceFunctionBarrierKernels.cs(14,9)");
 return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in shared[length - 1 - tid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__Exchange + 1);
