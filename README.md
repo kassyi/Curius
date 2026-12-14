@@ -1,7 +1,11 @@
 # Curius — C# to CUDA
 
 <p align="center">
-  <img src="assets/branding/banners/curius-hero-banner.svg" alt="Curius — C# to CUDA C++ AOT Transpiler + High-Performance Math Library" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/banners/curius-hero-banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/branding/banners/curius-hero-banner-light.svg">
+    <img src="assets/branding/banners/curius-hero-banner-light.svg" alt="Curius — C# to CUDA C++ AOT Transpiler + High-Performance Math Library" width="100%">
+  </picture>
 </p>
 
 **A zero-overhead C#-to-CUDA AOT transpiler. Write bare-metal GPU kernels in standard C#.**
