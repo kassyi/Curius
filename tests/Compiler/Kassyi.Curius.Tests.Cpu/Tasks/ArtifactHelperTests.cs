@@ -155,10 +155,15 @@ public class ArtifactHelperTests
 
         Assert.True(ctx.TrySignArtifact());
 
-        Assert.Equal(3 + Ed25519.SignatureSize, ctx.ReadResult().Length);
+        // Signed with the CURIUS_SIGNING_KEY seed, not the former one: the signature verifies against its public key,
+        // and the fingerprint of incremental builds is that key too.
+        var publicKey = Ed25519.GetPublicKey(Convert.FromHexString(hexKey));
+        var result = ctx.ReadResult();
+        Assert.Equal(3 + Ed25519.SignatureSize, result.Length);
+        Assert.True(Ed25519.Verify(result.AsSpan(0, 3), result.AsSpan(3), publicKey));
         Assert.Empty(ctx.BuildEngine.LoggedWarnings);
         Assert.Empty(ctx.BuildEngine.LoggedErrors);
-        Assert.NotEqual("invalid", ArtifactHelper.GetSigningKeyFingerprint());
+        Assert.Equal(Convert.ToHexString(publicKey).ToLowerInvariant(), ArtifactHelper.GetSigningKeyFingerprint());
     }
 
     private sealed class ArtifactTestContext : IDisposable

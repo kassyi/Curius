@@ -553,13 +553,15 @@ public class FermatPrpProofTests
             File.WriteAllBytes(tempProofPath, badMagic);
             Assert.Throws<InvalidDataException>(() => FermatPrpProof.Load(tempProofPath));
 
+            // The version is checked before the digest is read, so the message names the version, not a bad digest.
             var badVersion = (byte[])rawBytes.Clone();
             badVersion[4] = 99;
             File.WriteAllBytes(tempProofPath, badVersion);
-            Assert.Throws<InvalidDataException>(() => FermatPrpProof.Load(tempProofPath));
+            var unsupported = Assert.Throws<InvalidDataException>(() => FermatPrpProof.Load(tempProofPath));
+            Assert.Equal("Unsupported Pietrzak proof format version 99.", unsupported.Message);
 
             // A file written before the project was renamed (magic GPRP, format version 3) is refused by its magic,
-            // even with a valid digest, so it never reaches the version check of the current format.
+            // before the version and the digest are read.
             // mutant: FermatPrpProof.cs `Magic => "CPRP"u8` -> `Magic => "GPRP"u8`
             Assert.Equal("CPRP"u8.ToArray(), rawBytes[..4]);
             Assert.Equal((byte)1, rawBytes[4]);
