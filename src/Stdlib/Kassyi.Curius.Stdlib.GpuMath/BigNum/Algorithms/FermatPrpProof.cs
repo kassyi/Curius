@@ -13,7 +13,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 /// Both segments <c>[r_0, E]</c> and <c>[E + 1 + r_0, 2E + 1]</c> (<c>r_0 = E mod 2^k</c>) have length
 /// <c>2^k * d</c> (<c>d = floor(E / 2^k)</c>). Each of the <c>k = ProofPower</c> halving rounds sends the midpoint of
 /// every claim it folds (<see cref="Witnesses"/>) and turns them into three claims, each one a mix of all of them under
-/// its own row of 64-bit Fiat-Shamir challenges (proof format 3). Round 0 folds the two segments, so it has two
+/// its own row of 64-bit Fiat-Shamir challenges (proof format 1). Round 0 folds the two segments, so it has two
 /// witnesses; every later round folds the three copies, so it has three. <see cref="FermatAlgorithm.VerifyProof"/> then
 /// checks the <c>d</c>-squaring chain of each of the three copies on its own.
 /// </para>
@@ -42,11 +42,11 @@ public sealed class FermatPrpProof
     /// <summary>The largest supported <see cref="ProofPower"/> (<c>2^20 = 1,048,576</c> leaves per segment).</summary>
     public const int MaxProofPower = 20;
 
-    private const int FormatVersion = 3;
+    private const int FormatVersion = 1;
     private const int HeaderBytes = 24;
     private const int HashBytes = 32;
 
-    private static ReadOnlySpan<byte> Magic => "GPRP"u8;
+    private static ReadOnlySpan<byte> Magic => "CPRP"u8;
 
     /// <summary>Initializes an immutable Pietrzak proof.</summary>
     /// <param name="header">The modulus, base, halving depth and residue word count.</param>
@@ -175,7 +175,7 @@ public sealed class FermatPrpProof
         stream.ReadExactly(headerBuffer);
         if (!headerBuffer[..4].SequenceEqual(Magic))
         {
-            throw new InvalidDataException("The file is not in the GPRP Pietrzak proof format.");
+            throw new InvalidDataException("The file is not in the CPRP Pietrzak proof format.");
         }
 
         var version = BinaryPrimitives.ReadInt32LittleEndian(headerBuffer[4..8]);

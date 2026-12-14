@@ -6,7 +6,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 /// <summary>
 /// Encapsulates the proof header, leaf positions, step lengths and domain-separated Fiat-Shamir challenge derivation
 /// for the dual-segment Pietrzak tree over <c>[r_0, E]</c> and <c>[E + 1 + r_0, 2E + 1]</c>, whose halving rounds fold
-/// <see cref="Repetitions"/> mixed copies of the claim (proof format 3).
+/// <see cref="Repetitions"/> mixed copies of the claim (proof format 1).
 /// </summary>
 internal readonly struct PietrzakSchedule
 {
@@ -17,7 +17,7 @@ internal readonly struct PietrzakSchedule
     /// </summary>
     public const int Repetitions = 3;
 
-    private static ReadOnlySpan<byte> RoundDomainTag => "curius-prp-round-v3"u8;
+    private static ReadOnlySpan<byte> RoundDomainTag => "curius-prp-round-v1"u8;
 
     public PietrzakSchedule(FermatPrpProofHeader header)
     {

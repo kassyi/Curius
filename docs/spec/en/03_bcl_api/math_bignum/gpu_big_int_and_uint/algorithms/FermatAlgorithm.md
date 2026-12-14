@@ -140,7 +140,7 @@ Every member throws `ObjectDisposedException` after `Dispose`.
 
 ## FermatPrpProof Class
 
-A dual-segment batched Pietrzak proof (format version 3) that the squaring chain modulo `N(E)` produced `u_E = a^(2^E) mod N` and `u_K = a^(2^(2E+1)) mod N`, up to sign. Each halving round turns its claims into three mixed copies, and the verifier checks the three on their own. For a prime `N`, an accepted proof that reports a composite has probability about `2^-84` per challenge the prover draws; a probable-prime report is not certified (confirm it with another run). Files of version 2 are refused with `InvalidDataException`. Immutable; the residue buffers are copied on construction.
+A dual-segment batched Pietrzak proof (file magic `CPRP`, format version 1) that the squaring chain modulo `N(E)` produced `u_E = a^(2^E) mod N` and `u_K = a^(2^(2E+1)) mod N`, up to sign. Each halving round turns its claims into three mixed copies, and the verifier checks the three on their own. For a prime `N`, an accepted proof that reports a composite has probability about `2^-84` per challenge the prover draws; a probable-prime report is not certified (confirm it with another run). Files written before the rename to Curius (magic `GPRP`) are refused with `InvalidDataException`. Immutable; the residue buffers are copied on construction.
 
 | Member | Description |
 | --- | --- |

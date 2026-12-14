@@ -558,14 +558,17 @@ public class FermatPrpProofTests
             File.WriteAllBytes(tempProofPath, badVersion);
             Assert.Throws<InvalidDataException>(() => FermatPrpProof.Load(tempProofPath));
 
-            // A file of format version 2 (one witness per round, no mixed copies) is refused even with a valid digest.
-            // mutant: FermatPrpProof.cs `FormatVersion = 3` -> `FormatVersion = 2`
-            Assert.Equal((byte)3, rawBytes[4]);
-            var versionTwo = (byte[])rawBytes.Clone();
-            versionTwo[4] = 2;
-            File.WriteAllBytes(tempProofPath, versionTwo);
+            // A file written before the project was renamed (magic GPRP, format version 3) is refused by its magic,
+            // even with a valid digest, so it never reaches the version check of the current format.
+            // mutant: FermatPrpProof.cs `Magic => "CPRP"u8` -> `Magic => "GPRP"u8`
+            Assert.Equal("CPRP"u8.ToArray(), rawBytes[..4]);
+            Assert.Equal((byte)1, rawBytes[4]);
+            var formerFormat = (byte[])rawBytes.Clone();
+            "GPRP"u8.CopyTo(formerFormat);
+            formerFormat[4] = 3;
+            File.WriteAllBytes(tempProofPath, formerFormat);
             var refused = Assert.Throws<InvalidDataException>(() => FermatPrpProof.Load(tempProofPath));
-            Assert.Contains("version 2", refused.Message);
+            Assert.Contains("CPRP", refused.Message);
         }
         finally
         {
