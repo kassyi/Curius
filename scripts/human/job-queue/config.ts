@@ -402,6 +402,11 @@ function validateCompilerMemory(raw: unknown, warn: (message: string) => void): 
  * Unknown keys emit warnings via `warn` and are ignored for forward compatibility.
  * Throws on invalid types, missing required fields, or invalid values.
  */
+/** Plugin ids that were renamed, each with the id that replaced it: a saved config must name the new one. */
+const RenamedPlugins: ReadonlyMap<string, string> = new Map([
+  ["./scripts/human/job-queue-henicos", "./scripts/human/job-queue-curius"], // curius-rename: keep
+]);
+
 export function validateConfig(raw: unknown, warn: (message: string) => void = () => {}): QueueConfig {
   if (!isPlainObject(raw)) {
     throw new Error("config must be a JSON object");
@@ -423,6 +428,10 @@ export function validateConfig(raw: unknown, warn: (message: string) => void = (
     warnUnknownKeys(item, PluginKeys, `plugins[${index}]`, warn);
     if (!isNonEmptyString(item.name)) {
       throw new Error(`config plugins[${index}].name must be a non-empty string`);
+    }
+    const renamed = RenamedPlugins.get(item.name);
+    if (renamed !== undefined) {
+      throw new Error(`config plugins[${index}].name ${item.name} was renamed to ${renamed}; update the config`);
     }
     if (item.options !== undefined && !isPlainObject(item.options)) {
       throw new Error(`config plugins[${index}].options must be an object`);

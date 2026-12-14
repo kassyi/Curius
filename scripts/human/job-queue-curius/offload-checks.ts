@@ -6,7 +6,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { QueuedRun } from "../job-queue/client-queued-run.ts";
 import type { RunOptions } from "../job-queue/client.ts";
-import { loadConfig } from "../job-queue/config.ts";
+import { loadConfig, validateConfig } from "../job-queue/config.ts";
 import { EntryScript } from "../job-queue/constants.ts";
 import type { TargetDialectModule } from "../job-queue/lib/types.ts";
 import { PluginApiVersion, type AssertModule, type ClientContext, type QueuePlugin } from "../job-queue/plugin-api.ts";
@@ -197,6 +197,12 @@ export async function checkQueuedRunMemoryMb(
 
 /** Moved from plugin-checks.ts: real repo baseline config check. */
 export async function checkRepoBaselineConfig(assert: AssertModule): Promise<void> {
+  // A saved config that still names the plugin under its former id is refused, not loaded without the plugin
+  const formerPlugin = "./scripts/human/job-queue-henicos"; // curius-rename: keep
+  assert.throws(
+    () => validateConfig({ version: 1, entry: "scripts/human/job-queue.js", plugins: [{ name: formerPlugin }] }),
+    /renamed to \.\/scripts\/human\/job-queue-curius/,
+  );
   await withConfigEnv(undefined, () => {
     const repoConfig = loadConfig({ mode: "status", fromDirectory: path.dirname(EntryScript), warn: () => {} });
     assert.deepStrictEqual(repoConfig.config.plugins, [
