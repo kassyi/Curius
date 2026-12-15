@@ -129,7 +129,7 @@ An integer `/` or `%` (and `/=`, `%=`) whose divisor may be `0` throws `DivideBy
 
 CUDA and the native CPU build test for `-1` before dividing. When the compiler cannot prove that the dividend is not `MinValue` or that the divisor is not `-1`, this `b == -1` branch adds one comparison before the division on the GPU. The branch sets the `MinValue / -1` result (`MinValue` and `0`). It is not an error check, and not a fourth check in §6.3.
 
-The managed path rewrites divisions that may reach that case to call a Curius helper, where the C# operator would throw `OverflowException`. It does this in kernels and device functions alike. A type that holds device functions must therefore be `partial` (`class` or `struct`, [`CURI0036`](../03_bcl_api/diagnostics/CURI0036.md)), because the rewritten copy is emitted into a partial declaration of its enclosing types.
+The managed path rewrites divisions that may reach that case (the lifted `/` and `%` of `int?` and `long?` included) to call a Curius helper, where the C# operator would throw `OverflowException`. It does this in kernels and device functions alike. A type that holds device functions must therefore be `partial` (`class` or `struct`, [`CURI0036`](../03_bcl_api/diagnostics/CURI0036.md)), because the rewritten copy is emitted into a partial declaration of its enclosing types.
 
 Plain C# (`KernelExecution.CSharp`) runs the user's C# as-is and throws `OverflowException`.
 

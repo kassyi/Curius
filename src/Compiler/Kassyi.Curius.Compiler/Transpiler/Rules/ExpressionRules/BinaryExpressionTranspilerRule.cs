@@ -61,6 +61,13 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
+        // (a, b) == (c, d) compares the elements pairwise after evaluating all of them, left to right (C# spec 12.12.9)
+        if (context.Query.SemanticModel.GetSafeOperation(node) is ITupleBinaryOperation tupleComparison)
+        {
+            TupleEqualityEmitter.Append(node, tupleComparison, ref context);
+            return;
+        }
+
         // A user-defined operator has no C++ operator unless it is a macro, which its own rule expands (CURI0060)
         if (CallTargetEmitter.TryFailOperator(node, ref context))
         {
@@ -69,6 +76,12 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
 
         var operation = GetOperation(node, ref context);
         if (TryAppendConstant(operation, node, ref context))
+        {
+            return;
+        }
+
+        // A lifted operator (p + q of int?) has no C++ operator: it tests HasValue and operates on the values, as C# lowers it
+        if (LiftedOperatorEmitter.TryAppendBinary(node, operation, ref context))
         {
             return;
         }

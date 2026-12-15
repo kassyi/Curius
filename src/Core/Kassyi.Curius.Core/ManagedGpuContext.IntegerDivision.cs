@@ -95,6 +95,54 @@ public static partial class ManagedGpuContext
         return Math.DivRem(a, b, out result);
     }
 
+    /// <summary>
+    /// The lifted quotient of <paramref name="a"/> by <paramref name="b"/>: null when an operand is, else
+    /// <see cref="__curius_div_i32(int, int)"/>.
+    /// </summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The quotient, or null.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int? __curius_div_i32(int? a, int? b) =>
+        a.HasValue && b.HasValue ? __curius_div_i32(a.Value, b.Value) : null;
+
+    /// <summary>
+    /// The lifted quotient of <paramref name="a"/> by <paramref name="b"/>: null when an operand is, else
+    /// <see cref="__curius_div_i64(long, long)"/>.
+    /// </summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The quotient, or null.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static long? __curius_div_i64(long? a, long? b) =>
+        a.HasValue && b.HasValue ? __curius_div_i64(a.Value, b.Value) : null;
+
+    /// <summary>
+    /// The lifted remainder of <paramref name="a"/> by <paramref name="b"/>: null when an operand is, else
+    /// <see cref="__curius_rem_i32(int, int)"/>.
+    /// </summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The remainder, or null.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int? __curius_rem_i32(int? a, int? b) =>
+        a.HasValue && b.HasValue ? __curius_rem_i32(a.Value, b.Value) : null;
+
+    /// <summary>
+    /// The lifted remainder of <paramref name="a"/> by <paramref name="b"/>: null when an operand is, else
+    /// <see cref="__curius_rem_i64(long, long)"/>.
+    /// </summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The remainder, or null.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static long? __curius_rem_i64(long? a, long? b) =>
+        a.HasValue && b.HasValue ? __curius_rem_i64(a.Value, b.Value) : null;
+
     /// <summary><c>target /= b</c>, <c>MinValue / -1</c> giving MinValue.</summary>
     /// <param name="target">The variable divided and assigned.</param>
     /// <param name="b">The divisor.</param>

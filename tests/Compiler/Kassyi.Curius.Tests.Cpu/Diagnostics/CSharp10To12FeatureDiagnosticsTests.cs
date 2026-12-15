@@ -251,18 +251,18 @@ public class CSharp10To12FeatureDiagnosticsTests
             diagnostics.Ranges(CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, "'r'"));
     }
 
-    // a local of an aliased tuple type is built from a tuple literal: CURI0003
+    // a local of an aliased tuple type is built from a tuple literal (line 314): accepted, with no CURI0003 of any kind there
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task UsingAlias_TupleType_ReportsCuri0003AtTheTuple(string dialect)
+    [Scenario(TestScenario.HappyPath)]
+    public async Task UsingAlias_TupleLiteralOfTheAliasedType_ReportsNothingAtTheLiteral(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Equal(
-            [(Analyzer, 314, 34, 314, 40)],
-            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "TupleExpression"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id)
+            .Where(static r => r.StartLine == 314)
+            .ToList());
     }
 
     // an is list pattern on a kernel array parameter and on a Span: CURI0003 at each is expression

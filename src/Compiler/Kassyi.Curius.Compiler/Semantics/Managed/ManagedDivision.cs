@@ -100,23 +100,50 @@ internal static class ManagedDivision
     {
         if (model.GetSafeOperation(node) is not IBinaryOperation operation ||
             operation.Syntax.RawKind != node.RawKind ||
-            operation is not { OperatorMethod: null, IsLifted: false, IsChecked: false } ||
+            operation is not { OperatorMethod: null, IsChecked: false } ||
             operation.ConstantValue.HasValue ||
-            operation.Type is not { } operationType ||
-            IntegerSemantics.Canonical(operationType.SpecialType) is not
+            operation.Type is not { } resultType ||
+            IntegerSemantics.Canonical(resultType.UnwrapNullable().SpecialType) is not
                 (var type and (SpecialType.System_Int32 or SpecialType.System_Int64)))
         {
             return null;
         }
 
+        var operationType = resultType.UnwrapNullable();
+
+        // [WHY] The helper has Nullable overloads for int? and long? only: a nint? (whose canonical type is long) would
+        // bind the long? one, whose result does not convert back to nint?
+        if (!SymbolEqualityComparer.Default.Equals(operationType, resultType) &&
+            operationType.SpecialType is not (SpecialType.System_Int32 or SpecialType.System_Int64))
+        {
+            return null;
+        }
+
+        // A lifted operator (int? / int?) divides the values when both have one, so the helper takes Nullable
+        // arguments (its overloads for int? and long?) and the range is that of the value
         return PlanBinary(
             operation.OperatorKind,
             isBuiltIn: true,
             isChecked: false,
             hasConstantValue: false,
             operationType,
-            OperationRanges.Of(operation.LeftOperand),
-            OperationRanges.Of(operation.RightOperand));
+            LiftedValueRange(operation.LeftOperand),
+            LiftedValueRange(operation.RightOperand));
+    }
+
+    // The range of the value an operand gives the operator: a Nullable operand has none known, and the conversion of a
+    // value to T? (the lifting of the operand) is the value
+    private static IntegerRange? LiftedValueRange(IOperation operand)
+    {
+        if (operand.Type?.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T)
+        {
+            return OperationRanges.Of(operand);
+        }
+
+        return operand is IConversionOperation { Operand: { Type: { } source } inner } &&
+               source.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T
+            ? OperationRanges.Of(inner)
+            : null;
     }
 
     // The operator type of x /= y is the promotion of the target and the value; only an int or long target can hold

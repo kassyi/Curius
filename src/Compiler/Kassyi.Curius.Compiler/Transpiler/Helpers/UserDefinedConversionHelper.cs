@@ -91,6 +91,26 @@ internal static class UserDefinedConversionHelper
         IMethodSymbol conversion,
         ExpressionSyntax operand,
         ITypeSymbol? targetType,
+        ref TranspileContext context) =>
+        AppendConversionCall(
+            conversion,
+            context.Query.SemanticModel.GetTypeSymbol(operand),
+            (ref TranspileContext ctx) => ctx.Visitor.Visit(operand),
+            targetType,
+            ref context);
+
+    /// <summary>Writes the operand of a conversion call, which has no expression of its own to visit.</summary>
+    public delegate void WriteOperand(ref TranspileContext context);
+
+    /// <summary>
+    /// Emits a call to <paramref name="conversion"/> on the value that <paramref name="writeOperand"/> writes (a tuple
+    /// element read from a temporary has no expression to visit), which has the type <paramref name="operandType"/>.
+    /// </summary>
+    public static void AppendConversionCall(
+        IMethodSymbol conversion,
+        ITypeSymbol? operandType,
+        WriteOperand writeOperand,
+        ITypeSymbol? targetType,
         ref TranspileContext context)
     {
         var compilation = context.Query.SemanticModel.Compilation;
@@ -120,7 +140,6 @@ internal static class UserDefinedConversionHelper
             context.Emitter.CurrentStructType,
             compilation);
 
-        var operandType = context.Query.SemanticModel.GetTypeSymbol(operand);
         var isLifted = operandType is INamedTypeSymbol
                        {
                            OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments.Length: 1
@@ -135,7 +154,7 @@ internal static class UserDefinedConversionHelper
             using (context.Emitter.Writer.ImmediatelyInvokedLambda())
             {
                 context.Emitter.Writer.Append($"auto {temp} = ");
-                context.Visitor.Visit(operand);
+                writeOperand(ref context);
                 context.Emitter.Writer.AppendLine(";");
 
                 context.Emitter.Writer.Append($"return {temp}.HasValue ? ");
@@ -201,18 +220,18 @@ internal static class UserDefinedConversionHelper
 
             using (context.Emitter.Writer.Parentheses())
             {
-                AppendDirectCall(conversion, operand, paramType, isByRefParam, ref context);
+                AppendDirectCall(conversion, writeOperand, paramType, isByRefParam, ref context);
             }
 
             return;
         }
 
-        AppendDirectCall(conversion, operand, paramType, isByRefParam, ref context);
+        AppendDirectCall(conversion, writeOperand, paramType, isByRefParam, ref context);
     }
 
     private static void AppendDirectCall(
         IMethodSymbol conversion,
-        ExpressionSyntax operand,
+        WriteOperand writeOperand,
         ITypeSymbol? paramType,
         bool isByRefParam,
         ref TranspileContext context)
@@ -230,12 +249,12 @@ internal static class UserDefinedConversionHelper
 
                 using (context.Emitter.Writer.Parentheses())
                 {
-                    context.Visitor.Visit(operand);
+                    writeOperand(ref context);
                 }
             }
             else
             {
-                context.Visitor.Visit(operand);
+                writeOperand(ref context);
             }
         }
     }
