@@ -489,10 +489,9 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
                     GpuCodeConstraints.FormatCollectionExpressionTarget(target.Type));
                 AppendUnsupportedPlaceholder(node);
                 return;
-            // A braced list would not call Add: it is a wrong value or a build error
+            // A braced list would not call Add: the struct is created and C# calls Add for each element
             case CollectionExpressionTargetKind.AddCalls:
-                Context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, node, StructWithAddNotSupportedYet);
-                AppendUnsupportedPlaceholder(node);
+                Rules.ExpressionRules.CollectionExpressionAddCalls.Append(node, target, ref Context);
                 return;
             case CollectionExpressionTargetKind.TypeParameter:
                 throw new InvalidOperationException(
@@ -506,9 +505,6 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
                 return;
         }
     }
-
-    private const string StructWithAddNotSupportedYet =
-        "a collection expression whose target is a struct with Add (not supported yet)";
 
     public override void VisitExpressionElement(ExpressionElementSyntax node) => Visit(node.Expression);
 

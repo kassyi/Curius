@@ -27,6 +27,12 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     // What each call may write, read on first use
     private readonly Dictionary<IInvocationOperation, MemoryCallEffect> _callEffects = new();
 
+    // The same for the Add that C# calls for an element of a collection expression, by the expression and the element
+    private readonly Dictionary<(ICollectionExpressionOperation, int), ImmutableArray<MemoryCallTarget>> _addTargets =
+        new();
+
+    private readonly Dictionary<(ICollectionExpressionOperation, int), MemoryCallEffect> _addEffects = new();
+
     // Whether every memory value stays attached to the variable it was read from (RepointsFields)
     private readonly FieldAttachment _attachment = new();
 
@@ -147,6 +153,16 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     public FieldCheck CheckFields(UniformityValueReader reader) => _attachment.Check(reader);
 
     /// <summary>
+    /// The <c>Add</c> that C# calls for an element of a collection expression: the barrier its callee passes, then the
+    /// memory it writes through the element (its receiver is a temporary of the creation).
+    /// </summary>
+    public void AddImplicitCall(ICollectionExpressionOperation collection, ImplicitAddCall call, int node)
+    {
+        _addTargets[(collection, call.Index)] = MemoryRecording.CollectImplicitAddTargets(_values, collection, call);
+        AddEvent(node, new UniformityEvent(UniformityEventKind.MemoryCall, collection, null, null, call.Index));
+    }
+
+    /// <summary>
     /// A block or grid barrier: what was written before it is the same for every thread that waited at it.
     /// </summary>
     public void AddSync(SyncScope scope, int node) =>
@@ -165,6 +181,9 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
             case { Kind: UniformityEventKind.MemorySync }:
                 _values.Sync(memoryEvent.Variance, current);
                 break;
+            case { Kind: UniformityEventKind.MemoryCall, Operation: ICollectionExpressionOperation collection }:
+                ApplyImplicitAdd(collection, memoryEvent.Value, current, reader, compilation);
+                break;
             case { Kind: UniformityEventKind.MemoryCall, Operation: IInvocationOperation invocation }:
                 ApplyCall(invocation, current, reader, compilation);
                 break;
@@ -176,6 +195,26 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
 
     private void ApplyWrite(IOperation target, ThreadVariance variance, ThreadVariance[] current) =>
         MemoryCallEffects.Write(MemoryResolver.Resolve(_values, _references, target), variance, current);
+
+    private void ApplyImplicitAdd(ICollectionExpressionOperation collection, int element, ThreadVariance[] current,
+        UniformityValueReader reader, Compilation compilation)
+    {
+        var key = (collection, element);
+        if (!_addEffects.TryGetValue(key, out var effect))
+        {
+            foreach (var call in ImplicitAddCalls.Of(collection, compilation))
+            {
+                if (call.Index == element)
+                {
+                    effect = MemoryCallEffects.GetEffect(call.Add, reader, compilation);
+                }
+            }
+
+            _addEffects.Add(key, effect);
+        }
+
+        MemoryCallEffects.Apply(_values, _references, _addTargets[key], effect, current);
+    }
 
     private void ApplyCall(IInvocationOperation invocation, ThreadVariance[] current, UniformityValueReader reader,
         Compilation compilation) =>
