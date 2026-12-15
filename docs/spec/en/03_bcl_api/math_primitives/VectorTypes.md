@@ -1,24 +1,24 @@
 ---
 title: "Vector Value Types (Float2/3/4, Int2/3/4, etc.)"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-23T00:00:00.000Z"
 language: "en"
-description: "Information about G#'s native vector types (Float2, Int4, etc.) that map directly to CUDA hardware intrinsic types."
+description: "Information about Curius's native vector types (Float2, Int4, etc.) that map directly to CUDA hardware intrinsic types."
 ---
 
 ## Vector Value Types
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
-G# provides 18 sequentially laid-out vector value types that match the CUDA built-in vector types: `Float2`..`Float4`, `Int2`..`Int4`, `UInt2`..`UInt4`, `Double2`..`Double4`, `Long2`..`Long4` and `ULong2`..`ULong4` (CUDA `float2`..`float4`, `int2`..`int4`, `uint2`..`uint4`, `double2`..`double4`, `longlong2`..`longlong4`, `ulonglong2`..`ulonglong4`). `System.Numerics.Vector2`, `Vector3` and `Vector4` are also supported in kernels and map to `float2`, `float3` and `float4`. Their operators and methods are not mapped yet: an operator such as `a + b` is reported as [GSH0060](../diagnostics/GSH0060.md) and a method such as `Vector3.Dot` as [GSH0109](../diagnostics/GSH0109.md).
+Curius provides 18 sequentially laid-out vector value types that match the CUDA built-in vector types: `Float2`..`Float4`, `Int2`..`Int4`, `UInt2`..`UInt4`, `Double2`..`Double4`, `Long2`..`Long4` and `ULong2`..`ULong4` (CUDA `float2`..`float4`, `int2`..`int4`, `uint2`..`uint4`, `double2`..`double4`, `longlong2`..`longlong4`, `ulonglong2`..`ulonglong4`). `System.Numerics.Vector2`, `Vector3` and `Vector4` are also supported in kernels and map to `float2`, `float3` and `float4`. Their operators and methods are not mapped yet: an operator such as `a + b` is reported as [CURI0060](../diagnostics/CURI0060.md) and a method such as `Vector3.Dot` as [CURI0109](../diagnostics/CURI0109.md).
 
 ```csharp
-// Execution Context: G# Kernel (GPU) or Host (CPU fallback)
+// Execution Context: Curius Kernel (GPU) or Host (CPU fallback)
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Using Float3
 var v1 = new Float3(1.0f, 2.0f, 3.0f);
@@ -38,12 +38,12 @@ Since these types map directly to CUDA native built-in vector types (e.g., `floa
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core, Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Core, Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
-// Execution Context: G# Kernel (GPU) or Host (CPU fallback)
+// Execution Context: Curius Kernel (GPU) or Host (CPU fallback)
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Using Float3
 var v1 = new Float3(1.0f, 2.0f, 3.0f);

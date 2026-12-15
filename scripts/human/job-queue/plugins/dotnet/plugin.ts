@@ -20,7 +20,7 @@ import { dotnetKeys } from "./estimate-keys.ts";
 import { limitMsbuildNodes } from "./msbuild-nodes.ts";
 import { dotnetRemoteOffload } from "./remote.ts";
 
-const MsbuildArgsVariable = "GSHARP_JOB_QUEUE_MSBUILD_ARGS";
+const MsbuildArgsVariable = "CURIUS_JOB_QUEUE_MSBUILD_ARGS";
 
 // IBuildEngine9.RequestCores is bounded by MSBUILDCORELIMIT, not by -m. The scheduler hands out
 // MSBUILDCORELIMIT - max(1, executing requests * weight / 100) - cores already granted, so a limit of the grant with a

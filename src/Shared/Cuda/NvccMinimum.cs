@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Cuda;
+namespace Kassyi.Curius.Cuda;
 
 /// <summary>
-/// The oldest CUDA Toolkit release that G# builds with, shared between the MSBuild tasks (which check
+/// The oldest CUDA Toolkit release that Curius builds with, shared between the MSBuild tasks (which check
 /// <c>nvcc --version</c>) and the prelude generator (which emits a <c>__CUDACC_VER_MAJOR__</c> guard).
 /// </summary>
 /// <remarks>
@@ -10,6 +10,6 @@ namespace Kassyi.GSharp.Cuda;
 /// </remarks>
 internal static class NvccMinimum
 {
-    /// <summary>The oldest CUDA Toolkit major release that G# builds with.</summary>
+    /// <summary>The oldest CUDA Toolkit major release that Curius builds with.</summary>
     public const int MajorRelease = 13;
 }

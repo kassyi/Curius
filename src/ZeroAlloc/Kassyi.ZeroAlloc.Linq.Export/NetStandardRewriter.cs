@@ -16,7 +16,7 @@ internal sealed class NetStandardRewriter() : CSharpSyntaxRewriter(visitIntoStru
     private static readonly HashSet<string> s_droppedTypes = ["SpanEnumerator", "ParallelStackEnumerable"];
 
     // A member or an if branch that mentions one of these cannot build for netstandard2.0. The build check of Program
-    // runs against the net10.0 platform, so an API that netstandard2.0 lacks (Vector.Sum) surfaces when the G# compiler
+    // runs against the net10.0 platform, so an API that netstandard2.0 lacks (Vector.Sum) surfaces when the Curius compiler
     // builds the copy; add its type here.
     private static readonly HashSet<string> s_droppedReferences =
     [

@@ -1,6 +1,6 @@
 ---
-title: "GpuResourceAttribute Class (G#)"
-site: "G# Documentation"
+title: "GpuResourceAttribute Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Marks a class or struct as a GPU resource whose lifecycle must be managed via IGpuResourceScope."
@@ -10,8 +10,8 @@ description: "Marks a class or struct as a GPU resource whose lifecycle must be 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Marks a class or struct as a GPU resource whose lifecycle is managed via `IGpuResourceScope` or deterministic disposal contracts. To participate in static disposal analysis, types marked with this attribute must implement `System.IDisposable`.
 
@@ -25,12 +25,12 @@ public sealed class GpuResourceAttribute : Attribute
 ### Marking a Custom GPU Resource
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
 using System.Reflection;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU)
 
@@ -48,19 +48,19 @@ public sealed class CustomDeviceBuffer : IDisposable
 
 ## Remarks
 
-Types implementing `IDisposable` (including those annotated with `[GpuResource]`) are tracked by the G# Zero-Leak Roslyn Analyzers to ensure that every allocated instance is either disposed explicitly (`using`), tracked by an [`IGpuResourceScope`](../memory/IGpuResourceScope.md), or transferred via [`[TakesOwnership]`](TakesOwnershipAttribute.md). Note that static lifecycle analyzers verify `System.IDisposable` conformance directly.
+Types implementing `IDisposable` (including those annotated with `[GpuResource]`) are tracked by the Curius Zero-Leak Roslyn Analyzers to ensure that every allocated instance is either disposed explicitly (`using`), tracked by an [`IGpuResourceScope`](../memory/IGpuResourceScope.md), or transferred via [`[TakesOwnership]`](TakesOwnershipAttribute.md). Note that static lifecycle analyzers verify `System.IDisposable` conformance directly.
 
 ## See also
 
 ### BCL API > Attributes
 
 - [Attributes](00_index.md)
-- [TakesOwnershipAttribute Class (G#)](TakesOwnershipAttribute.md)
+- [TakesOwnershipAttribute Class (Curius)](TakesOwnershipAttribute.md)
 
 ### BCL API > Memory
 
 - [Memory Management](../memory/00_index.md)
-- [IGpuResourceScope Interface (G#)](../memory/IGpuResourceScope.md)
+- [IGpuResourceScope Interface (Curius)](../memory/IGpuResourceScope.md)
 
 ### Guides
 

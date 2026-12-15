@@ -15,11 +15,11 @@ const { openOf, judgedOpen, groundedOpen } = require('./open-questions.js');
 const { stripPromptTags } = require('./questions.js');
 
 /** `0` turns the summaries off. */
-const SummaryVariable = 'GSHARP_CHAT_STATUS_SUMMARY';
+const SummaryVariable = 'CURIUS_CHAT_STATUS_SUMMARY';
 /** Names the Claude Code executable (a `.js` file is run with node); when set, nothing else is searched. */
-const ClaudeVariable = 'GSHARP_CHAT_STATUS_CLAUDE';
+const ClaudeVariable = 'CURIUS_CHAT_STATUS_CLAUDE';
 /** Set for the CLI the summarizer starts: the chat-status hook of that session does nothing. */
-const ChildVariable = 'GSHARP_CHAT_STATUS_CHILD';
+const ChildVariable = 'CURIUS_CHAT_STATUS_CHILD';
 /** The executable of the Claude Code that runs a hook (Antigravity hooks have none: the last one seen is kept). */
 const ExecPathVariable = 'CLAUDE_CODE_EXECPATH';
 /** The last good CLAUDE_CODE_EXECPATH, next to the chat files. */

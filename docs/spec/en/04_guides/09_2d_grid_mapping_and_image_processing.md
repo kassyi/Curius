@@ -2,18 +2,18 @@
 
 When programming for GPUs, threads are grouped into Blocks, and Blocks are grouped into Grids. While 1D indexing (`ThreadIndex.X`, `BlockIndex.X`) is sufficient for linear arrays and vectors, many compute-intensive domains—such as image processing, physical simulations, and matrix multiplication (GEMM)—are inherently multi-dimensional.
 
-This guide provides the standard idiomatic patterns for calculating 2D and 3D flat indices, safeguarding boundaries, and launching kernels with multi-dimensional dimensions in G#.
+This guide provides the standard idiomatic patterns for calculating 2D and 3D flat indices, safeguarding boundaries, and launching kernels with multi-dimensional dimensions in Curius.
 
 ---
 
 ## 1. The Multi-Dimensional Challenge
 
-Unlike CPU C#, **G# prohibits the use of multi-dimensional arrays (`T[,]` or `T[,,]`) inside `[GpuKernel]` signatures**. Attempting to use them violates the [[GpuKernel] Parameter Whitelist](../03_bcl_api/attributes/GpuKernelAttribute.md#allowed-parameter-types-signature-whitelist) and results in a **compile error** ([GSH0003: Unsupported syntax in GPU kernel](../03_bcl_api/diagnostics/GSH0003.md); or [GSH0001](../03_bcl_api/diagnostics/GSH0001.md) if dynamically allocating with `new`). This is because GPU memory is fundamentally flat and linear, and passing multi-dimensional object headers would violate the strict zero-allocation memory layout required by CUDA.
+Unlike CPU C#, **Curius prohibits the use of multi-dimensional arrays (`T[,]` or `T[,,]`) inside `[GpuKernel]` signatures**. Attempting to use them violates the [[GpuKernel] Parameter Whitelist](../03_bcl_api/attributes/GpuKernelAttribute.md#allowed-parameter-types-signature-whitelist) and results in a **compile error** ([CURI0003: Unsupported syntax in GPU kernel](../03_bcl_api/diagnostics/CURI0003.md); or [CURI0001](../03_bcl_api/diagnostics/CURI0001.md) if dynamically allocating with `new`). This is because GPU memory is fundamentally flat and linear, and passing multi-dimensional object headers would violate the strict zero-allocation memory layout required by CUDA.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
-// ❌ COMPILE ERROR (GSH0003 / GSH0001): Multi-dimensional arrays are prohibited
+// ❌ COMPILE ERROR (CURI0003 / CURI0001): Multi-dimensional arrays are prohibited
 [GpuKernel]
 public static void ProcessImage(float[,] image, int width, int height) { ... }
 
@@ -33,7 +33,7 @@ public static void ProcessImage(float[] image, int width, int height)
 
 Therefore, all device memory is passed and accessed as one-dimensional contiguous arrays (`T[]`), and you must manually calculate the flat 1D index (e.g., `y * width + x`) from the multi-dimensional execution context.
 
-To assist with this, G# provides several built-in structures and macros in the `Kassyi.GSharp.Core` namespace:
+To assist with this, Curius provides several built-in structures and macros in the `Kassyi.Curius.Core` namespace:
 
 - **Execution Context Indices**: `ThreadIndex`, `BlockIndex`, `BlockDimension`, and `GridDimension` to retrieve your 2D/3D hardware coordinates.
 - **Gpu Class Macros**: The [Gpu](../03_bcl_api/gpu_class/00_index.md) class (e.g., [Gpu.GridStrideLoop](../03_bcl_api/gpu_class/GridStrideLoop.md)) provides robust patterns for safely traversing flat arrays without manually tracking strides.
@@ -81,9 +81,9 @@ Inside the kernel, you must:
 3. Calculate the flat 1D index `y * width + x`.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 public static partial class ImageKernels
 {
@@ -138,7 +138,7 @@ VolumeKernels.LaunchProcessVolume(
 ### Device (GPU) Implementation
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 [GpuKernel]
 public static void ProcessVolume(float[] voxels, int width, int height, int depth)
@@ -163,10 +163,10 @@ public static void ProcessVolume(float[] voxels, int width, int height, int dept
 ### BCL API > Execution Context
 
 - [Execution Context](../03_bcl_api/execution_context/00_index.md)
-- [BlockDimension Struct (Kassyi.GSharp.Core)](../03_bcl_api/execution_context/BlockDimension.md)
-- [ThreadIndex Struct (Kassyi.GSharp.Core)](../03_bcl_api/execution_context/ThreadIndex.md)
+- [BlockDimension Struct (Kassyi.Curius.Core)](../03_bcl_api/execution_context/BlockDimension.md)
+- [ThreadIndex Struct (Kassyi.Curius.Core)](../03_bcl_api/execution_context/ThreadIndex.md)
 
 ### BCL API > Gpu Class
 
 - [Gpu Class](../03_bcl_api/gpu_class/00_index.md)
-- [Gpu.GridStrideLoop Method (G#)](../03_bcl_api/gpu_class/GridStrideLoop.md)
+- [Gpu.GridStrideLoop Method (Curius)](../03_bcl_api/gpu_class/GridStrideLoop.md)

@@ -1,7 +1,7 @@
-namespace Kassyi.GSharp.Cuda;
+namespace Kassyi.Curius.Cuda;
 
 /// <summary>
-/// Reads the <c>GSharpTargetArchitectures</c> entries as nvcc reads its architecture options. Linked into the build
+/// Reads the <c>CuriusTargetArchitectures</c> entries as nvcc reads its architecture options. Linked into the build
 /// tasks, which pass them to nvcc, and into the compiler, which takes the launch limits of the target GPUs from them.
 /// </summary>
 /// <remarks>
@@ -23,7 +23,7 @@ namespace Kassyi.GSharp.Cuda;
 internal static class CudaArchitectureList
 {
     /// <summary>
-    /// The architectures compiled when <c>GSharpTargetArchitectures</c> is not set: sm_86 SASS, and compute_86 PTX
+    /// The architectures compiled when <c>CuriusTargetArchitectures</c> is not set: sm_86 SASS, and compute_86 PTX
     /// that the driver JIT-compiles on GPUs the SASS cannot run on (compute capability 9.0 and newer).
     /// </summary>
     public const string DefaultTargetArchitectures = "compute_86,sm_86;compute_86,compute_86";

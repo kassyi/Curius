@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntVectorKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntVectorKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Batched multi-word vector arithmetic, representation conversion, division/modulo, and parallel reduction kernels for GpuBigIntArray and GpuBigFloatArray."
@@ -10,10 +10,10 @@ description: "Batched multi-word vector arithmetic, representation conversion, d
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains native G# (CUDA) kernels and device functions for batched vector operations on `GpuBigIntArray` and `GpuBigFloatArray`, including representation conversions (sign-magnitude to two's complement and offset binary), scalar and zip arithmetic (`Add`, `Sub`, `Mul`, `Div`, `Mod`), element-wise floating-point comparisons, boolean quantifier reductions, and multi-pass tree reductions (`Sum`, `Min`, `Max`).
+Contains native Curius (CUDA) kernels and device functions for batched vector operations on `GpuBigIntArray` and `GpuBigFloatArray`, including representation conversions (sign-magnitude to two's complement and offset binary), scalar and zip arithmetic (`Add`, `Sub`, `Mul`, `Div`, `Mod`), element-wise floating-point comparisons, boolean quantifier reductions, and multi-pass tree reductions (`Sum`, `Min`, `Max`).
 
 ```csharp
 [SkipSnapshotConsistency("Tested in separate suites")]
@@ -1047,11 +1047,11 @@ public static void CopyCountedElementsKernel(CountedCopyContext ctx);
 ### Shared Buffer Size of the Vector Division
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 // Execution Context: Host (CPU)
 // An element wider than this many 32-bit words divides in global scratch instead of shared memory.

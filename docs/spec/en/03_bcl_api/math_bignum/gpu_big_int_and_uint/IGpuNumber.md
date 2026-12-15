@@ -1,6 +1,6 @@
 ---
-title: "IGpuNumber<TSelf> Interface & GenerateGpuNumberOperatorsAttribute (G#)"
-site: "G# Documentation"
+title: "IGpuNumber<TSelf> Interface & GenerateGpuNumberOperatorsAttribute (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Represents a numeric type executed on the GPU supporting deferred expression compilation and source-generated operator overloads."
@@ -10,8 +10,8 @@ description: "Represents a numeric type executed on the GPU supporting deferred 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a numeric type executed on the GPU, supporting deferred expression compilation via operator overloading.
 
@@ -41,15 +41,15 @@ public sealed class GenerateGpuNumberOperatorsAttribute : Attribute
 ### Using IGpuNumber Constraint for Generic GPU Comparisons
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 using var a = GpuBigUInt.FromBigInteger(workspace, new BigInteger(100), minWords: 4);
 using var b = GpuBigUInt.FromBigInteger(workspace, new BigInteger(200), minWords: 4);

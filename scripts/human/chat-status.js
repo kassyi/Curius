@@ -8,7 +8,7 @@
 //
 // The files are <main checkout>/tmp/tool-owned/chat-status/<agent>-<session>.json (the main checkout is the parent of the git
 // common directory, as gpu-lock.js finds its lock, read here from the .git file of a worktree without starting git);
-// GSHARP_CHAT_STATUS_DIR overrides the directory.
+// CURIUS_CHAT_STATUS_DIR overrides the directory.
 // Each file is written to a temporary file and renamed over the old one. The format is described in
 // scripts/human/chat-status/README.md.
 //
@@ -25,8 +25,8 @@
 // until a new prompt, then a question mark in the reply), and starts chat-status/summarizer.js detached, which asks
 // Claude Haiku through the Claude Code CLI (the person's subscription) for the open questions after the turn and a
 // title, and writes them while the chat still waits in that state. A chat that only reported is idle. The CLI:
-// GSHARP_CHAT_STATUS_CLAUDE, else CLAUDE_CODE_EXECPATH of the hook (kept in claude-executable.txt for the hooks without
-// it), else the newest Claude Code extension of Antigravity, VS Code or VS Code Insiders. GSHARP_CHAT_STATUS_SUMMARY=0
+// CURIUS_CHAT_STATUS_CLAUDE, else CLAUDE_CODE_EXECPATH of the hook (kept in claude-executable.txt for the hooks without
+// it), else the newest Claude Code extension of Antigravity, VS Code or VS Code Insiders. CURIUS_CHAT_STATUS_SUMMARY=0
 // turns Haiku off; without a CLI the heuristic decides alone. Antigravity subagents are never recorded.
 //
 // Events:

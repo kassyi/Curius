@@ -39,22 +39,22 @@ jobs:
         include:
           - suite: cpu
             title: Tests.Cpu
-            target: tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj
+            target: tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj
           - suite: cuda
             title: Tests.Cuda
-            target: tests/Compiler/Kassyi.GSharp.Tests.Cuda/Kassyi.GSharp.Tests.Cuda.csproj
-          # Every other test project of Henicos.slnx, written to this solution filter by the step "Select the other
+            target: tests/Compiler/Kassyi.Curius.Tests.Cuda/Kassyi.Curius.Tests.Cuda.csproj
+          # Every other test project of Curius.slnx, written to this solution filter by the step "Select the other
           # test projects", so a new test project runs here without a workflow change
           - suite: rest
             title: Other tests
             target: tmp/ci/rest.slnf
     runs-on: ${{ matrix.os }}
     env:
-      GSHARP_TEST_NO_CUDA: "1"
+      CURIUS_TEST_NO_CUDA: "1"
       DiffEngine_Disabled: "true"
       # Every test host appends its memory peaks here when its final check runs; printed below, to read the peaks that
       # the budgets of tests/memory-budgets.yml are measured against
-      GSHARP_TEST_MEMORY_REPORT: ${{ github.workspace }}/tmp/test-memory-report
+      CURIUS_TEST_MEMORY_REPORT: ${{ github.workspace }}/tmp/test-memory-report
       # Seconds the vstest console waits for a test host to connect (default 90); the Windows runner is sometimes too slow when assemblies start in parallel
       VSTEST_CONNECTION_TIMEOUT: "300"
       # Every dotnet test writes a .trx here; uploaded below for `node scripts/human/ci-test-durations.js`
@@ -119,14 +119,14 @@ jobs:
         shell: bash
         env:
           INCLUDE_DIR: ${{ runner.temp }}/cuda-include
-        run: echo "GSHARP_CUDA_INCLUDE_DIR=$INCLUDE_DIR" >> "$GITHUB_ENV"
+        run: echo "CURIUS_CUDA_INCLUDE_DIR=$INCLUDE_DIR" >> "$GITHUB_ENV"
 
       - name: Select the other test projects
         if: matrix.suite == 'rest'
         run: >-
           node scripts/human/ci-solution-filter.js
-          --exclude tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj
-          --exclude tests/Compiler/Kassyi.GSharp.Tests.Cuda/Kassyi.GSharp.Tests.Cuda.csproj
+          --exclude tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj
+          --exclude tests/Compiler/Kassyi.Curius.Tests.Cuda/Kassyi.Curius.Tests.Cuda.csproj
           --out ${{ matrix.target }}
 
       - name: Restore dependencies
@@ -140,11 +140,11 @@ jobs:
       # they do not compete with the other test assemblies for the runner (#835)
       - name: Run Static Compilation & Syntax Tests
         env:
-          GSHARP_TEST_NO_CUDA: "1"
+          CURIUS_TEST_NO_CUDA: "1"
           GH_TOKEN: ${{ github.token }}
         run: >-
           dotnet test ${{ matrix.target }}
-          --filter "Category!=GpuExecution&FullyQualifiedName!~Kassyi.GSharp.Tests.Integration.&Category!=LargeMemory"
+          --filter "Category!=GpuExecution&FullyQualifiedName!~Kassyi.Curius.Tests.Integration.&Category!=LargeMemory"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
 
@@ -154,11 +154,11 @@ jobs:
       - name: Run Large Memory Tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.suite != 'rest' }}
         env:
-          GSHARP_TEST_NO_CUDA: "1"
+          CURIUS_TEST_NO_CUDA: "1"
           GH_TOKEN: ${{ github.token }}
         run: >-
           dotnet test ${{ matrix.target }}
-          --filter "(Category=LargeMemory&Category!=GpuExecution)|FullyQualifiedName=Kassyi.GSharp.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget"
+          --filter "(Category=LargeMemory&Category!=GpuExecution)|FullyQualifiedName=Kassyi.Curius.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
 
@@ -166,10 +166,10 @@ jobs:
         id: diff-default
         if: matrix.suite == 'cpu'
         env:
-          GSHARP_TEST_NO_CUDA: "1"
-          GSHARP_DIFF_RECORD: ${{ runner.temp }}/diff-records/default
+          CURIUS_TEST_NO_CUDA: "1"
+          CURIUS_DIFF_RECORD: ${{ runner.temp }}/diff-records/default
         run: >-
-          dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj
+          dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj
           --filter "Category=GpuExecution&Category!=Stress&Category!=Benchmark"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
@@ -178,11 +178,11 @@ jobs:
         id: diff-stack
         if: matrix.suite == 'cpu'
         env:
-          GSHARP_TEST_NO_CUDA: "1"
-          GSHARP_DIFF_RECORD: ${{ runner.temp }}/diff-records/stack
+          CURIUS_TEST_NO_CUDA: "1"
+          CURIUS_DIFF_RECORD: ${{ runner.temp }}/diff-records/stack
         run: >-
-          dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj
-          -p:GSharpNativeBarrierModel=Stack -p:GSharpOutputVariant=stack
+          dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj
+          -p:CuriusNativeBarrierModel=Stack -p:CuriusOutputVariant=stack
           --filter "(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark"
           -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
@@ -191,11 +191,11 @@ jobs:
         id: diff-managed-stack
         if: matrix.suite == 'cpu'
         env:
-          GSHARP_TEST_NO_CUDA: "1"
-          GSHARP_DIFF_RECORD: ${{ runner.temp }}/diff-records/managed-stack
+          CURIUS_TEST_NO_CUDA: "1"
+          CURIUS_DIFF_RECORD: ${{ runner.temp }}/diff-records/managed-stack
         run: >-
-          dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj
-          -c Release -p:GSharpOutputVariant=managed-stack -p:GSharpManagedBarrierModel=Stack
+          dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj
+          -c Release -p:CuriusOutputVariant=managed-stack -p:CuriusManagedBarrierModel=Stack
           --filter "(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark"
           --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
@@ -207,7 +207,7 @@ jobs:
           --base "${{ runner.temp }}/diff-records/default"
           --stack "${{ runner.temp }}/diff-records/stack"
           --models native
-          --allow tests/Compiler/Kassyi.GSharp.Tests.Shared/Differential/Harness/BarrierModelDivergences.json
+          --allow tests/Compiler/Kassyi.Curius.Tests.Shared/Differential/Harness/BarrierModelDivergences.json
 
       - name: Compare the managed barrier models
         if: ${{ !cancelled() && matrix.suite == 'cpu' && steps.diff-default.outcome != 'skipped' && steps.diff-managed-stack.outcome != 'skipped' }}
@@ -216,7 +216,7 @@ jobs:
           --base "${{ runner.temp }}/diff-records/default"
           --stack "${{ runner.temp }}/diff-records/managed-stack"
           --models managed
-          --allow tests/Compiler/Kassyi.GSharp.Tests.Shared/Differential/Harness/BarrierModelDivergences.json
+          --allow tests/Compiler/Kassyi.Curius.Tests.Shared/Differential/Harness/BarrierModelDivergences.json
 
       - name: Upload differential barrier-model records
         if: ${{ failure() && matrix.suite == 'cpu' }}
@@ -231,11 +231,11 @@ jobs:
       - name: Run MSBuild Integration Tests
         if: ${{ matrix.suite == 'rest' && !cancelled() && steps.build.outcome == 'success' }}
         env:
-          GSHARP_TEST_NO_CUDA: "1"
+          CURIUS_TEST_NO_CUDA: "1"
           # Every dotnet build of these tests writes its binary log here; uploaded below when the job fails
-          GSHARP_TEST_BUILD_LOG_DIR: ${{ runner.temp }}/integration-build-logs
+          CURIUS_TEST_BUILD_LOG_DIR: ${{ runner.temp }}/integration-build-logs
         run: >-
-          dotnet test tests/Compiler/Kassyi.GSharp.Tests.Integration/Kassyi.GSharp.Tests.Integration.csproj
+          dotnet test tests/Compiler/Kassyi.Curius.Tests.Integration/Kassyi.Curius.Tests.Integration.csproj
           --filter "Category!=GpuExecution"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
@@ -295,10 +295,10 @@ jobs:
     name: Tests.Cpu (.NET SDK 11, ubuntu-latest)
     runs-on: ubuntu-latest
     env:
-      GSHARP_TEST_NO_CUDA: "1"
+      CURIUS_TEST_NO_CUDA: "1"
       DiffEngine_Disabled: "true"
       # Every test host appends its memory peaks here when its final check runs; printed below
-      GSHARP_TEST_MEMORY_REPORT: ${{ github.workspace }}/tmp/test-memory-report
+      CURIUS_TEST_MEMORY_REPORT: ${{ github.workspace }}/tmp/test-memory-report
       TEST_RESULTS_DIR: ${{ github.workspace }}/tmp/test-results
       CUDA_HEADER_VERSION: "13.4.49"
       CUDA_HEADER_SHA256: ec3df9f91560db23a064c6b395d4fde17b2893f5bf954c6bd193dd03a44de522
@@ -349,22 +349,22 @@ jobs:
         shell: bash
         env:
           INCLUDE_DIR: ${{ runner.temp }}/cuda-include
-        run: echo "GSHARP_CUDA_INCLUDE_DIR=$INCLUDE_DIR" >> "$GITHUB_ENV"
+        run: echo "CURIUS_CUDA_INCLUDE_DIR=$INCLUDE_DIR" >> "$GITHUB_ENV"
 
       - name: Restore dependencies
-        run: dotnet restore tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj
+        run: dotnet restore tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj
 
       - name: Build project
         id: build
-        run: dotnet build tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj --no-restore -c Release
+        run: dotnet build tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj --no-restore -c Release
 
       - name: Run Static Compilation & Syntax Tests
         env:
-          GSHARP_TEST_NO_CUDA: "1"
+          CURIUS_TEST_NO_CUDA: "1"
           GH_TOKEN: ${{ github.token }}
         run: >-
-          dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj
-          --filter "Category!=GpuExecution&FullyQualifiedName!~Kassyi.GSharp.Tests.Integration.&Category!=LargeMemory"
+          dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj
+          --filter "Category!=GpuExecution&FullyQualifiedName!~Kassyi.Curius.Tests.Integration.&Category!=LargeMemory"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
 
@@ -374,19 +374,19 @@ jobs:
       - name: Run Large Memory Tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
-          GSHARP_TEST_NO_CUDA: "1"
+          CURIUS_TEST_NO_CUDA: "1"
           GH_TOKEN: ${{ github.token }}
         run: >-
-          dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj
-          --filter "(Category=LargeMemory&Category!=GpuExecution)|FullyQualifiedName=Kassyi.GSharp.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget"
+          dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj
+          --filter "(Category=LargeMemory&Category!=GpuExecution)|FullyQualifiedName=Kassyi.Curius.Tests.Infrastructure.MemoryBudgetHooks.MemoryBudgetFinalCheck.WholeRunPeak_StaysWithinBudget"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
 
       - name: Run CPU Native Toolchain Execution Tests
         env:
-          GSHARP_TEST_NO_CUDA: "1"
+          CURIUS_TEST_NO_CUDA: "1"
         run: >-
-          dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj
+          dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj
           --filter "Category=GpuExecution&Category!=Stress&Category!=Benchmark"
           --no-build -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini

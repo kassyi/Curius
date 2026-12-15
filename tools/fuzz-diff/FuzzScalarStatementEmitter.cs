@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Emitter for scalar random and core statements inside generated fuzz kernels.

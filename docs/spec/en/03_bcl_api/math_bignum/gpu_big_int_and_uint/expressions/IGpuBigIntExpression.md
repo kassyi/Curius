@@ -1,6 +1,6 @@
 ---
-title: "IGpuBigIntExpression Interface (G#)"
-site: "G# Documentation"
+title: "IGpuBigIntExpression Interface (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "Represents a signed GPU BigInteger AST node."
@@ -10,8 +10,8 @@ description: "Represents a signed GPU BigInteger AST node."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Defines the contract for an abstract syntax tree (AST) node representing a lazily evaluated signed GPU BigInteger expression.
 
@@ -63,17 +63,17 @@ A `GpuBigInt` containing the evaluated magnitude and sign flag.
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 #nullable enable
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 using var aUint = new GpuBigUInt(workspace, new uint[] { 10 });
 using var bUint = new GpuBigUInt(workspace, new uint[] { 25 });
 

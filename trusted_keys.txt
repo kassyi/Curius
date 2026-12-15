@@ -1,4 +1,4 @@
-# G# Authorized Keys (Ed25519 Public Keys for Fatbin Verification)
+# Curius Authorized Keys (Ed25519 Public Keys for Fatbin Verification)
 # Format: <32-byte public key in Hex (64 chars) or Base64 (44 chars)>,fnv1a64:<10 hex> per line.
 # The fingerprint detects typos only (not a security feature). Generate a line with `just trusted-key-line <key>`.
 # Lines starting with '#' and blank lines are ignored.

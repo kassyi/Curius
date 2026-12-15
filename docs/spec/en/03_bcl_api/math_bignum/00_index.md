@@ -1,19 +1,19 @@
 ---
-title: "Standard Math Library (Kassyi.GSharp.Stdlib.GpuMath)"
-site: "G# Documentation"
+title: "Standard Math Library (Kassyi.Curius.Stdlib.GpuMath)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "Overview of the Kassyi.GSharp.Stdlib.GpuMath namespace, providing arbitrary-precision arithmetic and high-performance algorithms for the GPU."
+description: "Overview of the Kassyi.Curius.Stdlib.GpuMath namespace, providing arbitrary-precision arithmetic and high-performance algorithms for the GPU."
 ---
 
-# Standard Math Library (Kassyi.GSharp.Stdlib.GpuMath)
+# Standard Math Library (Kassyi.Curius.Stdlib.GpuMath)
 
-The `Kassyi.GSharp.Stdlib.GpuMath` namespace provides high-performance, arbitrary-precision arithmetic (`GpuBigInt`, `GpuBigFloat`) and advanced mathematical algorithms designed for the GPU.
+The `Kassyi.Curius.Stdlib.GpuMath` namespace provides high-performance, arbitrary-precision arithmetic (`GpuBigInt`, `GpuBigFloat`) and advanced mathematical algorithms designed for the GPU.
 
 > [!NOTE]
 > **Dual Architecture: Host-Orchestrated vs GPU-Direct**
 >
-> The `Kassyi.GSharp.Stdlib.GpuMath` library offers two distinct execution models:
+> The `Kassyi.Curius.Stdlib.GpuMath` library offers two distinct execution models:
 >
 > 1. **Host-Orchestrated (Dynamic Precision)**: Types like the non-generic `GpuBigInt` rely on `GpuWorkspace` memory pools and coordinate thousands of limbs for million-bit arithmetic. These are **Host-Side Only** and cannot be used inside `[GpuKernel]`.
 > 2. **GPU-Direct (Fixed Precision)**: Types like `GpuBigUInt<TSize>` use C# 12 `[InlineArray]` (e.g., `LimbBuffer8`) to allocate fixed-size buffers directly on the stack/registers. These are **100% Zero-Allocation** and execute natively _inside_ `[GpuKernel]`.
@@ -33,13 +33,13 @@ This module is split into several logical sub-components:
 
 ## Memory Management and Zero-Allocation
 
-G# enforces a strict Zero-Allocation rule inside GPU kernels. The `Kassyi.GSharp.Stdlib.GpuMath` library satisfies this in two different ways depending on the model:
+Curius enforces a strict Zero-Allocation rule inside GPU kernels. The `Kassyi.Curius.Stdlib.GpuMath` library satisfies this in two different ways depending on the model:
 
 - **GPU-Direct Types (`<TSize>`)**:
   Uses C# 12 `[InlineArray]` (such as `LimbBuffer8`) to map array-like structures directly to contiguous registers or local memory. Instantiating these (e.g. `new LimbBuffer8()`) does **not** allocate memory on the heap. They are completely GC-free value types (`struct`), allowing you to use object-oriented syntax without violating zero-allocation rules.
 
     ```csharp
-    // LimbBuffer8 (Kassyi.GSharp.Stdlib.GpuMath.BigNum) is declared as
+    // LimbBuffer8 (Kassyi.Curius.Stdlib.GpuMath.BigNum) is declared as
     //   [InlineArray(8)] public struct LimbBuffer8 { private uint _element0; }
     // so it acts as a fixed-size value type buffer. No heap allocation (GC)
     // occurs when it is instantiated.
@@ -62,7 +62,7 @@ G# enforces a strict Zero-Allocation rule inside GPU kernels. The `Kassyi.GSharp
 >
 > While the GPU-Direct `<TSize>` variants are incredibly fast and memory-efficient (zero-allocation), they are fundamentally **fixed-size** (e.g., 256-bit or 512-bit). If a calculation exceeds the maximum capacity of `TSize`, **the higher-order bits are silently truncated**.
 >
-> The _true_ power of GSharp's BigNum implementation lies in the **Host-Orchestrated** model. By using `GpuWorkspace`, you unlock truly arbitrary precision (capable of handling numbers with millions of bits) that seamlessly coordinates distributed computations across thousands of GPU threads without truncation.
+> The _true_ power of Curius's BigNum implementation lies in the **Host-Orchestrated** model. By using `GpuWorkspace`, you unlock truly arbitrary precision (capable of handling numbers with millions of bits) that seamlessly coordinates distributed computations across thousands of GPU threads without truncation.
 
 ## Result Widths and Domain Errors
 

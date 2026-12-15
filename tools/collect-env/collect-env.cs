@@ -17,7 +17,7 @@
 #:include CheckoutProbe.cs
 #:include MarkdownReport.cs
 
-// collect-env: prints the hardware and software environment of a G# bug report as Markdown (default) or JSON.
+// collect-env: prints the hardware and software environment of a Curius bug report as Markdown (default) or JSON.
 //
 // Needs the .NET SDK 10.0.300 or later: older SDKs reject #:include ("Unrecognized directive 'include'").
 //
@@ -30,10 +30,10 @@
 //   dotnet publish tools/collect-env/collect-env.cs -r linux-x64    (Linux / WSL; needs clang and zlib headers)
 //
 // Rules: no reflection (System.Text.Json source generator), no WMI / PowerShell (registry on Windows), no project
-// references (it must run when the G# build or the .NET SDK is broken). A missing tool is reported as "not found".
+// references (it must run when the Curius build or the .NET SDK is broken). A missing tool is reported as "not found".
 // Privacy: no user name, host name, serial numbers or absolute paths under the user profile; CUDA_PATH is only
 // reported as set or unset. The MSVC query repeats MsvcToolchain.ResolveVcvarsEnvironment (src/Compiler/
-// Kassyi.GSharp.Compiler.Tasks/Toolchains/MsvcToolchain.cs); keep both in sync.
+// Kassyi.Curius.Compiler.Tasks/Toolchains/MsvcToolchain.cs); keep both in sync.
 
 using System.Text.Json;
 

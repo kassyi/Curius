@@ -1,6 +1,6 @@
 ---
-title: "CudaHostTransfer Class (G#)"
-site: "G# Documentation"
+title: "CudaHostTransfer Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides device-to-host transfers that do not block the calling thread."
@@ -10,8 +10,8 @@ description: "Provides device-to-host transfers that do not block the calling th
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Provides device-to-host transfers that do not block the calling thread.
 
@@ -94,14 +94,14 @@ The copy could not be enqueued, or the context faulted while waiting.
 ### Reading Device Memory Back Without Blocking a Thread
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 
 // Execution Context: Host (CPU)
 const int Count = 1024;

@@ -1,6 +1,6 @@
 ---
-title: "SkipSnapshotConsistencyAttribute Class (G#)"
-site: "G# Documentation"
+title: "SkipSnapshotConsistencyAttribute Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Indicates that a GPU kernel class or method should be skipped during automated snapshot consistency tests."
@@ -10,8 +10,8 @@ description: "Indicates that a GPU kernel class or method should be skipped duri
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Indicates that this GPU kernel should be skipped during automated snapshot consistency tests. Use this for work-in-progress kernels or kernels that require multi-file compilation (e.g., `partial` classes) which cannot be compiled in isolation by the snapshot generator.
 
@@ -58,12 +58,12 @@ public string Reason { get; }
 ### Excluding a Multi-File Partial Kernel from Isolated Snapshot Verification
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
 using System.Reflection;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU)
 
@@ -85,4 +85,4 @@ Used by the test suite's snapshot verification harness to bypass isolated single
 ### BCL API > Attributes
 
 - [Attributes](00_index.md)
-- [GpuKernelAttribute Class (G#)](GpuKernelAttribute.md)
+- [GpuKernelAttribute Class (Curius)](GpuKernelAttribute.md)

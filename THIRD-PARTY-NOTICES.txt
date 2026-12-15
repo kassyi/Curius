@@ -1,13 +1,13 @@
-G# (Henicos) third-party notices
+Curius third-party notices
 
-This repository contains code derived from the projects below. The G# Prelude embeds parts of it in the C++ / CUDA
-source that G# generates for user projects.
+This repository contains code derived from the projects below. The Curius Prelude embeds parts of it in the C++ / CUDA
+source that Curius generates for user projects.
 
 ================================================================================
 dotnet/runtime
 https://github.com/dotnet/runtime (commit e750854de9ad6a2ced72feb9b8008e506f04608f)
 
-Used in: src/Compiler/Kassyi.GSharp.Compiler/Resources/Prelude/Sort.hpp, a port of the introsort of
+Used in: src/Compiler/Kassyi.Curius.Compiler/Resources/Prelude/Sort.hpp, a port of the introsort of
 src/libraries/System.Private.CoreLib/src/System/Collections/Generic/ArraySortHelper.cs (MemoryExtensions.Sort).
 ================================================================================
 
