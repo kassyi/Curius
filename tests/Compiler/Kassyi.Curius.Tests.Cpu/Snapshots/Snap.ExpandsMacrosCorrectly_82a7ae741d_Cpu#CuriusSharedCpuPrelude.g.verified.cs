@@ -1179,7 +1179,8 @@ __declspec(dllimport) void __stdcall GetCurrentThreadStackLimits(unsigned long l
 #endif
 
 // The floor of the stack that the calling thread (or fiber) runs on; 1 (never reached, no check) when the platform does
-// not say where the stack is
+// not say where the stack is, and 0 when a Linux lookup fails, so that the next recursive call asks the OS again rather
+// than caching a floor that turns the check off for the rest of the thread's life
 inline uintptr_t __curius_os_stack_floor() noexcept
 {
 #if defined(_WIN32)
@@ -1190,14 +1191,14 @@ return high > low ? __curius_stack_floor_of(static_cast<uintptr_t>(low), static_
 #elif defined(__linux__)
 pthread_attr_t attributes;
 if (pthread_getattr_np(pthread_self(), &attributes) != 0) {
-return 1u;
+return 0u;
 }
 void* low = nullptr;
 size_t size = 0;
 const int result = pthread_attr_getstack(&attributes, &low, &size);
 pthread_attr_destroy(&attributes);
 if (result != 0 || size == 0) {
-return 1u;
+return 0u;
 }
 const uintptr_t bottom = reinterpret_cast<uintptr_t>(low);
 return __curius_stack_floor_of(bottom, bottom + size);
