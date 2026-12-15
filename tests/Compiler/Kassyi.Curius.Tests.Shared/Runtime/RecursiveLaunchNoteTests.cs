@@ -102,6 +102,24 @@ public class RecursiveLaunchNoteTests
         Assert.Null(RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context));
     }
 
+    // The stream watchdog translates the fault after it left the context it watched: the exception names the kernel of
+    // that context, whichever context is current on the translating thread
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void CreateExceptionForDriverError_WatchedContext_NamesTheKernelOfThatContext()
+    {
+        SkipOnCuda();
+        RecursiveLaunchNote.Reset();
+        RecursiveLaunchNote.Launched(s_context, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+
+        var watched = DeviceErrorSlot.CreateExceptionForDriverError(IllegalAddress, "CUDA stream faulted", s_context);
+        var other = DeviceErrorSlot.CreateExceptionForDriverError(IllegalAddress, "CUDA stream faulted", s_otherContext);
+
+        Assert.Contains("DeepKernel", Assert.IsType<CudaException>(watched).Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("DeepKernel", Assert.IsType<CudaException>(other).Message, StringComparison.Ordinal);
+        RecursiveLaunchNote.Reset();
+    }
+
     // A launch with no current context notes nothing, so it cannot be matched with a fault
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]

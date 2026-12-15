@@ -168,11 +168,29 @@ public static unsafe class DeviceErrorSlot
     /// <param name="result">The non-success CUDA driver result code.</param>
     /// <param name="fallbackMessage">An optional fallback error message.</param>
     /// <returns>The constructed standard .NET exception or <see cref="CudaException"/>.</returns>
-    public static Exception CreateExceptionForDriverError(CUresult result, string? fallbackMessage = null)
+    public static Exception CreateExceptionForDriverError(CUresult result, string? fallbackMessage = null) =>
+        CreateException(result, fallbackMessage, RecursiveLaunchNote.DescribeFault(result, fallbackMessage));
+
+    /// <summary>
+    /// Creates a managed exception for a non-success <see cref="CUresult"/> raised in <paramref name="context"/>, which
+    /// need not be current on this thread, translating any recorded device error into the matching standard .NET
+    /// exception.
+    /// </summary>
+    /// <param name="result">The non-success CUDA driver result code.</param>
+    /// <param name="fallbackMessage">An optional fallback error message.</param>
+    /// <param name="context">The CUDA context that raised <paramref name="result"/>.</param>
+    /// <remarks>
+    /// [WHY] The stream watchdog translates the fault after it made its own context current again, so the recursion
+    /// note is looked up for the context it watched, not for the one current at the translation.
+    /// </remarks>
+    internal static Exception CreateExceptionForDriverError(CUresult result, string? fallbackMessage, IntPtr context) =>
+        CreateException(result, fallbackMessage, RecursiveLaunchNote.DescribeFault(result, fallbackMessage, context));
+
+    private static Exception CreateException(CUresult result, string? fallbackMessage, string? recursionMessage)
     {
         // A fault that comes with no record may be a recursion that ran out of the stack of its thread: the exception names
         // the kernel with recursion that was launched last (RecursiveLaunchNote)
-        var cudaEx = new CudaException(result, RecursiveLaunchNote.DescribeFault(result, fallbackMessage) ?? fallbackMessage);
+        var cudaEx = new CudaException(result, recursionMessage ?? fallbackMessage);
         // [WHY] Only a fault of a running kernel can come with a record (a thread that traps after recording its
         // error), and it ends every launch of the context, so any record may be taken, also one a launcher waits for.
         // Any other failure, such as a launch the device rejects, would take the record of an unrelated launch.
