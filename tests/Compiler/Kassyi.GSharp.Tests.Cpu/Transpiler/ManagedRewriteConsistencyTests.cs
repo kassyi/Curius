@@ -79,7 +79,8 @@ public class ManagedRewriteConsistencyTests
     }
 
     // The direct rewrites of the classifier are the operator macro assignments, the float/double StackLinq sums,
-    // Gpu.InlinePtx, the int or long divisions that may divide the minimum by -1 and Math.DivRem named as a method group
+    // Gpu.InlinePtx, the int or long divisions that may divide the minimum by -1, Math.DivRem named as a method group
+    // and the uses of a member of a generic struct that declares SharedMemory<T>
     [Fact]
     public void Rewrite_SemanticRewriteCandidate_IsAListedRewrite()
     {
@@ -109,6 +110,11 @@ public class ManagedRewriteConsistencyTests
         if (ManagedDivision.Plan(node, model) is not null)
         {
             return "division";
+        }
+
+        if (node is ExpressionSyntax use && ManagedTypeKeyedMembers.FindScopeStruct(use, model) is not null)
+        {
+            return "typekey";
         }
 
         if (node is AssignmentExpressionSyntax assignment)
