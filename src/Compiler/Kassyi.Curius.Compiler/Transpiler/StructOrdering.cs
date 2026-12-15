@@ -73,6 +73,13 @@ internal static class StructOrdering
                 RegisterUsedStructIfApplicable(bodyType, currentStructType, compilation, usedStructs, reporter);
             }
         }
+
+        // A struct that only a truth operator tested in a body of this struct names: the operator's definition is
+        // written after every struct definition (StructTruthOperatorEmitter.WriteTestedDefinitions)
+        foreach (var (bodyType, _) in StructBodyDependencies.GetTestedTruthOperatorTypes(namedStruct, compilation))
+        {
+            RegisterUsedStructIfApplicable(bodyType, currentStructType, compilation, usedStructs, reporter);
+        }
     }
 
     // Whether created is a larger construction of a struct in use (a construction that grows out of it) that a body of

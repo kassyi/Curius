@@ -105,9 +105,15 @@ internal readonly record struct UnalignedReceiver(
 
     /// <summary>
     /// Plans a call of the setter of <paramref name="property"/> (an assignment, a compound assignment or a step) on
-    /// <paramref name="receiver"/>; the copy is always stored back. <paramref name="readsFirst"/> is true for a compound
-    /// assignment and a step, which call the getter on the copy too.
+    /// <paramref name="receiver"/>; the copy is stored back unless the receiver is a readonly variable.
+    /// <paramref name="readsFirst"/> is true for a compound assignment and a step, which call the getter on the copy too.
     /// </summary>
+    /// <remarks>
+    /// [WHY] C# assigns through a setter on a readonly variable (an <c>in</c> parameter, <c>this</c> of a
+    /// <c>readonly</c> member) only when the setter is <c>readonly</c>, which writes no field of its receiver, and calls a
+    /// getter that is not <c>readonly</c> on a copy whose changes it discards: nothing is stored back, and the location,
+    /// <c>const</c> in C++, is only read.
+    /// </remarks>
     public static bool TryPlanSetter(ExpressionSyntax receiver, IPropertySymbol property, bool readsFirst,
         SemanticModel model, ITranspilerDialect dialect, bool hasSelf, out UnalignedReceiver plan)
     {
@@ -120,7 +126,9 @@ internal readonly record struct UnalignedReceiver(
             return false;
         }
 
-        plan = new UnalignedReceiver(receiver, path, WritesBack: true, CopiesFirst: false);
+        var writesBack = model.GetSafeOperation(receiver) is not { } operation ||
+                         !ReadOnlyReceivers.IsReadOnlyVariable(operation);
+        plan = new UnalignedReceiver(receiver, path, writesBack, CopiesFirst: false);
         return true;
     }
 

@@ -88,6 +88,40 @@ public struct TruthyMacro
     }
 }
 
+/// <summary>A struct with a constructor that only the bodies of the operators of <see cref="TruthyByHelper"/> name.</summary>
+public struct TruthHelper
+{
+    public int Twice;
+
+    public TruthHelper(int v)
+    {
+        Twice = v * 2;
+    }
+}
+
+/// <summary>
+/// A struct whose operators build <see cref="TruthHelper"/>: their definitions come after the struct definitions of the
+/// method that tests them, so the structs their bodies name are found before those are written.
+/// </summary>
+public struct TruthyByHelper
+{
+    public int V;
+
+    public static bool operator true(TruthyByHelper h) => new TruthHelper(h.V).Twice > 2;
+
+    public static bool operator false(TruthyByHelper h) => new TruthHelper(h.V).Twice <= 2;
+}
+
+/// <summary>A struct whose operators test <see cref="TruthyByHelper"/>, which names <see cref="TruthHelper"/> in turn.</summary>
+public struct TruthyRelay
+{
+    public int V;
+
+    public static bool operator true(TruthyRelay r) => new TruthyByHelper { V = r.V + 1 } ? true : false;
+
+    public static bool operator false(TruthyRelay r) => new TruthyByHelper { V = r.V + 1 } ? false : true;
+}
+
 /// <summary>
 /// Conditions that C# tests with <c>operator true</c>. Each thread <c>t</c> builds its value from its index and writes
 /// one result to <c>output[t]</c>; <see cref="StructTruthOperatorTests"/> holds the expected values.
@@ -260,5 +294,24 @@ public static partial class StructTruthOperatorKernels
         int t = ThreadIndex.X;
         var x = new TruthyLifted { V = t - 1 };
         output[t] = x ? 1 : 0;
+    }
+
+    // TruthHelper is named only in the body of an operator that the body of TruthyRelay's operator tests; this kernel
+    // comes before the next one, whose text would define it otherwise
+    [GpuKernel]
+    public static void TruthRelayKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var r = new TruthyRelay { V = t };
+        output[t] = r ? 1 : 0;
+    }
+
+    // TruthHelper is named only in the body of the operator that the condition tests
+    [GpuKernel]
+    public static void TruthHelperOnlyInOperatorKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var h = new TruthyByHelper { V = t };
+        output[t] = h ? 1 : 0;
     }
 }

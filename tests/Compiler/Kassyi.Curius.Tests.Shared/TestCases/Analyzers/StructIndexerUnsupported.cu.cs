@@ -70,4 +70,19 @@ public static partial class StructIndexerUnsupported
         output[0] = deviceLess[default(System.DateTime)];
         output[1] = (int)deviceLess[0L];
     }
+
+    // Cell at offset 1 of a packed struct: its accessors would read it at a misaligned address
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, Pack = 1)]
+    public struct PackedCell
+    {
+        public byte Tag;
+        public Cell Inner;
+    }
+
+    [GpuKernel]
+    public static void UnalignedIndexerKernel(int[] output, PackedCell[] cells)
+    {
+        output[0] = cells[0].Inner[1];
+        cells[0].Inner[0] = 2;
+    }
 }

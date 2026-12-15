@@ -257,6 +257,32 @@ public partial class StructIndexerTests
             Assert.Equal([1, 4, 7, 10], output);
         });
 
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexOverloadsBesideFieldKernel_FieldNamedAsAnOldAccessorName_CompilesAndCallsTheOverloads() =>
+        OnEveryPathAgainstCSharp(static () =>
+        {
+            // mutant: the overload ordinal follows a single underscore (get_Item_o0, the name of the field)
+            var output = new int[2 * Count];
+
+            StructIndexerKernels.LaunchIndexOverloadsBesideFieldKernel(output, blockDimX: Count);
+
+            Assert.Equal([1, 2, 2, 2, 3, 2, 4, 2], output);
+        });
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexUnusedKeyParameterKernel_StructNamedOnlyByAnIndexerParameter_IsDefined() =>
+        OnEveryPathAgainstCSharp(static () =>
+        {
+            // mutant: the dependency walk sees the accessor bodies only, so the parameter's struct has no definition
+            var output = new int[Count];
+
+            StructIndexerKernels.LaunchIndexUnusedKeyParameterKernel(output, blockDimX: Count);
+
+            Assert.Equal([1, 4, 7, 10], output);
+        });
+
     // The native build of the dialect, the managed path and the kernel's own C# method (the value C# gives) on the CPU
     private static void OnEveryPathAgainstCSharp(Action check)
     {

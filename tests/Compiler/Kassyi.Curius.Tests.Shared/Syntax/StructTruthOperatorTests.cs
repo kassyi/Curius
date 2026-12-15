@@ -139,4 +139,29 @@ public class StructTruthOperatorTests
 
         Assert.Equal([0, 0, 1, 1], output);
     }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void TruthRelayKernel_StructNamedOnlyInANestedOperatorBody_IsDefined()
+    {
+        var output = new int[Count];
+
+        // mutant: the walk does not follow a truth operator that an operator body tests (TruthHelper is not defined)
+        StructTruthOperatorKernels.LaunchTruthRelayKernel(output, blockDimX: Count);
+
+        // The inner V is t + 1, so twice it exceeds 2 from t = 1
+        Assert.Equal([0, 1, 1, 1], output);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void TruthHelperOnlyInOperatorKernel_StructNamedOnlyInTheOperatorBody_IsDefined()
+    {
+        var output = new int[Count];
+
+        // mutant: Use does not register the structs of the operator's body (TruthHelper is not defined)
+        StructTruthOperatorKernels.LaunchTruthHelperOnlyInOperatorKernel(output, blockDimX: Count);
+
+        Assert.Equal([0, 0, 1, 1], output);
+    }
 }

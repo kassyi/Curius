@@ -37,6 +37,13 @@ public struct UnalignedCaseInner
         set => X = value.Length;
     }
 
+    // Writes no field of its receiver, so C# assigns through it on a readonly variable as well
+    public readonly int Kept
+    {
+        get => X;
+        set { }
+    }
+
     public void Bump() => X += 1;
 
     public readonly int ReadX() => X;
@@ -318,7 +325,7 @@ public static class UnalignedReceiverCalls
     public static UnalignedCasePacked Make() => default;
 
     public static void Calls(UnalignedCasePacked[] d, UnalignedCaseAligned[] a, int[] values, Span<int> span,
-        ref UnalignedCasePacked byRef, UnalignedCaseRefHolder refHolder)
+        ref UnalignedCasePacked byRef, UnalignedCaseRefHolder refHolder, in UnalignedCasePacked readOnly)
     {
         var local = d[0];
         var other = d[1].Inner;
@@ -473,5 +480,11 @@ public static class UnalignedReceiverCalls
         d[0].Inner.Items = values;
         // LocalArraySetter
         local.Inner.Items = values;
+        // InReadOnlySetter
+        readOnly.Inner.Kept = 1;
+        // InReadOnlyCompound
+        readOnly.Inner.Kept += 1;
+        // ElementReadOnlySetter
+        d[0].Inner.Kept = 1;
     }
 }

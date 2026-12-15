@@ -487,6 +487,54 @@ public class DeviceImportTests
         Assert.Contains("\"Check\"", kernels, StringComparison.Ordinal);
     }
 
+    // Each record of a cycle of bodies holds the text of the whole cycle: a consumer that reaches both structs places
+    // that text once, and the include guards are not left to drop the second copy
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public void DeviceImport_BothStructsOfACycle_PlacesTheCycleOnce(string dialect)
+    {
+        // mutant: Resolve appends the body of every reached struct record (two copies of the cycle)
+        var library = DeviceLibraryBuilder.Build("DeviceImportCycleLibrary", null,
+            RoslynTestUtility.ReadTestCase("Generators/DeviceImportCycleLibrary.cs"));
+
+        var (device, _) = Generate(dialect, RoslynTestUtility.ReadTestCase("Generators/DeviceImportCycleConsumer.cs"),
+            library, "CycleImportKernels.g.cs");
+
+        Assert.Equal(1, CountOf(device, "#define __CURIUS_STRUCT___curius_ty_DeviceImportCycleCase__CycleCart__"));
+        Assert.Equal(1, CountOf(device, "#define __CURIUS_STRUCT___curius_ty_DeviceImportCycleCase__CyclePolar_BODIES__"));
+    }
+
+    // A computed getter of a library struct has no body here and no function record: its struct's record brings the code,
+    // so the copy-safety queries of an unaligned receiver take it as unseen code, called directly or from a member of a
+    // consumer struct. An auto-property accessor runs no code and stays out
+    [Theory]
+    [InlineData("ImportedStructCodeCase.Fenced", "get_Published", true)]
+    [InlineData("ImportedStructCodeCase.Fenced", "get_Plain", false)]
+    [InlineData("ImportedStructCodeConsumerCase.Holder", "ReadPublished", true)]
+    [InlineData("ImportedStructCodeConsumerCase.Holder", "ReadPlain", false)]
+    [Scenario(TestScenario.Boundary)]
+    public void DeviceImport_ComputedGetterOfALibraryStruct_IsTakenAsCommunicatingAndTakingAnAddress(string type,
+        string member, bool expected)
+    {
+        // mutant: ImportedReaches ignores RunsImportedStructCode (get_Published)
+        // mutant: ReachesBarrier does not ask RunsImportedStructCode of a callee it does not follow (ReadPublished)
+        // mutant: RunsImportedStructCode counts an auto-property accessor (get_Plain, ReadPlain)
+        var library = DeviceLibraryBuilder.Build("ImportedStructCodeLibrary", null,
+            RoslynTestUtility.ReadTestCase("Generators/ImportedStructCodeLibrary.cs"));
+        var compilation = DeviceLibraryBuilder.CreateConsumer(
+            RoslynTestUtility.ReadTestCase("Generators/ImportedStructCodeConsumer.cs"), library);
+        Assert.Empty(compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        var method = (compilation.GetTypeByMetadataName(type) ?? throw new InvalidOperationException(type))
+            .GetMembers(member)
+            .OfType<IMethodSymbol>()
+            .Single();
+
+        Assert.Equal(expected, SuspensionAnalysis.ReachesCommunication(method, compilation));
+        Assert.Equal(expected, SuspensionAnalysis.ReachesAddressTaking(method, compilation));
+    }
+
     // T2: default-config library exports CppStack*; consumer with CuriusNativeBarrierModel=Stack imports the stack forms
     // of the reached function and its transitive callees, while default consumer omits them
     [Theory]

@@ -434,6 +434,22 @@ public class UnalignedReceiverPlanTests
     }
 
     [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("InReadOnlySetter", false)] // a readonly variable, const in C++: the readonly setter writes no field
+    [InlineData("InReadOnlyCompound", false)] // the readonly getter and setter on the copy
+    [InlineData("ElementReadOnlySetter", true)] // a writable variable
+    public void TryPlanSetter_ReadOnlySetter_WritesBackOnlyIntoAWritableVariable(string name, bool writesBack)
+    {
+        // mutant: TryPlanSetter always writes back (InReadOnlySetter: the store back casts the const address of the
+        // in parameter's field to void*, which C++ rejects)
+        AssertUnaligned(name);
+        var (planned, plan) = PlanSetter(name);
+
+        Assert.True(planned);
+        Assert.Equal(writesBack, plan.WritesBack);
+    }
+
+    [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("LocalAddressPlain")]
     [InlineData("ElementAddressPlain")]

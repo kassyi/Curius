@@ -175,6 +175,31 @@ public struct IndexUnusedValueTypes
     public decimal this[long i] => V;
 }
 
+// Overloaded indexers beside a field named as an overload's accessor was once numbered (get_Item_o0): C# reserves
+// get_Item but not this name, so the accessors are numbered apart from every name a field can have
+public struct IndexOverloadsBesideField
+{
+    public int get_Item_o0;
+
+    public int this[int i] => get_Item_o0 + i;
+
+    public int this[long i] => 2;
+}
+
+// A struct that only the parameter of an indexer names: no body, field or kernel uses it
+public struct IndexSignatureOnlyKey
+{
+    public int K;
+}
+
+// An indexer that no kernel calls and whose body does not use its parameter: its accessor still names the type
+public struct IndexUnusedKeyParameter
+{
+    public int V;
+
+    public int this[IndexSignatureOnlyKey key] => V;
+}
+
 // A readonly indexer whose setter writes memory that the struct only points to: C# calls it on an in receiver
 public struct IndexReadonlySetterCell
 {
@@ -393,5 +418,22 @@ public static partial class StructIndexerKernels
         // The setter is readonly, so C# calls it on the in parameter itself; it writes the array the cell points to
         WriteThroughIn(in cell, 50 + t);
         output[t] = cell[1] + cell[0];
+    }
+
+    [GpuKernel]
+    public static void IndexOverloadsBesideFieldKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var cell = new IndexOverloadsBesideField { get_Item_o0 = t };
+        output[2 * t] = cell[1];
+        output[2 * t + 1] = cell[1L];
+    }
+
+    [GpuKernel]
+    public static void IndexUnusedKeyParameterKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var unused = new IndexUnusedKeyParameter { V = t };
+        output[t] = unused.V * 3 + 1;
     }
 }

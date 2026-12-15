@@ -75,12 +75,23 @@ internal static class StructTruthOperatorEmitter
     /// writes (<see cref="WriteTestedDefinitions"/>) unless the struct definition holds it
     /// (<see cref="IsEmittedTruthOperator"/>).
     /// </summary>
+    /// <remarks>
+    /// [WHY] The definition is written after the struct definitions, so the structs its body names (and the bodies of the
+    /// truth operators it tests in turn) are registered here, before the struct definitions are ordered and written: the
+    /// body is transpiled only when the definition is written, too late to add a struct.
+    /// </remarks>
     public static void Use(IMethodSymbol truthOperator, ref TranspileContext context)
     {
         StructOrdering.RegisterUsedStructIfApplicable(truthOperator.ContainingType, ref context);
-        if (IsEmittedTruthOperator(truthOperator, context.Query.SemanticModel.Compilation))
+        var compilation = context.Query.SemanticModel.Compilation;
+        if (IsEmittedTruthOperator(truthOperator, compilation))
         {
             return;
+        }
+
+        foreach (var (bodyType, _) in StructBodyDependencies.GetTestedTruthOperatorTypes(truthOperator, compilation))
+        {
+            StructOrdering.RegisterUsedStructIfApplicable(bodyType, ref context);
         }
 
         context.Emitter.TruthOperatorUses++;

@@ -154,12 +154,16 @@ internal static class IndexerAccessorCall
     /// <summary>
     /// The name of the accessor member function: the metadata name of the accessor (<c>get_Item</c>, or
     /// <c>get_&lt;Name&gt;</c> under <c>[IndexerName]</c>), with the ordinal of the indexer among those of the struct
-    /// that have the same accessor name when there are several.
+    /// that have the same accessor name when there are several (<c>get_Item__o0</c>).
     /// </summary>
+    /// <remarks>
+    /// [WHY] The ordinal follows <c>__</c>: C# reserves <c>get_Item</c> but not <c>get_Item_o0</c>, which a field may be
+    /// named and which shares the member family, while CURI0055 keeps <c>__</c> out of every member name of the struct.
+    /// </remarks>
     public static string GetAccessorName(IMethodSymbol accessor)
     {
         var ordinal = GetOverloadOrdinal(accessor);
-        return ordinal < 0 ? accessor.Name : accessor.Name + "_o" + ordinal;
+        return ordinal < 0 ? accessor.Name : accessor.Name + "__o" + ordinal.ToString(CultureInfo.InvariantCulture);
     }
 
     // The position of the indexer of the accessor among the indexers of its struct that have an accessor of the same

@@ -86,27 +86,31 @@ internal static class SuspensionAnalysis
 
     // Every intrinsic through which a thread exchanges data with another: the barriers, warp operations and fences, and
     // the atomics (Gpu.Atomic*, Gpu.Reduction*, Interlocked), the members of Volatile and Thread, asynchronous copies and inline PTX. The
-    // export record does not say whether a device function of another assembly reaches one, and the target of a
-    // delegate or function pointer is not known, so such a call is taken as reaching one
+    // export record does not say whether a device function of another assembly reaches one, nor does the record of a
+    // struct whether the code it brings does (RunsImportedStructCode), and the target of a delegate or function pointer
+    // is not known, so such a call is taken as reaching one
     private static readonly BarrierQuery s_communicating = new(
         alsoKernels: false,
         static intrinsic => intrinsic.Kind != SyncIntrinsicKind.None,
         static (_, _) => true,
         static method => DeviceIntrinsicEffects.IsMemoryIntrinsic(method) ||
                          DeviceIntrinsicEffects.IsReductionIntrinsic(method) ||
-                         SyncIntrinsicClassifier.IsThreadingMember(method) || CallsUnknownTarget(method)
+                         SyncIntrinsicClassifier.IsThreadingMember(method) || CallsUnknownTarget(method),
+        importedStructCodeReaches: true
     );
 
     // Every way to take an address: &, fixed, the members of System.Runtime.CompilerServices.Unsafe and the Gpu intrinsics
-    // that keep an address (DeviceIntrinsicEffects.IsAddressIntrinsic). A device function of another assembly and the
-    // target of a delegate or function pointer are taken as taking one
+    // that keep an address (DeviceIntrinsicEffects.IsAddressIntrinsic). A device function of another assembly, the code
+    // that the record of a struct of another assembly brings (RunsImportedStructCode) and the target of a delegate or
+    // function pointer are taken as taking one
     private static readonly BarrierQuery s_addressTaking = new(
         alsoKernels: false,
         static _ => false,
         static (_, _) => true,
         static method => CallsUnknownTarget(method) || IsUnsafeMember(method) ||
                          DeviceIntrinsicEffects.IsAddressIntrinsic(method),
-        static node => node.IsKind(SyntaxKind.AddressOfExpression) || node.IsKind(SyntaxKind.FixedStatement)
+        static node => node.IsKind(SyntaxKind.AddressOfExpression) || node.IsKind(SyntaxKind.FixedStatement),
+        importedStructCodeReaches: true
     );
 
     private const string RuntimeAssemblyName = "Kassyi.Curius.Runtime";
@@ -529,10 +533,28 @@ internal static class SuspensionAnalysis
         return reaches;
     }
 
-    // A device function of another assembly: what its assembly recorded
+    // A device function of another assembly: what its assembly recorded. A member of a struct of another assembly that
+    // runs the code its struct's record brings, for a query that takes such code as reaching
     private static bool ImportedReaches(IMethodSymbol method, BarrierQuery query, Compilation compilation) =>
-        DeviceExportTable.TryFindFunction(method, compilation, out var imported) &&
-        query.Imported(imported.Record.Traits, imported.IsCompatible);
+        DeviceExportTable.TryFindFunction(method, compilation, out var imported)
+            ? query.Imported(imported.Record.Traits, imported.IsCompatible)
+            : query.ImportedStructCodeReaches && RunsImportedStructCode(method, compilation);
+
+    // [WHY] A computed accessor, a constructor, an operator or a method of a struct of another assembly has no body here
+    // and no function record: the struct's record brings its C++ text, which runs on the receiver all the same and which
+    // no record classifies. An auto-property accessor reads or writes its field, and the implicit parameterless
+    // constructor zeroes the struct; neither runs code
+    private static bool RunsImportedStructCode(IMethodSymbol method, Compilation compilation)
+    {
+        var definition = DeviceFunctionEffects.GetDefinition(method);
+        if (definition.IsImplicitlyDeclared || !DeviceExportTable.IsOutside(definition, compilation) ||
+            !DirectCallees.TryFindImportedStruct(definition, out _))
+        {
+            return false;
+        }
+
+        return definition.AssociatedSymbol is not IPropertySymbol property || !StructAbiMembers.IsAutoProperty(property);
+    }
 
     // One walk of the body: a barrier answers at once, and a device function or emitted struct member it calls is walked
     // where it is called. The answer for the queried function does not depend on that order: a walk that stops at a
@@ -575,8 +597,9 @@ internal static class SuspensionAnalysis
         foreach (var site in DirectCallees.Of(bodies, TypeArgumentMap.Of(method), compilation))
         {
             var callee = ToCanonicalDefinitionPart(site.Callee.GetConstructedReducedFrom() ?? site.Callee);
-            if (IsFollowedCallee(callee, compilation) &&
-                ReachesBarrier(callee, query, compilation, nextCaller, visited))
+            if (IsFollowedCallee(callee, compilation)
+                    ? ReachesBarrier(callee, query, compilation, nextCaller, visited)
+                    : query.ImportedStructCodeReaches && RunsImportedStructCode(callee, compilation))
             {
                 return true;
             }
@@ -876,7 +899,8 @@ internal static class SuspensionAnalysis
         Func<SyncIntrinsicInfo, bool> matches,
         Func<DeviceExportRecord.FunctionTraits, bool, bool> imported,
         Func<IMethodSymbol, bool>? matchesMethod = null,
-        Func<SyntaxNode, bool>? matchesNode = null)
+        Func<SyntaxNode, bool>? matchesNode = null,
+        bool importedStructCodeReaches = false)
     {
         private static readonly Func<IMethodSymbol, bool> s_none = static _ => false;
         private static readonly Func<SyntaxNode, bool> s_noNode = static _ => false;
@@ -888,6 +912,12 @@ internal static class SuspensionAnalysis
         public Func<SyntaxNode, bool> MatchesNode { get; } = matchesNode ?? s_noNode;
 
         public bool AlsoKernels { get; } = alsoKernels;
+
+        /// <summary>
+        /// Whether the code that the record of a struct of another assembly brings (a computed accessor, a constructor,
+        /// an operator) is taken as reaching what the query looks for.
+        /// </summary>
+        public bool ImportedStructCodeReaches { get; } = importedStructCodeReaches;
 
         public Func<SyncIntrinsicInfo, bool> Matches { get; } = matches;
 

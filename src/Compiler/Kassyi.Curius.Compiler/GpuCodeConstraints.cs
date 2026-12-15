@@ -481,6 +481,13 @@ internal static class GpuCodeConstraints
     public const string ImportedStructIndexer =
         "indexer of a struct from another assembly (the record of the library does not carry its accessor functions)";
 
+    /// <summary>
+    /// The CURI0003 text for an indexer of a struct that lies at an offset its alignment does not divide (a struct field
+    /// of a <c>[StructLayout(Pack = n)]</c> struct).
+    /// </summary>
+    public const string UnalignedStructIndexer =
+        "indexer of a struct at an offset its alignment does not divide (a struct field of a [StructLayout(Pack = n)] struct: the accessor would read it with the struct's own alignment, CUDA error 716; copy the struct to a local, use the indexer there and assign the local back)";
+
     /// <summary>The CURI0003 text for a write to a struct indexer other than a simple assignment statement.</summary>
     public const string StructIndexerWrite =
         "write to a struct indexer other than a simple assignment statement (a compound assignment, an increment or decrement, or an assignment whose value is used)";

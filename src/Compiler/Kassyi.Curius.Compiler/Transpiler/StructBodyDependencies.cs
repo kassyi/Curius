@@ -14,8 +14,10 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </remarks>
 internal static class StructBodyDependencies
 {
-    private static readonly PerCompilationSymbolCache<INamedTypeSymbol, ImmutableArray<(ITypeSymbol Type, Location Origin)>>
-        s_types = new();
+    private static readonly PerCompilationSymbolCache<INamedTypeSymbol, StructTypes> s_types = new();
+
+    private static readonly PerCompilationSymbolCache<IMethodSymbol, ImmutableArray<(ITypeSymbol Type, Location Origin)>>
+        s_testedOperatorTypes = new();
 
     /// <summary>
     /// The types named in the emitted bodies of <paramref name="structSym"/> that are, or contain, a user struct (an
@@ -23,7 +25,47 @@ internal static class StructBodyDependencies
     /// of that type, where a diagnostic about it is reported.
     /// </summary>
     public static ImmutableArray<(ITypeSymbol Type, Location Origin)> Get(INamedTypeSymbol structSym,
-        Compilation compilation)
+        Compilation compilation) =>
+        GetStructTypes(structSym, compilation).Bodies;
+
+    /// <summary>
+    /// The types named in the bodies of the truth operators that a condition in an emitted body of
+    /// <paramref name="structSym"/> tests and that the definition of their struct does not hold (see
+    /// <see cref="GetTestedTruthOperatorTypes(IMethodSymbol, Compilation)"/>); the struct itself is not listed.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] Apart from <see cref="Get"/>: the definitions of these operators come after every struct definition, so the
+    /// types must be registered, but they do not order the struct after them.
+    /// </remarks>
+    public static ImmutableArray<(ITypeSymbol Type, Location Origin)> GetTestedTruthOperatorTypes(
+        INamedTypeSymbol structSym, Compilation compilation) =>
+        GetStructTypes(structSym, compilation).TestedOperators;
+
+    /// <summary>
+    /// The types named in the body of <paramref name="truthOperator"/>, an <c>operator true</c> or <c>operator false</c>
+    /// that a condition tests and that the definition of its struct does not hold
+    /// (<see cref="StructTruthOperatorEmitter.IsEmittedTruthOperator"/> is false), and in the bodies of the truth operators
+    /// of that kind that it tests in turn; its struct is not listed. The method that tests it writes its definition after
+    /// the struct definitions (<see cref="StructTruthOperatorEmitter.WriteTestedDefinitions"/>), so these types must be
+    /// registered before them.
+    /// </summary>
+    public static ImmutableArray<(ITypeSymbol Type, Location Origin)> GetTestedTruthOperatorTypes(
+        IMethodSymbol truthOperator, Compilation compilation)
+    {
+        var cache = s_testedOperatorTypes.For(compilation);
+        if (cache.TryGetValue(truthOperator, out var cached))
+        {
+            return cached;
+        }
+
+        var types = new BodyTypes(compilation);
+        types.AddTestedOperator(truthOperator);
+        var tested = new Dictionary<ITypeSymbol, Location>(SymbolEqualityComparer.Default);
+        types.WalkTestedOperators(tested);
+        return cache.GetOrAdd(truthOperator, ToResult(tested, truthOperator.ContainingType, compilation));
+    }
+
+    private static StructTypes GetStructTypes(INamedTypeSymbol structSym, Compilation compilation)
     {
         var cache = s_types.For(compilation);
         return cache.TryGetValue(structSym, out var cached)
@@ -31,11 +73,10 @@ internal static class StructBodyDependencies
             : cache.GetOrAdd(structSym, Collect(structSym, compilation));
     }
 
-    private static ImmutableArray<(ITypeSymbol Type, Location Origin)> Collect(INamedTypeSymbol structSym,
-        Compilation compilation)
+    private static StructTypes Collect(INamedTypeSymbol structSym, Compilation compilation)
     {
         var definition = structSym.OriginalDefinition;
-        var types = new Dictionary<ITypeSymbol, Location>(SymbolEqualityComparer.Default);
+        var types = new BodyTypes(compilation);
         foreach (var reference in definition.DeclaringSyntaxReferences)
         {
             if (reference.GetSyntax() is not TypeDeclarationSyntax declaration ||
@@ -51,6 +92,21 @@ internal static class StructBodyDependencies
             }
         }
 
+        var tested = new Dictionary<ITypeSymbol, Location>(SymbolEqualityComparer.Default);
+        types.WalkTestedOperators(tested);
+        return new StructTypes(ToResult(types.Types, structSym, compilation), ToResult(tested, structSym, compilation));
+    }
+
+    // The types of the emitted bodies of a struct, and those of the truth operators that they test apart from it
+    private readonly record struct StructTypes(
+        ImmutableArray<(ITypeSymbol Type, Location Origin)> Bodies,
+        ImmutableArray<(ITypeSymbol Type, Location Origin)> TestedOperators);
+
+    // The types with the type arguments of structSym in place of its type parameters, without structSym itself
+    private static ImmutableArray<(ITypeSymbol Type, Location Origin)> ToResult(Dictionary<ITypeSymbol, Location> types,
+        INamedTypeSymbol structSym, Compilation compilation)
+    {
+        var definition = structSym.OriginalDefinition;
         var result = ImmutableArray.CreateBuilder<(ITypeSymbol Type, Location Origin)>(types.Count);
         foreach (var entry in types)
         {
@@ -84,7 +140,7 @@ internal static class StructBodyDependencies
 
     // The types of the syntax of one member that the device definition emits as code
     private static void AddMemberTypes(MemberDeclarationSyntax member, SemanticModel model, Compilation compilation,
-        Dictionary<ITypeSymbol, Location> types)
+        BodyTypes types)
     {
         switch (member)
         {
@@ -112,6 +168,16 @@ internal static class StructBodyDependencies
                 break;
             case IndexerDeclarationSyntax indexer when model.GetDeclaredSymbol(indexer) is { } indexerSymbol &&
                                                        IndexerAccessorCall.HasAccessorFunctions(indexerSymbol):
+                // [WHY] The accessors' signatures name the parameter and result types even when no body uses them
+                AddIfStructLike(indexerSymbol.Type, indexer.Type.GetLocation(), types);
+                foreach (var parameter in indexer.ParameterList.Parameters)
+                {
+                    if (model.GetDeclaredSymbol(parameter) is { } parameterSymbol)
+                    {
+                        AddIfStructLike(parameterSymbol.Type, parameter.GetLocation(), types);
+                    }
+                }
+
                 AddTypes(indexer.ExpressionBody, model, types);
                 foreach (var accessor in indexer.AccessorList?.Accessors ?? default)
                 {
@@ -147,7 +213,7 @@ internal static class StructBodyDependencies
     // creation, a default value, a conversion, a call result, a local) and of every local it declares
     // [WHY] Operations rather than syntax: a type named only for a constant (Other.Value), as the receiver of a static
     // member (Other.Helper(x)) or inside nameof needs no definition, and a host-only struct named so must not get one
-    private static void AddTypes(SyntaxNode? body, SemanticModel model, Dictionary<ITypeSymbol, Location> types)
+    private static void AddTypes(SyntaxNode? body, SemanticModel model, BodyTypes types)
     {
         if (body != null && model.GetOperation(body) is { } operation)
         {
@@ -155,12 +221,18 @@ internal static class StructBodyDependencies
         }
     }
 
-    private static void AddOperationTypes(IOperation operation, Dictionary<ITypeSymbol, Location> types)
+    private static void AddOperationTypes(IOperation operation, BodyTypes types)
     {
         // A constant (nameof included) is written as its value
         if (operation.ConstantValue.HasValue)
         {
             return;
+        }
+
+        if (operation is IUnaryOperation { OperatorMethod: { } truthOperator } &&
+            StructTruthOperatorEmitter.IsTruthOperator(truthOperator))
+        {
+            types.AddTestedOperator(truthOperator);
         }
 
         AddIfStructLike(operation.Type, operation, types);
@@ -176,15 +248,83 @@ internal static class StructBodyDependencies
     }
 
     // A type that is, or after the substitution of a type parameter can be, a user struct or an array-like of one
-    private static void AddIfStructLike(ITypeSymbol? type, IOperation operation, Dictionary<ITypeSymbol, Location> types)
+    private static void AddIfStructLike(ITypeSymbol? type, IOperation operation, BodyTypes types) =>
+        AddIfStructLike(type, operation.Syntax.GetLocation(), types);
+
+    private static void AddIfStructLike(ITypeSymbol? type, Location origin, BodyTypes types)
     {
         var element = type.TryGetArrayLikeElementType(out var elementType) ? elementType : type;
         if (type != null &&
             (element is ITypeParameterSymbol ||
              (element is INamedTypeSymbol named && EmittedUserTypes.IsEmittedUserType(named))) &&
-            !types.ContainsKey(type))
+            !types.Types.ContainsKey(type))
         {
-            types[type] = operation.Syntax.GetLocation();
+            types.Types[type] = origin;
+        }
+    }
+
+    // The types that a walk found, and the truth operators that the walked bodies test whose definitions are written
+    // apart from their structs, after every struct definition of the method that tests them
+    // (StructTruthOperatorEmitter.WriteTestedDefinitions): their bodies are walked as well, with the type arguments of
+    // their struct in place of its type parameters
+    private sealed class BodyTypes
+    {
+        private readonly Compilation _compilation;
+        private readonly HashSet<IMethodSymbol> _testedOperators;
+        private readonly ImmutableArray<IMethodSymbol>.Builder _pending;
+
+        public BodyTypes(Compilation compilation)
+            : this(compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default),
+                ImmutableArray.CreateBuilder<IMethodSymbol>())
+        {
+        }
+
+        private BodyTypes(Compilation compilation, HashSet<IMethodSymbol> testedOperators,
+            ImmutableArray<IMethodSymbol>.Builder pending)
+        {
+            _compilation = compilation;
+            _testedOperators = testedOperators;
+            _pending = pending;
+        }
+
+        public Dictionary<ITypeSymbol, Location> Types { get; } = new(SymbolEqualityComparer.Default);
+
+        // A truth operator that the definition of its struct holds is walked with that struct
+        public void AddTestedOperator(IMethodSymbol truthOperator)
+        {
+            if (!StructTruthOperatorEmitter.IsEmittedTruthOperator(truthOperator, _compilation) &&
+                _testedOperators.Add(truthOperator))
+            {
+                _pending.Add(truthOperator);
+            }
+        }
+
+        // The types of the bodies of the pending operators into tested; the walk of each may add more operators
+        public void WalkTestedOperators(Dictionary<ITypeSymbol, Location> tested)
+        {
+            for (var i = 0; i < _pending.Count; i++)
+            {
+                var truthOperator = _pending[i];
+                if (!truthOperator.OriginalDefinition.TryGetDeclaringSyntax(out OperatorDeclarationSyntax? declaration) ||
+                    !_compilation.ContainsSyntaxTree(declaration.SyntaxTree))
+                {
+                    continue;
+                }
+
+                var model = _compilation.GetCachedSemanticModel(declaration.SyntaxTree);
+                var found = new BodyTypes(_compilation, _testedOperators, _pending);
+                AddTypes(declaration.Body, model, found);
+                AddTypes(declaration.ExpressionBody, model, found);
+                foreach (var entry in found.Types)
+                {
+                    if (StructTypeSubstitution.SubstituteTypeParameters(entry.Key, truthOperator.ContainingType,
+                            _compilation) is { } substituted &&
+                        !tested.ContainsKey(substituted))
+                    {
+                        tested[substituted] = entry.Value;
+                    }
+                }
+            }
         }
     }
 }

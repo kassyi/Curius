@@ -98,7 +98,8 @@ internal static class StructIndexerEmitter
         return IndexerAccessorCall.IsStructIndexer(indexer, context.Emitter.Dialect);
     }
 
-    // The indexer that Curius writes: declared in this compilation, with parameters the accessor functions can take
+    // The indexer that Curius writes: declared in this compilation, with parameters the accessor functions can take, on
+    // a receiver that lies at an address its alignment divides
     private static bool TryCheckUsable(IPropertySymbol indexer, ElementAccessExpressionSyntax access,
         ref TranspileContext context)
     {
@@ -108,6 +109,15 @@ internal static class StructIndexerEmitter
              !context.Query.SemanticModel.Compilation.ContainsSyntaxTree(indexer.DeclaringSyntaxReferences[0].SyntaxTree)))
         {
             reason = GpuCodeConstraints.ImportedStructIndexer;
+        }
+
+        // [WHY] The accessor reads its receiver through this with the struct's own alignment (CUDA error 716 at an odd
+        // offset of a packed struct). The aligned copy of UnalignedReceiver does not plan indexers: its isolation check
+        // does not look at the index arguments, and the copy would be taken before they are evaluated
+        if (reason == null &&
+            UnalignedMemberPath.TryFind(access.Expression, context.Query.SemanticModel, context.Emitter.Dialect, out _))
+        {
+            reason = GpuCodeConstraints.UnalignedStructIndexer;
         }
 
         if (reason == null)

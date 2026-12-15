@@ -123,14 +123,14 @@ A member called on a struct that lies at an offset its alignment does not divide
 
 - The member does not return by reference, does not return a pointer or a ref-like value, and does not pass one out through an `out` or `ref` parameter.
 - The member takes no address: `&`, `fixed`, `Unsafe`, `Gpu.CopyAsync*`, `Gpu.ConvertToSharedMemory`, `Gpu.LoadCachedGlobal`, `Gpu.StoreCachedGlobal`, or the `Gpu.MBarrier*` operations.
-- The member calls no delegate, no function pointer and no device function of another assembly (whose body is not seen here).
+- The member calls no delegate, no function pointer, no device function of another assembly and no computed accessor, constructor, operator or method of a struct of another assembly (whose bodies are not seen here; an auto-property of such a struct counts as its field).
 - The struct has no volatile field.
 - If the member writes memory, no argument or field of the struct may reach the struct's memory.
 - If the member writes memory and the struct lies in memory other threads can see (anything but a local of the calling thread), the member does not exchange data with other threads through it: an atomic (`Gpu.ReductionAdd` included), a fence, a barrier, a warp operation, `Volatile` or `Thread.MemoryBarrier`.
 
 A call that C# itself makes on a copy (a member that is not `readonly` called on a readonly variable) needs only the first four. The operations of the last condition count as writes themselves. For a property, the address condition looks only at the accessors the access calls: the getter of an assignment counts only in a compound assignment or a `++` / `--`. The exchange condition looks at both accessors in every access.
 
-A call that fails these conditions is made on the struct itself, which faults on CUDA. On native C++ it runs on the misaligned struct too, which C++ leaves undefined.
+A call that fails these conditions is made on the struct itself, which faults on CUDA. On native C++ it runs on the misaligned struct too, which C++ leaves undefined. An indexer of such a struct is not called on a copy: its use is [CURI0003](../03_bcl_api/diagnostics/CURI0003.md).
 
 The bytes the member changed are stored back when it returns, except on a copy that C# makes itself (a member that is not `readonly` called on a readonly variable), whose changes C# discards as well. When a check fails inside the member, the native CPU build and the managed path keep the changes it made before the check, as C# does, while the CUDA build does not store them back yet, as with the `Dispose` of a `using` around such a call.
 
