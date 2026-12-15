@@ -1,6 +1,6 @@
 ---
-title: "GpuBigUIntExpr Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigUIntExpr Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "A value type wrapper that builds a lazy expression tree of GPU BigInteger arithmetic and bitwise operations."
@@ -10,8 +10,8 @@ description: "A value type wrapper that builds a lazy expression tree of GPU Big
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 A value type wrapper that builds a lazy expression tree of GPU BigInteger arithmetic and bitwise operations.
 
@@ -115,18 +115,18 @@ This struct serves as the frontend for operator overloading on GPU Unsigned BigI
 ### Building and Evaluating AST on GPU
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
 // Allocate a GPU workspace with 1024 words (4KB) of memory pool.
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
 // Upload initial buffers to the GPU device
 using var uintA = GpuBigUInt.FromBigInteger(workspace, new BigInteger(100), minWords: 4);

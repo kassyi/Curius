@@ -1,6 +1,6 @@
 ---
-title: "HypergeometricTerms Struct (G#)"
-site: "G# Documentation"
+title: "HypergeometricTerms Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Reference for Hypergeometric Series (Chudnovsky algorithm) binary splitting terms."
@@ -10,8 +10,8 @@ description: "Reference for Hypergeometric Series (Chudnovsky algorithm) binary 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 The `HypergeometricTerms` struct (formerly `GpuHypergeometricPqt`) provides specialized primitives for evaluating hypergeometric series using **Binary Splitting** on the GPU. Its primary use case in computational mathematics is the [ChudnovskyAlgorithm](ChudnovskyAlgorithm.md), which is used for calculating millions of digits of $\pi$ (Pi).
 
@@ -52,16 +52,16 @@ Because binary splitting is a reduction tree, subtree states can be merged direc
 ### Merging Hypergeometric Binary Splitting States on the GPU
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
 var pLeft = new GpuBigInt(GpuBigUInt.FromBigInteger(workspace, 1, 4), false);
 var qLeft = GpuBigUInt.FromBigInteger(workspace, 1, 4);

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Shared emitter for kernel/cases compilation-unit headers and <c>DifferentialCase</c> property definitions
@@ -23,7 +23,7 @@ internal static class FuzzCaseEmitter
             #nullable enable
             #pragma warning disable CS0162, CS0219, CS1717, CS1718
             using System;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace {{namespaceName}};
             """);
@@ -45,7 +45,7 @@ internal static class FuzzCaseEmitter
             using System.Globalization;
             using System.Linq;
             using System.Text.Json;
-            using Kassyi.GSharp.Core;
+            using Kassyi.Curius.Core;
 
             namespace {{namespaceName}};
             """);

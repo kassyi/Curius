@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>The outcome of one child process of <c>fuzz-diff run</c>.</summary>
 /// <param name="Status">The exit code; <c>124</c> when the process timed out.</param>
@@ -140,7 +140,7 @@ internal static class FuzzRunProcess
         node[name] is JsonValue value && value.TryGetValue(out string? text) ? text : null;
 
     /// <summary>
-    /// Detects the compute capability of the first GPU as a <c>GSharpTargetArchitectures</c> value, or
+    /// Detects the compute capability of the first GPU as a <c>CuriusTargetArchitectures</c> value, or
     /// <see langword="null"/>.
     /// </summary>
     internal static string? DetectHostCudaArch(string repoRoot)

@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Declares the scalar locals every generated kernel starts with: one local per scalar kind, in a random order, each

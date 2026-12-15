@@ -1,0 +1,161 @@
+Dialect: StandardCpp
+Backend: Cpp
+Capabilities: HardwareAtomics, SharedMemory
+Types:
+  System.Void: "void"
+  System.Boolean: { cpp: "bool", size: 1, align: 1 }
+  System.Byte: { cpp: "unsigned char", size: 1, align: 1 }
+  System.SByte: { cpp: "signed char", size: 1, align: 1 }
+  System.Char: { cpp: "char16_t", size: 2, align: 2 }
+  System.Int16: { cpp: "short", size: 2, align: 2 }
+  System.UInt16: { cpp: "unsigned short", size: 2, align: 2 }
+  System.Int32: { cpp: "int", size: 4, align: 4 }
+  System.UInt32: { cpp: "unsigned int", size: 4, align: 4 }
+  System.Int64: { cpp: "long long", size: 8, align: 8 }
+  System.UInt64: { cpp: "unsigned long long", size: 8, align: 8 }
+  System.IntPtr: { cpp: "long long", size: 8, align: 8 }
+  System.UIntPtr: { cpp: "unsigned long long", size: 8, align: 8 }
+  System.Single: { cpp: "float", size: 4, align: 4 }
+  System.Double: { cpp: "double", size: 8, align: 8 }
+  void: "void"
+  bool: { cpp: "bool", size: 1, align: 1 }
+  byte: { cpp: "unsigned char", size: 1, align: 1 }
+  sbyte: { cpp: "signed char", size: 1, align: 1 }
+  char: { cpp: "char16_t", size: 2, align: 2 }
+  short: { cpp: "short", size: 2, align: 2 }
+  ushort: { cpp: "unsigned short", size: 2, align: 2 }
+  int: { cpp: "int", size: 4, align: 4 }
+  uint: { cpp: "unsigned int", size: 4, align: 4 }
+  long: { cpp: "long long", size: 8, align: 8 }
+  ulong: { cpp: "unsigned long long", size: 8, align: 8 }
+  nint: { cpp: "long long", size: 8, align: 8 }
+  nuint: { cpp: "unsigned long long", size: 8, align: 8 }
+  float: { cpp: "float", size: 4, align: 4 }
+  double: { cpp: "double", size: 8, align: 8 }
+  System.Numerics.Vector2: { cpp: "float2", size: 8, align: 4 }
+  System.Numerics.Vector3: { cpp: "float3", size: 12, align: 4 }
+  System.Numerics.Vector4: { cpp: "float4", size: 16, align: 4 }
+Layout:
+  ArrayView: { size: 16, align: 8 }
+  Pointer: { size: 8, align: 8 }
+Intrinsics:
+  System.Math.Abs(float): "fabsf"
+  System.Math.Abs(double): "fabs"
+  System.Math.Abs(int): "__curius_abs_i32"
+  System.Math.Abs(long): "__curius_abs_i64"
+  System.Math.Abs(short): "__curius_abs_i16"
+  System.Math.Abs(sbyte): "__curius_abs_i8"
+  System.Math.Abs(nint): "__curius_abs_i64"
+  System.Math.Max(sbyte, sbyte): "__curius_max_int"
+  System.Math.Max(byte, byte): "__curius_max_int"
+  System.Math.Max(short, short): "__curius_max_int"
+  System.Math.Max(ushort, ushort): "__curius_max_int"
+  System.Math.Max(uint, uint): "__curius_max_int"
+  System.Math.Max(long, long): "__curius_max_int"
+  System.Math.Max(ulong, ulong): "__curius_max_int"
+  System.Math.Max(nint, nint): "__curius_max_int"
+  System.Math.Max(nuint, nuint): "__curius_max_int"
+  System.Math.Min(sbyte, sbyte): "__curius_min_int"
+  System.Math.Min(byte, byte): "__curius_min_int"
+  System.Math.Min(short, short): "__curius_min_int"
+  System.Math.Min(ushort, ushort): "__curius_min_int"
+  System.Math.Min(uint, uint): "__curius_min_int"
+  System.Math.Min(long, long): "__curius_min_int"
+  System.Math.Min(ulong, ulong): "__curius_min_int"
+  System.Math.Min(nint, nint): "__curius_min_int"
+  System.Math.Min(nuint, nuint): "__curius_min_int"
+  System.Math.Clamp(sbyte, sbyte, sbyte): "__curius_clamp"
+  System.Math.Clamp(byte, byte, byte): "__curius_clamp"
+  System.Math.Clamp(short, short, short): "__curius_clamp"
+  System.Math.Clamp(ushort, ushort, ushort): "__curius_clamp"
+  System.Math.Clamp(uint, uint, uint): "__curius_clamp"
+  System.Math.Clamp(long, long, long): "__curius_clamp"
+  System.Math.Clamp(ulong, ulong, ulong): "__curius_clamp"
+  System.Math.Clamp(nint, nint, nint): "__curius_clamp"
+  System.Math.Clamp(nuint, nuint, nuint): "__curius_clamp"
+  System.Math.Sign(sbyte): "__curius_sign_int"
+  System.Math.Sign(short): "__curius_sign_int"
+  System.Math.Sign(int): "__curius_sign_int"
+  System.Math.Sign(long): "__curius_sign_int"
+  System.Math.Sign(nint): "__curius_sign_int"
+  System.Math.DivRem(int, int, out int): "__curius_divrem_out_i32"
+  System.Math.DivRem(long, long, out long): "__curius_divrem_out_i64"
+  System.Math.Sign(float): "__curius_sign_f32"
+  System.Math.Sign(double): "__curius_sign_f64"
+  System.MathF.Sign(float): "__curius_sign_f32"
+  float.Sign(float): "__curius_sign_f32"
+  double.Sign(double): "__curius_sign_f64"
+  System.Math.Max(float, float): "__curius_max_f32"
+  System.Math.Max(double, double): "__curius_max_f64"
+  System.Math.Max(int, int): "max"
+  System.Math.Clamp(float, float, float): "__curius_clamp"
+  System.Math.Clamp(double, double, double): "__curius_clamp"
+  System.Math.Clamp(int, int, int): "__curius_clamp"
+  System.Math.Min(float, float): "__curius_min_f32"
+  System.Math.Min(double, double): "__curius_min_f64"
+  System.Math.Min(int, int): "min"
+  System.MathF.Abs(float): "fabsf"
+  System.MathF.Max(float, float): "__curius_max_f32"
+  System.MathF.Min(float, float): "__curius_min_f32"
+  float.Max(float, float): "__curius_max_f32"
+  float.Min(float, float): "__curius_min_f32"
+  float.MaxNumber(float, float): "__curius_max_number_f32"
+  float.MinNumber(float, float): "__curius_min_number_f32"
+  double.Max(double, double): "__curius_max_f64"
+  double.Min(double, double): "__curius_min_f64"
+  double.MaxNumber(double, double): "__curius_max_number_f64"
+  double.MinNumber(double, double): "__curius_min_number_f64"
+  System.Math.BigMul(int, int): "__curius_bigmul_i32"
+  System.Math.BigMul(uint, uint): "__curius_bigmul_u32"
+  System.Math.BigMul(long, long, out long): "__curius_bigmul_i64"
+  System.Math.BigMul(ulong, ulong, out ulong): "__curius_bigmul_u64"
+  int.BigMul(int, int): "__curius_bigmul_i32"
+  uint.BigMul(uint, uint): "__curius_bigmul_u32"
+  nint.BigMul(nint, nint, out nint): "__curius_bigmul_i64"
+  nuint.BigMul(nuint, nuint, out nuint): "__curius_bigmul_u64"
+  System.Math.CopySign(double, double): "__curius_copysign_f64"
+  System.MathF.CopySign(float, float): "__curius_copysign_f32"
+  float.CopySign(float, float): "__curius_copysign_f32"
+  double.CopySign(double, double): "__curius_copysign_f64"
+  System.Math.ILogB(double): "__curius_ilogb_f64"
+  System.MathF.ILogB(float): "__curius_ilogb_f32"
+  float.ILogB(float): "__curius_ilogb_f32"
+  double.ILogB(double): "__curius_ilogb_f64"
+  System.Math.MaxMagnitude(double, double): "__curius_max_magnitude_f64"
+  System.MathF.MaxMagnitude(float, float): "__curius_max_magnitude_f32"
+  float.MaxMagnitude(float, float): "__curius_max_magnitude_f32"
+  double.MaxMagnitude(double, double): "__curius_max_magnitude_f64"
+  System.Math.MinMagnitude(double, double): "__curius_min_magnitude_f64"
+  System.MathF.MinMagnitude(float, float): "__curius_min_magnitude_f32"
+  float.MinMagnitude(float, float): "__curius_min_magnitude_f32"
+  double.MinMagnitude(double, double): "__curius_min_magnitude_f64"
+  System.Math.Sin(double): "sin"
+  Kassyi.Curius.Core.FastMath.Exp(float): "expf"
+  Kassyi.Curius.Core.FastMath.Log(float): "logf"
+  Kassyi.Curius.Core.FastMath.Sqrt(float): "sqrtf"
+  Kassyi.Curius.Core.FastMath.Abs(float): "fabsf"
+  System.Math.Cos(double): "cos"
+  System.Math.Tan(double): "tan"
+  System.Math.Exp(double): "exp"
+  System.Math.Sqrt(double): "sqrt"
+  System.Math.Log(double): "log"
+  System.MathF.Sin(float): "sinf"
+  System.MathF.Cos(float): "cosf"
+  System.MathF.Tan(float): "tanf"
+  System.MathF.Exp(float): "expf"
+  System.MathF.Sqrt(float): "sqrtf"
+  System.MathF.Log(float): "logf"
+  System.Math.Floor(double): "floor"
+  System.Math.Ceiling(double): "ceil"
+  System.Math.Pow(double, double): "pow"
+  System.Math.Round(double): "rint"
+  System.MathF.Floor(float): "floorf"
+  System.MathF.Ceiling(float): "ceilf"
+  System.MathF.Pow(float, float): "powf"
+  System.MathF.Round(float): "rintf"
+  System.Numerics.Vector2.Vector2(float): "__curius_vector2_create"
+  System.Numerics.Vector3.Vector3(float): "__curius_vector3_create"
+  System.Numerics.Vector3.Vector3(System.Numerics.Vector2, float): "__curius_vector3_create"
+  System.Numerics.Vector4.Vector4(float): "__curius_vector4_create"
+  System.Numerics.Vector4.Vector4(System.Numerics.Vector3, float): "__curius_vector4_create"
+  System.Numerics.Vector4.Vector4(System.Numerics.Vector2, float, float): "__curius_vector4_create"

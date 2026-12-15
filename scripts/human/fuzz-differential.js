@@ -12,7 +12,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
-const toolProject = path.join(repoRoot, 'tools', 'fuzz-diff', 'Kassyi.GSharp.Tools.FuzzDiff.csproj');
+const toolProject = path.join(repoRoot, 'tools', 'fuzz-diff', 'Kassyi.Curius.Tools.FuzzDiff.csproj');
 
 function fail(message, code = 1) {
   process.stderr.write(`fuzz-differential: ${message}\n`);

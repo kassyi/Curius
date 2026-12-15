@@ -1,8 +1,8 @@
-namespace Kassyi.GSharp.Cryptography;
+namespace Kassyi.Curius.Cryptography;
 
 /// <summary>
 /// Validates Ed25519 public keys before they are trusted.
-/// Shared by the trusted keys source generator (GSH0057) and <c>GpuSecurityPolicy.RegisterTrustedKey</c>.
+/// Shared by the trusted keys source generator (CURI0057) and <c>GpuSecurityPolicy.RegisterTrustedKey</c>.
 /// </summary>
 internal static class Ed25519PublicKeyValidator
 {

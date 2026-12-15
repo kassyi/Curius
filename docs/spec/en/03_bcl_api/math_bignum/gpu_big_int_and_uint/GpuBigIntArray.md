@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntArray Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigIntArray Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-12T00:00:00.000Z"
 language: "en"
 description: "Represents a contiguous array of arbitrary-precision signed integers stored in NVIDIA GPU global device memory."
@@ -10,8 +10,8 @@ description: "Represents a contiguous array of arbitrary-precision signed intege
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a contiguous array of arbitrary-precision signed integers stored in NVIDIA GPU global device memory. Encapsulates contiguous magnitude buffers and parallel sign arrays for vectorized calculations.
 
@@ -163,15 +163,15 @@ Thrown when `elementOffset < 0`, `elementCount < 0`, or `elementOffset + element
 ### Allocating and Slicing a GPU BigInt Vector Array
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 // Allocate an array of 32 signed big integers (8 words = 256 bits each)
 using var signedArray = new GpuBigIntArray(workspace, length: 32, wordsPerElement: 8);

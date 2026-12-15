@@ -1,6 +1,6 @@
 # GPU Benchmark Results & Standard Formats
 
-This document defines the standardized benchmark reporting format for Henicos (G#).
+This document defines the standardized benchmark reporting format for Curius.
 When publishing, discussing, or comparing benchmark results in GitHub Issues, Pull Requests, or documentation, adhere strictly to the **mandatory Environment Header Block**, **Host/Device Split Memory Allocation Column**, and **Hardware Resource Metrics (Registers / Instruction Counts)** defined below.
 
 ---
@@ -27,7 +27,7 @@ Therefore, **every benchmark table must be preceded by an Environment metadata b
 
 ### 2. Mandatory Requirement: Host / Device Split Memory Notation
 In GPU computing, **host-side managed heap allocations (subject to GC overhead and pauses)** and **device-side VRAM consumption** represent fundamentally distinct operational characteristics.
-To explicitly substantiate G#'s core design tenet of **Zero-Allocation (zero runtime GC pressure)**, the allocated memory column must explicitly delineate memory domains using the `Host: <size> / Dev: <size>` notation.
+To explicitly substantiate Curius's core design tenet of **Zero-Allocation (zero runtime GC pressure)**, the allocated memory column must explicitly delineate memory domains using the `Host: <size> / Dev: <size>` notation.
 
 | Format Syntax | Meaning | Typical Scenario |
 | :--- | :--- | :--- |
@@ -52,7 +52,7 @@ To verify kernel compilation efficiency and hardware occupancy, benchmarks shoul
 ### 4. Compact Summary Tables (Markdown Standard)
 
 #### Benchmark Execution Time & Speedup Summary
-| Benchmark | CPU (ms) | Native (ms) | G# (ms) | Ratio | Speedup vs CPU |
+| Benchmark | CPU (ms) | Native (ms) | Curius (ms) | Ratio | Speedup vs CPU |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **SGEMM (512x512)** | 112.17 | 1.41 ms | 1.42 ms | **1.00x** | **79.1x** |
 | **SHA-256 (100k Blocks)** | 132.59 | 1.92 ms | 1.83 ms | **0.95x (Faster)** | **72.4x** |
@@ -60,7 +60,7 @@ To verify kernel compilation efficiency and hardware occupancy, benchmarks shoul
 | **Parallel Reduction** | 4.21 | 9.87 ms | 8.98 ms | **0.91x (Faster)** | **0.5x** |
 
 #### Kernel Hardware Resources & Instruction Summary
-| Benchmark | Regs (Nat / G#) | Local Spill (Nat / G#) | SASS Insts (Nat / G#) |
+| Benchmark | Regs (Nat / Curius) | Local Spill (Nat / Curius) | SASS Insts (Nat / Curius) |
 | :--- | :--- | :--- | :--- |
 | **SGEMM (512x512)** | **38 / 38** | **0 / 0 B** | **103 / 97** |
 | **SHA-256 (100k Blocks)** | **56 / 59** | **256 / 512 B** | **742 / 821** |
@@ -73,7 +73,7 @@ To verify kernel compilation efficiency and hardware occupancy, benchmarks shoul
 
 | Column Name | Description | Example Values |
 | :--- | :--- | :--- |
-| **Operation** | Kernel, algorithm, or operation name | `**SGEMM (G# CUDA)**`, `**Multiply**` |
+| **Operation** | Kernel, algorithm, or operation name | `**SGEMM (Curius CUDA)**`, `**Multiply**` |
 | **Workload / Dimensions** | Problem scale (Bits/Words, Matrix Size $M \times N \times K$, Element Count) | `2048 words (65,536 bits)`, `512 × 512 × 512` |
 | **Batch Size** | Number of concurrent batch items (single launch is `1`) | `1`, `64`, `1024` |
 | **Regs / Thread** | Hardware registers allocated per CUDA thread | `38 regs`, `22 regs` |
@@ -120,7 +120,7 @@ To verify kernel compilation efficiency and hardware occupancy, benchmarks shoul
 | Operation | Matrix Size ($M \times N \times K$) | Regs / Thread | Local Spill | SASS Insts | Mean Time | Throughput (TFLOPS) | Relative to Baseline | Allocated Memory (Host / Dev) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **SGEMM (Native CUDA)** | 512 × 512 × 512 | **38 regs** | **0 B** | **103** | 1.30 ms | 0.206 TFLOPS | **1.00x** (Baseline) | **Host: 0 B / Dev: 3.0 MB** |
-| **SGEMM (G# CUDA)** | 512 × 512 × 512 | **38 regs** | **0 B** | **97** | 1.31 ms | 0.205 TFLOPS | **1.01x** | **Host: 0 B / Dev: 3.0 MB** |
+| **SGEMM (Curius CUDA)** | 512 × 512 × 512 | **38 regs** | **0 B** | **97** | 1.31 ms | 0.205 TFLOPS | **1.01x** | **Host: 0 B / Dev: 3.0 MB** |
 | **SGEMM (CPU Ref)** | 512 × 512 × 512 | N/A | N/A | N/A | 107.10 ms | 0.002 TFLOPS | **81.6x (slower)** | **Host: 3.0 MB / Dev: -** |
 
 > **Throughput Formula**:
@@ -144,7 +144,7 @@ To verify kernel compilation efficiency and hardware occupancy, benchmarks shoul
 | Operation | Block Size / Messages | Regs / Thread | Local Spill | SASS Insts | Mean Time | Hash Rate (MH/s) | Relative to Baseline | Allocated Memory (Host / Dev) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **SHA-256 (Native CUDA)** | 64 B / 100,000 | **56 regs** | **256 B** | **742** | 1.88 ms | 53.19 MH/s | **1.00x** (Baseline) | **Host: 0 B / Dev: 9.6 MB** |
-| **SHA-256 (G# CUDA)** | 64 B / 100,000 | **59 regs** | **512 B** | **821** | 1.83 ms | 54.64 MH/s | **0.97x (Faster)** | **Host: 0 B / Dev: 9.6 MB** |
+| **SHA-256 (Curius CUDA)** | 64 B / 100,000 | **59 regs** | **512 B** | **821** | 1.83 ms | 54.64 MH/s | **0.97x (Faster)** | **Host: 0 B / Dev: 9.6 MB** |
 | **SHA-256 (CPU Ref)** | 64 B / 100,000 | N/A | N/A | N/A | 128.12 ms | 0.78 MH/s | **70.0x (slower)** | **Host: 9.6 MB / Dev: -** |
 
 ---
@@ -155,7 +155,7 @@ To verify kernel compilation efficiency and hardware occupancy, benchmarks shoul
 | Operation | Options Count | Regs / Thread | Local Spill | SASS Insts | Mean Time | Throughput (MOps/s) | Relative to Baseline | Allocated Memory (Host / Dev) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Black-Scholes (Native CUDA)** | 1,000,000 | **21 regs** | **0 B** | **286** | 3.21 ms | 311.5 MOps/s | **1.00x** (Baseline) | **Host: 0 B / Dev: 20.0 MB** |
-| **Black-Scholes (G# CUDA)** | 1,000,000 | **22 regs** | **0 B** | **293** | 3.24 ms | 308.6 MOps/s | **1.01x** | **Host: 0 B / Dev: 20.0 MB** |
+| **Black-Scholes (Curius CUDA)** | 1,000,000 | **22 regs** | **0 B** | **293** | 3.24 ms | 308.6 MOps/s | **1.01x** | **Host: 0 B / Dev: 20.0 MB** |
 | **Black-Scholes (CPU Ref)** | 1,000,000 | N/A | N/A | N/A | 22.08 ms | 45.3 MOps/s | **6.8x (slower)** | **Host: 20.0 MB / Dev: -** |
 
 ---
@@ -166,5 +166,5 @@ To verify kernel compilation efficiency and hardware occupancy, benchmarks shoul
 | Operation | Elements Count | Regs / Thread | Local Spill | SASS Insts | Mean Time | Effective Bandwidth | Relative to Baseline | Allocated Memory (Host / Dev) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Reduction (Native CUDA)** | 16,777,216 | **18 regs** | **0 B** | **43** | 7.65 ms | 8.77 GB/s | **1.00x** (Baseline) | **Host: 0 B / Dev: 67.2 MB** |
-| **Reduction (G# CUDA)** | 16,777,216 | **18 regs** | **0 B** | **52** | 7.36 ms | 9.12 GB/s | **0.96x (Faster)** | **Host: 0 B / Dev: 67.2 MB** |
+| **Reduction (Curius CUDA)** | 16,777,216 | **18 regs** | **0 B** | **52** | 7.36 ms | 9.12 GB/s | **0.96x (Faster)** | **Host: 0 B / Dev: 67.2 MB** |
 | **Reduction (CPU Ref)** | 16,777,216 | N/A | N/A | N/A | 4.53 ms | 14.81 GB/s | **0.62x** (Cached CPU) | **Host: 67.1 MB / Dev: -** |

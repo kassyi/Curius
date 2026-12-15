@@ -1,6 +1,6 @@
 ---
-title: "GpuBigUIntArray Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigUIntArray Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-12T00:00:00.000Z"
 language: "en"
 description: "Represents a contiguous array of arbitrary-precision unsigned integers stored in NVIDIA GPU global device memory."
@@ -10,8 +10,8 @@ description: "Represents a contiguous array of arbitrary-precision unsigned inte
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a contiguous array of arbitrary-precision unsigned integers stored in NVIDIA GPU global device memory. Designed for high-performance batched, vectorized execution and multi-block parallel reductions with zero per-element memory allocation overhead.
 
@@ -146,7 +146,7 @@ Returns the array argument that passes the words of every element to a `Launch{K
 field: the kernel sees an array of [TotalWords](#totalwords) words.
 
 ```csharp
-public GSharpArrayProxy ToProxy();
+public CuriusArrayProxy ToProxy();
 ```
 
 #### Exceptions
@@ -216,15 +216,15 @@ Thrown if `elementOffset` or `elementCount` is negative, or if `elementOffset + 
 ### Allocating and Slicing GPU Big Integer Array
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 // Allocate contiguous array of 64 elements, each 8 words (256-bit)
 using var array = new GpuBigUIntArray(workspace, length: 64, wordsPerElement: 8);

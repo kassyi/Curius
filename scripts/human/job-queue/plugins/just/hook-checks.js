@@ -345,7 +345,7 @@ function checks(assert, { createEngine }) {
     assert.deepStrictEqual(check('just test-x', 'cmd'), [], 'just self-queueing allowed: cmd');
     const stillDenied = [
       // an argument that would end the command the queue was given, in the line of the recipe
-      'just test-x "; dotnet build Henicos.slnx"',
+      'just test-x "; dotnet build Curius.slnx"',
       "just test-x '&& dotnet build x'",
       'just test-x "A|B"',
       "just test-x '$(x)'",

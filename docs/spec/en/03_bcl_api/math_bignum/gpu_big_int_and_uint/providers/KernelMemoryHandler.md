@@ -1,6 +1,6 @@
 ---
-title: "KernelMemoryHandler Class (G#)"
-site: "G# Documentation"
+title: "KernelMemoryHandler Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Manages unmanaged CUDA device memory allocations, clearing, stream synchronization, and host-device/device-device copies."
@@ -10,10 +10,10 @@ description: "Manages unmanaged CUDA device memory allocations, clearing, stream
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Implements [`IGpuMemoryProvider`](IGpuExecutionProvider.md) by bridging low-level CUDA Driver API memory operations (`cuMemAlloc_v2`, `cuMemFree_v2`, `cuMemFreeAsync`, `cuMemsetD8Async`, `cuMemsetD32Async`, `cuMemcpyHtoDAsync_v2`, `cuMemcpyDtoHAsync_v2`, `cuMemcpyDtoDAsync_v2`) and non-blocking async transfers (`CudaHostTransfer`, `CudaStreamCompletion`) into the G# execution pipeline.
+Implements [`IGpuMemoryProvider`](IGpuExecutionProvider.md) by bridging low-level CUDA Driver API memory operations (`cuMemAlloc_v2`, `cuMemFree_v2`, `cuMemFreeAsync`, `cuMemsetD8Async`, `cuMemsetD32Async`, `cuMemcpyHtoDAsync_v2`, `cuMemcpyDtoHAsync_v2`, `cuMemcpyDtoDAsync_v2`) and non-blocking async transfers (`CudaHostTransfer`, `CudaStreamCompletion`) into the Curius execution pipeline.
 
 ```csharp
 public sealed class KernelMemoryHandler : IGpuMemoryProvider
@@ -342,13 +342,13 @@ When a non-zero `stream` handle is supplied to `WriteWord`, `KernelMemoryHandler
 ### Instantiating KernelMemoryHandler
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 IGpuMemoryProvider memoryHandler = new KernelMemoryHandler();
 Console.WriteLine($"Initialized memory handler: {memoryHandler.GetType().Name}");
@@ -359,5 +359,5 @@ Console.WriteLine($"Initialized memory handler: {memoryHandler.GetType().Name}")
 ### BCL API > Math (BigNum)
 
 - [Arbitrary-Precision Integers (GpuBigInt)](../00_index.md)
-- [GSharpKernelProvider](GSharpKernelProvider.md)
+- [CuriusKernelProvider](CuriusKernelProvider.md)
 - [IGpuExecutionProvider](IGpuExecutionProvider.md)

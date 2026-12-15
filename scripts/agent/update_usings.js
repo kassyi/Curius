@@ -200,8 +200,8 @@ function isCompilerSubNamespace(directive) {
     ? directive.slice(directive.indexOf("=") + 1).trim()
     : directive.trim();
   return (
-    target === "Kassyi.GSharp.Compiler" ||
-    target.startsWith("Kassyi.GSharp.Compiler.")
+    target === "Kassyi.Curius.Compiler" ||
+    target.startsWith("Kassyi.Curius.Compiler.")
   );
 }
 

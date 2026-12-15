@@ -33,7 +33,7 @@ const helpText = [
 
 // Text files only; binaries, snapshots of generated output and lock files carry no comments of ours.
 const scannedExtension = /(\.(cs|cu|cpp|h|hpp|md|yml|yaml|json|js|ts|tsx|props|targets|csproj|slnx|txt|prompt)|^justfile)$/i;
-const skippedFile = /(\.verified\.[a-z]+|\.received\.[a-z]+|package-lock\.json|\.gsym\.json)$/i;
+const skippedFile = /(\.verified\.[a-z]+|\.received\.[a-z]+|package-lock\.json|\.csym\.json)$/i;
 
 const patterns = [
     { name: 'tmp-path', regex: /(?<![\w.\-/])tmp[\\/]\S*/g },

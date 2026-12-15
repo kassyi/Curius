@@ -1,6 +1,6 @@
 ---
-title: "GpuBigFloatTranscendentalOptions Class (G#)"
-site: "G# Documentation"
+title: "GpuBigFloatTranscendentalOptions Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-27T00:00:00.000Z"
 language: "en"
 description: "Tuning parameters of the big-float Exp, Log and Pow of one GpuWorkspace."
@@ -10,8 +10,8 @@ description: "Tuning parameters of the big-float Exp, Log and Pow of one GpuWork
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Tuning parameters of the big-float transcendental functions (`Exp`, `Log`, `Pow`) of one [GpuWorkspace](../gpu_workspace/GpuWorkspace.md), read through `GpuWorkspace.Transcendental`.
 
@@ -94,13 +94,13 @@ Set the parameters before the workspace is used from several threads.
 ### Fixing the Halvings of Exp
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath;
 
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
 // Evaluate the Exp series at r / 2^8 with 8 squarings; leave the block size to the planner.
 workspace.Transcendental.ExpHalvingCount = 8;
@@ -111,6 +111,6 @@ Console.WriteLine($"s = {workspace.Transcendental.ExpHalvingCount}, m = {workspa
 
 ### BCL API > Math Bignum
 - [IGpuBigFloatArithmetic Interface](IGpuBigFloatArithmetic.md)
-- [GSharpKernelFloatProvider Class](GSharpKernelFloatProvider.md)
+- [CuriusKernelFloatProvider Class](CuriusKernelFloatProvider.md)
 - [CSharpCpuBigFloatArithmetic Class](CSharpCpuBigFloatArithmetic.md)
 - [GpuWorkspace Class](../gpu_workspace/GpuWorkspace.md)

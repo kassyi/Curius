@@ -1,6 +1,6 @@
 ---
-title: "GpuBuffer<T> Class (G#)"
-site: "G# Documentation"
+title: "GpuBuffer<T> Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Represents a contiguous region of device (GPU) memory strongly typed to T."
@@ -10,8 +10,8 @@ description: "Represents a contiguous region of device (GPU) memory strongly typ
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Represents a contiguous region of device (GPU) memory strongly typed to `T`. Manages allocation and deallocation natively.
 
@@ -159,12 +159,12 @@ struct: the kernel sees an array of [Length](#length) elements. An empty buffer 
 as an empty C# array does.
 
 ```csharp
-public GSharpArrayProxy ToProxy();
+public CuriusArrayProxy ToProxy();
 ```
 
 #### Returns
 
-_[GSharpArrayProxy](GSharpArrayProxy.md)_<br>
+_[CuriusArrayProxy](CuriusArrayProxy.md)_<br>
 `DevicePointer` and `Length` of this buffer.
 
 #### Exceptions
@@ -176,14 +176,14 @@ The buffer has been disposed.
 
 | Name | Description |
 | --- | --- |
-| [Implicit(GpuBuffer\<T\> to GSharpArrayProxy)](#implicitgpubuffert-to-gsharparrayproxy) | Converts a buffer with [ToProxy](#toproxy); `null` becomes a `null` array. |
+| [Implicit(GpuBuffer\<T\> to CuriusArrayProxy)](#implicitgpubuffert-to-curiusarrayproxy) | Converts a buffer with [ToProxy](#toproxy); `null` becomes a `null` array. |
 
-## Implicit(GpuBuffer\<T\> to GSharpArrayProxy)
+## Implicit(GpuBuffer\<T\> to CuriusArrayProxy)
 
 Converts `buffer` with [ToProxy](#toproxy); `null` becomes a `null` array (`default`).
 
 ```csharp
-public static implicit operator GSharpArrayProxy(GpuBuffer<T>? buffer);
+public static implicit operator CuriusArrayProxy(GpuBuffer<T>? buffer);
 ```
 
 ## Remarks
@@ -195,12 +195,12 @@ public static implicit operator GSharpArrayProxy(GpuBuffer<T>? buffer);
 ### Allocating and Transferring Device Memory
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
 
 // Execution Context: Host (CPU)
 using (new GpuKernelLoader.CudaContextScope())

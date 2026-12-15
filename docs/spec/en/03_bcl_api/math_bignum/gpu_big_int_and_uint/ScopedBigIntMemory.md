@@ -1,6 +1,6 @@
 ---
-title: "ScopedBigIntMemory Struct (G#)"
-site: "G# Documentation"
+title: "ScopedBigIntMemory Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides a deterministic, stack-scoped RAII wrapper for temporary device memory allocations managed by an IGpuMemoryManager."
@@ -10,8 +10,8 @@ description: "Provides a deterministic, stack-scoped RAII wrapper for temporary 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides a deterministic, stack-scoped RAII wrapper for temporary device memory allocations.
 
@@ -87,15 +87,15 @@ Because `ScopedBigIntMemory` is a `ref struct`, it is strictly stack-allocated a
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.CuriusAot);
 using ScopedBigIntMemory scopedMem = workspace.MemoryManager.AllocateTemp(numWords: 16);
 
 // Implicit conversion to GpuBigIntMemoryHandle

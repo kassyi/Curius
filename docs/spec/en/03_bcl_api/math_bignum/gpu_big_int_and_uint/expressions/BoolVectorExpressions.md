@@ -1,6 +1,6 @@
 ---
-title: "IGpuBoolExpr and VectorCompareOperator (G#)"
-site: "G# Documentation"
+title: "IGpuBoolExpr and VectorCompareOperator (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Defines deferred scalar boolean expressions and vector element comparison operators on the GPU."
@@ -10,8 +10,8 @@ description: "Defines deferred scalar boolean expressions and vector element com
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Defines the `IGpuBoolExpr` interface for deferred scalar boolean reductions (such as `Any` and `All` on GPU boolean vectors) and the `VectorCompareOperator` enumeration specifying element-wise comparison operators across `GpuBigInt` vectors.
 
@@ -92,11 +92,11 @@ public enum VectorCompareOperator
 ### Selecting a Vector Comparison Operator
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
 Console.WriteLine($"Compare op: {VectorCompareOperator.GreaterThanOrEqual}");

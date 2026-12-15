@@ -37,7 +37,7 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
       assert.strictEqual(coreNodePlan.remoteCwdRel, "");
       assert.ok(coreNodePlan.bashCommand.includes("scripts/run-tests.js"));
       assert.strictEqual(coreNodePlan.env.CI, "true");
-      assert.strictEqual(coreNodePlan.env.GSHARP_TEST_NO_CUDA, undefined, "core has no Henicos env hardcode");
+      assert.strictEqual(coreNodePlan.env.CURIUS_TEST_NO_CUDA, undefined, "core has no Curius env hardcode");
       assert.strictEqual(coreNodePlan.env.MSBUILDCORELIMIT, undefined, "core has no MSBuild env hardcode");
 
       assert.strictEqual(
@@ -624,7 +624,7 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
           allowedPrograms: ["Cargo", "evil;rm", "bad space", ".", "..", "node"],
           defaultEnv: rawDefaultEnv,
           allowedEnv: ["TEST_SEED", "MixedCase", "bad-dash", "bad space", "123NUM", "a;rm", "__proto__"],
-          localOnlyEnv: ["GSHARP_SIGNING_KEY", "MIXEDCASE", "bad-local", "__proto__"],
+          localOnlyEnv: ["CURIUS_SIGNING_KEY", "MIXEDCASE", "bad-local", "__proto__"],
           localOnlyEnvPrefixes: ["DOTNET_", "bad-prefix", ""],
           ignoredEnv: ["DOTNET_ROOT", "bad;x"],
           ignoredEnvPrefixes: ["Queue_", "a b"],
@@ -644,7 +644,7 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
     assert.deepStrictEqual(Object.keys(resolved.defaultEnv), ["DiffEngine_Disabled"]);
     assert.strictEqual(resolved.defaultEnv.DiffEngine_Disabled, "true");
     assert.deepStrictEqual([...resolved.allowedEnv], ["TEST_SEED"]);
-    assert.deepStrictEqual([...resolved.localOnlyEnv].sort(), ["GSHARP_SIGNING_KEY", "MIXEDCASE"]);
+    assert.deepStrictEqual([...resolved.localOnlyEnv].sort(), ["CURIUS_SIGNING_KEY", "MIXEDCASE"]);
     assert.strictEqual(resolved.allowedEnvLower.has("mixedcase"), false);
     assert.strictEqual(resolved.localOnlyEnvLower.get("mixedcase"), "MIXEDCASE");
     assert.deepStrictEqual(resolved.localOnlyEnvPrefixesLower, ["dotnet_"]);
@@ -675,8 +675,8 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
         remoteOffload: () => ({
           allowedPrograms: ["node"],
           defaultEnv: { DiffEngine_Disabled: "true" },
-          allowedEnv: ["TEST_SEED", "GSharpNativeSanitizers", "DiffEngine_Disabled", "GSHARP_TEST_MEMORY_DUMP"],
-          localOnlyEnv: ["GSHARP_SIGNING_KEY", "GSHARP_TEST_MEMORY_REPORT", "GSHARP_JOB_QUEUE_STATE_DIR"],
+          allowedEnv: ["TEST_SEED", "CuriusNativeSanitizers", "DiffEngine_Disabled", "CURIUS_TEST_MEMORY_DUMP"],
+          localOnlyEnv: ["CURIUS_SIGNING_KEY", "CURIUS_TEST_MEMORY_REPORT", "CURIUS_JOB_QUEUE_STATE_DIR"],
         }),
       };
       const rules = new PluginHost([envPlugin], [{}], wt, () => {}).remoteOffload({
@@ -703,8 +703,8 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
         platform: "linux",
         env: {
           TEST_SEED: "42",
-          GSharpNativeSanitizers: "address,undefined",
-          GSHARP_TEST_MEMORY_DUMP: "gcdump",
+          CuriusNativeSanitizers: "address,undefined",
+          CURIUS_TEST_MEMORY_DUMP: "gcdump",
           PATH: "/usr/bin",
           HOME: "/home/dev",
           TEMP: "/tmp",
@@ -712,8 +712,8 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
       });
       assert.ok(fwdPlan !== null);
       assert.strictEqual(fwdPlan.env.TEST_SEED, "42");
-      assert.strictEqual(fwdPlan.env.GSharpNativeSanitizers, "address,undefined");
-      assert.strictEqual(fwdPlan.env.GSHARP_TEST_MEMORY_DUMP, "gcdump");
+      assert.strictEqual(fwdPlan.env.CuriusNativeSanitizers, "address,undefined");
+      assert.strictEqual(fwdPlan.env.CURIUS_TEST_MEMORY_DUMP, "gcdump");
       assert.strictEqual(fwdPlan.env.DiffEngine_Disabled, "true");
       assert.strictEqual(fwdPlan.env.PATH, undefined);
       assert.strictEqual(fwdPlan.env.HOME, undefined);
@@ -732,17 +732,17 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
       const winFwd = translateForRemote("node scripts/a.js", {
         ...baseOpts,
         platform: "win32",
-        env: { test_seed: "77", gsharpnativesanitizers: "address" },
+        env: { test_seed: "77", curiusnativesanitizers: "address" },
       });
       assert.ok(winFwd !== null);
       assert.strictEqual(winFwd.env.TEST_SEED, "77");
       assert.strictEqual(winFwd.env.test_seed, undefined);
-      assert.strictEqual(winFwd.env.GSharpNativeSanitizers, "address");
+      assert.strictEqual(winFwd.env.CuriusNativeSanitizers, "address");
       assert.strictEqual(
         translateForRemote("node scripts/a.js", {
           ...baseOpts,
           platform: "win32",
-          env: { gsharp_signing_key: "secret" },
+          env: { curius_signing_key: "secret" },
         }),
         null,
         "win32 matches localOnlyEnv case-insensitively",
@@ -870,16 +870,16 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
       // Empty/whitespace-only string & undefined treated as unset; "0" treated as set
       const emptyPlan = translateForRemote("node scripts/a.js", {
         ...baseOpts,
-        env: { TEST_SEED: "", GSHARP_SIGNING_KEY: "", GSHARP_TEST_MEMORY_REPORT: undefined },
+        env: { TEST_SEED: "", CURIUS_SIGNING_KEY: "", CURIUS_TEST_MEMORY_REPORT: undefined },
       });
       assert.ok(emptyPlan !== null && emptyPlan.env.TEST_SEED === undefined);
       const wsUnsetPlan = translateForRemote("node scripts/a.js", {
         ...baseOpts,
-        env: { TEST_SEED: "   ", GSHARP_SIGNING_KEY: "   " },
+        env: { TEST_SEED: "   ", CURIUS_SIGNING_KEY: "   " },
       });
       assert.ok(wsUnsetPlan !== null && wsUnsetPlan.env.TEST_SEED === undefined);
       assert.strictEqual(
-        translateForRemote("node scripts/a.js", { ...baseOpts, env: { GSHARP_SIGNING_KEY: "0" } }),
+        translateForRemote("node scripts/a.js", { ...baseOpts, env: { CURIUS_SIGNING_KEY: "0" } }),
         null,
       );
       const zeroSeedPlan = translateForRemote("node scripts/a.js", { ...baseOpts, env: { TEST_SEED: "0" } });
@@ -936,12 +936,12 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
         ...baseOpts,
         platform: "win32",
         env: {
-          gsharp_job_queue_state_dir: "C:\\tmp\\state",
-          GSHARP_JOB_QUEUE_REMOTE_WARM_SERVERS: "0",
+          curius_job_queue_state_dir: "C:\\tmp\\state",
+          CURIUS_JOB_QUEUE_REMOTE_WARM_SERVERS: "0",
           JOB_QUEUE_CONFIG: "C:\\cfg.json",
-          GSHARP_GPU_LOCK_PATH: "C:\\lock",
-          GSHARP_GPU_POOL_WATCH: "0",
-          GSHARP_GPU_HOLD_WATCH: "0",
+          CURIUS_GPU_LOCK_PATH: "C:\\lock",
+          CURIUS_GPU_POOL_WATCH: "0",
+          CURIUS_GPU_HOLD_WATCH: "0",
         },
       });
       assert.ok(infraPlan !== null);
@@ -967,14 +967,14 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
         ...baseOpts,
         remoteRules: warmRules,
         platform: "win32",
-        env: { gsharp_job_queue_remote_warm_servers: "0" },
+        env: { curius_job_queue_remote_warm_servers: "0" },
       });
       assert.ok(winWarmOff !== null && winWarmOff.bashCommand.includes("--cold"));
       const linuxWarmKept = translateForRemote("node scripts/a.js", {
         ...baseOpts,
         remoteRules: warmRules,
         platform: "linux",
-        env: { gsharp_job_queue_remote_warm_servers: "0" },
+        env: { curius_job_queue_remote_warm_servers: "0" },
       });
       assert.ok(linuxWarmKept !== null && linuxWarmKept.bashCommand.includes("--warm"));
     } finally {

@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.AsStackEnumerable Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.AsStackEnumerable Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-09T00:00:00.000Z"
 language: "en"
 description: "Wraps an existing contiguous memory block into a zero-allocation stack enumerator."
@@ -123,10 +123,10 @@ A stack-allocated enumerable wrapping a `SpanEnumerator<T>`.
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core, Kassyi.ZeroAlloc.Linq
+> Requires assemblies: Kassyi.Curius.Core, Kassyi.ZeroAlloc.Linq
 
 ```csharp
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
 
 // CPU
@@ -151,7 +151,7 @@ public static partial class StackLinqKernels
 
 ## Remarks
 
-This extension method guarantees zero heap allocations by returning a `ref struct` enumerator that is fully inlineable by the G# Transpiler.
+This extension method guarantees zero heap allocations by returning a `ref struct` enumerator that is fully inlineable by the Curius Transpiler.
 
 ## See also
 

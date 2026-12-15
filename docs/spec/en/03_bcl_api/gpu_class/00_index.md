@@ -1,6 +1,6 @@
 ---
 title: "Gpu Class"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Core static methods for GPU hardware interaction, synchronization, and intrinsics."
@@ -44,7 +44,7 @@ The following intrinsics have no page of their own yet. Their signatures and XML
 On the CPU dialect, these intrinsics differ from the GPU:
 
 - `MBarrierInit`, `MBarrierArrive`, `MBarrierWait`, the `Wmma` operations and `ConvertToSharedMemory` are not
-  implemented: the call is reported with [GSH0054](../diagnostics/GSH0054.md) and fails when it is reached.
+  implemented: the call is reported with [CURI0054](../diagnostics/CURI0054.md) and fails when it is reached.
 - `SmId` returns 0: the CPU runs a launch as one multiprocessor.
 - `Clock` and `Clock64` count nanoseconds of the monotonic clock instead of the cycles of a multiprocessor
   ([Clock](Clock.md)).

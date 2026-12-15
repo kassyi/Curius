@@ -1,6 +1,6 @@
 ---
-title: "FatbinImage Class (G#)"
-site: "G# Documentation"
+title: "FatbinImage Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Represents a parsed NVIDIA FATBIN binary image and its embedded targets."
@@ -10,8 +10,8 @@ description: "Represents a parsed NVIDIA FATBIN binary image and its embedded ta
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime.Fatbin`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime.Fatbin`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Represents a parsed NVIDIA FATBIN binary image and its embedded targets.
 
@@ -34,7 +34,7 @@ public FatbinImage(
     uint magic,
     ushort version,
     ulong payloadSize,
-    bool hasGSharpSignature,
+    bool hasCuriusSignature,
     ReadOnlyMemory<byte> payload,
     ReadOnlyMemory<byte> signature,
     IReadOnlyList<FatbinItemInfo> items);
@@ -51,8 +51,8 @@ The FATBIN format version.
 `payloadSize` _UInt64_<br>
 The total payload size in bytes.
 
-`hasGSharpSignature` _Boolean_<br>
-Whether a G# 64-byte Ed25519 signature is present.
+`hasCuriusSignature` _Boolean_<br>
+Whether a Curius 64-byte Ed25519 signature is present.
 
 `payload` _ReadOnlyMemory\<Byte\>_<br>
 The binary payload data slice.
@@ -67,20 +67,20 @@ The collection of parsed embedded modules.
 
 | Name | Description |
 | --- | --- |
-| [HasGSharpSignature](#hasgsharpsignature) | Gets a value indicating whether a G# 64-byte Ed25519 digital signature is detected at the tail. |
+| [HasCuriusSignature](#hascuriussignature) | Gets a value indicating whether a Curius 64-byte Ed25519 digital signature is detected at the tail. |
 | [Items](#items) | Gets the metadata of all embedded modules (PTX or cuBIN) contained in this fatbin. |
 | [Magic](#magic) | Gets the FATBIN magic number (expected to be `0xBA55ED50`). |
 | [Payload](#payload) | Gets the raw FATBIN binary payload (excluding signature). |
 | [PayloadSize](#payloadsize) | Gets the total size of the FATBIN binary payload in bytes (including headers, excluding appended signatures). |
-| [Signature](#signature) | Gets the appended 64-byte G# Ed25519 digital signature, or an empty memory slice if not signed. |
+| [Signature](#signature) | Gets the appended 64-byte Curius Ed25519 digital signature, or an empty memory slice if not signed. |
 | [Version](#version) | Gets the FATBIN format version. |
 
-## HasGSharpSignature
+## HasCuriusSignature
 
-Gets a value indicating whether a G# 64-byte Ed25519 digital signature is detected at the tail. Determined strictly by whether the source binary length equals `PayloadSize + 64`.
+Gets a value indicating whether a Curius 64-byte Ed25519 digital signature is detected at the tail. Determined strictly by whether the source binary length equals `PayloadSize + 64`.
 
 ```csharp
-public bool HasGSharpSignature { get; }
+public bool HasCuriusSignature { get; }
 ```
 
 ## Items
@@ -117,7 +117,7 @@ public ulong PayloadSize { get; }
 
 ## Signature
 
-Gets the appended 64-byte G# Ed25519 digital signature, or an empty memory slice if not signed.
+Gets the appended 64-byte Curius Ed25519 digital signature, or an empty memory slice if not signed.
 
 ```csharp
 public ReadOnlyMemory<byte> Signature { get; }
@@ -189,12 +189,12 @@ _Boolean_<br>
 ### Checking Architecture Compatibility
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
 using System.Buffers.Binary;
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 
 // Execution Context: Host (CPU)
 byte[] buffer = new byte[56];
@@ -210,7 +210,7 @@ BinaryPrimitives.WriteUInt32LittleEndian(buffer.AsSpan(16 + 0x1C, 4), 80u);
 
 if (FatbinParser.TryParse(buffer, out var image))
 {
-    Console.WriteLine($"PayloadSize: {image.PayloadSize}, Signed: {image.HasGSharpSignature}");
+    Console.WriteLine($"PayloadSize: {image.PayloadSize}, Signed: {image.HasCuriusSignature}");
     Console.WriteLine($"Compatible with sm_75: {image.IsCompatibleWith(7, 5)}");
     Console.WriteLine($"Compatible with sm_86: {image.IsCompatibleWith(8, 6)}");
 }

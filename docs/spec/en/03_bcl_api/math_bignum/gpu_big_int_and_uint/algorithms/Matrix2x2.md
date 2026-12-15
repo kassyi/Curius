@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntMatrix2x2 Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntMatrix2x2 Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Reference for 2x2 transition matrix operations for multi-precision integers."
@@ -10,8 +10,8 @@ description: "Reference for 2x2 transition matrix operations for multi-precision
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a $2 \times 2$ transition matrix of arbitrary-precision unsigned integers (`GpuBigUInt`) allocated in GPU device memory.
 
@@ -103,17 +103,17 @@ public static GpuBigIntMatrix2x2 Multiply(GpuBigIntMatrix2x2 v, GpuBigIntMatrix2
 ### Multiplying and Applying a 2x2 Transition Matrix
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
 using var mat1 = GpuBigIntMatrix2x2.Identity(workspace, 4);
 using var mat2 = GpuBigIntMatrix2x2.Identity(workspace, 4);
@@ -135,4 +135,4 @@ Console.WriteLine($"outB = {outB.ToBigInteger(false)}");
 
 - [Standard Math Library (Stdlib.Math)](../../00_index.md)
 - [GpuBigIntMatrix2x2 Reference](../GpuBigIntMatrix2x2.md)
-- [GpuBigInt and GpuBigUInt Operators (G#)](../Operators.md)
+- [GpuBigInt and GpuBigUInt Operators (Curius)](../Operators.md)

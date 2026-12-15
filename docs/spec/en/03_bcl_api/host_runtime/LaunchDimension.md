@@ -1,6 +1,6 @@
 ---
-title: "LaunchDimension Class (G#)"
-site: "G# Documentation"
+title: "LaunchDimension Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides utility methods for calculating GPU kernel launch grid and block dimensions."
@@ -10,8 +10,8 @@ description: "Provides utility methods for calculating GPU kernel launch grid an
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Provides utility methods for calculating GPU kernel launch grid and block dimensions.
 
@@ -79,11 +79,11 @@ A tuple containing the calculated grid dimension and block dimension. When `tota
 ### Calculating 1D Kernel Launch Dimensions
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Runtime;
 
 // Execution Context: Host (CPU)
 var (grid, block) = LaunchDimension.Calculate1D(totalThreads: 1000, threadsPerBlock: 256);

@@ -1,6 +1,6 @@
 ---
-title: "GpuBigFloatView Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigFloatView Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-28T00:00:00.000Z"
 language: "en"
 description: "A borrowed, stack-only view of an arbitrary-precision floating-point number in GPU device memory."
@@ -10,8 +10,8 @@ description: "A borrowed, stack-only view of an arbitrary-precision floating-poi
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 A borrowed view of a signed arbitrary-precision floating-point number: a view of the significand, the exponent and the sign. Its value is `(-1)^IsNegative * Significand * 2^Exponent`. `GpuBigFloatArray.GetElement` returns it, and `GpuBigFloatArray.SetElement` takes it.
 
@@ -51,15 +51,15 @@ The rules of [`GpuBigUIntView`](../gpu_big_int_and_uint/GpuBigUIntView.md) apply
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 using var array = new GpuBigFloatArray(workspace, length: 2, wordsPerElement: 4);
 using var value = new GpuBigFloat(new GpuBigUInt(workspace, [5u]), exponent: 0, isNegative: false);
 

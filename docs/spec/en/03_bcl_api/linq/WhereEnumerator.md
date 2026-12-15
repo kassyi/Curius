@@ -1,6 +1,6 @@
 ---
-title: "WhereEnumerator<TEnumerator, TSource> Struct (G#)"
-site: "G# Documentation"
+title: "WhereEnumerator<TEnumerator, TSource> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Filters a sequence of elements based on a predicate with zero heap allocations."
