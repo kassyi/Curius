@@ -250,7 +250,7 @@ public static partial class RefReturnTargetSplitKernels
     public static void RefConditionalPlainBranchesKernel(int[] values, int[] other, int[] log, bool c)
     {
         int i = ThreadIndex.X;
-        // Not reported: the condition and the branch places read only variables that the value does not write
+        // CURI0062: the branch places read only variables that the value does not write, but C# checks the element
         (c ? ref values[i] : ref other[i]) = ReduceLog(log, i);
     }
 
@@ -334,7 +334,7 @@ public static partial class RefReturnTargetSplitKernels
         const bool useValues = true;
         int i = ThreadIndex.X;
         bool flag = i > 0;
-        // Not reported: a constant, and a local and a by-value parameter that the value does not write
+        // CURI0062: a constant, a local and a by-value parameter, but the element is checked before the value writes
         (useValues ? ref values[i] : ref other[i]) = ReduceLog(log, i);
         (flag ? ref values[i] : ref other[i]) = ReduceLog(log, i);
         (i > 1 && flag ? ref values[i + 1] : ref other[i]) = ReduceLog(log, i);
@@ -373,6 +373,15 @@ public static partial class RefReturnTargetSplitKernels
         int i = ThreadIndex.X;
         // CURI0062: the index of the false branch reads memory that the value writes
         (c ? ref values[i] : ref other[log[i]]) = ReduceLog(log, i);
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void RefConditionalTrappingConditionKernel(int[] values, int[] other, int[] log, int divisor)
+    {
+        int i = ThreadIndex.X;
+        // CURI0062: C# divides before the value writes the log, so a zero divisor throws before ReduceLog runs
+        (1 / divisor == 0 ? ref values[i] : ref other[i]) = ReduceLog(log, i);
     }
 }
 

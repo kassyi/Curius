@@ -457,6 +457,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 227, 48, 227, 80),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 236, 50, 236, 67),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 245, 9, 245, 60),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 254, 9, 254, 43),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 263, 9, 263, 78),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 272, 9, 272, 62),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 281, 9, 281, 60),
@@ -465,8 +466,12 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 308, 9, 308, 52),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 318, 9, 318, 43),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 327, 9, 327, 48),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 338, 9, 338, 51),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 339, 9, 339, 46),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 340, 9, 340, 59),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 356, 9, 356, 37),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 375, 9, 375, 48)
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 375, 9, 375, 48),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 384, 9, 384, 58)
             ],
             actual);
     }
@@ -478,7 +483,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         var cpu = await RunReportedAsync("Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", "Cpu");
 
         Assert.Contains((CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 129, 9, 129, 35), cpu);
-        Assert.Equal(24, cpu.Count);
+        Assert.Equal(29, cpu.Count);
 
         var diagnostics = await GeneratorTestRunner
             .TestAnalyzer("Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", s_analyzer)
@@ -1300,6 +1305,85 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 d.GetMessage(CultureInfo.InvariantCulture),
                 StringComparison.Ordinal));
         }
+    }
+
+    // A kernel that both CPU paths run on stacks keeps the reference and the span on the thread's stack, so only the
+    // device function, which a kernel that falls back may run as a state machine, is reported then
+    // mutant: reporting without the eligibility of the kernel keeps 4 reports with both models set to Stack
+    [Theory]
+    [InlineData("", "", 4)]
+    [InlineData("Stack", "", 4)]
+    [InlineData("", "Stack", 4)]
+    [InlineData("Stack", "Stack", 2)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task FrameUnholdableSplit_KernelOnStacksOfBothCpuPaths_ReportsOnlyTheDeviceFunction(
+        string nativeModel,
+        string managedModel,
+        int expectedCount)
+    {
+        const string Source = """
+            using System;
+            using Kassyi.Curius.Core;
+
+            namespace FrameUnholdableStackOnly;
+
+            public static partial class Kernels
+            {
+                [GpuDeviceFunction]
+                private static ref int Slot(int[] cells, int i) => ref cells[i];
+
+                [GpuDeviceFunction]
+                private static int Suspender(int[] data)
+                {
+                    Gpu.SyncThreads();
+                    return data[0];
+                }
+
+                [GpuDeviceFunction]
+                private static int Consume(Span<int> span, int value) => span[0] + value;
+
+                [GpuDeviceFunction]
+                private static int Step(int[] cells, int[] data, int t)
+                {
+                    Slot(cells, t) = Suspender(data);
+                    return Consume(cells.AsSpan(1), Suspender(data));
+                }
+
+                [GpuKernel]
+                public static void Assign(int[] cells, int[] data)
+                {
+                    int t = ThreadIndex.X;
+                    Slot(cells, t) = Suspender(data);
+                    data[t] = Consume(cells.AsSpan(1), Suspender(data));
+                    data[t + 1] = Step(cells, data, t);
+                }
+            }
+            """;
+
+        var compilation = RoslynTestUtility.CreateCompilation(Source);
+        var options = new Dictionary<string, string>();
+        if (nativeModel.Length > 0)
+        {
+            options["build_property.CuriusNativeBarrierModel"] = nativeModel;
+        }
+
+        if (managedModel.Length > 0)
+        {
+            options["build_property.CuriusManagedBarrierModel"] = managedModel;
+        }
+
+        var diagnostics = await compilation
+            .WithAnalyzers([s_analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider("Cpu", options)))
+            .GetAnalyzerDiagnosticsAsync();
+
+        var curi0062 = diagnostics
+            .Where(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id)
+            .ToArray();
+        Assert.Equal(expectedCount, curi0062.Length);
+        // The device function Step comes before the kernel, so its reports are on the lines above it
+        var kernelLine = Array.FindIndex(Source.Split('\n'),
+            static line => line.Contains("void Assign", StringComparison.Ordinal));
+        Assert.Equal(2, curi0062.Count(d => d.Location.GetLineSpan().StartLinePosition.Line < kernelLine));
     }
 
     [Theory]

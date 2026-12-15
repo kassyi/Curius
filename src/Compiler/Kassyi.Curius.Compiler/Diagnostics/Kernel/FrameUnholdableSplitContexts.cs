@@ -199,7 +199,9 @@ internal static class FrameUnholdableSplitContexts
 
     // The condition and the places of the branches are read again after the split, so they stay in place only when
     // nothing before the value could differ then: no call, no read of memory or of a variable that the value writes
-    // (a constant, or an unaliased local or by-value parameter that the value does not write)
+    // (a constant, or an unaliased local or by-value parameter that the value does not write), and no check that C#
+    // makes before the value runs while the value writes memory (a divisor of the condition, the bounds of an element
+    // that a branch names): moved after the split, the value would write before the exception
     private static bool StaysInPlace(IConditionalOperation conditional, ExpressionSyntax value, SemanticModel model)
     {
         if (conditional.Syntax is not ConditionalExpressionSyntax syntax || HasInvocation(syntax))
@@ -217,13 +219,14 @@ internal static class FrameUnholdableSplitContexts
                    .AsStackEnumerable()
                    .Any(model, static (node, m) => node is IdentifierNameSyntax identifier &&
                                                     !IsUnaliasedOrNotAVariable(identifier, m)) &&
-               !ExpressionEffects.Of(syntax.Condition, model).DataInterferesWith(later) &&
-               !PlaceEffects(syntax.WhenTrue, model).DataInterferesWith(later) &&
-               !PlaceEffects(syntax.WhenFalse, model).DataInterferesWith(later);
+               !ExpressionEffects.Of(syntax.Condition, model).InterferesWith(later) &&
+               !PlaceEffects(syntax.WhenTrue, model).InterferesWith(later) &&
+               !PlaceEffects(syntax.WhenFalse, model).InterferesWith(later);
     }
 
     // [WHY] The place 'a[i]' is named by the variable a and the value of i; the element itself is not read when the place
-    // is chosen, so a call that writes memory does not move it (the indexer of a span reads memory in OfLocation)
+    // is chosen, so a call that writes memory does not move it (the indexer of a span reads memory in OfLocation). Its
+    // null and bounds check is made when the place is chosen (ldelema), so the place keeps it
     private static ExpressionEffects PlaceEffects(ExpressionSyntax branch, SemanticModel model)
     {
         var place = branch is RefExpressionSyntax reference ? reference.Expression : branch;
@@ -237,7 +240,7 @@ internal static class FrameUnholdableSplitContexts
         var reads = receiver.Reads;
         reads.Memory = false;
         reads.AllLocals = false;
-        var effects = new ExpressionEffects(reads, default);
+        var effects = new ExpressionEffects(reads, default, ExpressionTraps.MayTrap(place, model));
         foreach (var argument in element.ArgumentList.Arguments)
         {
             effects = effects.Union(ExpressionEffects.Of(argument.Expression, model));

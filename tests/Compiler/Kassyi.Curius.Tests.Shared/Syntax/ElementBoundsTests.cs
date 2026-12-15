@@ -525,6 +525,22 @@ public class ElementBoundsTests : ElementBoundsTestBase
         Assert.Equal([-1], o);
     }
 
+    // mutant: binding the element of a compound assignment before the right side writes 6 into the old backing array
+    [Scenario(TestScenario.SadPath)]
+    [SkippableTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ArraySegment_SegmentClearedByTheRightSideOfACompoundAssignment_FailsTheStore(bool forceManaged)
+    {
+        SkipOnReleaseCuda();
+        int[] backing = [1, 2, 3];
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Run(forceManaged, () => ElementBoundsKernels.LaunchCompoundSegmentClearedByTheRightSideKernel(
+                new ArraySegment<int>(backing))));
+        Assert.Equal([1, 2, 3], backing);
+    }
+
     // The message of the exception names the parameter of the indexer, also from a device function
     [Scenario(TestScenario.SadPath)]
     [SkippableTheory]

@@ -251,6 +251,13 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
     {
         var writer = context.Emitter.Writer;
         var model = context.Query.SemanticModel;
+        if (node.Left.UnwrapParentheses() is ElementAccessExpressionSyntax element &&
+            ElementBounds.IsSegmentElement(element, model))
+        {
+            TranspileSequencedSegmentCompoundAssignment(node, element, binaryOperator, ref context);
+            return;
+        }
+
         var readsBeforeRight = rightEffects.Writes
                                    .Overlaps(ExpressionEffects.RootOf(node.Left, model)) ||
                                NeedsDecltype(model.GetTypeSymbol(node.Left)) ||
@@ -264,6 +271,40 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
             binaryOperator.ConvertsValue ? model.GetTypeSymbol(node.Left) : null);
         sequence.Return();
         EvaluationOrder.AppendLocation(ref context, in target);
+        writer.Append(" = ");
+        using (writer.Parentheses())
+        {
+            AppendTargetType(node.Left, current, ref context);
+        }
+
+        binaryOperator.AppendOperation(writer, current, value);
+    }
+
+    // ([&]() { auto&& __curius_seq_0 = <segment>; auto __curius_seq_1 = <index>;
+    //   auto __curius_seq_2 = __curius_segment_at(__curius_seq_0, __curius_seq_1, <site>); auto __curius_seq_3 = <right>;
+    //   return __curius_segment_at(__curius_seq_0, __curius_seq_1, <site>) = (<T>)(__curius_seq_2 <op> __curius_seq_3); }())
+    // [WHY] C# reads the element of a segment through get_Item and stores it through set_Item, both called on the
+    // segment variable, so the setter checks the segment as the right side left it (a right side that makes it default
+    // fails the store). A reference to the element bound before the right side would write into the old backing array
+    private static void TranspileSequencedSegmentCompoundAssignment(AssignmentExpressionSyntax node,
+        ElementAccessExpressionSyntax element, CompoundOperator binaryOperator, ref TranspileContext context)
+    {
+        var model = context.Query.SemanticModel;
+        var plan = ArrayNullCheckEmitter.PlanElementStore(element, model, context.Emitter.ErrorSites,
+            context.Emitter.CurrentMemberName);
+        var writer = context.Emitter.Writer;
+        using var sequence = EvaluationOrder.BeginSequence(writer);
+        var segment = EvaluationOrder.DeclareTemp(ref context, element.Expression, plan.BindsArrayByReference);
+        var index = EvaluationOrder.BeginDeclaration(ref context);
+        ArrayElementIndex.Append(element.ArgumentList.Arguments[0].Expression, ref context);
+        writer.AppendLine(";");
+        var current = EvaluationOrder.BeginDeclaration(ref context);
+        ArrayNullCheckEmitter.AppendElementOfTemps(plan, segment, index, writer);
+        writer.AppendLine(";");
+        var value = EvaluationOrder.DeclareTemp(ref context, node.Right, reference: false,
+            binaryOperator.ConvertsValue ? model.GetTypeSymbol(node.Left) : null);
+        sequence.Return();
+        ArrayNullCheckEmitter.AppendElementOfTemps(plan, segment, index, writer);
         writer.Append(" = ");
         using (writer.Parentheses())
         {

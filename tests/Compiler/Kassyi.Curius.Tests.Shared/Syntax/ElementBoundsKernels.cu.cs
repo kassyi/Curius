@@ -514,6 +514,18 @@ public static partial class ElementBoundsKernels
         }
     }
 
+    // A compound assignment reads through get_Item, then the right side makes the segment default, and set_Item checks
+    // the segment as the right side left it: the store fails and the backing array keeps its value
+    [GpuKernel]
+    public static void CompoundSegmentClearedByTheRightSideKernel(ArraySegment<int> g)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            ArraySegment<int> segment = g;
+            segment[0] += Clear(ref segment) + 5;
+        }
+    }
+
     [GpuKernel]
     public static void ReadSegmentInDeviceFunctionKernel(ArraySegment<int> g, int index, int[] o)
     {

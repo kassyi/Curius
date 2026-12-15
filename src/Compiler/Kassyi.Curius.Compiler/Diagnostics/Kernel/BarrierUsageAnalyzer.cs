@@ -97,10 +97,10 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var buildsCpuPaths = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions)
-            .BuildsCpuPaths;
+        var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
         if (FrameUnholdableSplitContexts.FindRefReturnTargetSplit(
-                (AssignmentExpressionSyntax)context.Node, context.SemanticModel, buildsCpuPaths) is { } report)
+                (AssignmentExpressionSyntax)context.Node, context.SemanticModel, models.BuildsCpuPaths) is { } report &&
+            !IsStackOnlyKernel(context, models))
         {
             ReportFrameUnholdable(context, report);
         }
@@ -115,14 +115,26 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var buildsCpuPaths = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions)
-            .BuildsCpuPaths;
-        if (FrameUnholdableSplitContexts.FindHeldRefStructValue(invocation, context.SemanticModel, buildsCpuPaths)
-            is { } report)
+        var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
+        if (FrameUnholdableSplitContexts.FindHeldRefStructValue(invocation, context.SemanticModel,
+                models.BuildsCpuPaths) is { } report &&
+            !IsStackOnlyKernel(context, models))
         {
             ReportFrameUnholdable(context, report);
         }
     }
+
+    // [WHY] A kernel that both CPU paths run on stacks keeps the reference or the span in a local of the thread's stack
+    // and is translated in place as on CUDA; it never falls back to the state machine, whose frame cannot carry them
+    // (#2105). A device function stays reported: one that is eligible itself still runs as a state machine when a kernel
+    // that falls back calls it, which only the generator sees (HeldRefLocalReports). Asked only once a report is found,
+    // as the eligibility walks the body
+    private static bool IsStackOnlyKernel(SyntaxNodeAnalysisContext context, CpuBarrierModels models) =>
+        models is { BothOnStacks: true, BuildsCpuPaths: true } &&
+        context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } declaration &&
+        context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is { } method &&
+        method.HasAttribute(KnownAttributes.GpuKernel) &&
+        StackOnlyExecution.FindStateMachineReason(method, declaration, context.SemanticModel, models) is null;
 
     private static void ReportFrameUnholdable(SyntaxNodeAnalysisContext context,
         FrameUnholdableSplitContexts.Report report) =>
