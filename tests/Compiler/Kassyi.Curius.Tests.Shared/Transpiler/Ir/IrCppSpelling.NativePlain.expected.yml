@@ -26381,7 +26381,7 @@
   "TypeKeyedUseOutsideScopeKernels.MixedDeconstructionKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrSequence/Plain": {unobservable: 1}
-    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/SpanSort/SpanSortUnsupported.cs":
   "SpanSortUnsupported.ComparisonVariableKernel":
