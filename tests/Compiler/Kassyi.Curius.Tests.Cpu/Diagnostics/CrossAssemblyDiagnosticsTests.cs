@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using Kassyi.Curius.Compiler.Models;
 using Kassyi.Curius.Compiler.Transpiler;
 using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
@@ -863,6 +863,65 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, ConsumerSource, library);
 
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
+    // Only an implicit operator macro conversion of a ref struct is the first-field member that the consumer writes: an
+    // explicit one, or one of an ordinary struct, has no C++ member in the consumer and no record in the library, so its
+    // use is still reported (line 11)
+    [Theory]
+    [InlineData("Cpu", "ref struct", "explicit")]
+    [InlineData("Cuda", "ref struct", "explicit")]
+    [InlineData("Cpu", "struct", "implicit")]
+    [InlineData("Cuda", "struct", "implicit")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task OperatorMacroConversionOfLibrary_NotFirstFieldConversion_ReportsCuri0088(string dialect,
+        string kind, string conversion)
+    {
+        var librarySource = $$"""
+            using Kassyi.Curius.Core;
+
+            namespace XasmLib
+            {
+                public {{kind}} Wrapped
+                {
+                    public int Value;
+
+                    [GpuOperatorMacro(typeof(WrappedKernels), nameof(WrappedKernels.Wrap))]
+                    public static {{conversion}} operator Wrapped(int value) => throw new GpuOnlyException();
+                }
+
+                public static class WrappedKernels
+                {
+                    [GpuDeviceFunction]
+                    public static void Wrap(ref Wrapped result, int value) => result.Value = value;
+                }
+            }
+            """;
+
+        const string ConsumerSource = """
+            using Kassyi.Curius.Core;
+            using XasmLib;
+
+            namespace CrossAssemblyConsumer
+            {
+                public static partial class ConsumerKernels
+                {
+                    [GpuKernel]
+                    public static void WrapKernel(int[] data)
+                    {
+                        Wrapped w = (Wrapped)data[0];
+                        data[0] = w.Value;
+                    }
+                }
+            }
+            """;
+
+        var library = DeviceLibraryBuilder.Build("XasmLib", null, librarySource);
+
+        var diagnostics = await RunAsync(dialect, ConsumerSource, library);
+
+        Assert.Equal([(11, 25)],
+            diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id).Select(static r => (r.StartLine, r.StartColumn)));
     }
 
     // Partial [GpuDeviceFunction] export divergence matches between PartialDefinitionPart and
