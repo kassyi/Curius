@@ -652,4 +652,5 @@ internal static class CpuHostLaunchEmitter
 
         CpuNativeCallEmitter.WriteErrorCheck(writer);
         HeldArrayWriteBack.WriteThrowIfUnresolved(writer, kernel, HeldArrayWriteBack.CpuRegions(kernel));
+    }
 }

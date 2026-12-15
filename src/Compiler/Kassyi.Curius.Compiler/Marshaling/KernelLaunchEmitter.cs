@@ -133,9 +133,13 @@ internal static class KernelLaunchEmitter
         // before is what the caller's variable holds when that error is thrown (a ref parameter is an alias in C#)
         ArrayReferenceWriteBack.WriteCudaReadBack(writer, kernel.Host);
         WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host), kernel.Host);
-        // [WHY] After the launch's own error: a kernel that failed reports its error, not an array field it assigned
-        HeldArrayWriteBack.WriteThrowIfUnresolved(writer, kernel.Host,
-            isDevicePtr ? null : HeldArrayWriteBack.Regions(kernel.Host, isCuda: true));
+        // [WHY] After the launch's own error: a kernel that failed reports its error, not an array field it assigned.
+        // A launcher with slots only took that error (WriteRecordRead), so it resolves the fields only when there was
+        // none, as the CPU launcher does (CpuHostLaunchEmitter.WriteCallAndUnmarshal)
+        var regions = isDevicePtr ? null : HeldArrayWriteBack.Regions(kernel.Host, isCuda: true);
+        writer.AppendIf(regions is not null && UsesAbortWord(kernel.Host),
+            $"if ({CuriusInternalNames.Launcher.ReferenceFailure} is null) ");
+        HeldArrayWriteBack.WriteThrowIfUnresolved(writer, kernel.Host, regions);
         ArrayReferenceWriteBack.WriteCudaAssignments(writer, kernel.Host, isDevicePtr);
     }
 
