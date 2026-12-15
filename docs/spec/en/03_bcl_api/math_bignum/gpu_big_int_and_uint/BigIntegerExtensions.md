@@ -1,6 +1,6 @@
 ---
-title: "BigIntExtensions Class (G#)"
-site: "G# Documentation"
+title: "BigIntExtensions Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides mathematical extension methods for System.Numerics.BigInteger."
@@ -10,8 +10,8 @@ description: "Provides mathematical extension methods for System.Numerics.BigInt
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides mathematical extension methods for `BigInteger`.
 
@@ -51,14 +51,14 @@ Thrown if `value` is negative.
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 var bigValue = BigInteger.Parse("123456789012345678901234567890");
 var root = bigValue.Sqrt();

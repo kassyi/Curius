@@ -1,6 +1,6 @@
 ---
-title: "BlockDimension Class (Kassyi.GSharp.Core)"
-site: "G# Documentation"
+title: "BlockDimension Class (Kassyi.Curius.Core)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Gets the dimensions of the thread block."
@@ -10,8 +10,8 @@ description: "Gets the dimensions of the thread block."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Gets the dimensions of the thread block.
 
@@ -86,12 +86,12 @@ Thrown when evaluated on the host CPU outside of a managed execution context.
 ### Reading Block Dimensions
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
 using System.Reflection;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU) Transpiler Inspection
 
@@ -102,7 +102,7 @@ public class KernelExample
     public static void Run()
     {
         // On CPU, accessing BlockDimension.X throws GpuOnlyException.
-        // The G# Transpiler maps this class by inspecting its [CudaIntrinsicPattern] attribute.
+        // The Curius Transpiler maps this class by inspecting its [CudaIntrinsicPattern] attribute.
         var type = typeof(BlockDimension);
         var attr = type.GetCustomAttribute<CudaIntrinsicPatternAttribute>();
         
@@ -118,7 +118,7 @@ public class KernelExample
 ## Remarks
 
 Maps directly to the `blockDim` built-in variable in CUDA PTX.
-These properties are strictly designed for execution within a `[GpuKernel]` or `[GpuDeviceFunction]` on the GPU. Accessing them from the Host (CPU) execution context outside of a managed execution context will throw a `Kassyi.GSharp.Core.GpuOnlyException`; when `ManagedGpuContext.IsActive` is true, they return the simulated block dimension.
+These properties are strictly designed for execution within a `[GpuKernel]` or `[GpuDeviceFunction]` on the GPU. Accessing them from the Host (CPU) execution context outside of a managed execution context will throw a `Kassyi.Curius.Core.GpuOnlyException`; when `ManagedGpuContext.IsActive` is true, they return the simulated block dimension.
 
 ## See also
 
@@ -132,7 +132,7 @@ These properties are strictly designed for execution within a `[GpuKernel]` or `
 ### BCL API > Gpu Class
 
 - [Gpu Class](../gpu_class/00_index.md)
-- [Gpu.GridStrideLoop Method (G#)](../gpu_class/GridStrideLoop.md)
+- [Gpu.GridStrideLoop Method (Curius)](../gpu_class/GridStrideLoop.md)
 
 ### Guides
 

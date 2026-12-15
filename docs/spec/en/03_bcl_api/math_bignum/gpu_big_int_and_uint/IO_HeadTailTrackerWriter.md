@@ -1,6 +1,6 @@
 ---
-title: "HeadTailTrackerWriter Class (G#)"
-site: "G# Documentation"
+title: "HeadTailTrackerWriter Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "A memory-efficient TextWriter that only keeps track of the first N (Head) and last N (Tail) characters."
@@ -10,8 +10,8 @@ description: "A memory-efficient TextWriter that only keeps track of the first N
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 A memory-efficient `TextWriter` that only keeps track of the first N (Head) and last N (Tail) characters. Intermediate characters are discarded to prevent OutOfMemory exceptions on massive outputs (e.g. 100M+ digits).
 
@@ -142,11 +142,11 @@ public override void Write(string? value);
 ### Tracking Output Stream Limits
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 var tracker = new HeadTailTrackerWriter(headCapacity: 5, tailCapacity: 3);
 

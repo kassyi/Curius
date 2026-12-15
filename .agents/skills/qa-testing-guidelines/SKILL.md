@@ -5,7 +5,7 @@ description: Guideline for writing test code for C# and the GPU. A comprehensive
 
 # QA Testing Guidelines (comprehensive test-writing guideline for agents)
 
-When creating or modifying test code (xUnit) in this project (Henicos / GSharp), the agent **must** self-assess whether the following QA test viewpoints, structure rules and Feature ID traceability are met, and when something is missing, extend, add or rebuild the test cases on its own.
+When creating or modifying test code (xUnit) in this project (Curius), the agent **must** self-assess whether the following QA test viewpoints, structure rules and Feature ID traceability are met, and when something is missing, extend, add or rebuild the test cases on its own.
 
 ## 0. [Required] Test-first AI vibe coding (Phase 1)
 
@@ -44,7 +44,7 @@ When handling structures (`struct`) and memory blocks, verify that the memory la
 
 Verify that when input or a situation that should produce an error is given, the system does not crash or fall into an infinite loop, but **detects the error properly and shuts it down safely**.
 
-- **Static analysis (Analyzer) / Source Generator**: When unsupported syntax or an invalid type is used, the build must stop with an appropriate `Diagnostic` (for example `GSH0001`) instead of passing compilation.
+- **Static analysis (Analyzer) / Source Generator**: When unsupported syntax or an invalid type is used, the build must stop with an appropriate `Diagnostic` (for example `CURI0001`) instead of passing compilation.
 - **Run time (Runtime)**: When an invalid argument is passed (for example a non-existent function name, a broken PTX string, or an invalid architecture such as `sm_999`), a clear exception (such as `CudaException`) must be thrown instead of being silently ignored.
 
 ## 5. Test naming rules and consistent use of domain natural language
@@ -54,10 +54,10 @@ Name test code in natural language that directly expresses the domain intent, in
 
 - **Applying the orthogonal 3-axis metadata attributes (`TestTarget` / `Category` / `Scenario`)**:
     - Do **not** attach a ticket number or Feature ID as a `[Trait]`.
-    - For classifying and filtering tests, use the following strongly typed (Enum) attributes (defined in `tests/Shared/Kassyi.GSharp.Tests.Infrastructure` / namespace `Kassyi.GSharp.Tests.Infrastructure`, and globally imported across the test projects):
-        - **Axis 1 (execution target)**: `[TestTarget(ExecutionTarget.GpuExecution)]` / `[TestTarget(ExecutionTarget.CpuExecution)]` (`tests/Shared/Kassyi.GSharp.Tests.Infrastructure/ExecutionTarget.cs`)
-        - **Axis 2 (feature domain)**: `[Category(TestCategory.Compiler)]` / `[Category(TestCategory.Runtime)]` / `[Category(TestCategory.Syntax)]` / `[Category(TestCategory.Stdlib)]` and so on (`tests/Shared/Kassyi.GSharp.Tests.Infrastructure/TestCategory.cs`)
-        - **Axis 3 (test scenario)**: `[Scenario(TestScenario.HappyPath)]` / `[Scenario(TestScenario.SadPath)]` / `[Scenario(TestScenario.Boundary)]` (`tests/Shared/Kassyi.GSharp.Tests.Infrastructure/TestScenario.cs`)
+    - For classifying and filtering tests, use the following strongly typed (Enum) attributes (defined in `tests/Shared/Kassyi.Curius.Tests.Infrastructure` / namespace `Kassyi.Curius.Tests.Infrastructure`, and globally imported across the test projects):
+        - **Axis 1 (execution target)**: `[TestTarget(ExecutionTarget.GpuExecution)]` / `[TestTarget(ExecutionTarget.CpuExecution)]` (`tests/Shared/Kassyi.Curius.Tests.Infrastructure/ExecutionTarget.cs`)
+        - **Axis 2 (feature domain)**: `[Category(TestCategory.Compiler)]` / `[Category(TestCategory.Runtime)]` / `[Category(TestCategory.Syntax)]` / `[Category(TestCategory.Stdlib)]` and so on (`tests/Shared/Kassyi.Curius.Tests.Infrastructure/TestCategory.cs`)
+        - **Axis 3 (test scenario)**: `[Scenario(TestScenario.HappyPath)]` / `[Scenario(TestScenario.SadPath)]` / `[Scenario(TestScenario.Boundary)]` (`tests/Shared/Kassyi.Curius.Tests.Infrastructure/TestScenario.cs`)
     ```csharp
     [Theory]
     [Category(TestCategory.Compiler)]
@@ -78,4 +78,4 @@ Use the following two strategies for placing test kernels and code under analysi
 
 - **Static analysis and meta tests (Analyzer / Generator): isolate in TestCases (Centralization)**
     - Code that is loaded as a string (SyntaxTree) to be analyzed, and code that deliberately produces compile errors or warnings (Sad Path), must always be **isolated under the `TestCases/` directory (Source Separation)** so that it does not pollute the main test assembly or the build tree.
-    - Location: `tests/Compiler/Kassyi.GSharp.Tests.Shared/TestCases/Analyzers/` and so on.
+    - Location: `tests/Compiler/Kassyi.Curius.Tests.Shared/TestCases/Analyzers/` and so on.

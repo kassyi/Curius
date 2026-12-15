@@ -1,14 +1,14 @@
-#if GSHARP_COMPILER
-namespace Kassyi.GSharp.Compiler.Errors;
+#if CURIUS_COMPILER
+namespace Kassyi.Curius.Compiler.Errors;
 #else
-namespace Kassyi.GSharp.Errors;
+namespace Kassyi.Curius.Errors;
 #endif
 
 /// <summary>
-/// The one table of the exception types that have a <c>GSharpErrorCode</c> of their own, read by the compiler (a
+/// The one table of the exception types that have a <c>CuriusErrorCode</c> of their own, read by the compiler (a
 /// <c>throw</c> of the type writes the code) and by the runtime (the code builds the type, with the message text and
 /// the parameter name rule). Linked into both projects (netstandard2.0 compatible). Every other exception type is
-/// <c>GSharpErrorCode.Throw</c>, which the error site names. <c>DataRace</c> (an <c>InvalidOperationException</c> that
+/// <c>CuriusErrorCode.Throw</c>, which the error site names. <c>DataRace</c> (an <c>InvalidOperationException</c> that
 /// no <c>throw</c> writes) is not in the table.
 /// </summary>
 internal static class ThrowableExceptions
@@ -48,7 +48,7 @@ internal static class ThrowableExceptions
         return false;
     }
 
-    /// <summary>Finds the entry of a <c>GSharpErrorCode</c> member by its name.</summary>
+    /// <summary>Finds the entry of a <c>CuriusErrorCode</c> member by its name.</summary>
     public static bool TryFindByCodeName(string codeName, out ThrowableException entry)
     {
         foreach (var candidate in All)

@@ -1,6 +1,6 @@
 ---
-title: "FatbinItemInfo Struct (G#)"
-site: "G# Documentation"
+title: "FatbinItemInfo Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Represents metadata for an embedded module (cuBIN or PTX) within an NVIDIA FATBIN binary."
@@ -10,8 +10,8 @@ description: "Represents metadata for an embedded module (cuBIN or PTX) within a
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime.Fatbin`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime.Fatbin`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Represents metadata for an embedded module (cuBIN or PTX) within an NVIDIA FATBIN binary.
 
@@ -188,11 +188,11 @@ _Boolean_<br>
 ### Reading Embedded Module Metadata
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 
 // Execution Context: Host (CPU)
 var item = new FatbinItemInfo(

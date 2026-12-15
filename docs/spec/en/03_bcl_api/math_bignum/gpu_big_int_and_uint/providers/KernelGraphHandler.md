@@ -1,17 +1,17 @@
 ---
-title: "KernelGraphHandler Class (G#)"
-site: "G# Documentation"
+title: "KernelGraphHandler Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
-description: "Provides CUDA Graph capture, instantiation, launch, and 1D grid dimension calculation for GSharp BigNum kernel pipelines."
+description: "Provides CUDA Graph capture, instantiation, launch, and 1D grid dimension calculation for Curius BigNum kernel pipelines."
 ---
 
 ## KernelGraphHandler Class
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Implements [`IGpuGraphProvider`](IGpuExecutionProvider.md) by wrapping CUDA Driver API stream capture and graph execution primitives (`cuStreamBeginCapture`, `cuStreamEndCapture`, `cuGraphInstantiate`, `cuGraphLaunch`, `cuGraphExecDestroy`, `cuGraphDestroy`).
 
@@ -166,12 +166,12 @@ A tuple containing the computed grid size (at least `1`) and block size.
 ### Computing 1D Kernel Launch Dimensions
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 var (gridSize, blockSize) = KernelGraphHandler.CalculateGridDim(elements: 1000, blockSize: 256);
 Console.WriteLine($"GridSize={gridSize}, BlockSize={blockSize}");
@@ -182,5 +182,5 @@ Console.WriteLine($"GridSize={gridSize}, BlockSize={blockSize}");
 ### BCL API > Math (BigNum)
 
 - [Arbitrary-Precision Integers (GpuBigInt)](../00_index.md)
-- [GSharpKernelProvider](GSharpKernelProvider.md)
+- [CuriusKernelProvider](CuriusKernelProvider.md)
 - [GpuBigIntExecutableGraph](../expressions/GpuBigIntExecutableGraph.md)

@@ -3,7 +3,7 @@ using System.Text;
 // Formats names into a StringBuilder, also in the demangle tool that has no SourceWriter, so StringBuilder is the intended tool here.
 #pragma warning disable RS0030
 
-namespace Kassyi.GSharp.Naming;
+namespace Kassyi.Curius.Naming;
 
 /// <summary>A C# path that becomes one global C++ name: namespaces, containing types and the symbol itself.</summary>
 internal sealed class GlobalNamePath : IEquatable<GlobalNamePath>

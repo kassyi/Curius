@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)generated</CompilerGeneratedFilesOutputPath>
+    <!-- No device code for other assemblies: the runtime declares no [GpuDeviceFunction], and its structs are host types -->
+    <CuriusExportDeviceCode>false</CuriusExportDeviceCode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\Kassyi.Curius.Core\Kassyi.Curius.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Compiler\Kassyi.Curius.Compiler.Generators\Kassyi.Curius.Compiler.Generators.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" ExcludeAssets="all" SkipGetTargetFrameworkProperties="true" SetConfiguration="Configuration=$(Configuration)" />
+    <ProjectReference Include="..\..\Compiler\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\..\trusted_keys.txt" Link="trusted_keys.txt" />
+    <!-- Native API bindings produced by the YAML native API plugin path (NativeApiGenerator). -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\NativeApi\cuda_driver_api.yml" Link="NativeApi\cuda_driver_api.yml" CuriusApi="true" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\NativeApi\cublas_api.yml" Link="NativeApi\cublas_api.yml" CuriusApi="true" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)..\..\NativeApi\curand_api.yml" Link="NativeApi\curand_api.yml" CuriusApi="true" />
+    <!-- Mirrors build\Kassyi.Curius.Compiler.targets, which ProjectReference consumers do not import. -->
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="CuriusApi" />
+    <CompilerVisibleProperty Include="CuriusExportDeviceCode" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Shared\Cryptography\Ed25519.cs" Link="Cryptography\Ed25519.cs" />
+    <Compile Include="..\..\Shared\Cryptography\Ed25519Field.cs" Link="Cryptography\Ed25519Field.cs" />
+    <Compile Include="..\..\Shared\Cryptography\Ed25519PublicKeyValidator.cs" Link="Cryptography\Ed25519PublicKeyValidator.cs" />
+    <Compile Include="..\..\Shared\Cryptography\Ed25519PublicKeyStatus.cs" Link="Cryptography\Ed25519PublicKeyStatus.cs" />
+    <!-- One table of the exception types with an error code of their own, read by the compiler and the runtime. -->
+    <Compile Include="..\..\Shared\Errors\ThrowableException.cs" Link="Errors\ThrowableException.cs" />
+    <Compile Include="..\..\Shared\Errors\ThrowableExceptions.cs" Link="Errors\ThrowableExceptions.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The differential harness of Tests.Shared runs its oracles in several thread orders
+         (CSharpKernelRunner.UseThreadOrder); the Core tests of the managed runtime set the thread context themselves
+         (ManagedThreadContext) -->
+    <InternalsVisibleTo Include="Kassyi.Curius.Tests.Cpu" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Tests.Cuda" />
+    <!-- Link the differential harness of Tests.Shared: the tests of the differential fuzzer and the batch projects it
+         writes and builds -->
+    <InternalsVisibleTo Include="Kassyi.Curius.Tools.FuzzDiff.Tests" />
+    <InternalsVisibleTo Include="FuzzBatch.Cpu" />
+    <InternalsVisibleTo Include="FuzzBatch.Cuda" />
+    <!-- CudaModuleCache.CurrentContextId keys the device memory caches of the stdlib by context -->
+    <InternalsVisibleTo Include="Kassyi.Curius.Stdlib.GpuMath" />
+  </ItemGroup>
+
+</Project>

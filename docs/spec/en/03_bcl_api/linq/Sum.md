@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.Sum Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.Sum Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-09T00:00:00.000Z"
 language: "en"
 description: "Computes the sum of a sequence of numeric values."
@@ -297,7 +297,7 @@ Thrown when `selector` is `null`.
 ```csharp
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) or Curius Kernel (GPU)
 
 int[] numbers = [1, 2, 3];
 int total = numbers
@@ -307,7 +307,7 @@ int total = numbers
 
 ## Remarks
 
-This extension method guarantees zero heap allocations by returning a `ref struct` enumerator that is fully inlineable by the G# Transpiler.
+This extension method guarantees zero heap allocations by returning a `ref struct` enumerator that is fully inlineable by the Curius Transpiler.
 
 A `float` or `double` sum gives the result of `System.Linq`: the elements are added in sequence order, and a `float`
 sum adds them in a `double` accumulator that is rounded to `float` once at the end. This holds on the host, in kernels

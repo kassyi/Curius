@@ -1,7 +1,7 @@
 using static Privacy;
 using static ProcessProbe;
 
-/// <summary>Reads the G# checkout and the G# environment variables.</summary>
+/// <summary>Reads the Curius checkout and the Curius environment variables.</summary>
 internal static class CheckoutProbe
 {
     internal static string? FindUp(string fileName)
@@ -28,9 +28,9 @@ internal static class CheckoutProbe
         return null;
     }
 
-    internal static string? GSharpCheckout()
+    internal static string? CuriusCheckout()
     {
-        string? slnx = FindUp("Henicos.slnx");
+        string? slnx = FindUp("Curius.slnx");
         if (slnx is null)
         {
             return null;
@@ -53,10 +53,10 @@ internal static class CheckoutProbe
 
     internal static void CollectEnvironmentVariables(ReportModel model)
     {
-        var names = new SortedSet<string>(StringComparer.Ordinal) { "GSHARP_TEST_NO_CUDA", "CUDA_VISIBLE_DEVICES" };
+        var names = new SortedSet<string>(StringComparer.Ordinal) { "CURIUS_TEST_NO_CUDA", "CUDA_VISIBLE_DEVICES" };
         foreach (System.Collections.DictionaryEntry entry in Environment.GetEnvironmentVariables())
         {
-            if (entry.Key is string key && key.StartsWith("GSHARP_", StringComparison.OrdinalIgnoreCase))
+            if (entry.Key is string key && key.StartsWith("CURIUS_", StringComparison.OrdinalIgnoreCase))
             {
                 names.Add(key);
             }

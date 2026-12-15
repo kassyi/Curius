@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Verifies that the member citations in the comments of the GpuMath tests
-// (tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests) still point at the code they describe in
-// src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.
+// (tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests) still point at the code they describe in
+// src/Stdlib/Kassyi.Curius.Stdlib.GpuMath.
 //
 // A mutant comment names the member (method, constructor, property, operator, field or the method that holds
 // a local function) of the product code that it changes, and quotes the changed code in backticks:
@@ -1122,8 +1122,8 @@ function main() {
     if (selfTest) {
         process.exit(runSelfTest());
     }
-    const srcRoot = path.join(repoRoot, 'src', 'Stdlib', 'Kassyi.GSharp.Stdlib.GpuMath');
-    const testRoot = path.join(repoRoot, 'tests', 'Stdlib', 'Kassyi.GSharp.Stdlib.GpuMath.Tests');
+    const srcRoot = path.join(repoRoot, 'src', 'Stdlib', 'Kassyi.Curius.Stdlib.GpuMath');
+    const testRoot = path.join(repoRoot, 'tests', 'Stdlib', 'Kassyi.Curius.Stdlib.GpuMath.Tests');
     if (!fs.existsSync(srcRoot) || !fs.existsSync(testRoot)) {
         console.error(`Error: expected GpuMath source and test directories under '${repoRoot}'.`);
         process.exit(2);

@@ -3,10 +3,10 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
-/// What the G# generator wrote for one dialect: the native module and the C# files it added to the compilation.
+/// What the Curius generator wrote for one dialect: the native module and the C# files it added to the compilation.
 /// </summary>
 /// <param name="NativeModule">The AOT module (<c>.g.cpp</c> for Cpu, <c>.g.cu</c> for Cuda).</param>
 /// <param name="ManagedFiles">The generated C# files by file name: launchers, managed kernel bodies, device state machines, preludes.</param>
@@ -45,7 +45,7 @@ internal static class CodegenComparison
     /// <summary>The <see cref="CodegenDifference.Kernel"/> placeholder text for a difference outside every kernel.</summary>
     internal const string NoKernel = "<module>";
 
-    private const string SymbolHeaderPrefix = "// gsharp-symbols:";
+    private const string SymbolHeaderPrefix = "// curius-symbols:";
     private const string KernelSourceSuffix = "_Source";
     private const string EndOfFile = "<EOF>";
     private const string MissingFile = "<missing>";
@@ -66,7 +66,7 @@ internal static class CodegenComparison
     }
 
     /// <summary>
-    /// Normalizes line endings to <c>\n</c>, drops a byte order mark, and drops the <c>// gsharp-symbols: &lt;hash&gt;</c>
+    /// Normalizes line endings to <c>\n</c>, drops a byte order mark, and drops the <c>// curius-symbols: &lt;hash&gt;</c>
     /// first line, whose hash changes with every byte of the module.
     /// </summary>
     internal static string StripSymbolHeader(string text, out bool hadHeader)

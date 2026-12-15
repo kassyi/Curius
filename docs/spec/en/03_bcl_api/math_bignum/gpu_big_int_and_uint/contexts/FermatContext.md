@@ -1,6 +1,6 @@
 ---
-title: "Fermat Struct (G#)"
-site: "G# Documentation"
+title: "Fermat Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Context parameters for the Fermat sequence computation."
@@ -10,8 +10,8 @@ description: "Context parameters for the Fermat sequence computation."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Context parameters for the Fermat sequence computation (formerly `FermatContext`).
 
@@ -51,11 +51,11 @@ public Ntt Ntt;
 ### Creating a Fermat Context
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 var context = new Fermat
 {
