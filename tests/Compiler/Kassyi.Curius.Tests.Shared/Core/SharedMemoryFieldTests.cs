@@ -74,6 +74,21 @@ public class SharedMemoryFieldTests : TranspilerTestBase
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
     [InlineData(true)]
+    public void ReadOnlyField_ElementWrite_CompilesAndRuns(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var data = new int[8];
+
+        Run(forceManaged,
+            () => SharedMemoryFieldKernels.LaunchReadOnlyFieldElementWriteKernel(data, 0, blockDimX: 8));
+
+        Assert.Equal([30, 31, 32, 33, 34, 35, 36, 37], data);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void RefStructComputedProperty_ReturnsAndAcceptsTheMemory(bool forceManaged)
     {
         EnsureCapability(DialectCapabilities.SharedMemory);

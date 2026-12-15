@@ -42,8 +42,10 @@ internal static class ManagedConditionalAccess
 
     /// <summary>
     /// Whether the managed copy of <paramref name="node"/> needs the pattern variable: its <c>WhenNotNull</c> (not
-    /// that of an access nested in it) calls an extension method on a binding of <paramref name="node"/>, or holds an
-    /// access that needs one, whose receiver starts with a binding of <paramref name="node"/>.
+    /// that of an access nested in it) calls an extension method on a binding of <paramref name="node"/>, uses a
+    /// property or an indexer of a generic struct that declares <c>SharedMemory&lt;T&gt;</c> on one
+    /// (<see cref="ManagedTypeKeyedMembers"/>, whose type-key scope wraps the use), or holds an access that needs one,
+    /// whose receiver starts with a binding of <paramref name="node"/>.
     /// </summary>
     public static bool NeedsReceiverVariable(ConditionalAccessExpressionSyntax node, SemanticModel semanticModel) =>
         node.WhenNotNull
@@ -58,8 +60,19 @@ internal static class ManagedConditionalAccess
                         state.Model.GetSymbol(call) is IMethodSymbol { ReducedFrom: not null },
                     ConditionalAccessExpressionSyntax nested =>
                         FindOwner(nested) == state.Access && NeedsReceiverVariable(nested, state.Model),
+                    ExpressionSyntax use => IsTypeKeyedUseOnBinding(use, state.Access, state.Model),
                     _ => false
                 });
+
+    // ?.Cell, ?[i].Cell or ?.Inner.Cell = v with a member of a generic struct that declares SharedMemory<T>: the use
+    // enters the type-key scope of its closed struct through a call that wraps it (ManagedTypeKeyedMembers), and a
+    // binding cannot stand in that call outside its access, so the use is written on the variable
+    private static bool IsTypeKeyedUseOnBinding(ExpressionSyntax use, ConditionalAccessExpressionSyntax access,
+        SemanticModel semanticModel) =>
+        ManagedTypeKeyedMembers.GetAccessTarget(use) is { } target &&
+        StartsWithBinding(target) &&
+        FindOwner(target) == access &&
+        ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) != null;
 
     /// <summary>
     /// Whether <paramref name="node"/> is a statement: it is used as one, it is the <c>WhenNotNull</c> of an access

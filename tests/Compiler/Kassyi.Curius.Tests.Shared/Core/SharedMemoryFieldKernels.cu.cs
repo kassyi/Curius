@@ -22,6 +22,16 @@ public ref struct SharedPropertyHolder
 }
 
 /// <summary>
+/// A ref struct whose <c>[GpuReadOnly]</c> <c>SharedMemory&lt;T&gt;</c> field is a readonly handle: the handle is
+/// const, its elements are not (#2406).
+/// </summary>
+public ref struct ReadOnlySharedHolder
+{
+    [GpuReadOnly]
+    public SharedMemory<int> Tile;
+}
+
+/// <summary>
 /// A <c>SharedMemory&lt;T&gt;</c> field of a ref struct is a pointer on the device, as a local is. Each thread writes
 /// and reads its own element and the holder is not live across a barrier, so no barrier splits the kernels.
 /// </summary>
@@ -89,6 +99,21 @@ public static partial class SharedMemoryFieldKernels
         h.Tile = c;
         h.Tile[t] = 50 + t;
         data[t] = c[t];
+    }
+
+    // An element write through a [GpuReadOnly] field compiles (T* const, not const T*). No write to such a field
+    // compiles, so a holder has no memory: the write is behind a branch that the launch does not take
+    [GpuKernel]
+    public static void ReadOnlyFieldElementWriteKernel(int[] data, int write)
+    {
+        int t = ThreadIndex.X;
+        ReadOnlySharedHolder h = default;
+        if (write != 0)
+        {
+            h.Tile[t] = write;
+        }
+
+        data[t] = 30 + t;
     }
 
     [GpuKernel]

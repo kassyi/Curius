@@ -23,42 +23,132 @@ internal static class ManagedTypeKeyedMembers
     /// </summary>
     /// <remarks>
     /// A use that reads a property or an indexer, or an assignment that writes one, is an expression that a call can
-    /// wrap. The target of an assignment or an increment is not wrapped itself: its assignment or increment is.
+    /// wrap. The target of an assignment or an increment is not wrapped itself, inside parentheses or a deconstruction
+    /// too: its assignment or increment is. A deconstruction is wrapped as a whole when the properties and indexers it
+    /// writes belong to one closed struct.
     /// </remarks>
     public static INamedTypeSymbol? FindScopeStruct(ExpressionSyntax use, SemanticModel model)
     {
+        if (use is AssignmentExpressionSyntax { Left: TupleExpressionSyntax targets } deconstruction &&
+            deconstruction.IsKind(SyntaxKind.SimpleAssignmentExpression))
+        {
+            INamedTypeSymbol? first = null;
+            INamedTypeSymbol? other = null;
+            FindDeconstructionStructs(targets, model, ref first, ref other);
+            return other is null ? first : null;
+        }
+
         var property = GetUsedProperty(use, model);
         if (property is null || !IsWrappable(use, property))
         {
             return null;
         }
 
-        var closedStruct = property.ContainingType;
-        return closedStruct is { TypeKind: TypeKind.Struct, IsGenericType: true } &&
-               DeclaresSharedMemoryInStruct(closedStruct, model.Compilation)
-            ? closedStruct
-            : null;
+        return AsScopeStruct(property.ContainingType, model.Compilation);
     }
 
-    private static IPropertySymbol? GetUsedProperty(ExpressionSyntax use, SemanticModel model) =>
+    // The closed structs whose members the targets of a deconstruction write, nested tuples and parentheses included:
+    // the first one, and the first other one, which no one scope serves together with it
+    private static void FindDeconstructionStructs(TupleExpressionSyntax targets, SemanticModel model,
+        ref INamedTypeSymbol? first, ref INamedTypeSymbol? other)
+    {
+        foreach (var argument in targets.Arguments)
+        {
+            if (other is not null)
+            {
+                return;
+            }
+
+            var target = argument.Expression.UnwrapParentheses();
+            if (target is TupleExpressionSyntax nested)
+            {
+                FindDeconstructionStructs(nested, model, ref first, ref other);
+            }
+            else if (FindTargetStruct(target, model) is { } closedStruct)
+            {
+                if (first is null)
+                {
+                    first = closedStruct;
+                }
+                else if (!SymbolEqualityComparer.Default.Equals(first, closedStruct))
+                {
+                    other = closedStruct;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether the deconstruction <paramref name="assignment"/> writes members of two closed structs
+    /// (<paramref name="first"/> and <paramref name="other"/>), which no one type-key scope serves: the managed path
+    /// runs it without a scope (CURI0128).
+    /// </summary>
+    public static bool IsMixedDeconstruction(AssignmentExpressionSyntax assignment, SemanticModel model,
+        [NotNullWhen(true)] out INamedTypeSymbol? first, [NotNullWhen(true)] out INamedTypeSymbol? other)
+    {
+        first = null;
+        other = null;
+        if (assignment is { Left: TupleExpressionSyntax targets } &&
+            assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
+        {
+            FindDeconstructionStructs(targets, model, ref first, ref other);
+        }
+
+        return first is not null && other is not null;
+    }
+
+    /// <summary>
+    /// The closed struct whose type-key scope a use of <paramref name="property"/> needs: its containing type when that
+    /// is a generic struct that declares <c>SharedMemory&lt;T&gt;</c> and the property returns a value that a call can
+    /// wrap; otherwise <see langword="null"/>.
+    /// </summary>
+    public static INamedTypeSymbol? GetScopeStruct(IPropertySymbol property, Compilation compilation) =>
+        !property.ReturnsByRef && !property.ReturnsByRefReadonly && !property.Type.IsRefLikeType
+            ? AsScopeStruct(property.ContainingType, compilation)
+            : null;
+
+    private static INamedTypeSymbol? FindTargetStruct(ExpressionSyntax target, SemanticModel model) =>
+        AsAccess(target) is { } access && model.GetSymbol(access) is IPropertySymbol property
+            ? GetScopeStruct(property, model.Compilation)
+            : null;
+
+    private static INamedTypeSymbol? AsScopeStruct(INamedTypeSymbol? closedStruct, Compilation compilation) =>
+        closedStruct is { TypeKind: TypeKind.Struct, IsGenericType: true } &&
+        DeclaresSharedMemoryInStruct(closedStruct, compilation)
+            ? closedStruct
+            : null;
+
+    /// <summary>
+    /// The member access, element access or binding that <paramref name="use"/> reads or writes: the use itself, the
+    /// target of an assignment, or the operand of an increment or a decrement; <see langword="null"/> for any other
+    /// expression.
+    /// </summary>
+    /// <remarks>
+    /// A binding (<c>?.Cell</c>, <c>?[i]</c>) is a use only inside a null-conditional access that the managed copy writes
+    /// on a pattern variable (<c>ManagedConditionalAccess.NeedsReceiverVariable</c>), which asks for the uses whose
+    /// target starts with one: the scope then wraps the use on the variable, where a binding could not stand.
+    /// </remarks>
+    public static ExpressionSyntax? GetAccessTarget(ExpressionSyntax use) =>
         use switch
         {
-            MemberAccessExpressionSyntax or ElementAccessExpressionSyntax => model.GetSymbol(use) as IPropertySymbol,
-            AssignmentExpressionSyntax assignment => assignment.Left is MemberAccessExpressionSyntax or
-                ElementAccessExpressionSyntax
-                ? model.GetSymbol(assignment.Left) as IPropertySymbol
-                : null,
+            MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or MemberBindingExpressionSyntax
+                or ElementBindingExpressionSyntax => use,
+            AssignmentExpressionSyntax assignment => AsAccess(assignment.Left.UnwrapParentheses()),
             PrefixUnaryExpressionSyntax unary when IsIncrementOrDecrement(unary.Kind()) =>
-                GetTargetProperty(unary.Operand, model),
+                AsAccess(unary.Operand.UnwrapParentheses()),
             PostfixUnaryExpressionSyntax unary when IsIncrementOrDecrement(unary.Kind()) =>
-                GetTargetProperty(unary.Operand, model),
+                AsAccess(unary.Operand.UnwrapParentheses()),
             _ => null
         };
 
-    private static IPropertySymbol? GetTargetProperty(ExpressionSyntax target, SemanticModel model) =>
-        target is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax
-            ? model.GetSymbol(target) as IPropertySymbol
+    private static ExpressionSyntax? AsAccess(ExpressionSyntax target) =>
+        target is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or MemberBindingExpressionSyntax
+            or ElementBindingExpressionSyntax
+            ? target
             : null;
+
+    private static IPropertySymbol? GetUsedProperty(ExpressionSyntax use, SemanticModel model) =>
+        GetAccessTarget(use) is { } target ? model.GetSymbol(target) as IPropertySymbol : null;
 
     private static bool IsWrappable(ExpressionSyntax use, IPropertySymbol property)
     {
@@ -71,24 +161,18 @@ internal static class ManagedTypeKeyedMembers
 
         switch (use)
         {
-            case MemberAccessExpressionSyntax or ElementAccessExpressionSyntax:
-                // A target is wrapped through its assignment or increment; a ref argument cannot be wrapped
-                return !IsStoreTarget(use) && use.Parent is not ArgumentSyntax { RefKindKeyword.RawKind: not 0 };
+            case MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or MemberBindingExpressionSyntax
+                or ElementBindingExpressionSyntax:
+                // A target is wrapped through its assignment, increment or deconstruction; a ref argument cannot be
+                // wrapped
+                return !PropertyAccessorCall.IsAssignmentTarget(use) &&
+                       use.Parent is not ArgumentSyntax { RefKindKeyword.RawKind: not 0 };
             default:
                 // An assignment inside an object initializer is a member initializer, not an expression
                 return use.Parent is not InitializerExpressionSyntax &&
                        use.Parent is not ArgumentSyntax { RefKindKeyword.RawKind: not 0 };
         }
     }
-
-    private static bool IsStoreTarget(ExpressionSyntax use) =>
-        use.Parent switch
-        {
-            AssignmentExpressionSyntax assignment => assignment.Left == use,
-            PrefixUnaryExpressionSyntax unary => IsIncrementOrDecrement(unary.Kind()),
-            PostfixUnaryExpressionSyntax unary => IsIncrementOrDecrement(unary.Kind()),
-            _ => false
-        };
 
     private static bool IsIncrementOrDecrement(SyntaxKind kind) =>
         kind is SyntaxKind.PreIncrementExpression or SyntaxKind.PreDecrementExpression or

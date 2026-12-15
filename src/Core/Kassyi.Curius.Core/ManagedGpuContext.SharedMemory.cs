@@ -115,8 +115,10 @@ public static partial class ManagedGpuContext
     }
 
     // A generic struct constructor is monomorphized per closed struct type on CUDA and on the native CPU path (#543), so
-    // each closed generic struct gets a distinct 64-bit salt on the managed path without reflection.
+    // each closed generic struct gets a distinct 64-bit salt on the managed path without reflection. A generic ref struct
+    // is a key too, so the type parameter allows one.
     private static class TypeKeySalt<TKey>
+        where TKey : allows ref struct
     {
         public static readonly ulong Value = unchecked((ulong)SharedMemoryTypeIds.Next() * 0x9E3779B97F4A7C15UL);
     }
@@ -131,6 +133,7 @@ public static partial class ManagedGpuContext
     /// <returns>The previous type-key salt to pass to <see cref="EndTypeKeyScope{T}"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static ulong BeginTypeKeyScope<TKey>()
+        where TKey : allows ref struct
     {
         var previous = s_currentTypeKeySalt;
         s_currentTypeKeySalt = TypeKeySalt<TKey>.Value;
@@ -147,6 +150,7 @@ public static partial class ManagedGpuContext
     /// <returns><paramref name="value"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static T EndTypeKeyScope<T>(ulong previousSalt, T value)
+        where T : allows ref struct
     {
         s_currentTypeKeySalt = previousSalt;
         return value;

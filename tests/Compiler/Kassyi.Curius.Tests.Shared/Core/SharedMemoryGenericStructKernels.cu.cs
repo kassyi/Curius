@@ -92,6 +92,31 @@ public struct SharedGenericOuter<T> where T : unmanaged
 }
 
 /// <summary>
+/// A generic ref struct with the same getter: the closed ref struct is the type key of the use, as a struct is (#543).
+/// </summary>
+public ref struct SharedGenericRefCell<T> where T : unmanaged
+{
+    public bool Write;
+    public int Lane;
+    public int Input;
+
+    public int Cell
+    {
+        get
+        {
+            var memory = new SharedMemory<int>(32);
+            if (Write)
+            {
+                memory[Lane] = Input;
+                return 0;
+            }
+
+            return memory[Lane];
+        }
+    }
+}
+
+/// <summary>
 /// A non-generic struct with the same members, to show that the key of a non-generic struct does not change (#543).
 /// </summary>
 public struct SharedPlainCell
@@ -168,6 +193,31 @@ public static partial class SharedMemoryGenericStructKernels
         output[lane] = read.Output;
     }
 
+    // A deconstruction and a parenthesized target write through the setter in the scope of its closed struct: the
+    // managed copy wraps the whole assignment, not its target, which must stay assignable
+    [GpuKernel]
+    public static void DeconstructionSetterKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericCell<byte>);
+        first.Write = true;
+        first.Lane = lane;
+        int other;
+        (first.Stored, (other, _)) = (100 + lane, (5, 0));
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericCell<short>);
+        second.Write = true;
+        second.Lane = lane;
+        (second.Stored) = 200 + lane;
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericCell<byte>);
+        read.Lane = lane;
+        read.Stored = 0;
+        output[lane] = read.Output + other - 5;
+    }
+
     // The later closed type's value is what the first one reads back: the static method has one buffer
     [GpuKernel]
     public static void StaticMethodKernel(int[] output)
@@ -180,6 +230,53 @@ public static partial class SharedMemoryGenericStructKernels
         Gpu.SyncThreads();
 
         output[lane] = SharedGenericCell<byte>.StaticCell(false, lane, 0) + bad;
+    }
+
+    // No receiver is live across a barrier: each phase takes a new one
+    [GpuKernel]
+    public static void RefStructGetterKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        SharedGenericRefCell<byte> first = default;
+        first.Write = true;
+        first.Lane = lane;
+        first.Input = 100 + lane;
+        int bad = first.Cell;
+        Gpu.SyncThreads();
+
+        SharedGenericRefCell<short> second = default;
+        second.Write = true;
+        second.Lane = lane;
+        second.Input = 200 + lane;
+        bad += second.Cell;
+        Gpu.SyncThreads();
+
+        SharedGenericRefCell<byte> read = default;
+        read.Lane = lane;
+        output[lane] = read.Cell + bad;
+    }
+
+    // The write goes through a null-conditional getter and the read through a direct one: both are the buffer of
+    // SharedGenericCell<byte>. A null receiver gives null, which ?? turns into 0
+    [GpuKernel]
+    public static void NullConditionalGetterKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var cell = default(SharedGenericCell<byte>);
+        cell.Write = true;
+        cell.Lane = lane;
+        cell.Input = 100 + lane;
+        SharedGenericCell<byte>? first = cell;
+        int bad = first?.Cell ?? 1000;
+        Gpu.SyncThreads();
+
+        SharedGenericCell<byte>? none = null;
+        bad += none?.Cell ?? 0;
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericCell<byte>);
+        read.Lane = lane;
+        output[lane] = read.Cell + bad;
     }
 
     [GpuKernel]
