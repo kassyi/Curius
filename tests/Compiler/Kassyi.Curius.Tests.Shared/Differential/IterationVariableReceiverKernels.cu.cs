@@ -25,7 +25,7 @@ public partial struct IterVarCounter
 }
 
 /// <summary>A disposable struct resource for <see langword="using"/> variables.</summary>
-public struct IterVarResource : IDisposable
+public partial struct IterVarResource : IDisposable
 {
     public int X;
 

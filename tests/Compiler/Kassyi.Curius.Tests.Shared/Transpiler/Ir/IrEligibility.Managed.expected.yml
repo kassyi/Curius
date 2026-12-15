@@ -1258,6 +1258,13 @@
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarCounter.AddGet", unsupported: "Managed:IrFieldReference/-", count: 2}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarCounter.AddGet", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarCounter.AddGet", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "Managed:IrVariableReference/-", count: 3}
 - {file: "Differential/LanguageControlAndResourceDifferentialKernels.cu.cs", method: "LanguageControlAndResourceDifferentialKernels.Encode4", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Differential/LanguageControlAndResourceDifferentialKernels.cu.cs", method: "LanguageControlAndResourceDifferentialKernels.Encode4", unsupported: "Managed:IrBinary/-", count: 6}
 - {file: "Differential/LanguageControlAndResourceDifferentialKernels.cu.cs", method: "LanguageControlAndResourceDifferentialKernels.Encode4", unsupported: "Managed:IrBlock/-", count: 1}
