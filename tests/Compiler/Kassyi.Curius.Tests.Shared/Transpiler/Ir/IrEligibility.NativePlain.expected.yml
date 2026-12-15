@@ -397,6 +397,8 @@
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "NativePlain:IrAssignment/-", count: 2}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.DynamicLocalRefKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.FieldRefArgumentKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.FieldRefLocalKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.InAndRefOfOneLocalKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.InCreationArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.InElementWriteDynamicKernel", kind: "Kernel", count: 1}
@@ -7489,6 +7491,10 @@
 - {file: "TestCases/Analysis/RecursiveCalleeCases.cs", method: "Recursion.MaskB", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/RecursiveCalleeCases.cs", method: "Recursion.MaskB", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/RecursiveCalleeCases.cs", method: "Recursion.MaskKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ActiveMaskMethodGroupSadPath.cs", method: "ActiveMaskMethodGroupSadPath.Apply", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/ActiveMaskMethodGroupSadPath.cs", method: "ActiveMaskMethodGroupSadPath.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Analyzers/ActiveMaskMethodGroupSadPath.cs", method: "ActiveMaskMethodGroupSadPath.LambdaKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ActiveMaskMethodGroupSadPath.cs", method: "ActiveMaskMethodGroupSadPath.MethodGroupKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ActiveMaskScopeSadPath.cs", method: "ActiveMaskScopeSadPath.ScopeKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ArrayLikeMultidimensionalField.cu.cs", method: "ArrayLikeMultidimensionalField.HolderKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/AsyncYieldInKernelKernels.cu.cs", method: "AsyncYieldInKernelKernels.AsyncKernel", kind: "Kernel", count: 1}
@@ -9470,6 +9476,8 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/ParameterlessConsumer.cs", method: "ConsumerKernels.CountKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ParameterlessDirectConsumer.cs", method: "ConsumerKernels.CountKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/PlainRefMemberConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionIteratorConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionIteratorConsumer.cs", method: "ConsumerKernels.Converted", kind: "Iterator", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionKernelConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs", method: "ScaledKernels.Add", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs", method: "ScaledKernels.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
