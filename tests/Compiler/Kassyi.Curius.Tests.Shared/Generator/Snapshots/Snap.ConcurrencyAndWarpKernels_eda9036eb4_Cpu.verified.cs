@@ -77,9 +77,9 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_data;
 int __curius_id_1_dynSize;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_sStatic;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_4_sDyn1;
-Kassyi_Curius_Core_SharedMemory<float> __curius_id_5_sDyn2;
+int* __curius_id_3_sStatic;
+int* __curius_id_4_sDyn1;
+float* __curius_id_5_sDyn2;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel(const CuriusArray<int>& __curius_in___curius_id_0_data, int __curius_in___curius_id_1_dynSize, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -425,7 +425,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_data;
 int __curius_id_1_size;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_sMem;
+int* __curius_id_3_sMem;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryReverseKernel(const CuriusArray<int>& __curius_in___curius_id_0_data, int __curius_in___curius_id_1_size, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryReverseKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state

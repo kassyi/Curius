@@ -74,9 +74,9 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_empty;
-Kassyi_Curius_Core_SharedMemory<double> __curius_id_3_emptyDoubles;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_4_data;
+int* __curius_id_2_empty;
+double* __curius_id_3_emptyDoubles;
+int* __curius_id_4_data;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__EmptyBesideUsedKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryZeroSizeKernels__EmptyBesideUsedKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state

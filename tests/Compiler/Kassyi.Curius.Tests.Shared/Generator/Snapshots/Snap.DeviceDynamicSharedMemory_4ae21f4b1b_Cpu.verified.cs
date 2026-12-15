@@ -48,7 +48,7 @@ struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMe
 int __curius_state = 0;
 int __curius_id_0_n;
 int __curius_id_1_val;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_inner;
+int* __curius_id_2_inner;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper(int __curius_in___curius_id_0_n, int __curius_in___curius_id_1_val, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper* __curius_ctx, TRoot* __curius_root, int* __curius_result){
 #define __curius_state __curius_ctx->__curius_state
@@ -87,7 +87,7 @@ struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMe
 int __curius_state = 0;
 int __curius_id_0_n;
 int __curius_id_1_val;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_inner;
+int* __curius_id_2_inner;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper(int __curius_in___curius_id_0_n, int __curius_in___curius_id_1_val, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper* __curius_ctx, TRoot* __curius_root, int* __curius_result){
 #define __curius_state __curius_ctx->__curius_state
@@ -133,7 +133,7 @@ int __curius_state = 0;
 int __curius_id_0_n;
 int __curius_id_1_val;
 bool __curius_id_2_write;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_s;
+int* __curius_id_3_s;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper(int __curius_in___curius_id_0_n, int __curius_in___curius_id_1_val, bool __curius_in___curius_id_2_write, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingPersistHelper* __curius_ctx, TRoot* __curius_root, int* __curius_result){
 #define __curius_state __curius_ctx->__curius_state
@@ -196,7 +196,7 @@ int __curius_id_0_count;
 int __curius_id_1_writeStart;
 int __curius_id_2_val;
 int __curius_id_3_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_4_s;
+int* __curius_id_4_s;
 int __curius_id_5_r;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper(int __curius_in___curius_id_0_count, int __curius_in___curius_id_1_writeStart, int __curius_in___curius_id_2_val, __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper* __curius_ctx, TRoot* __curius_root, int* __curius_result){
@@ -246,6 +246,7 @@ return false;
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(int __curius_id_0_n, int __curius_id_1_depth){
+__curius_ensure_stack(504131033u);
 int __curius_id_2_tid = (int)threadIdx.x;
 int* __curius_id_3_s = (int*)__curius_allocate_smem_dynamic(0x31e0cef00e7bec7dull, (long long)(__curius_id_0_n), sizeof(int), alignof(int), ""DeviceDynamicSharedMemoryKernels.cs(189,17)"");
 if(__curius_id_1_depth==0)
@@ -560,6 +561,7 @@ private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(int n, int depth)
 {
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("Rec", "DeviceDynamicSharedMemoryKernels.cs(186,23)");
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 var s = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0x31e0cef00e7bec7dUL, "DeviceDynamicSharedMemoryKernels.cs(189,17)");
 if (depth == 0)
@@ -714,6 +716,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2104601468u, "DeviceDynami
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2065998372u, "DeviceDynamicSharedMemoryKernels.cs", 294, 9, "NoParameterCallerKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1058922636u, "DeviceDynamicSharedMemoryKernels.cs", 312, 9, "NestedFunctionCallerKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(209445152u, "DeviceDynamicSharedMemoryKernels.cs", 328, 9, "NegativeCountKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(504131033u, "DeviceDynamicSharedMemoryKernels.cs", 186, 23, "Rec", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -730,7 +733,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_outer;
+int* __curius_id_3_outer;
 int __curius_call_temp_0;
 int __curius_id_4_helperResult;
 __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__SuspendingHelper __curius_call_frame_0;
@@ -1442,7 +1445,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_outer;
+int* __curius_id_3_outer;
 int __curius_call_temp_0;
 int __curius_id_4_helperResult;
 __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__TwoKernelHelper __curius_call_frame_0;
@@ -1818,7 +1821,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_outer;
+int* __curius_id_3_outer;
 int __curius_id_4_helperResult;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainCallerKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_n, __curius_context_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainCallerKernel* __curius_ctx){
@@ -3199,7 +3202,7 @@ int __curius_id_2_large;
 int __curius_id_3_tid;
 int __curius_call_temp_0;
 int __curius_id_4_h1;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_5_outer;
+int* __curius_id_5_outer;
 int __curius_call_temp_1;
 int __curius_id_6_h2;
 __curius_frame_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowHelper __curius_call_frame_0;
@@ -4253,7 +4256,7 @@ CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_small;
 int __curius_id_2_large;
 int __curius_id_3_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_4_outer;
+int* __curius_id_4_outer;
 int __curius_call_temp_0;
 int __curius_id_5_h0;
 int __curius_call_temp_1;
@@ -4669,7 +4672,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_outer;
+int* __curius_id_3_outer;
 int __curius_id_4_helperResult;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__MiddleCallerKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_n, __curius_context_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__MiddleCallerKernel* __curius_ctx){
@@ -5315,7 +5318,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_outer;
+int* __curius_id_3_outer;
 std::function<int()> __curius_id_6_callNoParameterHelper;
 int __curius_id_7_plain;
 int __curius_id_8_noParameter;
@@ -5682,9 +5685,9 @@ CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
 int __curius_id_2_negative;
 int __curius_id_3_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_4_first;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_5_second;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_6_third;
+int* __curius_id_4_first;
+int* __curius_id_5_second;
+int* __curius_id_6_third;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_n, int __curius_in___curius_id_2_negative, __curius_context_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NegativeCountKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state

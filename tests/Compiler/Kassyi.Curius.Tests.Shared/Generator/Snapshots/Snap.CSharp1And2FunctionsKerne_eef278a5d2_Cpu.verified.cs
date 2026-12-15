@@ -292,6 +292,7 @@ return false;
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(int __curius_id_0_n){
+__curius_ensure_stack(758299778u);
 return (__curius_id_0_n<=1?1:__curius_mul_i32(__curius_id_0_n,__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(__curius_sub_i32(__curius_id_0_n,1))));
 }
 
@@ -338,10 +339,12 @@ return false;
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(int __curius_id_0_n){
+__curius_ensure_stack(2006969754u);
 return (__curius_id_0_n==0?1:__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(__curius_sub_i32(__curius_id_0_n,1)));
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(int __curius_id_0_n){
+__curius_ensure_stack(1869503083u);
 return (__curius_id_0_n==0?0:__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(__curius_sub_i32(__curius_id_0_n,1)));
 }
 
@@ -413,6 +416,27 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
 public partial class MutualRecursionDeviceKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(int n)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("IsEven", "CSharp1And2FunctionsKernels.cs(214,27)");
+return n == 0 ? 1 : global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(n - 1);
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(int n)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("IsOdd", "CSharp1And2FunctionsKernels.cs(216,27)");
+return n == 0 ? 0 : global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(n - 1);
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__MutualRecursionDevice(int t, int[] a)
+{
+int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(t % 9) + global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(t % 7) * 10;
+return r;
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__MutualRecursionDeviceAfterBarrier {
 internal int __curius_state;
 internal uint __curius_warp_path;
@@ -441,7 +465,7 @@ return false;
 
 case 1:
 {
-int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsEven(__curius_ctx.t % 9) + global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsOdd(__curius_ctx.t % 7) * 10;
+int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(__curius_ctx.t % 9) + global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(__curius_ctx.t % 7) * 10;
 {
 __curius_result = r;
 __curius_ctx.__curius_state = 0;
@@ -457,7 +481,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__MutualRecursionDeviceAfterBarrier(int t, int[] a)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("CSharp1And2FunctionsKernels.cs(238,13)");
-int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsEven(t % 9) + global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsOdd(t % 7) * 10;
+int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(t % 9) + global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(t % 7) * 10;
 return r;
 }
 
@@ -493,6 +517,9 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Tab
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(154782857u, "CSharp1And2FunctionsKernels.cs", 232, 13, "MutualRecursionDeviceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1736448073u, "CSharp1And2FunctionsKernels.cs", 247, 13, "MutualRecursionDeviceAfterBarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2073564178u, "CSharp1And2FunctionsKernels.cs", 247, 57, "MutualRecursionDeviceAfterBarrierKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of MutualRecursionDeviceAfterBarrier. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(758299778u, "CSharp1And2FunctionsKernels.cs", 174, 27, "Fact", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2006969754u, "CSharp1And2FunctionsKernels.cs", 214, 27, "IsEven", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1869503083u, "CSharp1And2FunctionsKernels.cs", 216, 27, "IsOdd", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -635,7 +662,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int t = global::Kassyi.Curius.Core.ThreadIndex.X;
-int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsEven(t % 9) + global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.IsOdd(t % 7) * 10;
+int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsEven(t % 9) + global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.MutualRecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__IsOdd(t % 7) * 10;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref o[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__MutualRecursionDeviceKernels__MutualRecursionDeviceKernel) = r;
 __curius_ctx.__curius_state = -1;
 return;
@@ -1306,6 +1333,9 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Tab
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(107755045u, "CSharp1And2FunctionsKernels.cs", 35, 13, "OutParamsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1111804689u, "CSharp1And2FunctionsKernels.cs", 54, 13, "OutParamsAfterBarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2069799602u, "CSharp1And2FunctionsKernels.cs", 54, 45, "OutParamsAfterBarrierKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of OutParamsAfterBarrier. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(758299778u, "CSharp1And2FunctionsKernels.cs", 174, 27, "Fact", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2006969754u, "CSharp1And2FunctionsKernels.cs", 214, 27, "IsEven", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1869503083u, "CSharp1And2FunctionsKernels.cs", 216, 27, "IsOdd", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -1987,6 +2017,20 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2
 public partial class RecursionDeviceKernels
 {
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(int n)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("Fact", "CSharp1And2FunctionsKernels.cs(174,27)");
+return n <= 1 ? 1 : n * global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(n - 1);
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__RecursionDevice(int t, int[] a)
+{
+int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(t % 6);
+return r;
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_frame_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__RecursionDeviceAfterBarrier {
 internal int __curius_state;
 internal uint __curius_warp_path;
@@ -2015,7 +2059,7 @@ return false;
 
 case 1:
 {
-int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.Fact(__curius_ctx.t % 6);
+int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(__curius_ctx.t % 6);
 {
 __curius_result = r;
 __curius_ctx.__curius_state = 0;
@@ -2031,7 +2075,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__RecursionDeviceAfterBarrier(int t, int[] a)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("CSharp1And2FunctionsKernels.cs(196,13)");
-int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.Fact(t % 6);
+int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(t % 6);
 return r;
 }
 
@@ -2067,6 +2111,9 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Tab
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(439364091u, "CSharp1And2FunctionsKernels.cs", 190, 13, "RecursionDeviceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(502165137u, "CSharp1And2FunctionsKernels.cs", 205, 13, "RecursionDeviceAfterBarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(220941542u, "CSharp1And2FunctionsKernels.cs", 205, 51, "RecursionDeviceAfterBarrierKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of RecursionDeviceAfterBarrier. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(758299778u, "CSharp1And2FunctionsKernels.cs", 174, 27, "Fact", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2006969754u, "CSharp1And2FunctionsKernels.cs", 214, 27, "IsEven", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1869503083u, "CSharp1And2FunctionsKernels.cs", 216, 27, "IsOdd", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -2205,7 +2252,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int t = global::Kassyi.Curius.Core.ThreadIndex.X;
-int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.Fact(t % 6);
+int r = global::Kassyi.Curius.Tests.Shared.LanguageFeatures.CSharp1And2.RecursionDeviceKernels.__curius_managed_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__Fact(t % 6);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref o[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__RecursionDeviceKernels__RecursionDeviceKernel) = r;
 __curius_ctx.__curius_state = -1;
 return;
@@ -2846,6 +2893,9 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Tab
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(599802219u, "CSharp1And2FunctionsKernels.cs", 149, 13, "RefAliasSameVariableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(991734427u, "CSharp1And2FunctionsKernels.cs", 165, 13, "RefAliasSameVariableAfterBarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1090927740u, "CSharp1And2FunctionsKernels.cs", 165, 56, "RefAliasSameVariableAfterBarrierKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of RefAliasSameVariableAfterBarrier. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(758299778u, "CSharp1And2FunctionsKernels.cs", 174, 27, "Fact", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2006969754u, "CSharp1And2FunctionsKernels.cs", 214, 27, "IsEven", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1869503083u, "CSharp1And2FunctionsKernels.cs", 216, 27, "IsOdd", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -3707,6 +3757,9 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1120149011u, "CSharp1And2F
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1798444137u, "CSharp1And2FunctionsKernels.cs", 99, 13, "RefParamsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2126557223u, "CSharp1And2FunctionsKernels.cs", 123, 13, "RefParamsAfterBarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(250867302u, "CSharp1And2FunctionsKernels.cs", 123, 45, "RefParamsAfterBarrierKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of RefParamsAfterBarrier. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(758299778u, "CSharp1And2FunctionsKernels.cs", 174, 27, "Fact", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2006969754u, "CSharp1And2FunctionsKernels.cs", 214, 27, "IsEven", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1869503083u, "CSharp1And2FunctionsKernels.cs", 216, 27, "IsOdd", "Insufficient stack to continue executing the program."),
 };
 }
 }
