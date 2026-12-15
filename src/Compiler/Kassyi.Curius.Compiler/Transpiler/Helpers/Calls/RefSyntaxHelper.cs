@@ -45,6 +45,15 @@ internal static class RefSyntaxHelper
         {
             context.Emitter.Writer.Append("&");
             context.Visitor.Visit(expression);
+
+            // A SharedMemory<T> field is the C++ wrapper (StructMemberEmitter), whose one member is the pointer to the
+            // memory, while a reference to a SharedMemory<T> is a T** (RefLocals.WriteType, the ref parameter): the
+            // reference is the address of that pointer, so a write through it assigns the field (#2406)
+            if (semanticModel.GetSymbol(expression) is IFieldSymbol field && field.Type.IsSharedMemoryType())
+            {
+                context.Emitter.Writer.Append(".data");
+            }
+
             return;
         }
 

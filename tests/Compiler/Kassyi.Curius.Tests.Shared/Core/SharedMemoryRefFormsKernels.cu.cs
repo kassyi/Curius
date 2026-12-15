@@ -174,4 +174,38 @@ public static partial class SharedMemoryRefFormsKernels
         o[tid] = tid + 1;
         output[tid] = a[tid];
     }
+
+    // A ref local bound to a SharedMemory<T> field: assigning through it assigns the field, so the field then holds a
+    [GpuKernel]
+    public static void FieldRefLocalKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var a = new SharedMemory<int>(8);
+        var holder = new SharedMemoryRefHolder();
+        holder.Memory = new SharedMemory<int>(8);
+        ref var alias = ref holder.Memory;
+        alias = a;
+        alias[tid] = 100;
+        holder.Memory[tid] = tid + 1;
+        output[tid] = a[tid];
+    }
+
+    // A SharedMemory<T> field passed by ref: the callee assigns the field
+    [GpuKernel]
+    public static void FieldRefArgumentKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var a = new SharedMemory<int>(8);
+        var holder = new SharedMemoryRefHolder();
+        holder.Memory = new SharedMemory<int>(8);
+        PickRef(a, ref holder.Memory);
+        holder.Memory[tid] = tid + 1;
+        output[tid] = a[tid];
+    }
+}
+
+/// <summary>A ref struct that holds a <c>SharedMemory&lt;T&gt;</c> in a field, for the ref forms of a field.</summary>
+public ref struct SharedMemoryRefHolder
+{
+    public SharedMemory<int> Memory;
 }

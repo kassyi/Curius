@@ -140,6 +140,22 @@ template <class T> __device__ __host__ inline const T* __curius_temp_address(con
 // expression, unlike __curius_temp_address which binds a const reference that must not be written.
 template <class T> __device__ __host__ inline T* __curius_temp_mutable_address(T&& v) { return &v; }
 
+// The C++ form of a C# SharedMemory<T>, in a struct field and in the frame of a state machine: the pointer to the
+// block's buffer, with the operators that read it as one
+template <typename T>
+struct Kassyi_Curius_Core_SharedMemory {
+T* data;
+// The length of the Span<T> that the C# SharedMemory<T> holds, which nothing reads here: it gives the wrapper the
+// size of the C# struct, so that a struct with a SharedMemory<T> field has the layout of its C# struct
+int length;
+__device__ inline T& operator[](int index) { return data[index]; }
+__device__ inline const T& operator[](int index) const { return data[index]; }
+// The frame of a state machine keeps a SharedMemory<T> local, which a device function result or a copy assigns
+__device__ inline Kassyi_Curius_Core_SharedMemory<T>& operator=(T* pointer) { data = pointer; return *this; }
+__device__ inline operator T*() { return data; }
+__device__ inline operator const T*() const { return data; }
+};
+
 // T as a single name, so that __curius_type<unsigned char>() and __curius_type<int*>() are valid functional casts
 template <class T> using __curius_type = T;
 
@@ -461,17 +477,6 @@ inline CuriusArray<T> __curius_stackalloc_zero(T (&storage)[N]) {
 for (int i = 0; i < N; i++) { storage[i] = T{}; }
 return CuriusArray<T>(storage, N);
 }
-
-template <typename T>
-struct Kassyi_Curius_Core_SharedMemory {
-T* data;
-inline T& operator[](int index) { return data[index]; }
-inline const T& operator[](int index) const { return data[index]; }
-// The frame of a state machine keeps a SharedMemory<T> local, which a device function result or a copy assigns
-inline Kassyi_Curius_Core_SharedMemory<T>& operator=(T* pointer) { data = pointer; return *this; }
-inline operator T*() { return data; }
-inline operator const T*() const { return data; }
-};
 
 // --- System.Numerics.Vector2/3/4 constructors (both dialects) ---
 // The constructors whose parameters are not the components in order (#499): a splat sets every component, and the
