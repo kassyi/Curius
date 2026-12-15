@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.AddTo Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.AddTo Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Adds every element of a stack-allocated sequence to a collection the caller owns."
@@ -50,7 +50,7 @@ Thrown when `destination` is `null`.
 
 `AddTo` replaces a `foreach` loop that adds to a list. Unlike `ToList`, which StackLinq does not implement, it allocates nothing itself: the caller creates the collection, and growing it is the caller's concern. To add only some elements, use [AddIf](AddIf.md).
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for it.
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for it.
 
 ## Examples
 

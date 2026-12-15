@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Cryptography;
+namespace Kassyi.Curius.Cryptography;
 
 /// <summary>
 /// Result of <see cref="Ed25519PublicKeyValidator.Validate"/>.

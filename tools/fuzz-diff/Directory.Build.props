@@ -1,13 +1,13 @@
 <Project>
   <!-- Stops repository-root props so tools/fuzz-diff builds without linking compiler pre-build targets, while still enforcing the root BannedSymbols.txt and BannedSymbols.Linq.txt. -->
   <PropertyGroup>
-    <GSharpHostOs Condition="$([MSBuild]::IsOSPlatform('Windows'))">win</GSharpHostOs>
-    <GSharpHostOs Condition="'$(GSharpHostOs)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux</GSharpHostOs>
-    <GSharpHostOs Condition="'$(GSharpHostOs)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx</GSharpHostOs>
-    <GSharpHostOs Condition="'$(GSharpHostOs)' == ''">unix</GSharpHostOs>
+    <CuriusHostOs Condition="$([MSBuild]::IsOSPlatform('Windows'))">win</CuriusHostOs>
+    <CuriusHostOs Condition="'$(CuriusHostOs)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux</CuriusHostOs>
+    <CuriusHostOs Condition="'$(CuriusHostOs)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx</CuriusHostOs>
+    <CuriusHostOs Condition="'$(CuriusHostOs)' == ''">unix</CuriusHostOs>
 
-    <BaseOutputPath>bin\$(GSharpHostOs)\</BaseOutputPath>
-    <BaseIntermediateOutputPath>obj\$(GSharpHostOs)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin\$(CuriusHostOs)\</BaseOutputPath>
+    <BaseIntermediateOutputPath>obj\$(CuriusHostOs)\</BaseIntermediateOutputPath>
     <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**</DefaultItemExcludes>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>

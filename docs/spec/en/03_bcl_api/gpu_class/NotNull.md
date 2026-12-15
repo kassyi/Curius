@@ -1,6 +1,6 @@
 ---
-title: "Gpu.NotNull Method (G#)"
-site: "G# Documentation"
+title: "Gpu.NotNull Method (Curius)"
+site: "Curius Documentation"
 published: "2026-11-12T00:00:00.000Z"
 language: "en"
 description: "Returns a nullable array as a non-nullable one, or throws NullReferenceException when it is null."
@@ -10,8 +10,8 @@ description: "Returns a nullable array as a non-nullable one, or throws NullRefe
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Returns a nullable array as a non-nullable one, or throws `NullReferenceException` when it is `null`.
 
@@ -49,21 +49,21 @@ _T[]_<br>
 
 `NullReferenceException`<br>
 `array` is `null`. In a kernel body the exception carries the place of the call in
-`Exception.Data["GSharp.SourceLocation"]` on CUDA and on the native CPU build, as the exception of any other read of a
+`Exception.Data["Curius.SourceLocation"]` on CUDA and on the native CPU build, as the exception of any other read of a
 `null` array does ([Diagnostics and Exceptions](../01_diagnostics_and_exceptions.md)); in a device function the message
 names the place. The managed CPU path throws from the C# method. The message is the same on every path:
-`Gpu.NotNull was given a null array` (after `G#: ` on the device).
+`Gpu.NotNull was given a null array` (after `Curius: ` on the device).
 
 ## Examples
 
 ### Reading a nullable field once
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 #nullable enable
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 public struct SumContext
 {
@@ -72,7 +72,7 @@ public struct SumContext
 
 public static partial class SumKernels
 {
-    // Execution Context: G# Kernel (GPU)
+    // Execution Context: Curius Kernel (GPU)
     [GpuKernel]
     public static void SumKernel(SumContext ctx, int[] result)
     {

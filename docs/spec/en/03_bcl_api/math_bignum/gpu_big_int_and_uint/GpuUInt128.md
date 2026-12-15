@@ -1,6 +1,6 @@
 ---
-title: "GpuUInt128 Struct (G#)"
-site: "G# Documentation"
+title: "GpuUInt128 Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "Represents a fixed-width 128-bit unsigned integer stored in value-type memory on the GPU."
@@ -10,8 +10,8 @@ description: "Represents a fixed-width 128-bit unsigned integer stored in value-
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a fixed-width 128-bit unsigned integer stored in value-type memory on the GPU.
 
@@ -241,13 +241,13 @@ public readonly bool IsZero();
 ### Creating GpuUInt128 Instances
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) or Curius Kernel (GPU)
 
 // 1. Create a 128-bit unsigned integer from a 32-bit scalar value
 GpuUInt128 fromScalar = new GpuUInt128(42u);

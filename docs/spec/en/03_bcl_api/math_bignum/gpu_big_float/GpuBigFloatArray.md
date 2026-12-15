@@ -1,6 +1,6 @@
 ---
-title: "GpuBigFloatArray Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigFloatArray Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-28T00:00:00.000Z"
 language: "en"
 description: "Represents a contiguous array of arbitrary-precision signed floating-point numbers stored in NVIDIA GPU global device memory."
@@ -10,8 +10,8 @@ description: "Represents a contiguous array of arbitrary-precision signed floati
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a contiguous array of arbitrary-precision signed floating-point numbers stored in NVIDIA GPU global device memory. Each element is $\pm\text{Significand} \times 2^{\text{Exponent}}$ with a significand of `WordsPerElement` words; the significands, the exponents and the signs live in three parallel `GpuBigUIntArray` buffers.
 
@@ -202,15 +202,15 @@ Thrown when `elementOffset < 0`, `elementCount < 0`, or `elementOffset + element
 ### Storing a Wide Value into a Narrow Element
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 // Two elements of 4 words (128-bit significands)
 using var array = new GpuBigFloatArray(workspace, length: 2, wordsPerElement: 4);

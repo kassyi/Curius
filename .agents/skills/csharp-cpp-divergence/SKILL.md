@@ -14,7 +14,7 @@ second most common reason a bug was missed (about 320 commits). Every entry belo
 
 1. Write the smallest C# program that exercises the construct with hostile values (0, -1, MinValue, MaxValue,
    NaN, -0.0, an aliased `ref`, a throwing operand) and run it with `dotnet run`. Its output is the expected value.
-2. Run the same program through G# on all three paths (CUDA, native, managed) and compare.
+2. Run the same program through Curius on all three paths (CUDA, native, managed) and compare.
 3. Compile the native C++ output with MSVC and g++, and the CUDA output with nvcc (the CUDA prelude refuses a
    compiler without the nvcc version macro). Each compiler has accepted code another rejected.
 4. For any constant (NTT primes, roots, Barrett constants, CRT inverses), recompute it with
@@ -101,7 +101,7 @@ written, each for one more position. Check every new form against this list:
 - gcc strict aliasing breaks type punning through pointers (a8ef905d7, #1858).
 - Inline PTX: an output written before the inputs are read cannot share their register in the PTX nvcc writes:
   NVVM gives every asm output a fresh virtual register, and ptxas keeps the instruction order. A probe of
-  `__gsharp_add_cc` (86c88f7e4 removed its `=&r`) with nvcc 13.4 -O3 showed distinct registers for `%0` and
+  `__curius_add_cc` (86c88f7e4 removed its `=&r`) with nvcc 13.4 -O3 showed distinct registers for `%0` and
   `%3`/`%4` at every call. The early-clobber constraint matters for host inline asm (g++, clang), not for PTX.
 - Roslyn: `OriginalDefinition` drops containing type arguments (03af3423d); the partial definition symbol is
   the bodiless part (1e890f2fc); a fixed buffer is typed as a pointer (3b31a565c); an implicit conversion sits
@@ -159,8 +159,8 @@ reference points at a fix made around that issue, not at its subject.
 - #2082: [Bug]: int and long MinValue / -1 with constant operands gives 0 instead of MinValue on CUDA
 - #2187: [Bug]: A local const used as a case label stops the native CPU build (C2051)
 - #2188: [Bug]: Dividing by a float or double const field that is zero stops the native CPU build (C2124)
-- #2560: [Perf]: The C# emitted per kernel makes one Kassyi.GSharp.Tests.Cpu compile peak at 4.8 GB
-- #2590: [Bug]: A ref-returning property or indexer on a struct reaches the C++ build without a G# diagnostic and fails to compile
+- #2560: [Perf]: The C# emitted per kernel makes one Kassyi.Curius.Tests.Cpu compile peak at 4.8 GB
+- #2590: [Bug]: A ref-returning property or indexer on a struct reaches the C++ build without a Curius diagnostic and fails to compile
 - #2666: [Bug]: When both operands of a binary operator can throw, the native CPU path throws the right operand's exception first
 - #2729: [Bug]: A long chain of sequenced binary operators nests one C++ lambda per operator and exceeds the MSVC nesting limit
 - #2777: [Bug]: An operand converted by a user-defined implicit conversion that may throw is not ordered after an earlier checked operand, so the native CPU path throws the conversion's exception first

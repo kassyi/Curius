@@ -1,6 +1,6 @@
 ---
-title: "CudaEnvironment Class (G#)"
-site: "G# Documentation"
+title: "CudaEnvironment Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-23T00:00:00.000Z"
 language: "en"
 description: "Provides utility methods for discovering and resolving local NVIDIA CUDA Toolkit installation directories."
@@ -10,8 +10,8 @@ description: "Provides utility methods for discovering and resolving local NVIDI
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Provides utility methods for discovering and resolving local NVIDIA CUDA Toolkit installation directories.
 
@@ -79,12 +79,12 @@ None. Returns `null` if the CUDA Toolkit or its `bin` directory could not be res
 ### Resolving CUDA Paths
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 #nullable enable
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU)
 string? cudaPath = CudaEnvironment.GetCudaPath();

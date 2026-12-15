@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.SelectMany Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.SelectMany Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Projects each element to an inner stack-allocated sequence and flattens the inner sequences into one."
@@ -57,7 +57,7 @@ Thrown when `selector` is `null`.
 
 The result is evaluated lazily by a [SelectManyEnumerator](SelectManyEnumerator.md), which holds one inner enumerator at a time: $O(1)$ auxiliary space and zero heap allocations. An inner sequence that is empty contributes nothing. Unlike `System.Linq.Enumerable.SelectMany`, the selector returns a `StackEnumerable`, so it usually ends with `.AsStackEnumerable()`.
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for it.
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for it.
 
 ## Examples
 

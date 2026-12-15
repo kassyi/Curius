@@ -1,6 +1,6 @@
 ---
-title: "FermatRunner Class (G#)"
-site: "G# Documentation"
+title: "FermatRunner Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "FermatRunner was renamed to FermatAlgorithm."
@@ -9,7 +9,7 @@ description: "FermatRunner was renamed to FermatAlgorithm."
 ## FermatRunner Class
 
 > [!IMPORTANT]
-> **`FermatRunner` has been renamed to [`FermatAlgorithm`](FermatAlgorithm.md)** (pull request #288, `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms` namespace). No compatibility wrapper is provided, so code using the old name must be updated.
+> **`FermatRunner` has been renamed to [`FermatAlgorithm`](FermatAlgorithm.md)** (pull request #288, `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms` namespace). No compatibility wrapper is provided, so code using the old name must be updated.
 
 Migration notes:
 

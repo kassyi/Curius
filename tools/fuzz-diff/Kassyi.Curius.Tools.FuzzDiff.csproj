@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Kassyi.Curius.Tools.FuzzDiff</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\Kassyi.Curius.Core\Kassyi.Curius.Core.csproj" />
+    <ProjectReference Include="..\..\src\Compiler\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.csproj" />
+    <None Include="known-issues.yml" CopyToOutputDirectory="PreserveNewest" />
+    <Using Include="System" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Runtime.CompilerServices" />
+    <Using Include="System.Text" />
+    <Using Include="Kassyi.Curius.Compiler" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Tools.FuzzDiff.Tests" />
+  </ItemGroup>
+
+  <!-- The YAML parser of the compiler (internal there), for known-issues.yml -->
+  <ItemGroup>
+    <Using Include="System.Collections.Immutable" />
+    <Compile Include="..\..\src\Compiler\Kassyi.Curius.Compiler\NativeApi\NativeApiReadErrorKind.cs" Link="NativeApi\NativeApiReadErrorKind.cs" />
+    <Compile Include="..\..\src\Compiler\Kassyi.Curius.Compiler\NativeApi\NativeApiReadError.cs" Link="NativeApi\NativeApiReadError.cs" />
+    <Compile Include="..\..\src\Compiler\Kassyi.Curius.Compiler\NativeApi\NativeApiReadException.cs" Link="NativeApi\NativeApiReadException.cs" />
+    <Compile Include="..\..\src\Compiler\Kassyi.Curius.Compiler\NativeApi\YamlSubsetParser.cs" Link="NativeApi\YamlSubsetParser.cs" />
+    <Compile Include="..\..\src\Compiler\Kassyi.Curius.Compiler\NativeApi\YamlNode.cs" Link="NativeApi\YamlNode.cs" />
+    <Compile Include="..\..\src\Compiler\Kassyi.Curius.Compiler\NativeApi\YamlScalar.cs" Link="NativeApi\YamlScalar.cs" />
+    <Compile Include="..\..\src\Compiler\Kassyi.Curius.Compiler\NativeApi\YamlSequence.cs" Link="NativeApi\YamlSequence.cs" />
+    <Compile Include="..\..\src\Compiler\Kassyi.Curius.Compiler\NativeApi\YamlMapping.cs" Link="NativeApi\YamlMapping.cs" />
+    <Compile Include="..\..\src\Compiler\Kassyi.Curius.Compiler\NativeApi\YamlInlineParser.cs" Link="NativeApi\YamlInlineParser.cs" />
+  </ItemGroup>
+</Project>

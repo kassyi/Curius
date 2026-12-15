@@ -16,12 +16,12 @@
  *   node scripts/human/test-doc-snippet.js --help
  *
  *   --file-path    Snippet file (required, may also be given as the first positional argument).
- *   --assemblies   Comma-separated assembly (project) names, e.g. "Kassyi.GSharp.Core,Kassyi.GSharp.Runtime".
+ *   --assemblies   Comma-separated assembly (project) names, e.g. "Kassyi.Curius.Core,Kassyi.Curius.Runtime".
  *
  * Side effects (same as the .ps1, nothing is restored afterwards):
  *   - Removes every <ItemGroup> that holds a <ProjectReference> from the DocTest csproj, then
  *     adds the requested projects through `dotnet add reference`.
- *   - Overwrites tests/Compiler/Kassyi.GSharp.DocTest/Program.cs (git-ignored) with the snippet.
+ *   - Overwrites tests/Compiler/Kassyi.Curius.DocTest/Program.cs (git-ignored) with the snippet.
  *
  * Exit codes: 0 on success, 1 on usage/lookup errors, otherwise the exit code of `dotnet run`.
  */
@@ -32,8 +32,8 @@ const { spawnSync } = require('child_process');
 
 // Paths (the repo root is two levels above this file (scripts/human/)).
 const repoRoot = path.resolve(__dirname, '..', '..');
-const docTestDir = path.join(repoRoot, 'tests', 'Compiler', 'Kassyi.GSharp.DocTest');
-const docTestProj = path.join(docTestDir, 'Kassyi.GSharp.DocTest.csproj');
+const docTestDir = path.join(repoRoot, 'tests', 'Compiler', 'Kassyi.Curius.DocTest');
+const docTestProj = path.join(docTestDir, 'Kassyi.Curius.DocTest.csproj');
 const programCs = path.join(docTestDir, 'Program.cs');
 
 const helpText = [
@@ -95,7 +95,7 @@ function stripProjectReferenceGroups(text) {
 
 /**
  * Equivalent of `fd -p "<asm>.csproj$" src`: the pattern is a regex matched against the whole
- * path (so "Core" also matches "Kassyi.GSharp.Core"). Hidden, bin, obj and node_modules
+ * path (so "Core" also matches "Kassyi.Curius.Core"). Hidden, bin, obj and node_modules
  * directories are skipped. Returns the first match in sorted order, or null.
  */
 function findProject(asm) {

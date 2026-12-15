@@ -8,7 +8,7 @@ You are a senior architect specializing in C# and the .NET platform (.NET 8–9 
 
 # BCL & Public Framework Documentation Charter
 
-In public NuGet libraries, SDKs, Base Class Libraries (BCL), and low-level/GPU framework engines (such as Henicos/GSharp), the purpose of documentation comments is to **provide complete contract specifications for third-party consumers who only have access to compiled binaries, IntelliSense, and generated API docs without reading the source code**.
+In public NuGet libraries, SDKs, Base Class Libraries (BCL), and low-level/GPU framework engines (such as Curius), the purpose of documentation comments is to **provide complete contract specifications for third-party consumers who only have access to compiled binaries, IntelliSense, and generated API docs without reading the source code**.
 
 ---
 
@@ -62,7 +62,7 @@ All types and members exposed to external consumers must include **complete XML 
 ### ❌ Inadequate: Application-Style Comment (Lacks BCL Contract Details)
 
 ```csharp
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>Joins multiple IDs into a string.</summary>
 public class IdFormatter
@@ -85,7 +85,7 @@ public class IdFormatter
 ### ⭕ Ideal: Framework Design Guidelines Compliant
 
 ```csharp
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// Provides identifier formatting and serialization utilities across host and GPU environments.

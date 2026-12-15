@@ -1,6 +1,6 @@
 ---
 title: "BitOperations.LeadingZeroCount Method"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Count the number of leading zero bits in an integer."
@@ -15,7 +15,7 @@ description: "Count the number of leading zero bits in an integer."
 
 > [!NOTE]
 > **Transpilation Marker**
-> The `System` assembly references are required for standard C# compilation, IDE intellisense, and CPU fallback execution. However, during G# AOT transpilation to the GPU, this method call acts strictly as a marker. It is completely erased and mapped directly to a native CUDA hardware intrinsic. No actual .NET BCL method invocation, overhead, or dependency exists in the generated C++ device code.
+> The `System` assembly references are required for standard C# compilation, IDE intellisense, and CPU fallback execution. However, during Curius AOT transpilation to the GPU, this method call acts strictly as a marker. It is completely erased and mapped directly to a native CUDA hardware intrinsic. No actual .NET BCL method invocation, overhead, or dependency exists in the generated C++ device code.
 
 
 Count the number of leading zero bits in an integer.
@@ -106,10 +106,10 @@ Given a 32-bit unsigned integer `value`, it counts consecutive `0` bits starting
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
-// Execution Context: G# Kernel (GPU) or Host (CPU fallback)
+// Execution Context: Curius Kernel (GPU) or Host (CPU fallback)
 using System;
 using System.Numerics;
 

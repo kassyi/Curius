@@ -1,6 +1,6 @@
 ---
-title: "SelectManyEnumerator<TEnumerator, TSource, TInnerEnumerator, TResult> Struct (G#)"
-site: "G# Documentation"
+title: "SelectManyEnumerator<TEnumerator, TSource, TInnerEnumerator, TResult> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Flattens the inner stack sequences of each source element into one sequence with zero heap allocations."
@@ -90,7 +90,7 @@ _Boolean_<br>
 
 `SelectManyEnumerator` holds one inner enumerator at a time: $O(1)$ auxiliary space and zero heap allocations. Empty inner sequences are skipped.
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for [SelectMany](SelectMany.md).
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for [SelectMany](SelectMany.md).
 
 ## Examples
 

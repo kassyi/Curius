@@ -1,6 +1,6 @@
 ---
 title: "Memory Management"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Types for allocating and managing device memory, such as Shared Memory."
@@ -27,7 +27,7 @@ Types for allocating and managing device memory, such as Shared Memory.
 ### BCL API > Attributes
 
 - [Attributes](../attributes/00_index.md)
-- [ConstantAttribute Class (G#)](../attributes/ConstantAttribute.md)
+- [ConstantAttribute Class (Curius)](../attributes/ConstantAttribute.md)
 - [System.Runtime.InteropServices: [In] and [Out] Attributes](../attributes/ParameterInteropAttributes.md)
 
 ### Guides

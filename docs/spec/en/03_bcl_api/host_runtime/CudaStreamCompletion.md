@@ -1,6 +1,6 @@
 ---
-title: "CudaStreamCompletion Class (G#)"
-site: "G# Documentation"
+title: "CudaStreamCompletion Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides non-blocking completion notification for work enqueued on CUDA streams."
@@ -10,8 +10,8 @@ description: "Provides non-blocking completion notification for work enqueued on
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Provides non-blocking completion notification for work enqueued on CUDA streams.
 
@@ -75,13 +75,13 @@ The completion signal is armed in the context that **owns** the stream (resolved
 ### Awaiting a Stream
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
 using System.Threading;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
 
 // Execution Context: Host (CPU)
 CudaStream stream;

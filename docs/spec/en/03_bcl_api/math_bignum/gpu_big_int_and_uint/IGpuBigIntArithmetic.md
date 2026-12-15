@@ -1,6 +1,6 @@
 ---
-title: "IGpuBigIntArithmetic Interface (G#)"
-site: "G# Documentation"
+title: "IGpuBigIntArithmetic Interface (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Defines the low-level GPU device memory contract for arbitrary-precision integer arithmetic operations."
@@ -10,8 +10,8 @@ description: "Defines the low-level GPU device memory contract for arbitrary-pre
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Defines the low-level GPU device memory contract for arbitrary-precision integer arithmetic operations. Implementations operate directly on `GpuBigIntMemoryHandle` descriptors without allocating host-side objects.
 
@@ -183,15 +183,15 @@ void Sub(
 ### Dispatching Handle-Based Arithmetic via IGpuBigIntArithmetic
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 using var a = GpuBigUInt.FromBigInteger(workspace, new BigInteger(150), minWords: 4);
 using var b = GpuBigUInt.FromBigInteger(workspace, new BigInteger(250), minWords: 4);

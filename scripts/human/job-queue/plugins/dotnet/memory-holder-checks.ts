@@ -16,7 +16,7 @@ function touch(file: string, content = ""): void {
 
 /** A Directory.Build.targets that names the server's pipe from its own folder, as the repository's root file does. */
 const DefinesKey =
-  "<Project><PropertyGroup><_GSharpCompilerServerKey>x</_GSharpCompilerServerKey></PropertyGroup></Project>";
+  "<Project><PropertyGroup><_CuriusCompilerServerKey>x</_CuriusCompilerServerKey></PropertyGroup></Project>";
 /** One that only imports the parent's, so that its folder is not the server's. */
 const ImportsParent =
   "<Project><Import Project=\"$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))\" /></Project>";

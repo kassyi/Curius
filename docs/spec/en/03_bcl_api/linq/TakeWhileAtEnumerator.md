@@ -1,6 +1,6 @@
 ---
-title: "TakeWhileAtEnumerator<TEnumerator, TSource> Struct (G#)"
-site: "G# Documentation"
+title: "TakeWhileAtEnumerator<TEnumerator, TSource> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "An enumerator that returns elements from a sequence as long as a specified condition involving element index is true with zero heap allocations."
