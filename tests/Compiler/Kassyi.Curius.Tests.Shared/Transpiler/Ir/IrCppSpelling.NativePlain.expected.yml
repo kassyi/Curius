@@ -9967,6 +9967,11 @@
   "StructHeldArrayDifferentialKernels.AssignFieldThroughSpanKernel":
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 4}
+  "StructHeldArrayDifferentialKernels.AssignFirstElementHeldKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+    "IrVariableReference/RefParameter": {matched: 1}
   "StructHeldArrayDifferentialKernels.AssignHeldSegmentKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
@@ -9988,6 +9993,16 @@
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "StructHeldArrayDifferentialKernels.AssignInternalHeldFirstKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "StructHeldArrayDifferentialKernels.AssignInternalHeldKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+    "IrVariableReference/RefParameter": {matched: 1}
   "StructHeldArrayDifferentialKernels.AssignItemsReadFieldKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}

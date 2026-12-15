@@ -2837,11 +2837,14 @@
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignFieldReadItemsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignFieldThenStopKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignFieldThroughSpanKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignFirstElementHeldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignHeldSegmentKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignHeldSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignInArgumentThroughTwinKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignInLeavesThroughArgumentAndFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignInLeavesThroughTwinKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignInternalHeldFirstKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignInternalHeldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignItemsReadFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignNestedFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignNestedFieldReadItemsKernel", kind: "Kernel", count: 1}
