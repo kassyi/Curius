@@ -1,18 +1,18 @@
 ---
 title: "BCL API and Hardware Intrinsics Reference"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "The `03_bcl_api` section of the G# specification provides a comprehensive, MSDN-style reference for all public APIs, types, and hardware intrinsics..."
+description: "The `03_bcl_api` section of the Curius specification provides a comprehensive, MSDN-style reference for all public APIs, types, and hardware intrinsics..."
 ---
 
 # BCL API and Hardware Intrinsics Reference
 
-The `03_bcl_api` section of the G# specification provides a comprehensive, MSDN-style reference for all public APIs, types, and hardware intrinsics exposed by the `Kassyi.GSharp.Core` namespace, as well as the officially supported mappings to the standard .NET Base Class Library (BCL).
+The `03_bcl_api` section of the Curius specification provides a comprehensive, MSDN-style reference for all public APIs, types, and hardware intrinsics exposed by the `Kassyi.Curius.Core` namespace, as well as the officially supported mappings to the standard .NET Base Class Library (BCL).
 
-Because G# kernels execute on GPUs—architectures that lack garbage collectors, runtime type metadata, and dynamic dispatch—these APIs are highly specialized. They map directly to native CUDA C++ / PTX instructions at compile time via the AOT Transpiler.
+Because Curius kernels execute on GPUs—architectures that lack garbage collectors, runtime type metadata, and dynamic dispatch—these APIs are highly specialized. They map directly to native CUDA C++ / PTX instructions at compile time via the AOT Transpiler.
 
-## Group 1: Core G# Framework
+## Group 1: Core Curius Framework
 
 The Core Framework provides the essential building blocks for writing, synchronizing, and launching GPU kernels.
 
@@ -20,7 +20,7 @@ The Core Framework provides the essential building blocks for writing, synchroni
 
 Specialized C# attributes that govern compilation, entry point semantics, and JIT optimizations.
 
-- **[GpuKernelAttribute](attributes/GpuKernelAttribute.md)**: Marks the entry point for the G# transpilation process (`__global__`).
+- **[GpuKernelAttribute](attributes/GpuKernelAttribute.md)**: Marks the entry point for the Curius transpilation process (`__global__`).
 - **[GpuDeviceFunctionAttribute](attributes/GpuDeviceFunctionAttribute.md)**: Marks a helper method intended for execution solely on the GPU (`__device__`).
 - **[CudaImportAttribute](attributes/CudaImportAttribute.md)**: Imports an external CUDA kernel or device function defined in a separate CUDA module.
 - **[GpuConstexprAttribute](attributes/ConstantAttribute.md)**: Marks a kernel parameter as an Ahead-Of-Time (AOT) compile-time constant.
@@ -30,7 +30,7 @@ Specialized C# attributes that govern compilation, entry point semantics, and JI
 - **[TakesOwnershipAttribute](attributes/TakesOwnershipAttribute.md)**: Enforces ownership transfer of disposable GPU resources.
 - **[AdvancedMappingAttributes](attributes/AdvancedMappingAttributes.md)**: Internal attributes mapping C# constructs to native CUDA C++.
 - **[SkipSnapshotConsistencyAttribute](attributes/SkipSnapshotConsistencyAttribute.md)**: Excludes a kernel class or method from isolated snapshot consistency tests.
-- **`GpuDeviceExportAttribute`**: Exports device code for cross-assembly invocation (`GSH0088`).
+- **`GpuDeviceExportAttribute`**: Exports device code for cross-assembly invocation (`CURI0088`).
 - **`GpuInlineAttribute` / `GpuNoInlineAttribute`**: Controls inlining of device functions (`__forceinline__` / `__noinline__`).
 
 ### 2. Execution Context Indices
@@ -68,7 +68,7 @@ Standard C# math functions are transpiled to their highly-optimized CUDA equival
 
 > [!NOTE]
 > **Device & Host Execution**
-> Because these are standard C# BCL methods (like `System.Math.Sin`), they can naturally be executed on the Host (CPU). GSharp's transpiler extends this capability, allowing them to also be executed seamlessly inside GPU kernels (Device).
+> Because these are standard C# BCL methods (like `System.Math.Sin`), they can naturally be executed on the Host (CPU). Curius's transpiler extends this capability, allowing them to also be executed seamlessly inside GPU kernels (Device).
 
 - **[System.Math and System.MathF](math_primitives/00_index.md)**
 - **[System.Numerics.BitOperations](math_primitives/00_index.md)**
@@ -78,8 +78,8 @@ Standard C# math functions are transpiled to their highly-optimized CUDA equival
 ### 7. Standard BCL and Diagnostics
 
 - **[Standard BCL Mappings](02_bcl_mappings.md)** — Standard .NET methods mapped to PTX (`System.Math`, `System.Numerics.BitOperations`, `System.Threading.Interlocked`).
-- **[Diagnostics and Exceptions](01_diagnostics_and_exceptions.md)** — Exception handling constraints, `GpuOnlyException`, and the complete list of Transpiler Diagnostic Codes (`GSHxxxx`).
-- **[Diagnostic Reference Catalog](diagnostics/00_index.md)** — Detailed pages with causes, solutions, and Before/After examples for each diagnostic code (`GSH0000`–`GSH0112`, `SLQ0001`, `RS0030`).
+- **[Diagnostics and Exceptions](01_diagnostics_and_exceptions.md)** — Exception handling constraints, `GpuOnlyException`, and the complete list of Transpiler Diagnostic Codes (`CURIxxxx`).
+- **[Diagnostic Reference Catalog](diagnostics/00_index.md)** — Detailed pages with causes, solutions, and Before/After examples for each diagnostic code (`CURI0000`–`CURI0112`, `SLQ0001`, `RS0030`).
 
 ### 8. Utilities
 

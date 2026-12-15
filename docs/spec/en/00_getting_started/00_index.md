@@ -1,14 +1,14 @@
 ---
-title: "0. Getting Started with G# (GSharp)"
-site: "G# Documentation"
+title: "0. Getting Started with Curius"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "Welcome to G#!"
+description: "Welcome to Curius!"
 ---
 
-# 0. Getting Started with G# (GSharp)
+# 0. Getting Started with Curius
 
-Welcome to G#! G# is a zero-overhead C#-to-CUDA AOT transpilation framework, operating as an Embedded Compute Dialect (eDSL) powered by standard C# syntax.
+Welcome to Curius! Curius is a zero-overhead C#-to-CUDA AOT transpilation framework, operating as an Embedded Compute Dialect (eDSL) powered by standard C# syntax.
 
 This section contains everything you need to get up to speed with writing your first GPU kernel.
 

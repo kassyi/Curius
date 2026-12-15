@@ -105,7 +105,7 @@ dist-ssr/
 /.claude/rules/agent-scripts.md
 /.claude/rules/coding-style.md
 /.claude/rules/generator-invariants.md
-/.claude/rules/gsharp-naming-conventions.md
+/.claude/rules/curius-naming-conventions.md
 /.claude/rules/job-queue.md
 /.claude/rules/semantics-charter.md
 /.claude/rules/spec-writing.md
@@ -125,7 +125,7 @@ dist-ssr/
 /.claude/skills/file-enumerator/
 /.claude/skills/gpu-code-review/
 /.claude/skills/grill-you.ja/
-/.claude/skills/gsharp-transpiler-guidelines/
+/.claude/skills/curius-transpiler-guidelines/
 /.claude/skills/kickoff/
 /.claude/skills/make-pr/
 /.claude/skills/phased-session-manager/
@@ -142,8 +142,8 @@ dist-ssr/
 # --- END Antigravity global AGENTS MANAGED FILES ---
 
 # DocTest runtime files
-/tests/Compiler/Kassyi.GSharp.DocTest/Program.cs
-/tests/Compiler/Kassyi.GSharp.DocTest/*.csproj.user
+/tests/Compiler/Kassyi.Curius.DocTest/Program.cs
+/tests/Compiler/Kassyi.Curius.DocTest/*.csproj.user
 
 # Kassyi.ZeroAlloc.Linq sources copied into the compiler project by IncludeEmbeddedStackLinq
-/src/Compiler/Kassyi.GSharp.Compiler/StackLinqEmbedded/
+/src/Compiler/Kassyi.Curius.Compiler/StackLinqEmbedded/

@@ -1,6 +1,6 @@
 ---
-title: "CudaStream Class (G#)"
-site: "G# Documentation"
+title: "CudaStream Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Represents a CUDA stream for asynchronous concurrent execution."
@@ -10,8 +10,8 @@ description: "Represents a CUDA stream for asynchronous concurrent execution."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Represents a CUDA stream for asynchronous concurrent execution.
 
@@ -116,12 +116,12 @@ The stream has been disposed (thrown before a task is returned).
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
 
 // Execution Context: Host (CPU)
 CudaStream stream;

@@ -1,9 +1,9 @@
 ---
 title: "4. Practical Guides and Best Practices"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "In-depth development guides, optimization patterns, and architectural best practices for G#."
+description: "In-depth development guides, optimization patterns, and architectural best practices for Curius."
 ---
 
 # 4. Practical Guides and Best Practices
@@ -31,7 +31,7 @@ Writing high-performance GPU code requires shifting from a CPU-centric mental mo
 - **[4.9 2D Grid Mapping and Image Processing Guide](09_2d_grid_mapping_and_image_processing.md)**
   Mapping 2D/3D matrix and image coordinates to GPU thread grids with boundary guards.
 - **[4.10 AI Agent Coding Guidelines](10_ai_agent_coding_guidelines.md)**
-  Best practices and common hallucination guards for AI coding assistants writing G# code.
+  Best practices and common hallucination guards for AI coding assistants writing Curius code.
 - **[4.11 Deep Struct Marshaling and Argument Hell Elimination Guide](11_deep_struct_marshaling_guide.md)**
   A comprehensive guide to eliminating Argument Hell using deep struct marshaling, AOT Contexts, named arguments, and default parameters.
 - **[4.12 GPU LINQ & Execution Guide for C# Developers](12_gpu_linq_and_execution_guide.md)**
@@ -44,7 +44,7 @@ Writing high-performance GPU code requires shifting from a CPU-centric mental mo
 
 ### Getting Started
 
-- [0. Getting Started with G# (GSharp)](../00_getting_started/00_index.md)
+- [0. Getting Started with Curius](../00_getting_started/00_index.md)
 
 ### Language Specification
 

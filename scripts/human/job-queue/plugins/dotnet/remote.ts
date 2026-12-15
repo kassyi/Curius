@@ -13,7 +13,7 @@ import {
   type RemoteStatementRewrite,
 } from "../../plugin-api.ts";
 
-const MsbuildArgsVariable = "GSHARP_JOB_QUEUE_MSBUILD_ARGS";
+const MsbuildArgsVariable = "CURIUS_JOB_QUEUE_MSBUILD_ARGS";
 const CoreLimitVariable = "MSBUILDCORELIMIT";
 const CoreWeightVariable = "MSBUILDNODECOREALLOCATIONWEIGHT";
 

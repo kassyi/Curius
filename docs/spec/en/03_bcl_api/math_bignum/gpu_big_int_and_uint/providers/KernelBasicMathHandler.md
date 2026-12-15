@@ -1,19 +1,19 @@
 ---
-title: "KernelBasicMathHandler Class (G#)"
-site: "G# Documentation"
+title: "KernelBasicMathHandler Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
-description: "Dispatches elementary GPU BigInteger arithmetic, bitwise logic, and comparison operations to compiled GSharp device kernels."
+description: "Dispatches elementary GPU BigInteger arithmetic, bitwise logic, and comparison operations to compiled Curius device kernels."
 ---
 
 ## KernelBasicMathHandler Class
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Implements [`IGpuBasicMathProvider`](IGpuExecutionProvider.md) by dispatching elementary multi-precision addition, subtraction, scalar addition/subtraction, bit-shifts, bitwise logic, and comparison kernels to compiled G# CUDA kernels.
+Implements [`IGpuBasicMathProvider`](IGpuExecutionProvider.md) by dispatching elementary multi-precision addition, subtraction, scalar addition/subtraction, bit-shifts, bitwise logic, and comparison kernels to compiled Curius CUDA kernels.
 
 ```csharp
 public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
@@ -500,20 +500,20 @@ Thrown when the kernel launch or device scalar readback fails.
 
 ## Remarks
 
-`KernelBasicMathHandler` is used internally by [`GSharpKernelProvider`](GSharpKernelProvider.md) to separate elementary arithmetic kernel launches from memory management and CUDA Graph orchestration.
+`KernelBasicMathHandler` is used internally by [`CuriusKernelProvider`](CuriusKernelProvider.md) to separate elementary arithmetic kernel launches from memory management and CUDA Graph orchestration.
 
 ## Examples
 
 ### Instantiating KernelBasicMathHandler
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 IGpuBasicMathProvider handler = new KernelBasicMathHandler();
 Console.WriteLine($"Initialized handler: {handler.GetType().Name}");
@@ -524,5 +524,5 @@ Console.WriteLine($"Initialized handler: {handler.GetType().Name}");
 ### BCL API > Math (BigNum)
 
 - [Arbitrary-Precision Integers (GpuBigInt)](../00_index.md)
-- [GSharpKernelProvider](GSharpKernelProvider.md)
+- [CuriusKernelProvider](CuriusKernelProvider.md)
 - [IGpuExecutionProvider](IGpuExecutionProvider.md)

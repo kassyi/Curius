@@ -73,7 +73,7 @@ export function currentSchedulerFiles(configPath: string): SchedulerFiles {
 
 /**
  * The main checkout's tmp/job-queue, whichever worktree runs the script (as gpu-lock.js finds its lock);
- * GSHARP_JOB_QUEUE_STATE_DIR overrides it (self-test).
+ * CURIUS_JOB_QUEUE_STATE_DIR overrides it (self-test).
  */
 export function resolveStateDirectory(): string {
   const configured = process.env[StateDirectoryVariable];

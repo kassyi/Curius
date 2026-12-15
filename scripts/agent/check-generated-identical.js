@@ -6,17 +6,17 @@
 //
 // Both checkouts must be built the same way first (same projects, same configuration, same OS), for example:
 //   git worktree add --detach tmp/worktree/base origin/main
-//   dotnet build tests/Compiler/Kassyi.GSharp.Tests.Cpu -nodeReuse:false   (in both checkouts)
+//   dotnet build tests/Compiler/Kassyi.Curius.Tests.Cpu -nodeReuse:false   (in both checkouts)
 //
 // Before comparing, the text of each file is normalized: the absolute path of each checkout (with / or \\, also
 // JSON-escaped as \\\\) becomes <repo>, because [CallerFilePath] values embedded in the output differ between two
-// checkouts. The symbol hash (the `// gsharp-symbols: <hash>` first line, and "symbols" / "gsharp_symbols" values in
-// *.gsym.json) is derived from those paths, so it is masked as <hash>. A file that differs only in that hash is not a
+// checkouts. The symbol hash (the `// curius-symbols: <hash>` first line, and "symbols" / "curius_symbols" values in
+// *.csym.json) is derived from those paths, so it is masked as <hash>. A file that differs only in that hash is not a
 // difference; it is counted and shown as "hash-only". Any other difference still fails.
 //
-// Compared: the AOT sources (*.g.cu, *.g.cpp, *.g.hpp, *.g.h), the symbol files (*.gsym.json) and the generated C#
+// Compared: the AOT sources (*.g.cu, *.g.cpp, *.g.hpp, *.g.h), the symbol files (*.csym.json) and the generated C#
 // (*.g.cs) under every obj/ directory of the two checkouts (bin/, tmp/, .git/, node_modules/ and TestResults/ are not
-// searched). A file present in only one checkout counts as a difference. GSharpSharedTypeKeyedSites.g.cs is skipped:
+// searched). A file present in only one checkout counts as a difference. CuriusSharedTypeKeyedSites.g.cs is skipped:
 // its keys hash the absolute source path, so it always differs between two checkouts.
 //
 // Usage:
@@ -46,8 +46,8 @@ const path = require('path');
 const os = require('os');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
-const generatedPatterns = [/\.g\.cu$/, /\.g\.cpp$/, /\.g\.hpp$/, /\.g\.h$/, /\.gsym\.json$/, /\.g\.cs$/];
-const skippedFiles = new Set(['GSharpSharedTypeKeyedSites.g.cs']);
+const generatedPatterns = [/\.g\.cu$/, /\.g\.cpp$/, /\.g\.hpp$/, /\.g\.h$/, /\.csym\.json$/, /\.g\.cs$/];
+const skippedFiles = new Set(['CuriusSharedTypeKeyedSites.g.cs']);
 const skippedDirs = new Set(['.git', 'node_modules', 'TestResults', 'tmp', 'bin']);
 
 function usage() {
@@ -159,12 +159,12 @@ function rootPatterns(...checkouts) {
     return [...spellings].sort((a, b) => b.length - a.length).map(rootPattern);
 }
 
-const headerHash = /^(﻿?\/\/ gsharp-symbols: )([0-9a-fA-F]+)/;
-const symbolHashes = /("(?:gsharp_symbols|symbols)"\s*:\s*")([0-9a-fA-F]+)(")/g;
+const headerHash = /^(﻿?\/\/ curius-symbols: )([0-9a-fA-F]+)/;
+const symbolHashes = /("(?:curius_symbols|symbols)"\s*:\s*")([0-9a-fA-F]+)(")/g;
 
-// The file whose hash a generated file must agree with: <name> for <name>.gsym.json, <name>.gsym.json for <name>.
+// The file whose hash a generated file must agree with: <name> for <name>.csym.json, <name>.csym.json for <name>.
 function companion(relative) {
-    return relative.endsWith('.gsym.json') ? relative.slice(0, -'.gsym.json'.length) : relative + '.gsym.json';
+    return relative.endsWith('.csym.json') ? relative.slice(0, -'.csym.json'.length) : relative + '.csym.json';
 }
 
 // Normalizes the text of a generated file: checkout roots to <repo>, then the symbol hash to <hash> as mask says:
@@ -195,11 +195,11 @@ function readText(file) {
 }
 
 // Masking the hash hides it from the comparison, so each checkout must show that its hashes agree: every hash in a
-// symbol file equals the first-line hash of the source file it belongs to (<name>.gsym.json next to <name>).
+// symbol file equals the first-line hash of the source file it belongs to (<name>.csym.json next to <name>).
 function hashMismatches(kind, files) {
     const mismatches = [];
     for (const [relative, file] of files) {
-        const source = relative.endsWith('.gsym.json') ? files.get(relative.slice(0, -'.gsym.json'.length)) : undefined;
+        const source = relative.endsWith('.csym.json') ? files.get(relative.slice(0, -'.csym.json'.length)) : undefined;
         if (source === undefined) {
             continue;
         }
@@ -256,7 +256,7 @@ function compare(options) {
         // The hash is masked only when hashMismatches checked it on both sides: the source and its symbol file are in
         // both checkouts. An orphan file keeps its hash, so a changed hash stays a difference.
         const checked = base.has(companion(relative)) && head.has(companion(relative));
-        const mask = !checked ? null : relative.endsWith('.gsym.json') ? 'symbols' : 'source';
+        const mask = !checked ? null : relative.endsWith('.csym.json') ? 'symbols' : 'source';
         const na = normalize(a, roots, mask);
         const nb = normalize(b, roots, mask);
         if (na !== nb) {
@@ -313,14 +313,14 @@ function selfTest() {
         const fwd = checkout => checkout.split(path.sep).join('/');
         const back = (checkout, run) => checkout.split(/[\\/]/).join('\\'.repeat(run));
         const cpp = (checkout, hash, body) =>
-            `﻿// gsharp-symbols: ${hash}\nconst char* p = "${fwd(checkout)}/T.cs";\nconst char* q = "${back(checkout, 2)}\\\\T.cs";\n` +
+            `﻿// curius-symbols: ${hash}\nconst char* p = "${fwd(checkout)}/T.cs";\nconst char* q = "${back(checkout, 2)}\\\\T.cs";\n` +
             `const char* r = "${back(checkout, 4)}";\n${body}\n`;
-        const sym = (checkout, hash) => `{"gsharp_symbols":"${hash}"}\n{"cs":"${back(checkout, 2)}","symbols":"${hash}"}\n`;
+        const sym = (checkout, hash) => `{"curius_symbols":"${hash}"}\n{"cs":"${back(checkout, 2)}","symbols":"${hash}"}\n`;
         const reset = () => {
             write(base, 'x.g.cpp', cpp(base, '1111111111111111', 'int f;'));
             write(head, 'x.g.cpp', cpp(head, '2222222222222222', 'int f;'));
-            write(base, 'x.g.cpp.gsym.json', sym(base, '1111111111111111'));
-            write(head, 'x.g.cpp.gsym.json', sym(head, '2222222222222222'));
+            write(base, 'x.g.cpp.csym.json', sym(base, '1111111111111111'));
+            write(head, 'x.g.cpp.csym.json', sym(head, '2222222222222222'));
         };
         reset();
         let r = run();
@@ -329,11 +329,11 @@ function selfTest() {
         r = run();
         check('a real difference next to the paths is reported', r.differences.length === 1 && /x\.g\.cpp/.test(r.differences[0]));
         reset();
-        write(head, 'x.g.cpp.gsym.json', sym(head, '2222222222222222').replace('"cs":"', '"cs":"other'));
+        write(head, 'x.g.cpp.csym.json', sym(head, '2222222222222222').replace('"cs":"', '"cs":"other'));
         r = run();
         check('a real difference in the symbol file is reported', r.differences.length === 1);
         reset();
-        write(head, 'x.g.cpp.gsym.json', sym(head, '3333333333333333'));
+        write(head, 'x.g.cpp.csym.json', sym(head, '3333333333333333'));
         r = run();
         check('a symbol file whose hash is not its source file hash is reported', r.differences.length === 1 && /hash mismatch in head/.test(r.differences[0]));
         reset();
@@ -371,8 +371,8 @@ function selfTest() {
         r = run();
         check('a symbols field outside a symbol file is compared', r.differences.length === 1 && /x\.g\.cpp/.test(r.differences[0]));
         reset();
-        write(base, 'orphan.g.cpp.gsym.json', sym(base, '1111111111111111'));
-        write(head, 'orphan.g.cpp.gsym.json', sym(head, '2222222222222222'));
+        write(base, 'orphan.g.cpp.csym.json', sym(base, '1111111111111111'));
+        write(head, 'orphan.g.cpp.csym.json', sym(head, '2222222222222222'));
         r = run();
         check('a symbol file without its source keeps its hash', r.differences.length === 1 && /orphan/.test(r.differences[0]));
     } finally {

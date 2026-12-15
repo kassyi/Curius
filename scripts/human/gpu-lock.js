@@ -3,8 +3,8 @@
 
 // Thin GPU lock facade over scripts/human/job-queue/lib/resource-lock.js and seat-lock.js.
 //
-// Preserves the legacy CLI flags, exit codes (command exit, 2, 3, 129, 130, 143), GSHARP_GPU_LOCK_HELD (seat 0),
-// GSHARP_GPU_LOCK_PATH, --holds summary, and --self-test entry point while validating the 1-or-2-seat GPU lock
+// Preserves the legacy CLI flags, exit codes (command exit, 2, 3, 129, 130, 143), CURIUS_GPU_LOCK_HELD (seat 0),
+// CURIUS_GPU_LOCK_PATH, --holds summary, and --self-test entry point while validating the 1-or-2-seat GPU lock
 // configuration from job-queue.config.json (missing config -> seat 0 only; invalid config or wrong seats[0] -> exit 2).
 //
 // Usage:
@@ -41,7 +41,7 @@ const usage = [
   '',
   'Windows: the kernel pools and the nvlddmkm Event 153 entries are read after the command starts and before the lock',
   'is released (about 0.1 s each), printed, appended to gpu-pool-log.tsv next to the lock directory, and a warning is',
-  'printed when the pools grew by more than 1 GB or the nonpaged pool is above 6 GB. GSHARP_GPU_POOL_WATCH=0 turns',
+  'printed when the pools grew by more than 1 GB or the nonpaged pool is above 6 GB. CURIUS_GPU_POOL_WATCH=0 turns',
   'this off.',
   '',
   'While the lock is held, one nvidia-smi process samples the GPU utilization and memory every second; at release one',
@@ -163,9 +163,9 @@ const gpuLockConfig = {
   displayName: 'GPU',
   olderHolderLabel: 'an older gpu-lock.js',
   envNames: {
-    held: 'GSHARP_GPU_LOCK_HELD',
-    lockPath: 'GSHARP_GPU_LOCK_PATH',
-    turn: 'GSHARP_JOB_QUEUE_GPU_TURN',
+    held: 'CURIUS_GPU_LOCK_HELD',
+    lockPath: 'CURIUS_GPU_LOCK_PATH',
+    turn: 'CURIUS_JOB_QUEUE_GPU_TURN',
   },
   usageText: usage,
   validateConfig: validateGpuConfig,
@@ -200,7 +200,7 @@ async function runExtraSelfTests() {
       {
         stdio: 'ignore',
         windowsHide: true,
-        env: { ...process.env, [delayVariable]: '30000', GSHARP_GPU_POOL_WATCH: '1', [holds.DisableVariable]: '0' },
+        env: { ...process.env, [delayVariable]: '30000', CURIUS_GPU_POOL_WATCH: '1', [holds.DisableVariable]: '0' },
       },
     );
     try {
@@ -247,7 +247,7 @@ async function runExtraSelfTests() {
         {
           encoding: 'utf8',
           windowsHide: true,
-          env: { ...process.env, GSHARP_GPU_POOL_WATCH: '0', [holds.DisableVariable]: '1' },
+          env: { ...process.env, CURIUS_GPU_POOL_WATCH: '0', [holds.DisableVariable]: '1' },
         },
       );
       assert.strictEqual(second.status, 5, second.stderr);
@@ -268,7 +268,7 @@ async function runExtraSelfTests() {
     const sigSeat0 = path.join(dir, 'sig-lock');
     const sigSeat1 = `${sigSeat0}-seat1`;
     let sigRef = null;
-    const sigEnv = { ...process.env, GSHARP_GPU_POOL_WATCH: '0', [holds.DisableVariable]: '0' };
+    const sigEnv = { ...process.env, CURIUS_GPU_POOL_WATCH: '0', [holds.DisableVariable]: '0' };
     const sigPromise =
       process.platform === 'win32'
         ? runChildAsync(
@@ -319,13 +319,13 @@ async function runExtraSelfTests() {
     const envSeats = resolveSeats({
       options: { resource: 'gpu', lockPath: '' },
       config: gpuLockConfig,
-      env: { GSHARP_GPU_LOCK_PATH: cliLock },
+      env: { CURIUS_GPU_LOCK_PATH: cliLock },
     });
     assert.deepStrictEqual(envSeats.map(canonicalizePath), [cliLock, `${cliLock}-seat1`]);
 
     const liveCmd =
       "node -e \"const f=require('fs'),e=process.env;" +
-      'if(f.realpathSync.native(e.GSHARP_GPU_LOCK_HELD)!==e.E0)process.exit(9);' +
+      'if(f.realpathSync.native(e.CURIUS_GPU_LOCK_HELD)!==e.E0)process.exit(9);' +
       'if(!f.existsSync(e.E0))process.exit(10);' +
       'if(!f.existsSync(e.E1))process.exit(11)"';
     const liveRun = spawnSync(process.execPath, [__filename, '--lock-path', cliLock, '--', liveCmd], {
@@ -333,7 +333,7 @@ async function runExtraSelfTests() {
       windowsHide: true,
       env: {
         ...process.env,
-        GSHARP_GPU_POOL_WATCH: '0',
+        CURIUS_GPU_POOL_WATCH: '0',
         [holds.DisableVariable]: '0',
         E0: cliLock,
         E1: `${cliLock}-seat1`,
@@ -431,8 +431,8 @@ async function runExtraSelfTests() {
 }
 
 function runGpuLock(argv = process.argv.slice(2)) {
-  if (typeof process.env.GSHARP_GPU_LOCK_PATH === 'string' && process.env.GSHARP_GPU_LOCK_PATH !== '') {
-    process.env.GSHARP_GPU_LOCK_PATH = canonicalizePath(process.env.GSHARP_GPU_LOCK_PATH);
+  if (typeof process.env.CURIUS_GPU_LOCK_PATH === 'string' && process.env.CURIUS_GPU_LOCK_PATH !== '') {
+    process.env.CURIUS_GPU_LOCK_PATH = canonicalizePath(process.env.CURIUS_GPU_LOCK_PATH);
   }
   return runResourceLock({
     ...gpuLockConfig,

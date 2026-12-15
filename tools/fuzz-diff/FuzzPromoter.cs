@@ -4,11 +4,11 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Represents a clean, self-contained differential regression case emitted by <see cref="FuzzPromoter"/>
-/// ready to paste into <c>tests/Compiler/Kassyi.GSharp.Tests.Shared/Differential/</c>.
+/// ready to paste into <c>tests/Compiler/Kassyi.Curius.Tests.Shared/Differential/</c>.
 /// </summary>
 public sealed record PromotedDifferentialArtifacts(
     string Fingerprint,
@@ -297,7 +297,7 @@ public static class FuzzPromoter
         bool split)
     {
         using var writer = new SourceWriter();
-        FuzzCaseEmitter.AppendKernelsFileHeader(writer, "Kassyi.GSharp.Tests.Shared.Differential", headerLine);
+        FuzzCaseEmitter.AppendKernelsFileHeader(writer, "Kassyi.Curius.Tests.Shared.Differential", headerLine);
 
         var rewriter = new BatchClassQualifierRewriter(reproClassName);
         var rewrittenMethod = (MethodDeclarationSyntax)rewriter.Visit(renamedMethod);

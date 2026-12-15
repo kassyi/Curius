@@ -1,0 +1,15 @@
+// ReSharper disable All
+using Kassyi.Curius.Core;
+using System.Linq;
+
+#if !CURIUS_CPU && !CURIUS_CUDA
+public class TestClass
+{
+    [GpuKernel]
+    [Kassyi.Curius.Core.SkipSnapshotConsistency("Sad Path")]
+    public void MyKernel(int[] data)
+    {
+        var query = data.Where(x => x > 0).Select(x => x * 2).ToArray();
+    }
+}
+#endif

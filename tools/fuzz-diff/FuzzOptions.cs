@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Optional Swarm Testing focus override used to target specific grammar shapes.
@@ -52,7 +52,7 @@ public sealed record FuzzOptions
     public int Size { get; init; } = 4;
 
     /// <summary>Gets the namespace for emitted kernel and case types.</summary>
-    public string Namespace { get; init; } = "Kassyi.GSharp.Tests.Shared.Differential";
+    public string Namespace { get; init; } = "Kassyi.Curius.Tests.Shared.Differential";
 
     /// <summary>Gets the partial class name for emitted kernels.</summary>
     public string KernelClassName { get; init; } = "FuzzBatchKernels";

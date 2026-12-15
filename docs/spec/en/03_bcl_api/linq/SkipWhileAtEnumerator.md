@@ -1,6 +1,6 @@
 ---
-title: "SkipWhileAtEnumerator<TEnumerator, TSource> Struct (G#)"
-site: "G# Documentation"
+title: "SkipWhileAtEnumerator<TEnumerator, TSource> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "An enumerator that bypasses elements in a sequence as long as a specified condition involving element index is true and then returns the remaining elements with zero heap allocations."

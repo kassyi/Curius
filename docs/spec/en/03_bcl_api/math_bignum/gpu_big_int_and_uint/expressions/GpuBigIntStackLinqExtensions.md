@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntStackLinqExtensions Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntStackLinqExtensions Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-12T00:00:00.000Z"
 language: "en"
 description: "Provides extension methods for zero-allocation stack-based parallel LINQ operations on GPU BigNum types."
@@ -10,8 +10,8 @@ description: "Provides extension methods for zero-allocation stack-based paralle
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides extension methods for zero-allocation stack-based LINQ operations (StackLinq) on GPU BigNum types. These extensions enable the construction of parallel evaluation trees (such as balanced binary reductions) over `ParallelStackEnumerable` sequences, yielding deferred `GpuBigIntExpr` expressions.
 
@@ -479,18 +479,18 @@ Because reduction operations return a [GpuBigIntExpr](GpuBigIntExpr.md), the ent
 ### Building a Balanced Binary Tree Reduction with StackLinq
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath, Kassyi.ZeroAlloc.Linq
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath, Kassyi.ZeroAlloc.Linq
 
 ```csharp
 using System;
 using System.Linq;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 using Kassyi.ZeroAlloc.Linq;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 // Pre-allocate values using System.Linq
 var bigInts = Enumerable.Range(1, 4)
@@ -520,17 +520,17 @@ finally
 ### One-Liner CUDA Graph Execution
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath, Kassyi.ZeroAlloc.Linq
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath, Kassyi.ZeroAlloc.Linq
 
 ```csharp
 using System;
 using System.Linq;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 using Kassyi.ZeroAlloc.Linq;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 var bigInts = Enumerable.Range(1, 4)
     .Select(i => new GpuBigInt(GpuBigUInt.FromBigInteger(workspace, new BigInteger(i), minWords: 2), false))
@@ -559,17 +559,17 @@ finally
 ### Precompiled CUDA Graph for High-Frequency Repetition
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath, Kassyi.ZeroAlloc.Linq
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath, Kassyi.ZeroAlloc.Linq
 
 ```csharp
 using System;
 using System.Linq;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 using Kassyi.ZeroAlloc.Linq;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 var bigInts = Enumerable.Range(1, 4)
     .Select(i => new GpuBigInt(GpuBigUInt.FromBigInteger(workspace, new BigInteger(i), minWords: 2), false))

@@ -1,0 +1,269 @@
+namespace Kassyi.Curius.Tests.Shared.Generator;
+
+/// <summary>
+/// Verifies that overloaded kernels get distinct entry points and host members, and that overloads whose launch
+/// wrappers cannot be told apart are reported instead of breaking the generated code.
+/// </summary>
+[Category(TestCategory.Compiler)]
+public class KernelOverloadTests
+{
+    private static readonly string s_overloadedKernels =
+        RoslynTestUtility.ReadTestCase("Generator/KernelOverload_Overloaded.cu.cs");
+
+    // Both overloads take one int buffer in the typed Ptr wrapper.
+    private static readonly string s_indistinguishableKernels =
+        RoslynTestUtility.ReadTestCase("Generator/KernelOverload_Indistinguishable.cu.cs");
+
+    // The overloads differ only by in, which Launch{Name} drops.
+    private static readonly string s_inModifierKernels =
+        RoslynTestUtility.ReadTestCase("Generator/KernelOverload_InModifier.cu.cs");
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void OverloadedKernels_ValidOverloads_GeneratesCompilableWrappers(string dialect)
+    {
+        var (_, output, diagnostics) = GeneratorTestRunner.RunGenerator(s_overloadedKernels, dialect);
+
+        Assert.DoesNotContain(diagnostics, d => d.Severity == DiagnosticSeverity.Error);
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void OverloadedKernels_DistinctSignatures_LoadsDistinctEntryPoints()
+    {
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(s_overloadedKernels, "Cuda");
+        var wrapper = output.SyntaxTrees.Single(t => t.FilePath.EndsWith("K.g.cs", StringComparison.Ordinal)).ToString();
+
+        Assert.Contains("\"__curius_k_OverloadTest__K__Run_o0\"", wrapper);
+        Assert.Contains("\"__curius_k_OverloadTest__K__Run_o1\"", wrapper);
+        Assert.Contains("LaunchRunPtr(global::Kassyi.Curius.Runtime.GpuBuffer<global::System.Int32>", wrapper);
+        Assert.Contains("LaunchRunPtr(global::Kassyi.Curius.Runtime.GpuBuffer<global::System.Single>", wrapper);
+    }
+
+    // The CPU launchers load each overload's own native launcher, the typed pointer launchers included
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void OverloadedKernels_CpuDialect_LoadsDistinctEntryPointsAndTypedPointerLaunchers()
+    {
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(s_overloadedKernels, "Cpu");
+        var wrapper = output.SyntaxTrees.Single(t => t.FilePath.EndsWith("K.g.cs", StringComparison.Ordinal)).ToString();
+
+        Assert.Contains("LoadAotKernelPtr(\"__curius_launch_OverloadTest__K__Run_o0\"", wrapper);
+        Assert.Contains("LoadAotKernelPtr(\"__curius_launch_OverloadTest__K__Run_o1\"", wrapper);
+        Assert.Contains("public static unsafe void LaunchRunPtr(global::Kassyi.Curius.Runtime.GpuBuffer<global::System.Int32>", wrapper);
+        Assert.Contains("public static unsafe void LaunchRunPtr(global::Kassyi.Curius.Runtime.GpuBuffer<global::System.Single>", wrapper);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task IndistinguishableOverloads_SameTypeSignatures_ReportsCURI0059(string dialect)
+    {
+        // The analyzer reports the later overload at its name; the generator reports nothing
+        var diagnostics = await KernelDiagnostics.RunAsync(s_indistinguishableKernels, dialect);
+        Assert.Equal(
+            [(DiagnosticOrigin.Analyzer, 12, 28, 12, 31)],
+            diagnostics.Ranges(CuriusDiagnostics.IndistinguishableKernelOverloads.Id));
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(s_indistinguishableKernels, dialect);
+        // The reported overload gets no wrappers, so the generated code itself stays valid.
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task OverloadsDifferOnlyByIn_LaunchMethodCollision_ReportsCURI0059ForLaunch(string dialect)
+    {
+        // The managed launchers differ by in; the later overload duplicates the pointer launcher, which the message names
+        var diagnostics = await KernelDiagnostics.RunAsync(s_inModifierKernels, dialect);
+        var reported = Assert.Single(diagnostics, d => d.Id == CuriusDiagnostics.IndistinguishableKernelOverloads.Id);
+        Assert.Equal(
+            (DiagnosticOrigin.Analyzer, 13, 28, 13, 31),
+            (reported.Origin, reported.StartLine, reported.StartColumn, reported.EndLine, reported.EndColumn));
+        Assert.Contains("LaunchRunPtr", reported.Message, StringComparison.Ordinal);
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(s_inModifierKernels, dialect);
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    // A launcher of one kernel that has the name and the written parameter types of a launcher of another kernel:
+    // the test case, the reported kernel's name (line, first and last column) and the duplicated member.
+    public static TheoryData<string, string, int, int, int, string> CollidingLaunchers() => new()
+    {
+        // Scale has no overload, so its IntPtr launcher is the public LaunchScalePtr
+        { "Generator/KernelOverload_PointerNameRefStruct.cu.cs", "Cpu", 14, 28, 36, "LaunchScalePtr(global::System.IntPtr)" },
+        { "Generator/KernelOverload_PointerNameRefStruct.cu.cs", "Cuda", 14, 28, 36, "LaunchScalePtr(global::System.IntPtr)" },
+        { "Generator/KernelOverload_PointerNameScalar.cu.cs", "Cpu", 12, 28, 36, "LaunchScalePtr(global::System.IntPtr)" },
+        { "Generator/KernelOverload_PointerNameScalar.cu.cs", "Cuda", 12, 28, 36, "LaunchScalePtr(global::System.IntPtr)" },
+        // The typed launchers of arrays of structs with array fields take no GpuBuffer<T>
+        {
+            "Generator/KernelOverload_ProxyArrays.cu.cs", "Cpu", 16, 28, 31,
+            "LaunchRunPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy)"
+        },
+        {
+            "Generator/KernelOverload_ProxyArrays.cu.cs", "Cuda", 16, 28, 31,
+            "LaunchRunPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy)"
+        },
+        { "Generator/KernelOverload_RefStructs.cu.cs", "Cpu", 16, 28, 31, "LaunchRunPtr(global::System.IntPtr)" },
+        { "Generator/KernelOverload_RefStructs.cu.cs", "Cuda", 16, 28, 31, "LaunchRunPtr(global::System.IntPtr)" },
+        // The first overload of Run is keyed Run__o0, as is the kernel named Run__o0
+        { "Generator/KernelOverload_MemberKey.cu.cs", "Cpu", 15, 28, 35, "WarmupFunctionPointerRun__o0()" },
+        { "Generator/KernelOverload_MemberKey.cu.cs", "Cuda", 15, 28, 35, "WarmupFunctionPointerRun__o0()" },
+        // With CuriusEmitSource (on in these tests), the constant LaunchX_Source of LaunchX is the launcher of X_Source
+        { "Generator/KernelOverload_SourceConstant.cu.cs", "Cpu", 12, 28, 36, "LaunchX_Source" },
+        { "Generator/KernelOverload_SourceConstant.cu.cs", "Cuda", 12, 28, 36, "LaunchX_Source" },
+        // The warmup method of Foo is the other kernel's own method
+        { "Generator/KernelOverload_OwnMethod.cu.cs", "Cpu", 9, 28, 31, "WarmupFunctionPointerFoo()" },
+        { "Generator/KernelOverload_OwnMethod.cu.cs", "Cuda", 9, 28, 31, "WarmupFunctionPointerFoo()" },
+        // Members of every kernel class; the class then gets no host members at all
+        { "Generator/KernelOverload_ClassMember.cu.cs", "Cpu", 9, 28, 39, "AotContexts" },
+        { "Generator/KernelOverload_ClassMember.cu.cs", "Cuda", 9, 28, 39, "AotContexts" },
+        // The root class of the generated nested classes (the error site table, the function and module fields)
+        { "Generator/KernelOverload_GeneratedRoot.cu.cs", "Cpu", 9, 28, 41, "__curius_host" },
+        { "Generator/KernelOverload_GeneratedRoot.cu.cs", "Cuda", 9, 28, 41, "__curius_host" }
+    };
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [MemberData(nameof(CollidingLaunchers))]
+    public async Task KernelsWithDifferentNames_SameLauncherSignature_ReportsCURI0059(string testCase, string dialect,
+        int line, int startColumn, int endColumn, string wrapper)
+    {
+        var source = RoslynTestUtility.ReadTestCase(testCase);
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+        var reported = Assert.Single(diagnostics, d => d.Id == CuriusDiagnostics.IndistinguishableKernelOverloads.Id);
+        Assert.Equal(
+            (DiagnosticOrigin.Analyzer, line, startColumn, line, endColumn),
+            (reported.Origin, reported.StartLine, reported.StartColumn, reported.EndLine, reported.EndColumn));
+        Assert.Contains($"'{wrapper}'", reported.Message, StringComparison.Ordinal);
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        // The reported kernel gets no host members, so the generated code stays valid
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    // The root class __curius_host is the one name besides AotContexts that a kernel class reserves for Curius. The name has
+    // a double underscore, so CURI0055 rejects it in every identifier as well, at the same place as CURI0059
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task KernelNamedLikeTheGeneratedRootClass_ReportsCURI0059AndCURI0055(string dialect)
+    {
+        var source = RoslynTestUtility.ReadTestCase("Generator/KernelOverload_GeneratedRoot.cu.cs");
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+
+        var collision = Assert.Single(diagnostics, d => d.Id == CuriusDiagnostics.IndistinguishableKernelOverloads.Id);
+        var reservedIdentifier = Assert.Single(
+            diagnostics, d => d.Id == CuriusDiagnostics.DoubleUnderscoreIdentifier.Id);
+        Assert.Equal(
+            (9, 28, 9, 41), (collision.StartLine, collision.StartColumn, collision.EndLine, collision.EndColumn));
+        Assert.Equal(
+            (collision.StartLine, collision.StartColumn, collision.EndLine, collision.EndColumn),
+            (reservedIdentifier.StartLine, reservedIdentifier.StartColumn, reservedIdentifier.EndLine,
+                reservedIdentifier.EndColumn));
+        Assert.Contains("'__curius_host'", reservedIdentifier.Message, StringComparison.Ordinal);
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        // The reported kernel gets no host members, so the generated code stays valid
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    // The leaves of the root (__curius_sites, __curius_functions, __curius_modules) are inside it, not members of the
+    // kernel class: the expectation changed with the reservation (only AotContexts and __curius_host are reserved), the
+    // kernel names are still rejected by CURI0055 for their double underscore, and CURI0059 no longer reports them
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Generator/KernelOverload_ErrorSiteField.cu.cs", "Cpu", 9, 28, 42, "__curius_sites")]
+    [InlineData("Generator/KernelOverload_ErrorSiteField.cu.cs", "Cuda", 9, 28, 42, "__curius_sites")]
+    [InlineData("Generator/KernelOverload_FunctionHolderField.cu.cs", "Cpu", 9, 28, 46, "__curius_functions")]
+    [InlineData("Generator/KernelOverload_FunctionHolderField.cu.cs", "Cuda", 9, 28, 46, "__curius_functions")]
+    [InlineData("Generator/KernelOverload_ModuleHolderName.cu.cs", "Cpu", 10, 28, 44, "__curius_modules")]
+    [InlineData("Generator/KernelOverload_ModuleHolderName.cu.cs", "Cuda", 10, 28, 44, "__curius_modules")]
+    public async Task KernelNamedLikeAFormerHolderClass_ReportsCURI0055Only(string testCase, string dialect, int line,
+        int startColumn, int endColumn, string name)
+    {
+        var source = RoslynTestUtility.ReadTestCase(testCase);
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+
+        var reservedIdentifier = Assert.Single(
+            diagnostics, d => d.Id == CuriusDiagnostics.DoubleUnderscoreIdentifier.Id);
+        Assert.Equal(
+            (line, startColumn, line, endColumn),
+            (reservedIdentifier.StartLine, reservedIdentifier.StartColumn, reservedIdentifier.EndLine,
+                reservedIdentifier.EndColumn));
+        Assert.Contains($"'{name}'", reservedIdentifier.Message, StringComparison.Ordinal);
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.IndistinguishableKernelOverloads.Id));
+
+        // The kernel keeps its launchers next to the generated root class, and the generated code compiles
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    // The error site table was the field s_errorSites, reserved in every kernel class; it no longer is
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task KernelNamedLikeTheFormerErrorSiteField_ReportsNothing(string dialect)
+    {
+        var source = RoslynTestUtility.ReadTestCase("Generator/KernelOverload_FormerErrorSiteName.cu.cs");
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.IndistinguishableKernelOverloads.Id));
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+        var wrapper = output.SyntaxTrees
+            .Single(t => t.FilePath.EndsWith("FormerErrorSiteNameKernels.g.cs", StringComparison.Ordinal))
+            .ToString();
+        Assert.Contains("class __curius_sites", wrapper, StringComparison.Ordinal);
+        Assert.Contains("Launchs_errorSites(", wrapper, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task KernelsWithDifferentNames_PointerLaunchersTakeDifferentTypes_ReportsNothing(string dialect)
+    {
+        // LaunchScalePtr of Scale(float[]) takes a CuriusArrayProxy and LaunchScalePtr of ScalePtr(nint) an IntPtr
+        var source = RoslynTestUtility.ReadTestCase("Generator/KernelOverload_PointerNameArray.cu.cs");
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CuriusDiagnostics.IndistinguishableKernelOverloads.Id);
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+        var wrapper = output.SyntaxTrees
+            .Single(t => t.FilePath.EndsWith("PointerNameArrayKernels.g.cs", StringComparison.Ordinal))
+            .ToString();
+        Assert.Contains("LaunchScale(", wrapper, StringComparison.Ordinal);
+        Assert.Contains("LaunchScalePtr(", wrapper, StringComparison.Ordinal);
+    }
+
+    // A kernel named like a launcher of another kernel has the launcher's parameter types without the launch options,
+    // which the launcher has: C# keeps both, so nothing is reported
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Generator/KernelOverload_LookalikeArray.cu.cs", "Cpu")]
+    [InlineData("Generator/KernelOverload_LookalikeArray.cu.cs", "Cuda")]
+    [InlineData("Generator/KernelOverload_LookalikeNoParameters.cu.cs", "Cpu")]
+    [InlineData("Generator/KernelOverload_LookalikeNoParameters.cu.cs", "Cuda")]
+    [InlineData("Generator/KernelOverload_LookalikePointer.cu.cs", "Cpu")]
+    [InlineData("Generator/KernelOverload_LookalikePointer.cu.cs", "Cuda")]
+    public async Task KernelNamedLikeALauncher_ParameterListsDifferByLaunchOptions_ReportsNothing(string testCase,
+        string dialect)
+    {
+        var source = RoslynTestUtility.ReadTestCase(testCase);
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.IndistinguishableKernelOverloads.Id));
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
+    }
+}

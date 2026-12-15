@@ -243,21 +243,21 @@ dotnet_diagnostic.SA1602.severity = none
 dotnet_diagnostic.SA1611.severity = none
 dotnet_diagnostic.SA1615.severity = none
 dotnet_diagnostic.SA1618.severity = none
-# Test convention analyzers (tests/Shared/Kassyi.GSharp.Tests.Generators). A per-ID severity overrides the
+# Test convention analyzers (tests/Shared/Kassyi.Curius.Tests.Generators). A per-ID severity overrides the
 # category-wide none above; the analyzers opt in to generated code. Rules: .agents/rules/test-architecture.md §3.8
-dotnet_diagnostic.HNT0002.severity = error
-dotnet_diagnostic.HNT0004.severity = error
-dotnet_diagnostic.HNT0005.severity = error
-dotnet_diagnostic.HNT0006.severity = error
-dotnet_diagnostic.HNT0007.severity = error
-dotnet_diagnostic.HNT0008.severity = error
-dotnet_diagnostic.HNT0009.severity = error
-dotnet_diagnostic.HNT0011.severity = error
+dotnet_diagnostic.CDEV0002.severity = error
+dotnet_diagnostic.CDEV0004.severity = error
+dotnet_diagnostic.CDEV0005.severity = error
+dotnet_diagnostic.CDEV0006.severity = error
+dotnet_diagnostic.CDEV0007.severity = error
+dotnet_diagnostic.CDEV0008.severity = error
+dotnet_diagnostic.CDEV0009.severity = error
+dotnet_diagnostic.CDEV0011.severity = error
 # Banned APIs (BannedSymbols.txt) are reported in tests as well.
 dotnet_diagnostic.RS0030.severity = warning
 
 # ==============================================================================
-# G# Kernels (*.cu.cs) Constraints
+# Curius Kernels (*.cu.cs) Constraints
 # ==============================================================================
 [**/*.cu.cs]
 csharp_style_expression_bodied_methods = false:none

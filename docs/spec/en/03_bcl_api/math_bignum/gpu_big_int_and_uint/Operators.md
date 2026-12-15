@@ -1,6 +1,6 @@
 ---
-title: "GpuBigInt and GpuBigUInt Operators (G#)"
-site: "G# Documentation"
+title: "GpuBigInt and GpuBigUInt Operators (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Reference for standard arithmetic operators on GpuBigInt and GpuBigUInt."
@@ -10,15 +10,15 @@ description: "Reference for standard arithmetic operators on GpuBigInt and GpuBi
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 `GpuBigInt` (Signed) and `GpuBigUInt` (Unsigned) provide standard C# operator overloads (`+`, `-`, `*`, `/`, `%`); `GpuBigUInt` also provides the bitwise operators `&`, `|`, `^`, `~`, `<<` and `>>`.
 Because of the **Lazy Evaluation** architecture, these operators **do not execute immediately**. Instead, they return an Abstract Syntax Tree (AST) node (`GpuBigIntExpr` or `GpuBigUIntExpr`) that represents the operation.
 
 > [!WARNING]
 > **Host-Side Allocations Occur Here**
-> Although GSharp enforces a strict zero-allocation policy on the GPU device and avoids `cudaMalloc` by using `GpuWorkspace` pooling, constructing this Abstract Syntax Tree (AST) via operator overloads _does_ allocate lightweight `class` nodes on the managed .NET heap. If you are operating in an extreme high-frequency loop on the CPU, building the expression tree itself will generate garbage.
+> Although Curius enforces a strict zero-allocation policy on the GPU device and avoids `cudaMalloc` by using `GpuWorkspace` pooling, constructing this Abstract Syntax Tree (AST) via operator overloads _does_ allocate lightweight `class` nodes on the managed .NET heap. If you are operating in an extreme high-frequency loop on the CPU, building the expression tree itself will generate garbage.
 
 > [!NOTE]
 > **Behavioral Differences**
@@ -171,14 +171,14 @@ The width of each result follows the bounds in [Result Widths and Domain Errors]
 ### Chained Arithmetic (Lazy Evaluation)
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
 using var workspace = new GpuWorkspace(maxWords: 1024);
@@ -201,7 +201,7 @@ Console.WriteLine(result.Value.ToBigInteger(result.IsNegative)); // 490
 ### BCL API > Math Bignum
 
 - [Standard Math Library (Stdlib.Math)](../00_index.md)
-- [GpuBigInt Struct (G#)](GpuBigInt.md)
+- [GpuBigInt Struct (Curius)](GpuBigInt.md)
 
 ### Guides
 
