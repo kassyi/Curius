@@ -1,10 +1,10 @@
 # The CPU to GPU Paradigm Shift: Anti-Patterns & Best Practices
 
-GSharp provides an incredibly powerful capability: writing C# code that executes natively on NVIDIA GPUs. However, beneath the familiar C# syntax lies a fundamentally different hardware architecture.
+Curius provides an incredibly powerful capability: writing C# code that executes natively on NVIDIA GPUs. However, beneath the familiar C# syntax lies a fundamentally different hardware architecture.
 
 A developer approaching GPU programming with a pure CPU-centric mental model will almost certainly encounter catastrophic performance cliffs, unexpected deadlocks, or compiler rejections.
 
-This guide outlines the six most common traps C# developers fall into when writing GSharp code, why they happen, and the best practices to overcome them.
+This guide outlines the six most common traps C# developers fall into when writing Curius code, why they happen, and the best practices to overcome them.
 
 ---
 
@@ -20,7 +20,7 @@ GPUs use a **SIMT (Single Instruction, Multiple Threads)** architecture. Threads
 If threads within a warp evaluate a condition differently (some take `if`, some take `else`), the GPU cannot execute them simultaneously. Instead, it must execute the `if` path while masking (idling) the `else` threads, and then execute the `else` path while masking the `if` threads.
 This is called **Warp Divergence**. It completely serializes your code and can easily halve your compute throughput.
 
-### ✅ Best Practice in G#
+### ✅ Best Practice in Curius
 
 Minimize divergent branches within kernels.
 
@@ -32,7 +32,7 @@ Minimize divergent branches within kernels.
 > For very simple assignments like `if (a > b) c = x; else c = y;`, the PTX compiler (NVVM) is smart enough to automatically optimize this into predicated instructions (e.g., `selp`), eliminating actual divergence. However, the compiler cannot optimize away divergence for complex logic, different memory access patterns, or loops with varying iterations.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 // ❌ Bad: Complex Divergent Logic (Cannot be optimized to predication)
 if (isComplexMode) {
@@ -45,7 +45,7 @@ if (isComplexMode) {
 }
 
 // ✅ Good: Branchless Math (Data-driven computation)
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 // By converting the boolean to a 1.0f or 0.0f multiplier, all threads
 // execute the exact same instructions without divergence.
 float mask = isComplexMode ? 1.0f : 0.0f; // Optimized to selp
@@ -65,13 +65,13 @@ Object-Oriented Programming (OOP) teaches us to group related data into cohesive
 GPU Global Memory has immense bandwidth, but it only achieves maximum throughput when adjacent threads in a warp access adjacent memory addresses simultaneously—a process called **Memory Coalescing**.
 If thread 0 reads `Particle.X`, thread 1 reads the next `Particle.X`, and so on, they are jumping over `Y` and `Z` in memory. This results in **uncoalesced memory access**, causing the GPU to fetch unnecessary data into the cache, wasting massive amounts of bandwidth and stalling execution.
 
-### ✅ Best Practice in G#
+### ✅ Best Practice in Curius
 
 Adopt Data-Oriented Design. Use a **Structure of Arrays (SoA)** instead.
 Instead of an array of objects, pass individual arrays for each property.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 // ❌ Bad (AoS): Uncoalesced access
 public struct Particle { public float X, Y, Z; }
@@ -79,7 +79,7 @@ public struct Particle { public float X, Y, Z; }
 public static void ProcessParticles(Particle[] particles) { /* ... */ }
 
 // ✅ Good (SoA): Perfectly coalesced access
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void ProcessParticles(float[] posX, float[] posY, float[] posZ) { /* ... */ }
 ```
@@ -95,23 +95,23 @@ In C# (.NET), instantiating objects with `new MyClass()` is the foundation of de
 ### GPU Reality (The Pitfall)
 
 **There is no Garbage Collector on the GPU.** Dynamic heap allocations during kernel execution are prohibitively expensive and architecturally hostile to thousands of concurrent threads.
-For this reason, GSharp strictly enforces a **Zero-Allocation Paradigm** within GPU kernels. Attempting to allocate reference types (`class`) or use LINQ inside a `[GpuKernel]` will result in an immediate compile-time error.
+For this reason, Curius strictly enforces a **Zero-Allocation Paradigm** within GPU kernels. Attempting to allocate reference types (`class`) or use LINQ inside a `[GpuKernel]` will result in an immediate compile-time error.
 
-### ✅ Best Practice in G#
+### ✅ Best Practice in Curius
 
 - Pass all required memory buffers from the CPU (Host) to the GPU (Device) _before_ launching the kernel.
 - Inside the kernel, rely entirely on value types (`struct`) and stack/register-based allocations.
 - If you need temporary memory shared between threads, allocate and use `SharedMemory<T>`.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 // Define types explicitly
 public class MyClass { public int Value; }
 public struct MyStruct { public int Value; }
 
 // ❌ Bad: Heap Allocation
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void Process() {
     var obj = new MyClass(); // Compiler Error: Cannot allocate reference types on GPU
@@ -119,7 +119,7 @@ public static void Process() {
 }
 
 // ✅ Good: Value Types & Stack Allocation
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void Process() {
     var obj = new MyStruct(); // Safe: Allocated purely on registers/local stack
@@ -141,9 +141,9 @@ First, the C# `lock (obj)` keyword translates to `Monitor.Enter`, which requires
 
 When developers realize this, they often build a spin lock with `Interlocked` operations. On GPUs before Volta (sm_70), the threads of a warp shared one instruction pointer: when Thread 0 held the lock and Thread 1 of the same warp spun on it, Thread 0 never reached the unlock, and the kernel deadlocked.
 
-Since Volta, the GPU schedules the threads of a warp independently, so the holder of the lock does make progress; every architecture G# builds for (sm_75 and newer) behaves this way. A spin lock is still the wrong tool. The waiting threads serialize on one address and keep their warp busy, and a thread that holds the lock across `Gpu.SyncThreads()` deadlocks the block, because the threads spinning on the lock never reach the barrier.
+Since Volta, the GPU schedules the threads of a warp independently, so the holder of the lock does make progress; every architecture Curius builds for (sm_75 and newer) behaves this way. A spin lock is still the wrong tool. The waiting threads serialize on one address and keep their warp busy, and a thread that holds the lock across `Gpu.SyncThreads()` deadlocks the block, because the threads spinning on the lock never reach the barrier.
 
-### ✅ Best Practice in G#
+### ✅ Best Practice in Curius
 
 - **Never use locks.**
 - Use `Gpu.AtomicAdd` operations (which map to hardware atomic instructions like `atomicAdd` or `atomicCAS`) for un-contended shared modifications.
@@ -151,7 +151,7 @@ Since Volta, the GPU schedules the threads of a warp independently, so the holde
 - When dealing with warp-level synchronization (like `WarpShuffle`), ensure all active threads in the warp participate to prevent divergence deadlocks.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 // ❌ Bad: The `lock` keyword (Compile Error)
 [GpuKernel]
@@ -174,7 +174,7 @@ public static void ProcessWithSpinLock(ref int lockValue, ref int sharedTotal, i
 }
 
 // ✅ Good: Data-centric Atomics (No locks needed)
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void ProcessWithAtomics(ref int sharedTotal, int localValue) {
     // Instead of locking a mutex to safely update, use hardware atomics directly on the data.
@@ -197,7 +197,7 @@ When moving away from CPU `lock` paradigms, it is crucial to understand the dist
 Use the barrier to prevent Read-After-Write (RAW) hazards. For example, all threads must finish writing to `SharedMemory` before any thread is allowed to read from it.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 // ✅ Good: Appropriate use of Synchronization Primitives
 [GpuKernel]
@@ -241,7 +241,7 @@ If you have a complex pipeline, it feels natural to keep the orchestration on th
 
 The GPU compute cores are incredibly fast, but the PCIe bus connecting the CPU and GPU is relatively slow and has high latency. If you send small amounts of data back and forth, your application will spend 99% of its time waiting for data transfers and 1% of its time actually computing.
 
-### ✅ Best Practice in G#
+### ✅ Best Practice in Curius
 
 **Kernel Fusion & Batching.**
 
@@ -291,17 +291,17 @@ NVIDIA GPU cores do not have standard I/O pipes, consoles, or text streams attac
 > [!NOTE]
 > **What happens if you call `Console.WriteLine` or unsupported library methods?**
 >
-> If you attempt to invoke `Console.WriteLine`—or **any unmapped third-party library or BCL method**—inside a `[GpuKernel]`, G# will reject the code immediately at **build time (compile time)**. It does *not* wait until runtime to crash on the GPU:
+> If you attempt to invoke `Console.WriteLine`—or **any unmapped third-party library or BCL method**—inside a `[GpuKernel]`, Curius will reject the code immediately at **build time (compile time)**. It does *not* wait until runtime to crash on the GPU:
 >
 > | Diagnostic | Reported when |
 > | :--- | :--- |
-> | [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (A method without a device implementation is called from GPU code) | The method has no device implementation in the target dialect: it is neither a `[GpuDeviceFunction]` nor mapped to a native function. Any unfamiliar method invocation is rejected. |
-> | [GSH0002](../03_bcl_api/diagnostics/GSH0002.md) (String usage not supported in GPU kernels) | String literals or interpolated strings are passed as arguments. |
+> | [CURI0109](../03_bcl_api/diagnostics/CURI0109.md) (A method without a device implementation is called from GPU code) | The method has no device implementation in the target dialect: it is neither a `[GpuDeviceFunction]` nor mapped to a native function. Any unfamiliar method invocation is rejected. |
+> | [CURI0002](../03_bcl_api/diagnostics/CURI0002.md) (String usage not supported in GPU kernels) | String literals or interpolated strings are passed as arguments. |
 > | [RS0030](../03_bcl_api/diagnostics/RS0030.md) (Banned API in GPU kernel) | Roslyn analyzers find a prohibited standard .NET runtime API. |
 >
-> This enforcement adheres to G#'s **Static Determinism** principle: all code must be fully resolved at compile time, guaranteeing that invalid API calls are highlighted with red squiggles in your IDE before code ever touches the GPU.
+> This enforcement adheres to Curius's **Static Determinism** principle: all code must be fully resolved at compile time, guaranteeing that invalid API calls are highlighted with red squiggles in your IDE before code ever touches the GPU.
 
-### ✅ Best Practice in G#
+### ✅ Best Practice in Curius
 
 **Telemetry-Driven Buffer Logging.**
 
@@ -310,8 +310,8 @@ Allocate a dedicated, pre-allocated debug array on the Host CPU and pass it to t
 #### 1. Device Kernel Implementation
 
 ```csharp
-// Execution Context: G# Kernel (Device/GPU)
-using Kassyi.GSharp.Core;
+// Execution Context: Curius Kernel (Device/GPU)
+using Kassyi.Curius.Core;
 
 public static class DebugExampleKernels
 {

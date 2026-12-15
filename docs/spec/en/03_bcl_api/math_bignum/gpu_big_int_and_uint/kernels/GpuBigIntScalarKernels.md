@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntScalarKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntScalarKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "CUDA kernel implementations for large integer operations involving scalar 32-bit operands."
@@ -10,10 +10,10 @@ description: "CUDA kernel implementations for large integer operations involving
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains native G# (CUDA) kernels and device functions used for parallel arithmetic operations between arbitrary-precision integers and scalar 32-bit unsigned values.
+Contains native Curius (CUDA) kernels and device functions used for parallel arithmetic operations between arbitrary-precision integers and scalar 32-bit unsigned values.
 
 ```csharp
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
@@ -134,20 +134,20 @@ public static void ScalarDivByUInt32Kernel(
 ### Internal Kernel Usage
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: G# Kernel (GPU)
-// This is a static kernel container class whose endpoints are launched via the G# execution pipeline.
+// Execution Context: Curius Kernel (GPU)
+// This is a static kernel container class whose endpoints are launched via the Curius execution pipeline.
 Console.WriteLine($"{nameof(GpuBigIntScalarKernels)} provides parallel scalar add, sub, and mul kernels.");
 ```
 
 ## Remarks
 
-This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the G# Roslyn Source Generator and launched via the `GpuWorkspace`.
+This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the Curius Roslyn Source Generator and launched via the `GpuWorkspace`.
 
 ## See also
 

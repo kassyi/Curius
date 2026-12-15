@@ -1,6 +1,6 @@
 ---
-title: "IStackEnumerator<T> Interface (G#)"
-site: "G# Documentation"
+title: "IStackEnumerator<T> Interface (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Defines a generalized, zero-allocation, forward-only stack enumerator interface."

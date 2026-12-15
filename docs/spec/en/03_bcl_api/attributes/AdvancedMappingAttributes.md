@@ -1,6 +1,6 @@
 ---
-title: "Kassyi.GSharp.Core: Advanced Mapping Attributes"
-site: "G# Documentation"
+title: "Kassyi.Curius.Core: Advanced Mapping Attributes"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Advanced attributes used primarily by the standard library to map C# constructs to native CUDA C++ representations."
@@ -10,10 +10,10 @@ description: "Advanced attributes used primarily by the standard library to map 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
-The `Kassyi.GSharp.Core` package includes several advanced internal mapping attributes. These are used primarily by the G# Base Class Library (BCL) and the standard library to map C# constructs to native CUDA C++ representations during transpilation.
+The `Kassyi.Curius.Core` package includes several advanced internal mapping attributes. These are used primarily by the Curius Base Class Library (BCL) and the standard library to map C# constructs to native CUDA C++ representations during transpilation.
 
 ```csharp
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Property | AttributeTargets.Field, Inherited = false)]
@@ -126,14 +126,14 @@ c = a + b;
 // ✅ Nested use when the target takes 'ref'/'out' unmanaged result
 c = c - (a - b);
 
-// ❌ Compound assignment, increment/decrement, or standalone use (GSH0003)
+// ❌ Compound assignment, increment/decrement, or standalone use (CURI0003)
 c += a + b; // Write: t = a + b; c = c + t;
 ++x;
 ```
 
 #### Overload Resolution
 
-When `TargetMethod` is overloaded, G# selects the best overload by the C# overload resolution rules, not by declaration order. The operator's return type stands for the result, and its parameter types stand for the operands.
+When `TargetMethod` is overloaded, Curius selects the best overload by the C# overload resolution rules, not by declaration order. The operator's return type stands for the result, and its parameter types stand for the operands.
 
 The candidates are the static, non-generic `[GpuDeviceFunction]` methods of that name with one parameter per result and operand, optionally preceded by the context. Value parameters accept implicit conversions, user-defined conversions included. `ref`, `out`, `in`, and `ref readonly` parameters require an exact type match, and only the result parameter may be `ref` or `out`.
 
@@ -141,36 +141,36 @@ The winning candidate must have no operand that converts better to another candi
 
 Built-in conversions do not beat user-defined ones. So for an `int` shift, `Shl(uint[], uint[], long)` against `Shl(uint[], uint[], ShiftCount)` is ambiguous.
 
-No applicable overload, an ambiguity (such as identical signatures with and without a context), or an assignment target that does not convert to the result parameter reports [GSH0003](../diagnostics/GSH0003.md).
+No applicable overload, an ambiguity (such as identical signatures with and without a context), or an assignment target that does not convert to the result parameter reports [CURI0003](../diagnostics/CURI0003.md).
 
 #### Expansion and Nesting Rules
 
-An operator macro may appear only on the right-hand side of an assignment statement (inside parentheses or casts are fine), or as an operand of another operator macro there. Standalone expressions (`++x;`), declaration initializers, and call arguments report [GSH0003](../diagnostics/GSH0003.md). So do compound assignments whose operator or right side is a macro (`c += a + b`), increment/decrement macros (`r = ++x`), and lifted nullable operators.
+An operator macro may appear only on the right-hand side of an assignment statement (inside parentheses or casts are fine), or as an operand of another operator macro there. Standalone expressions (`++x;`), declaration initializers, and call arguments report [CURI0003](../diagnostics/CURI0003.md). So do compound assignments whose operator or right side is a macro (`c += a + b`), increment/decrement macros (`r = ++x`), and lifted nullable operators.
 
-A nested macro (`c = c - (a - b)`) needs a temporary. It gets one, in C# evaluation order, when its target takes the result as a `ref` or `out` parameter of an unmanaged type (`Combine(ref Value result, Value left, Value right)`). Earlier operands that the call could mutate are saved to temporaries first. Targets that write into existing storage (`Add(uint[] result, ...)`) have no temporary, so nesting them reports [GSH0003](../diagnostics/GSH0003.md).
+A nested macro (`c = c - (a - b)`) needs a temporary. It gets one, in C# evaluation order, when its target takes the result as a `ref` or `out` parameter of an unmanaged type (`Combine(ref Value result, Value left, Value right)`). Earlier operands that the call could mutate are saved to temporaries first. Targets that write into existing storage (`Add(uint[] result, ...)`) have no temporary, so nesting them reports [CURI0003](../diagnostics/CURI0003.md).
 
-When `&` or `|` is an operator macro, `&&` and `||` short-circuit as in C# §12.14.3. `c = a && b` follows `T.false(a) ? a : T.&(a, b)`, and `c = a || b` follows `T.true(a) ? a : T.|(a, b)`. The left operand evaluates once into a temporary, and G# emits `operator true` / `operator false` as device functions. Nested operator macros in the right operand run only when the test fails.
+When `&` or `|` is an operator macro, `&&` and `||` short-circuit as in C# §12.14.3. `c = a && b` follows `T.false(a) ? a : T.&(a, b)`, and `c = a || b` follows `T.true(a) ? a : T.|(a, b)`. The left operand evaluates once into a temporary, and Curius emits `operator true` / `operator false` as device functions. Nested operator macros in the right operand run only when the test fails.
 
-Unless the target takes the result as `out`, the assignment target must already be assigned before the assignment. `Value c; c = a + b;` and unassigned struct local fields report [GSH0003](../diagnostics/GSH0003.md).
+Unless the target takes the result as `out`, the assignment target must already be assigned before the assignment. `Value c; c = a + b;` and unassigned struct local fields report [CURI0003](../diagnostics/CURI0003.md).
 
 #### Managed CPU Execution and Accessibility
 
 The managed path expands each operator macro into the C# call to the chosen overload, casting value operands to match. A non-suspending `[GpuDeviceFunction]` that expands an operator macro, or calls one that does, gets a hidden managed version that managed kernels invoke. Direct host calls still run your original method and throw `GpuOnlyException`.
 
-Target methods need not be accessible at the call site: the managed path calls inaccessible targets through a generated `[UnsafeAccessor]` stub. The runtime supports this only for inaccessible `class` types, not `struct` types. So if the declaring `struct` itself is inaccessible, G# reports [GSH0003](../diagnostics/GSH0003.md) on the CPU dialect and in libraries exporting device code.
+Target methods need not be accessible at the call site: the managed path calls inaccessible targets through a generated `[UnsafeAccessor]` stub. The runtime supports this only for inaccessible `class` types, not `struct` types. So if the declaring `struct` itself is inaccessible, Curius reports [CURI0003](../diagnostics/CURI0003.md) on the CPU dialect and in libraries exporting device code.
 
 ## Examples
 
 ### Custom GPU Intrinsics
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 // Trigger top-level statements (must appear before type declarations)
 KernelExample.Run();
@@ -178,14 +178,14 @@ KernelExample.Run();
 [CudaIntrinsicPattern("threadIdx.{0}")]
 public struct CustomThreadIndex
 {
-    // The G# transpiler replaces invocations of this property with "threadIdx.x".
+    // The Curius transpiler replaces invocations of this property with "threadIdx.x".
     // In standard C# (for unit tests or CPU fallback), it returns a placeholder value.
     public static int X => 0;
 }
 
 public static class NativeFunctions
 {
-    // The G# transpiler replaces calls to this method with the CUDA C++ function "__popc".
+    // The Curius transpiler replaces calls to this method with the CUDA C++ function "__popc".
     [CudaIntrinsic("__popc")]
     public static int PopCount(uint value) => 0;
 }
@@ -214,7 +214,7 @@ public class KernelExample
 ### BCL API > Gpu Class
 
 - [Gpu Class](../gpu_class/00_index.md)
-- [Gpu.InlinePtx Method (G#)](../gpu_class/InlinePtx.md)
+- [Gpu.InlinePtx Method (Curius)](../gpu_class/InlinePtx.md)
 
 ### Guides
 

@@ -1,6 +1,6 @@
 ---
-title: "SelectWithStateEnumerator<TEnumerator, TSource, TState, TResult> Struct (G#)"
-site: "G# Documentation"
+title: "SelectWithStateEnumerator<TEnumerator, TSource, TState, TResult> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Projects each element with a selector that receives a caller-supplied state, with zero heap allocations."
@@ -92,7 +92,7 @@ _Boolean_<br>
 
 `SelectWithStateEnumerator` evaluates projections lazily with $O(1)$ auxiliary space. Passing the outer value as state lets the selector be a `static` lambda, so no closure is allocated.
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for `Select(state, selector)`; a kernel lambda reads outer values directly.
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for `Select(state, selector)`; a kernel lambda reads outer values directly.
 
 ## Examples
 

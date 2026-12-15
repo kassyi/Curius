@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>The generation options of <c>fuzz-diff run</c>.</summary>
 /// <param name="FuzzSeed">The seed of the first batch; batch <c>n</c> uses <c>FuzzSeed + n</c>.</param>

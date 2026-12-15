@@ -1,4 +1,4 @@
-// Exports the StackLinq sources as an internal copy that builds for netstandard2.0, so that the G# compiler (a Roslyn
+// Exports the StackLinq sources as an internal copy that builds for netstandard2.0, so that the Curius compiler (a Roslyn
 // analyzer) can use StackLinq without shipping another assembly. The net10.0 sources stay the only ones maintained.
 // Usage: Kassyi.ZeroAlloc.Linq.Export <source dir> <output dir>
 using System.Globalization;

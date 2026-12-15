@@ -40,7 +40,7 @@ export const RemoteArtifactChecks: Record<string, (assert: AssertModule) => void
       "\x1b]0;FakeTitle\x1b\\" +
       "\x1b[2A\x1b[2J" +
       "Error Message: テスト失敗\x08\x07\n" +
-      "   at Foo.Bar() in /home/jobrunner/henicos/tests/Foo.cs:line 42\n";
+      "   at Foo.Bar() in /home/jobrunner/curius/tests/Foo.cs:line 42\n";
     const buf = Buffer.from(raw, "utf8");
     let out = "";
     for (let i = 0; i < buf.length; i += 3) {
@@ -49,7 +49,7 @@ export const RemoteArtifactChecks: Record<string, (assert: AssertModule) => void
     out += san.flush();
     assert.ok(out.includes("\x1b[31mFailed\x1b[0m MyTests.Crash"), "preserves SGR colors and test name");
     assert.ok(out.includes("Error Message: テスト失敗\n"), "preserves UTF-8 text and strips BS/BEL");
-    assert.ok(out.includes("at Foo.Bar() in /home/jobrunner/henicos/tests/Foo.cs:line 42"), "preserves stack trace");
+    assert.ok(out.includes("at Foo.Bar() in /home/jobrunner/curius/tests/Foo.cs:line 42"), "preserves stack trace");
     assert.ok(!out.includes("52;c;"), "strips OSC 52 clipboard payload");
     assert.ok(!out.includes("FakeTitle"), "strips OSC 0 window title");
     assert.ok(!out.includes("\x1b[2A"), "strips CSI cursor movement");

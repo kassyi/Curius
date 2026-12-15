@@ -1,6 +1,6 @@
 ---
-title: "GpuUInt512 Struct (G#)"
-site: "G# Documentation"
+title: "GpuUInt512 Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "Represents a fixed-width 512-bit unsigned integer stored in value-type memory on the GPU."
@@ -10,8 +10,8 @@ description: "Represents a fixed-width 512-bit unsigned integer stored in value-
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a fixed-width 512-bit unsigned integer stored in value-type memory on the GPU.
 
@@ -241,13 +241,13 @@ public readonly bool IsZero();
 ### Creating GpuUInt512 Instances
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) or Curius Kernel (GPU)
 
 // 1. Create a 512-bit unsigned integer from a 32-bit scalar value
 GpuUInt512 fromScalar = new GpuUInt512(42u);

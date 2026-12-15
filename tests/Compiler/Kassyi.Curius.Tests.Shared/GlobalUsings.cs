@@ -1,0 +1,25 @@
+global using System;
+global using System.Runtime.CompilerServices;
+global using System.Text.RegularExpressions;
+global using System.Collections.Immutable;
+global using System.Collections.Generic;
+global using System.Collections.Concurrent;
+global using System.Linq;
+global using Xunit;
+global using Xunit.Abstractions;
+global using Kassyi.Curius.Compiler;
+global using Kassyi.Curius.Compiler.Analysis;
+global using Kassyi.Curius.Compiler.Diagnostics;
+global using Kassyi.Curius.Compiler.Diagnostics.Host;
+global using Kassyi.Curius.Compiler.Diagnostics.Kernel;
+global using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
+global using Kassyi.Curius.Compiler.Dialects;
+global using Kassyi.Curius.Compiler.Semantics;
+global using Kassyi.Curius.Compiler.Transpiler;
+global using Kassyi.Curius.Runtime.Aot;
+global using Kassyi.Curius.Tests.Shared.Helpers;
+global using Microsoft.CodeAnalysis;
+global using Microsoft.CodeAnalysis.CSharp;
+global using Microsoft.CodeAnalysis.CSharp.Syntax;
+global using static Kassyi.Curius.Tests.Shared.Helpers.CapabilityChecker;
+

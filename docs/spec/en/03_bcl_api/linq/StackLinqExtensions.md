@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions Class (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides static extension methods for zero-allocation, stack-based LINQ operations over arrays, spans, lists, and struct enumerators."
@@ -83,7 +83,7 @@ public static partial class StackLinqExtensions
 
 ### Host-Only Operations
 
-These operators replace host-side loops that collect, act on each element or search with a "found" result. A G# kernel reports `GSH0003` for them.
+These operators replace host-side loops that collect, act on each element or search with a "found" result. A Curius kernel reports `CURI0003` for them.
 
 | Name | Description |
 | --- | --- |
@@ -99,7 +99,7 @@ The state overloads of `Where`, `Select`, `Count`, `Any`, `All`, `First` and `Fi
 
 ## Remarks
 
-All intermediate operators in `StackLinqExtensions` return a [StackEnumerable&lt;TEnumerator, T&gt;](StackEnumerable.md) value-type wrapper around a specialized `ref struct` enumerator. This design avoids boxing, interface virtual dispatch, and GC heap allocations on the host CPU while allowing the G# Source Generator to lower pipelines directly into register-bound CUDA C++ loops inside `[GpuKernel]` methods.
+All intermediate operators in `StackLinqExtensions` return a [StackEnumerable&lt;TEnumerator, T&gt;](StackEnumerable.md) value-type wrapper around a specialized `ref struct` enumerator. This design avoids boxing, interface virtual dispatch, and GC heap allocations on the host CPU while allowing the Curius Source Generator to lower pipelines directly into register-bound CUDA C++ loops inside `[GpuKernel]` methods.
 
 ## Examples
 

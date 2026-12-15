@@ -1,6 +1,6 @@
 ---
-title: "GpuBigUInt Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigUInt Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "Represents an arbitrary-precision unsigned integer stored in NVIDIA GPU global device memory."
@@ -10,8 +10,8 @@ description: "Represents an arbitrary-precision unsigned integer stored in NVIDI
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents an arbitrary-precision unsigned integer stored in NVIDIA GPU global device memory.
 
@@ -746,12 +746,12 @@ An array of 32-bit unsigned integers representing the limbs in little-endian ord
 Returns a native array proxy struct representing this GPU buffer for P/Invoke AOT context structs.
 
 ```csharp
-public GSharpArrayProxy ToProxy();
+public CuriusArrayProxy ToProxy();
 ```
 
 #### Returns
 
-_GSharpArrayProxy_<br>
+_CuriusArrayProxy_<br>
 A native array proxy struct.
 
 ## ToString()
@@ -790,23 +790,23 @@ A string containing the word count and the handle (word offset, word count, gene
 | `GreaterThan(GpuBigUInt, GpuBigUInt)` | Determines whether the first big integer is greater than the second on the GPU. |
 | `LessThanOrEqual(GpuBigUInt, GpuBigUInt)` | Determines whether the first big integer is less than or equal to the second on the GPU. |
 | `GreaterThanOrEqual(GpuBigUInt, GpuBigUInt)` | Determines whether the first big integer is greater than or equal to the second on the GPU. |
-| `Implicit(GpuBigUInt to GSharpArrayProxy)` | Implicitly converts this `GpuBigUInt` to `GSharpArrayProxy`. |
+| `Implicit(GpuBigUInt to CuriusArrayProxy)` | Implicitly converts this `GpuBigUInt` to `CuriusArrayProxy`. |
 
 ## Examples
 
 ### Lazy Expression Evaluation (CPU)
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
 using var a = GpuBigUInt.FromBigInteger(workspace, new BigInteger(150), minWords: 4);
 using var b = GpuBigUInt.FromBigInteger(workspace, new BigInteger(50), minWords: 4);
@@ -822,18 +822,18 @@ Console.WriteLine($"Result={result.ToBigInteger(false)}");
 ### Immediate Evaluation (GPU)
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core, Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Core, Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 Example.ComputeMath();
 
 public class Example
 {
-    // Execution Context: G# Kernel (GPU)
+    // Execution Context: Curius Kernel (GPU)
     [GpuKernel]
     public static void ComputeMath()
     {

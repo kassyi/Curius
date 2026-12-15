@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace Kassyi.GSharp.Cryptography;
+namespace Kassyi.Curius.Cryptography;
 
 /// <summary>
 /// Field arithmetic modulo <c>p = 2^255 - 19</c> and point decoding for Ed25519 (RFC 8032 Section 5.1).

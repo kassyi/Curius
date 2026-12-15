@@ -1,6 +1,6 @@
 ---
-title: "ChudnovskyAlgorithm Class (G#)"
-site: "G# Documentation"
+title: "ChudnovskyAlgorithm Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "GPU-accelerated and CPU-fallback Chudnovsky binary splitting algorithm for high-precision Pi computation."
@@ -10,10 +10,10 @@ description: "GPU-accelerated and CPU-fallback Chudnovsky binary splitting algor
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-GPU-accelerated Chudnovsky binary splitting algorithm for ultra-fast high-precision $\pi$ (Pi) computation, utilizing G# `GpuBigUInt`, NTT multiplication kernels, Newton-Raphson division, and divide-and-conquer radix conversion, alongside CPU binary-splitting fallback methods.
+GPU-accelerated Chudnovsky binary splitting algorithm for ultra-fast high-precision $\pi$ (Pi) computation, utilizing Curius `GpuBigUInt`, NTT multiplication kernels, Newton-Raphson division, and divide-and-conquer radix conversion, alongside CPU binary-splitting fallback methods.
 
 ```csharp
 public partial class ChudnovskyAlgorithm
@@ -131,12 +131,12 @@ The legacy static wrapper `GpuChudnovskyAlgorithm` is marked `[Obsolete("Use Chu
 ### Computing Pi via CPU and Hybrid GPU Binary Splitting
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.IO;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 // Execution Context: Host (CPU)
 ChudnovskyAlgorithm.ChudnovskyPqt subtree = ChudnovskyAlgorithm.ComputeSubtree(0, 2);

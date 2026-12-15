@@ -1,6 +1,6 @@
 ---
-title: "SelectEnumerator<TEnumerator, TSource, TResult> Struct (G#)"
-site: "G# Documentation"
+title: "SelectEnumerator<TEnumerator, TSource, TResult> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Projects each element of a sequence into a new form with zero heap allocations."

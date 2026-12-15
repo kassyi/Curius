@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes a solution filter (.slnf) of Henicos.slnx without the given projects.
+// Writes a solution filter (.slnf) of Curius.slnx without the given projects.
 // Usage: node scripts/human/ci-solution-filter.js [--exclude <project>]... [--out <file.slnf>]
 //   Hybrid CI (.github/workflows/gpu-tests.yml) builds and tests Tests.Cpu and Tests.Cuda in jobs of their own; one more
 //   job builds and tests this filter of everything else, so a project added to the solution is built and tested there
@@ -10,12 +10,12 @@ const fs = require('fs');
 const path = require('path');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
-const solutionPath = path.join(repoRoot, 'Henicos.slnx');
+const solutionPath = path.join(repoRoot, 'Curius.slnx');
 
 const helpText = [
     'Usage: node scripts/human/ci-solution-filter.js [--exclude <project>]... [--out <file.slnf>]',
     '',
-    '  --exclude   A project path as Henicos.slnx spells it (repeatable). It must be a project of the solution.',
+    '  --exclude   A project path as Curius.slnx spells it (repeatable). It must be a project of the solution.',
     '  --out       Write a solution filter of the remaining projects to this file (relative to the repository root).',
     '              Without it, the remaining projects are printed one per line.',
     '  --help      Show this help.',
@@ -69,7 +69,7 @@ function main() {
     const excluded = new Set(options.exclude.map(normalize));
     for (const project of excluded) {
         if (!projects.includes(project)) {
-            fail(`--exclude ${project} is not a project of Henicos.slnx; its projects:\n  ${projects.join('\n  ')}`);
+            fail(`--exclude ${project} is not a project of Curius.slnx; its projects:\n  ${projects.join('\n  ')}`);
         }
     }
 

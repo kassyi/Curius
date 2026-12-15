@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.Where Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.Where Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-09T00:00:00.000Z"
 language: "en"
 description: "Filters a sequence of values based on a predicate."
@@ -134,7 +134,7 @@ Thrown when `predicate` is `null`.
 ```csharp
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) or Curius Kernel (GPU)
 
 int[] numbers = [1, 2, 3, 4, 5, 6];
 
@@ -151,7 +151,7 @@ var filtered = numbers
 
 ## Remarks
 
-This extension method guarantees zero heap allocations by returning a `ref struct` enumerator that is fully inlineable by the G# Transpiler.
+This extension method guarantees zero heap allocations by returning a `ref struct` enumerator that is fully inlineable by the Curius Transpiler.
 
 ## See also
 

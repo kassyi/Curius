@@ -1,6 +1,6 @@
 ---
-title: "FloatExpressions and GpuBigFloatExpressionVisitor (G#)"
-site: "G# Documentation"
+title: "FloatExpressions and GpuBigFloatExpressionVisitor (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Zero-allocation generic binary expressions and stack-scoped visitor for arbitrary-precision floating-point arithmetic."
@@ -10,8 +10,8 @@ description: "Zero-allocation generic binary expressions and stack-scoped visito
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides zero-allocation generic binary expression nodes (`BinaryExpr<T, TOp>`), static abstract operator tags (`IFloatOperator<T>`, `AddOp`, `SubOp`, `MulOp`, `DivOp`), and the stack-scoped visitor (`GpuBigFloatExpressionVisitor`) that evaluates arbitrary-precision floating-point AST expressions (`GpuBigFloat`, `GpuBigUFloat`) across GPU and CPU backends.
 
@@ -140,16 +140,16 @@ public ref struct GpuBigFloatExpressionVisitor(
 ### Evaluating a Deferred GpuBigFloat Binary Expression
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
 using var sigA = GpuBigUInt.FromBigInteger(workspace, 150, minWords: 4);
 using var sigB = GpuBigUInt.FromBigInteger(workspace, 50, minWords: 4);
