@@ -2,7 +2,7 @@ using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.SharedMemoryTypeKeyScope;
 
-public struct InScopeCell<T> where T : unmanaged
+public partial struct InScopeCell<T> where T : unmanaged
 {
     public int Lane;
 

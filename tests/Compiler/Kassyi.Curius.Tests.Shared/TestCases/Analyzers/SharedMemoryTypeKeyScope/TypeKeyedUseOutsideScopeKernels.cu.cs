@@ -3,7 +3,7 @@ using Kassyi.Curius.Core;
 namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.SharedMemoryTypeKeyScope;
 
 // Each property is one buffer per closed struct type on the GPU and the native CPU path (#543)
-public struct OutsideScopeCell<T> where T : unmanaged
+public partial struct OutsideScopeCell<T> where T : unmanaged
 {
     public int Lane;
 
@@ -60,8 +60,8 @@ public static partial class TypeKeyedUseOutsideScopeKernels
     [SkipSnapshotConsistency("Sad Path")]
     public static void MixedDeconstructionKernel(int[] output)
     {
-        var first = new OutsideScopeCell<byte> { Lane = ThreadIndex.X };
-        var second = new OutsideScopeCell<short> { Lane = ThreadIndex.X };
+        OutsideScopeCell<byte> first = default; first.Lane = ThreadIndex.X;
+        OutsideScopeCell<short> second = default; second.Lane = ThreadIndex.X;
         // CURI0128: one scope serves one closed type, so the deconstruction runs without one
         (first.Value, second.Value) = (1, 2);
         output[ThreadIndex.X] = first.Value + second.Value;
