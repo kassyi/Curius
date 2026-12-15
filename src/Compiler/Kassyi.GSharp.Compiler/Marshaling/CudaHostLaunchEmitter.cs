@@ -133,6 +133,7 @@ internal static class CudaHostLaunchEmitter
                     if (!isDevicePtr && hasSlots)
                     {
                         WrapperEmitter.WriteOutParametersCleared(writer, kernel.Host, aliases);
+                        ArrayReferenceWriteBack.WriteArgumentsBefore(writer, kernel.Host);
                     }
 
                     WriteCudaKernelCompilationCall(writer, kernel);
