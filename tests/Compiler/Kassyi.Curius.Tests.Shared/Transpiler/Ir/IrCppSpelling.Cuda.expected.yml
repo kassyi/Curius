@@ -1312,6 +1312,11 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 9}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.FieldRefLocalFunctionKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedMemoryRefFormsKernels.FieldRefLocalKernel":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 4}

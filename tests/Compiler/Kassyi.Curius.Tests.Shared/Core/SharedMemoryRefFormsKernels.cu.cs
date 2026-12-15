@@ -343,6 +343,22 @@ public static partial class SharedMemoryRefFormsKernels
         holder.Memory[tid] = tid + 1;
         output[tid] = a[tid];
     }
+
+    [GpuKernel]
+    public static void FieldRefLocalFunctionKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var a = new SharedMemory<int>(8);
+        var holder = new SharedMemoryRefHolder();
+        holder.Memory = new SharedMemory<int>(8);
+        MemoryOfLocal(ref holder) = a;
+        ReadOnlyMemoryOfLocal(in holder)[tid] = tid + 1;
+        output[tid] = a[tid];
+
+        static ref SharedMemory<int> MemoryOfLocal(ref SharedMemoryRefHolder h) => ref h.Memory;
+
+        static ref readonly SharedMemory<int> ReadOnlyMemoryOfLocal(in SharedMemoryRefHolder h) => ref h.Memory;
+    }
 }
 
 /// <summary>A ref struct that holds a <c>SharedMemory&lt;T&gt;</c> in a field, for the ref forms of a field.</summary>

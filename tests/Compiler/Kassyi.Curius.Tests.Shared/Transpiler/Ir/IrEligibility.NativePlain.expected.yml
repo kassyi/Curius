@@ -398,6 +398,7 @@
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.DynamicLocalRefKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.FieldRefArgumentKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.FieldRefLocalFunctionKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.FieldRefLocalKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.FieldRefParenthesizedArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.FieldRefParenthesizedLocalKernel", kind: "Kernel", count: 1}

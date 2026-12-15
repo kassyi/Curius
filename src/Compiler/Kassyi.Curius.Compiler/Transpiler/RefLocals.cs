@@ -209,6 +209,19 @@ internal static class RefLocals
     public static void AppendReturnType(IMethodSymbol? method, ref TranspileContext context)
     {
         var isReadOnly = method is { RefKind: RefKind.RefReadOnly };
+
+        // A reference to a SharedMemory<T> is a reference to the pointer to its memory, as a device method returns
+        // it: T*& , or T* const& when readonly, which is readonly on the handle and not on the elements (#2406)
+        if (method is { RefKind: RefKind.Ref or RefKind.RefReadOnly, ReturnType: INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory } &&
+            sharedMemory.IsSharedMemoryType())
+        {
+            context.Emitter.Dialect.AppendType(ref context, sharedMemory.TypeArguments[0]);
+            context.Emitter.Writer.Append('*');
+            context.Emitter.Writer.AppendIf(isReadOnly, " const");
+            context.Emitter.Writer.Append('&');
+            return;
+        }
+
         CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly, method?.ReturnType);
         context.Emitter.Dialect.AppendType(ref context, method?.ReturnType);
         CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly, method?.ReturnType);
