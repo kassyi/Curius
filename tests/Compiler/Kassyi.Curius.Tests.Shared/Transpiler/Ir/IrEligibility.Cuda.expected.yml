@@ -255,15 +255,33 @@
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.AssignThenStoreThroughIn", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.Flip", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.Flip", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.MemoryOf", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.MemoryOf", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.MemoryOfReadOnly", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.MemoryOfReadOnly", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.PickReadOnly", reason: "None", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.PickRef", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.PickRef", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.PickRefAt", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.PickRefAt", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughHandle", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughHandle", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughHandle", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughIn", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughInHolder", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughInHolder", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughInHolder", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughInHolder", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughInHolderCopy", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughInHolderCopy", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughInHolderCopy", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "Cuda:IrPropertyReference/Other", count: 1}

@@ -1327,6 +1327,16 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 9}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.FieldRefPropertyKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.FieldRefReadOnlyReturnElementWriteKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedMemoryRefFormsKernels.FieldRefReturnKernel":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 3}
@@ -1366,12 +1376,24 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.InHolderFieldCopyKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.InHolderFieldElementWriteKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedMemoryRefFormsKernels.InWithoutKeywordKernel":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 1}
   "SharedMemoryRefFormsKernels.MemoryOf":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.MemoryOfReadOnly":
     "IrVariableReference/RefParameter": {matched: 1}
   "SharedMemoryRefFormsKernels.PickReadOnly":
     "IrVariableReference/RefParameter": {matched: 1}
@@ -1410,7 +1432,15 @@
   "SharedMemoryRefFormsKernels.StoreAndLoadThroughIn":
     "IrVariableReference/Parameter": {matched: 3}
     "IrVariableReference/RefParameter": {matched: 2}
+  "SharedMemoryRefFormsKernels.StoreThroughHandle":
+    "IrVariableReference/Parameter": {matched: 3}
   "SharedMemoryRefFormsKernels.StoreThroughIn":
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.StoreThroughInHolder":
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.StoreThroughInHolderCopy":
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
   "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly":
