@@ -800,6 +800,71 @@ public class CrossAssemblyDiagnosticsTests
         Assert.Empty(diagnostics.Where(static d => d.Id is "CURI0088" or "CURI0089" or "CURI0090"));
     }
 
+    // An operator macro conversion of a ref struct of another assembly is the first-field member that the consumer writes
+    // itself: the library records no function for it, with or without records, so its use needs none (line 11: data;
+    // line 12: w)
+    [Theory]
+    [InlineData("Cpu", true)]
+    [InlineData("Cuda", true)]
+    [InlineData("Cpu", false)]
+    [InlineData("Cuda", false)]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task OperatorMacroConversionOfLibrary_RefStructConversion_ReportsNoCuri0088(string dialect,
+        bool exports)
+    {
+        const string LibrarySource = """
+            using Kassyi.Curius.Core;
+
+            namespace XasmLib
+            {
+                public ref struct Wrapped
+                {
+                    public int[] Data;
+
+                    [GpuOperatorMacro(typeof(WrappedKernels), nameof(WrappedKernels.Wrap))]
+                    public static implicit operator Wrapped(int[] data) => throw new GpuOnlyException();
+
+                    [GpuOperatorMacro(typeof(WrappedKernels), nameof(WrappedKernels.Unwrap))]
+                    public static implicit operator int[](Wrapped wrapped) => throw new GpuOnlyException();
+                }
+
+                public static class WrappedKernels
+                {
+                    [GpuDeviceFunction]
+                    public static void Wrap(ref Wrapped result, int[] data) => result.Data = data;
+
+                    [GpuDeviceFunction]
+                    public static int[] Unwrap(Wrapped wrapped) => wrapped.Data;
+                }
+            }
+            """;
+
+        const string ConsumerSource = """
+            using Kassyi.Curius.Core;
+            using XasmLib;
+
+            namespace CrossAssemblyConsumer
+            {
+                public static partial class ConsumerKernels
+                {
+                    [GpuKernel]
+                    public static void WrapKernel(int[] data)
+                    {
+                        Wrapped w = data;
+                        int[] back = w;
+                        back[0] = 1;
+                    }
+                }
+            }
+            """;
+
+        var library = DeviceLibraryBuilder.Build("XasmLib", exports ? null : s_noExport, LibrarySource);
+
+        var diagnostics = await RunAsync(dialect, ConsumerSource, library);
+
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
     // Partial [GpuDeviceFunction] export divergence matches between PartialDefinitionPart and
     // PartialImplementationPart, and consumer assemblies diagnose variant arguments while accepting uniform ones
     [Fact]

@@ -80,7 +80,9 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         }
     }
 
-    // A user-defined conversion operator (implicit or explicit) of an imported struct comes with the struct's record
+    // A user-defined conversion operator (implicit or explicit) of an imported struct comes with the struct's record. An
+    // operator macro conversion has none: the consumer writes its first-field member itself, as ImportedStructMembers and
+    // the exporter leave it out
     public void Analyze(MethodDeclarationSyntax node, ref ValidationContext context)
     {
         if (context.SemanticModel.GetOperation(node) is not { } rootOperation)
@@ -93,6 +95,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             if (operation is IConversionOperation { Conversion.IsUserDefined: true } conversion &&
                 (conversion.Conversion.MethodSymbol ?? conversion.OperatorMethod) is
                     { MethodKind: MethodKind.Conversion, ContainingType: { } type } method &&
+                !method.HasAttribute(KnownAttributes.GpuOperatorMacro) &&
                 IsImportedStruct(type, context.SemanticModel.Compilation))
             {
                 Check(method, method, conversion.Syntax.GetLocation(), ref context);
