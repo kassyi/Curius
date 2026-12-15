@@ -196,6 +196,12 @@ internal static class RefSyntaxHelper
             // [WHY] A reference temporary declared by lowering has no symbol either; its name is the pointed-to
             // location, so passing it by reference takes the address of that location, not of a copy.
             IdentifierNameSyntax identifier when RefLocals.IsCompilerMade(identifier) => CppLocation.Storage,
+            // [WHY] The Value of the copy that a null-conditional access on a Nullable<S> makes has no symbol either; it is
+            // a field of a C++ local, so a call may take its address and change it, as C# changes the copy.
+            IdentifierNameSyntax identifier when model.GetSymbol(identifier) is null &&
+                                                 identifier.Identifier.ValueText ==
+                                                 GSharpInternalNames.Lowering.ConditionalReceiverValue =>
+                CppLocation.Storage,
             IdentifierNameSyntax identifier => ClassifySymbol(model.GetSymbol(identifier) ?? model.GetDeclaredSymbol<ISymbol>(identifier)),
             MemberAccessExpressionSyntax access => ClassifyMemberAccess(access, model),
             ElementAccessExpressionSyntax element => ClassifyElementAccess(element, model),
