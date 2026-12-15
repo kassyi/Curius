@@ -193,6 +193,8 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(513367975u, "MarshalingOve
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1724974383u, "MarshalingOverlapDifferentialKernels.cs", 95, 13, "ThreeChainedSlicesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1179530687u, "MarshalingOverlapDifferentialKernels.cs", 97, 13, "ThreeChainedSlicesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1674980007u, "MarshalingOverlapDifferentialKernels.cs", 108, 13, "MemoryAndSegmentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(184746516u, "MarshalingOverlapDifferentialKernels.cs", 108, 27, "MemoryAndSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(694822922u, "MarshalingOverlapDifferentialKernels.cs", 109, 13, "MemoryAndSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(729606853u, "MarshalingOverlapDifferentialKernels.cs", 110, 13, "MemoryAndSegmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1364046863u, "MarshalingOverlapDifferentialKernels.cs", 120, 13, "IntAndLongViewsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1202574375u, "MarshalingOverlapDifferentialKernels.cs", 122, 13, "IntAndLongViewsKernel", "Curius: a null array is read"),
@@ -221,6 +223,8 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(930649153u, "MarshalingOve
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(670151417u, "MarshalingOverlapDifferentialKernels.cs", 224, 27, "InArrayAndLongMemoryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1875446762u, "MarshalingOverlapDifferentialKernels.cs", 236, 13, "InArrayAndUintSegmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1077553u, "MarshalingOverlapDifferentialKernels.cs", 237, 13, "InArrayAndUintSegmentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1820986068u, "MarshalingOverlapDifferentialKernels.cs", 237, 27, "InArrayAndUintSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2071907606u, "MarshalingOverlapDifferentialKernels.cs", 238, 13, "InArrayAndUintSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1408610417u, "MarshalingOverlapDifferentialKernels.cs", 239, 13, "InArrayAndUintSegmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(943912449u, "MarshalingOverlapDifferentialKernels.cs", 239, 27, "InArrayAndUintSegmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(155686819u, "MarshalingOverlapDifferentialKernels.cs", 256, 13, "TwoArraysSliceAndStructKernel", "Curius: a null array is read"),
@@ -2598,8 +2602,8 @@ __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
 __curius_id_0_memory[1]=__curius_add_i32(__curius_id_0_memory[1],10);
-__curius_array_at(__curius_id_2_observed, 0, 1674980007u)=__curius_id_1_segment[0];
-__curius_id_1_segment[1]=__curius_add_i32(__curius_id_1_segment[1],100);
+__curius_array_at(__curius_id_2_observed, 0, 1674980007u)=__curius_segment_at(__curius_id_1_segment, 0, 184746516u);
+__curius_segment_at(__curius_id_1_segment, 1, 694822922u)=__curius_add_i32(__curius_segment_at(__curius_id_1_segment, 1, 694822922u),100);
 __curius_array_at(__curius_id_2_observed, 1, 729606853u)=__curius_id_0_memory[2];
 }
 }
@@ -5127,8 +5131,8 @@ __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
 __curius_array_at(__curius_id_0_ints, 2, 1875446762u)=__curius_add_i32(__curius_array_at(__curius_id_0_ints, 2, 1875446762u),8);
-__curius_array_at(__curius_id_2_observed, 0, 1077553u)=__curius_id_1_uints[1];
-__curius_id_1_uints[2]+=5u;
+__curius_array_at(__curius_id_2_observed, 0, 1077553u)=__curius_segment_at(__curius_id_1_uints, 1, 1820986068u);
+__curius_segment_at(__curius_id_1_uints, 2, 2071907606u)+=5u;
 __curius_array_at(__curius_id_2_observed, 1, 1408610417u)=__curius_array_at(__curius_id_0_ints, 3, 943912449u);
 }
 }

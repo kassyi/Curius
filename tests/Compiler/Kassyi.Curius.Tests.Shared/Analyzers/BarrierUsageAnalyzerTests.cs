@@ -432,6 +432,149 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             actual);
     }
 
+    // The state machine frame holds values only, so a variable that a call, a property or an indexer selects by
+    // reference cannot be kept while the value assigned to it splits: the CPU lowering would run the split first and
+    // select the variable after it, where C# selects it first. Reported at the target, in the CUDA dialect for a call
+    // that suspends, on the CPU dialects also for a warp shuffle
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RefReturnTargetSplit_SuspendingValue_ReportsCURI0062AtTarget()
+    {
+        var actual = await RunReportedAsync("Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs");
+
+        Assert.Equal(
+            [
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 80, 9, 80, 32),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 89, 9, 89, 37),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 98, 9, 98, 35),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 110, 9, 110, 23),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 111, 9, 111, 18),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 120, 9, 120, 37),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 190, 9, 190, 44),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 200, 9, 200, 54),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 209, 9, 209, 54),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 218, 9, 218, 40),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 227, 48, 227, 80),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 236, 50, 236, 67),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 245, 9, 245, 60),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 263, 9, 263, 78),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 272, 9, 272, 62),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 281, 9, 281, 60),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 290, 9, 290, 48),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 299, 9, 299, 48),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 308, 9, 308, 52),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 318, 9, 318, 43),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 327, 9, 327, 48),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 356, 9, 356, 37),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 375, 9, 375, 48)
+            ],
+            actual);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RefReturnTargetSplit_WarpShuffleValue_ReportsCURI0062OnlyOnCpuDialect()
+    {
+        var cpu = await RunReportedAsync("Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", "Cpu");
+
+        Assert.Contains((CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 129, 9, 129, 35), cpu);
+        Assert.Equal(24, cpu.Count);
+
+        var diagnostics = await GeneratorTestRunner
+            .TestAnalyzer("Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", s_analyzer)
+            .WithDialect("Cpu")
+            .GetDiagnosticsAsync();
+        Assert.All(
+            diagnostics.Where(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id &&
+                                          d.Location.GetLineSpan().StartLinePosition.Line == 128),
+            static d => Assert.Contains(" cannot be called in a value assigned to a variable that a call or a property " +
+                                        "selects by reference",
+                d.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal));
+    }
+
+    // The variable that the user keeps in a ref local is CURI0039's, which is reported once; the check of the target
+    // does not add CURI0062 for it
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RefReturnTargetSplit_UserRefLocal_ReportsCURI0039Only()
+    {
+        var diagnostics = await GeneratorTestRunner
+            .TestAnalyzer("Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", s_analyzer)
+            .WithDialect("Cpu")
+            .GetDiagnosticsAsync();
+
+        Assert.DoesNotContain(diagnostics, static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id);
+        Assert.Contains(diagnostics, static d => d.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id);
+    }
+
+    // A ref struct value that an earlier operand of the expression evaluates cannot be held by the frame while a later
+    // operand splits; a local span is CURI0039's, a split before the span is made and a span read into a value before
+    // the split are allowed
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RefStructValueSplit_SuspendingOperandAfterSpan_ReportsCURI0062AtSpan()
+    {
+        var actual = await RunReportedAsync("Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs");
+
+        Assert.Equal(
+            [
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 41, 17, 41, 31),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 50, 42, 50, 56),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 74, 42, 74, 56),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 85, 48, 85, 62),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 102, 70, 102, 82),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 111, 33, 111, 46)
+            ],
+            actual);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RefStructValueSplit_WarpShuffleAfterSpan_ReportsCURI0062OnlyOnCpuDialect()
+    {
+        var cpu = await RunReportedAsync("Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", "Cpu");
+
+        Assert.Equal(
+            [
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 32, 17, 32, 43),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 41, 17, 41, 31),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 50, 42, 50, 56),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 74, 42, 74, 56),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 85, 48, 85, 62),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 102, 70, 102, 82),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 111, 33, 111, 46)
+            ],
+            cpu);
+
+        var diagnostics = await GeneratorTestRunner
+            .TestAnalyzer("Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", s_analyzer)
+            .WithDialect("Cpu")
+            .GetDiagnosticsAsync();
+        Assert.All(
+            diagnostics.Where(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id &&
+                                          d.Location.GetLineSpan().StartLinePosition.Line == 31),
+            static d => Assert.Contains(" cannot be called after an earlier operand of the same expression evaluated " +
+                                        "a ref struct value",
+                d.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal));
+    }
+
+    // A span variable that CURI0039 reports and the span value that Slice returns on the same statement are two
+    // different values; the value is reported once and the variable is not reported as CURI0062 as well
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task RefStructValueSplit_SpanVariableChain_ReportsEachValueOnce()
+    {
+        var diagnostics = await GeneratorTestRunner
+            .TestAnalyzer("Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", s_analyzer)
+            .WithDialect("Cpu")
+            .GetDiagnosticsAsync();
+
+        var onChain = diagnostics.Where(static d => d.Location.GetLineSpan().StartLinePosition.Line == 110)
+            .Select(static d => d.Id)
+            .ToArray();
+        Assert.Equal([CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id], onChain);
+    }
+
     // A field of a value passed to an in parameter without the keyword is a copy, and ref this.F names a field of the
     // struct itself; neither is a by-reference argument that CURI0062 reports (#850 review)
     [Fact]
@@ -1290,6 +1433,15 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             .Ranges(id)
             .OrderBy(static r => r.StartLine)
             .ToList();
+
+    private static async Task<IReadOnlyList<(string Id, int StartLine, int StartCol, int EndLine, int EndCol)>>
+        RunReportedAsync(string relativeTestCasePath, string dialect = "Cuda")
+    {
+        var all = await RunAsync(relativeTestCasePath, dialect);
+        return all
+            .Where(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id)
+            .ToList();
+    }
 
     private static async Task<IReadOnlyList<(string Id, int StartLine, int StartCol, int EndLine, int EndCol)>> RunAsync(
         string relativeTestCasePath, string dialect = "Cuda")
