@@ -411,6 +411,7 @@ public static unsafe class GpuKernelLoader
     {
         CudaStreamCompletionSource.AbandonContext(context);
         CudaModuleCache.ForgetContext(context);
+        RecursiveLaunchNote.ForgetContext(context);
         CudaException.ThrowIfError(CudaDriverApi.cuCtxDestroy_v2(context));
     }
 

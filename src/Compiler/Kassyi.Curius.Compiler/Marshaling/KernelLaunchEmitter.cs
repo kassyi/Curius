@@ -120,17 +120,20 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"{KernelParams}[{kernelParamCount - 1}] = &{LaunchEpoch};");
         writer.AppendLine();
 
+        WriteLaunchKernelCall(writer, kernel.Host.IsCooperative);
+
         // [WHY] A thread that recurses past its stack faults with an illegal address and no record; the note lets the
-        // exception name the kernel
+        // exception name the kernel. It is written after the driver accepted the launch, so that a rejected launch
+        // keeps the note of the last one that ran
         if (kernel.Host.ReachedRecursion != null)
         {
             var note = KernelHostNames.GetRecursionNoteFieldName(kernel.MemberKey);
             writer.AppendLine(
                 $"{RecursiveLaunchNoteType}.Launched(" +
                 $"{KernelHostNames.GetFunctionExpression(kernel.Host.ClassQualifiedName, note)});");
+            writer.AppendLine();
         }
 
-        WriteLaunchKernelCall(writer, kernel.Host.IsCooperative);
         AliasGroupEmitter.WriteCudaCopyBack(writer, plan);
 
         for (var i = 0; i < kernel.Host.Parameters.Length; i++)

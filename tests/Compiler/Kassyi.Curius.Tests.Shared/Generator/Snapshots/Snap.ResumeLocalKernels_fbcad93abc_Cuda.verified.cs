@@ -2985,7 +2985,6 @@ __curius_proxy_0[0] = __curius_d_0;
 }
 __curius_kernel_params[0] = __curius_proxy_0;
 __curius_kernel_params[1] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveLocalFuncCapturedIntKernel);
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -2995,6 +2994,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveLocalFuncCapturedIntKernel);
 // Copy back array: result
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -3038,7 +3038,6 @@ __curius_proxy_0[0] = result.Data;
 ((int*)(__curius_proxy_0 + 1))[1] = 0;
 __curius_kernel_params[0] = __curius_proxy_0;
 __curius_kernel_params[1] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveLocalFuncCapturedIntKernel);
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -3048,6 +3047,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveLocalFuncCapturedIntKernel);
 }
 finally
 {
@@ -3151,7 +3151,6 @@ __curius_proxy_0[0] = __curius_d_0;
 }
 __curius_kernel_params[0] = __curius_proxy_0;
 __curius_kernel_params[1] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_MutuallyRecursiveLocalFuncCapturedIntKernel);
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -3161,6 +3160,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_MutuallyRecursiveLocalFuncCapturedIntKernel);
 // Copy back array: result
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -3204,7 +3204,6 @@ __curius_proxy_0[0] = result.Data;
 ((int*)(__curius_proxy_0 + 1))[1] = 0;
 __curius_kernel_params[0] = __curius_proxy_0;
 __curius_kernel_params[1] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_MutuallyRecursiveLocalFuncCapturedIntKernel);
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -3214,6 +3213,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_MutuallyRecursiveLocalFuncCapturedIntKernel);
 }
 finally
 {
@@ -3317,7 +3317,6 @@ __curius_proxy_0[0] = __curius_d_0;
 }
 __curius_kernel_params[0] = __curius_proxy_0;
 __curius_kernel_params[1] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel);
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -3327,6 +3326,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel);
 // Copy back array: result
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -3370,7 +3370,6 @@ __curius_proxy_0[0] = result.Data;
 ((int*)(__curius_proxy_0 + 1))[1] = 0;
 __curius_kernel_params[0] = __curius_proxy_0;
 __curius_kernel_params[1] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel);
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -3380,6 +3379,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel);
 }
 finally
 {
