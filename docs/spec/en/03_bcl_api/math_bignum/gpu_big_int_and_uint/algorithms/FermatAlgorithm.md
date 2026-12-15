@@ -1,6 +1,6 @@
 ---
-title: "FermatAlgorithm Class (G#)"
-site: "G# Documentation"
+title: "FermatAlgorithm Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Fermat probable-prime test of N = 2^(2E+1) - 2^E + 11 on the GPU, with the Gerbicz-Li error check and checkpoints."
@@ -10,10 +10,10 @@ description: "Fermat probable-prime test of N = 2^(2E+1) - 2^E + 11 on the GPU, 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Runs the Fermat probable-prime (PRP) test of `N(E) = 2^(2E+1) - 2^E + 11 = 2X^2 - X + 11` (`X = 2^E`), the number G# was started for (`E = 71428571`, about 43 million digits).
+Runs the Fermat probable-prime (PRP) test of `N(E) = 2^(2E+1) - 2^E + 11 = 2X^2 - X + 11` (`X = 2^E`), the number Curius was started for (`E = 71428571`, about 43 million digits).
 
 ```csharp
 public sealed class FermatAlgorithm : IDisposable
@@ -175,11 +175,11 @@ An immutable point of the chain that passed a check: `E`, `Base`, `BlockSize`, `
 ### Testing N(E) for Probable Primality
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 // Execution Context: Host (CPU); E = 61 and E = 33 run on the GPU, or on the host in CPU fallback mode.
 foreach (var e in new[] { 31, 61, 33 })

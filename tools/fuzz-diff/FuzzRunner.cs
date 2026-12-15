@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>The kernels-per-hour rates of a run.</summary>
 /// <param name="Overall">Kernels per hour over the whole elapsed time.</param>
@@ -69,10 +69,10 @@ internal sealed class FuzzRunner(RunCommandOptions options)
     // The projects the batch projects reference with --no-dependencies, so they are built first.
     private static readonly string[] s_prerequisiteProjects =
     [
-        "src/Core/Kassyi.GSharp.Core/Kassyi.GSharp.Core.csproj",
-        "src/Runtime/Kassyi.GSharp.Runtime/Kassyi.GSharp.Runtime.csproj",
-        "src/Compiler/Kassyi.GSharp.Compiler/Kassyi.GSharp.Compiler.csproj",
-        "src/Compiler/Kassyi.GSharp.Compiler.Tasks/Kassyi.GSharp.Compiler.Tasks.csproj",
+        "src/Core/Kassyi.Curius.Core/Kassyi.Curius.Core.csproj",
+        "src/Runtime/Kassyi.Curius.Runtime/Kassyi.Curius.Runtime.csproj",
+        "src/Compiler/Kassyi.Curius.Compiler/Kassyi.Curius.Compiler.csproj",
+        "src/Compiler/Kassyi.Curius.Compiler.Tasks/Kassyi.Curius.Compiler.Tasks.csproj",
     ];
 
     private readonly FuzzRunTotals _totals = new();

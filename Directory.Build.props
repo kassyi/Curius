@@ -1,21 +1,21 @@
 <Project>
   <PropertyGroup>
-    <GSharpHostOs Condition="$([MSBuild]::IsOSPlatform('Windows'))">win</GSharpHostOs>
-    <GSharpHostOs Condition="'$(GSharpHostOs)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux</GSharpHostOs>
-    <GSharpHostOs Condition="'$(GSharpHostOs)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx</GSharpHostOs>
-    <GSharpHostOs Condition="'$(GSharpHostOs)' == ''">unix</GSharpHostOs>
+    <CuriusHostOs Condition="$([MSBuild]::IsOSPlatform('Windows'))">win</CuriusHostOs>
+    <CuriusHostOs Condition="'$(CuriusHostOs)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux</CuriusHostOs>
+    <CuriusHostOs Condition="'$(CuriusHostOs)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx</CuriusHostOs>
+    <CuriusHostOs Condition="'$(CuriusHostOs)' == ''">unix</CuriusHostOs>
 
     <!-- Windows と Linux 等でビルド出力先・中間ディレクトリを完全に分離 -->
-    <!-- GSharpOutputVariant (e.g. "sanitized" from scripts/human/test-sanitized.js) gives a build its own
+    <!-- CuriusOutputVariant (e.g. "sanitized" from scripts/human/test-sanitized.js) gives a build its own
          bin\<os>-<variant>\ and obj\<os>-<variant>\, so instrumented outputs never replace the normal ones -->
-    <GSharpOutputDir>$(GSharpHostOs)</GSharpOutputDir>
-    <GSharpOutputDir Condition="'$(GSharpOutputVariant)' != ''">$(GSharpHostOs)-$(GSharpOutputVariant)</GSharpOutputDir>
-    <BaseOutputPath>bin\$(GSharpOutputDir)\</BaseOutputPath>
-    <BaseIntermediateOutputPath>obj\$(GSharpOutputDir)\</BaseIntermediateOutputPath>
+    <CuriusOutputDir>$(CuriusHostOs)</CuriusOutputDir>
+    <CuriusOutputDir Condition="'$(CuriusOutputVariant)' != ''">$(CuriusHostOs)-$(CuriusOutputVariant)</CuriusOutputDir>
+    <BaseOutputPath>bin\$(CuriusOutputDir)\</BaseOutputPath>
+    <BaseIntermediateOutputPath>obj\$(CuriusOutputDir)\</BaseIntermediateOutputPath>
     <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**</DefaultItemExcludes>
 
     <SolutionDir Condition="'$(SolutionDir)' == '' or '$(SolutionDir)' == '*Undefined*'">$(MSBuildThisFileDirectory)</SolutionDir>
-    <SolutionName Condition="'$(SolutionName)' == '' or '$(SolutionName)' == '*Undefined*'">Henicos</SolutionName>
+    <SolutionName Condition="'$(SolutionName)' == '' or '$(SolutionName)' == '*Undefined*'">Curius</SolutionName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
     <!-- 自動生成コード(Source Generator)等の未使用プライベートフィールド警告を抑制 -->
@@ -40,8 +40,8 @@
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)stylecop.json" Condition="Exists('$(MSBuildThisFileDirectory)stylecop.json')" />
     <!-- Root BannedSymbols.txt -->
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Condition="Exists('$(MSBuildThisFileDirectory)BannedSymbols.txt')" />
-    <!-- System.Linq bans, for product code only: test projects set GSharpAllowsSystemLinq, since tests may use System.Linq -->
-    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Linq.txt" Condition="'$(GSharpAllowsSystemLinq)' != 'true' and Exists('$(MSBuildThisFileDirectory)BannedSymbols.Linq.txt')" />
+    <!-- System.Linq bans, for product code only: test projects set CuriusAllowsSystemLinq, since tests may use System.Linq -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Linq.txt" Condition="'$(CuriusAllowsSystemLinq)' != 'true' and Exists('$(MSBuildThisFileDirectory)BannedSymbols.Linq.txt')" />
     <!-- Per-project BannedSymbols.txt (if present in project directory and distinct from root) -->
     <AdditionalFiles Include="$(MSBuildProjectDirectory)\BannedSymbols.txt" Condition="Exists('$(MSBuildProjectDirectory)\BannedSymbols.txt') and '$(MSBuildProjectDirectory)\' != '$(MSBuildThisFileDirectory)'" />
   </ItemGroup>

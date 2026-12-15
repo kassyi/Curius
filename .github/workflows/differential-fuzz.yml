@@ -39,7 +39,7 @@ jobs:
     # Expressions have no arithmetic, so the limit is fixed: up to 60 fuzzing minutes, the build, the last batch and one reduction (at most 30 minutes)
     timeout-minutes: 120
     env:
-      GSHARP_TEST_NO_CUDA: "1"
+      CURIUS_TEST_NO_CUDA: "1"
       DiffEngine_Disabled: "true"
       CI: "true"
 

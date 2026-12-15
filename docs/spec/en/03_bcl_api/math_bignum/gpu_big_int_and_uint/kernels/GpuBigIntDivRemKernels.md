@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntDivRemKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntDivRemKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "CUDA cooperative mega-kernels and Barrett correction kernels for Newton-Raphson division and NTT modular exponentiation."
@@ -10,10 +10,10 @@ description: "CUDA cooperative mega-kernels and Barrett correction kernels for N
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains native G# (CUDA) cooperative mega-kernels and Barrett reduction correction kernels used by `GpuBigIntDivRem` for Newton-Raphson reciprocal computation, division with remainder, and NTT-accelerated modular exponentiation (`ModPow`).
+Contains native Curius (CUDA) cooperative mega-kernels and Barrett reduction correction kernels used by `GpuBigIntDivRem` for Newton-Raphson reciprocal computation, division with remainder, and NTT-accelerated modular exponentiation (`ModPow`).
 
 ```csharp
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
@@ -145,13 +145,13 @@ The context struct containing NTT twiddle factors, operand buffers, and iteratio
 ### Referencing GpuBigIntDivRemKernels Endpoints
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) or Curius Kernel (GPU)
 // GpuBigIntDivRemKernels provides cooperative mega-kernels launched by GpuBigIntDivRem.
 Console.WriteLine($"DivRem mega-kernel container: {typeof(GpuBigIntDivRemKernels).Name}");
 ```

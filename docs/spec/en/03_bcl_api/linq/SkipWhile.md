@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.SkipWhile Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.SkipWhile Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-09T00:00:00.000Z"
 language: "en"
 description: "Bypasses elements in a sequence as long as a specified condition is true and then returns the remaining elements."
@@ -109,7 +109,7 @@ Console.WriteLine($"Sum: {sumAfterThreshold}, Count: {indexedCount}");
 
 ## Remarks
 
-This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.
+This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the Curius Transpiler.
 
 ## See also
 

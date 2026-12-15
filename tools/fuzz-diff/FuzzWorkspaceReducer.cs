@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Workspace-backed speculative-batch reduction runner used by <see cref="ReduceCommand"/>.
@@ -408,8 +408,8 @@ internal static class FuzzWorkspaceReducer
         Dictionary<string, (HashSet<string> Paths, string FailureKind, string Column)> perKernelFailures)
     {
         string skipCpu = (!config.IsCudaProject && config.ManagedOnly)
-            ? "-p:GSharpSkipCpuCompilation=true"
-            : "-p:GSharpSkipCpuCompilation=false";
+            ? "-p:CuriusSkipCpuCompilation=true"
+            : "-p:CuriusSkipCpuCompilation=false";
         string assetsPath = Path.Combine(config.FullWorkDir, "obj", hostOs, projName, "project.assets.json");
         string noRestore = File.Exists(assetsPath) ? "--no-restore" : string.Empty;
         int buildCode = RunDotnetProcess(

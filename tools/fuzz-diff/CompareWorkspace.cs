@@ -1,21 +1,21 @@
 using System.Diagnostics;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>Thrown when a build or a git command that the comparison depends on fails.</summary>
 internal sealed class CompareInfrastructureException(string message) : Exception(message);
 
-/// <summary>Runs <c>git</c> and <c>dotnet</c> for the comparison and builds the G# compiler of a repository tree.</summary>
+/// <summary>Runs <c>git</c> and <c>dotnet</c> for the comparison and builds the Curius compiler of a repository tree.</summary>
 internal static class CompareTools
 {
     private const int BuildTimeoutMs = 600_000;
 
     private static readonly string[] s_prerequisiteProjects =
     [
-        "src/Core/Kassyi.GSharp.Core/Kassyi.GSharp.Core.csproj",
-        "src/Runtime/Kassyi.GSharp.Runtime/Kassyi.GSharp.Runtime.csproj",
-        "src/Compiler/Kassyi.GSharp.Compiler/Kassyi.GSharp.Compiler.csproj",
-        "src/Compiler/Kassyi.GSharp.Compiler.Tasks/Kassyi.GSharp.Compiler.Tasks.csproj",
+        "src/Core/Kassyi.Curius.Core/Kassyi.Curius.Core.csproj",
+        "src/Runtime/Kassyi.Curius.Runtime/Kassyi.Curius.Runtime.csproj",
+        "src/Compiler/Kassyi.Curius.Compiler/Kassyi.Curius.Compiler.csproj",
+        "src/Compiler/Kassyi.Curius.Compiler.Tasks/Kassyi.Curius.Compiler.Tasks.csproj",
     ];
 
     /// <summary>
@@ -143,7 +143,7 @@ internal sealed record GeneratorBuildResult(GeneratorOutputs? Outputs, string Lo
 
 /// <summary>
 /// One side of the comparison: a pair of compare projects (<c>FuzzCompareCpu</c>, <c>FuzzCompareCuda</c>) that compile a
-/// kernel file with the G# compiler of one repository tree, up to and including the generator, without compiling
+/// kernel file with the Curius compiler of one repository tree, up to and including the generator, without compiling
 /// the native code.
 /// </summary>
 internal sealed class CompareSide
@@ -177,8 +177,8 @@ internal sealed class CompareSide
         string objDir = Path.Combine(_directory, "obj", FuzzHostOs.Name, projectName, "Debug", "net10.0");
         string binDir = Path.Combine(_directory, "bin", FuzzHostOs.Name, projectName, "Debug", "net10.0");
         string extension = string.Equals(dialect, "Cuda", StringComparison.Ordinal) ? "cu" : "cpp";
-        string nativeModulePath = Path.Combine(objDir, $"Kassyi.GSharp.Kernels_{projectName}.g.{extension}");
-        string generatedDir = Path.Combine(objDir, "generated", "Kassyi.GSharp.Compiler");
+        string nativeModulePath = Path.Combine(objDir, $"Kassyi.Curius.Kernels_{projectName}.g.{extension}");
+        string generatedDir = Path.Combine(objDir, "generated", "Kassyi.Curius.Compiler");
 
         DeleteStaleFile(nativeModulePath);
         DeleteStaleFile(Path.Combine(objDir, $"{projectName}.dll"));
@@ -190,7 +190,7 @@ internal sealed class CompareSide
         var args = new List<string>
         {
             "build", Path.Combine(_directory, $"{projectName}.csproj"), "-c", "Debug", "-m:1", "-nodeReuse:false",
-            "--no-dependencies", "-p:GSharpSkipCpuCompilation=true", "-p:GSharpSkipCudaCompilation=true",
+            "--no-dependencies", "-p:CuriusSkipCpuCompilation=true", "-p:CuriusSkipCudaCompilation=true",
         };
         if (File.Exists(Path.Combine(_directory, "obj", FuzzHostOs.Name, projectName, "project.assets.json")))
         {
@@ -261,7 +261,7 @@ internal sealed class CompareSide
 
     private static string BuildProjectXml(string dialect, string relRepo)
     {
-        string defineConstant = string.Equals(dialect, "Cuda", StringComparison.Ordinal) ? "GSHARP_CUDA" : "GSHARP_CPU";
+        string defineConstant = string.Equals(dialect, "Cuda", StringComparison.Ordinal) ? "CURIUS_CUDA" : "CURIUS_CPU";
         return $$"""
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup>
@@ -270,38 +270,38 @@ internal sealed class CompareSide
                 <ImplicitUsings>enable</ImplicitUsings>
                 <Nullable>enable</Nullable>
                 <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-                <GSharpTargetDialect>{{dialect}}</GSharpTargetDialect>
-                <GSharpEmitSource>true</GSharpEmitSource>
+                <CuriusTargetDialect>{{dialect}}</CuriusTargetDialect>
+                <CuriusEmitSource>true</CuriusEmitSource>
                 <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
-                <GSharpExportDeviceCode>false</GSharpExportDeviceCode>
-                <GSharpGenerateSnapshotTestCases>false</GSharpGenerateSnapshotTestCases>
-                <GSharpSkipCpuCompilation>true</GSharpSkipCpuCompilation>
-                <GSharpSkipCudaCompilation>true</GSharpSkipCudaCompilation>
-                <GSharpCompilerTaskAssembly>$(MSBuildThisFileDirectory){{relRepo}}/src/Compiler/Kassyi.GSharp.Compiler.Tasks/bin/$(GSharpHostOs)/$(Configuration)/netstandard2.0/Kassyi.GSharp.Compiler.Tasks.dll</GSharpCompilerTaskAssembly>
+                <CuriusExportDeviceCode>false</CuriusExportDeviceCode>
+                <CuriusGenerateSnapshotTestCases>false</CuriusGenerateSnapshotTestCases>
+                <CuriusSkipCpuCompilation>true</CuriusSkipCpuCompilation>
+                <CuriusSkipCudaCompilation>true</CuriusSkipCudaCompilation>
+                <CuriusCompilerTaskAssembly>$(MSBuildThisFileDirectory){{relRepo}}/src/Compiler/Kassyi.Curius.Compiler.Tasks/bin/$(CuriusHostOs)/$(Configuration)/netstandard2.0/Kassyi.Curius.Compiler.Tasks.dll</CuriusCompilerTaskAssembly>
                 <DefineConstants>$(DefineConstants);{{defineConstant}}</DefineConstants>
               </PropertyGroup>
               <ItemGroup>
-                <CompilerVisibleProperty Include="GSharpTargetDialect" />
-                <CompilerVisibleProperty Include="GSharpEmitSource" />
-                <CompilerVisibleProperty Include="GSharpGenerateSnapshotTestCases" />
+                <CompilerVisibleProperty Include="CuriusTargetDialect" />
+                <CompilerVisibleProperty Include="CuriusEmitSource" />
+                <CompilerVisibleProperty Include="CuriusGenerateSnapshotTestCases" />
                 <Compile Include="{{KernelsFileName}}" />
               </ItemGroup>
               <ItemGroup>
-                <ProjectReference Include="{{relRepo}}/src/Core/Kassyi.GSharp.Core/Kassyi.GSharp.Core.csproj" />
-                <ProjectReference Include="{{relRepo}}/src/Runtime/Kassyi.GSharp.Runtime/Kassyi.GSharp.Runtime.csproj" />
-                <ProjectReference Include="{{relRepo}}/src/Compiler/Kassyi.GSharp.Compiler/Kassyi.GSharp.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
-                <ProjectReference Include="{{relRepo}}/src/Compiler/Kassyi.GSharp.Compiler.Tasks/Kassyi.GSharp.Compiler.Tasks.csproj" ReferenceOutputAssembly="false" />
+                <ProjectReference Include="{{relRepo}}/src/Core/Kassyi.Curius.Core/Kassyi.Curius.Core.csproj" />
+                <ProjectReference Include="{{relRepo}}/src/Runtime/Kassyi.Curius.Runtime/Kassyi.Curius.Runtime.csproj" />
+                <ProjectReference Include="{{relRepo}}/src/Compiler/Kassyi.Curius.Compiler/Kassyi.Curius.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+                <ProjectReference Include="{{relRepo}}/src/Compiler/Kassyi.Curius.Compiler.Tasks/Kassyi.Curius.Compiler.Tasks.csproj" ReferenceOutputAssembly="false" />
               </ItemGroup>
-              <UsingTask TaskName="Kassyi.GSharp.Compiler.Tasks.CompileCudaToFatbinTask" AssemblyFile="$(GSharpCompilerTaskAssembly)" />
-              <UsingTask TaskName="Kassyi.GSharp.Compiler.Tasks.CompileCppToNativeTask" AssemblyFile="$(GSharpCompilerTaskAssembly)" />
-              <Import Project="{{relRepo}}/src/Compiler/Kassyi.GSharp.Compiler/build/Kassyi.GSharp.Compiler.targets" />
+              <UsingTask TaskName="Kassyi.Curius.Compiler.Tasks.CompileCudaToFatbinTask" AssemblyFile="$(CuriusCompilerTaskAssembly)" />
+              <UsingTask TaskName="Kassyi.Curius.Compiler.Tasks.CompileCppToNativeTask" AssemblyFile="$(CuriusCompilerTaskAssembly)" />
+              <Import Project="{{relRepo}}/src/Compiler/Kassyi.Curius.Compiler/build/Kassyi.Curius.Compiler.targets" />
             </Project>
 
             """;
     }
 }
 
-/// <summary>The <c>bin/&lt;os&gt;</c> and <c>obj/&lt;os&gt;</c> folder name of this host, as <c>Directory.Build.props</c> sets <c>GSharpHostOs</c>.</summary>
+/// <summary>The <c>bin/&lt;os&gt;</c> and <c>obj/&lt;os&gt;</c> folder name of this host, as <c>Directory.Build.props</c> sets <c>CuriusHostOs</c>.</summary>
 internal static class FuzzHostOs
 {
     /// <summary>Gets <c>win</c>, <c>linux</c>, <c>osx</c> or <c>unix</c>.</summary>

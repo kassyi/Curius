@@ -1,6 +1,6 @@
 ---
-title: "GpuRadixConverter Class (G#)"
-site: "G# Documentation"
+title: "GpuRadixConverter Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "Provides high-performance GPU-accelerated Divide and Conquer (D&C) radix conversion for streaming arbitrary-precision GpuBigUInt to decimal text."
@@ -10,8 +10,8 @@ description: "Provides high-performance GPU-accelerated Divide and Conquer (D&C)
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides high-performance GPU-accelerated Divide and Conquer (D&C) radix conversion for streaming arbitrary-precision `GpuBigUInt` to decimal text.
 
@@ -68,17 +68,17 @@ Thrown when `targetDigits` is negative or zero.
 ### Streaming Base-10 Digits from GPU to TextWriter
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
 using System.IO;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-using var workspace = new GpuWorkspace(2048, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(2048, GpuExecutionEngine.CuriusAot);
 
 // Assume we just finished calculating a massive factorial or Pi
 using var resultGpu = GpuBigUInt.FromBigInteger(workspace, BigInteger.Parse("12345678901234567890"), minWords: 2);

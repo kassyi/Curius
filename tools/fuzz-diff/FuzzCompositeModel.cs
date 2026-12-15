@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Represents an in-scope scalar local variable inside a generated kernel or device function.

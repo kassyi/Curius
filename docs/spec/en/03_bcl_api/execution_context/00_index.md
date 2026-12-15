@@ -1,6 +1,6 @@
 ---
 title: "Execution Context"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Structs and properties for determining grid and block dimensions and indices."

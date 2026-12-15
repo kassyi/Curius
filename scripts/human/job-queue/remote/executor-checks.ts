@@ -1,5 +1,5 @@
 // Offline E2E checks for RemoteWithFallbackExecutor and QueuedRun: scheduler-governed fallback-local,
-// AbortSignal cancel during sync(), --remote fail-closed, and GSHARP_JOB_QUEUE_JOB / CPUS export.
+// AbortSignal cancel during sync(), --remote fail-closed, and CURIUS_JOB_QUEUE_JOB / CPUS export.
 
 import { spawnSync, type ChildProcess } from "node:child_process";
 import * as fs from "node:fs";
@@ -316,7 +316,7 @@ export const RemoteExecutorChecks: Record<string, (assert: AssertModule) => void
         options: baseRunOpts("dotnet test", { remotes: [remote] }),
         inGpuLock: false,
         classifiedOffloadable: false,
-        classifiedLocalReason: "whole-solution test run (Henicos.slnx) runs locally",
+        classifiedLocalReason: "whole-solution test run (Curius.slnx) runs locally",
         memoryMb: 9920,
         cwd: process.cwd(),
         worktree: process.cwd(),
@@ -334,7 +334,7 @@ export const RemoteExecutorChecks: Record<string, (assert: AssertModule) => void
       assert.deepStrictEqual(localReasonPref, {
         ok: true,
         offload: "never",
-        reason: "running locally: whole-solution test run (Henicos.slnx) runs locally",
+        reason: "running locally: whole-solution test run (Curius.slnx) runs locally",
       });
       const localReasonRemote = failPref({
         classifiedOffloadable: false,
@@ -354,7 +354,7 @@ export const RemoteExecutorChecks: Record<string, (assert: AssertModule) => void
       });
       const noPlugHost = new FakeHost();
       await new QueuedRun(
-        baseRunOpts("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu", { remote: true, remotes: [remote] }),
+        baseRunOpts("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu", { remote: true, remotes: [remote] }),
         { weight: 1, pin: null, before: null },
         false,
         false,
@@ -374,7 +374,7 @@ export const RemoteExecutorChecks: Record<string, (assert: AssertModule) => void
       try {
         const cudaHost = new FakeHost();
         await new QueuedRun(
-          baseRunOpts("dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda/Kassyi.GSharp.Tests.Cuda.csproj", {
+          baseRunOpts("dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda/Kassyi.Curius.Tests.Cuda.csproj", {
             remote: true,
             remotes: [remote],
           }),
@@ -497,11 +497,11 @@ export const RemoteExecutorChecks: Record<string, (assert: AssertModule) => void
 
       // Lowercase offload disable flag applies case-insensitively on win32, not on linux
       assert.deepStrictEqual(
-        resolveOffloadPreference({ ...baseParams, env: { gsharp_job_queue_offload: "0" }, platform: "win32" }),
+        resolveOffloadPreference({ ...baseParams, env: { curius_job_queue_offload: "0" }, platform: "win32" }),
         { ok: true, offload: "never" },
       );
       assert.deepStrictEqual(
-        resolveOffloadPreference({ ...baseParams, env: { gsharp_job_queue_offload: "0" }, platform: "linux" }),
+        resolveOffloadPreference({ ...baseParams, env: { curius_job_queue_offload: "0" }, platform: "linux" }),
         { ok: true, offload: "auto" },
       );
 
@@ -710,7 +710,7 @@ export const RemoteExecutorChecks: Record<string, (assert: AssertModule) => void
       };
       const hostPlugins = new PluginHost([probePlugin], [undefined], wt, () => {});
 
-      // 1. --local and GSHARP_JOB_QUEUE_OFFLOAD=0 and inGpuLock must NEVER invoke checkOffload
+      // 1. --local and CURIUS_JOB_QUEUE_OFFLOAD=0 and inGpuLock must NEVER invoke checkOffload
       const skipCases: [Parameters<typeof baseRunOpts>[1], boolean, string | undefined][] = [
         [{ port, local: true, remotes: [remoteSpec] }, false, undefined],
         [{ port, remotes: [remoteSpec] }, true, undefined],
@@ -718,11 +718,11 @@ export const RemoteExecutorChecks: Record<string, (assert: AssertModule) => void
       ];
       for (const [opts, inLock, envVal] of skipCases) {
         const skipHost = new ServerTestHost(() => port);
-        const prevOffload = process.env.GSHARP_JOB_QUEUE_OFFLOAD;
+        const prevOffload = process.env.CURIUS_JOB_QUEUE_OFFLOAD;
         if (envVal !== undefined) {
-          process.env.GSHARP_JOB_QUEUE_OFFLOAD = envVal;
+          process.env.CURIUS_JOB_QUEUE_OFFLOAD = envVal;
         } else {
-          delete process.env.GSHARP_JOB_QUEUE_OFFLOAD;
+          delete process.env.CURIUS_JOB_QUEUE_OFFLOAD;
         }
         try {
           void new QueuedRun(
@@ -738,9 +738,9 @@ export const RemoteExecutorChecks: Record<string, (assert: AssertModule) => void
           await until("local short-circuit exits", () => skipHost.exits.length === 1);
         } finally {
           if (prevOffload === undefined) {
-            delete process.env.GSHARP_JOB_QUEUE_OFFLOAD;
+            delete process.env.CURIUS_JOB_QUEUE_OFFLOAD;
           } else {
-            process.env.GSHARP_JOB_QUEUE_OFFLOAD = prevOffload;
+            process.env.CURIUS_JOB_QUEUE_OFFLOAD = prevOffload;
           }
         }
       }

@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntExecutionContext Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigIntExecutionContext Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Encapsulates the execution state, memory manager, arithmetic provider, and CUDA stream for a GPU BigNum operation."
@@ -10,8 +10,8 @@ description: "Encapsulates the execution state, memory manager, arithmetic provi
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Encapsulates the execution state, memory manager, arithmetic provider, and CUDA stream for a GPU BigNum operation.
 
@@ -124,16 +124,16 @@ public IntPtr Stream { get; }
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 #nullable enable
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
 // Create a stack-scoped execution context bound to the workspace and stream
 var context = new GpuBigIntExecutionContext(workspace, workspace.MemoryManager, workspace.Stream);

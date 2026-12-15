@@ -1,14 +1,14 @@
 ---
 title: "2. Lexical and Syntactic Grammar"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "This document defines the subset of C# lexical and syntactic rules supported by the G# transpiler."
+description: "This document defines the subset of C# lexical and syntactic rules supported by the Curius transpiler."
 ---
 
 # 2. Lexical and Syntactic Grammar
 
-This document defines the C# statements, variables, operators, and control-flow constructs supported inside G# device code (`[GpuKernel]` and `[GpuDeviceFunction]`).
+This document defines the C# statements, variables, operators, and control-flow constructs supported inside Curius device code (`[GpuKernel]` and `[GpuDeviceFunction]`).
 
 ## 2.1 Supported Statements and Control Flow
 
@@ -17,44 +17,44 @@ This document defines the C# statements, variables, operators, and control-flow 
 | `if` / `else if` / `else` | Yes | `if` / `else` | Standard branching. Single-statement branches are automatically wrapped in `{ }`. |
 | `for` loop | Yes | `for` loop | Supported. Use `Gpu.Hint.Unroll()` to request compile-time unrolling. |
 | `while` / `do...while` | Yes | `while` / `do...while` | Standard loops are supported. |
-| `switch` statement | Yes | `switch` statement | Constant labels are supported; other pattern labels report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md). See [§2.5.1](#251-switch-statements-and-expressions). |
-| `switch` expression | Yes | Zero-allocation branch | Constant and discard (`_`) arms are supported; `when` and other patterns report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md). See [§2.5.1](#251-switch-statements-and-expressions). |
+| `switch` statement | Yes | `switch` statement | Constant labels are supported; other pattern labels report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md). See [§2.5.1](#251-switch-statements-and-expressions). |
+| `switch` expression | Yes | Zero-allocation branch | Constant and discard (`_`) arms are supported; `when` and other patterns report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md). See [§2.5.1](#251-switch-statements-and-expressions). |
 | `break` / `continue` | Yes | `break` / `continue` | Supported in loops and switches, including C# 15 labeled `break` / `continue` across barriers (#1990). |
 | `return` | Yes | `return` | Kernels can return primitives and value structs; the host launcher handles output buffer copy-back. |
 | Expression-bodied (`=>`) | Yes | Function body | Supported for `void` and value-returning methods. |
 | Local functions / Lambdas | Yes | C++ lambdas | Capturing and non-capturing forms are supported with reference capture. See [§2.5.2](#252-local-functions-and-lambdas). |
-| `goto` | Yes | `goto` | Supported on CUDA and CPU paths. Jumping across a barrier reports [GSH0040](../03_bcl_api/diagnostics/GSH0040.md). |
+| `goto` | Yes | `goto` | Supported on CUDA and CPU paths. Jumping across a barrier reports [CURI0040](../03_bcl_api/diagnostics/CURI0040.md). |
 | `yield return` | Yes (`[GpuDeviceFunction]`) | Inlined `foreach` body | Supported in static `[GpuDeviceFunction]` iterators returning `IEnumerable<T>`. See [§2.5.3](#253-device-iterators-yield-return). |
-| `try` / `catch` / `finally` | No | - | Device code does not support exception unwinding ([GSH0038](../03_bcl_api/diagnostics/GSH0038.md) / [GSH0003](../03_bcl_api/diagnostics/GSH0003.md)). |
-| `await` / `async` | No | - | Asynchronous execution inside a kernel is unsupported ([GSH0046](../03_bcl_api/diagnostics/GSH0046.md)). |
-| `lock` | No | - | Use `Gpu.AtomicAdd` or `Gpu.SyncThreads()` instead ([GSH0047](../03_bcl_api/diagnostics/GSH0047.md)). |
+| `try` / `catch` / `finally` | No | - | Device code does not support exception unwinding ([CURI0038](../03_bcl_api/diagnostics/CURI0038.md) / [CURI0003](../03_bcl_api/diagnostics/CURI0003.md)). |
+| `await` / `async` | No | - | Asynchronous execution inside a kernel is unsupported ([CURI0046](../03_bcl_api/diagnostics/CURI0046.md)). |
+| `lock` | No | - | Use `Gpu.AtomicAdd` or `Gpu.SyncThreads()` instead ([CURI0047](../03_bcl_api/diagnostics/CURI0047.md)). |
 
 ## 2.2 Variables and Scoping
 
-Local variables in G# map directly to native C++ variables in GPU registers or thread-local memory.
+Local variables in Curius map directly to native C++ variables in GPU registers or thread-local memory.
 
 | Feature | Support | Notes |
 | :--- | :--- | :--- |
 | Variable shadowing | Yes | Follows standard C# scoping rules. |
 | Inline `out var` | Yes | Using the variable after `Gpu.SyncThreads()` currently stops the managed build (#967). |
 | Target-typed `new()` | Yes | For value types (`struct`). |
-| Heap allocation (`new Class()`) | No | [GSH0001](../03_bcl_api/diagnostics/GSH0001.md). All local variables must be primitives or structs. |
+| Heap allocation (`new Class()`) | No | [CURI0001](../03_bcl_api/diagnostics/CURI0001.md). All local variables must be primitives or structs. |
 | Array `.Length` | Yes | Folded to a compile-time constant for constant-sized local arrays and `[InlineArray]` structs. |
 | Default literal (`default`) | Yes | Transpiled to zero-initialization. |
 | Default parameters and named arguments | Yes | Across kernels, device functions, and local functions (see [§2.5.5](#255-default-parameters-and-named-arguments)). |
 
 ### 2.2.1 Implicit Typing (`var`) and Literal Suffixes
 
-G# supports `var` and maps it to C++ `auto`. To prevent signedness and precision mismatches, initializing `var` with a bare numeric literal that has no `.`, no `e`/`E`, and no `u`/`U`/`l`/`L` suffix reports [GSH0009](../03_bcl_api/diagnostics/GSH0009.md) (#930). Because the check looks for `e`/`E` in the literal text, hexadecimal `0x1e` is accepted while `0xF` is rejected.
+Curius supports `var` and maps it to C++ `auto`. To prevent signedness and precision mismatches, initializing `var` with a bare numeric literal that has no `.`, no `e`/`E`, and no `u`/`U`/`l`/`L` suffix reports [CURI0009](../03_bcl_api/diagnostics/CURI0009.md) (#930). Because the check looks for `e`/`E` in the literal text, hexadecimal `0x1e` is accepted while `0xF` is rejected.
 
 ```csharp
 // Execution Context: Device (GPU)
 var a = 5u;      // ✅ Explicit uint suffix
 var b = 1.0f;    // ✅ Decimal point + float suffix
 var c = 0x1e;    // ✅ Contains 'e' in literal text
-var d = 5;       // ❌ GSH0009: bare integer literal
-var e = 2f;      // ❌ GSH0009: no decimal point or exponent
-var f = 0xF;     // ❌ GSH0009: no 'e'/'E' or u/l suffix
+var d = 5;       // ❌ CURI0009: bare integer literal
+var e = 2f;      // ❌ CURI0009: no decimal point or exponent
+var f = 0xF;     // ❌ CURI0009: no 'e'/'E' or u/l suffix
 ```
 
 ### 2.2.2 Tuple Swaps, Deconstruction, and `ValueTuple`
@@ -63,7 +63,7 @@ Tuple swaps and deconstructions are supported when the right-hand side is a tupl
 
 `ValueTuple` values can be kernel or device function parameters (including `ref`), array elements (`(int, long)[]`), and struct fields, with named elements (`pair.A`) and 8+ elements (`t.Item9`). Because the CLR lays out tuples automatically, launchers copy tuple elements individually into declaration order on the device.
 
-Tuple literals (typed locals, arguments and return values of device functions, nested and of nine or more elements) and `==` / `!=` on tuples are supported. Two forms report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2298): deconstructing a value that has a `Deconstruct` method instead of a tuple type, and using a deconstruction's result value. `==` / `!=` also reports it for a `Nullable` tuple and for an element type that has no `==` in device code (`string`, a struct, `nint`). A tuple containing a non-array reference type, such as `(int, string)`, reports [GSH0112](../03_bcl_api/diagnostics/GSH0112.md).
+Tuple literals (typed locals, arguments and return values of device functions, nested and of nine or more elements) and `==` / `!=` on tuples are supported. Two forms report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298): deconstructing a value that has a `Deconstruct` method instead of a tuple type, and using a deconstruction's result value. `==` / `!=` also reports it for a `Nullable` tuple and for an element type that has no `==` in device code (`string`, a struct, `nint`). A tuple containing a non-array reference type, such as `(int, string)`, reports [CURI0112](../03_bcl_api/diagnostics/CURI0112.md).
 
 A deconstructed variable used after `Gpu.SyncThreads()` stops the managed build (#967).
 
@@ -75,7 +75,7 @@ var (first, (second, _)) = (x, (y, z));       // ✅ Nested deconstruction with 
 
 (int p, int q) = pair;                        // ✅ Deconstruction of a ValueTuple variable
 
-// ❌ GSH0003: a Deconstruct method has no device form
+// ❌ CURI0003: a Deconstruct method has no device form
 (int u, int v) = point;
 ```
 
@@ -83,13 +83,13 @@ var (first, (second, _)) = (x, (y, z));       // ✅ Nested deconstruction with 
 
 A local variable initialized with a constant-size `new T[N]`, `stackalloc`, array initializer, or C# 12 collection expression (`[]`) becomes a thread-local C++ stack array. Zero-filling follows [Type System §3.6](03_type_system.md#36-local-initialization-and-skiplocalsinit).
 
-A stack array lives only until the end of its innermost block, `switch` section, or statement body. Reassigning it, returning it, or storing a view or pointer to it in an outer variable, a parameter, or heap/global memory reports [GSH0091](../03_bcl_api/diagnostics/GSH0091.md).
+A stack array lives only until the end of its innermost block, `switch` section, or statement body. Reassigning it, returning it, or storing a view or pointer to it in an outer variable, a parameter, or heap/global memory reports [CURI0091](../03_bcl_api/diagnostics/CURI0091.md).
 
-A `new T[N]` is a stack array only as a local variable initializer. Anywhere else it reports [GSH0001](../03_bcl_api/diagnostics/GSH0001.md). A zero-length array (not a span) reports [GSH0003](../03_bcl_api/diagnostics/GSH0003.md). As a span, `stackalloc T[0]` or `[]` produces an empty span (and a `null` pointer for `T*`).
+A `new T[N]` is a stack array only as a local variable initializer. Anywhere else it reports [CURI0001](../03_bcl_api/diagnostics/CURI0001.md). A zero-length array (not a span) reports [CURI0003](../03_bcl_api/diagnostics/CURI0003.md). As a span, `stackalloc T[0]` or `[]` produces an empty span (and a `null` pointer for `T*`).
 
 `stackalloc` and collection expressions can also appear directly in arguments (`Sum([1, 2])`, `Len(stackalloc int[4])`), pointer declarations, or `for` headers. Local arrays pass as `Span<T>`, `ReadOnlySpan<T>`, or `T[]` arguments. They work with `Slice`, `Fill`, `AsSpan`, and StackLinq (`AsStackEnumerable()`).
 
-A collection expression that targets a `[CollectionBuilder]` type passes the span to the builder. `fixed (T* p = s)` calls `GetPinnableReference()` when that method is a static `[GpuDeviceFunction]`; other forms report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md#expression-trees-and-implicit-calls-that-device-code-cannot-make).
+A collection expression that targets a `[CollectionBuilder]` type passes the span to the builder. `fixed (T* p = s)` calls `GetPinnableReference()` when that method is a static `[GpuDeviceFunction]`; other forms report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md#expression-trees-and-implicit-calls-that-device-code-cannot-make).
 
 ```csharp
 // Execution Context: Device (GPU)
@@ -97,10 +97,10 @@ int[] local = new int[4];              // ✅ Zero-filled stack array
 Span<int> view = [1, 2, 3, 4];         // ✅ C# 12 collection expression
 int total = Sum(stackalloc int[] { 1, 2 }); // ✅ Inline stackalloc argument
 
-// ❌ GSH0001: new T[N] used directly as an argument
+// ❌ CURI0001: new T[N] used directly as an argument
 int bad1 = Sum(new int[4]);
 
-// ❌ GSH0091: stack array cannot be reassigned or returned
+// ❌ CURI0091: stack array cannot be reassigned or returned
 local = otherArray;
 ```
 
@@ -108,7 +108,7 @@ local = otherArray;
 
 Classic `static` extension methods (`this T value`) are supported and transpile to direct static C++ calls.
 
-C# 14 `extension(...)` blocks are supported for `static [GpuDeviceFunction]` methods (type parameters on the block are allowed only if the method does not reference them; referencing one reports [GSH0003](../03_bcl_api/diagnostics/GSH0003.md)). Instance extension methods and instance extension property accessors with `[GpuDeviceFunction]` report [GSH0066](../03_bcl_api/diagnostics/GSH0066.md), static extension properties report [GSH0065](../03_bcl_api/diagnostics/GSH0065.md), and `[GpuKernel]` inside an extension block reports [GSH0111](../03_bcl_api/diagnostics/GSH0111.md).
+C# 14 `extension(...)` blocks are supported for `static [GpuDeviceFunction]` methods (type parameters on the block are allowed only if the method does not reference them; referencing one reports [CURI0003](../03_bcl_api/diagnostics/CURI0003.md)). Instance extension methods and instance extension property accessors with `[GpuDeviceFunction]` report [CURI0066](../03_bcl_api/diagnostics/CURI0066.md), static extension properties report [CURI0065](../03_bcl_api/diagnostics/CURI0065.md), and `[GpuKernel]` inside an extension block reports [CURI0111](../03_bcl_api/diagnostics/CURI0111.md).
 
 ```csharp
 // Execution Context: Device (GPU)
@@ -127,7 +127,7 @@ public static partial class MathExtensions
 
     extension(float x)
     {
-        // ❌ GSH0066: instance extension method is not supported
+        // ❌ CURI0066: instance extension method is not supported
         [GpuDeviceFunction]
         public float Half() => x * 0.5f;
     }
@@ -149,23 +149,23 @@ Standard C# operators map to CUDA C++ with identical precedence and associativit
 
 Floating-point `%` and `%=` use C `fmod` semantics to match C#. Signed integer arithmetic (`+`, `-`, `*`, unary `-`, `++`, `--`) wraps with C# two's complement semantics where overflow is possible, which avoids C++ undefined behavior. Shift counts are masked per C# rules (`& 31` for 32-bit, `& 63` for 64-bit).
 
-Computed struct properties support compound assignment, increment/decrement, and chained assignment (`x = s.P = v`). User-defined or lifted operators and `??=` on computed properties report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md).
+Computed struct properties support compound assignment, increment/decrement, and chained assignment (`x = s.P = v`). User-defined or lifted operators and `??=` on computed properties report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md).
 
-`sizeof` of a built-in type or an enum is a C# constant and is accepted wherever it stands: as the whole expression (`o[t] = sizeof(int);`), inside a larger constant expression (`sizeof(int) * 10`) or in a `const` initializer (`const int Size = sizeof(int);`). `sizeof(nint)` and `sizeof(MyStruct)` report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2526).
+`sizeof` of a built-in type or an enum is a C# constant and is accepted wherever it stands: as the whole expression (`o[t] = sizeof(int);`), inside a larger constant expression (`sizeof(int) * 10`) or in a `const` initializer (`const int Size = sizeof(int);`). `sizeof(nint)` and `sizeof(MyStruct)` report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2526).
 
 Operands, arguments, and assignment targets are evaluated left to right, as in C#. When one operand modifies state that another reads (such as `F(Next(ref i), Next(ref i))`), the transpiler evaluates the operands into temporaries in C# order. Expressions that do not interfere are emitted as written.
 
 ### 2.3.1 Null-Conditional Access (`?.`, `?[]`, `?[]=`)
 
-G# supports `a?.Length` and `a?[i]` on arrays, `s?.Field` on `Nullable<T>` structs, and C# 14 null-conditional element assignment (`a?[i] = v`, `a?[i] += v`) on arrays. The receiver is evaluated once; indices, arguments, and right-hand values run only when the receiver is non-null.
+Curius supports `a?.Length` and `a?[i]` on arrays, `s?.Field` on `Nullable<T>` structs, and C# 14 null-conditional element assignment (`a?[i] = v`, `a?[i] += v`) on arrays. The receiver is evaluated once; indices, arguments, and right-hand values run only when the receiver is non-null.
 
 | Form | Result |
 | :--- | :--- |
-| `?[]` on `Nullable<T>` | [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) |
-| `?.` on a nullable array view or vector (`Vector2?`, `Float2?`) | [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) |
-| A `void` extension method called via `?.` in a `for` header | [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) |
-| A suspending method (barrier or warp collective) inside a null-conditional access | [GSH0062](../03_bcl_api/diagnostics/GSH0062.md) |
-| An unmapped method on a primitive nullable (`int? x; x?.GetHashCode()`) | [GSH0109](../03_bcl_api/diagnostics/GSH0109.md) (#2522) |
+| `?[]` on `Nullable<T>` | [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) |
+| `?.` on a nullable array view or vector (`Vector2?`, `Float2?`) | [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) |
+| A `void` extension method called via `?.` in a `for` header | [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) |
+| A suspending method (barrier or warp collective) inside a null-conditional access | [CURI0062](../03_bcl_api/diagnostics/CURI0062.md) |
+| An unmapped method on a primitive nullable (`int? x; x?.GetHashCode()`) | [CURI0109](../03_bcl_api/diagnostics/CURI0109.md) (#2522) |
 | An instance method call on `Nullable<struct>` (`n?.Add(3)`) | Currently fails native/CUDA builds without a diagnostic (#2486) |
 
 ```csharp
@@ -175,7 +175,7 @@ int val = data?[tid] ?? -1;     // ✅ Null-conditional element read
 data?[tid] = val + 1;           // ✅ C# 14 null-conditional element assignment
 
 Float2? maybeVec = default;
-float x = maybeVec?.X ?? 0.0f;  // ❌ GSH0003: ?. on nullable vector type
+float x = maybeVec?.X ?? 0.0f;  // ❌ CURI0003: ?. on nullable vector type
 ```
 
 ## 2.4 Preprocessor Directives
@@ -191,9 +191,9 @@ Kernel parameters are not turned into C++ `#define` macros. `[GpuConstexpr]` ([`
 > [!NOTE]
 > **Zero-Allocation Branching:** `switch` expressions lower to zero-allocation branches that `nvcc` optimizes directly during PTX generation.
 
-Both `switch` statements and `switch` expressions support constant patterns (literals, `const` fields, enum members, and `null` on nullable values) plus `default` / discard (`_`) arms. Other patterns (relational, logical, type, property) and `when` clauses report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2508).
+Both `switch` statements and `switch` expressions support constant patterns (literals, `const` fields, enum members, and `null` on nullable values) plus `default` / discard (`_`) arms. Other patterns (relational, logical, type, property) and `when` clauses report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2508).
 
-A `switch` statement shares one scope across its sections, as in C#. Barriers and warp collectives inside a section work on both CUDA and CPU paths. One case is not supported: a local that requires initialization at its declaration (such as a stack array, `SharedMemory<T>`, or a span over a stack array), declared in one section and used in another, reports [GSH0003](../03_bcl_api/diagnostics/GSH0003.md).
+A `switch` statement shares one scope across its sections, as in C#. Barriers and warp collectives inside a section work on both CUDA and CPU paths. One case is not supported: a local that requires initialization at its declaration (such as a stack array, `SharedMemory<T>`, or a span over a stack array), declared in one section and used in another, reports [CURI0003](../03_bcl_api/diagnostics/CURI0003.md).
 
 A `switch` expression evaluates its input once (`int`, `float`, `double`, `enum`, `Nullable<T>`, and similar). It compares the input with the arms in order, using C# equality: `double.NaN` matches NaN, `0.0` matches `-0.0`, and `null` matches a null nullable. If no arm matches, every path throws `SwitchExpressionException`. The check remains in release CUDA builds unless a `_` arm is present, and `UnmatchedValue` is not set on native/CUDA paths.
 
@@ -242,9 +242,9 @@ public static void LocalMathKernel(int[] data, int factor)
 
 ### 2.5.3 Device Iterators (`yield return`)
 
-A static `[GpuDeviceFunction]` returning `IEnumerable<T>` (where `T` is a value type) can use `yield return`. G# inlines the iterator body directly into each consuming `foreach` loop with zero allocation.
+A static `[GpuDeviceFunction]` returning `IEnumerable<T>` (where `T` is a value type) can use `yield return`. Curius inlines the iterator body directly into each consuming `foreach` loop with zero allocation.
 
-`yield return` is prohibited inside `[GpuKernel]` ([GSH0046](../03_bcl_api/diagnostics/GSH0046.md)). [GSH0070](../03_bcl_api/diagnostics/GSH0070.md)–[GSH0073](../03_bcl_api/diagnostics/GSH0073.md) enforce the rules for iterator shape, consumption, barriers, and expansion size. With analyzers disabled, a barrier in a `foreach` over a device iterator fails the managed build (#2197), and a `ref` local in an iterator fails native/CUDA builds (#2504).
+`yield return` is prohibited inside `[GpuKernel]` ([CURI0046](../03_bcl_api/diagnostics/CURI0046.md)). [CURI0070](../03_bcl_api/diagnostics/CURI0070.md)–[CURI0073](../03_bcl_api/diagnostics/CURI0073.md) enforce the rules for iterator shape, consumption, barriers, and expansion size. With analyzers disabled, a barrier in a `foreach` over a device iterator fails the managed build (#2197), and a `ref` local in an iterator fails native/CUDA builds (#2504).
 
 ```csharp
 // Execution Context: Device (GPU)
@@ -270,7 +270,7 @@ public static void SumNeighbors(int[] data, int[] output)
 
 ### 2.5.4 `null` to `nullptr` Mapping
 
-G# maps C# `null` literals to C++ `nullptr` so pointer comparisons remain strictly typed under `nvcc`.
+Curius maps C# `null` literals to C++ `nullptr` so pointer comparisons remain strictly typed under `nvcc`.
 
 ```csharp
 // Execution Context: Device (GPU)
@@ -286,7 +286,7 @@ public static void ProcessPointer(int* ptr)
 
 ### 2.5.5 Default Parameters and Named Arguments
 
-G# supports optional parameters (default constant values) and named arguments across `[GpuKernel]`, `[GpuDeviceFunction]`, and local functions. At compile time, the transpiler reorders named arguments to parameter declaration order and fills omitted optional parameters with their constant defaults. Explicit default parameter values on `[GpuKernel]` methods are also preserved on the generated host `Launch*` wrappers.
+Curius supports optional parameters (default constant values) and named arguments across `[GpuKernel]`, `[GpuDeviceFunction]`, and local functions. At compile time, the transpiler reorders named arguments to parameter declaration order and fills omitted optional parameters with their constant defaults. Explicit default parameter values on `[GpuKernel]` methods are also preserved on the generated host `Launch*` wrappers.
 
 ```csharp
 // Execution Context: Device (GPU)

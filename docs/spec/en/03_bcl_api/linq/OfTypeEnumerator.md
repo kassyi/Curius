@@ -1,6 +1,6 @@
 ---
-title: "OfTypeEnumerator<TEnumerator, TSource, TResult> Struct (G#)"
-site: "G# Documentation"
+title: "OfTypeEnumerator<TEnumerator, TSource, TResult> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Filters a sequence down to the elements of a given type with zero heap allocations."
@@ -78,7 +78,7 @@ _Boolean_<br>
 
 `OfTypeEnumerator` evaluates elements lazily with $O(1)$ auxiliary space. A `null` element is never of type `TResult`, so it is skipped as well.
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for [OfType](OfType.md).
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for [OfType](OfType.md).
 
 ## Examples
 

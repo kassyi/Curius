@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntCmpKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntCmpKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "CUDA kernel implementations for large integer comparisons and vectorized boolean predicates."
@@ -10,10 +10,10 @@ description: "CUDA kernel implementations for large integer comparisons and vect
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains native G# (CUDA) kernels and device functions used for equality checks, comparisons, bit-length measurements, and batched vector comparisons/boolean reductions of arbitrary-precision integers on the GPU.
+Contains native Curius (CUDA) kernels and device functions used for equality checks, comparisons, bit-length measurements, and batched vector comparisons/boolean reductions of arbitrary-precision integers on the GPU.
 
 ```csharp
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
@@ -183,20 +183,20 @@ The boolean reductions `VectorAnyTrueKernel` and `VectorAllTrueKernel` are membe
 ### Internal Kernel Usage
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: G# Kernel (GPU)
-// This is a GPU kernel class and its methods are launched via the G# execution pipeline.
+// Execution Context: Curius Kernel (GPU)
+// This is a GPU kernel class and its methods are launched via the Curius execution pipeline.
 Console.WriteLine($"Kernel container: {typeof(GpuBigIntCmpKernels).Name}");
 ```
 
 ## Remarks
 
-This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods are transpiled to CUDA PTX/SASS by the G# Roslyn Source Generator and launched via the `GpuWorkspace`.
+This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods are transpiled to CUDA PTX/SASS by the Curius Roslyn Source Generator and launched via the `GpuWorkspace`.
 
 ## See also
 

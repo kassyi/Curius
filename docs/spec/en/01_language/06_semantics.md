@@ -1,14 +1,14 @@
 ---
 title: "6. Semantics Charter"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-10-28T00:00:00.000Z"
 language: "en"
-description: "Which definition a G# kernel follows when C#, the GPU and the CPU evaluation paths disagree, and how G# treats undefined behavior."
+description: "Which definition a Curius kernel follows when C#, the GPU and the CPU evaluation paths disagree, and how Curius treats undefined behavior."
 ---
 
 # 6. Semantics Charter
 
-A G# kernel is C# that runs on an NVIDIA GPU. Three sources could define what a kernel means:
+A Curius kernel is C# that runs on an NVIDIA GPU. Three sources could define what a kernel means:
 
 - **C#**: the C# language specification and the documented behavior of the .NET APIs the kernel calls.
 - **The GPU**: CUDA C++ and PTX, as executed by the hardware.
@@ -18,10 +18,10 @@ This page fixes which source wins in every combination. Every compiler rule and 
 
 ## 6.1 Principles
 
-1. **The GPU is the target.** The G in G# is the GPU. The CPU paths reproduce the GPU result and check it. G# never makes the GPU slower to match the CPU.
-2. **What you write is what runs.** Each GPU thread executes the C# it was given. G# does not add work, insert synchronization, or change how many times something runs unless you asked for it.
+1. **The GPU is the target.** The G in Curius is the GPU. The CPU paths reproduce the GPU result and check it. Curius never makes the GPU slower to match the CPU.
+2. **What you write is what runs.** Each GPU thread executes the C# it was given. Curius does not add work, insert synchronization, or change how many times something runs unless you asked for it.
 3. **Extra meaning needs a marker.** Syntax sugar is welcome, but only behind a marker you wrote: an API such as `AsParallel()` or `Gpu.SyncGrid(body)`, an attribute, or a modifier, in the way `async` marks a method for `await`. Once the marker is there, the compiler may implement its promise in the fastest form that keeps the promised result.
-4. **Undefined behavior is an error.** When neither C# nor the GPU defines the result, G# reports an error. It does not quietly pick a meaning.
+4. **Undefined behavior is an error.** When neither C# nor the GPU defines the result, Curius reports an error. It does not quietly pick a meaning.
 
 ## 6.2 Which definition wins
 
@@ -30,16 +30,16 @@ This page fixes which source wins in every combination. Every compiler rule and 
 | Defines the result | Same result | No conflict | Ordinary arithmetic |
 | Defines the result | Undefined | **Follow C#** on the GPU and the CPU | Shift counts are masked; signed integer overflow wraps; integer division by zero and reading a null array (`Length`, an element, `foreach`) throw; an out-of-range index and `Nullable<T>.Value` on a null throw on the managed path only today (#718); operands are evaluated left to right |
 | Defines the result | Defines a different result | **Follow the GPU**, except value contracts that C# fixes exactly, which follow C# | Math function accuracy, fused multiply-add, denormal handling follow the GPU; `Math.Round` rounding to even, comparisons and conversions follow C# (`uint` mixed with `int` is computed as `long`) |
-| Does not define it (G#-specific APIs) | Defines the result | **Follow the GPU**; the CPU paths match it, even where the CPU would define something else | Warp shuffles, barriers |
+| Does not define it (Curius-specific APIs) | Defines the result | **Follow the GPU**; the CPU paths match it, even where the CPU would define something else | Warp shuffles, barriers |
 | Does not define it | Undefined | **Error** (§6.3) | A data race on the same memory, reading uninitialized shared memory, a barrier in divergent control flow |
 
 Where the GPU result differs from C# (math accuracy, for example), the documentation of the API states the GPU result. An exact variant, when one exists, is a separate API that you call by name.
 
 ## 6.3 Undefined behavior is an error
 
-G# treats a form that neither C# nor the GPU defines like `1 / 0` in C#:
+Curius treats a form that neither C# nor the GPU defines like `1 / 0` in C#:
 
-| When it is known | C# `1 / 0` | G# |
+| When it is known | C# `1 / 0` | Curius |
 | :--- | :--- | :--- |
 | At compile time, with certainty | `1 / 0` is a compile error | A compile error. The message shows the explicit form that does what you meant |
 | Only at run time | `1 / x` throws | A run-time error, with the source location, on the native CPU build, the managed path and the checked CUDA build |
@@ -65,7 +65,7 @@ int r = tag switch          // kept in release CUDA: unmatched arm traps instead
 };
 ```
 
-`Math.Sign(float)` and `Math.Sign(double)` throw `ArithmeticException` for NaN in C#. They are not one of the three checks: the release CUDA build does not test for NaN and gives a value that G# does not define. The native CPU build, the managed path, and the checked CUDA build throw.
+`Math.Sign(float)` and `Math.Sign(double)` throw `ArithmeticException` for NaN in C#. They are not one of the three checks: the release CUDA build does not test for NaN and gives a value that Curius does not define. The native CPU build, the managed path, and the checked CUDA build throw.
 
 ```csharp
 int s = Math.Sign(x);       // x is NaN: ArithmeticException, except in the release CUDA build
@@ -77,9 +77,9 @@ A result that a CPU path happens to produce for such a form is never treated as 
 
 ### What Happens When a Thread Fails
 
-When a GPU thread fails a check, it records the `GSharpErrorCode`, the compile-time error site ID, and its 3D thread and block coordinates in the launch's error record. The first failing thread of the launch wins, and that thread ends there: on `sm_70` and later it exits, so the kernel completes and the context stays usable. When the host could not allocate the error record, the thread executes a hardware trap instead, which surfaces as a `CudaException` and leaves the context unusable.
+When a GPU thread fails a check, it records the `CuriusErrorCode`, the compile-time error site ID, and its 3D thread and block coordinates in the launch's error record. The first failing thread of the launch wins, and that thread ends there: on `sm_70` and later it exits, so the kernel completes and the context stays usable. When the host could not allocate the error record, the thread executes a hardware trap instead, which surfaces as a `CudaException` and leaves the context unusable.
 
-The launcher translates the error record into the matching standard .NET exception with no `InnerException` (`IndexOutOfRangeException`, `DivideByZeroException`, `OverflowException`, `ArgumentOutOfRangeException`, `ArgumentException`, `InvalidOperationException`, `SwitchExpressionException`, `NullReferenceException`, or `NotSupportedException`). For a `Ptr` launch, translation happens at the next synchronization point; the post-launch stream synchronization emitted when `<GSharpCheckedBuild>true</GSharpCheckedBuild>` is enabled covers both. `Exception.Data` is populated with `GSharp.ErrorCode`, `GSharp.ThreadIndex`, `GSharp.BlockIndex`, `GSharp.MemberName`, and `GSharp.SourceLocation`.
+The launcher translates the error record into the matching standard .NET exception with no `InnerException` (`IndexOutOfRangeException`, `DivideByZeroException`, `OverflowException`, `ArgumentOutOfRangeException`, `ArgumentException`, `InvalidOperationException`, `SwitchExpressionException`, `NullReferenceException`, or `NotSupportedException`). For a `Ptr` launch, translation happens at the next synchronization point; the post-launch stream synchronization emitted when `<CuriusCheckedBuild>true</CuriusCheckedBuild>` is enabled covers both. `Exception.Data` is populated with `Curius.ErrorCode`, `Curius.ThreadIndex`, `Curius.BlockIndex`, `Curius.MemberName`, and `Curius.SourceLocation`.
 
 After a thread fails, the remaining threads continue to their next grid barrier (`Gpu.SyncGrid` or the grid strategy of `AsParallel()` aggregates), their next mbarrier wait, or the end of the kernel:
 
@@ -94,7 +94,7 @@ The native CPU build and the managed path stop the failing thread in the same wa
 
 #### Grid Barrier Modes on Failure
 
-[`Gpu.SyncGrid`](../03_bcl_api/gpu_class/SyncGrid.md) accepts a compile-time constant `GridSyncMode` ([`GSH0012`](../03_bcl_api/diagnostics/GSH0012.md)); the CUDA build emits a direct call to the chosen barrier rather than branching at run time.
+[`Gpu.SyncGrid`](../03_bcl_api/gpu_class/SyncGrid.md) accepts a compile-time constant `GridSyncMode` ([`CURI0012`](../03_bcl_api/diagnostics/CURI0012.md)); the CUDA build emits a direct call to the chosen barrier rather than branching at run time.
 
 | Mode | When Failure Signal Is Read | Behavior After a Failure | Trade-off |
 | :--- | :--- | :--- | :--- |
@@ -119,17 +119,17 @@ A `using` can make a kernel larger. Kernels without a `using` are generated as b
 
 ## 6.4 The cost of following C#
 
-Some C# definitions cost time on the GPU: bounds checks and division-by-zero checks add a test to each access or division. By default, G# follows C# and emits the check. The compiler removes the check where it can prove the access is in range, as the .NET JIT does for loop indices.
+Some C# definitions cost time on the GPU: bounds checks and division-by-zero checks add a test to each access or division. By default, Curius follows C# and emits the check. The compiler removes the check where it can prove the access is in range, as the .NET JIT does for loop indices.
 
 ### Integer Division, Remainder, and `Math.Abs`
 
 An integer `/` or `%` (and `/=`, `%=`) whose divisor may be `0` throws `DivideByZeroException` on every path: native CPU, managed, and CUDA (release included, where the failing thread records the error and exits, §6.3). `Math.DivRem(a, b, out remainder)` of `int` and `long` follows the same rules as `/` and `%`, including the `MinValue / -1` result below, and the divisor check stays in release CUDA as it does for `/` and `%`. `Math.DivRem` and `Math.Sign` of `float` and `double` named as a method group (`Func<double, int> f = double.Sign;`) check the same way when the delegate is called; the divisor check of a `DivRem` delegate is always kept, because the divisor is not known where the group is named. A divisor whose constant or type excludes `0` has no check (`x / 7`). `Math.Abs` on the minimum value of `int`, `long`, `short`, `sbyte`, or `nint` throws `OverflowException` on every path in the same way, release CUDA included.
 
-`MinValue / -1` and `MinValue % -1`, which C# leaves implementation-defined in an unchecked context, produce the GPU result (`MinValue` and `0`) on every G# execution path. Each path handles it as described below.
+`MinValue / -1` and `MinValue % -1`, which C# leaves implementation-defined in an unchecked context, produce the GPU result (`MinValue` and `0`) on every Curius execution path. Each path handles it as described below.
 
 CUDA and the native CPU build test for `-1` before dividing. When the compiler cannot prove that the dividend is not `MinValue` or that the divisor is not `-1`, this `b == -1` branch adds one comparison before the division on the GPU. The branch sets the `MinValue / -1` result (`MinValue` and `0`). It is not an error check, and not a fourth check in §6.3.
 
-The managed path rewrites divisions that may reach that case (the lifted `/` and `%` of `int?` and `long?` included) to call a G# helper, where the C# operator would throw `OverflowException`. It does this in kernels and device functions alike. A type that holds device functions must therefore be `partial` (`class` or `struct`, [`GSH0036`](../03_bcl_api/diagnostics/GSH0036.md)), because the rewritten copy is emitted into a partial declaration of its enclosing types.
+The managed path rewrites divisions that may reach that case (the lifted `/` and `%` of `int?` and `long?` included) to call a Curius helper, where the C# operator would throw `OverflowException`. It does this in kernels and device functions alike. A type that holds device functions must therefore be `partial` (`class` or `struct`, [`CURI0036`](../03_bcl_api/diagnostics/CURI0036.md)), because the rewritten copy is emitted into a partial declaration of its enclosing types.
 
 Plain C# (`KernelExecution.CSharp`) runs the user's C# as-is and throws `OverflowException`.
 
@@ -153,7 +153,7 @@ With constant operands (`int.MinValue / -1`), C# itself reports CS0220 at compil
 
 The null check on an array read is removed where the array cannot be `null`. That is a stack array, or a non-nullable device function parameter that is never reassigned: `T[]` in a `#nullable enable` context, or a struct that holds such an array.
 
-For such a device function parameter, a call site whose argument may be `null` checks it once at the call and throws `NullReferenceException` there. This is the one place where G# throws earlier than C#, which throws only when the `null` array is read; the exception message explains this difference and notes that declaring the parameter nullable (`T[]?`) preserves the C# behavior.
+For such a device function parameter, a call site whose argument may be `null` checks it once at the call and throws `NullReferenceException` there. This is the one place where Curius throws earlier than C#, which throws only when the `null` array is read; the exception message explains this difference and notes that declaring the parameter nullable (`T[]?`) preserves the C# behavior.
 
 A kernel array parameter and an array field of a struct kernel argument keep the check where they are read, regardless of nullability annotations, because C# passes `null` to them as-is. Read them through [`Gpu.NotNull`](../03_bcl_api/gpu_class/NotNull.md) to check once: a local initialized from `Gpu.NotNull` and never reassigned afterwards is read without further checks.
 
@@ -177,32 +177,32 @@ static void Kernel(float[] input)    // kernel parameter: checked on read regard
 
 Removing remaining checks for speed is always explicit: you write a marker, in the same way `[SkipLocalsInit]` turns off zero-initialization in C#. `Gpu.SyncGrid(GridSyncMode.Fast)` is such a marker for the pre-arrival failure check on a grid barrier (§6.3).
 
-Every G# marker that weakens or turns off a default (a check, a stronger contract, or accuracy) follows one form: an overload of the API you already call, taking an enum argument whose value names what you give up. The default call keeps the full contract, and the overloads of the same name make the escape discoverable. For .NET APIs such as `MathF`, G# provides the overload as a C# 14 static extension member on that type. For a whole declaration such as a kernel, the marker is an enum argument on its attribute.
+Every Curius marker that weakens or turns off a default (a check, a stronger contract, or accuracy) follows one form: an overload of the API you already call, taking an enum argument whose value names what you give up. The default call keeps the full contract, and the overloads of the same name make the escape discoverable. For .NET APIs such as `MathF`, Curius provides the overload as a C# 14 static extension member on that type. For a whole declaration such as a kernel, the marker is an enum argument on its attribute.
 
 ```csharp
 // Planned form only: these overloads and enums do not exist yet (names show the pattern).
 MathF.Exp(x, MathAccuracy.Fast);               // C# 14 static extension overload on a .NET type
-Warp.ActiveMask(ActiveMaskScope.AnyIteration); // overload on a G# API
+Warp.ActiveMask(ActiveMaskScope.AnyIteration); // overload on a Curius API
 [GpuKernel(SharedMemoryLimit.Oversized)]       // enum argument on a declaration attribute
 ```
 
-Markers defined by C# itself keep their C# meaning (`[SkipLocalsInit]` works as in C#; `checked` and `unchecked` are reported as [`GSH0003`](../03_bcl_api/diagnostics/GSH0003.md) until #723 is done), and markers that add meaning (§6.1) are not affected. `GridSyncMode.Fast` (§6.3) predates this rule and will be renamed to a value that names the check it gives up.
+Markers defined by C# itself keep their C# meaning (`[SkipLocalsInit]` works as in C#; `checked` and `unchecked` are reported as [`CURI0003`](../03_bcl_api/diagnostics/CURI0003.md) until #723 is done), and markers that add meaning (§6.1) are not affected. `GridSyncMode.Fast` (§6.3) predates this rule and will be renamed to a value that names the check it gives up.
 
 ## 6.5 The CPU paths
 
 The native CPU build and the managed path must produce the GPU result. They are also checkers: they report the undefined behavior of §6.3 instead of hiding it.
 
-The CPU paths accept every launch that the GPU accepts and reject what any of the declared target GPUs rejects. That means the limits every GPU enforces, plus the shared memory per block of the GPUs targeted by `GSharpTargetArchitectures` ([launch limits](../02_architecture/01_aot_transpiler.md)). A kernel marked `[GpuKernel(AllowOversizedSharedMemory = true)]` is checked against the oversized limit of each target GPU that has one, and against the normal limit of the others.
+The CPU paths accept every launch that the GPU accepts and reject what any of the declared target GPUs rejects. That means the limits every GPU enforces, plus the shared memory per block of the GPUs targeted by `CuriusTargetArchitectures` ([launch limits](../02_architecture/01_aot_transpiler.md)). A kernel marked `[GpuKernel(AllowOversizedSharedMemory = true)]` is checked against the oversized limit of each target GPU that has one, and against the normal limit of the others.
 
 Machine speed, run time, and host memory never define that contract. Single-device capacity (how many cooperative blocks fit at once, or how much device memory a GPU has) is also outside it. The CPU paths have no such capacity, so a program that must fit a specific device queries that device.
 
-A form whose GPU result the CPU cannot reproduce exactly is not supported on the CPU. G# works around technical obstacles, but not limits that come from the definition of the form itself.
+A form whose GPU result the CPU cannot reproduce exactly is not supported on the CPU. Curius works around technical obstacles, but not limits that come from the definition of the form itself.
 
 ### `Warp.ActiveMask()` Inside Loops
 
 Where the GPU leaves a value unspecified within bounds, the CPU paths return one valid value within those bounds, just as they do for approximate math functions. `Warp.ActiveMask()` is such a value: the GPU returns the calling lane, no lane that has exited, and any subset of the other lanes on the same path (from Volta onward, it may return fewer).
 
-On the GPU, inside a loop, the returned mask holds only lanes in the same iteration of that loop. G# compares the iteration counters of the lanes that execute the call together (`__match_any_sync`), which costs one warp instruction per call. It omits this outside loops and in loops without thread-dependent control flow.
+On the GPU, inside a loop, the returned mask holds only lanes in the same iteration of that loop. Curius compares the iteration counters of the lanes that execute the call together (`__match_any_sync`), which costs one warp instruction per call. It omits this outside loops and in loops without thread-dependent control flow.
 
 The same holds across calls. When a loop calls a device function that reaches `Warp.ActiveMask()` (directly or through other device functions), the caller passes its iteration's lane mask as a hidden last argument. The callee narrows `Warp.ActiveMask()` to those lanes and to the iterations of its own loops. Each call site inside a loop that reaches `Warp.ActiveMask()` costs one additional `__match_any_sync`; other calls pass a constant or forward the caller's mask.
 
@@ -255,7 +255,7 @@ To compute that mask on the CPU paths, every method that reaches `Warp.ActiveMas
 
 A single-entry `goto` loop is the set of statements from which a backward `goto` to its label can be reached again. Lanes step through its passes together, and a lane that leaves waits at its exit point until every lane has left the loop.
 
-Two unstructured jump patterns cannot be wrapped safely and are rejected with [`GSH0120`](../03_bcl_api/diagnostics/GSH0120.md). One is a jump from outside into the middle of a forward-`goto` range or a `goto` loop. The other is a jump that forms a loop through a second-entry join point in a thread-dependent `switch` that contains a split point.
+Two unstructured jump patterns cannot be wrapped safely and are rejected with [`CURI0120`](../03_bcl_api/diagnostics/CURI0120.md). One is a jump from outside into the middle of a forward-`goto` range or a `goto` loop. The other is a jump that forms a loop through a second-entry join point in a thread-dependent `switch` that contains a split point.
 
 ## 6.6 Status
 

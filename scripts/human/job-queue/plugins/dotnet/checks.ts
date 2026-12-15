@@ -23,7 +23,7 @@ import dotnetPlugin, { isDotnetTest, selectsCategory } from "./plugin.ts";
 import { checkDotnetRemoteOffload } from "./remote-checks.ts";
 
 const Cpu = "tests/Compiler/App.Cpu";
-const CudaFull = "tests/Compiler/Kassyi.GSharp.Tests.Cuda";
+const CudaFull = "tests/Compiler/Kassyi.Curius.Tests.Cuda";
 
 function clientContext(shell: ShellName = "bash", configRoot = process.cwd()): BaseClientContext {
   return { cwd: configRoot, worktree: configRoot, configRoot, shell, env: {}, log: () => {} };
@@ -267,7 +267,7 @@ function checkPrepareCommand(assert: AssertModule, host: PluginHost): void {
   for (const [input, expected] of cases) {
     const prepared = host.prepareCommand(input, { jobId: 1, cpus: 6, nested: false }, ctx);
     assert.strictEqual(prepared.command, expected, input);
-    assert.strictEqual(prepared.env.GSHARP_JOB_QUEUE_MSBUILD_ARGS, "-m:6");
+    assert.strictEqual(prepared.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS, "-m:6");
     assert.strictEqual(prepared.note, "6 MSBuild nodes");
     // RequestCores follows the grant with or without -m, build/test/run alike: nodes executing + cores granted <= 6
     assert.strictEqual(prepared.env.MSBUILDCORELIMIT, "6", input);
@@ -287,7 +287,7 @@ function checkPrepareCommand(assert: AssertModule, host: PluginHost): void {
   const zero = host.prepareCommand("dotnet build X", { jobId: 1, cpus: 0, nested: false }, ctx);
   assert.strictEqual(zero.command, "dotnet build X");
   assert.strictEqual(zero.note, undefined);
-  assert.strictEqual(zero.env.GSHARP_JOB_QUEUE_MSBUILD_ARGS, undefined);
+  assert.strictEqual(zero.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS, undefined);
   assert.strictEqual(zero.env.MSBUILDCORELIMIT, undefined);
 }
 
@@ -296,8 +296,8 @@ async function checkQueuedRunKeysAndEscape(assert: AssertModule, host: PluginHos
   const command = `dotnet build ${Cpu} -c Release`;
   const scheduler = new FakeScheduler();
   await scheduler.listen();
-  const prevMsbuildArgs = process.env.GSHARP_JOB_QUEUE_MSBUILD_ARGS;
-  delete process.env.GSHARP_JOB_QUEUE_MSBUILD_ARGS;
+  const prevMsbuildArgs = process.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS;
+  delete process.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS;
   try {
     // 1. With dotnet plugin active: request sends keys, start adds -m / MSBUILD_ARGS / note, adopt repeats keys
     const fakeHost = new FakeHost();
@@ -331,7 +331,7 @@ async function checkQueuedRunKeysAndEscape(assert: AssertModule, host: PluginHos
       FakeScheduler.send(first, { type: "granted", id: 10, cpus: 3, capacity: 4, protocol: ProtocolVersion });
       await until("granted command starts", () => fakeHost.commands.length === 1);
       assert.strictEqual(fakeHost.commands[0]?.command, `dotnet build -m:3 ${Cpu} -c Release`);
-      assert.strictEqual(fakeHost.commands[0]?.env.GSHARP_JOB_QUEUE_MSBUILD_ARGS, "-m:3");
+      assert.strictEqual(fakeHost.commands[0]?.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS, "-m:3");
       assert.strictEqual(fakeHost.commands[0]?.env.MSBUILDCORELIMIT, "3");
       assert.ok(
         notices.some((n) => n.includes("(weight 1, 3 MSBuild nodes)")),
@@ -392,7 +392,7 @@ async function checkQueuedRunKeysAndEscape(assert: AssertModule, host: PluginHos
       FakeScheduler.send(third, { type: "granted", id: 11, cpus: 3, capacity: 4, protocol: ProtocolVersion });
       await until("disabled command starts", () => noPlugHost.commands.length === 1);
       assert.strictEqual(noPlugHost.commands[0]?.command, command, "JOB_QUEUE_PLUGINS=0 leaves -m out");
-      assert.strictEqual(noPlugHost.commands[0]?.env.GSHARP_JOB_QUEUE_MSBUILD_ARGS, undefined);
+      assert.strictEqual(noPlugHost.commands[0]?.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS, undefined);
       assert.strictEqual(noPlugHost.commands[0]?.env.MSBUILDCORELIMIT, undefined);
       assert.ok(
         noPlugNotices.some((n) => n.includes("(weight 1, 3 cpus)")),
@@ -435,7 +435,7 @@ async function checkQueuedRunKeysAndEscape(assert: AssertModule, host: PluginHos
       );
       await until("nested build starts", () => nestedHost.commands.length === 1);
       assert.strictEqual(nestedHost.commands[0]?.command, "dotnet build -m:4 P");
-      assert.strictEqual(nestedHost.commands[0]?.env.GSHARP_JOB_QUEUE_MSBUILD_ARGS, "-m:4");
+      assert.strictEqual(nestedHost.commands[0]?.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS, "-m:4");
       assert.strictEqual(nestedHost.commands[0]?.env.MSBUILDCORELIMIT, "4");
       nestedHost.commands[0]?.end({ code: 0, signaled: false });
       assert.strictEqual(await pending, 0);
@@ -453,7 +453,7 @@ async function checkQueuedRunKeysAndEscape(assert: AssertModule, host: PluginHos
     }
   } finally {
     if (prevMsbuildArgs !== undefined) {
-      process.env.GSHARP_JOB_QUEUE_MSBUILD_ARGS = prevMsbuildArgs;
+      process.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS = prevMsbuildArgs;
     }
     scheduler.close();
   }
@@ -490,8 +490,8 @@ function checkClassifyShortNameAndApi(assert: AssertModule): void {
   assert.strictEqual(dotnetPlugin.shortName("-nodeReuse:false", "-nodeReuse:false"), undefined);
   // Without plugins, core generic stripping keeps dotnet and -nodeReuse:false
   assert.strictEqual(
-    shortCommand("CI=true dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu -nodeReuse:false > a.log"),
-    "dotnet test Kassyi.GSharp.Tests.Cpu -nodeReuse:false",
+    shortCommand("CI=true dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu -nodeReuse:false > a.log"),
+    "dotnet test Kassyi.Curius.Tests.Cpu -nodeReuse:false",
   );
 
   assert.strictEqual(isDotnetTest("dotnet test X"), true);
@@ -603,8 +603,8 @@ function checkCompiles(assert: AssertModule): void {
 /** The compiler servers the scheduler samples: their pipe is the key, and only the repository's pipes name a worktree. */
 async function checkCompilerServerHolder(assert: AssertModule, config: QueueConfig, configRoot: string): Promise<void> {
   const command = (pipe: string): string => `"X:/__dummy__/sdk/bincore/VBCSCompiler.exe" "-pipename:${pipe}"`;
-  assert.deepStrictEqual(compilerServerIdentity(command("gsharp-d108bf2a")), {
-    key: "gsharp-d108bf2a",
+  assert.deepStrictEqual(compilerServerIdentity(command("curius-d108bf2a")), {
+    key: "curius-d108bf2a",
     attributable: true,
   });
   const sdkPipe = "E9ymGUDEzdoNCi7GP8BpuuhePmCs85MKp2Dq1o9qzhs";
@@ -614,7 +614,7 @@ async function checkCompilerServerHolder(assert: AssertModule, config: QueueConf
     attributable: false,
   });
   assert.strictEqual(
-    compilerServerIdentity('"X:/__dummy__/dotnet/dotnet.exe" build x.csproj -pipename:gsharp-aa'),
+    compilerServerIdentity('"X:/__dummy__/dotnet/dotnet.exe" build x.csproj -pipename:curius-aa'),
     undefined,
     "a process that is not a compiler server",
   );

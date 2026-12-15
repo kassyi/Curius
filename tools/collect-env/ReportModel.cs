@@ -15,7 +15,7 @@ public sealed class ReportModel
     public string GlobalJson { get; set; } = "none";
     public List<string> DotnetSdks { get; set; } = [];
     public List<string> DotnetRuntimes { get; set; } = [];
-    public string? GSharp { get; set; }
+    public string? Curius { get; set; }
     public Dictionary<string, string> EnvironmentVariables { get; set; } = [];
 }
 

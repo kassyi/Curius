@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Henicos (G#) 開発環境に必要なCLIツール・ランタイムを一括セットアップするPowerShellスクリプト。
+    Curius 開発環境に必要なCLIツール・ランタイムを一括セットアップするPowerShellスクリプト。
 
 .DESCRIPTION
     リポジトリ開発 (`justfile`, `dotnet` 等) および
@@ -38,7 +38,7 @@ $ErrorActionPreference = "Stop"
 $OutputEncoding = [System.Text.Encoding]::UTF8
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host " Henicos (G#) 開発環境ツールセットアップスクリプト" -ForegroundColor Cyan
+Write-Host " Curius 開発環境ツールセットアップスクリプト" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
 # 1. winget の存在確認
@@ -78,7 +78,7 @@ $tools = @(
         Name        = ".NET SDK 10.0"
         Command     = "dotnet"
         Category    = "Core"
-        Description = "C# / GSharp ビルド & テスト実行"
+        Description = "C# / Curius ビルド & テスト実行"
     },
     [PSCustomObject]@{
         Id          = "Casey.Just"

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Maintenance helper for the GSHxxxx diagnostic registry (diagnostics.yml).
+// Maintenance helper for the CURIxxxx diagnostic registry (diagnostics.yml).
 // Usage (from anywhere in the repository):
 //   node scripts/agent/manage-diagnostics.js [--next-id] [--check-gaps] [--check-docs] [--catalog-path <p>] [--docs-dir <p>] [--help]
 //   --next-id     print the next free diagnostic ID
-//   --check-gaps  warn about missing numbers between GSH0001 and the highest ID
+//   --check-gaps  warn about missing numbers between CURI0001 and the highest ID
 //   --check-docs  fail (exit 1) when a diagnostic has no <ID>.md in the docs directory
 //   --catalog-path / --docs-dir  override the defaults; relative paths are resolved against the repository root
 // Exit code: 0 on success, 1 when diagnostics.yml is missing/empty or documentation is missing.
@@ -17,7 +17,7 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 const usage = 'Usage: manage-diagnostics.js [--check-gaps] [--next-id] [--check-docs] [--catalog-path <p>] [--docs-dir <p>]';
 
 // Same defaults as the .ps1 (forward slashes are fine on every platform)
-let catalogPath = 'src/Compiler/Kassyi.GSharp.Compiler/Diagnostics/diagnostics.yml';
+let catalogPath = 'src/Compiler/Kassyi.Curius.Compiler/Diagnostics/diagnostics.yml';
 let docsDir = 'docs/spec/en/03_bcl_api/diagnostics';
 let checkGaps = false;
 let nextId = false;
@@ -60,27 +60,27 @@ if (!fs.existsSync(fullCatalogPath)) {
     process.exit(1);
 }
 
-// The id of each entry: diagnostics.yml writes it as a plain `id: GSHxxxx` line of a list item (the compiler's YAML
+// The id of each entry: diagnostics.yml writes it as a plain `id: CURIxxxx` line of a list item (the compiler's YAML
 // parser reads the whole file at build time; only the IDs are needed here)
-const diagnostics = [...fs.readFileSync(fullCatalogPath, 'utf8').matchAll(/^(?:- | {2})id:\s*"?([A-Z]{3}\d{4})"?\s*$/gm)]
+const diagnostics = [...fs.readFileSync(fullCatalogPath, 'utf8').matchAll(/^(?:- | {2})id:\s*"?([A-Z]{3,4}\d{4})"?\s*$/gm)]
     .map((match) => ({ id: match[1] }));
 
 // Extract numbers
 const numbers = [];
 for (const diag of diagnostics) {
-    const m = /GSH(\d+)/.exec(String(diag && diag.id !== undefined && diag.id !== null ? diag.id : ''));
+    const m = /CURI(\d+)/.exec(String(diag && diag.id !== undefined && diag.id !== null ? diag.id : ''));
     if (m) numbers.push(parseInt(m[1], 10));
 }
 numbers.sort((a, b) => a - b);
 
 if (numbers.length === 0) {
-    console.error('No valid GSHxxxx IDs found.');
+    console.error('No valid CURIxxxx IDs found.');
     process.exit(1);
 }
 
 const max = numbers[numbers.length - 1];
 const min = 1;
-const formatId = n => 'GSH' + String(n).padStart(4, '0');
+const formatId = n => 'CURI' + String(n).padStart(4, '0');
 
 if (nextId) {
     console.log(`Next available ID: ${formatId(max + 1)}`);

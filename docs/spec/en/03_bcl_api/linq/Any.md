@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.Any Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.Any Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-09T00:00:00.000Z"
 language: "en"
 description: "Determines whether any element of a sequence exists or satisfies a condition."
@@ -140,7 +140,7 @@ Console.WriteLine($"Has items: {hasItems}, High: {hasHigh}, Over {threshold}: {e
 
 ## Remarks
 
-This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.
+This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the Curius Transpiler.
 
 ## See also
 

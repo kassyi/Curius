@@ -1,17 +1,17 @@
 ---
-title: "GpuReadOnlyAttribute Class (G#)"
-site: "G# Documentation"
+title: "GpuReadOnlyAttribute Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-23T00:00:00.000Z"
 language: "en"
-description: "Marks a kernel parameter, field, or property as read-only for the whole launch; an array keeps const elements, and writing it is error GSH0118."
+description: "Marks a kernel parameter, field, or property as read-only for the whole launch; an array keeps const elements, and writing it is error CURI0118."
 ---
 
 ## GpuReadOnlyAttribute Class
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Marks a kernel parameter, field, or property as read-only for the whole launch. It is emitted with the `const` qualifier in the generated C++ source (an array, span or other array-like value with `const` elements).
 
@@ -24,12 +24,12 @@ public sealed class GpuReadOnlyAttribute : Attribute
 
 ### Utilizing Constant Memory Caches
 
-> [!NOTE] Requires assemblies: Kassyi.GSharp.Core
+> [!NOTE] Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
 using System.Reflection;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU) Transpiler Inspection
 
@@ -56,9 +56,9 @@ public class Example
 
 ## Remarks
 
-On an array, the attribute is a promise: **no thread writes the array while the kernel runs, through any alias.** G# reports a write it can see as [GSH0118](../diagnostics/GSH0118.md): an element assignment, `++`, a `ref` element, `Fill` and the like, also through a span or array converted from the array and through a method that writes its parameter. A conversion that only reads (`uint[] x = h.Fixed;`, `ReadOnlySpan<uint> s = r;`) is allowed.
+On an array, the attribute is a promise: **no thread writes the array while the kernel runs, through any alias.** Curius reports a write it can see as [CURI0118](../diagnostics/CURI0118.md): an element assignment, `++`, a `ref` element, `Fill` and the like, also through a span or array converted from the array and through a method that writes its parameter. A conversion that only reads (`uint[] x = h.Fixed;`, `ReadOnlySpan<uint> s = r;`) is allowed.
 
-G# cannot see the same host array passed to a `[GpuReadOnly]` parameter and to a writable parameter of one launch. A write there breaks the promise, and the result is undefined.
+Curius cannot see the same host array passed to a `[GpuReadOnly]` parameter and to a writable parameter of one launch. A write there breaks the promise, and the result is undefined.
 
 The attribute does not place anything in constant memory and adds no `__restrict__` today; it changes the type of the C++ declaration. The promise lets a later version read the elements through the read-only data path of the GPU.
 
@@ -71,7 +71,7 @@ While both attributes optimize constant values, their underlying mechanics diffe
 
 #### [GpuReadOnly]
 
-Emits the standard `const` keyword in C++. The variable remains in the C++ method signature. It protects state: a write to a `[GpuReadOnly]` array is rejected as GSH0118.
+Emits the standard `const` keyword in C++. The variable remains in the C++ method signature. It protects state: a write to a `[GpuReadOnly]` array is rejected as CURI0118.
 
 **C# Source:**
 

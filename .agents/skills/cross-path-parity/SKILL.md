@@ -1,12 +1,12 @@
 ---
 name: cross-path-parity
-description: Read before changing behavior that G# implements in more than one place - CUDA vs native C++ vs managed C#, state-machine vs stack lowering, analyzer vs generator, IR route vs syntax route, CPU prelude vs CUDA prelude, read vs write, a method and its mirror (ShiftLeft/ShiftRight, int/float), MSBuild targets that share a pattern - and before calling a fix done. Lists the path pairs that drifted and the check that finds the twin.
+description: Read before changing behavior that Curius implements in more than one place - CUDA vs native C++ vs managed C#, state-machine vs stack lowering, analyzer vs generator, IR route vs syntax route, CPU prelude vs CUDA prelude, read vs write, a method and its mirror (ShiftLeft/ShiftRight, int/float), MSBuild targets that share a pattern - and before calling a fix done. Lists the path pairs that drifted and the check that finds the twin.
 ---
 
 # Cross-Path Parity
 
 Why this skill exists: about 170 of 1,616 `fix:` commits were a guard, conversion or check present on one
-path and missing on its counterpart. Another 170 were found only after testing a single path. G# keeps the
+path and missing on its counterpart. Another 170 were found only after testing a single path. Curius keeps the
 same semantics in several implementations, and a fix in one of them is half a fix until its twins are checked.
 
 ## 1. The path inventory
@@ -60,16 +60,16 @@ user-level `review-probing` (Neighbour Grep).
 Titles of the issues and pull requests cited above, as GitHub shows them. A "-era fix" or "family"
 reference points at a fix made around that issue, not at its subject.
 
-- #461: [Bug]: GSH0065 is reported twice at the same location (analyzer and transpiler both report it)
+- #461: [Bug]: CURI0065 is reported twice at the same location (analyzer and transpiler both report it)
 - #513: [Bug]: Inline array fields are copied in the C# layout: elements read as zero on CUDA, launch failure or garbage when the element has an array field
 - #570: [Bug]: ProhibitedApiRule rejects BitOperations and Interlocked members that the transpiler maps
 - #633: [Bug]: Where keeps the source length, and empty integer Max returns 0
 - #638: [Bug]: GpuBigUInt and GpuBigInt Equals and GetHashCode disagree
 - #726: [Bug]: Math.Max and Math.Min on float and double return the non-NaN operand (fmax / fmin) where .NET returns NaN
 - #752: fix(gpumath): round big-float operations toward zero and check exponents
-- #899: [Bug]: GSH0003 rejects System.Math members that the dialects map
+- #899: [Bug]: CURI0003 rejects System.Math members that the dialects map
 - #1524: fix(compiler): do not define StackLinq enumerables as device structs
-- #1537: fix(compiler): report a call of a method without [GpuDeviceFunction] from GPU code (GSH0107)
+- #1537: fix(compiler): report a call of a method without [GpuDeviceFunction] from GPU code (CURI0107)
 - #1606: [Bug]: A computed struct property read as a receiver or through the implicit this is not seen by the order of evaluation, so the native CPU build evaluates its getter in the wrong order
 - #1787: [Bug]: A failing initializer in a using declaration with several variables does not dispose the variables before it
 - #1858: [Bug]: Overlapping launch arguments that need unaligned or host-layout device access still throw NotSupportedException on CUDA

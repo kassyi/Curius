@@ -20,11 +20,11 @@ export function isSafeEnvKey(key: string): boolean {
 export function isQueueInfraEnv(name: string, platform: NodeJS.Platform = process.platform): boolean {
   const key = platform === "win32" ? name.toUpperCase() : name;
   return (
-    key.startsWith("GSHARP_JOB_QUEUE_") ||
+    key.startsWith("CURIUS_JOB_QUEUE_") ||
     key.startsWith("JOB_QUEUE_") ||
-    key.startsWith("GSHARP_GPU_LOCK_") ||
-    key.startsWith("GSHARP_GPU_POOL_WATCH") ||
-    key === "GSHARP_GPU_HOLD_WATCH"
+    key.startsWith("CURIUS_GPU_LOCK_") ||
+    key.startsWith("CURIUS_GPU_POOL_WATCH") ||
+    key === "CURIUS_GPU_HOLD_WATCH"
   );
 }
 

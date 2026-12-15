@@ -19,9 +19,9 @@ const { spawnSync } = require('child_process');
 const faultWatch = require('./gpu-fault-watch.js');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
-// Same names as GSharpHostOs in Directory.Build.props.
+// Same names as CuriusHostOs in Directory.Build.props.
 const hostOs = { win32: 'win', linux: 'linux', darwin: 'osx' }[process.platform] || 'unix';
-const cpuProject = path.join('tests', 'Compiler', 'Kassyi.GSharp.Tests.Cpu', 'Kassyi.GSharp.Tests.Cpu.csproj');
+const cpuProject = path.join('tests', 'Compiler', 'Kassyi.Curius.Tests.Cpu', 'Kassyi.Curius.Tests.Cpu.csproj');
 const normalFilter = 'Category!=Stress&Category!=Benchmark&Category!=GpuTrap';
 
 function printHelp() {
@@ -125,9 +125,9 @@ function prepareEnvironment(ts) {
     fs.mkdirSync(path.join(repoRoot, resultDir), { recursive: true });
     const env = { ...process.env };
     // Without nvcc on Unix, run the GpuExecution tests on the CPU project only.
-    const noCuda = process.platform !== 'win32' && !env.GSHARP_TEST_NO_CUDA
+    const noCuda = process.platform !== 'win32' && !env.CURIUS_TEST_NO_CUDA
         && spawnSync('nvcc', ['--version'], { stdio: 'ignore' }).status !== 0;
-    if (noCuda) { env.GSHARP_TEST_NO_CUDA = '1'; }
+    if (noCuda) { env.CURIUS_TEST_NO_CUDA = '1'; }
     return { resultDir, env, noCuda };
 }
 

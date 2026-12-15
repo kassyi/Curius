@@ -1,6 +1,6 @@
 # Gpu.Unsafe: the device heap (malloc / free of the CUDA device runtime; the C++ dialect reaches the C runtime ones).
 # Merged into GpuIntrinsics.g.cs with ptx_intrinsics.yml by the native-api tool.
-namespace: Kassyi.GSharp.Core
+namespace: Kassyi.Curius.Core
 className: Gpu
 
 classes:
@@ -11,7 +11,7 @@ classes:
       </summary>
       <remarks>
       Generated from <c>src/NativeApi/device_heap_intrinsics.yml</c>. Calling <see cref="Malloc"/> in a kernel
-      or device function reports GSH0029.
+      or device function reports CURI0029.
       </remarks>
 
 methods:
