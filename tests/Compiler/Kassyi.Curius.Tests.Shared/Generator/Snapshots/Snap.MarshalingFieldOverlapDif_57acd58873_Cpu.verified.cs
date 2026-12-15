@@ -100,8 +100,10 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1519106091u, "MarshalingFi
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2087243059u, "MarshalingFieldOverlapDifferentialKernels.cs", 347, 27, "ReadOnlyMemoryElementsAndSliceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2136372037u, "MarshalingFieldOverlapDifferentialKernels.cs", 359, 13, "MemoryFieldAndSliceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1430338335u, "MarshalingFieldOverlapDifferentialKernels.cs", 361, 13, "MemoryFieldAndSliceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(571916791u, "MarshalingFieldOverlapDifferentialKernels.cs", 370, 13, "SegmentFieldAndSliceKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(810704553u, "MarshalingFieldOverlapDifferentialKernels.cs", 371, 13, "SegmentFieldAndSliceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1366474781u, "MarshalingFieldOverlapDifferentialKernels.cs", 373, 13, "SegmentFieldAndSliceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1764599901u, "MarshalingFieldOverlapDifferentialKernels.cs", 373, 27, "SegmentFieldAndSliceKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(335327589u, "MarshalingFieldOverlapDifferentialKernels.cs", 386, 13, "ReadOnlyMemoryFieldAndSliceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(41140771u, "MarshalingFieldOverlapDifferentialKernels.cs", 400, 13, "ImmutableArrayFieldAndReadOnlySliceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1291737543u, "MarshalingFieldOverlapDifferentialKernels.cs", 400, 27, "ImmutableArrayFieldAndReadOnlySliceKernel", "Curius: a null array is read"),
@@ -142,7 +144,9 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(122432077u, "MarshalingFie
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1453435393u, "MarshalingFieldOverlapDifferentialKernels.cs", 560, 27, "InElementsWithIdenticalMemoryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2115715578u, "MarshalingFieldOverlapDifferentialKernels.cs", 572, 13, "InShortMemoryFieldAndInIntSegmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(543180169u, "MarshalingFieldOverlapDifferentialKernels.cs", 573, 13, "InShortMemoryFieldAndInIntSegmentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(184456158u, "MarshalingFieldOverlapDifferentialKernels.cs", 573, 27, "InShortMemoryFieldAndInIntSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(910631265u, "MarshalingFieldOverlapDifferentialKernels.cs", 573, 27, "InShortMemoryFieldAndInIntSegmentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(423610339u, "MarshalingFieldOverlapDifferentialKernels.cs", 574, 13, "InShortMemoryFieldAndInIntSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1183041850u, "MarshalingFieldOverlapDifferentialKernels.cs", 574, 13, "InShortMemoryFieldAndInIntSegmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1231211781u, "MarshalingFieldOverlapDifferentialKernels.cs", 575, 13, "InShortMemoryFieldAndInIntSegmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1680522337u, "MarshalingFieldOverlapDifferentialKernels.cs", 575, 27, "InShortMemoryFieldAndInIntSegmentKernel", "Curius: a null array is read"),
@@ -7475,10 +7479,10 @@ __curius_switch_1_state_0:
 {
 if((int)threadIdx.x==0)
 {
-__curius_id_0_bag.__curius_mb_Data[1]=__curius_add_i32(__curius_id_0_bag.__curius_mb_Data[1],10);
+__curius_segment_at(__curius_id_0_bag.__curius_mb_Data, 1, 571916791u)=__curius_add_i32(__curius_segment_at(__curius_id_0_bag.__curius_mb_Data, 1, 571916791u),10);
 __curius_array_at(__curius_id_2_observed, 0, 810704553u)=__curius_id_1_slice[0];
 __curius_id_1_slice[1]=__curius_add_i32(__curius_id_1_slice[1],100);
-__curius_array_at(__curius_id_2_observed, 1, 1366474781u)=__curius_id_0_bag.__curius_mb_Data[2];
+__curius_array_at(__curius_id_2_observed, 1, 1366474781u)=__curius_segment_at(__curius_id_0_bag.__curius_mb_Data, 2, 1764599901u);
 }
 __curius_state=-1;
 return;
@@ -13562,8 +13566,8 @@ __curius_switch_1_state_0:
 if((int)threadIdx.x==0)
 {
 __curius_array_at(__curius_id_0_mems, 0, 2115715578u).__curius_mb_Data[2]=(short)__curius_add_i32(__curius_array_at(__curius_id_0_mems, 0, 2115715578u).__curius_mb_Data[2],10);
-__curius_array_at(__curius_id_2_observed, 0, 543180169u)=__curius_array_at(__curius_id_1_segs, 0, 910631265u).__curius_mb_Data[1];
-__curius_array_at(__curius_id_1_segs, 0, 1183041850u).__curius_mb_Data[2]=__curius_add_i32(__curius_array_at(__curius_id_1_segs, 0, 1183041850u).__curius_mb_Data[2],100);
+__curius_array_at(__curius_id_2_observed, 0, 543180169u)=__curius_segment_at(__curius_array_at(__curius_id_1_segs, 0, 910631265u).__curius_mb_Data, 1, 184456158u);
+__curius_segment_at(__curius_array_at(__curius_id_1_segs, 0, 1183041850u).__curius_mb_Data, 2, 423610339u)=__curius_add_i32(__curius_segment_at(__curius_array_at(__curius_id_1_segs, 0, 1183041850u).__curius_mb_Data, 2, 423610339u),100);
 __curius_array_at(__curius_id_2_observed, 1, 1231211781u)=__curius_array_at(__curius_id_0_mems, 0, 1680522337u).__curius_mb_Data[4];
 }
 __curius_state=-1;

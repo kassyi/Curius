@@ -1506,8 +1506,8 @@ return segment[index];
 // The index of an element of a fixed-size array, a stack array (T name[N]) or an [InlineArray] struct: C# throws
 // IndexOutOfRangeException for an index outside [0, length) when it reads or stores the element, and a negative index
 // is a large unsigned one. The index is returned as it was written, so that the element is still array[index]. Only
-// the checked build checks, as for the other bounds (the release build keeps three checks, the semantics charter §3).
-// The place is as for __curius_array_ref
+// the checked build checks, as for the other bounds (the release build keeps three checks, section 3 of the semantics
+// charter). The place is as for __curius_array_ref
 template <typename I, typename S>
 __device__ __forceinline__ I __curius_element_index(I index, int length, S site)
 {

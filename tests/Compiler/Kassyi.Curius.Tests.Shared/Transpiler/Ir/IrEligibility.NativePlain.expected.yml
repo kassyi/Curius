@@ -654,6 +654,7 @@
 - {file: "Differential/ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cu.cs", method: "ArrayArgumentNullEmptyDifferentialKernels.ReadOnlyMemoryKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cu.cs", method: "ArrayArgumentNullEmptyDifferentialKernels.ReadOnlySpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cu.cs", method: "ArrayArgumentNullEmptyDifferentialKernels.SegmentForEachBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cu.cs", method: "ArrayArgumentNullEmptyDifferentialKernels.SegmentIndexKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cu.cs", method: "ArrayArgumentNullEmptyDifferentialKernels.SegmentKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cu.cs", method: "ArrayArgumentNullEmptyDifferentialKernels.SpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ArrayArgumentNullEmptyDifferentialKernels.SpanLike.cu.cs", method: "ArrayArgumentNullEmptyDifferentialKernels.SpanSum", kind: "DeviceFunction", count: 1}
@@ -5243,6 +5244,118 @@
 - {file: "Syntax/DeviceFunctionBarrierKernels.cu.cs", method: "DeviceFunctionBarrierKernels.WarpInclusiveScanInKernelBodyKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/DeviceFunctionBarrierKernels.cu.cs", method: "DeviceFunctionBarrierKernels.WarpInclusiveScanKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/DigitSeparatorLiteralKernels.cu.cs", method: "DigitSeparatorLiteralKernels.DigitSeparatorKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CompoundSegmentAfterSideEffectKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CompoundWithIndexEffectKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CountCall", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CountCall", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CountCall", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CountCall", unsupported: "NativePlain:IrElementReference/None", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CountUpStackArrayAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.InStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.InWithoutKeywordStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.IncrementInlineArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.IncrementWithIndexEffectKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.NestedInlineArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.NestedStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.OutStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.Peek", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.Peek", reason: "None", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.Pick", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.Pick", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.Pick", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.Pick", unsupported: "NativePlain:IrElementReference/None", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadCollectionExpressionStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadInlineArrayAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadInlineArrayAt", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadInlineArrayAt", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadInlineArrayInDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadMaskedStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadSegmentAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayByCharKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayByNIntKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayBySByteKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayBySlotKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayByUIntKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayByULongKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadWronglyMaskedStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.SetFive", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.SetFive", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.SetFive", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.WriteSegmentAfterSideEffectKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.WriteStackArrayAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.AddTo", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.AddTo", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.AddTo", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Bump", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Bump", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Bump", unsupported: "NativePlain:IrElementReference/None", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Clear", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Clear", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Clear", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Clear", unsupported: "NativePlain:IrDefaultValue/Default", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CompoundInlineArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CompoundSegmentClearedByTheRightSideKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CompoundSegmentKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CompoundStackArrayAfterSideEffectKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CompoundStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CountDownAfterTheHeaderChangedItKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CountDownFromLengthStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CountDownStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CountUpAfterTheHeaderChangedItKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CountUpInlineArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CountUpStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CountUpToLengthInlineArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.CountUpToLengthStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.FieldInlineArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.IncrementSegmentKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.IncrementStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.LoopConditionStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.LoopOverLongerArrayStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.LoopVariableByRefStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.LoopVariableWrittenStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Move", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Move", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Move", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadAfterAThisRefExtensionKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadDownFromAWrappedStartKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadInlineArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadSegmentAfterSideEffectKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadSegmentAfterTheIndexChangedItKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadSegmentAt", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadSegmentAt", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadSegmentAt", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadSegmentInDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadSegmentKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayAt", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayAt", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayAt", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayAt", unsupported: "NativePlain:IrConstant/Unwritten", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayAt", unsupported: "NativePlain:IrElementReference/None", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayConditionallyKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayInDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayWideIndexKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackSpanKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadUpToAWrappedBoundKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.RefInlineArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.RefStackArrayAfterSideEffectKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.RefStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Reset", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Reset", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Reset", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.SkipAhead", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.SkipAhead", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.SkipAhead", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.StoreAfterTheIndexChangedKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.StoreIntoSegmentAfterTheIndexChangedKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.WriteInlineArrayAfterSideEffectKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.WriteInlineArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.WriteSegmentKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.WriteStackArrayAfterSideEffectKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.WriteStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.WriteStackallocSpanAfterSideEffectKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ElseBarrierKernels.cu.cs", method: "ElseBarrierKernels.ReverseWithElseBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/EnumTypeKernels.cu.cs", method: "EnumTypeKernels.EvaluatePacketsKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/EnumTypeKernels.cu.cs", method: "EnumTypeKernels.ScoreColor", kind: "DeviceFunction", count: 1}
@@ -8150,6 +8263,96 @@
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.SelectCell", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.SelectCell", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.SelectCell", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.AllowedTargetsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Apply", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ArgumentAndTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.CallTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.CompoundCallTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.FieldOfCallTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", unsupported: "NativePlain:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSetter", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSetter", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSetter", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSetter", unsupported: "NativePlain:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlot", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlot", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlot", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlot", unsupported: "NativePlain:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlotInt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlotInt", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlotInt", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlotInt", unsupported: "NativePlain:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.InlineArrayTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.LambdaValueKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Left", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Left", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Left", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Left", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.MakeBox", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.MakeBox", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.MakeBox", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.MakeBox", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.MakeBox", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.MakeBox", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ParenthesizedTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Pick", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Pick", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Pick", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Pick", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Plain", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Plain", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Plain", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Plain", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.PropertyTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ReduceLog", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ReduceRef", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalBothCallsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalBranchCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalBranchIndexMemoryKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalFalseBranchCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalFalseBranchIndexMemoryKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalFalseBranchPropertyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalInPlaceKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalIndexCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalMemoryConditionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalPlainBranchesKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalTrappingConditionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalTrueBranchPropertyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefConditionalWrittenLocalKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefStructSetterKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.RefStructVariableSetterKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Right", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SelectInlineHolder", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SelectInlineHolder", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SelectInlineHolder", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SelectInlineHolder", unsupported: "NativePlain:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SetterTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ShuffleValueKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.TupleTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.AllowedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Apply", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Bump", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Bump", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.ConditionalBranchKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.EarlierArgumentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.LambdaSplitKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.NamedArgumentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.ReadSpan", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.ReadSpan", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.ReadSpan", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Reduce", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.SetterTargetNotHeldKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.SliceReceiverKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.SliceReceiverSuspendingKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.SpanVariableChainKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.TwoSplitsAfterSpanKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ReturnAndLambdaVarianceKernels.cu.cs", method: "ReturnAndLambdaVarianceKernels.LambdaWriteKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ReturnAndLambdaVarianceKernels.cu.cs", method: "ReturnAndLambdaVarianceKernels.ReturnUnderBranch", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ReturnAndLambdaVarianceKernels.cu.cs", method: "ReturnAndLambdaVarianceKernels.ReturnUnderBranch", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
@@ -8332,6 +8535,11 @@
 - {file: "TestCases/Analyzers/BarrierUsage/UniformityReviewKernels.cu.cs", method: "UniformityReviewKernels.SyncIfEven", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UniformityReviewKernels.cu.cs", method: "UniformityReviewKernels.UnsplitBodyKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UniformityReviewKernels.cu.cs", method: "UniformityReviewKernels.WhileCountKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.GetSlot", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.GetSlot", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.GetSlot", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.Right", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.UserRefLocalKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ValueFieldInArgumentKernels.cu.cs", method: "ValueFieldInArgumentKernels.AddAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ValueFieldInArgumentKernels.cu.cs", method: "ValueFieldInArgumentKernels.MakeCell", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ValueFieldInArgumentKernels.cu.cs", method: "ValueFieldInArgumentKernels.MakeCell", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
@@ -8858,6 +9066,9 @@
 - {file: "TestCases/Analyzers/SpanWrite/SpanWriteUnsupported.cs", method: "SpanWriteUnsupportedKernels.SupportedAllMembersKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SpanWrite/SpanWriteUnsupported.cs", method: "SpanWriteUnsupportedKernels.ToArrayKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/CollectionSpanSpreadWithBarrier.cu.cs", method: "CollectionSpanSpreadWithBarrierKernels.SpreadSpanBeforeBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ElementFromEnd.cu.cs", method: "ElementFromEndKernels.InlineArrayKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ElementFromEnd.cu.cs", method: "ElementFromEndKernels.SegmentKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/ElementFromEnd.cu.cs", method: "ElementFromEndKernels.StackArrayKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/RefArrayParameterStackArray.cu.cs", method: "RefArrayParameterStackArrayKernels.OutKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/RefArrayParameterStackArray.cu.cs", method: "RefArrayParameterStackArrayKernels.RefKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.AliasKernel", kind: "Kernel", count: 1}

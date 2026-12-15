@@ -60,6 +60,8 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Tab
 {
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(138539502u, "SpanSortKernels.cs", 135, 25, "SortSegmentsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(590135038u, "SpanSortKernels.cs", 141, 13, "SortSegmentsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1565766581u, "SpanSortKernels.cs", 135, 13, "SortSegmentsKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1185204335u, "SpanSortKernels.cs", 141, 49, "SortSegmentsKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(166922133u, "SpanSortKernels.cs", 277, 33, "SortTrappingComparisonKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(451616303u, "SpanSortKernels.cs", 277, 33, "SortTrappingComparisonKernel", "Value cannot be null. (Parameter 'source')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(506488466u, "SpanSortKernels.cs", 277, 74, "SortTrappingComparisonKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
@@ -2228,7 +2230,7 @@ int __curius_id_2_buffer[33]{};
 for(int __curius_id_3_i = 0;__curius_id_3_i<33;__curius_id_3_i=__curius_add_i32(__curius_id_3_i,1))
 {
 ([&]() {
-auto&& __curius_seq_0 = __curius_id_2_buffer[__curius_id_3_i];
+auto&& __curius_seq_0 = __curius_id_2_buffer[__curius_element_index(__curius_id_3_i, 33, 1565766581u)];
 int __curius_seq_1 = __curius_array_at(__curius_id_0_data, __curius_add_i32(__curius_mul_i32(__curius_id_1_segment,33),__curius_id_3_i), 138539502u);
 return __curius_seq_0 = __curius_seq_1;
 }());
@@ -2236,7 +2238,7 @@ return __curius_seq_0 = __curius_seq_1;
 __curius_sort(__curius_id_2_buffer);
 for(int __curius_id_4_i = 0;__curius_id_4_i<33;__curius_id_4_i=__curius_add_i32(__curius_id_4_i,1))
 {
-__curius_array_at(__curius_id_0_data, __curius_add_i32(__curius_mul_i32(__curius_id_1_segment,33),__curius_id_4_i), 590135038u)=__curius_id_2_buffer[__curius_id_4_i];
+__curius_array_at(__curius_id_0_data, __curius_add_i32(__curius_mul_i32(__curius_id_1_segment,33),__curius_id_4_i), 590135038u)=__curius_id_2_buffer[__curius_element_index(__curius_id_4_i, 33, 1185204335u)];
 }
 __curius_state=-1;
 return;

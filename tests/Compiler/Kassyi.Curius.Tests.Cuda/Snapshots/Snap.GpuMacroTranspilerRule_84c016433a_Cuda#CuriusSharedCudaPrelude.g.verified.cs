@@ -1489,6 +1489,37 @@ __curius_inline_trap(CuriusErrorCode::NullReference, __curius_inline_site(site))
 }
 return array[index];
 }
+// The element segment[index] of an ArraySegment<T> as a location: ArgumentOutOfRangeException for an index outside
+// [0, Count), as the indexer of the C# type throws it (a default segment has no elements, so every index fails). Only
+// the checked build checks, as for the other bounds. The segment and the index are both evaluated before the check, as
+// for __curius_array_at
+template <typename A, typename I, typename S>
+__device__ __forceinline__ decltype(auto) __curius_segment_at(A&& segment, I index, S site)
+{
+#ifdef CURIUS_CHECKED
+if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(segment.length))
+{
+__curius_inline_trap(CuriusErrorCode::ArgumentOutOfRange, __curius_inline_site(site));
+}
+#endif
+return segment[index];
+}
+// The index of an element of a fixed-size array, a stack array (T name[N]) or an [InlineArray] struct: C# throws
+// IndexOutOfRangeException for an index outside [0, length) when it reads or stores the element, and a negative index
+// is a large unsigned one. The index is returned as it was written, so that the element is still array[index]. Only
+// the checked build checks, as for the other bounds (the release build keeps three checks, section 3 of the semantics
+// charter). The place is as for __curius_array_ref
+template <typename I, typename S>
+__device__ __forceinline__ I __curius_element_index(I index, int length, S site)
+{
+#ifdef CURIUS_CHECKED
+if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(length))
+{
+__curius_inline_trap(CuriusErrorCode::IndexOutOfRange, __curius_inline_site(site));
+}
+#endif
+return index;
+}
 // The array of Gpu.NotNull(array): a null array fails as the C# method throws NullReferenceException
 template <typename A, typename S>
 __device__ __forceinline__ A __curius_array_not_null(A&& array, S site)
