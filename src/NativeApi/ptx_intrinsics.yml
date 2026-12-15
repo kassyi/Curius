@@ -1,4 +1,4 @@
-namespace: Kassyi.GSharp.Core
+namespace: Kassyi.Curius.Core
 className: Gpu
 
 methods:
@@ -51,7 +51,7 @@ methods:
         description: The value to subtract.
 
   - name: AddWithCarry
-    nativeName: __gsharp_add_cc
+    nativeName: __curius_add_cc
     managed: ManagedIntegerIntrinsics.AddWithCarry
     summary: Adds two unsigned 32-bit integers with carry-in and carry-out propagation.
     returnType: uint
@@ -68,7 +68,7 @@ methods:
         description: The carry-in value (0 or 1), updated with the carry-out result.
 
   - name: SubWithBorrow
-    nativeName: __gsharp_sub_cc
+    nativeName: __curius_sub_cc
     managed: ManagedIntegerIntrinsics.SubWithBorrow
     summary: Subtracts two unsigned 32-bit integers with borrow-in and borrow-out propagation.
     returnType: uint
@@ -119,7 +119,7 @@ methods:
         description: The value to compare.
 
   - name: MultiplyWide
-    nativeName: __gsharp_mul_wide
+    nativeName: __curius_mul_wide
     managed: ManagedIntegerIntrinsics.MultiplyWide
     summary: Computes the full 64-bit product of two 32-bit unsigned integers without overflow.
     returnType: ulong
@@ -226,7 +226,7 @@ methods:
         type: int
         description: >-
           The sub-warp width in threads, 1, 2, 4, 8, 16 or 32 (default 32); any other width is
-          undefined on CUDA, reported as GSH0095 when constant, and an InvalidOperationException
+          undefined on CUDA, reported as CURI0095 when constant, and an InvalidOperationException
           on the CPU paths.
         defaultValue: 32
 
@@ -258,7 +258,7 @@ methods:
         type: int
         description: >-
           The sub-warp width in threads, 1, 2, 4, 8, 16 or 32 (default 32); any other width is
-          undefined on CUDA, reported as GSH0095 when constant, and an InvalidOperationException
+          undefined on CUDA, reported as CURI0095 when constant, and an InvalidOperationException
           on the CPU paths.
         defaultValue: 32
 
@@ -290,7 +290,7 @@ methods:
         type: int
         description: >-
           The sub-warp width in threads, 1, 2, 4, 8, 16 or 32 (default 32); any other width is
-          undefined on CUDA, reported as GSH0095 when constant, and an InvalidOperationException
+          undefined on CUDA, reported as CURI0095 when constant, and an InvalidOperationException
           on the CPU paths.
         defaultValue: 32
 
@@ -323,7 +323,7 @@ methods:
         type: int
         description: >-
           The sub-warp width in threads, 1, 2, 4, 8, 16 or 32 (default 32); any other width is
-          undefined on CUDA, reported as GSH0095 when constant, and an InvalidOperationException
+          undefined on CUDA, reported as CURI0095 when constant, and an InvalidOperationException
           on the CPU paths.
         defaultValue: 32
 
@@ -599,7 +599,7 @@ methods:
         description: The second 64-bit signed multiplicand.
 
   - name: AbsDiff
-    nativeName: __gsharp_abs_diff
+    nativeName: __curius_abs_diff
     managed: ManagedIntegerIntrinsics.AbsDiff
     summary: Computes the absolute difference of two signed integers (PTX sad.s32).
     returnType: int
@@ -615,7 +615,7 @@ methods:
         description: The second operand.
 
   - name: AbsDiff
-    nativeName: __gsharp_abs_diff
+    nativeName: __curius_abs_diff
     managed: ManagedIntegerIntrinsics.AbsDiff
     summary: Computes the absolute difference of two unsigned integers (PTX sad.u32).
     returnType: uint
@@ -651,7 +651,7 @@ methods:
 
   # --- Hardware Timers ---
   - name: Clock
-    nativeName: __gsharp_clock
+    nativeName: __curius_clock
     managed: ManagedIntrinsics.Clock
     summary: Returns the value of a per-multiprocessor cycle counter (32-bit, %clock), which wraps.
     returnType: uint
@@ -660,7 +660,7 @@ methods:
       cycles and return the low 32 bits.
 
   - name: Clock64
-    nativeName: __gsharp_clock64
+    nativeName: __curius_clock64
     managed: ManagedIntrinsics.Clock64
     summary: Returns the value of a per-multiprocessor cycle counter (64-bit, %clock64).
     returnType: ulong
@@ -791,7 +791,7 @@ methods:
   # 6. Advanced Bitwise, Logic & SIMD Intrinsics (BFE/BFI/LOP3/DP4A/SAD4)
   # ===========================================================================
   - name: BitFieldExtract
-    nativeName: __gsharp_bfe
+    nativeName: __curius_bfe
     managed: ManagedBitIntrinsics.BitFieldExtract
     summary: Extracts a bit field from a 32-bit unsigned integer using the PTX bfe instruction.
     returnType: uint
@@ -808,7 +808,7 @@ methods:
         description: The bit field length (0 to 32).
 
   - name: BitFieldExtract
-    nativeName: __gsharp_bfe64
+    nativeName: __curius_bfe64
     managed: ManagedBitIntrinsics.BitFieldExtract
     summary: Extracts a bit field from a 64-bit unsigned integer using the PTX bfe instruction.
     returnType: ulong
@@ -825,7 +825,7 @@ methods:
         description: The bit field length (0 to 64).
 
   - name: BitFieldInsert
-    nativeName: __gsharp_bfi
+    nativeName: __curius_bfi
     managed: ManagedBitIntrinsics.BitFieldInsert
     summary: Inserts a bit field into a 32-bit unsigned integer using the PTX bfi instruction.
     returnType: uint
@@ -845,7 +845,7 @@ methods:
         description: The bit field length (0 to 32).
 
   - name: BitFieldInsert
-    nativeName: __gsharp_bfi64
+    nativeName: __curius_bfi64
     managed: ManagedBitIntrinsics.BitFieldInsert
     summary: Inserts a bit field into a 64-bit unsigned integer using the PTX bfi instruction.
     returnType: ulong
@@ -865,7 +865,7 @@ methods:
         description: The bit field length (0 to 64).
 
   - name: Lop3
-    nativeName: __gsharp_lop3
+    nativeName: __curius_lop3
     managed: ManagedBitIntrinsics.Lop3
     summary: >-
       Computes an arbitrary 3-input bitwise logic operation defined by an 8-bit lookup table (LUT)
@@ -887,7 +887,7 @@ methods:
         description: The 8-bit immediate truth table lookup.
 
   - name: CountTrailingZeros
-    nativeName: __gsharp_tzc_32
+    nativeName: __curius_tzc_32
     managed: ManagedBitIntrinsics.CountTrailingZeros
     summary: Returns the number of consecutive zero bits starting from the least significant bit of a 32-bit integer.
     returnType: uint
@@ -898,7 +898,7 @@ methods:
         description: The 32-bit integer to inspect.
 
   - name: CountTrailingZeros
-    nativeName: __gsharp_tzc_64
+    nativeName: __curius_tzc_64
     managed: ManagedBitIntrinsics.CountTrailingZeros
     summary: Returns the number of consecutive zero bits starting from the least significant bit of a 64-bit integer.
     returnType: uint
@@ -940,7 +940,7 @@ methods:
         description: The 32-bit accumulator.
 
   - name: Sad4
-    nativeName: __gsharp_vabsdiff4
+    nativeName: __curius_vabsdiff4
     managed: ManagedIntegerIntrinsics.Sad4
     summary: >-
       Computes the SIMD sum of absolute differences of 4 packed unsigned bytes and accumulates with c
@@ -1040,7 +1040,7 @@ methods:
   # 8. Extended Arithmetic - Multi-Precision / BigInt
   # ===========================================================================
   - name: MultiplyAddWide
-    nativeName: __gsharp_mad_wide
+    nativeName: __curius_mad_wide
     managed: ManagedIntegerIntrinsics.MultiplyAddWide
     summary: Computes (a * b) + c with full 64-bit precision without intermediate overflow.
     returnType: ulong
@@ -1057,7 +1057,7 @@ methods:
         description: The 64-bit unsigned addend.
 
   - name: MultiplyAddWide
-    nativeName: __gsharp_mad_wide_s
+    nativeName: __curius_mad_wide_s
     managed: ManagedIntegerIntrinsics.MultiplyAddWide
     summary: Computes (a * b) + c with full 64-bit signed precision without intermediate overflow.
     returnType: long
@@ -1074,7 +1074,7 @@ methods:
         description: The 64-bit signed addend.
 
   - name: MultiplyAddWideWithCarry
-    nativeName: __gsharp_madc_cc
+    nativeName: __curius_madc_cc
     managed: ManagedIntegerIntrinsics.MultiplyAddWideWithCarry
     summary: Computes (a * b) + c + carry-in with carry-out propagation.
     returnType: ulong
@@ -1097,7 +1097,7 @@ methods:
   # 9. Special Registers & Hardware IDs
   # ===========================================================================
   - name: LaneId
-    nativeName: __gsharp_lane_id
+    nativeName: __curius_lane_id
     managed: ManagedGpuContext.LaneId
     summary: Returns the lane ID of the calling thread within its warp (0-31).
     returnType: int
@@ -1106,7 +1106,7 @@ methods:
       32, as the %laneid register of the GPU.
 
   - name: WarpId
-    nativeName: __gsharp_warp_id
+    nativeName: __curius_warp_id
     managed: ManagedGpuContext.WarpId
     summary: Returns the warp ID of the calling warp within its thread block.
     returnType: int
@@ -1116,7 +1116,7 @@ methods:
       while the thread runs.
 
   - name: SmId
-    nativeName: __gsharp_smid
+    nativeName: __curius_smid
     managed: ManagedGpuContext.SmId
     summary: Returns the streaming multiprocessor ID on which the calling thread is executing (%smid).
     returnType: int
@@ -1158,7 +1158,7 @@ methods:
         description: The value to store.
 
   - name: Prefetch
-    nativeName: __gsharp_prefetch_l2
+    nativeName: __curius_prefetch_l2
     managed: ManagedIntrinsics.Prefetch
     summary: Prefetches data at the specified address into the L2 cache (PTX prefetch.global.L2).
     returnType: void
@@ -1168,7 +1168,7 @@ methods:
         description: The memory address to prefetch into L2.
 
   - name: PrefetchUniform
-    nativeName: __gsharp_prefetch_uniform
+    nativeName: __curius_prefetch_uniform
     managed: ManagedIntrinsics.Prefetch
     summary: Prefetches uniform data at the specified address into the L1 cache (PTX prefetchu.L1).
     returnType: void
@@ -1178,7 +1178,7 @@ methods:
         description: The uniform memory address to prefetch into L1.
 
   - name: ApplyPriorityL2
-    nativeName: __gsharp_apply_priority_l2
+    nativeName: __curius_apply_priority_l2
     managed: ManagedIntrinsics.ApplyPriorityL2
     summary: Eviction policy hint for the L2 cache line containing address (PTX applypriority).
     returnType: void
@@ -1208,7 +1208,7 @@ methods:
         description: The reference in shared memory.
 
   - name: CopyAsync
-    nativeName: __gsharp_cp_async
+    nativeName: __curius_cp_async
     managed: ManagedIntrinsics.CopyAsync
     summary: >-
       Issues an uncommitted asynchronous copy from global memory to shared memory on the calling thread
@@ -1230,7 +1230,7 @@ methods:
           not a temporary value).
 
   - name: CopyAsyncCommitGroup
-    nativeName: __gsharp_cp_async_commit_group
+    nativeName: __curius_cp_async_commit_group
     managed: ManagedIntrinsics.CopyAsyncCommitGroup
     summary: >-
       Batches all prior uncommitted CopyAsync operations issued by the calling thread into a new
@@ -1239,7 +1239,7 @@ methods:
     parameters: []
 
   - name: CopyAsyncWaitGroup
-    nativeName: __gsharp_cp_async_wait_group
+    nativeName: __curius_cp_async_wait_group
     managed: ManagedIntrinsics.CopyAsyncWaitGroup
     summary: >-
       Waits until at most pendingGroups committed CopyAsync groups of the calling thread remain pending
@@ -1254,7 +1254,7 @@ methods:
           a compile-time constant in 0..7).
 
   - name: CopyAsyncWaitAll
-    nativeName: __gsharp_cp_async_wait_all
+    nativeName: __curius_cp_async_wait_all
     managed: ManagedIntrinsics.CopyAsyncWaitAll
     summary: >-
       Waits until all prior CopyAsync operations issued by the calling thread have completed (PTX
@@ -1263,7 +1263,7 @@ methods:
     parameters: []
 
   - name: MBarrierInit
-    nativeName: __gsharp_mbarrier_init
+    nativeName: __curius_mbarrier_init
     unsupported: [Cpu]
     summary: Initializes an asynchronous barrier object in shared memory (PTX mbarrier.init).
     returnType: void
@@ -1276,7 +1276,7 @@ methods:
         description: The number of threads expected to arrive at the barrier.
 
   - name: MBarrierArrive
-    nativeName: __gsharp_mbarrier_arrive
+    nativeName: __curius_mbarrier_arrive
     unsupported: [Cpu]
     summary: Signals arrival of the calling thread at the mbarrier object (PTX mbarrier.arrive).
     returnType: void
@@ -1286,7 +1286,7 @@ methods:
         description: The 64-bit mbarrier object.
 
   - name: MBarrierWait
-    nativeName: __gsharp_mbarrier_wait
+    nativeName: __curius_mbarrier_wait
     unsupported: [Cpu]
     summary: Blocks the calling thread until the barrier completes the specified phase (PTX mbarrier.test_wait).
     returnType: void

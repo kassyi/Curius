@@ -1,6 +1,6 @@
 # AI Agent Coding Guidelines (Anti-Hallucination Checklist)
 
-If you are an AI Assistant (such as Claude, ChatGPT, or Gemini) generating GSharp code on behalf of a user, you **MUST** strictly adhere to the following checklist. GSharp is a highly specialized framework targeting NVIDIA GPUs. If you generate standard C# paradigms (like LINQ, classes, or multi-dimensional arrays), the compiler will reject the code.
+If you are an AI Assistant (such as Claude, ChatGPT, or Gemini) generating Curius code on behalf of a user, you **MUST** strictly adhere to the following checklist. Curius is a highly specialized framework targeting NVIDIA GPUs. If you generate standard C# paradigms (like LINQ, classes, or multi-dimensional arrays), the compiler will reject the code.
 
 ## 1. Class and Method Definitions
 
@@ -36,7 +36,7 @@ Signatures must not use multi-dimensional arrays `T[,]`, reference-type collecti
 
 AI agents often invent calls like `Gpu.Launch(...)` (ILGPU syntax) or forget to declare the kernel class as `partial`.
 
-Kernel classes MUST be declared with the `partial` modifier (e.g., `public partial class MyKernels`). The GSharp Source Generator adds the launchers to the user's kernel class through Roslyn `partial class` source generation, and `GSH0036` enforces the modifier. Always invoke the launcher via `[ClassName].Launch[KernelName](...)`.
+Kernel classes MUST be declared with the `partial` modifier (e.g., `public partial class MyKernels`). The Curius Source Generator adds the launchers to the user's kernel class through Roslyn `partial class` source generation, and `CURI0036` enforces the modifier. Always invoke the launcher via `[ClassName].Launch[KernelName](...)`.
 
 **✅ Correct Invocation:**
 
@@ -84,7 +84,7 @@ Use `System.Threading.Interlocked` for standard integer atomics. Use `Gpu.Atomic
 
 ### Getting Started
 
-- [0. Getting Started with G# (GSharp)](../00_getting_started/00_index.md)
+- [0. Getting Started with Curius](../00_getting_started/00_index.md)
 
 ### Guides
 

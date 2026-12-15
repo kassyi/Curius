@@ -26,7 +26,7 @@ Follow these rules whenever you write or edit documentation under `docs/spec/`.
 // ✅ Constant size in local initializer
 int[] buf = new int[4];
 
-// ❌ Reference-type allocation in a GPU kernel (GSH0001)
+// ❌ Reference-type allocation in a GPU kernel (CURI0001)
 var list = new List<int>();
 ```
 
@@ -34,7 +34,7 @@ var list = new List<int>();
 
 - Keep `docs/spec/en/01_language/` and `docs/spec/en/03_bcl_api/` focused on what users write and observe.
 - Keep compiler implementation details out of `01_language/` and `03_bcl_api/`:
-  - Generated identifiers (`__gsharp_*`, mangled C++ names)
+  - Generated identifiers (`__curius_*`, mangled C++ names)
   - IIFE lambda lowering and state-machine rewrite mechanics
   - Mirror struct layout plumbing and shadow-array marshaling internals
   - ECMA-335 metadata encoding details
@@ -62,5 +62,5 @@ Individual type and member reference pages under `docs/spec/en/03_bcl_api/` foll
 
 ```markdown
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 ```

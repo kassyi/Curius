@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntExecutableGraph Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigIntExecutableGraph Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-12T00:00:00.000Z"
 language: "en"
 description: "Represents a compiled, executable CUDA Graph for repeated execution of a GpuBigInt expression tree."
@@ -10,8 +10,8 @@ description: "Represents a compiled, executable CUDA Graph for repeated executio
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a compiled, executable CUDA Graph instance (`CUgraphExec`) for a `GpuBigInt` expression tree. Eliminates kernel launch overhead and CPU driver API scheduling latency for repeated mathematical evaluations.
 
@@ -115,17 +115,17 @@ The graph has been disposed, or an operand or the `targetResult` the graph reads
 ### Compiling and Launching Repeatedly via CUDA Graph
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(2048, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(2048, GpuExecutionEngine.CuriusAot);
 
 using var uintA = GpuBigUInt.FromBigInteger(workspace, new BigInteger(500), minWords: 4);
 using var uintB = GpuBigUInt.FromBigInteger(workspace, new BigInteger(250), minWords: 4);
@@ -147,18 +147,18 @@ Console.WriteLine($"Result={graph.Result.Value.ToBigInteger(graph.Result.IsNegat
 ### Launching Without Blocking the Calling Thread
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
 using System.Threading;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(2048, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(2048, GpuExecutionEngine.CuriusAot);
 
 using var uintA = GpuBigUInt.FromBigInteger(workspace, new BigInteger(500), minWords: 4);
 using var uintB = GpuBigUInt.FromBigInteger(workspace, new BigInteger(250), minWords: 4);

@@ -1,17 +1,17 @@
 ---
-title: "CSharpCpuBigFloatArithmetic Class (G#)"
-site: "G# Documentation"
+title: "CSharpCpuBigFloatArithmetic Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-27T00:00:00.000Z"
 language: "en"
-description: "Host (CPU) execution implementation of arbitrary-precision floating-point arithmetic, the fallback of GSharpKernelFloatProvider."
+description: "Host (CPU) execution implementation of arbitrary-precision floating-point arithmetic, the fallback of CuriusKernelFloatProvider."
 ---
 
 ## CSharpCpuBigFloatArithmetic Class
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides a stateless, thread-safe host (CPU) implementation of [`IGpuBigFloatArithmetic`](IGpuBigFloatArithmetic.md) using `System.Numerics.BigInteger` mantissa scaling and bit shifts.
 
@@ -65,7 +65,7 @@ public GpuFloatResult Add(
 
 #### Remarks
 
-An operand far below the other one is reduced to a sticky bit by the same rule as on the GPU, so the work does not grow with the exponent difference and the two providers return the same bits (see [Far-Apart Exponents](GSharpKernelFloatProvider.md#far-apart-exponents)).
+An operand far below the other one is reduced to a sticky bit by the same rule as on the GPU, so the work does not grow with the exponent difference and the two providers return the same bits (see [Far-Apart Exponents](CuriusKernelFloatProvider.md#far-apart-exponents)).
 
 ## Multiply(ref GpuBigIntExecutionContext, in GpuFloatOperand, in GpuFloatOperand, GpuBigIntMemoryHandle)
 
@@ -206,16 +206,16 @@ Thrown when `divisor` is `0`.
 ### Accessing the Singleton CPU Float Provider
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 IGpuBigFloatArithmetic provider = CSharpCpuBigFloatArithmetic.Instance;
-using var workspace = new GpuWorkspace(maxWords: 64, engine: GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(maxWords: 64, engine: GpuExecutionEngine.CuriusAot);
 var a = new GpuBigFloat(new GpuBigUInt(workspace, new uint[] { 7 }), exponent: -1, isNegative: false);
 var b = new GpuBigFloat(new GpuBigUInt(workspace, new uint[] { 2 }), exponent: 0, isNegative: false);
 using GpuBigFloat prod = a * b;
@@ -224,7 +224,7 @@ Console.WriteLine($"Provider={provider.GetType().Name}, Exp={prod.UFloat.Exponen
 
 ## Remarks
 
-`CSharpCpuBigFloatArithmetic` is the fallback strategy inside [`GSharpKernelFloatProvider`](GSharpKernelFloatProvider.md) on hosts without CUDA GPUs (CPU fallback mode), and runs host-only unit tests.
+`CSharpCpuBigFloatArithmetic` is the fallback strategy inside [`CuriusKernelFloatProvider`](CuriusKernelFloatProvider.md) on hosts without CUDA GPUs (CPU fallback mode), and runs host-only unit tests.
 
 `Exp`, `Log` and `Pow` are not a reference for the GPU: they run the same algorithm as the GPU provider with `BigInteger` (the same host-side plan from the precision and [`GpuBigFloatTranscendentalOptions`](GpuBigFloatTranscendentalOptions.md), the same integer truncations, the same rounding check), so the two providers return the same bits, the exact value rounded toward zero to $p$ bits. `Exp` reduces $x = k \ln 2 + r$ and evaluates a Paterson–Stockmeyer Taylor polynomial at $r / 2^s$ followed by $s$ squarings; `Log` reduces $x = m \cdot 2^e$ and evaluates an $\mathrm{atanh}$ series; `Pow` returns an exactly representable power directly and computes every other one as $e^{y \cdot L}$. The tests check both against an independent interval reference.
 
@@ -234,5 +234,5 @@ Console.WriteLine($"Provider={provider.GetType().Name}, Exp={prod.UFloat.Exponen
 
 - [Arbitrary-Precision Floats (GpuBigFloat)](00_index.md)
 - [IGpuBigFloatArithmetic](IGpuBigFloatArithmetic.md)
-- [GSharpKernelFloatProvider](GSharpKernelFloatProvider.md)
+- [CuriusKernelFloatProvider](CuriusKernelFloatProvider.md)
 - [GpuBigFloatTranscendentalOptions](GpuBigFloatTranscendentalOptions.md)

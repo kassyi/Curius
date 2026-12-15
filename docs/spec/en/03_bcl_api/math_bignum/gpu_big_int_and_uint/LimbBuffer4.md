@@ -1,6 +1,6 @@
 ---
-title: "LimbBuffer4 and DummyUIntEnumerator Structs (G#)"
-site: "G# Documentation"
+title: "LimbBuffer4 and DummyUIntEnumerator Structs (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "128-bit (4 limbs x 32-bit) zero-allocation inline array buffer and C# 12 collection builder support enumerator."
@@ -10,8 +10,8 @@ description: "128-bit (4 limbs x 32-bit) zero-allocation inline array buffer and
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Defines a 128-bit (4 limbs $\times$ 32-bit words) zero-allocation inline array buffer used by [`GpuUInt128`](GpuUInt128.md) and [`GpuBigUInt<LimbBuffer4>`](GpuBigUIntGeneric.md), alongside `DummyUIntEnumerator` for C# 12 collection expression support.
 
@@ -43,11 +43,11 @@ Backed by C# 12 `[InlineArray(4)]`, `LimbBuffer4` allocates contiguous stack or 
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Create a 4-limb inline array buffer (128-bit)
 var buffer = new LimbBuffer4();

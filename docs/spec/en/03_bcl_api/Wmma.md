@@ -1,6 +1,6 @@
 ---
-title: "Wmma Class and Warp Matrix Types (G#)"
-site: "G# Documentation"
+title: "Wmma Class and Warp Matrix Types (Curius)"
+site: "Curius Documentation"
 published: "2026-11-11T00:00:00.000Z"
 language: "en"
 description: "Tensor Core warp matrix multiply-accumulate (WMMA): the shape and layout markers, the fragments, and the Wmma operations."
@@ -10,8 +10,8 @@ description: "Tensor Core warp matrix multiply-accumulate (WMMA): the shape and 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Gives a kernel the Tensor Cores of the GPU: one warp (32 threads) computes the product of two small matrix tiles and adds
 a third, `D = A * B + C`, in one operation. The operations map to CUDA's `nvcuda::wmma` API.
@@ -42,7 +42,7 @@ So A is an `M x K` tile, B is `K x N`, and C and D are `M x N`. The order is tha
 | `WmmaM8N8K4` | 8 x 4 | 4 x 8 | 8 x 8 | `double` | `double` | SM 8.0 or later |
 
 Every shape implements `IWmmaShape`. Another combination of shape and element type is reported as
-[GSH0076](diagnostics/GSH0076.md).
+[CURI0076](diagnostics/CURI0076.md).
 
 ## Layouts
 
@@ -57,8 +57,8 @@ The accumulator does not carry a layout in its type; `Wmma.Load` and `Wmma.Store
 (`WmmaMemoryLayout.RowMajor` or `WmmaMemoryLayout.ColumnMajor`).
 
 Shapes and layouts are markers: they hold no data and are used only as type arguments. Declaring one as a local, a
-parameter or a field is reported as [GSH0076](diagnostics/GSH0076.md). Only the shapes and layouts of
-`Kassyi.GSharp.Core` are markers. A struct of your own that implements `IWmmaShape` or `IWmmaLayout` is an ordinary
+parameter or a field is reported as [CURI0076](diagnostics/CURI0076.md). Only the shapes and layouts of
+`Kassyi.Curius.Core` are markers. A struct of your own that implements `IWmmaShape` or `IWmmaLayout` is an ordinary
 struct: it cannot choose a shape or a layout, and it compiles like any other struct.
 
 ## Fragments
@@ -74,7 +74,7 @@ decided by the hardware and is not visible to the program; a fragment is read an
 
 A fragment can be declared as a local of a kernel or a device function, and passed to a `[GpuDeviceFunction]` by
 `ref`, `ref readonly` or `in`. It cannot be a kernel parameter, a field, an array element, the target of a pointer or a
-return value ([GSH0076](diagnostics/GSH0076.md)).
+return value ([CURI0076](diagnostics/CURI0076.md)).
 
 ## Methods
 
@@ -110,7 +110,7 @@ public static void MultiplyAccumulate<TShape, TIn, TLayoutA, TLayoutB, TAcc>(ref
 `source`, `destination`<br>
 The first element of the tile, an element of global memory (an array or span parameter) or of shared memory
 (`SharedMemory<T>`), aligned to 256 bits. A local variable or a temporary value is reported as
-[GSH0076](diagnostics/GSH0076.md).
+[CURI0076](diagnostics/CURI0076.md).
 
 `leadingDimension` _uint_<br>
 The distance in elements from one row to the next (row-major) or from one column to the next (column-major) in memory.
@@ -129,13 +129,13 @@ Thrown when a method is called on the host CPU outside a kernel.
 ### One Tile on the Host
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 try {
     WmmaMatrixA<WmmaM16N16K16, sbyte, WmmaRowMajor> fragA = default;
@@ -156,7 +156,7 @@ The kernel multiplies a 16 x 16 tile of `sbyte` values by another and adds a thi
 stored row by row, so the leading dimension is 16. Launch it with one warp.
 
 ```csharp
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 public static partial class TileKernels
 {
@@ -203,5 +203,5 @@ TileKernels.LaunchMultiplyTileKernel(a, b, c, d, blockDimX: 32);
 ### BCL API
 
 - [BCL API and Hardware Intrinsics Reference](00_index.md)
-- [GSH0076: Unsupported warp matrix (WMMA) type or operation](diagnostics/GSH0076.md)
+- [CURI0076: Unsupported warp matrix (WMMA) type or operation](diagnostics/CURI0076.md)
 - [SharedMemory&lt;T&gt;](memory/SharedMemory.md)

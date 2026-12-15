@@ -1,6 +1,6 @@
 ---
-title: "PiVerifier Class (G#)"
-site: "G# Documentation"
+title: "PiVerifier Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides verification functionality for computed Pi digits against the BBP spigot algorithm."
@@ -10,8 +10,8 @@ description: "Provides verification functionality for computed Pi digits against
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.Diagnostics`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms.Diagnostics`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides verification functionality for computed $\pi$ (Pi) digits by comparing trailing hexadecimal digits against [BbpAlgorithm](BbpAlgorithm.md).
 
@@ -51,11 +51,11 @@ _Boolean_<br>
 ### Verifying Computed Hexadecimal Pi Digits
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms.Diagnostics;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms.Diagnostics;
 
 // Execution Context: Host (CPU)
 bool verified = PiVerifier.VerifyWithBbp("243F6A88", offset: 0);

@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntDivRem.DivRem Method (G#)"
-site: "G# Documentation"
+title: "GpuBigIntDivRem.DivRem Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Reference for calculating Quotient and Remainder simultaneously on the GPU."
@@ -10,8 +10,8 @@ description: "Reference for calculating Quotient and Remainder simultaneously on
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 When performing division (`/`) or modulo (`%`) on massive multi-precision integers, the computational cost is extremely high. Often, an algorithm requires both the quotient and the remainder simultaneously (e.g., base conversion, Euclidean algorithms).
 
@@ -59,17 +59,17 @@ Thrown when `rightOperand` is zero.
 ### Simultaneous Division and Remainder
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 #nullable enable
 // Execution Context: Host (CPU)
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-using var workspace = new GpuWorkspace(2048, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(2048, GpuExecutionEngine.CuriusAot);
 
 using var dividend = GpuBigUInt.FromBigInteger(workspace, new BigInteger(123456789), minWords: 4);
 using var divisor = GpuBigUInt.FromBigInteger(workspace, new BigInteger(10000), minWords: 4);
@@ -87,6 +87,6 @@ Console.WriteLine($"Q: {quotient.ToBigInteger(false)}, R: {remainder.ToBigIntege
 
 ### BCL API > Math Bignum
 
-- [GpuBigIntDivRem Class (G#)](../GpuBigIntDivRem.md)
+- [GpuBigIntDivRem Class (Curius)](../GpuBigIntDivRem.md)
 - [Standard Math Library (Stdlib.Math)](../../00_index.md)
-- [GpuBigInt and GpuBigUInt Operators (G#)](../Operators.md)
+- [GpuBigInt and GpuBigUInt Operators (Curius)](../Operators.md)

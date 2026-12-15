@@ -1,6 +1,6 @@
 ---
 title: "Arbitrary-Precision Integers (GpuBigInt)"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Overview of the GpuBigInt module, detailing the separation of unsigned memory buffers and signed wrappers."
@@ -16,7 +16,7 @@ The `GpuBigInt` module provides high-performance multi-precision arithmetic on t
 
 ## Architectural Design: Unsigned vs. Signed
 
-To maximize GPU performance and avoid branching (Warp Divergence), the GSharp runtime separates the concepts of memory allocation and sign evaluation.
+To maximize GPU performance and avoid branching (Warp Divergence), the Curius runtime separates the concepts of memory allocation and sign evaluation.
 
 [GpuBigUInt](GpuBigUInt.md) is the unsigned base type. This `readonly struct` holds the handle to the GPU device memory (`Handle`, with the `DevicePointer`) and contains no concept of positive or negative. All low-level arithmetic kernels (ripple-carry addition, multiplication) operate strictly on unsigned memory buffers to ensure deterministic execution paths.
 
@@ -47,7 +47,7 @@ This separation ensures that GPU kernels remain purely mathematical and branchle
 
 ### Numeric Interfaces
 
-All of these types are in the root namespace `Kassyi.GSharp.Stdlib.GpuMath.BigNum`.
+All of these types are in the root namespace `Kassyi.Curius.Stdlib.GpuMath.BigNum`.
 
 - **`IGpuBigNumberBase`**: The root contract of every GPU number type: `IsNegative`, `CanBeNegative`, `IsZero()` and `GetBitLength()`.
 - **[`IGpuNumber<TSelf>`](IGpuNumber.md)**: `IGpuBigNumberBase` with `IEquatable<TSelf>` and `IComparable<TSelf>`; implemented by the fixed-width types (`GpuUInt128`, `GpuUInt256`, `GpuUInt512`, `GpuBigUInt<TSize>`).
@@ -61,10 +61,10 @@ All of these types are in the root namespace `Kassyi.GSharp.Stdlib.GpuMath.BigNu
 ### Execution Providers & Handlers
 
 - **[IGpuExecutionProvider.md](providers/IGpuExecutionProvider.md)**: Aggregated contract (`IGpuMemoryProvider`, `IGpuBasicMathProvider`, `IGpuAdvancedMathProvider`, `IGpuGraphProvider`) for GPU execution backends.
-- **[GSharpKernelProvider.md](providers/GSharpKernelProvider.md)**: Primary execution provider using AOT-compiled PTX kernels and CPU fallback orchestration.
+- **[CuriusKernelProvider.md](providers/CuriusKernelProvider.md)**: Primary execution provider using AOT-compiled PTX kernels and CPU fallback orchestration.
 - **[CSharpCpuBigIntProvider.md](providers/CSharpCpuBigIntProvider.md)**: Pure C# CPU execution provider for hardware-free fallback and diagnostic verification.
 - **[ScopedGpuMemory.md](providers/ScopedGpuMemory.md)**: Disposable stack-only `ref struct` for scoped raw device memory pointers.
-- **[KernelMemoryHandler.md](providers/KernelMemoryHandler.md)** / **[KernelBasicMathHandler.md](providers/KernelBasicMathHandler.md)** / **[KernelAdvancedMathHandler.md](providers/KernelAdvancedMathHandler.md)** / **[KernelGraphHandler.md](providers/KernelGraphHandler.md)**: Specialized modular handlers backing `GSharpKernelProvider`.
+- **[KernelMemoryHandler.md](providers/KernelMemoryHandler.md)** / **[KernelBasicMathHandler.md](providers/KernelBasicMathHandler.md)** / **[KernelAdvancedMathHandler.md](providers/KernelAdvancedMathHandler.md)** / **[KernelGraphHandler.md](providers/KernelGraphHandler.md)**: Specialized modular handlers backing `CuriusKernelProvider`.
 - **[StreamCompactionOrchestrator.md](providers/StreamCompactionOrchestrator.md)**: Multi-block recursive Blelloch exclusive prefix sum orchestrator.
 
 ### Lazy Expressions, CUDA Graphs & Vector LINQ
@@ -87,7 +87,7 @@ All of these types are in the root namespace `Kassyi.GSharp.Stdlib.GpuMath.BigNu
 
 ### Advanced Algorithms & Transforms
 
-GSharp includes a vast suite of advanced algorithms designed to leverage the GPU for massive computations (e.g., Cryptography, Pi Calculation, Fractal rendering).
+Curius includes a vast suite of advanced algorithms designed to leverage the GPU for massive computations (e.g., Cryptography, Pi Calculation, Fractal rendering).
 
 - **[Gcd.md](algorithms/Gcd.md)**: Greatest Common Divisor (Lehmer's GCD).
 - **[ModPow.md](algorithms/ModPow.md)**: Modular Exponentiation (RSA cryptography).
@@ -112,7 +112,7 @@ GSharp includes a vast suite of advanced algorithms designed to leverage the GPU
 
 ### Device Kernels
 
-The kernel classes are `public static partial class` types in `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`. Their `[GpuKernel]` and `[GpuDeviceFunction]` members are the building blocks of the host-side types above.
+The kernel classes are `public static partial class` types in `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`. Their `[GpuKernel]` and `[GpuDeviceFunction]` members are the building blocks of the host-side types above.
 
 - **[GpuBigIntKernels.md](kernels/GpuBigIntKernels.md)**, **[GpuBigIntPrimitiveOps.md](kernels/GpuBigIntPrimitiveOps.md)**: Parallel addition, subtraction, bitwise logic, shifts and the low-level multi-limb primitives.
 - **[GpuBigIntCmpKernels.md](kernels/GpuBigIntCmpKernels.md)**, **[GpuBigIntScalarKernels.md](kernels/GpuBigIntScalarKernels.md)**: Comparisons and operations with a 32-bit scalar operand.

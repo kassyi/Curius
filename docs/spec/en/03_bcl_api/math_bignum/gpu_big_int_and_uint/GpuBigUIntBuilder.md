@@ -1,6 +1,6 @@
 ---
-title: "GpuBigUIntBuilder Class (G#)"
-site: "G# Documentation"
+title: "GpuBigUIntBuilder Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "A factory builder facilitating C# 12 Collection Expression construction for GpuBigUInt<TSize>."
@@ -10,8 +10,8 @@ description: "A factory builder facilitating C# 12 Collection Expression constru
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 A factory builder facilitating C# 12 Collection Expression construction for `GpuBigUInt<TSize>`.
 
@@ -58,13 +58,13 @@ Thrown when `elements` length exceeds the capacity of `TSize`.
 ### Constructing Fixed-Size Buffers
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) or Curius Kernel (GPU)
 // GpuBigUIntBuilder provides the infrastructure for C# 12 collection expressions.
 // It allows constructing fixed-size GpuBigUInt<TSize> instances elegantly.
 GpuBigUInt<LimbBuffer4> fromLimbs = GpuBigUIntBuilder.Create<LimbBuffer4>([1, 2, 3, 4]);

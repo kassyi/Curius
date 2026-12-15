@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Control-flow wrapper kind for <see cref="FuzzMetamorphicRewriter.WrapStatementInControlFlow"/>.
@@ -175,7 +175,7 @@ public static class FuzzMetamorphicRewriter
         string variantKernelName)
     {
         using var unitWriter = new SourceWriter();
-        FuzzCaseEmitter.AppendKernelsFileHeader(unitWriter, "Kassyi.GSharp.Tests.Shared.Differential");
+        FuzzCaseEmitter.AppendKernelsFileHeader(unitWriter, "Kassyi.Curius.Tests.Shared.Differential");
         ScalarFuzzGenerator.AppendEnumDeclarations(unitWriter);
         unitWriter.AppendLine();
         FuzzCompositeModel.AppendCompositeStructDeclarations(unitWriter);

@@ -40,7 +40,7 @@ export const delay = (ms: number): Promise<void> => new Promise((resolve) => set
 export const DefaultSelfTestWaitMs = 60_000;
 
 /** Overrides DefaultSelfTestWaitMs (a positive integer of milliseconds), for a slow machine or to see a wait fail. */
-export const SelfTestWaitEnvVar = "GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS";
+export const SelfTestWaitEnvVar = "CURIUS_JOB_QUEUE_SELFTEST_WAIT_MS";
 
 /** How long the whole self-test may take; past it the self-test fails, naming the check and the wait it was in. */
 export const SelfTestOverallTimeoutMs = 45 * 60 * 1000;
@@ -48,7 +48,7 @@ export const SelfTestOverallTimeoutMs = 45 * 60 * 1000;
 /** The largest limit setTimeout takes (2^31 - 1 ms): a longer delay fires at once, so a larger value is refused. */
 export const MaxSelfTestWaitMs = 2147483647;
 
-/** The value of GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS: unset is the default; anything but a positive integer is an error. */
+/** The value of CURIUS_JOB_QUEUE_SELFTEST_WAIT_MS: unset is the default; anything but a positive integer is an error. */
 export function parseSelfTestWaitMs(raw: string | undefined): number {
   if (raw === undefined) {
     return DefaultSelfTestWaitMs;
@@ -402,11 +402,11 @@ export class QueueFixture {
     env[StateDirectoryVariable] = this.dir; // a scheduler that a client starts logs here, not into the main checkout
     // The test commands below are written for cmd / sh; the shells themselves are checked in part 6.
     env[ShellVariable] = process.platform === "win32" ? "cmd" : "sh";
-    // --gpu jobs take a private GPU lock, never the machine's (gpu-lock.js reads GSHARP_GPU_LOCK_PATH), without the
+    // --gpu jobs take a private GPU lock, never the machine's (gpu-lock.js reads CURIUS_GPU_LOCK_PATH), without the
     // pool readings and the GPU hold record
-    env.GSHARP_GPU_LOCK_PATH = path.join(this.dir, "gpu-lock");
-    env.GSHARP_GPU_POOL_WATCH = "0";
-    env.GSHARP_GPU_HOLD_WATCH = "0";
+    env.CURIUS_GPU_LOCK_PATH = path.join(this.dir, "gpu-lock");
+    env.CURIUS_GPU_POOL_WATCH = "0";
+    env.CURIUS_GPU_HOLD_WATCH = "0";
     env[DigestVariable] = "0"; // the clients run in the developer's worktree: no git add -A over it for every job
     env[MemoryWatchVariable] = "0"; // the schedulers of the self-test sample no compiler servers of the machine
     env[MemoryHeadroomVariable] = "0"; // and do not hold a job for the free memory of the machine

@@ -1106,7 +1106,7 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
 
 /**
  * A scheduler that a client starts through WMI does not inherit the environment, so the client puts
- * `--no-memory-watch` on the command line of both starts (WMI and a plain child) when its own GSHARP_JOB_QUEUE_MEMORY_WATCH
+ * `--no-memory-watch` on the command line of both starts (WMI and a plain child) when its own CURIUS_JOB_QUEUE_MEMORY_WATCH
  * is 0, and serve reads it.
  */
 export function checkMemoryWatchSwitch(assert: AssertModule): void {
@@ -1168,7 +1168,7 @@ export function checkMemoryWatchSwitch(assert: AssertModule): void {
 }
 
 /**
- * The same for `--no-memory-headroom`: a client that has GSHARP_JOB_QUEUE_MEMORY_HEADROOM=0 puts it on the command line
+ * The same for `--no-memory-headroom`: a client that has CURIUS_JOB_QUEUE_MEMORY_HEADROOM=0 puts it on the command line
  * of both starts, so that the scheduler it starts does not count the machine's free memory in its grants.
  */
 export function checkMemoryHeadroomSwitch(assert: AssertModule): void {

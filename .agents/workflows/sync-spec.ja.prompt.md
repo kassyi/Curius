@@ -11,7 +11,7 @@ description: 仕様書の一括検証・同期ワークフロー。C#実装を�
 1. **デグレ検知ガード（都度対話確認）**: 実装から消えている機能を見つけても**即座に仕様書を削らない**。リファクタリング漏れやマージミスによる機能欠落（デグレ）を疑い、チャンクごとにユーザーへ対話確認する。肯定的な回答（仕様変更/意図的削除）が得られて初めて仕様書から削る。
 2. **追加・変更の自動同期と事後報告**: コードに新設されたAPIやシグネチャ変更は、自動で仕様書に反映し、進捗レポートで事後報告する。
 3. **MSDN流の「骨格同期」と「解説テキストの保全・マージ」**: シグネチャや引数テーブルはコードから最新化するが、仕様書側のリッチな解説（アーキテクチャ背景、[!IMPORTANT]、ユースケース）をXMLコメントの短いテキストで上書き破壊しない。
-4. **仕様書サンプルの実動検証と最小依存証明（Living Documentation）**: 仕様書内のすべてのコードブロックを対象にするのではなく、**`## Examples` セクションに記述された実例コードのみ**を動作保証の対象とします。エージェントは自ら推測でビルド環境を作るのではなく、プロジェクト内に用意されている専用のDocTestスクリプト（実行例: `just doctest tmp/doctest/Program.cs "Kassyi.GSharp.Core"`）にスニペットを流し込みます。この際、**「Henicosの全アセンブリを渡して無理やりパスさせる」という手抜き（怠慢）は固く禁じます**。必ず試行錯誤を通じて「必要最低限のアセンブリ」を特定し、その最小要件を仕様書に明記することで読者に親切なドキュメントを作成します。
+4. **仕様書サンプルの実動検証と最小依存証明（Living Documentation）**: 仕様書内のすべてのコードブロックを対象にするのではなく、**`## Examples` セクションに記述された実例コードのみ**を動作保証の対象とします。エージェントは自ら推測でビルド環境を作るのではなく、プロジェクト内に用意されている専用のDocTestスクリプト（実行例: `just doctest tmp/doctest/Program.cs "Kassyi.Curius.Core"`）にスニペットを流し込みます。この際、**「Curiusの全アセンブリを渡して無理やりパスさせる」という手抜き（怠慢）は固く禁じます**。必ず試行錯誤を通じて「必要最低限のアセンブリ」を特定し、その最小要件を仕様書に明記することで読者に親切なドキュメントを作成します。
 
 ---
 
@@ -20,7 +20,7 @@ description: 仕様書の一括検証・同期ワークフロー。C#実装を�
 本タスクを開始した直後に、必ず以下の初期化プロセスを実行してください。
 すでに `./tmp/update-spec/sync-context.json` が存在する場合はこの手順をスキップし、`STEP 1` に進んでください。
 
-1. ユーザーから「`src/Stdlib/`以下全部」のような自然言語で対象範囲の指示があった場合、それを適切なディレクトリパス（例: `src/Stdlib/Kassyi.GSharp.Stdlib.Math/BigInt/`）に変換した上で、該当範囲にあるすべての対象ソースファイル（`.cs`）を抽出します（`fd -e cs . <変換したパス>` ツール等を使用）。指定がなければユーザーに確認してください。
+1. ユーザーから「`src/Stdlib/`以下全部」のような自然言語で対象範囲の指示があった場合、それを適切なディレクトリパス（例: `src/Stdlib/Kassyi.Curius.Stdlib.Math/BigInt/`）に変換した上で、該当範囲にあるすべての対象ソースファイル（`.cs`）を抽出します（`fd -e cs . <変換したパス>` ツール等を使用）。指定がなければユーザーに確認してください。
 2. ディレクトリ `./tmp/update-spec/` が存在しない場合は作成し、`sync-context.json` を以下のスキーマで新規作成して保存します。
     ```json
     {
@@ -89,13 +89,13 @@ MSDNの規約に則り、シグネチャの定義ブロックと実動サンプ�
 2. **検証スクリプトへの流し込みと「最小依存」の証明 (Critical Step)**:
     - AI自身が推測でテストプロジェクトのガワやusingを追加・改造することは禁止します。
     - `just doctest <FilePath> "<AssemblyList>"` を実行して検証します。
-        - 単一アセンブリの例: `just doctest tmp/doctest/Program.cs "Kassyi.GSharp.Core"`
-        - 複数アセンブリの例: `just doctest tmp/doctest/Program.cs "Kassyi.GSharp.Core,Kassyi.GSharp.Runtime"` (カンマ区切りで指定)
+        - 単一アセンブリの例: `just doctest tmp/doctest/Program.cs "Kassyi.Curius.Core"`
+        - 複数アセンブリの例: `just doctest tmp/doctest/Program.cs "Kassyi.Curius.Core,Kassyi.Curius.Runtime"` (カンマ区切りで指定)
     - **【厳格ルール】**: アセンブリリストに「全部入り（Core, Runtime, Stdlib等を全て指定）」を入れてパスさせてはいけません。必ず1つまたは最小限の推測からスタートし、`CS0246` 等のエラーが出たら必要なアセンブリを1つずつ足して、**本当に必要な最小限のアセンブリを特定**してください。
 3. **エラー解析と能動的な修正**:
     - シグネチャ変更によるビルド落ちなど、純粋なスニペット側のエラーが出た場合は、最新の実装コードと照らし合わせてスニペットのロジック自体を能動的に修正します。
 4. **仕様書への明記**:
-    - 検証をパスした「生きたコード」を仕様書に書き戻すとともに、**特定した最小必須アセンブリのリストをコードブロックの直前に必ず明記**してください（例: `> [!NOTE] Requires assemblies: Kassyi.GSharp.Core`）。
+    - 検証をパスした「生きたコード」を仕様書に書き戻すとともに、**特定した最小必須アセンブリのリストをコードブロックの直前に必ず明記**してください（例: `> [!NOTE] Requires assemblies: Kassyi.Curius.Core`）。
 
 #### E. 状態の保存
 
@@ -194,8 +194,8 @@ JSONファイルの保存が完了したら、途中の検証内容の長大な�
 
 ````markdown
 ---
-title: "[TypeName] [Class/Struct/Interface/Method] (G#)"
-site: "G# Documentation"
+title: "[TypeName] [Class/Struct/Interface/Method] (Curius)"
+site: "Curius Documentation"
 published: "YYYY-MM-DDT00:00:00.000Z"
 language: "en"
 description: "Brief summary of the type."
@@ -292,12 +292,12 @@ Condition for the exception.
 ### [Practical Use Case Title]
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core, Kassyi.GSharp.Runtime, Kassyi.GSharp.Stdlib.Math
+> Requires assemblies: Kassyi.Curius.Core, Kassyi.Curius.Runtime, Kassyi.Curius.Stdlib.Math
 
 ```csharp
 using System;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) or Curius Kernel (GPU)
 // Code snippet using Top-Level Statements (No `class Program` / `static void Main()`)
 ```
 

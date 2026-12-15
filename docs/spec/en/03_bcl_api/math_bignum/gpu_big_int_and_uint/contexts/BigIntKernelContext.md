@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntContext and Algorithm Context Structs (G#)"
-site: "G# Documentation"
+title: "GpuBigIntContext and Algorithm Context Structs (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Context parameter structs for BigInt GPU kernels, Newton-Raphson mega-kernels, and NTT operations."
@@ -10,13 +10,13 @@ description: "Context parameter structs for BigInt GPU kernels, Newton-Raphson m
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Context parameter structures for basic `GpuBigInt` GPU kernels, `MacroTranspiler` expansions, and Newton-Raphson mega-kernels (`NewtonRaphsonContext`, `ModPowNttContext`).
 
 > [!NOTE]
-> `BigIntKernelContext` was streamlined to `GpuBigIntContext` (with top-level `OperandContext`, `BufferContext`, `DimensionContext`, `TwiddleFactorContext`, and `WorkspaceStateContext` structs in `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`).
+> `BigIntKernelContext` was streamlined to `GpuBigIntContext` (with top-level `OperandContext`, `BufferContext`, `DimensionContext`, `TwiddleFactorContext`, and `WorkspaceStateContext` structs in `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`).
 
 ```csharp
 public struct GpuBigIntContext
@@ -171,11 +171,11 @@ public struct ModPowNttContext
 ### Creating a GpuBigIntContext
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 // Create and initialize a context for a basic BigInt kernel
 var context = new GpuBigIntContext

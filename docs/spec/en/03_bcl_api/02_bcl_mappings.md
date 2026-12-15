@@ -1,14 +1,14 @@
 ---
 title: "10. Standard BCL Mappings"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "The G# Transpiler maps a specific subset of the standard .NET Base Class Library (BCL) directly to optimized NVIDIA CUDA intrinsic hardware instruc..."
+description: "The Curius Transpiler maps a specific subset of the standard .NET Base Class Library (BCL) directly to optimized NVIDIA CUDA intrinsic hardware instruc..."
 ---
 
 # 10. Standard BCL Mappings
 
-The G# Transpiler maps a specific subset of the standard .NET Base Class Library (BCL) directly to optimized NVIDIA CUDA intrinsic hardware instructions.
+The Curius Transpiler maps a specific subset of the standard .NET Base Class Library (BCL) directly to optimized NVIDIA CUDA intrinsic hardware instructions.
 
 This allows developers to write mathematically intensive kernels using standard .NET syntax (`System.Math`, `System.Numerics`) while guaranteeing zero-overhead native GPU execution.
 
@@ -21,18 +21,18 @@ These methods are mapped directly to PTX (Parallel Thread Execution) instruction
 | .NET Method | Supported Types | CUDA/PTX Mapping | Description |
 | :--- | :--- | :--- | :--- |
 | `PopCount(value)` | `uint`, `ulong`, `nuint` | `__popc`, `__popcll` | Counts the number of set bits (1s) in the integer. |
-| `LeadingZeroCount(value)` | `uint`, `ulong`, `nuint` | `__gsharp_lzc_32`, `__gsharp_lzc_64` | Counts the number of leading zero bits. |
-| `TrailingZeroCount(value)` | `int`, `uint`, `long`, `nint`, `ulong`, `nuint` | `__gsharp_tzc_32`, `__gsharp_tzc_64` | Counts the number of trailing zero bits. |
-| `IsPow2(value)` | `int`, `uint`, `long`, `nint`, `ulong`, `nuint` | `__gsharp_is_pow2_{i32,u32,i64,u64}` | Returns whether the specified integer is a power of two. |
-| `RoundUpToPowerOf2(value)` | `uint`, `ulong`, `nuint` | `__gsharp_round_up_pow2_{32,64}` | Rounds the integer up to the next power of two, wrapping `0` and values above `2^(W-1)` to `0`. |
-| `Log2(value)` | `uint`, `ulong`, `nuint` | `__gsharp_log2_32`, `__gsharp_log2_64` | Returns the integer base-2 logarithm of the specified value. |
-| `RotateLeft(value, offset)` | `uint`, `ulong`, `nuint` | `__gsharp_rotl32`, `__gsharp_rotl64` | Rotates the bits of the integer left. |
-| `RotateRight(value, offset)` | `uint`, `ulong`, `nuint` | `__gsharp_rotr32`, `__gsharp_rotr64` | Rotates the bits of the integer right. |
+| `LeadingZeroCount(value)` | `uint`, `ulong`, `nuint` | `__curius_lzc_32`, `__curius_lzc_64` | Counts the number of leading zero bits. |
+| `TrailingZeroCount(value)` | `int`, `uint`, `long`, `nint`, `ulong`, `nuint` | `__curius_tzc_32`, `__curius_tzc_64` | Counts the number of trailing zero bits. |
+| `IsPow2(value)` | `int`, `uint`, `long`, `nint`, `ulong`, `nuint` | `__curius_is_pow2_{i32,u32,i64,u64}` | Returns whether the specified integer is a power of two. |
+| `RoundUpToPowerOf2(value)` | `uint`, `ulong`, `nuint` | `__curius_round_up_pow2_{32,64}` | Rounds the integer up to the next power of two, wrapping `0` and values above `2^(W-1)` to `0`. |
+| `Log2(value)` | `uint`, `ulong`, `nuint` | `__curius_log2_32`, `__curius_log2_64` | Returns the integer base-2 logarithm of the specified value. |
+| `RotateLeft(value, offset)` | `uint`, `ulong`, `nuint` | `__curius_rotl32`, `__curius_rotl64` | Rotates the bits of the integer left. |
+| `RotateRight(value, offset)` | `uint`, `ulong`, `nuint` | `__curius_rotr32`, `__curius_rotr64` | Rotates the bits of the integer right. |
 
 #### Example
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void CalculatePopCount(uint[] data, int[] results)
 {
@@ -51,9 +51,9 @@ Standard .NET Interlocked operations are safely mapped to CUDA atomic instructio
 
 | .NET Method | Supported Types | CUDA/PTX Mapping |
 | :--- | :--- | :--- |
-| `Add(ref location, value)` | `int`, `long` | `__gsharp_atomicAdd` |
-| `Exchange(ref location, value)` | `int`, `uint`, `ulong` (`atomicExch`); `long` (`__gsharp_atomicExch`) | `atomicExch`, `__gsharp_atomicExch` |
-| `CompareExchange(ref location, value, comparand)` | `int`, `uint`, `long`, `ulong` | `__gsharp_atomicCAS` (Compare And Swap) |
+| `Add(ref location, value)` | `int`, `long` | `__curius_atomicAdd` |
+| `Exchange(ref location, value)` | `int`, `uint`, `ulong` (`atomicExch`); `long` (`__curius_atomicExch`) | `atomicExch`, `__curius_atomicExch` |
+| `CompareExchange(ref location, value, comparand)` | `int`, `uint`, `long`, `ulong` | `__curius_atomicCAS` (Compare And Swap) |
 
 The results are the C# results on every path: `Add` returns the new value and wraps on overflow
 (`Interlocked.Add(ref x, 1)` with `x == int.MaxValue` returns `int.MinValue`), and the `long` overloads return a signed
@@ -62,7 +62,7 @@ The results are the C# results on every path: `Add` returns the new value and wr
 > [!NOTE]
 > **Interlocked vs Gpu.AtomicAdd**
 > 
-> G# supports both `System.Threading.Interlocked` and `Gpu.AtomicAdd`. How should you choose?
+> Curius supports both `System.Threading.Interlocked` and `Gpu.AtomicAdd`. How should you choose?
 >
 > Use `Interlocked` (recommended) for standard integer atomics, such as `Interlocked.Add(ref myInt, 1)`. It is the C# standard, so your code stays portable and works with the CPU fallback modes.
 >
@@ -77,20 +77,20 @@ The results are the C# results on every path: `Add` returns the new value and wr
 > When using standard Math functions, be cautious of unintended double-precision promotion. For a detailed breakdown of precision vs. performance on GPU architectures, and why `float` is heavily favored over `double`, see the **[Precision and Performance Guide](../04_guides/05_precision_and_performance_guide.md)**.
 
 A wide variety of standard mathematical operations are mapped to the CUDA `math_functions.h` standard library.
-_(Note: These functions adhere to IEEE-754 precision. For raw, uncompromised speed at the cost of slight precision loss, use `Kassyi.GSharp.Core.FastMath` instead)._
+_(Note: These functions adhere to IEEE-754 precision. For raw, uncompromised speed at the cost of slight precision loss, use `Kassyi.Curius.Core.FastMath` instead)._
 
 | .NET Method | CUDA Mapping (MathF - Single Float) | CUDA Mapping (Math - Double) |
 | :--- | :--- | :--- |
 | `Math.Abs` / `MathF.Abs` | `fabsf` | `fabs` |
-| `Math.Min` / `MathF.Min` / `float.Min` / `double.Min` | `__gsharp_min_f32` | `__gsharp_min_f64` |
-| `Math.Max` / `MathF.Max` / `float.Max` / `double.Max` | `__gsharp_max_f32` | `__gsharp_max_f64` |
-| `float.MinNumber` / `double.MinNumber` | `__gsharp_min_number_f32` (`fminf`) | `__gsharp_min_number_f64` (`fmin`) |
-| `float.MaxNumber` / `double.MaxNumber` | `__gsharp_max_number_f32` (`fmaxf`) | `__gsharp_max_number_f64` (`fmax`) |
-| `MathF.MaxMagnitude` / `float.MaxMagnitude`, `Math.MaxMagnitude` / `double.MaxMagnitude` | `__gsharp_max_magnitude_f32` | `__gsharp_max_magnitude_f64` |
-| `MathF.MinMagnitude` / `float.MinMagnitude`, `Math.MinMagnitude` / `double.MinMagnitude` | `__gsharp_min_magnitude_f32` | `__gsharp_min_magnitude_f64` |
-| `MathF.CopySign` / `float.CopySign`, `Math.CopySign` / `double.CopySign` | `__gsharp_copysign_f32` | `__gsharp_copysign_f64` |
-| `MathF.ILogB` / `float.ILogB`, `Math.ILogB` / `double.ILogB` | `__gsharp_ilogb_f32` | `__gsharp_ilogb_f64` |
-| `Math.Sign` / `MathF.Sign` / `float.Sign` / `double.Sign` (`float`, `double`) | `__gsharp_sign_f32` | `__gsharp_sign_f64` |
+| `Math.Min` / `MathF.Min` / `float.Min` / `double.Min` | `__curius_min_f32` | `__curius_min_f64` |
+| `Math.Max` / `MathF.Max` / `float.Max` / `double.Max` | `__curius_max_f32` | `__curius_max_f64` |
+| `float.MinNumber` / `double.MinNumber` | `__curius_min_number_f32` (`fminf`) | `__curius_min_number_f64` (`fmin`) |
+| `float.MaxNumber` / `double.MaxNumber` | `__curius_max_number_f32` (`fmaxf`) | `__curius_max_number_f64` (`fmax`) |
+| `MathF.MaxMagnitude` / `float.MaxMagnitude`, `Math.MaxMagnitude` / `double.MaxMagnitude` | `__curius_max_magnitude_f32` | `__curius_max_magnitude_f64` |
+| `MathF.MinMagnitude` / `float.MinMagnitude`, `Math.MinMagnitude` / `double.MinMagnitude` | `__curius_min_magnitude_f32` | `__curius_min_magnitude_f64` |
+| `MathF.CopySign` / `float.CopySign`, `Math.CopySign` / `double.CopySign` | `__curius_copysign_f32` | `__curius_copysign_f64` |
+| `MathF.ILogB` / `float.ILogB`, `Math.ILogB` / `double.ILogB` | `__curius_ilogb_f32` | `__curius_ilogb_f64` |
+| `Math.Sign` / `MathF.Sign` / `float.Sign` / `double.Sign` (`float`, `double`) | `__curius_sign_f32` | `__curius_sign_f64` |
 | `Math.Sqrt` / `MathF.Sqrt` | `sqrtf` | `sqrt` |
 | `Math.Exp` / `MathF.Exp` | `expf` | `exp` |
 | `Math.Log` / `MathF.Log` | `logf` | `log` |
@@ -114,14 +114,14 @@ _(Note: These functions adhere to IEEE-754 precision. For raw, uncompromised spe
 
 `Math.Clamp` compares against `min` first, as .NET does. So `Math.Clamp(float.NaN, 0f, 1f)` is `NaN`, and the sign of zero is preserved.
 
-`Math.Round` / `MathF.Round` round half to even (`Math.Round(2.5) == 2`) through `rint` / `rintf`, not `round`. Only the single-argument `double` and `float` overloads are supported. Overloads that take digits, `MidpointRounding`, or `decimal` report [`GSH0109`](diagnostics/GSH0109.md).
+`Math.Round` / `MathF.Round` round half to even (`Math.Round(2.5) == 2`) through `rint` / `rintf`, not `round`. Only the single-argument `double` and `float` overloads are supported. Overloads that take digits, `MidpointRounding`, or `decimal` report [`CURI0109`](diagnostics/CURI0109.md).
 
-`Math.Min`, `Math.Max`, and `Math.Clamp` also support `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `nint`, and `nuint`. `Math.Abs` (`sbyte`, `short`, `int`, `long`, `nint`) throws `OverflowException` on `MinValue`, as in C#. `Math.Sign` supports `sbyte`, `short`, `int`, `long`, `nint`, `float`, and `double`. `Math.BigMul` supports `int * int` (a `long`), `uint * uint` (a `ulong`), and the `out` forms of `long`, `ulong`, `nint`, and `nuint`, which return the high half and write the low half. `BigMul` forms that return `Int128` or `UInt128`, and the tuple overloads of `Math.DivRem`, report [`GSH0109`](diagnostics/GSH0109.md). `Math.DivRem(a, b, out remainder)` of `int` and `long` divides as `/` and `%` do (§6.4). Constants (`Math.PI`, `Math.E`, `MathF.PI`) emit their literal values.
+`Math.Min`, `Math.Max`, and `Math.Clamp` also support `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `nint`, and `nuint`. `Math.Abs` (`sbyte`, `short`, `int`, `long`, `nint`) throws `OverflowException` on `MinValue`, as in C#. `Math.Sign` supports `sbyte`, `short`, `int`, `long`, `nint`, `float`, and `double`. `Math.BigMul` supports `int * int` (a `long`), `uint * uint` (a `ulong`), and the `out` forms of `long`, `ulong`, `nint`, and `nuint`, which return the high half and write the low half. `BigMul` forms that return `Int128` or `UInt128`, and the tuple overloads of `Math.DivRem`, report [`CURI0109`](diagnostics/CURI0109.md). `Math.DivRem(a, b, out remainder)` of `int` and `long` divides as `/` and `%` do (§6.4). Constants (`Math.PI`, `Math.E`, `MathF.PI`) emit their literal values.
 
-The C++ dialect maps the same members as CUDA. Any other member or generic math overload (such as `Math.Round(double, int)`, `MathF.Cbrt`, `int.Max`, or `float.Clamp`) reports [`GSH0109`](diagnostics/GSH0109.md).
+The C++ dialect maps the same members as CUDA. Any other member or generic math overload (such as `Math.Round(double, int)`, `MathF.Cbrt`, `int.Max`, or `float.Clamp`) reports [`CURI0109`](diagnostics/CURI0109.md).
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 float a = float.NaN;
 float b = 3.5f;
 
@@ -138,10 +138,10 @@ float ignored    = float.MaxNumber(a, b); // 3.5f (single fmaxf instruction)
 Both the CUDA and CPU dialects use a zero-allocation port of .NET's introsort (`ArraySortHelper`, dotnet/runtime commit `e750854de9`, MIT License; see `THIRD-PARTY-NOTICES.txt`). Every path produces exactly the same order as .NET, including the order of equal keys, NaN keys first, and `-0.0 == 0.0`. A comparer struct is copied once and reused for the entire sort, matching .NET 10.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 public readonly struct DescendingIntComparer : IComparer<int>
 {
-    public int Compare(int x, int y) => x < y ? 1 : x > y ? -1 : 0; // int.CompareTo is GSH0109
+    public int Compare(int x, int y) => x < y ? 1 : x > y ? -1 : 0; // int.CompareTo is CURI0109
 }
 
 [GpuKernel]
@@ -164,7 +164,7 @@ public static void SortSlices(int[] data, int sliceLen)
 | `Sort(keys, items, comparer)` | As `Sort(span, comparer)` |
 | `Sort(keys, items, comparison)` | As `Sort(span, comparison)` |
 
-Everything else is reported as `GSH0003` at the argument that causes it: a comparer that is a class, an interface or a generic struct, a comparer struct that implements `IComparer<T>` for more than one `T`, a `Comparison<T>` variable or `null`, elements without a default order (`nint` and `nuint` keys included), and named arguments in another order than the parameters.
+Everything else is reported as `CURI0003` at the argument that causes it: a comparer that is a class, an interface or a generic struct, a comparer struct that implements `IComparer<T>` for more than one `T`, a `Comparison<T>` variable or `null`, elements without a default order (`nint` and `nuint` keys included), and named arguments in another order than the parameters.
 
 The span, the items and the comparer are evaluated once each, in the C# order. As in .NET, keys and items of different lengths throw `ArgumentException`, and so does a comparer whose results are inconsistent when the partition scan runs past the span. A failure inside the comparison is wrapped as .NET wraps it: an index out of range becomes `ArgumentException`, anything else `InvalidOperationException`. On the CPU paths these are the .NET exceptions; on CUDA the kernel stops with a trap.
 
@@ -172,7 +172,7 @@ The span, the items and the comparer are evaluated once each, in the C# order. A
 
 ## 10.5 `System.Span<T>`, `System.ReadOnlySpan<T>`, `System.MemoryExtensions`, and `System.Array`
 
-In addition to `MemoryExtensions.Sort`, G# maps the following slice, view, and in-place mutation members of `Span<T>`, `ReadOnlySpan<T>`, `MemoryExtensions`, and `System.Array` on both the CUDA and CPU dialects. As with `Sort`, each write call executes sequentially in the calling thread; to mutate a shared buffer once, guard the call so only one thread runs it or assign each thread a disjoint slice (for example `data.AsSpan(gtid * k, k)`).
+In addition to `MemoryExtensions.Sort`, Curius maps the following slice, view, and in-place mutation members of `Span<T>`, `ReadOnlySpan<T>`, `MemoryExtensions`, and `System.Array` on both the CUDA and CPU dialects. As with `Sort`, each write call executes sequentially in the calling thread; to mutate a shared buffer once, guard the call so only one thread runs it or assign each thread a disjoint slice (for example `data.AsSpan(gtid * k, k)`).
 
 | Member / Overload | Supported Receiver / Arguments | Behavior |
 | :--- | :--- | :--- |
@@ -192,13 +192,13 @@ In addition to `MemoryExtensions.Sort`, G# maps the following slice, view, and i
 | `Array.Copy(Array, Array, int)`, `Array.Copy(Array, int, Array, int, int)` | `T[]` source and destination (`int` indices/length) | Copies `length` elements from source to destination with `memmove` overlap semantics. |
 | `Array.Sort<T>(T[])`, `Array.Sort<TKey, TValue>(TKey[], TValue[])` | `T[]` | Sorts the 1D array in place using the same introsort rules as `MemoryExtensions.Sort` (§10.4). |
 
-All other members and overloads of `Span<T>`, `ReadOnlySpan<T>`, `MemoryExtensions`, and `System.Array`—including search and comparison helpers (`IndexOf`, `Contains`, `SequenceEqual`, `StartsWith`, `EndsWith`, `BinarySearch`), `Replace` overloads, `ToArray`, `AsSpan` overloads taking `Index` or `Range`, `GetPinnableReference`, non-generic or range/comparer `Array.Sort` overloads, and uninvoked method groups—are rejected at compile time with `GSH0003`.
+All other members and overloads of `Span<T>`, `ReadOnlySpan<T>`, `MemoryExtensions`, and `System.Array`—including search and comparison helpers (`IndexOf`, `Contains`, `SequenceEqual`, `StartsWith`, `EndsWith`, `BinarySearch`), `Replace` overloads, `ToArray`, `AsSpan` overloads taking `Index` or `Range`, `GetPinnableReference`, non-generic or range/comparer `Array.Sort` overloads, and uninvoked method groups—are rejected at compile time with `CURI0003`.
 
 ---
 
 ## 10.6 `System.Nullable<T>`
 
-G# supports value-type nullability inside GPU device code without heap allocations. The compiler lowers `Nullable<T>` structs and their query/access methods directly into C++ structs and conditional expressions while preserving C# evaluation order and side-effect guarantees.
+Curius supports value-type nullability inside GPU device code without heap allocations. The compiler lowers `Nullable<T>` structs and their query/access methods directly into C++ structs and conditional expressions while preserving C# evaluation order and side-effect guarantees.
 
 | Member / Overload | Supported Types | Behavior & Lowering |
 | :--- | :--- | :--- |
@@ -214,12 +214,12 @@ When evaluating the receiver or the fallback argument involves potential side ef
 ### Architecture
 
 - [2. Compiler and Runtime Architecture](../02_architecture/00_index.md)
-- [1. Generator Architecture (`Kassyi.GSharp.Compiler`)](../02_architecture/01_aot_transpiler.md)
+- [1. Generator Architecture (`Kassyi.Curius.Compiler`)](../02_architecture/01_aot_transpiler.md)
 
 ### BCL API > Attributes
 
 - [Attributes](attributes/00_index.md)
-- [Kassyi.GSharp.Core: Advanced Mapping Attributes](attributes/AdvancedMappingAttributes.md)
+- [Kassyi.Curius.Core: Advanced Mapping Attributes](attributes/AdvancedMappingAttributes.md)
 
 ### Guides
 
