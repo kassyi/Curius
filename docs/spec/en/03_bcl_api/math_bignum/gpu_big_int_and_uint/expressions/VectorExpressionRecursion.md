@@ -1,6 +1,6 @@
 ---
-title: "VectorExpressionRecursion Class (G#)"
-site: "G# Documentation"
+title: "VectorExpressionRecursion Class (Curius)"
+site: "Curius Documentation"
 published: "2026-11-11T00:00:00.000Z"
 language: "en"
 description: "The low-level evaluation of vector expressions by plain recursion on the caller's stack, for shallow expressions."
@@ -10,8 +10,8 @@ description: "The low-level evaluation of vector expressions by plain recursion 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 The low-level evaluation of vector expressions: by plain recursion on the caller's stack, one call stack frame per
 level of vector nodes, for an expression the caller knows to be shallow.
@@ -53,7 +53,7 @@ fallback.
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)

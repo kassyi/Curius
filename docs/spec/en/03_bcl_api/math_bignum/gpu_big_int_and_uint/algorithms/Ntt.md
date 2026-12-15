@@ -1,6 +1,6 @@
 ---
-title: "NTT Multiplication (GpuBigIntMath.MultiplyNtt) (G#)"
-site: "G# Documentation"
+title: "NTT Multiplication (GpuBigIntMath.MultiplyNtt) (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Reference for the Number Theoretic Transform (NTT) for O(N log N) multiplication."
@@ -10,12 +10,12 @@ description: "Reference for the Number Theoretic Transform (NTT) for O(N log N) 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 When multiplying two numbers, the standard "schoolbook" multiplication algorithm operates in $O(N^2)$ time. This is acceptable for numbers up to a few thousand bits. However, when multiplying numbers with **millions of bits**, $O(N^2)$ becomes impossibly slow.
 
-To solve this, GSharp provides an ultra-optimized **Number Theoretic Transform (NTT)** implementation. NTT is a discrete Fourier transform over a finite field. It reduces the time complexity of multiplication from $O(N^2)$ to $O(N \log N)$ by converting the multiplication into a convolution in the frequency domain.
+To solve this, Curius provides an ultra-optimized **Number Theoretic Transform (NTT)** implementation. NTT is a discrete Fourier transform over a finite field. It reduces the time complexity of multiplication from $O(N^2)$ to $O(N \log N)$ by converting the multiplication into a convolution in the frequency domain.
 
 ## Mechanism
 
@@ -41,15 +41,15 @@ Both throw `ArgumentException` when `resultBuffer` has fewer than `leftOperand.N
 When searching for massive prime numbers or calculating millions of digits of $\pi$, you are often required to multiply two numbers that are megabytes in size.
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Allocate a workspace capable of handling 2-Megabyte numbers
 using var workspace = new GpuWorkspace(maxWords: 524288); // ~16.7 million bits!
@@ -93,4 +93,4 @@ GpuBigIntMath.MultiplyNtt(gpuDataA, gpuDataB, product);
 ### BCL API > Math Bignum
 
 - [Standard Math Library (Stdlib.Math)](../../00_index.md)
-- [GpuBigInt and GpuBigUInt Operators (G#)](../Operators.md)
+- [GpuBigInt and GpuBigUInt Operators (Curius)](../Operators.md)

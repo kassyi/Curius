@@ -1,6 +1,6 @@
 ---
-title: "IGpuMemoryManager Interface (G#)"
-site: "G# Documentation"
+title: "IGpuMemoryManager Interface (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Defines the memory allocation and lifetime management contract for large-integer device buffers."
@@ -10,8 +10,8 @@ description: "Defines the memory allocation and lifetime management contract for
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Defines the memory allocation and lifetime management contract for large-integer device buffers.
 
@@ -85,14 +85,14 @@ Implementations allocate and manage GPU device memory or pinned host pools used 
 ### Allocating Scoped Temporary Device Memory
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 IGpuMemoryManager memoryManager = workspace.MemoryManager;
 
 // Allocate a scoped temporary buffer that automatically returns to the pool at scope exit

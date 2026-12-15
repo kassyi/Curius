@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "CUDA kernel implementations for fundamental large integer operations including parallel addition, subtraction, bitwise logic, and shifts."
@@ -10,10 +10,10 @@ description: "CUDA kernel implementations for fundamental large integer operatio
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains the native G# (CUDA) kernels and device functions used for fundamental large integer operations such as parallel Kogge-Stone addition, subtraction, bit-shifting, and bitwise logic on the GPU.
+Contains the native Curius (CUDA) kernels and device functions used for fundamental large integer operations such as parallel Kogge-Stone addition, subtraction, bit-shifting, and bitwise logic on the GPU.
 
 ```csharp
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
@@ -554,13 +554,13 @@ public static void ExecuteBitwiseNot(ref GpuBigIntContext ctx, uint[] result, ui
 ### Internal Kernel Usage
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 // Inspect CarryState packing and unpacking used by Kogge-Stone carry lookahead kernels.
 var state = new GpuBigIntKernels.CarryState(generate: 1, propagate: 0);
 uint packed = GpuBigIntKernels.PackCarryState(state);
@@ -570,7 +570,7 @@ Console.WriteLine($"CarryState Generate={unpacked.Generate}, Propagate={unpacked
 
 ## Remarks
 
-This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the G# Roslyn Source Generator and launched via the `GpuWorkspace`.
+This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the Curius Roslyn Source Generator and launched via the `GpuWorkspace`.
 
 ## See also
 

@@ -1,6 +1,6 @@
 ---
-title: "GpuBigUIntExpressionExtensions Class (G#)"
-site: "G# Documentation"
+title: "GpuBigUIntExpressionExtensions Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides extension methods for evaluating unsigned GPU BigInteger AST expressions using the Visitor pattern."
@@ -10,8 +10,8 @@ description: "Provides extension methods for evaluating unsigned GPU BigInteger 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides extension methods for evaluating unsigned GPU BigInteger AST expressions (`IGpuBigUIntExpression`) on the GPU using the stack-scoped `BigIntExpressionVisitor`.
 
@@ -62,18 +62,18 @@ Thrown when `targetResult` has fewer words than `expr.NumWords`. Nothing is writ
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 #nullable enable
 // Execution Context: Host (CPU)
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 using var a = GpuBigUInt.FromBigInteger(workspace, new BigInteger(1200), minWords: 2);
 using var b = GpuBigUInt.FromBigInteger(workspace, new BigInteger(340), minWords: 2);
 

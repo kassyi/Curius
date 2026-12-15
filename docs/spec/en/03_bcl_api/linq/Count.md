@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.Count Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.Count Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-09T00:00:00.000Z"
 language: "en"
 description: "Returns the number of elements in a sequence."
@@ -170,7 +170,7 @@ Console.WriteLine($"Total: {total}, Evens: {evens}, Even at odd index: {evenAtOd
 
 ## Remarks
 
-This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.
+This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the Curius Transpiler.
 
 ## See also
 

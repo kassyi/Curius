@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.IndexOf Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.IndexOf Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Returns the zero-based position of the first element that satisfies a condition."
@@ -83,7 +83,7 @@ Thrown when `predicate` is `null`.
 
 The position counts the elements of the sequence `IndexOf` is called on, after any `Where`, `Skip` or `Take` before it. To search part of a sequence, chain `Take(n)` first: `-1` then means no match among the first `n` elements.
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for both overloads.
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for both overloads.
 
 ## Examples
 

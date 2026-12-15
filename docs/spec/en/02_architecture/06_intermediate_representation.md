@@ -1,6 +1,6 @@
 ---
 title: "6. Intermediate Representation (IR)"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-12-02T00:00:00.000Z"
 language: "en"
 description: "A map of the compiler's intermediate representation: why it exists, the passes in order, the folder and first type to open for each pass, and how it is tested."
@@ -8,7 +8,7 @@ description: "A map of the compiler's intermediate representation: why it exists
 
 # 6. Intermediate Representation (IR)
 
-This page is a map of the intermediate representation (IR) under `src/Compiler/Kassyi.GSharp.Compiler/Ir/` and of the writers that read it under `src/Compiler/Kassyi.GSharp.Compiler/Backends/`. It says what each pass does to what, and where to start reading. It does not list the C# forms that are supported: that list changes with every pull request, and the test files in section 6.7 are its source of truth.
+This page is a map of the intermediate representation (IR) under `src/Compiler/Kassyi.Curius.Compiler/Ir/` and of the writers that read it under `src/Compiler/Kassyi.Curius.Compiler/Backends/`. It says what each pass does to what, and where to start reading. It does not list the C# forms that are supported: that list changes with every pull request, and the test files in section 6.7 are its source of truth.
 
 *Note: You do not need to understand this to write kernels. The design record, with the plan of pull requests, is GitHub issue 1561.*
 
@@ -54,8 +54,8 @@ Today the IR writer is opt-in, and the syntax transpiler remains the default for
 
 | Route | Activation | Scope & Status |
 | :--- | :--- | :--- |
-| **Native C++** (`GSharpIrCpp=true`) | MSBuild property `GSharpIrCpp=true` | Routes eligible native C++ device functions written as declared (without a state machine) to `IrCppBodyWriter`. |
-| **CUDA** (test-only) | Internal test switch (`gsharp-ir-cuda`); no MSBuild property yet | Routes device functions written as declared, including suspending ones (barriers and warp operations emit as ordinary calls), excluding functions that reach dynamic `SharedMemory<T>`. |
+| **Native C++** (`CuriusIrCpp=true`) | MSBuild property `CuriusIrCpp=true` | Routes eligible native C++ device functions written as declared (without a state machine) to `IrCppBodyWriter`. |
+| **CUDA** (test-only) | Internal test switch (`curius-ir-cuda`); no MSBuild property yet | Routes device functions written as declared, including suspending ones (barriers and warp operations emit as ordinary calls), excluding functions that reach dynamic `SharedMemory<T>`. |
 | **CPU State Machine** (not targeted) | None | Not targeted by an IR writer; CPU paths migrate to one stack per GPU thread (issue 2105), and the state machine is removed with the syntax transpiler (issue 2315). |
 
 ## 6.3 The stages
@@ -146,7 +146,7 @@ The writer reaches the legacy transpiler only through the `IIrCppEnvironment` in
 
 ### Switch
 
-`IrRouteSwitch.RequestedRoutes` reads which routes are requested. A test asks in its own flow of execution (`IrRouteSwitch.Request`). A project asks through parse-option features that `GSharpIrCpp=true` sets in `build/Kassyi.GSharp.Compiler.targets`. The plan is made once and keeps its routes.
+`IrRouteSwitch.RequestedRoutes` reads which routes are requested. A test asks in its own flow of execution (`IrRouteSwitch.Request`). A project asks through parse-option features that `CuriusIrCpp=true` sets in `build/Kassyi.Curius.Compiler.targets`. The plan is made once and keeps its routes.
 
 ### Split planning (CPU syntax lowering only; transitional)
 
@@ -210,11 +210,11 @@ A folder may reference the rows below it, not the rows above it. The target mode
 
 ## 6.6 Naming
 
-Every top-level type under `Ir/` starts with `Ir`, and so do the types under `Backends/` that read the IR. The prefix keeps the IR types apart from the Roslyn types of the same name that sit beside them in the same files (`IrConversion` and Roslyn's `Conversion`). The rule is in the repository file .agents/rules/gsharp-naming-conventions.md.
+Every top-level type under `Ir/` starts with `Ir`, and so do the types under `Backends/` that read the IR. The prefix keeps the IR types apart from the Roslyn types of the same name that sit beside them in the same files (`IrConversion` and Roslyn's `Conversion`). The rule is in the repository file .agents/rules/curius-naming-conventions.md.
 
 ## 6.7 How it is tested
 
-Tests of the IR are mostly agreements with the syntax route, which is the oracle. They live in `tests/Compiler/Kassyi.GSharp.Tests.Shared/Transpiler/Ir/` (comparers and expected files) and in `tests/Compiler/Kassyi.GSharp.Tests.Cpu/Backends/Cpp/` and `tests/Compiler/Kassyi.GSharp.Tests.Cpu/Transpiler/Ir/` (the tests that run them). The corpus is every GPU method of the test cases and the differential kernels.
+Tests of the IR are mostly agreements with the syntax route, which is the oracle. They live in `tests/Compiler/Kassyi.Curius.Tests.Shared/Transpiler/Ir/` (comparers and expected files) and in `tests/Compiler/Kassyi.Curius.Tests.Cpu/Backends/Cpp/` and `tests/Compiler/Kassyi.Curius.Tests.Cpu/Transpiler/Ir/` (the tests that run them). The corpus is every GPU method of the test cases and the differential kernels.
 
 | Check | Where to look | What it compares |
 | :--- | :--- | :--- |

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CuriusTargetDialect>Cuda</CuriusTargetDialect>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <Features>experimental-data-section-string-literals</Features>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <CompilerVisibleProperty Include="CuriusTargetDialect" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kassyi.Curius.Stdlib.GpuMath.Tests" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Benchmarks" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Runtime\Kassyi.Curius.Runtime\Kassyi.Curius.Runtime.csproj" />
+    <ProjectReference Include="..\..\Compiler\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Kassyi.Curius.Stdlib.GpuMath.Generators\Kassyi.Curius.Stdlib.GpuMath.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\ZeroAlloc\Kassyi.ZeroAlloc.Linq\Kassyi.ZeroAlloc.Linq.csproj" />
+  </ItemGroup>
+
+  <Import Project="..\..\Compiler\Kassyi.Curius.Compiler\build\Kassyi.Curius.Compiler.targets" />
+</Project>

@@ -1,6 +1,6 @@
 ---
-title: "IGpuExecutionProvider Interface (G#)"
-site: "G# Documentation"
+title: "IGpuExecutionProvider Interface (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Defines the aggregated contract for executing GPU-accelerated BigInteger arithmetic algorithms, managing device memory, and capturing CUDA graphs."
@@ -10,8 +10,8 @@ description: "Defines the aggregated contract for executing GPU-accelerated BigI
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Defines the aggregated contract for executing GPU-accelerated BigInteger arithmetic algorithms, managing device memory, and capturing CUDA graphs. This file also defines the four segregated provider interfaces that `IGpuExecutionProvider` aggregates: `IGpuMemoryProvider`, `IGpuBasicMathProvider`, `IGpuAdvancedMathProvider`, and `IGpuGraphProvider`.
 
@@ -236,7 +236,7 @@ A task that completes once `hostData` holds the data.
 `cancellationToken` was canceled.
 
 > [!NOTE]
-> The GSharpAot provider stages the copy through a pooled page-locked buffer and signals completion from the driver without parking a thread. The CPU and native providers complete synchronously.
+> The CuriusAot provider stages the copy through a pooled page-locked buffer and signals completion from the driver without parking a thread. The CPU and native providers complete synchronously.
 
 ## CopyDeviceToDevice(IntPtr, IntPtr, Int32, IntPtr)
 
@@ -1009,16 +1009,16 @@ The `cudaGraphExec_t` handle to destroy.
 ### Executing Bitwise Operations via IGpuExecutionProvider
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
-using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.CuriusAot);
 IGpuExecutionProvider provider = workspace.Provider;
 
 using var a = new GpuBigUInt(workspace, new uint[] { 100 });
@@ -1040,11 +1040,11 @@ Console.WriteLine($"100 | 50 = {hostResult[0]}");
 
 - [Standard Math Library (Stdlib.Math)](../../../../03_bcl_api/math_bignum/00_index.md)
 - [Arbitrary-Precision Integers (GpuBigInt)](../../../../03_bcl_api/math_bignum/gpu_big_int_and_uint/00_index.md)
-- [GSharpKernelProvider Class](GSharpKernelProvider.md)
+- [CuriusKernelProvider Class](CuriusKernelProvider.md)
 - [CSharpCpuBigIntProvider Class](CSharpCpuBigIntProvider.md)
 - [GpuWorkspace Class](../../../../03_bcl_api/math_bignum/gpu_workspace/GpuWorkspace.md)
 
 ### Architecture
 
 - [2. Compiler and Runtime Architecture](../../../../02_architecture/00_index.md)
-- [1. Generator Architecture (`Kassyi.GSharp.Compiler.Generators`)](../../../../02_architecture/01_aot_transpiler.md)
+- [1. Generator Architecture (`Kassyi.Curius.Compiler.Generators`)](../../../../02_architecture/01_aot_transpiler.md)

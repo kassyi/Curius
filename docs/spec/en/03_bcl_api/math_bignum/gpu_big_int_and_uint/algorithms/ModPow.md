@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntDivRem.ModPow Method (G#)"
-site: "G# Documentation"
+title: "GpuBigIntDivRem.ModPow Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Reference for multi-precision Modular Exponentiation (RSA) on the GPU."
@@ -10,8 +10,8 @@ description: "Reference for multi-precision Modular Exponentiation (RSA) on the 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Computes the modular exponentiation $a^b \pmod m$ of extremely large integers on the GPU.
 
@@ -67,18 +67,18 @@ A concrete example demonstrating how `ModPow` is used to orchestrate RSA decrypt
 > `ModPow` is not constant-time: its running time depends on the bit length and the set bits of the exponent (see Remarks). Do not pass a secret exponent, such as an RSA private key, when an attacker can measure the time or count the GPU launches.
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 #nullable enable
 // Execution Context: Host (CPU)
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Allocate a workspace for modular exponentiation
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 // 1. Prepare RSA Parameters (Modulus 'n', Private Exponent 'd', Ciphertext 'c')
 using var gpuModulus = GpuBigUInt.FromBigInteger(workspace, new BigInteger(3233), minWords: 4);
@@ -110,6 +110,6 @@ A constant-time overload for secret exponents is tracked in #2749 (a constant-ti
 
 ### BCL API > Math Bignum
 
-- [GpuBigIntDivRem Class (G#)](../GpuBigIntDivRem.md)
+- [GpuBigIntDivRem Class (Curius)](../GpuBigIntDivRem.md)
 - [Standard Math Library (Stdlib.Math)](../../00_index.md)
-- [FermatAlgorithm Class (G#)](FermatAlgorithm.md)
+- [FermatAlgorithm Class (Curius)](FermatAlgorithm.md)

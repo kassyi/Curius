@@ -1,0 +1,27 @@
+using System;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Xunit;
+
+namespace Kassyi.Curius.Tests.Shared.Syntax;
+
+public partial class DeepStructMarshalingGuideTests
+{
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Scenario(TestScenario.HappyPath)]
+    public void FermatMegaKernel_ManagedExecution_WritesEveryArrayField() => RunManaged(RunFermatMegaKernel);
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ModernKernel_ManagedExecution_PassesThePinnedFieldsAsPointers() => RunManaged(RunModernKernel);
+
+    private static void RunManaged(Action run)
+    {
+        using (GpuExecution.Use(KernelExecution.Managed))
+        {
+            run();
+        }
+    }
+}

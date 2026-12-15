@@ -19,7 +19,7 @@ const defaultAllowFile = path.join(
     repoRoot,
     'tests',
     'Compiler',
-    'Kassyi.GSharp.Tests.Shared',
+    'Kassyi.Curius.Tests.Shared',
     'Differential',
     'Harness',
     'BarrierModelDivergences.json'
@@ -27,8 +27,8 @@ const defaultAllowFile = path.join(
 const cpuTestProject = path.join(
     'tests',
     'Compiler',
-    'Kassyi.GSharp.Tests.Cpu',
-    'Kassyi.GSharp.Tests.Cpu.csproj'
+    'Kassyi.Curius.Tests.Cpu',
+    'Kassyi.Curius.Tests.Cpu.csproj'
 );
 
 const VALID_MODELS = new Set(['native', 'managed', 'both']);
@@ -525,7 +525,7 @@ function runDotnetTest(extraProps, recordDir, extraTestArgs) {
     fs.mkdirSync(recordDir, { recursive: true });
 
     const hasCustomFilter = extraTestArgs.some(a => a === '--filter' || a.startsWith('--filter='));
-    const msbuildArgs = (process.env.GSHARP_JOB_QUEUE_MSBUILD_ARGS || '')
+    const msbuildArgs = (process.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS || '')
         .split(/\s+/)
         .filter(Boolean);
 
@@ -546,8 +546,8 @@ function runDotnetTest(extraProps, recordDir, extraTestArgs) {
         ...process.env,
         DiffEngine_Disabled: 'true',
         CI: 'true',
-        GSHARP_TEST_NO_CUDA: '1',
-        GSHARP_DIFF_RECORD: recordDir,
+        CURIUS_TEST_NO_CUDA: '1',
+        CURIUS_DIFF_RECORD: recordDir,
     };
 
     const res = spawnSync('dotnet', args, { cwd: repoRoot, env, stdio: 'inherit' });
@@ -563,21 +563,21 @@ function variantConfigForModels(models) {
     if (models === 'native') {
         return {
             dirName: 'stack',
-            props: ['-p:GSharpNativeBarrierModel=Stack', '-p:GSharpOutputVariant=stack'],
+            props: ['-p:CuriusNativeBarrierModel=Stack', '-p:CuriusOutputVariant=stack'],
         };
     }
     if (models === 'managed') {
         return {
             dirName: 'managed-stack',
-            props: ['-p:GSharpManagedBarrierModel=Stack', '-p:GSharpOutputVariant=managed-stack'],
+            props: ['-p:CuriusManagedBarrierModel=Stack', '-p:CuriusOutputVariant=managed-stack'],
         };
     }
     return {
         dirName: 'both-stack',
         props: [
-            '-p:GSharpNativeBarrierModel=Stack',
-            '-p:GSharpManagedBarrierModel=Stack',
-            '-p:GSharpOutputVariant=both-stack',
+            '-p:CuriusNativeBarrierModel=Stack',
+            '-p:CuriusManagedBarrierModel=Stack',
+            '-p:CuriusOutputVariant=both-stack',
         ],
     };
 }
@@ -718,7 +718,7 @@ function runSelfTest() {
     }
 
     // 7. End-to-end directory reading & duplicate key rejection.
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gsharp-compare-barrier-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'curius-compare-barrier-'));
     try {
         const baseDir = path.join(tmpDir, 'base');
         const stackDir = path.join(tmpDir, 'stack');

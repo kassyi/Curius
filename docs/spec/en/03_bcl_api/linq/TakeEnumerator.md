@@ -1,6 +1,6 @@
 ---
-title: "TakeEnumerator<TEnumerator, TSource> Struct (G#)"
-site: "G# Documentation"
+title: "TakeEnumerator<TEnumerator, TSource> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "An enumerator that returns a specified number of contiguous elements from the start of a sequence with zero heap allocations."

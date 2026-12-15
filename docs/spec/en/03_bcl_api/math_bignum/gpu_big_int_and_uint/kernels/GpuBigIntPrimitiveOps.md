@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntPrimitiveOps Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntPrimitiveOps Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Reusable zero-allocation GPU device primitives for low-level multi-limb pointer arithmetic, comparisons, and bit manipulations."
@@ -10,8 +10,8 @@ description: "Reusable zero-allocation GPU device primitives for low-level multi
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides reusable zero-allocation GPU device primitives for low-level multi-limb arithmetic, comparisons, and bit-level manipulations across custom GPU kernels using unmanaged pointers (`uint*`).
 
@@ -245,11 +245,11 @@ _bool_
 ### Low-Level Multi-Limb Primitives
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 unsafe
 {

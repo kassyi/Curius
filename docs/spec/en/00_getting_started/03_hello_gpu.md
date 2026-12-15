@@ -1,9 +1,9 @@
 ---
 title: '3. The "Hello GPU" Tutorial'
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "Writing and launching your first GPU Kernel in G#"
+description: "Writing and launching your first GPU Kernel in Curius"
 ---
 
 # 3. The "Hello GPU" Tutorial
@@ -12,12 +12,12 @@ This guide will walk you through the "Hello World" of GPU programming. A GPU's t
 
 ## Step 1: Project Setup
 
-First, ensure you have a project configured with the necessary package references and target dialect. Create a new console application and add the G# Compiler package:
+First, ensure you have a project configured with the necessary package references and target dialect. Create a new console application and add the Curius Compiler package:
 
 ```bash
 dotnet new console -n MyGpuApp
 cd MyGpuApp
-dotnet add package Kassyi.GSharp.Compiler
+dotnet add package Kassyi.Curius.Compiler
 ```
 
 Then, configure your `.csproj` to enable the source generator and select a backend dialect (e.g., `Cuda` or `Cpu`):
@@ -27,8 +27,8 @@ Then, configure your `.csproj` to enable the source generator and select a backe
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <!-- G# Configuration -->
-    <GSharpTargetDialect>Cuda</GSharpTargetDialect>
+    <!-- Curius Configuration -->
+    <CuriusTargetDialect>Cuda</CuriusTargetDialect>
   </PropertyGroup>
 </Project>
 ```
@@ -40,9 +40,9 @@ Here is a complete, self-contained `Program.cs` that you can copy, paste, and ru
 It simulates a complex mathematical transformation (similar to physics or financial modeling) across **100 million elements**. A CPU would take seconds to process this massive dataset, but a modern GPU finishes it in milliseconds.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace MyGpuApp;
 
@@ -51,7 +51,7 @@ namespace MyGpuApp;
 // ==========================================
 public static partial class MathKernels
 {
-    // Mark the method with [GpuKernel] to tell G# this executes on the GPU.
+    // Mark the method with [GpuKernel] to tell Curius this executes on the GPU.
     [GpuKernel]
     public static void ProcessHeavySimulation(float[] data, float[] result, int length)
     {
@@ -120,10 +120,10 @@ The `Gpu.GridStrideLoop` macro used above is converted at compile time into a hi
 
 #### (Optional) For CUDA Veterans: The Manual Way
 
-If you come from a traditional CUDA C++ background and want fine-grained control over `threadIdx.x` and `blockIdx.x`, G# provides direct 1:1 hardware intrinsics:
+If you come from a traditional CUDA C++ background and want fine-grained control over `threadIdx.x` and `blockIdx.x`, Curius provides direct 1:1 hardware intrinsics:
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void ProcessHeavySimulationManual(float[] data, float[] result, int length)
 {
@@ -165,12 +165,12 @@ To learn more about Grids and Blocks, see [Execution Context](../03_bcl_api/exec
 
 ## Returning Data from Kernels (Auto-Allocation & Explicit Buffers)
 
-Traditional CUDA kernels must return `void`. While G# supports this (and it is recommended for maximum control), G# introduces a powerful feature: **Auto-Allocated Returns**.
+Traditional CUDA kernels must return `void`. While Curius supports this (and it is recommended for maximum control), Curius introduces a powerful feature: **Auto-Allocated Returns**.
 
 If your `[GpuKernel]` returns a value type (e.g., `float`, `int`, `struct`) or an array, the transpiler will automatically convert this into an explicit output buffer under the hood. The `Launch` method will dynamically allocate an array of size `gridDim * blockDim` (one element per thread) and return it to you!
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static float ComputeMagnitude(PhysicsVector[] particles)
 {
@@ -182,7 +182,7 @@ public static float ComputeMagnitude(PhysicsVector[] particles)
 }
 ```
 
-On the host side, you simply call the `Launch` method. G# automatically allocates the array for you and populates it with each thread's result:
+On the host side, you simply call the `Launch` method. Curius automatically allocates the array for you and populates it with each thread's result:
 
 ```csharp
 // Execution Context: Host (CPU)
@@ -204,7 +204,7 @@ For peak performance, write the result into an output parameter, allocate persis
 carries the buffer's length, so the kernel sees `magnitudes.Length` as C# would:
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void ComputeMagnitudeInto(PhysicsVector[] particles, float[] magnitudes)
 {
@@ -252,7 +252,7 @@ sequenceDiagram
     D-->>C: 5. Loaded at runtime!
 ```
 
-G# acts as a seamless bridge. It automatically analyzes your `[GpuKernel]` methods at compile-time and translates them into highly optimized NVIDIA GPU binaries. It also generates the `LaunchAddVectors` method so you can easily call your GPU code from standard C# without manually managing unmanaged pointers or native DLL loading.
+Curius acts as a seamless bridge. It automatically analyzes your `[GpuKernel]` methods at compile-time and translates them into highly optimized NVIDIA GPU binaries. It also generates the `LaunchAddVectors` method so you can easily call your GPU code from standard C# without manually managing unmanaged pointers or native DLL loading.
 
 ## See also
 
@@ -268,4 +268,4 @@ G# acts as a seamless bridge. It automatically analyzes your `[GpuKernel]` metho
 ### BCL API > Gpu Class
 
 - [Gpu Class](../03_bcl_api/gpu_class/00_index.md)
-- [Gpu.GridStrideLoop Method (G#)](../03_bcl_api/gpu_class/GridStrideLoop.md)
+- [Gpu.GridStrideLoop Method (Curius)](../03_bcl_api/gpu_class/GridStrideLoop.md)
