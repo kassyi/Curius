@@ -68,12 +68,12 @@ T* data;
 // The length of the Span<T> that the C# SharedMemory<T> holds, which nothing reads here: it gives the wrapper the
 // size of the C# struct, so that a struct with a SharedMemory<T> field has the layout of its C# struct
 int length;
-__device__ inline T& operator[](int index) { return data[index]; }
-__device__ inline const T& operator[](int index) const { return data[index]; }
+// A const wrapper is a readonly handle (a field read through an in or readonly receiver): the handle cannot be
+// assigned, while the memory it points to stays writable, as the elements of a readonly C# SharedMemory<T> are
+__device__ inline T& operator[](int index) const { return data[index]; }
 // The frame of a state machine keeps a SharedMemory<T> local, which a device function result or a copy assigns
 __device__ inline Kassyi_Curius_Core_SharedMemory<T>& operator=(T* pointer) { data = pointer; return *this; }
-__device__ inline operator T*() { return data; }
-__device__ inline operator const T*() const { return data; }
+__device__ inline operator T*() const { return data; }
 };
 
 // T as a single name, so that __curius_type<unsigned char>() and __curius_type<int*>() are valid functional casts

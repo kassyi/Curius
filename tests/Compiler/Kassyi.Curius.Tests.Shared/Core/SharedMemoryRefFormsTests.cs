@@ -275,6 +275,62 @@ public class SharedMemoryRefFormsTests : TranspilerTestBase
         Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], output);
     }
 
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Field_InHolderElementWrite_WritesTheMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[8];
+
+        Run(forceManaged, () => SharedMemoryRefFormsKernels.LaunchInHolderFieldElementWriteKernel(output, blockDimX: 8));
+
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Field_InHolderCopiedByValue_WritesTheMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[8];
+
+        Run(forceManaged, () => SharedMemoryRefFormsKernels.LaunchInHolderFieldCopyKernel(output, blockDimX: 8));
+
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Field_RefReadOnlyReturn_ElementWrite_WritesTheMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[8];
+
+        Run(forceManaged, () => SharedMemoryRefFormsKernels.LaunchFieldRefReadOnlyReturnElementWriteKernel(output, blockDimX: 8));
+
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Field_RefProperty_AssignsTheField(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[8];
+
+        Run(forceManaged, () => SharedMemoryRefFormsKernels.LaunchFieldRefPropertyKernel(output, blockDimX: 8));
+
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], output);
+    }
+
     private void Run(bool forceManaged, Action launch)
     {
         Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");

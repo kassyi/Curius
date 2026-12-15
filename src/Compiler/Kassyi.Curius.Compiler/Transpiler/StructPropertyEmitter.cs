@@ -1,4 +1,4 @@
-using Kassyi.Curius.Compiler.Backends.Cpp;
+﻿using Kassyi.Curius.Compiler.Backends.Cpp;
 using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 namespace Kassyi.Curius.Compiler.Transpiler;
@@ -37,9 +37,22 @@ internal static class StructPropertyEmitter
         }
 
         context.Emitter.Writer.Append("__device__ inline ");
-        CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, property.ReturnsByRefReadonly, property.Type);
-        context.Emitter.Dialect.AppendType(ref context, property.Type);
-        CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, property.ReturnsByRefReadonly, property.Type);
+        if ((property.ReturnsByRef || property.ReturnsByRefReadonly) &&
+            property.Type is INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory && sharedMemory.IsSharedMemoryType())
+        {
+            // A reference to a SharedMemory<T> is the pointer that a field's wrapper holds (RefSyntaxHelper
+            // .AppendSharedMemoryFieldPointer), as for a ref-returning method (MethodSignatureTranspiler): T*& or, readonly
+            // on the handle and not on the elements, T* const&
+            context.Emitter.Dialect.AppendType(ref context, sharedMemory.TypeArguments[0]);
+            context.Emitter.Writer.Append('*');
+            context.Emitter.Writer.AppendIf(property.ReturnsByRefReadonly, " const");
+        }
+        else
+        {
+            CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, property.ReturnsByRefReadonly, property.Type);
+            context.Emitter.Dialect.AppendType(ref context, property.Type);
+            CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, property.ReturnsByRefReadonly, property.Type);
+        }
 
         // [WHY] A ref-returning getter hands out the location itself, so a write through it (holder.Current += 1) is an
         // ordinary C++ write to the returned reference and there is no setter

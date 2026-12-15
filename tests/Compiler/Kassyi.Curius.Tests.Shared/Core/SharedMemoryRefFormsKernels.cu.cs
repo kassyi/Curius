@@ -1,4 +1,5 @@
 ﻿// ReSharper disable All
+using System.Diagnostics.CodeAnalysis;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Core;
@@ -275,10 +276,80 @@ public static partial class SharedMemoryRefFormsKernels
         holder.Memory[tid] = tid + 1;
         output[tid] = a[tid];
     }
+
+    [GpuDeviceFunction]
+    public static void StoreThroughInHolder(in SharedMemoryRefHolder holder, int index, int value)
+    {
+        holder.Memory[index] = value;
+    }
+
+    [GpuDeviceFunction]
+    public static void StoreThroughHandle(SharedMemory<int> memory, int index, int value)
+    {
+        memory[index] = value;
+    }
+
+    [GpuDeviceFunction]
+    public static void StoreThroughInHolderCopy(in SharedMemoryRefHolder holder, int index, int value)
+    {
+        StoreThroughHandle(holder.Memory, index, value);
+    }
+
+    [GpuDeviceFunction]
+    public static ref readonly SharedMemory<int> MemoryOfReadOnly(in SharedMemoryRefHolder holder) => ref holder.Memory;
+
+    // The field read through an in holder is a readonly handle, whose elements stay writable
+    [GpuKernel]
+    public static void InHolderFieldElementWriteKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var holder = new SharedMemoryRefHolder();
+        holder.Memory = new SharedMemory<int>(8);
+        StoreThroughInHolder(in holder, tid, tid + 1);
+        output[tid] = holder.Memory[tid];
+    }
+
+    // The field read through an in holder is copied by value into a SharedMemory<T> parameter
+    [GpuKernel]
+    public static void InHolderFieldCopyKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var holder = new SharedMemoryRefHolder();
+        holder.Memory = new SharedMemory<int>(8);
+        StoreThroughInHolderCopy(in holder, tid, tid + 1);
+        output[tid] = holder.Memory[tid];
+    }
+
+    // A ref readonly return of the field: its elements are written through it
+    [GpuKernel]
+    public static void FieldRefReadOnlyReturnElementWriteKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var holder = new SharedMemoryRefHolder();
+        holder.Memory = new SharedMemory<int>(8);
+        MemoryOfReadOnly(in holder)[tid] = tid + 1;
+        output[tid] = holder.Memory[tid];
+    }
+
+    // A ref property that returns the field: the callee assigns the field through it
+    [GpuKernel]
+    public static void FieldRefPropertyKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var a = new SharedMemory<int>(8);
+        var holder = new SharedMemoryRefHolder();
+        holder.Memory = new SharedMemory<int>(8);
+        PickRef(a, ref holder.MemoryRef);
+        holder.Memory[tid] = tid + 1;
+        output[tid] = a[tid];
+    }
 }
 
 /// <summary>A ref struct that holds a <c>SharedMemory&lt;T&gt;</c> in a field, for the ref forms of a field.</summary>
 public ref struct SharedMemoryRefHolder
 {
     public SharedMemory<int> Memory;
+
+    [UnscopedRef]
+    public ref SharedMemory<int> MemoryRef => ref Memory;
 }
