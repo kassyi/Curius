@@ -1317,6 +1317,31 @@
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Local": {matched: 10}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.FieldRefParenthesizedArgumentKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.FieldRefParenthesizedLocalKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.FieldRefReturnKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.FieldRefSequencedArgumentKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 13}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.Flip":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
   "SharedMemoryRefFormsKernels.InAndRefOfOneLocalKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 7}
@@ -1346,9 +1371,14 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.MemoryOf":
+    "IrVariableReference/RefParameter": {matched: 1}
   "SharedMemoryRefFormsKernels.PickReadOnly":
     "IrVariableReference/RefParameter": {matched: 1}
   "SharedMemoryRefFormsKernels.PickRef":
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "SharedMemoryRefFormsKernels.PickRefAt":
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
   "SharedMemoryRefFormsKernels.RefReadOnlyElementWriteKernel":

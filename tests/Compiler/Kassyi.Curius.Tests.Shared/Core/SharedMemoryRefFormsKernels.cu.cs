@@ -1,4 +1,4 @@
-// ReSharper disable All
+﻿// ReSharper disable All
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Core;
@@ -199,6 +199,79 @@ public static partial class SharedMemoryRefFormsKernels
         var holder = new SharedMemoryRefHolder();
         holder.Memory = new SharedMemory<int>(8);
         PickRef(a, ref holder.Memory);
+        holder.Memory[tid] = tid + 1;
+        output[tid] = a[tid];
+    }
+
+    // The field in parentheses is still the field: the callee assigns it
+    [GpuKernel]
+    public static void FieldRefParenthesizedArgumentKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var a = new SharedMemory<int>(8);
+        var holder = new SharedMemoryRefHolder();
+        holder.Memory = new SharedMemory<int>(8);
+        PickRef(a, ref (holder.Memory));
+        holder.Memory[tid] = tid + 1;
+        output[tid] = a[tid];
+    }
+
+    // A ref local bound to the field in parentheses aliases the field
+    [GpuKernel]
+    public static void FieldRefParenthesizedLocalKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var a = new SharedMemory<int>(8);
+        var holder = new SharedMemoryRefHolder();
+        holder.Memory = new SharedMemory<int>(8);
+        ref var alias = ref (holder.Memory);
+        alias = a;
+        holder.Memory[tid] = tid + 1;
+        output[tid] = a[tid];
+    }
+
+    [GpuDeviceFunction]
+    public static int Flip(ref int which)
+    {
+        which = 1 - which;
+        return 0;
+    }
+
+    [GpuDeviceFunction]
+    public static void PickRefAt(ref SharedMemory<int> result, SharedMemory<int> a, int unused)
+    {
+        result = a;
+    }
+
+    // A later argument writes which, that the field argument reads, so the field argument is evaluated into a
+    // temporary first (#608): the temporary is the location of the first holder's field, which the callee assigns
+    [GpuKernel]
+    public static void FieldRefSequencedArgumentKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var a = new SharedMemory<int>(8);
+        var first = new SharedMemoryRefHolder();
+        first.Memory = new SharedMemory<int>(8);
+        var second = new SharedMemoryRefHolder();
+        second.Memory = new SharedMemory<int>(8);
+        int which = 0;
+        PickRefAt(ref (which == 0 ? ref first : ref second).Memory, a, Flip(ref which));
+        first.Memory[tid] = tid + 1;
+        output[tid] = a[tid];
+    }
+
+    [GpuDeviceFunction]
+    public static ref SharedMemory<int> MemoryOf(ref SharedMemoryRefHolder holder) => ref holder.Memory;
+
+    // A ref return of the field: assigning through it assigns the field
+    [GpuKernel]
+    public static void FieldRefReturnKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var a = new SharedMemory<int>(8);
+        var holder = new SharedMemoryRefHolder();
+        holder.Memory = new SharedMemory<int>(8);
+        MemoryOf(ref holder) = a;
         holder.Memory[tid] = tid + 1;
         output[tid] = a[tid];
     }

@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System;
 using Kassyi.Curius.Runtime;
 using Xunit;
@@ -215,6 +215,62 @@ public class SharedMemoryRefFormsTests : TranspilerTestBase
         var output = new int[8];
 
         Run(forceManaged, () => SharedMemoryRefFormsKernels.LaunchFieldRefArgumentKernel(output, blockDimX: 8));
+
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Field_ParenthesizedRefArgument_AssignsTheField(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[8];
+
+        Run(forceManaged, () => SharedMemoryRefFormsKernels.LaunchFieldRefParenthesizedArgumentKernel(output, blockDimX: 8));
+
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Field_ParenthesizedRefLocal_AssignsTheField(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[8];
+
+        Run(forceManaged, () => SharedMemoryRefFormsKernels.LaunchFieldRefParenthesizedLocalKernel(output, blockDimX: 8));
+
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Field_SequencedRefArgument_AssignsTheField(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[8];
+
+        Run(forceManaged, () => SharedMemoryRefFormsKernels.LaunchFieldRefSequencedArgumentKernel(output, blockDimX: 8));
+
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Field_RefReturn_AssignsTheField(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[8];
+
+        Run(forceManaged, () => SharedMemoryRefFormsKernels.LaunchFieldRefReturnKernel(output, blockDimX: 8));
 
         Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], output);
     }

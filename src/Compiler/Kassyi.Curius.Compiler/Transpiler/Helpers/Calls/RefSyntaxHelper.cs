@@ -1,4 +1,4 @@
-using Kassyi.Curius.Compiler.Backends.Cpp;
+﻿using Kassyi.Curius.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
@@ -46,20 +46,31 @@ internal static class RefSyntaxHelper
             context.Emitter.Writer.Append("&");
             context.Visitor.Visit(expression);
 
-            // A SharedMemory<T> field is the C++ wrapper (StructMemberEmitter), whose one member is the pointer to the
-            // memory, while a reference to a SharedMemory<T> is a T** (RefLocals.WriteType, the ref parameter): the
-            // reference is the address of that pointer, so a write through it assigns the field (#2406)
-            if (semanticModel.GetSymbol(expression) is IFieldSymbol field && field.Type.IsSharedMemoryType())
-            {
-                context.Emitter.Writer.Append(".data");
-            }
-
+            AppendSharedMemoryFieldPointer(ref context, expression);
             return;
         }
 
         // An auto-property (emitted as its backing field) or a conditional / assignment expression (or member chain on one)
         // is a C++ lvalue even though it is a C# value, so copy it into a temporary rather than aliasing it (#999).
         AppendTempAddress(ref context, expression, semanticModel, NeedsTemporaryValueCopy(expression, semanticModel));
+    }
+
+    /// <summary>
+    /// Appends <c>.data</c> after <paramref name="expression"/> when it is a <c>SharedMemory&lt;T&gt;</c> field, the
+    /// location that a reference to it binds.
+    /// </summary>
+    /// <remarks>
+    /// A <c>SharedMemory&lt;T&gt;</c> field is the C++ wrapper (StructMemberEmitter), whose first member is the pointer
+    /// to the memory, while a reference to a <c>SharedMemory&lt;T&gt;</c> is a <c>T*</c> location (a <c>T**</c> ref
+    /// parameter or ref local, a <c>T*&amp;</c> ref return): the reference is that pointer, so a write through it
+    /// assigns the field (#2406). The semantic model sees through parentheses, so <c>(holder.Field)</c> is the field too.
+    /// </remarks>
+    public static void AppendSharedMemoryFieldPointer(ref TranspileContext context, ExpressionSyntax expression)
+    {
+        if (context.Query.SemanticModel.GetSymbol(expression) is IFieldSymbol field && field.Type.IsSharedMemoryType())
+        {
+            context.Emitter.Writer.Append(".data");
+        }
     }
 
     /// <summary>
@@ -349,7 +360,9 @@ internal static class RefSyntaxHelper
             }
         }
 
-        return current is ConditionalExpressionSyntax or AssignmentExpressionSyntax;
+        // A ref conditional (c ? ref a : ref b) is a C# variable, the one of its branches, so a member chain on it is
+        // that variable's location, not a value to copy
+        return current is ConditionalExpressionSyntax { WhenTrue: not RefExpressionSyntax } or AssignmentExpressionSyntax;
     }
 
     private static ExpressionSyntax UnwrapParensAndChecked(ExpressionSyntax expression)

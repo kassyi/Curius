@@ -1,4 +1,4 @@
-namespace Kassyi.Curius.Compiler.Transpiler;
+﻿namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Traverses and transpiles Roslyn C# syntax nodes directly into CUDA C++ source representations using pooled visitor instances.
@@ -185,6 +185,9 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         if (node.Parent is ReturnStatementSyntax or ArrowExpressionClauseSyntax)
         {
             Visit(node.Expression);
+
+            // A ref return of a SharedMemory<T> field returns the pointer that the field's wrapper holds (T*&)
+            RefSyntaxHelper.AppendSharedMemoryFieldPointer(ref Context, node.Expression);
             return;
         }
 
