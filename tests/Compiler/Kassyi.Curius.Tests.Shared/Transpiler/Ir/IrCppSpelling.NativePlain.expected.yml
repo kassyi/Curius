@@ -17563,6 +17563,53 @@
     "IrVariableReference/Parameter": {matched: 1}
   "ForUnrollBarrierKernels.ZeroCountKernel":
     "IrConstant/Literal": {matched: 2}
+"Syntax/GenericMethodGroupKernels.cu.cs":
+  "GenericMethodGroupKernels.Descending":
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "GenericMethodGroupKernels.LocalDelegateGenericGroupKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "GenericMethodGroupKernels.SelectUnqualifiedGenericGroupKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "GenericMethodGroupKernels.SortUnqualifiedGenericGroupKernel":
+    "IrBinary/Plain": {unobservable: 6}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "GenericMethodGroupKernels.Twice":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"Syntax/GenericShadowNameKernels.cu.cs":
+  "GenericShadowNameKernels.NestedInGenericClassKernel":
+    "IrBinary/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 6}
+  "GenericShadowNameKernels.NestedInGenericStructKernel":
+    "IrBinary/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 6}
+  "GenericShadowNameKernels.NullableArraysKernel":
+    "IrBinary/Plain": {unobservable: 2}
+    "IrConditional/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 10}
+    "IrSequence/Plain": {unobservable: 2}
+    "IrUnary/Folded": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 8}
+  "GenericShadowNameKernels.SwappedArgumentsKernel":
+    "IrBinary/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 6}
+  "GenericShadowNameKernels.TwoConstructionsKernel":
+    "IrBinary/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 6}
 "Syntax/GlobalNameCollisionKernels.cu.cs":
   "FirstScaler.Scale":
     "IrBinary/Helper": {matched: 1}
@@ -18701,6 +18748,26 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
+"Syntax/NestedInGenericKernels.cu.cs":
+  "NestedInGenericKernels.InnerBoxConstructorKernel":
+    "IrBinary/Folded": {matched: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "NestedInGenericKernels.InnerBoxGetterKernel":
+    "IrBinary/Folded": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NestedInGenericKernels.InnerBoxTwoArgumentConstructorKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "NestedInGenericKernels.NestedGenericConstructorKernel":
+    "IrBinary/Folded": {matched: 2}
+    "IrConstant/Literal": {matched: 10}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 4}
 "Syntax/NestedKernelClassKernels.cu.cs":
   "Kernels.FillKernel":
     "IrBinary/Helper": {matched: 2}
@@ -26553,13 +26620,13 @@
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/ComputedPropertyGetterFailure.cu.cs":
-  "ComputedPropertyGetterFailureKernels.ReadTwiceKernel":
-    "IrConstant/Literal": {matched: 1}
-    "IrVariableReference/Parameter": {matched: 2}
-  "ComputedPropertyGetterFailureKernels.UnsubstitutedTypeParameterKernel":
+  "ComputedPropertyGetterFailureKernels.NestedGetterKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "ComputedPropertyGetterFailureKernels.ReadTwiceKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Diagnostics/ConditionalAccessUnsupported.cu.cs":
   "ConditionalAccessUnsupported.IncrementorKernel":
     "IrBinary/Plain": {matched: 1}
@@ -27119,6 +27186,60 @@
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
+"TestCases/Diagnostics/GenericDeviceFunctionExplicitCall.cu.cs":
+  "GenericDeviceFunctionExplicitCall.Kernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "GenericDeviceFunctionExplicitCall.Twice":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/GenericDeviceFunctionMutualPolymorphicRecursion.cu.cs":
+  "MutualPolymorphicRecursion.Kernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MutualPolymorphicRecursion.Ping":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MutualPolymorphicRecursion.Pong":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Diagnostics/GenericDeviceFunctionPolymorphicRecursion.cu.cs":
+  "PolymorphicRecursion.Depth":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "PolymorphicRecursion.Kernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Diagnostics/GenericDeviceFunctionPolymorphicRecursionBarrier.cu.cs":
+  "PolymorphicRecursionBarrier.Depth":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "PolymorphicRecursionBarrier.Kernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Diagnostics/GenericDeviceFunctionPolymorphicStaticMember.cu.cs":
+  "PolymorphicMember.Depth":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "PolymorphicMemberKernels.Kernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Diagnostics/GenericForwarderChain.cu.cs":
   "GenericCycles.CycleKernel":
     "IrBinary/Helper": {unobservable: 1}
@@ -27363,6 +27484,19 @@
   "GenericHostClosedCycleKernels.HostClosedKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Diagnostics/GenericMethodGroupNotUsingT.cu.cs":
+  "GenericMethodGroupNotUsingT.Descending":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "GenericMethodGroupNotUsingT.Kernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/GenericMethodGroupUsingT.cu.cs":
+  "GenericMethodGroupUsingT.Kernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/GpuConstantArguments.cu.cs":
   "GpuConstantArgumentKernels.ConstantArgumentsKernel":
     "IrBinary/Plain": {unobservable: 1}
@@ -29489,7 +29623,19 @@
   "K.Run":
     "IrBinary/Helper": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 3}
+"TestCases/Generator/AotContextName_GenericNameCollision.cs":
+  "K.Run":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
 "TestCases/Generator/AotContextName_Namespaces.cs":
+  "K.Run":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+"TestCases/Generator/AotContextName_NestedArgumentNames.cs":
+  "K.Run":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+"TestCases/Generator/AotContextName_StructInClassInGenericStruct.cs":
   "K.Run":
     "IrBinary/Helper": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 3}
