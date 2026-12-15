@@ -21,7 +21,9 @@ using Kassyi.Curius.Runtime.Interop;
 /// and a launch in one context does not replace the note of another; destroying a context through
 /// <see cref="GpuKernelLoader.DestroyContext"/> drops its note. The note follows submissions through the generated
 /// launcher, not executions: a launch captured into a CUDA graph is noted when it is captured, and a replay of the graph
-/// does not go through the launcher and notes nothing. The message calls it a submission for that reason.
+/// does not go through the launcher and notes nothing. The message calls it a submission for that reason. The note is
+/// written after the driver call returns and is not ordered with it, so when two threads launch into the same context
+/// at once, the note kept is the one written last, which need not be the launch the driver accepted last.
 /// </remarks>
 public static class RecursiveLaunchNote
 {
