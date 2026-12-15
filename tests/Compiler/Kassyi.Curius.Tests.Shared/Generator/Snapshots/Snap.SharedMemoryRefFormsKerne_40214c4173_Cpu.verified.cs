@@ -188,7 +188,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_s = (int*)__curius_allocate_smem_static(0x85e036fb01d0438cull, (8) * sizeof(int), alignof(int));
+int* __curius_id_2_s = (int*)__curius_allocate_smem_static(0xbfd3a6c6c3408a8aull, (8) * sizeof(int), alignof(int));
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreThroughIn(&__curius_id_2_s,__curius_id_1_tid,__curius_add_i32(__curius_id_1_tid,1));
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1746206379u)=__curius_id_2_s[__curius_id_1_tid];
 __curius_state=-1;
@@ -302,7 +302,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x85e036fb01d0438cUL);
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xbfd3a6c6c3408a8aUL);
 global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefFormsKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreThroughIn(in s, tid, tid + 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in s[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InElementWriteKernel + 1), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InElementWriteKernel);
 __curius_ctx.__curius_state = -1;
@@ -489,7 +489,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_s = (int*)__curius_allocate_smem_dynamic(0x2b2db8ab845fdcc2ull, (long long)(__curius_id_1_count), sizeof(int), alignof(int), ""SharedMemoryRefFormsKernels.cs(65,17)"");
+int* __curius_id_3_s = (int*)__curius_allocate_smem_dynamic(0x61e6fa269b316c70ull, (long long)(__curius_id_1_count), sizeof(int), alignof(int), ""SharedMemoryRefFormsKernels.cs(65,17)"");
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreThroughIn(&__curius_id_3_s,__curius_id_2_tid,__curius_add_i32(__curius_id_2_tid,1));
 __curius_array_at(__curius_id_0_output, __curius_id_2_tid, 978115549u)=__curius_id_3_s[__curius_id_2_tid];
 __curius_state=-1;
@@ -603,7 +603,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0x2b2db8ab845fdcc2UL, "SharedMemoryRefFormsKernels.cs(65,17)");
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0x61e6fa269b316c70UL, "SharedMemoryRefFormsKernels.cs(65,17)");
 global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefFormsKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreThroughIn(in s, tid, tid + 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in s[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InElementWriteDynamicKernel + 1), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InElementWriteDynamicKernel);
 __curius_ctx.__curius_state = -1;
@@ -790,7 +790,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0x767db279d9a71075ull, (8) * sizeof(int), alignof(int));
+int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xf2eb87cbff859ab3ull, (8) * sizeof(int), alignof(int));
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1063938779u)=__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreAndLoadThroughIn(__curius_temp_address<int*>(__curius_smem_0),__curius_id_1_tid,__curius_add_i32(__curius_id_1_tid,51));
 __curius_state=-1;
 return;
@@ -903,7 +903,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefFormsKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreAndLoadThroughIn(new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x767db279d9a71075UL), tid, tid + 51), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InCreationArgumentKernel);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefFormsKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreAndLoadThroughIn(new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xf2eb87cbff859ab3UL), tid, tid + 51), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InCreationArgumentKernel);
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -1093,7 +1093,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_s={ (int*)__curius_allocate_smem_static(0x25290d0254ce92efull, (8) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_s={ (int*)__curius_allocate_smem_static(0x64d7e4fbafbabda9ull, (8) * sizeof(int), alignof(int)) };
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
 return;
@@ -1210,7 +1210,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InFrameLocalKernel(int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InFrameLocalKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x25290d0254ce92efUL);
+global::Kassyi.Curius.Core.SharedMemory<int> s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x64d7e4fbafbabda9UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.output = __curius_in_output;
 }
@@ -1413,7 +1413,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_s = (int*)__curius_allocate_smem_static(0xb4814ab7d8775022ull, (8) * sizeof(int), alignof(int));
+int* __curius_id_2_s = (int*)__curius_allocate_smem_static(0x583526e1d68611f8ull, (8) * sizeof(int), alignof(int));
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickReadOnly(&__curius_id_2_s)[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,61);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1117150981u)=__curius_id_2_s[__curius_id_1_tid];
 __curius_state=-1;
@@ -1527,7 +1527,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xb4814ab7d8775022UL);
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x583526e1d68611f8UL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefFormsKernels.PickReadOnly(in s)[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__RefReadOnlyReturnElementWriteKernel) = tid + 61;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in s[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__RefReadOnlyReturnElementWriteKernel + 2), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__RefReadOnlyReturnElementWriteKernel + 1);
 __curius_ctx.__curius_state = -1;
@@ -1715,7 +1715,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_s = (int*)__curius_allocate_smem_static(0xaf3b034ba55d001cull, (8) * sizeof(int), alignof(int));
+int* __curius_id_2_s = (int*)__curius_allocate_smem_static(0x01d0e2ca5deb732eull, (8) * sizeof(int), alignof(int));
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreThroughIn(&__curius_id_2_s,__curius_id_1_tid,__curius_add_i32(__curius_id_1_tid,11));
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1711078659u)=__curius_id_2_s[__curius_id_1_tid];
 __curius_state=-1;
@@ -1829,7 +1829,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xaf3b034ba55d001cUL);
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x01d0e2ca5deb732eUL);
 global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefFormsKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreThroughIn(s, tid, tid + 11);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in s[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InWithoutKeywordKernel + 1), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InWithoutKeywordKernel);
 __curius_ctx.__curius_state = -1;
@@ -2016,7 +2016,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_s = (int*)__curius_allocate_smem_static(0x09db9503c6b4ced4ull, (8) * sizeof(int), alignof(int));
+int* __curius_id_2_s = (int*)__curius_allocate_smem_static(0xee9f210ddbdc6c4eull, (8) * sizeof(int), alignof(int));
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreThroughRefReadOnly(&__curius_id_2_s,__curius_id_1_tid,__curius_add_i32(__curius_id_1_tid,21));
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1867232647u)=__curius_id_2_s[__curius_id_1_tid];
 __curius_state=-1;
@@ -2130,7 +2130,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x09db9503c6b4ced4UL);
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xee9f210ddbdc6c4eUL);
 global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefFormsKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreThroughRefReadOnly(in s, tid, tid + 21);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in s[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__RefReadOnlyElementWriteKernel + 1), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__RefReadOnlyElementWriteKernel);
 __curius_ctx.__curius_state = -1;
@@ -2317,8 +2317,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_s = (int*)__curius_allocate_smem_static(0xe311b56234071f87ull, (8) * sizeof(int), alignof(int));
-int* __curius_id_3_other = (int*)__curius_allocate_smem_static(0xe311b46234071dd4ull, (8) * sizeof(int), alignof(int));
+int* __curius_id_2_s = (int*)__curius_allocate_smem_static(0xb0367a1fb2545addull, (8) * sizeof(int), alignof(int));
+int* __curius_id_3_other = (int*)__curius_allocate_smem_static(0xb036791fb254592aull, (8) * sizeof(int), alignof(int));
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn(&__curius_id_2_s,&__curius_id_2_s,__curius_id_3_other,__curius_id_1_tid);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 791993791u)=__curius_id_3_other[__curius_id_1_tid];
 __curius_state=-1;
@@ -2432,8 +2432,8 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xe311b56234071f87UL);
-var other = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xe311b46234071dd4UL);
+var s = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xb0367a1fb2545addUL);
+var other = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xb036791fb254592aUL);
 global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefFormsKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__AssignThenStoreThroughIn(in s, ref s, other, tid);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in other[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InAndRefOfOneLocalKernel + 1), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InAndRefOfOneLocalKernel);
 __curius_ctx.__curius_state = -1;
@@ -2620,8 +2620,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0xa25c10232f68f2f2ull, (8) * sizeof(int), alignof(int));
-int* __curius_id_3_o = (int*)__curius_allocate_smem_static(0xa25c11232f68f4a5ull, (8) * sizeof(int), alignof(int));
+int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0x94d2b15b7c2600b0ull, (8) * sizeof(int), alignof(int));
+int* __curius_id_3_o = (int*)__curius_allocate_smem_static(0x94d2b25b7c260263ull, (8) * sizeof(int), alignof(int));
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRef(__curius_id_2_a,&__curius_id_3_o);
 __curius_id_3_o[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 2018270699u)=__curius_id_2_a[__curius_id_1_tid];
@@ -2736,8 +2736,8 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var a = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xa25c10232f68f2f2UL);
-var o = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xa25c11232f68f4a5UL);
+var a = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x94d2b15b7c2600b0UL);
+var o = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x94d2b25b7c260263UL);
 global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefFormsKernels.PickRef(a, ref o);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref o[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StaticLocalRefKernel) = tid + 1;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StaticLocalRefKernel + 2), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StaticLocalRefKernel + 1);
@@ -2926,8 +2926,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_a = (int*)__curius_allocate_smem_dynamic(0x68ded54441774982ull, (long long)(__curius_id_1_count), sizeof(int), alignof(int), ""SharedMemoryRefFormsKernels.cs(142,17)"");
-int* __curius_id_4_o = (int*)__curius_allocate_smem_dynamic(0x68ded64441774b35ull, (long long)(__curius_id_1_count), sizeof(int), alignof(int), ""SharedMemoryRefFormsKernels.cs(143,17)"");
+int* __curius_id_3_a = (int*)__curius_allocate_smem_dynamic(0x1954278a9430e010ull, (long long)(__curius_id_1_count), sizeof(int), alignof(int), ""SharedMemoryRefFormsKernels.cs(142,17)"");
+int* __curius_id_4_o = (int*)__curius_allocate_smem_dynamic(0x1954288a9430e1c3ull, (long long)(__curius_id_1_count), sizeof(int), alignof(int), ""SharedMemoryRefFormsKernels.cs(143,17)"");
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRef(__curius_id_3_a,&__curius_id_4_o);
 __curius_id_4_o[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,1);
 __curius_array_at(__curius_id_0_output, __curius_id_2_tid, 1053142955u)=__curius_id_3_a[__curius_id_2_tid];
@@ -3042,8 +3042,8 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var a = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0x68ded54441774982UL, "SharedMemoryRefFormsKernels.cs(142,17)");
-var o = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0x68ded64441774b35UL, "SharedMemoryRefFormsKernels.cs(143,17)");
+var a = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0x1954278a9430e010UL, "SharedMemoryRefFormsKernels.cs(142,17)");
+var o = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0x1954288a9430e1c3UL, "SharedMemoryRefFormsKernels.cs(143,17)");
 global::Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefFormsKernels.PickRef(a, ref o);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref o[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__DynamicLocalRefKernel) = tid + 1;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, tid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__DynamicLocalRefKernel + 2), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__DynamicLocalRefKernel + 1);
@@ -3232,8 +3232,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_a = (int*)__curius_allocate_smem_static(0x288f884c63ae0239ull, (8) * sizeof(int), alignof(int));
-int* __curius_id_4_o = (int*)__curius_allocate_smem_static(0x288f874c63ae0086ull, (8) * sizeof(int), alignof(int));
+int* __curius_id_3_a = (int*)__curius_allocate_smem_static(0x3fea656089351a73ull, (8) * sizeof(int), alignof(int));
+int* __curius_id_4_o = (int*)__curius_allocate_smem_static(0x3fea6460893518c0ull, (8) * sizeof(int), alignof(int));
 __curius_id_3_a[__curius_id_2_tid]=__curius_add_i32(100,__curius_id_2_tid);
 if(__curius_id_1_pick!=0)
 {
@@ -3352,8 +3352,8 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var a = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x288f884c63ae0239UL);
-var o = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x288f874c63ae0086UL);
+var a = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x3fea656089351a73UL);
+var o = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x3fea6460893518c0UL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref a[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StaticLocalReassignedKernel) = 100 + tid;
 if (pick != 0)
 {
@@ -3548,8 +3548,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0xd9e22b4c8d35584dull, (8) * sizeof(int), alignof(int));
-int* __curius_id_3_o = (int*)__curius_allocate_smem_static(0xd9e22a4c8d35569aull, (8) * sizeof(int), alignof(int));
+int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0x44734a52baf5b07full, (8) * sizeof(int), alignof(int));
+int* __curius_id_3_o = (int*)__curius_allocate_smem_static(0x44734952baf5aeccull, (8) * sizeof(int), alignof(int));
 int** __curius_id_4_r = &__curius_id_3_o;
 (*__curius_id_4_r)=__curius_id_2_a;
 __curius_id_3_o[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
@@ -3665,8 +3665,8 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var a = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xd9e22b4c8d35584dUL);
-var o = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xd9e22a4c8d35569aUL);
+var a = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x44734a52baf5b07fUL);
+var o = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x44734952baf5aeccUL);
 ref var r = ref o;
 r = a;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref o[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StaticLocalRefLocalKernel) = tid + 1;

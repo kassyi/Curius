@@ -347,7 +347,7 @@ finally
 public const string InElementWriteDynamicKernel_Source = @"// InElementWriteDynamicKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InElementWriteDynamicKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x2b2db8ab845fdcc2ull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x61e6fa269b316c70ull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -358,7 +358,7 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels_
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InElementWriteDynamicKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_s = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InElementWriteDynamicKernel::Slot<0x2b2db8ab845fdcc2ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_s = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__InElementWriteDynamicKernel::Slot<0x61e6fa269b316c70ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreThroughIn(&__curius_id_3_s,__curius_id_2_tid,__curius_add_i32(__curius_id_2_tid,1));
 __curius_array_at(__curius_id_0_output, __curius_id_2_tid, 978115549u)=__curius_id_3_s[__curius_id_2_tid];
 }
@@ -1267,7 +1267,7 @@ finally
 public const string DynamicLocalRefKernel_Source = @"// DynamicLocalRefKernel reaches 2 dynamic shared memory declarations
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__DynamicLocalRefKernel {
 static constexpr int Slots = 2;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x68ded54441774982ull ? 0 : Key == 0x68ded64441774b35ull ? 1 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x1954278a9430e010ull ? 0 : Key == 0x1954288a9430e1c3ull ? 1 : -1;
 unsigned int cursor;
 unsigned int offset[2];
 unsigned int size[2];
@@ -1278,8 +1278,8 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels_
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__DynamicLocalRefKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_a = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__DynamicLocalRefKernel::Slot<0x68ded54441774982ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
-int* __curius_id_4_o = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__DynamicLocalRefKernel::Slot<0x68ded64441774b35ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_a = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__DynamicLocalRefKernel::Slot<0x1954278a9430e010ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_4_o = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__DynamicLocalRefKernel::Slot<0x1954288a9430e1c3ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRef(__curius_id_3_a,&__curius_id_4_o);
 __curius_id_4_o[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,1);
 __curius_array_at(__curius_id_0_output, __curius_id_2_tid, 1053142955u)=__curius_id_3_a[__curius_id_2_tid];
