@@ -70,4 +70,22 @@ public static partial class AssignmentFormsUnsupportedKernels
         SwapIf(ref a, ref b, a > b);
         data[2] = a;
     }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void TupleCastUserDefinedElementKernel(int[] data)
+    {
+        var pair = (new ConvertedElement { Value = data[0] }, data[1]);
+        long a = 0;
+        (_, _) = ((long, long))pair;
+        (a, _) = ((long, long))pair;
+        data[2] = (int)a;
+    }
+}
+
+public struct ConvertedElement
+{
+    public int Value;
+
+    public static implicit operator long(ConvertedElement element) => element.Value * 10L;
 }

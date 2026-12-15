@@ -9155,6 +9155,7 @@
 - {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.GenericConditionalDeconstructionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.LiftedComputedPropertyKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.SwapIf", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.TupleCastUserDefinedElementKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/Atomic64AndSharedEmission.cs", method: "Atomic64AndSharedEmissionKernels.Atomic64AndSharedEmissionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/AtomicBarrierUniformitySadPath.cs", method: "AtomicBarrierUniformityAuditKernels.GpuAtomicBranchWithBarrierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/AtomicBarrierUniformitySadPath.cs", method: "AtomicBarrierUniformityAuditKernels.InterlockedBranchWithBarrierKernel", kind: "Kernel", count: 1}

@@ -39,6 +39,21 @@ public class AssignmentFormsDiagnosticsTests
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "deconstruction assignment whose value is used"));
     }
 
+    // A discarded element is still converted, so a user-defined cast is reported there too (#2804 review)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Deconstruction_TupleCastWithUserDefinedElementConversion_ReportsCuri0003AlsoForADiscard(
+        string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 80, 18, 80, 36), (Analyzer, 81, 18, 81, 36)],
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "converts an element with a user-defined operator"));
+    }
+
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]

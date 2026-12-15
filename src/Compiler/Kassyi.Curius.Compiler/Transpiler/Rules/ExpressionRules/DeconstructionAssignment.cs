@@ -510,6 +510,15 @@ internal static class DeconstructionAssignment
             case PathValue path:
                 if (plan.Targets[path.TargetIndex].Node == null)
                 {
+                    // [WHY] C# converts the element of a tuple cast before it drops it, and a user-defined cast runs
+                    // its operator; a conversion without one has no effect on a discarded value
+                    if (HasUserDefinedCast(path.Conversion, context.Query.SemanticModel.Compilation))
+                    {
+                        Fail(path.Conversion.Origin, ElementUserDefinedCast, ref context);
+                        writer.AppendLine(";");
+                        return;
+                    }
+
                     writer.AppendLine($"(void){path.Path};");
                     return;
                 }
@@ -559,7 +568,7 @@ internal static class DeconstructionAssignment
         ITypeSymbol? castType = null;
         if (conversion.Cast != null && !SymbolEqualityComparer.Default.Equals(conversion.Cast, current))
         {
-            if (compilation.ClassifyConversion(current, conversion.Cast).IsUserDefined)
+            if (HasUserDefinedCast(conversion, compilation))
             {
                 Fail(conversion.Origin, ElementUserDefinedCast, ref context);
                 return;
@@ -601,6 +610,11 @@ internal static class DeconstructionAssignment
 
         writePath(ref context);
     }
+
+    // Whether the explicit conversion of a tuple cast converts the element with a user-defined operator
+    private static bool HasUserDefinedCast(ElementConversion conversion, Compilation compilation) =>
+        conversion.Cast != null && !SymbolEqualityComparer.Default.Equals(conversion.Cast, conversion.Source) &&
+        compilation.ClassifyConversion(conversion.Source, conversion.Cast).IsUserDefined;
 
     // <T> __curius_tuple_<i>{}; for each target that the conditional assigns
     private static void DeclareElements(ConditionalValue conditional, in Plan plan, ref TranspileContext context)

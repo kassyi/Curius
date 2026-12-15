@@ -26627,6 +26627,11 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "AssignmentFormsUnsupportedKernels.TupleCastUserDefinedElementKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/Atomic64AndSharedEmission.cs":
   "Atomic64AndSharedEmissionKernels.Atomic64AndSharedEmissionKernel":
     "IrBinary/Helper": {matched: 1}
