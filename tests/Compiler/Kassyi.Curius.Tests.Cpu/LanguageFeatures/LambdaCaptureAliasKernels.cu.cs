@@ -4,6 +4,12 @@ using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Cpu.LanguageFeatures
 {
+    /// <summary>A struct whose field a ref local writes; declared here so the file compiles alone.</summary>
+    public struct LambdaCaptureAliasBox
+    {
+        public int X;
+    }
+
     /// <summary>
     /// Lambdas that are kept after the scope of a variable they capture, where a ref local writes the variable, a local
     /// function is used above its declaration, or the delegate is kept in a local outside the loop. The delegates stay
@@ -39,7 +45,7 @@ namespace Kassyi.Curius.Tests.Cpu.LanguageFeatures
         {
             Func<int> k = () => -1;
             {
-                LambdaCaptureBox s = default;
+                LambdaCaptureAliasBox s = default;
                 s.X = t;
                 ref int f = ref s.X;
                 f = 200 + t;
