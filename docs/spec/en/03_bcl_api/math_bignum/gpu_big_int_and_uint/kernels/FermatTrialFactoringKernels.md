@@ -1,6 +1,6 @@
 ---
-title: "FermatTrialFactoringKernels Class (G#)"
-site: "G# Documentation"
+title: "FermatTrialFactoringKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "CUDA kernel implementations for Fermat number trial division factoring."
@@ -10,10 +10,10 @@ description: "CUDA kernel implementations for Fermat number trial division facto
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains native G# (CUDA) kernels and device functions used for trial division factoring searches of Fermat numbers.
+Contains native Curius (CUDA) kernels and device functions used for trial division factoring searches of Fermat numbers.
 
 ```csharp
 [SkipSnapshotConsistency("New Feature WIP")]
@@ -33,7 +33,7 @@ public static partial class FermatTrialFactoringKernels
 | `PassesQuadraticAndSmallPrimeSieve(uint)` / `PassesQuadraticAndSmallPrimeSieve(ulong)` | GPU device functions (`[GpuDeviceFunction, GpuInline]`) that reject a candidate `k` whose residue characters modulo 3 and 29 disagree, or that has a prime factor from 3 to 29 (3 and 29 themselves pass). |
 | [ModPow64Under32Bits(ulong, ulong, ulong)](#modpow64under32bitsulong-ulong-ulong) | A GPU device function (`[GpuDeviceFunction, GpuInline]`) that computes 64-bit modular exponentiation for moduli under 32 bits. |
 | [SearchFactors32(uint, uint, uint[], uint[], int, uint, uint)](#searchfactors32uint-uint-uint-uint-int-uint-uint) | Checks the arguments and launches `SearchFactors32Kernel` on arrays. |
-| [SearchFactors32(uint, uint, GSharpArrayProxy, GSharpArrayProxy, int, uint, uint, IntPtr)](#searchfactors32uint-uint-gsharparrayproxy-gsharparrayproxy-int-uint-uint-intptr) | Checks the arguments and launches `SearchFactors32Kernel` on device buffers. |
+| [SearchFactors32(uint, uint, CuriusArrayProxy, CuriusArrayProxy, int, uint, uint, IntPtr)](#searchfactors32uint-uint-curiusarrayproxy-curiusarrayproxy-int-uint-uint-intptr) | Checks the arguments and launches `SearchFactors32Kernel` on device buffers. |
 | [SearchFactors32Kernel(uint, uint, uint[], uint[], int)](#searchfactors32kerneluint-uint-uint-uint-int) | A GPU kernel (`[GpuKernel]`) that searches for 32-bit factors of a Fermat number. |
 
 ## ModPow64Under32Bits(ulong, ulong, ulong)
@@ -115,7 +115,7 @@ public static void SearchFactors32(
 `ArgumentOutOfRangeException`<br>
 `maxResults` is negative or greater than the length of `results`.
 
-## SearchFactors32(uint, uint, GSharpArrayProxy, GSharpArrayProxy, int, uint, uint, IntPtr)
+## SearchFactors32(uint, uint, CuriusArrayProxy, CuriusArrayProxy, int, uint, uint, IntPtr)
 
 Checks the arguments, then launches `SearchFactors32Kernel` on device buffers on `stream`. Pass the buffers with `GpuBuffer<uint>.ToProxy()`, which carries their lengths; `results` must hold `maxResults` elements.
 
@@ -123,8 +123,8 @@ Checks the arguments, then launches `SearchFactors32Kernel` on device buffers on
 public static void SearchFactors32(
     uint startOdd,
     uint exp,
-    GSharpArrayProxy results,
-    GSharpArrayProxy resultCount,
+    CuriusArrayProxy results,
+    CuriusArrayProxy resultCount,
     int maxResults,
     uint gridDimX,
     uint blockDimX,
@@ -141,21 +141,21 @@ public static void SearchFactors32(
 ### Internal Kernel Usage
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: G# Kernel (GPU)
-// This is a GPU kernel class and its methods are launched via the G# execution pipeline.
+// Execution Context: Curius Kernel (GPU)
+// This is a GPU kernel class and its methods are launched via the Curius execution pipeline.
 ulong rem = FermatTrialFactoringKernels.ModPow64Under32Bits(2UL, 10UL, 1000UL);
 Console.WriteLine($"2^10 mod 1000 = {rem}");
 ```
 
 ## Remarks
 
-This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. Kernel methods are transpiled to CUDA PTX/SASS by the G# Roslyn Source Generator and launched via the `GpuWorkspace`.
+This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. Kernel methods are transpiled to CUDA PTX/SASS by the Curius Roslyn Source Generator and launched via the `GpuWorkspace`.
 
 ## See also
 

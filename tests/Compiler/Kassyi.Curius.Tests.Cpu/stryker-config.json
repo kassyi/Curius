@@ -1,0 +1,12 @@
+{
+  "stryker-config": {
+    "project": "Kassyi.Curius.Compiler.csproj",
+    "test-projects": ["Kassyi.Curius.Tests.Cpu.csproj"],
+    "mutate": ["!**/*.g.cs"],
+    "coverage-analysis": "perTest",
+    "test-case-filter": "(Category!=Differential)|(FullyQualifiedName~SpillOrderMutatingGetterTests)|(FullyQualifiedName~MathDifferentialTests)",
+    "concurrency": 10,
+    "reporters": ["json", "html", "cleartext"],
+    "verbosity": "info"
+  }
+}

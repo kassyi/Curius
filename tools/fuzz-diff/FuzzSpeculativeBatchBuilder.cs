@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Represents a single speculative reduction candidate generated for batched CUDA reduction.
@@ -187,7 +187,7 @@ public static class FuzzSpeculativeBatchBuilder
         }
 
         return FuzzCaseEmitter.BuildCasesCompilationUnit(
-            "Kassyi.GSharp.Tests.Shared.Differential",
+            "Kassyi.Curius.Tests.Shared.Differential",
             "FuzzBatchCases",
             fuzzSeed,
             entries,
@@ -512,7 +512,7 @@ public static class FuzzSpeculativeBatchBuilder
         IReadOnlyList<SpeculativeBatchCandidate> candidates)
     {
         using var writer = new SourceWriter();
-        FuzzCaseEmitter.AppendKernelsFileHeader(writer, "Kassyi.GSharp.Tests.Shared.Differential");
+        FuzzCaseEmitter.AppendKernelsFileHeader(writer, "Kassyi.Curius.Tests.Shared.Differential");
 
         AppendEnumsAndStructs(writer, originalRoot);
 

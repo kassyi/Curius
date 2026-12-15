@@ -1,16 +1,16 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
-/// Finds barrier, warp, atomic and other G# synchronization calls, directly or through the device functions a node
+/// Finds barrier, warp, atomic and other Curius synchronization calls, directly or through the device functions a node
 /// calls, so that no rewrite moves, wraps or duplicates them.
 /// </summary>
 internal static class MetamorphicBarrierDetector
 {
     /// <summary>
-    /// Returns <see langword="true"/> when <paramref name="node"/> calls a synchronization or G# intrinsic method, a
+    /// Returns <see langword="true"/> when <paramref name="node"/> calls a synchronization or Curius intrinsic method, a
     /// method that cannot be resolved, or a method declared in <paramref name="root"/> that does so in turn.
     /// </summary>
     internal static bool ContainsBarrierOrWarpCall(
@@ -96,15 +96,15 @@ internal static class MetamorphicBarrierDetector
             }
         }
 
-        return IsInGSharpCoreNamespace(methodSymbol.ContainingNamespace);
+        return IsInCuriusCoreNamespace(methodSymbol.ContainingNamespace);
     }
 
-    private static bool IsInGSharpCoreNamespace(INamespaceSymbol? ns)
+    private static bool IsInCuriusCoreNamespace(INamespaceSymbol? ns)
     {
         for (INamespaceSymbol? current = ns; current is { IsGlobalNamespace: false }; current = current.ContainingNamespace)
         {
             if (string.Equals(current.Name, "Core", StringComparison.Ordinal) &&
-                current.ContainingNamespace is { Name: "GSharp", ContainingNamespace.Name: "Kassyi" })
+                current.ContainingNamespace is { Name: "Curius", ContainingNamespace.Name: "Kassyi" })
             {
                 return true;
             }

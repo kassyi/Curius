@@ -1,6 +1,6 @@
 ---
-title: "IGpuBigFloatArithmetic Interface (G#)"
-site: "G# Documentation"
+title: "IGpuBigFloatArithmetic Interface (Curius)"
+site: "Curius Documentation"
 published: "2026-10-27T00:00:00.000Z"
 language: "en"
 description: "Defines the contract for arbitrary-precision floating-point arithmetic operations executed across GPU and CPU backends."
@@ -10,8 +10,8 @@ description: "Defines the contract for arbitrary-precision floating-point arithm
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Defines the contract for arbitrary-precision floating-point arithmetic operations executed across GPU and CPU backends.
 
@@ -303,16 +303,16 @@ This interface abstracts low-level mantissa and exponent transformations for [Gp
 ### Evaluating Floating-Point Expressions with an Arithmetic Provider
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 using var a = new GpuBigFloat(new GpuBigUFloat(GpuBigUInt.FromBigInteger(workspace, new BigInteger(100), minWords: 4), 0), false);
 using var b = new GpuBigFloat(new GpuBigUFloat(GpuBigUInt.FromBigInteger(workspace, new BigInteger(25), minWords: 4), 0), false);

@@ -1,6 +1,6 @@
 ---
-title: "GpuBigFloat Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigFloat Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Represents an arbitrary-precision signed floating-point number on the GPU using an unsigned floating-point magnitude and a sign flag."
@@ -10,8 +10,8 @@ description: "Represents an arbitrary-precision signed floating-point number on 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents an arbitrary-precision signed floating-point number on the GPU using a dynamically sized unsigned floating-point magnitude ([`GpuBigUFloat`](GpuBigUFloat.md)) and a sign flag:
 
@@ -318,16 +318,16 @@ public GpuBigFloat Subtract(GpuBigFloat other);
 ### Arbitrary-Precision Floating-Point Arithmetic on GPU
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 #nullable enable
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 // Create 3.0 (3 * 2^0) and 1.5 (3 * 2^-1)
 using var sigA = new GpuBigUInt(workspace, new uint[] { 3, 0 });
@@ -358,6 +358,6 @@ For more information on the separation of Signed and Unsigned components to prev
 ### BCL API > Math Bignum
 
 - [Standard Math Library (Stdlib.Math)](../00_index.md)
-- [GpuBigUFloat Struct (G#)](GpuBigUFloat.md)
+- [GpuBigUFloat Struct (Curius)](GpuBigUFloat.md)
 - [FloatExpressions (BinaryExpr & GpuBigFloatExpressionVisitor)](../gpu_big_int_and_uint/expressions/FloatExpressions.md)
-- [GpuBigFloat Operators (G#)](Operators.md)
+- [GpuBigFloat Operators (Curius)](Operators.md)

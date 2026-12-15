@@ -1,6 +1,6 @@
 ---
-title: "GpuSecurityPolicy Class (G#)"
-site: "G# Documentation"
+title: "GpuSecurityPolicy Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Manages trusted Ed25519 public keys and signature verification policies for GPU binaries."
@@ -10,8 +10,8 @@ description: "Manages trusted Ed25519 public keys and signature verification pol
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime.Fatbin`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime.Fatbin`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Manages trusted Ed25519 public keys and signature verification policies for GPU binaries.
 
@@ -137,18 +137,18 @@ _Boolean_<br>
 
 ## Remarks
 
-`GpuSecurityPolicy` implements an Authorized Keys model for Ed25519 signature verification of `.gfatbin` payloads. By default, `EmbeddedKeys` returns the compile-time embedded public keys (or the development fallback key when custom keys are not injected via partial method `GetCustomEmbeddedKeys`). Additional keys can be appended in a thread-safe manner at runtime using `RegisterTrustedKey`.
+`GpuSecurityPolicy` implements an Authorized Keys model for Ed25519 signature verification of `.cfatbin` payloads. By default, `EmbeddedKeys` returns the compile-time embedded public keys (or the development fallback key when custom keys are not injected via partial method `GetCustomEmbeddedKeys`). Additional keys can be appended in a thread-safe manner at runtime using `RegisterTrustedKey`.
 
 ## Examples
 
 ### Inspecting and Registering Trusted Public Keys
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
-using Kassyi.GSharp.Runtime.Fatbin;
+using Kassyi.Curius.Runtime.Fatbin;
 
 // Execution Context: Host (CPU)
 Console.WriteLine($"Embedded keys length: {GpuSecurityPolicy.EmbeddedKeys.Length}");

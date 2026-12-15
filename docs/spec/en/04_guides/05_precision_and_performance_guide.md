@@ -1,6 +1,6 @@
 ---
 title: "5. Precision and Performance Guide"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "A detailed breakdown of precision vs. performance on GPU architectures, focusing on single vs. double precision floats."
@@ -8,7 +8,7 @@ description: "A detailed breakdown of precision vs. performance on GPU architect
 
 # 5. Precision and Performance Guide
 
-When writing computational kernels for NVIDIA GPUs using G#, understanding the architectural differences between single-precision (`float`) and double-precision (`double`) floating-point operations is critical to achieving maximum performance.
+When writing computational kernels for NVIDIA GPUs using Curius, understanding the architectural differences between single-precision (`float`) and double-precision (`double`) floating-point operations is critical to achieving maximum performance.
 
 ---
 
@@ -28,11 +28,11 @@ Beyond raw compute limitations, `double` values consume twice the VRAM and memor
 
 ## 5.2 `System.Math` vs `System.MathF`
 
-Because C#'s `System.Math` methods typically return `double`, G# developers must exercise extreme caution.
+Because C#'s `System.Math` methods typically return `double`, Curius developers must exercise extreme caution.
 
 **Avoid this pattern:**
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 float x = 1.5f;
 // Math.Sin takes a double and returns a double. 
 // 'x' is implicitly promoted to double, computed slowly on FP64 units, 
@@ -42,7 +42,7 @@ float result = (float)Math.Sin(x);
 
 **Use this pattern:**
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 float x = 1.5f;
 // MathF.Sin operates purely on FP32 units at maximum speed.
 float result = MathF.Sin(x); 
@@ -54,7 +54,7 @@ Whenever possible, explicitly use `System.MathF` equivalents for trigonometric, 
 
 ## 5.3 FastMath Approximations
 
-If you need even higher throughput and can tolerate slight losses in precision, G# provides the `Kassyi.GSharp.Core.FastMath` namespace.
+If you need even higher throughput and can tolerate slight losses in precision, Curius provides the `Kassyi.Curius.Core.FastMath` namespace.
 
 These methods (`FastMath.Exp`, `FastMath.Log`, `FastMath.Sqrt`) map directly to specialized hardware-accelerated approximation instructions (`__expf`, `__logf`, etc.) that execute in fewer clock cycles than the fully IEEE-754 compliant `MathF` equivalents.
 

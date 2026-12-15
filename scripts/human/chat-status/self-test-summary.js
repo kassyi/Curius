@@ -2,7 +2,7 @@
 
 // The checks of the summaries for the self-test of chat-status.js (self-test.js runs them): finding the Claude Code CLI
 // in a fake home and its order of sources, the prompt and the parsing of the answer, the first prompt and the title
-// kept across states, the summarizer with a fake CLI (a node script named by GSHARP_CHAT_STATUS_CLAUDE) in process and
+// kept across states, the summarizer with a fake CLI (a node script named by CURIUS_CHAT_STATUS_CLAUDE) in process and
 // started by the hook, the same-state guard, and the hook that does nothing in the summarizer's own CLI session. No
 // check reaches the real CLI.
 
@@ -24,7 +24,7 @@ process.stdin.on('data', (chunk) => (input += chunk));
 process.stdin.on('end', () => {
   const env = process.env;
   if (env.FAKE_CLAUDE_LOG) {
-    const seen = { input, cwd: process.cwd(), args: process.argv.slice(2), child: env.GSHARP_CHAT_STATUS_CHILD ?? null,
+    const seen = { input, cwd: process.cwd(), args: process.argv.slice(2), child: env.CURIUS_CHAT_STATUS_CHILD ?? null,
       session: env.CLAUDE_CODE_SESSION_ID ?? null };
     fs.writeFileSync(env.FAKE_CLAUDE_LOG, JSON.stringify(seen));
   }
@@ -132,13 +132,13 @@ function summaryChecks(helpers) {
     touch(own);
     touch(named);
     const find = (env) => summary.findClaude({ env, home, platform: 'linux', directory, remember: true });
-    assert.deepStrictEqual(find({ GSHARP_CHAT_STATUS_CLAUDE: named, CLAUDE_CODE_EXECPATH: own }), {
+    assert.deepStrictEqual(find({ CURIUS_CHAT_STATUS_CLAUDE: named, CLAUDE_CODE_EXECPATH: own }), {
       file: named,
-      source: 'GSHARP_CHAT_STATUS_CLAUDE',
+      source: 'CURIUS_CHAT_STATUS_CLAUDE',
     });
     // a named file that is missing means none, not a search
     assert.strictEqual(
-      find({ GSHARP_CHAT_STATUS_CLAUDE: path.join(root, 'missing'), CLAUDE_CODE_EXECPATH: own }),
+      find({ CURIUS_CHAT_STATUS_CLAUDE: path.join(root, 'missing'), CLAUDE_CODE_EXECPATH: own }),
       null
     );
     assert.deepStrictEqual(find({ CLAUDE_CODE_EXECPATH: own }), { file: own, source: 'CLAUDE_CODE_EXECPATH' });
@@ -148,13 +148,13 @@ function summaryChecks(helpers) {
     fs.rmSync(own);
     assert.strictEqual(find({})?.source, 'extension', 'a remembered CLI that is gone falls back to the extensions');
     assert.deepStrictEqual(
-      summary.summaryStatus({ env: { GSHARP_CHAT_STATUS_SUMMARY: '0', CLAUDE_CODE_EXECPATH: named } }),
+      summary.summaryStatus({ env: { CURIUS_CHAT_STATUS_SUMMARY: '0', CLAUDE_CODE_EXECPATH: named } }),
       {
         on: false,
         reason: 'disabled',
       }
     );
-    const missing = summary.summaryStatus({ env: { GSHARP_CHAT_STATUS_CLAUDE: path.join(root, 'missing') } });
+    const missing = summary.summaryStatus({ env: { CURIUS_CHAT_STATUS_CLAUDE: path.join(root, 'missing') } });
     assert.deepStrictEqual(missing, { on: false, reason: 'missing' });
   });
 
@@ -391,18 +391,18 @@ function summaryChecks(helpers) {
 
   check('summarizer: started only for a reply, a question or a permission, and only when on', (root) => {
     const directory = freshDirectory(root, 'start');
-    const env = { ...process.env, GSHARP_CHAT_STATUS_SUMMARY: '1', GSHARP_CHAT_STATUS_CLAUDE: fakeClaude(root) };
+    const env = { ...process.env, CURIUS_CHAT_STATUS_SUMMARY: '1', CURIUS_CHAT_STATUS_CLAUDE: fakeClaude(root) };
     const file = path.join(directory, 'claude-x.json');
     assert.strictEqual(summary.startSummarizer(file, { state: 'working', kind: null, since: 1 }, { env }), false);
     assert.strictEqual(summary.startSummarizer(file, { state: 'waiting', kind: 'input', since: 1 }, { env }), false);
-    const off = { env: { ...env, GSHARP_CHAT_STATUS_SUMMARY: '0' } };
+    const off = { env: { ...env, CURIUS_CHAT_STATUS_SUMMARY: '0' } };
     assert.strictEqual(summary.startSummarizer(file, { state: 'waiting', kind: 'reply', since: 1 }, off), false);
   });
 
   check('hook process: a Stop starts the summarizer detached; its verdict lands in the chat file', (root) => {
     const directory = freshDirectory(root, 'hook-summary');
     const log = path.join(root, 'hook-summary.log');
-    const env = { GSHARP_CHAT_STATUS_SUMMARY: '1', GSHARP_CHAT_STATUS_CLAUDE: fakeClaude(root), FAKE_CLAUDE_LOG: log };
+    const env = { CURIUS_CHAT_STATUS_SUMMARY: '1', CURIUS_CHAT_STATUS_CLAUDE: fakeClaude(root), FAKE_CLAUDE_LOG: log };
     const started = Date.now();
     const result = runHook(directory, JSON.stringify(claude('Stop', { last_assistant_message: 'Merge?' })), env);
     assert.deepStrictEqual([result.status, result.stdout], [0, '']);
@@ -415,7 +415,7 @@ function summaryChecks(helpers) {
 
   check('hook process: without the CLI the heuristic stands and no summarizer starts', (root) => {
     const directory = freshDirectory(root, 'hook-missing');
-    const env = { GSHARP_CHAT_STATUS_SUMMARY: '1', GSHARP_CHAT_STATUS_CLAUDE: path.join(root, 'no-such-claude.exe') };
+    const env = { CURIUS_CHAT_STATUS_SUMMARY: '1', CURIUS_CHAT_STATUS_CLAUDE: path.join(root, 'no-such-claude.exe') };
     const result = runHook(directory, JSON.stringify(claude('Stop', { last_assistant_message: 'Done. Merge?' })), env);
     assert.deepStrictEqual([result.status, result.stdout], [0, '']);
     sleep(500);
@@ -429,8 +429,8 @@ function summaryChecks(helpers) {
     const directory = freshDirectory(root, 'hook-stale');
     const log = path.join(root, 'hook-stale.log');
     const env = {
-      GSHARP_CHAT_STATUS_SUMMARY: '1',
-      GSHARP_CHAT_STATUS_CLAUDE: fakeClaude(root),
+      CURIUS_CHAT_STATUS_SUMMARY: '1',
+      CURIUS_CHAT_STATUS_CLAUDE: fakeClaude(root),
       FAKE_CLAUDE_LOG: log,
       FAKE_CLAUDE_SLEEP_MS: '1500',
     };
@@ -442,9 +442,9 @@ function summaryChecks(helpers) {
     assert.deepStrictEqual([record.state, record.askVerdict, record.title], ['working', undefined, null]);
   });
 
-  check('hook process: in the summarizer CLI session (GSHARP_CHAT_STATUS_CHILD) the hook does nothing', (root) => {
+  check('hook process: in the summarizer CLI session (CURIUS_CHAT_STATUS_CHILD) the hook does nothing', (root) => {
     const directory = freshDirectory(root, 'hook-child');
-    const env = { GSHARP_CHAT_STATUS_CHILD: '1' };
+    const env = { CURIUS_CHAT_STATUS_CHILD: '1' };
     const stop = runHook(directory, JSON.stringify(claude('Stop', { last_assistant_message: 'Q?' })), env);
     assert.deepStrictEqual([stop.status, stop.stdout, stop.stderr], [0, '', '']);
     const agy = runHook(directory, JSON.stringify(antigravity('Stop', { fullyIdle: true })), env);

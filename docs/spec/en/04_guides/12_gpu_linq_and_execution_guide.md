@@ -1,6 +1,6 @@
 ---
 title: "4.12 GPU LINQ & Execution Guide for C# Developers"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-10-12T00:00:00.000Z"
 language: "en"
 description: "A comprehensive guide bridging standard C# LINQ concepts to GPU SIMT execution models, detailing AsStackEnumerable, AsParallel, AsVectorizedEnumerable, and CUDA Graph evaluation."
@@ -8,7 +8,7 @@ description: "A comprehensive guide bridging standard C# LINQ concepts to GPU SI
 
 # 4.12 GPU LINQ & Execution Guide for C# Developers
 
-## 1. Why Does G# Provide Multiple LINQ Pipelines and Execution Methods?
+## 1. Why Does Curius Provide Multiple LINQ Pipelines and Execution Methods?
 
 Standard C# (`IEnumerable<T>` and LINQ) completely abstracts the underlying execution hardware (CPU registers, cache lines, SIMD intrinsics, and multi-threading), embracing the philosophy that "all data pipelines look uniform."
 
@@ -18,7 +18,7 @@ However, enforcing this total abstraction on GPUs leads to catastrophic performa
 - Memory coalescing: whether consecutive threads access contiguous global memory words simultaneously.
 - Kernel launch latency: the CPU-to-GPU PCIe dispatch overhead incurred when issuing individual device kernels.
 
-G# retains the familiarity of C# LINQ syntax while intentionally separating APIs into specialized pipelines and execution strategies. This allows developers to explicitly select the optimal hardware execution model.
+Curius retains the familiarity of C# LINQ syntax while intentionally separating APIs into specialized pipelines and execution strategies. This allows developers to explicitly select the optimal hardware execution model.
 
 ---
 
@@ -26,7 +26,7 @@ G# retains the familiarity of C# LINQ syntax while intentionally separating APIs
 
 The first stage of designing a GPU query is deciding how elements are accessed and how threads are dispatched across the device grid:
 
-| G# API Pipeline | C# / .NET Analogy | GPU Execution & Threading Model | Return Type |
+| Curius API Pipeline | C# / .NET Analogy | GPU Execution & Threading Model | Return Type |
 | :--- | :--- | :--- | :--- |
 | `AsStackEnumerable()`<br>*(Terminated with `.Sum()`, etc.)* | Standard sequential `IEnumerable<T>` | **Single Thread (Sequential)**<br>A single GPU thread executes a `for` loop sequentially across array elements. Incurs high latency on large datasets. | Scalar expression<br>(`GpuBigIntExpr`) |
 | `AsStackEnumerable()`<br>`.AsParallel()`<br>*(Terminated with `.Sum()`, etc.)* | PLINQ (`AsParallel()`) | **Full-Grid Cooperative (Shared Memory)**<br>Work is partitioned across all threads in the grid. Threads cooperate via block-level shared memory to compute tree reductions. | Scalar expression<br>(`GpuBigIntExpr`) |
@@ -56,7 +56,7 @@ GpuBigInt result = sumExpr.Evaluate();
 ### 3.2 Parallel Reduction Aggregation (`AsParallel`)
 
 > [!NOTE]
-> This section and the table of §2 describe the GpuMath expressions on the host. Inside a kernel, `AsParallel().Sum()` gives every calling thread the sum of the whole sequence; the threads of a block share the work when they can, and [GSH0099](../03_bcl_api/diagnostics/GSH0099.md) reports a call that each thread computes on its own. See [ParallelStackEnumerable](../03_bcl_api/linq/ParallelStackEnumerable.md).
+> This section and the table of §2 describe the GpuMath expressions on the host. Inside a kernel, `AsParallel().Sum()` gives every calling thread the sum of the whole sequence; the threads of a block share the work when they can, and [CURI0099](../03_bcl_api/diagnostics/CURI0099.md) reports a call that each thread computes on its own. See [ParallelStackEnumerable](../03_bcl_api/linq/ParallelStackEnumerable.md).
 
 `.AsParallel()` makes reductions (`Sum`, `Max`, `Min`, `Aggregate`) over massive collections much faster by using shared memory. Put every intermediate transformation (`Where`, `Select`) before `.AsParallel()`. After `.AsParallel()`, the pipeline must end with a reduction.
 
@@ -120,7 +120,7 @@ bool result = hasValidElements.Evaluate();
 ### 3.5 Memory Layout Tricks for Vector Reductions (Max / Min)
 When performing GPU reductions (such as `.Min()` or `.Max()`) on arrays of signed Big Integers (Sign-Magnitude representation), the GPU's native atomic operations and unsigned comparisons cannot inherently process mixed-sign evaluations accurately.
 
-To compare without branches and at high throughput, G# transforms the values into **Offset Binary** first. The reduction runs in three steps:
+To compare without branches and at high throughput, Curius transforms the values into **Offset Binary** first. The reduction runs in three steps:
 
 1. Pre-processing: before the parallel reduction kernel starts, each value is converted from Sign-Magnitude to Two's Complement with **one word more than the elements** (N + 1 words for N-word elements), and the Most Significant Bit (MSB) of the top word is flipped (XOR with `0x80000000`).
 2. Reduction: the grid-level Min/Max reduction uses unsigned comparison operations.
@@ -146,7 +146,7 @@ Once an expression tree is constructed, developers choose how and when to dispat
 
 ## 5. Developer Decision Guide
 
-When writing GPU LINQ queries in G#, go through these questions in order, from the top row down:
+When writing GPU LINQ queries in Curius, go through these questions in order, from the top row down:
 
 | If you need to | Use |
 | :--- | :--- |
@@ -159,7 +159,7 @@ When writing GPU LINQ queries in G#, go through these questions in order, from t
 
 ## 6. Vectorized Division, Modulo, and Warp-Cooperative Arithmetic
 
-The design philosophy of G# GPU LINQ guarantees that "Anything `AsStackEnumerable` can do, `AsVectorizedEnumerable` or `AsParallel` can do, unless physically constrained by hardware limits."
+The design philosophy of Curius GPU LINQ guarantees that "Anything `AsStackEnumerable` can do, `AsVectorizedEnumerable` or `AsParallel` can do, unless physically constrained by hardware limits."
 
 ### Vectorized Division and Modulo (`SelectDivide`, `SelectModulo`, `ZipDivide`, `ZipModulo`)
 Operations `SelectDivide`, `SelectModulo`, `ZipDivide`, and `ZipModulo` are supported across `AsVectorizedEnumerable()`, `AsStackEnumerable()`, and `AsStackEnumerable().AsParallel()`.

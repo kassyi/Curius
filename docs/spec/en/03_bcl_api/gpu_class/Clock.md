@@ -1,6 +1,6 @@
 ---
-title: "Gpu.Clock and Gpu.Clock64 Methods (G#)"
-site: "G# Documentation"
+title: "Gpu.Clock and Gpu.Clock64 Methods (Curius)"
+site: "Curius Documentation"
 published: "2026-11-12T00:00:00.000Z"
 language: "en"
 description: "Read a counter that never decreases during a launch: the cycle counter of the streaming multiprocessor on CUDA, monotonic nanoseconds on the CPU paths."
@@ -10,8 +10,8 @@ description: "Read a counter that never decreases during a launch: the cycle cou
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Read a counter that never decreases while a launch runs. On CUDA it is the cycle counter of the streaming
 multiprocessor the thread runs on; on the CPU paths it counts nanoseconds of the monotonic clock.
@@ -65,14 +65,14 @@ synchronized with each other.
 ### Waiting for a number of ticks
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 public static partial class SpinKernels
 {
-    // Execution Context: G# Kernel (GPU)
+    // Execution Context: Curius Kernel (GPU)
     [GpuKernel]
     public static void SpinKernel(long ticks, int[] done)
     {

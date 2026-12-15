@@ -1,0 +1,14 @@
+global using System;
+global using System.Collections.Concurrent;
+global using System.Collections.Generic;
+global using System.Diagnostics;
+global using System.Diagnostics.CodeAnalysis;
+global using System.IO;
+global using System.Runtime.InteropServices;
+global using System.Text;
+global using System.Threading;
+global using System.Threading.Tasks;
+global using Kassyi.Curius.Core;
+global using Kassyi.Curius.Cryptography;
+global using Kassyi.Curius.Runtime.Aot;
+global using Kassyi.Curius.Runtime.Interop;

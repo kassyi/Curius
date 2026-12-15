@@ -1,5 +1,5 @@
 name: "Bug Report"
-description: "Report a bug or unexpected behavior in G# (Compiler, Runtime, or Stdlib)"
+description: "Report a bug or unexpected behavior in Curius (Compiler, Runtime, or Stdlib)"
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -12,7 +12,7 @@ body:
     id: component
     attributes:
       label: Affected Component
-      description: Which part of the Henicos / G# ecosystem is affected?
+      description: Which part of the Curius ecosystem is affected?
       options:
         - "Compiler / Transpiler (Roslyn Source Generator, C# to CUDA)"
         - "Runtime (GpuKernelLoader, BackendCompiler, NVRTC, Driver API)"

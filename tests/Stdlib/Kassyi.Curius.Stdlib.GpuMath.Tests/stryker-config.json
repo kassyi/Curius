@@ -1,0 +1,15 @@
+{
+  "stryker-config": {
+    "project": "Kassyi.Curius.Stdlib.GpuMath.csproj",
+    "test-projects": [
+      "Kassyi.Curius.Stdlib.GpuMath.Tests.csproj",
+      "../../Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj"
+    ],
+    "mutate": ["!**/*.cu.cs", "!**/*.g.cs"],
+    "coverage-analysis": "perTest",
+    "test-case-filter": "FullyQualifiedName~Stdlib&Category!=Stress&Category!=Benchmark&Category!=GpuTrap",
+    "concurrency": 4,
+    "reporters": ["json", "html", "cleartext"],
+    "verbosity": "info"
+  }
+}

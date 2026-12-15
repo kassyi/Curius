@@ -1,6 +1,6 @@
 ---
-title: "Gpu.ForUnroll Method (G#)"
-site: "G# Documentation"
+title: "Gpu.ForUnroll Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Transpilation macro that unrolls a loop body at compile-time by duplicating the source code across the specified range."
@@ -10,8 +10,8 @@ description: "Transpilation macro that unrolls a loop body at compile-time by du
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Transpilation macro that unrolls a loop body at compile-time by duplicating the source code across the specified range.
 
@@ -89,13 +89,13 @@ Thrown when evaluated on the host CPU outside managed execution.
 ### Compile-Time Unrolled Loop
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 try
 {
     int accumulator = 0;
@@ -118,7 +118,7 @@ On CPU dialects and in the managed state machine, if the lambda body contains a 
 
 Under managed execution (a kernel that runs as a C# state machine, and the `[GpuDeviceFunction]` methods it calls), `Gpu.ForUnroll` runs the body `count` times, with the index going from `start` up to `start + count - 1`.
 
-The body is written into the surrounding code, so two things that are legal in an ordinary C# lambda are rejected with [GSH0003](../diagnostics/GSH0003.md):
+The body is written into the surrounding code, so two things that are legal in an ordinary C# lambda are rejected with [CURI0003](../diagnostics/CURI0003.md):
 
 - A `return` statement. In C# it would end one iteration, but in the generated code it would end the kernel. A `return` inside a nested lambda or local function of the body belongs to that function and is allowed.
 - An assignment to the loop variable (`i = 0`, `i += 1`, `i++`, `--i`, or passing it as a `ref` / `out` argument), or a reference to it (an `in` argument, or `&i`). The generated code replaces the variable with the iteration index, which is a value and has no address. A local variable declared in the body, and the context parameter of the `ref TContext` overload, can be assigned.
@@ -131,6 +131,6 @@ The body is written into the surrounding code, so two things that are legal in a
 ### BCL API > Gpu Class
 
 - [Gpu Class](00_index.md)
-- [Gpu.Hint.Unroll Method (G#)](HintUnroll.md)
-- [GSH0003: Unsupported syntax in GPU kernel](../diagnostics/GSH0003.md)
-- [Gpu.GridStrideLoop Method (G#)](GridStrideLoop.md)
+- [Gpu.Hint.Unroll Method (Curius)](HintUnroll.md)
+- [CURI0003: Unsupported syntax in GPU kernel](../diagnostics/CURI0003.md)
+- [Gpu.GridStrideLoop Method (Curius)](GridStrideLoop.md)

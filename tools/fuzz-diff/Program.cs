@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Command-line entry point for <c>tools/fuzz-diff</c>.
@@ -33,7 +33,7 @@ public static class Program
           --metamorphic            Emit semantics-preserving metamorphic variants alongside each generated kernel.
           --out-dir <dir>          Output directory for FuzzBatchKernels.cu.cs and FuzzBatchCases.cs (default: tmp/differential-fuzz/Generated).
           --repo-root <dir>        Repository root path used to emit FuzzBatch.Cpu.csproj and FuzzBatch.Cuda.csproj in the parent work directory.
-          --cuda-arch <arch>       Optional single GSharpTargetArchitectures value (e.g. compute_86,sm_86).
+          --cuda-arch <arch>       Optional single CuriusTargetArchitectures value (e.g. compute_86,sm_86).
 
         Options for 'reduce':
           --source <file>          Path to a .cu.cs source file containing the failing kernel (or generate via --fuzz-seed / --kernel).

@@ -257,11 +257,11 @@ function selfTest() {
         && model.rows[1].call === 'beta';
     // A registry written with the older "Display name" column is read, and the column is dropped on the next write.
     fs.writeFileSync(file, ['# old', '', '| Call name | Ref | Display name | Session ID | Topic | State |',
-        '| :--- | :--- | :--- | :--- | :--- | :--- |', '| gamma | 444444 | henicos-z | cccc-3333 | topic C | active |', ''].join('\n'));
+        '| :--- | :--- | :--- | :--- | :--- | :--- |', '| gamma | 444444 | curius-z | cccc-3333 | topic C | active |', ''].join('\n'));
     save(file, load(file));
     const migrated = fs.readFileSync(file, 'utf8');
     const row = load(file).rows[0];
-    ok = ok && !migrated.includes('Display name') && !migrated.includes('henicos-z') && row.call === 'gamma'
+    ok = ok && !migrated.includes('Display name') && !migrated.includes('curius-z') && row.call === 'gamma'
         && row.ref === '444444' && row.session === 'cccc-3333' && row.topic === 'topic C' && row.state === 'active';
     // Without the new file, the rows of the older registry.md beside it are the start, and registry.md stays unchanged.
     const legacy = path.join(dir, 'registry.md');
@@ -274,8 +274,8 @@ function selfTest() {
     // A chat an older version registers in registry.md later is taken over; a row removed from the new file stays
     // removed while registry.md is older than the new file.
     fs.writeFileSync(legacy, ['| Call name | Ref | Display name | Session ID | Topic | State |',
-        '| :--- | :--- | :--- | :--- | :--- | :--- |', '| gamma | 444444 | henicos-z | cccc-3333 | topic C | active |',
-        '| epsilon | 666666 | henicos-e | eeee-5555 | topic E | active |', ''].join('\n'));
+        '| :--- | :--- | :--- | :--- | :--- | :--- |', '| gamma | 444444 | curius-z | cccc-3333 | topic C | active |',
+        '| epsilon | 666666 | curius-e | eeee-5555 | topic E | active |', ''].join('\n'));
     const later = new Date(Date.now() + 60000);
     fs.utimesSync(legacy, later, later);
     const merged = load(file).rows;

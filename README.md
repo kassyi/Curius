@@ -1,7 +1,7 @@
-# G# (GSharp) — C# to CUDA
+# Curius — C# to CUDA
 
 <p align="center">
-  <img src="assets/branding/banners/gsharp-hero-banner.svg" alt="G# / GSharp — C# to CUDA C++ AOT Transpiler + High-Performance Math Library" width="100%">
+  <img src="assets/branding/banners/curius-hero-banner.svg" alt="Curius — C# to CUDA C++ AOT Transpiler + High-Performance Math Library" width="100%">
 </p>
 
 **A zero-overhead C#-to-CUDA AOT transpiler. Write bare-metal GPU kernels in standard C#.**
@@ -11,7 +11,7 @@
 **Highlights:**
 - **Zero-Allocation Architecture:** 100% value-type (`struct`) driven, absolutely no garbage collection overhead on the device.
 - **10.7x Speedup vs CPU:** Outperforms standard `System.Numerics` + PLINQ by over 10.7x in vectorized data processing, achieving 109+ Million elements/sec on a single GPU.
-- **Multi-Precision Compute:** 4 million digits of pi in 9.2 s end to end, base conversion included (about 430,000 digits/s); the Chudnovsky binary splitting phase alone runs at about 1.6 million digits/s (RTX 3070 Ti, `Henicos.Benchmarks gpu-pi 4000000`).
+- **Multi-Precision Compute:** 4 million digits of pi in 9.2 s end to end, base conversion included (about 430,000 digits/s); the Chudnovsky binary splitting phase alone runs at about 1.6 million digits/s (RTX 3070 Ti, `Kassyi.Curius.Benchmarks gpu-pi 4000000`).
 
 **Open bugs** (milestones M1–M3, redrawn daily by [bug-curve.yml](.github/workflows/bug-curve.yml)):
 
@@ -19,13 +19,13 @@
 
 ---
 
-## What is G#?
+## What is Curius?
 
-G# isn't a general-purpose language or a heavy runtime wrapper. It's a high-performance **GPU compute dialect** embedded directly into the .NET ecosystem.
+Curius isn't a general-purpose language or a heavy runtime wrapper. It's a high-performance **GPU compute dialect** embedded directly into the .NET ecosystem.
 
-Using Microsoft's Roslyn compiler as a front-end, G# lets you write bare-metal GPU kernels with the type safety and tooling of C# (Visual Studio, Rider, IntelliSense).
+Using Microsoft's Roslyn compiler as a front-end, Curius lets you write bare-metal GPU kernels with the type safety and tooling of C# (Visual Studio, Rider, IntelliSense).
 
-At build time, G# intercepts your C# kernel AST and transpiles it into optimized native CUDA C++ and PTX Fatbin payloads. It generates zero-allocation host wrappers entirely behind the scenes.
+At build time, Curius intercepts your C# kernel AST and transpiles it into optimized native CUDA C++ and PTX Fatbin payloads. It generates zero-allocation host wrappers entirely behind the scenes.
 
 ---
 
@@ -53,10 +53,10 @@ Details: [Prerequisites & Installation](docs/spec/en/00_getting_started/01_prere
 
 ## Quick Start (Hello GPU)
 
-Here’s a self-contained C# program that renders a 1080p Mandelbrot set (over 500 million operations) across thousands of GPU cores. The Mandelbrot kernel of the benchmark suite (1024×1024, 1000 iterations) runs **as fast as its hand-written CUDA C++ equivalent**: 0.252 ms for G# and 0.251 ms for the hand-written kernel on an RTX 3070 Ti (median of 11 launches each, within noise), kernel time measured with the Nsight Compute CLI (`ncu --metrics gpu__time_duration.sum -k regex:Mandelbrot Henicos.Benchmarks compute-bench mandelbrot`; the suite's own timer includes the host call). Run the `ncu` of the Nsight Compute install folder: an npm package of the same name may come first on the `PATH`.
+Here’s a self-contained C# program that renders a 1080p Mandelbrot set (over 500 million operations) across thousands of GPU cores. The Mandelbrot kernel of the benchmark suite (1024×1024, 1000 iterations) runs **as fast as its hand-written CUDA C++ equivalent**: 0.252 ms for Curius and 0.251 ms for the hand-written kernel on an RTX 3070 Ti (median of 11 launches each, within noise), kernel time measured with the Nsight Compute CLI (`ncu --metrics gpu__time_duration.sum -k regex:Mandelbrot Kassyi.Curius.Benchmarks compute-bench mandelbrot`; the suite's own timer includes the host call). Run the `ncu` of the Nsight Compute install folder: an npm package of the same name may come first on the `PATH`.
 
 ```csharp
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 int width = 1920, height = 1080;
 int[] image = new int[width * height];
@@ -93,7 +93,7 @@ public static partial class Mandelbrot
 
 ### Native CUDA Interop (`[CudaImport]`)
 
-Need to integrate existing, highly tuned CUDA C++ (`.cu`) kernels into your .NET application? G# seamlessly binds native `.fatbin` or `.ptx` binaries with zero P/Invoke boilerplate. `EntryPoint` names the `extern "C" __global__` function of the module:
+Need to integrate existing, highly tuned CUDA C++ (`.cu`) kernels into your .NET application? Curius seamlessly binds native `.fatbin` or `.ptx` binaries with zero P/Invoke boilerplate. `EntryPoint` names the `extern "C" __global__` function of the module:
 
 ```csharp
 using System.Runtime.InteropServices;
@@ -115,7 +115,7 @@ Host libraries (cuBLAS, cuRAND, your own `.dll` / `.so`) and kernels in third-pa
 
 ```xml
 <ItemGroup>
-  <AdditionalFiles Include="native/*.yml" GSharpApi="true" />
+  <AdditionalFiles Include="native/*.yml" CuriusApi="true" />
 </ItemGroup>
 ```
 
@@ -151,7 +151,7 @@ CuBlasApi.cublasDestroy_v2(handle);
 ```
 
 > [!NOTE]
-> Fatbins loaded through `moduleName` go through the same signature verification as `[CudaImport]` modules. Schema and syntax errors in a definition are reported as [GSH0052](docs/spec/en/03_bcl_api/diagnostics/GSH0052.md) / [GSH0053](docs/spec/en/03_bcl_api/diagnostics/GSH0053.md) on the offending YAML line.
+> Fatbins loaded through `moduleName` go through the same signature verification as `[CudaImport]` modules. Schema and syntax errors in a definition are reported as [CURI0052](docs/spec/en/03_bcl_api/diagnostics/CURI0052.md) / [CURI0053](docs/spec/en/03_bcl_api/diagnostics/CURI0053.md) on the offending YAML line.
 
 ---
 
@@ -159,12 +159,12 @@ CuBlasApi.cublasDestroy_v2(handle);
 
 ```mermaid
 flowchart TD
-    CS["C# Kernel Source ([GpuKernel])"] --> SG["Roslyn Source Generator<br/>(Kassyi.GSharp.Compiler)"]
+    CS["C# Kernel Source ([GpuKernel])"] --> SG["Roslyn Source Generator<br/>(Kassyi.Curius.Compiler)"]
     SG --> AST["C#-to-CUDA AST Transpiler"]
     AST --> NVCC["Backend AOT Compiler (NVCC / Clang)"]
     NVCC --> Fatbin["PTX / Fatbin Binary Payload"]
 
-    subgraph HostRuntime ["Kassyi.GSharp.Runtime"]
+    subgraph HostRuntime ["Kassyi.Curius.Runtime"]
         Fatbin --> Sig["AotSignatureValidator (Ed25519 Signature)"]
         Sig --> Loader["GpuKernelLoader (Module Cache & CUDA Driver API)"]
         Loader -. Fallback / CPU Test .-> CpuLoader["CpuKernelLoader (Native CPU AOT)"]
@@ -176,7 +176,7 @@ flowchart TD
 
 1. **Roslyn Compilation**: During `dotnet build`, the Roslyn Incremental Generator detects `[GpuKernel]` methods.
 2. **AST Transpilation**: The C# syntax tree is parsed, validated against zero-allocation rules, and emitted as optimized CUDA C++ (`.cu`).
-3. **Signed AOT Binary**: NVCC compiles the device code into a fatbin file, and the build appends an Ed25519 signature to it. Before the loader loads a fatbin onto the GPU, it verifies the signature against the runtime's trusted public keys, so a corrupted fatbin is never loaded (a module already loaded in the process is reused without a second check). Without `GSHARP_SIGNING_KEY`, the build signs with the development key and warns. That key is public and the runtime trusts it by default: the check catches corruption, not a deliberately replaced binary. Defending against local replacement is out of scope, since whoever can replace the fatbin can also replace the executable that loads it; obfuscate or protect the deployment separately if you need that.
+3. **Signed AOT Binary**: NVCC compiles the device code into a fatbin file, and the build appends an Ed25519 signature to it. Before the loader loads a fatbin onto the GPU, it verifies the signature against the runtime's trusted public keys, so a corrupted fatbin is never loaded (a module already loaded in the process is reused without a second check). Without `CURIUS_SIGNING_KEY`, the build signs with the development key and warns. That key is public and the runtime trusts it by default: the check catches corruption, not a deliberately replaced binary. Defending against local replacement is out of scope, since whoever can replace the fatbin can also replace the executable that loads it; obfuscate or protect the deployment separately if you need that.
 4. **Zero-Allocation Launch**: Generated wrappers marshal parameters and dispatch kernels via the CUDA Driver API with zero reflection.
 
 ---
@@ -185,23 +185,23 @@ flowchart TD
 
 | Project                      | Description                                                                                                   |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **`Kassyi.GSharp.Core`**     | Core attributes (`[GpuKernel]`), execution primitives (`ThreadIndex`), hardware intrinsics, and macros.       |
-| **`Kassyi.GSharp.Compiler`** | Roslyn Source Generator and AST transpiler. Handles static analysis and generates host wrappers.              |
-| **`Kassyi.GSharp.Runtime`**  | High-performance runtime for AOT caching, RAII VRAM management (`GpuBuffer<T>`), and CUDA Driver API interop. |
-| **`Kassyi.GSharp.Stdlib`**   | GPU-accelerated math libraries (arbitrary-precision arithmetic, NTT, Fermat PRP tests).                       |
-| **`Henicos.Benchmarks`**     | Hardware validation suites (Chudnovsky Pi calculation, large-scale modular reduction, SGEMM).                 |
+| **`Kassyi.Curius.Core`**     | Core attributes (`[GpuKernel]`), execution primitives (`ThreadIndex`), hardware intrinsics, and macros.       |
+| **`Kassyi.Curius.Compiler`** | Roslyn Source Generator and AST transpiler. Handles static analysis and generates host wrappers.              |
+| **`Kassyi.Curius.Runtime`**  | High-performance runtime for AOT caching, RAII VRAM management (`GpuBuffer<T>`), and CUDA Driver API interop. |
+| **`Kassyi.Curius.Stdlib`**   | GPU-accelerated math libraries (arbitrary-precision arithmetic, NTT, Fermat PRP tests).                       |
+| **`Kassyi.Curius.Benchmarks`**     | Hardware validation suites (Chudnovsky Pi calculation, large-scale modular reduction, SGEMM).                 |
 
 ---
 
 ## Project Origins
 
-### Why "G#"?
+### Why "Curius"?
 
-A simple portmanteau of **GPU + C#**. Visually, **G** is just a **C** with an extra stroke, reflecting C# syntax scaling to GPU parallelism. (Musically, G# is the natural fifth dominant over C, nodding to the harmony between host orchestration and bare-metal compute.)
+A simple portmanteau of **GPU + C#**. Visually, **G** is just a **C** with an extra stroke, reflecting C# syntax scaling to GPU parallelism. (Musically, Curius is the natural fifth dominant over C, nodding to the harmony between host orchestration and bare-metal compute.)
 
-### The "Henicos" Codename
+### The "Curius" Codename
 
-From the Greek _hén_ (_ἕν_), meaning unity. The framework was born from a specific mathematical challenge: proving the primality of a 43-million-digit algebraic number ($N = 2X^2 - X + 11$ where $X = 2^{71428571}$) via specialized hardware modular reduction. Hitting bare-metal GPU limits in C# required a frictionless AOT pipeline—leading to G#.
+From the Greek _hén_ (_ἕν_), meaning unity. The framework was born from a specific mathematical challenge: proving the primality of a 43-million-digit algebraic number ($N = 2X^2 - X + 11$ where $X = 2^{71428571}$) via specialized hardware modular reduction. Hitting bare-metal GPU limits in C# required a frictionless AOT pipeline—leading to Curius.
 
 ---
 
@@ -228,4 +228,4 @@ Run the environment report and paste its output into the bug report. From a clon
 MIT License. See [LICENSE](LICENSE) for details.
 
 ## Trademark Notice
-CUDA and NVIDIA are trademarks or registered trademarks of NVIDIA Corporation. Henicos (G#) is an independent open-source project and is not affiliated with, sponsored, or endorsed by NVIDIA Corporation.
+CUDA and NVIDIA are trademarks or registered trademarks of NVIDIA Corporation. Curius is an independent open-source project and is not affiliated with, sponsored, or endorsed by NVIDIA Corporation.

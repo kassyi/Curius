@@ -37,18 +37,18 @@ const faultWatch = require('./gpu-fault-watch.js');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
 const jobQueueScript = path.join(repoRoot, 'scripts', 'human', 'job-queue.js');
-const benchmarksProject = path.join('src', 'Apps', 'Henicos.Benchmarks');
+const benchmarksProject = path.join('src', 'Apps', 'Kassyi.Curius.Benchmarks');
 
 const ParallelMutateCompilerWeight = 4;
 const ParallelMutateCompilerConcurrency = '8';
 const QueueEnvVarsToStrip = [
-  'GSHARP_JOB_QUEUE_JOB',
-  'GSHARP_JOB_QUEUE_CPUS',
-  'GSHARP_JOB_QUEUE_IN_GPU_LOCK',
-  'GSHARP_GPU_LOCK_HELD',
-  'GSHARP_JOB_QUEUE_GPU_TURN',
-  'GSHARP_JOB_QUEUE_COMMAND',
-  'GSHARP_JOB_QUEUE_MSBUILD_ARGS',
+  'CURIUS_JOB_QUEUE_JOB',
+  'CURIUS_JOB_QUEUE_CPUS',
+  'CURIUS_JOB_QUEUE_IN_GPU_LOCK',
+  'CURIUS_GPU_LOCK_HELD',
+  'CURIUS_JOB_QUEUE_GPU_TURN',
+  'CURIUS_JOB_QUEUE_COMMAND',
+  'CURIUS_JOB_QUEUE_MSBUILD_ARGS',
 ];
 
 // Measured serial times on a Windows 11 host with an NVIDIA GPU (default options, 2026-11).
@@ -160,7 +160,7 @@ function buildSteps(options, outDir, isolateMutateCompiler) {
   const benchRun = (...args) => ['run', '--project', benchmarksProject, '-c', 'Release', '--', ...args];
   const wslFallback = buildWslSanitizedStep();
   const sanitizedLinuxStep =
-    process.env.GSHARP_JOB_QUEUE_OFFLOAD !== '0'
+    process.env.CURIUS_JOB_QUEUE_OFFLOAD !== '0'
       ? queuedStep(['--remote', '--timeout-minutes', '30'], 'just', ['test-sanitized'], {
           gpu: false,
           lane: 'remote-sanitizer',
