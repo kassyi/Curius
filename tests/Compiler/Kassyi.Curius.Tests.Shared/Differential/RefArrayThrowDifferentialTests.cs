@@ -385,9 +385,9 @@ public sealed class RefArrayThrowDifferentialTests
         }
     }
 
-    // The array comes from a struct argument, which the native and CUDA launchers do not resolve yet: the exception is
-    // still the kernel's own, not the one about an array that is not an argument, and the variable is left as it was
-    // (the managed path runs the kernel's C#, so the caller's variable holds the held array there)
+    // The array comes from a struct argument, which every launcher resolves to the array the struct holds: the
+    // exception is still the kernel's own, not the one about an array that is not an argument, and the caller's
+    // variable holds the held array on every path, as it does when the kernel's C# runs
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void AssignHeldThenThrow_RefArray_ThrowsTheKernelsExceptionAndKeepsOrTakesTheArray()
@@ -402,7 +402,7 @@ public sealed class RefArrayThrowDifferentialTests
                 RefArrayThrowDifferentialKernels.LaunchAssignHeldThenThrowKernel(ref a, holder, blockDimX: 1)));
             Assert.True(thrown is not null && thrown.Message.Contains("held array assigned, then threw", StringComparison.Ordinal),
                 $"{path.Name}: threw {Describe(thrown)}");
-            var expected = path.Path == DiffPath.Managed ? holder.Items : original;
+            var expected = holder.Items;
             Assert.True(ReferenceEquals(expected, a), $"{path.Name}: a is not the expected array");
         }
     }
@@ -421,7 +421,7 @@ public sealed class RefArrayThrowDifferentialTests
                 RefArrayThrowDifferentialKernels.LaunchOutHeldThenThrowKernel(out dst, holder, blockDimX: 1)));
             Assert.True(thrown is not null && thrown.Message.Contains("held array assigned, then threw", StringComparison.Ordinal),
                 $"{path.Name}: threw {Describe(thrown)}");
-            var expected = path.Path == DiffPath.Managed ? holder.Items : preloaded;
+            var expected = holder.Items;
             Assert.True(ReferenceEquals(expected, dst), $"{path.Name}: dst is not the expected array");
         }
     }

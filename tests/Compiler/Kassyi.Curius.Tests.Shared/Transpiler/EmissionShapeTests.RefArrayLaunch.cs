@@ -138,8 +138,7 @@ public partial class EmissionShapeTests
     }
 
     // The array that a struct argument holds has the plain empty address, which no other argument has, and an empty array
-    // of the launch that is that array takes it before it takes the address of an earlier parameter: the first parameter
-    // too
+    // of the launch that is that array takes it before it asks the launch's table: the first parameter too
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void CudaLauncherWithSlots_EmptyArrayThatAStructHolds_TakesThePlainEmptyAddress()
@@ -159,12 +158,23 @@ public partial class EmissionShapeTests
             Assert.True(held > address, "The held array is tested before the address of the parameter is set.");
         }
 
-        // Before the earlier parameters, whose address is one stride per parameter
-        var heldA = launcher.IndexOf("ReferenceEquals(a, holder.Items)) __curius_proxy_1[0] = ", StringComparison.Ordinal);
-        var earlier = launcher.IndexOf(
-            $"else if (a is not null && global::System.Object.ReferenceEquals(a, first)) __curius_proxy_1[0] = (global::System.IntPtr){Prefix}EmptyArrayData + {Prefix}EmptyArrayDataStride * 1;",
-            StringComparison.Ordinal);
-        Assert.True(heldA >= 0 && earlier > heldA, "The held array is not tested before the earlier parameters.");
+        // Then the launch's table, which gives an array that an earlier holder already has (an earlier parameter, or a
+        // field the launcher cannot name) that holder's address, and records the parameter's own address otherwise; the
+        // struct's Marshal_ asks it too, so the order of the holders does not matter
+        foreach (var (name, ordinal) in ((string, int)[])[("first", 0), ("a", 1)])
+        {
+            var held = launcher.IndexOf($"ReferenceEquals({name}, holder.Items)) __curius_proxy_{ordinal}[0] = ",
+                StringComparison.Ordinal);
+            var shared = launcher.IndexOf(
+                $"else if ({name} is not null) __curius_proxy_{ordinal}[0] = __curius_device_arrays.ShareEmptyArray({name}, __curius_proxy_{ordinal}[0]);",
+                StringComparison.Ordinal);
+            Assert.True(held >= 0 && shared > held, $"The table is not asked after the held array for {name}.");
+        }
+
+        Assert.DoesNotContain("ReferenceEquals(a, first)", launcher, StringComparison.Ordinal);
+        Assert.Contains(
+            $"native.Items.Data = deviceArrays?.ShareEmptyArray(host.Items, {Prefix}EmptyArrayData) ?? {Prefix}EmptyArrayData;",
+            Generate(RefArrayShapes, "Cuda"), StringComparison.Ordinal);
         Assert.DoesNotContain("holder", PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchSlotKernel").ToString(),
             StringComparison.Ordinal);
     }

@@ -87,6 +87,35 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     }
 
     /// <summary>
+    /// Gets the device address of the empty array <paramref name="array"/> for one of its holders: the address that an
+    /// earlier holder in this launch gave the same array, or <paramref name="address"/>, which is recorded for the holders
+    /// that follow.
+    /// </summary>
+    /// <param name="array">The empty host array, compared by reference.</param>
+    /// <param name="address">The address this holder would give the array.</param>
+    /// <returns>The address of the array on the device.</returns>
+    /// <remarks>
+    /// An empty array has no region, only an address that is never dereferenced. A launch with a <c>ref</c> / <c>out</c>
+    /// array gives each empty argument an address of its own, so that the launcher can tell which one the kernel
+    /// assigned; the same array held in a field that the launcher cannot read (a private field, the element of a struct
+    /// array) must still have that address, as it is one object in C#. <see cref="Free"/> releases nothing for it.
+    /// </remarks>
+    public IntPtr ShareEmptyArray(object array, IntPtr address)
+    {
+        _byArray ??= new Dictionary<object, Entry>(ReferenceEqualityComparer.Instance);
+        ref var entry = ref CollectionsMarshal.GetValueRefOrAddDefault(_byArray, array, out var exists);
+        if (exists)
+        {
+            return entry.Region;
+        }
+
+        entry = new Entry(address);
+        // [WHY] As in Add: kept up to date, so that the order of the calls cannot matter
+        _byRegion?.TryAdd(address, array);
+        return address;
+    }
+
+    /// <summary>
     /// Records a region that another owner allocated and frees for a view held in a struct field
     /// (<see cref="HostAliasGroups"/>), keyed by pinned host address and byte length while the launcher's
     /// <see cref="HostAliasHeldArrays"/> keeps the view pinned.
@@ -170,7 +199,8 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
 
     /// <inheritdoc />
     /// <remarks>
-    /// An empty array has no region: every empty array is <see cref="CuriusArrayProxy.EmptyArrayData"/> on the device.
+    /// An empty array has no region: it is the address that <see cref="ShareEmptyArray"/> recorded for it, or
+    /// <see cref="CuriusArrayProxy.EmptyArrayData"/>.
     /// </remarks>
     public bool TryGetData(object array, IntPtr preferred, out IntPtr data)
     {

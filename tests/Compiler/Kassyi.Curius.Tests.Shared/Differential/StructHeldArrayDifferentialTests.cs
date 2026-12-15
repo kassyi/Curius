@@ -422,6 +422,50 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
+    // One empty array passed as an argument and held where the launcher cannot name it (an internal field, an element
+    // of an array of structs) is one array on the device too, whichever is marshaled first: the ref array that the
+    // kernel assigns from the holder is the argument. A distinct empty array in the holder stays distinct
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Internal", true)]
+    [InlineData("Internal", false)]
+    [InlineData("InternalFirst", true)]
+    [InlineData("InternalFirst", false)]
+    [InlineData("Element", true)]
+    [InlineData("Element", false)]
+    public void AssignHeld_EmptyArrayThatAnUnnamedHolderHolds_RefArrayIsTheHeldArray(string kernel, bool sameArray)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var a = new int[0];
+            var held = sameArray ? a : new int[0];
+            int[] r = [7];
+            var holder = new HeldArrayInternal { Items = held };
+            HeldArrayPair[] pairs = [new() { Items = held, Other = [2] }];
+            path.Run(() =>
+            {
+                switch (kernel)
+                {
+                    case "Internal":
+                        StructHeldArrayDifferentialKernels.LaunchAssignInternalHeldKernel(ref r, a, holder,
+                            blockDimX: 1);
+                        break;
+                    case "InternalFirst":
+                        StructHeldArrayDifferentialKernels.LaunchAssignInternalHeldFirstKernel(ref r, holder, a,
+                            blockDimX: 1);
+                        break;
+                    default:
+                        StructHeldArrayDifferentialKernels.LaunchAssignFirstElementHeldKernel(ref r, a, pairs,
+                            blockDimX: 1);
+                        break;
+                }
+            });
+            Assert.True(ReferenceEquals(held, r), $"{path.Name}: r is not the held array");
+            Assert.Equal(sameArray, ReferenceEquals(a, r));
+        }
+    }
+
     // CUDA gives every empty array one address, so there the field gets an empty array, not necessarily the argument
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]

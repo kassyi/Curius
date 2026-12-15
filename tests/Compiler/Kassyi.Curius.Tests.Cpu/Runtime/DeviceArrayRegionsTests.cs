@@ -122,4 +122,24 @@ public class DeviceArrayRegionsTests
             Assert.False(regions.TryGetViewRegion<int>(backing.AsSpan(), out _));
         }
     }
+
+    // The first holder of an empty array gives it its address; every later holder of that array gets the same address, a
+    // distinct empty array keeps its own, and the lookups of the launch (TryGetData) see the shared address
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void ShareEmptyArray_SameArrayTwice_GivesTheFirstAddress()
+    {
+        var empty = new int[0];
+        var other = new int[0];
+        var regions = new DeviceArrayRegions();
+        var first = new IntPtr(0x30000);
+
+        Assert.Equal(first, regions.ShareEmptyArray(empty, first));
+        Assert.Equal(first, regions.ShareEmptyArray(empty, CuriusArrayProxy.EmptyArrayData));
+        Assert.Equal(CuriusArrayProxy.EmptyArrayData, regions.ShareEmptyArray(other, CuriusArrayProxy.EmptyArrayData));
+        Assert.True(regions.TryGetData(empty, IntPtr.Zero, out var data));
+        Assert.Equal(first, data);
+    }
 }

@@ -35,6 +35,25 @@ public static partial class ArrayReferenceLaunchKernels
     }
 #pragma warning restore CS8509
 
+#pragma warning disable CS8509 // The switch expression below leaves FailKey unmatched on purpose
+    // Thread 0 assigns src to the field holder.Items and to dst, which the caller may pass as that field; then a thread
+    // whose key is FailKey fails, and every other thread writes its value
+    [GpuKernel]
+    public static void AssignFieldThenFailKernel(int[] keys, int[] src, ref ArrayReferenceHolder holder, ref int[] dst,
+        int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid == 0)
+        {
+            holder.Items = src;
+            dst = src;
+        }
+
+        int value = keys[tid] switch { 0 => tid, 1 => -tid };
+        result[tid] = value;
+    }
+#pragma warning restore CS8509
+
     // Assigns src to dst and returns one value per thread, which the launcher collects into an array of its own
     [GpuKernel]
     public static int PickAndCountKernel(int[] src, out int[] dst)
@@ -55,4 +74,10 @@ public static partial class ArrayReferenceLaunchKernels
         result[tid] = value;
     }
 #pragma warning restore CS8509
+}
+
+/// <summary>A struct that holds an array, which a caller may pass beside its field as a <c>ref</c> array.</summary>
+public struct ArrayReferenceHolder
+{
+    public int[] Items;
 }

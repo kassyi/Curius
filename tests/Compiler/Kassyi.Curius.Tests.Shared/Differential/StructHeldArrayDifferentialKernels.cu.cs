@@ -623,6 +623,32 @@ public static partial class StructHeldArrayDifferentialKernels
         second.Items = items;
     }
 
+    /// <summary>
+    /// Assigns the array that an internal field holds (one the launcher cannot name), or <paramref name="a"/> when it
+    /// is not empty.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignInternalHeldKernel(ref int[] r, int[] a, HeldArrayInternal holder)
+    {
+        r = a.Length == 0 ? holder.Items : a;
+    }
+
+    /// <summary>As <see cref="AssignInternalHeldKernel"/>, with the struct argument before the array argument.</summary>
+    [GpuKernel]
+    public static void AssignInternalHeldFirstKernel(ref int[] r, HeldArrayInternal holder, int[] a)
+    {
+        r = a.Length == 0 ? holder.Items : a;
+    }
+
+    /// <summary>
+    /// Assigns the array that element 0 of an array of structs holds, or <paramref name="a"/> when it is not empty.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignFirstElementHeldKernel(ref int[] r, int[] a, HeldArrayPair[] pairs)
+    {
+        r = a.Length == 0 ? pairs[0].Items : a;
+    }
+
     /// <summary>Assigns <paramref name="value"/> to <paramref name="target"/>.</summary>
     [GpuDeviceFunction]
     private static void Store(ref int[] target, int[] value)
@@ -636,6 +662,12 @@ public struct HeldArrayPair
 {
     public int[] Items;
     public int[] Other;
+}
+
+/// <summary>A struct whose array field is internal: the launcher compares only the public fields it can name.</summary>
+public struct HeldArrayInternal
+{
+    internal int[] Items;
 }
 
 /// <summary>A struct that holds a <see cref="HeldArrayPair"/> and an array of another element type.</summary>

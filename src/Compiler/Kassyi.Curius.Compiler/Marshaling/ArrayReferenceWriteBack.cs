@@ -407,6 +407,60 @@ internal static class ArrayReferenceWriteBack
     }
 
     /// <summary>
+    /// Whether the CUDA launcher of <paramref name="kernel"/> (not the Ptr launcher, which writes back no struct) guards
+    /// its write-back with <see cref="WriteFieldAliasGuardTry"/>: a parameter may be a field of a <c>ref</c> struct
+    /// argument (<see cref="WriteArgumentsBefore"/>).
+    /// </summary>
+    public static bool GuardsFieldAliases(in KernelHostModel kernel, bool isDevicePtr) =>
+        !isDevicePtr &&
+        kernel.Parameters
+            .AsStackEnumerable()
+            .Any(static shape => shape.IsArrayReference && shape.StructFieldAliases.Length > 0);
+
+    // Exception? __curius_launch_failure; try {
+    /// <summary>
+    /// Opens the write-back of a CUDA launcher that <see cref="GuardsFieldAliases"/>: declares the failure that the
+    /// launch's error read assigns inside it (<see cref="WriteCudaFailure"/>) and starts the <c>try</c> statement;
+    /// after the scope, <see cref="WriteFieldAliasGuardCatch"/> closes it.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The write-back of a <c>ref</c> struct assigns its fields in the caller's storage before the launch's error
+    /// is read, and a parameter that is one of those fields changes with it. A launch that throws before the
+    /// assignments (its error record taken by another synchronization, a failure of the driver) must leave such a
+    /// variable as the caller passed it, as it leaves every other one.
+    /// </remarks>
+    public static SourceWriterScope WriteFieldAliasGuardTry(SourceWriter writer, in KernelHostModel kernel,
+        bool isDevicePtr)
+    {
+        var guarded = GuardsFieldAliases(kernel, isDevicePtr);
+        writer.AppendLineIf(guarded, $"{HostTypeNames.Exception}? {Failure};");
+        writer.AppendLineIf(guarded, "try");
+        return writer.Scope(guarded ? "{" : "", guarded ? "}" : "");
+    }
+
+    // catch (Exception) { <name> = __curius_before_<n>; ... throw; }
+    /// <summary>Closes the statement that <see cref="WriteFieldAliasGuardTry"/> opened.</summary>
+    public static void WriteFieldAliasGuardCatch(SourceWriter writer, in KernelHostModel kernel, bool isDevicePtr)
+    {
+        if (!GuardsFieldAliases(kernel, isDevicePtr))
+        {
+            return;
+        }
+
+        writer.AppendLine($"catch ({HostTypeNames.Exception})");
+        using (writer.Scope())
+        {
+            foreach (var shape in kernel.Parameters)
+            {
+                writer.AppendLineIf(shape.IsArrayReference && shape.StructFieldAliases.Length > 0,
+                    $"{shape.Identifier} = {KernelHostNames.GetLocal(LauncherLocal.ArgumentBefore, shape)};");
+            }
+
+            writer.AppendLine("throw;");
+        }
+    }
+
+    /// <summary>
     /// The caller's array of <paramref name="argument"/> as the launch passed it (<see cref="WriteArgumentsBefore"/>).
     /// The copy back of its elements and its claim (<c>ClaimCopyBack</c>) name this array: the write-back of a ref
     /// struct whose field the argument is may already have assigned the field the array the kernel stored there.
@@ -577,9 +631,29 @@ internal static class ArrayReferenceWriteBack
         }
     }
 
-    // IntPtr* __curius_back_<n> = stackalloc IntPtr[2 or 3]; <copy of the slot into it>
-    /// <summary>Reads every slot of a CUDA launch back to the host, after the launch and the copies of the elements.</summary>
-    public static void WriteCudaReadBack(SourceWriter writer, in KernelHostModel kernel)
+    // IntPtr* __curius_back_<n> = stackalloc IntPtr[2 or 3];
+    /// <summary>
+    /// Declares the host copy of every slot of a CUDA launch before the statement that <see cref="WriteFieldAliasGuardTry"/>
+    /// opens, so that the resolutions after it still see them; <see cref="WriteCudaReadBack"/> then only copies.
+    /// </summary>
+    public static void WriteCudaReadBackDeclarations(SourceWriter writer, in KernelHostModel kernel)
+    {
+        foreach (var shape in kernel.Parameters)
+        {
+            if (shape.IsArrayReference)
+            {
+                writer.AppendLine(
+                    $"{IntPtrType}* {KernelHostNames.GetLocal(LauncherLocal.ReferenceReadBack, shape)} = stackalloc {IntPtrType}[{SlotBytes(shape) / 8}];");
+            }
+        }
+    }
+
+    // [IntPtr* __curius_back_<n> = stackalloc IntPtr[2 or 3];] <copy of the slot into it>
+    /// <summary>
+    /// Reads every slot of a CUDA launch back to the host, after the launch and the copies of the elements. With
+    /// <paramref name="declared"/>, <see cref="WriteCudaReadBackDeclarations"/> has declared the host copies.
+    /// </summary>
+    public static void WriteCudaReadBack(SourceWriter writer, in KernelHostModel kernel, bool declared = false)
     {
         for (var i = 0; i < kernel.Parameters.Length; i++)
         {
@@ -594,7 +668,7 @@ internal static class ArrayReferenceWriteBack
             var slot = KernelHostNames.GetLocal(
                 SharesSlot(kernel, i) ? LauncherLocal.SharedReferenceSlot : LauncherLocal.ReferenceSlot, shape);
             writer.AppendLine($"// Read back ref/out array: {shape.Identifier}");
-            writer.AppendLine($"{IntPtrType}* {back} = stackalloc {IntPtrType}[{bytes / 8}];");
+            writer.AppendLineIf(!declared, $"{IntPtrType}* {back} = stackalloc {IntPtrType}[{bytes / 8}];");
             KernelLaunchEmitter.WriteSynchronizedCopy(writer, KernelLaunchEmitter.CopyDirection.DeviceToHost,
                 $"({IntPtrType}){back}", slot, bytes.ToString(CultureInfo.InvariantCulture));
         }
@@ -625,13 +699,16 @@ internal static class ArrayReferenceWriteBack
         WriteResolutions(writer, kernel, Plan(kernel), new Sources(IsCuda: true, Cpu: default));
     }
 
-    // Exception? __curius_launch_failure = <Take...Error>;
+    // [Exception? ]__curius_launch_failure = <Take...Error>;
     /// <summary>
     /// Takes the error of a CUDA launch with slots without throwing it, so that the launcher gives the caller what the
     /// kernel assigned first: <paramref name="takeCall"/> is a call of <c>LaunchErrorRecords</c> that returns it.
+    /// Without <paramref name="declares"/>, <see cref="WriteFieldAliasGuardTry"/> has declared the failure.
     /// </summary>
-    public static void WriteCudaFailure(SourceWriter writer, string takeCall) =>
-        writer.AppendLine($"{HostTypeNames.Exception}? {Failure} = {takeCall};");
+    public static void WriteCudaFailure(SourceWriter writer, string takeCall, bool declares) =>
+        writer.AppendLine(declares
+            ? $"{HostTypeNames.Exception}? {Failure} = {takeCall};"
+            : $"{Failure} = {takeCall};");
 
     /// <summary>
     /// Takes the error of a native CPU launch with slots without throwing it (<see cref="WriteCudaFailure"/>).

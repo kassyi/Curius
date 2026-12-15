@@ -120,19 +120,35 @@ internal static class KernelLaunchEmitter
         writer.AppendLine();
 
         WriteLaunchKernelCall(writer, kernel.Host.IsCooperative);
-        AliasGroupEmitter.WriteCudaCopyBack(writer, plan, kernel.Host.ResolvesHeldArrays);
-
-        for (var i = 0; i < kernel.Host.Parameters.Length; i++)
+        // A parameter that is a field of a ref struct argument keeps the caller's array when the launch throws before
+        // the assignments, though the struct's write-back assigned the field
+        var guardsFieldAliases = ArrayReferenceWriteBack.GuardsFieldAliases(kernel.Host, isDevicePtr);
+        if (guardsFieldAliases)
         {
-            WriteParameterUnmarshal(writer, plan, i, isDevicePtr);
+            // [WHY] The resolutions after the guard read the host copies of the slots, and a local declared in the try
+            // is out of scope after it
+            ArrayReferenceWriteBack.WriteCudaReadBackDeclarations(writer, kernel.Host);
         }
 
-        AutoResultEmitter.WriteCudaCopyBack(writer, kernel.Host);
-        // [WHY] The slots are read after the elements went back, and resolved after the launch's error is taken: a
-        // kernel that failed reports its own error, not an array it did not finish assigning, and what it assigned
-        // before is what the caller's variable holds when that error is thrown (a ref parameter is an alias in C#)
-        ArrayReferenceWriteBack.WriteCudaReadBack(writer, kernel.Host);
-        WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host), kernel.Host);
+        using (ArrayReferenceWriteBack.WriteFieldAliasGuardTry(writer, kernel.Host, isDevicePtr))
+        {
+            AliasGroupEmitter.WriteCudaCopyBack(writer, plan, kernel.Host.ResolvesHeldArrays);
+
+            for (var i = 0; i < kernel.Host.Parameters.Length; i++)
+            {
+                WriteParameterUnmarshal(writer, plan, i, isDevicePtr);
+            }
+
+            AutoResultEmitter.WriteCudaCopyBack(writer, kernel.Host);
+            // [WHY] The slots are read after the elements went back, and resolved after the launch's error is taken: a
+            // kernel that failed reports its own error, not an array it did not finish assigning, and what it assigned
+            // before is what the caller's variable holds when that error is thrown (a ref parameter is an alias in C#)
+            ArrayReferenceWriteBack.WriteCudaReadBack(writer, kernel.Host, declared: guardsFieldAliases);
+            WritePostLaunchRead(writer, DecidePostLaunchRead(isDevicePtr, isCheckedBuild, kernel.Host), kernel.Host,
+                declaresFailure: !guardsFieldAliases);
+        }
+
+        ArrayReferenceWriteBack.WriteFieldAliasGuardCatch(writer, kernel.Host, isDevicePtr);
         // [WHY] After the launch's own error: a kernel that failed reports its error, not an array field it assigned.
         // A launcher with slots only took that error (WriteRecordRead), so it resolves the fields only when there was
         // none, as the CPU launcher does (CpuHostLaunchEmitter.WriteCallAndUnmarshal)
@@ -179,7 +195,8 @@ internal static class KernelLaunchEmitter
 
     // A launcher with slots takes the error without throwing it (ArrayReferenceWriteBack.WriteCudaFailure): it throws
     // it after it has given the caller what the kernel assigned
-    private static void WritePostLaunchRead(SourceWriter writer, PostLaunchRead read, in KernelHostModel kernel)
+    private static void WritePostLaunchRead(SourceWriter writer, PostLaunchRead read, in KernelHostModel kernel,
+        bool declaresFailure)
     {
         const string SynchronizeLine =
             $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuStreamSynchronize(hStream));";
@@ -190,14 +207,14 @@ internal static class KernelLaunchEmitter
             case PostLaunchRead.None:
                 break;
             case PostLaunchRead.ReadRecord:
-                WriteRecordRead(writer, ReadRecord, passesStream: true, kernel);
+                WriteRecordRead(writer, ReadRecord, passesStream: true, kernel, declaresFailure);
                 break;
             case PostLaunchRead.SynchronizeAndReadRecord:
                 writer.AppendLine(SynchronizeLine);
-                WriteRecordRead(writer, ReadRecord, passesStream: true, kernel);
+                WriteRecordRead(writer, ReadRecord, passesStream: true, kernel, declaresFailure);
                 break;
             case PostLaunchRead.CheckedSynchronizeAndRead:
-                WriteRecordRead(writer, Checked, passesStream: false, kernel);
+                WriteRecordRead(writer, Checked, passesStream: false, kernel, declaresFailure);
                 break;
             default:
                 throw new InvalidOperationException("The post-launch read has no emission.");
@@ -208,7 +225,7 @@ internal static class KernelLaunchEmitter
     // Exception? __curius_launch_failure = LaunchErrorRecords.<Take method>(<epoch>[, hStream], __curius_hfunc, "<kernel>");
     // (the checked build's call passes the stream first: SynchronizeAndTakeLaunchError(hStream, <epoch>, ...))
     private static void WriteRecordRead(SourceWriter writer, string throwMethod, bool passesStream,
-        in KernelHostModel kernel)
+        in KernelHostModel kernel, bool declaresFailure)
     {
         if (!UsesAbortWord(kernel))
         {
@@ -221,7 +238,7 @@ internal static class KernelLaunchEmitter
         var takeCall = passesStream
             ? $"{LaunchErrorRecordsType}.TakeLaunchError({LaunchEpoch}, hStream, {function})"
             : $"{LaunchErrorRecordsType}.SynchronizeAndTakeLaunchError(hStream, {LaunchEpoch}, {function})";
-        ArrayReferenceWriteBack.WriteCudaFailure(writer, takeCall);
+        ArrayReferenceWriteBack.WriteCudaFailure(writer, takeCall, declaresFailure);
     }
 
     // Whether the copy-back of the managed-array launcher synchronizes the stream in every launch: a ref / out scalar,
@@ -484,7 +501,7 @@ internal static class KernelLaunchEmitter
             writer.AppendLine($"{proxy}[0] = {device};");
         }
 
-        WriteEmptyArrayFolding(writer, plan.Parameters, shape, proxy);
+        WriteEmptyArrayFolding(writer, plan, shape, proxy);
         WriteArgumentPointer(writer, shape, paramIndex);
     }
 
@@ -584,7 +601,8 @@ internal static class KernelLaunchEmitter
     }
 
     // else if (<name> is not null && ReferenceEquals(<name>, <struct argument><access to the array field>)) __curius_proxy_<ord>[0] = (IntPtr)EmptyArrayData;   for each public array field of a struct argument
-    // else if (<name> is not null && ReferenceEquals(<name>, <earlier array>)) __curius_proxy_<ord>[0] = (IntPtr)EmptyArrayData + <stride> * (<earlier ord> + 1);
+    // Table:    else if (<name> is not null) __curius_proxy_<ord>[0] = deviceArrays.ShareEmptyArray(<name>, __curius_proxy_<ord>[0]);
+    // Pairwise: else if (<name> is not null && ReferenceEquals(<name>, <earlier array>)) __curius_proxy_<ord>[0] = (IntPtr)EmptyArrayData + <stride> * (<earlier ord> + 1);
     // [WHY] The empty arguments of a launch with a ref / out array have an address of each parameter (WriteArrayReference),
     // but one array object passed for two parameters is one array on the device as well, as it is for a non-empty array
     // (WriteRegion): it takes the address of the first parameter that holds it. The comparison runs only for an array that
@@ -593,9 +611,14 @@ internal static class KernelLaunchEmitter
     // own Marshal_ method, which knows no parameter, and no argument has that address otherwise): the array that the
     // struct holds takes that address too, tested first, so that it is the same address for every holder. The struct is
     // read as the caller passed it. This is the case for the first parameter as well.
-    private static void WriteEmptyArrayFolding(SourceWriter writer, EquatableArray<KernelParameterShape> parameters,
+    // A launch whose structs or elements marshal arrays has the table, and the launcher cannot read every field that may
+    // hold the array (a private field, the element of a struct array): there the holder that comes first gives the array
+    // its address and the table hands it to the others (DeviceArrayRegions.ShareEmptyArray, which the Marshal_ methods
+    // call too), which also covers an earlier parameter that is the same array.
+    private static void WriteEmptyArrayFolding(SourceWriter writer, in ArraySharingPlan plan,
         in KernelParameterShape shape, string proxy)
     {
+        var parameters = plan.Parameters;
         if (shape.Container != ArrayContainerKind.Array || !ArrayReferenceWriteBack.HasSlots(parameters))
         {
             return;
@@ -613,6 +636,13 @@ internal static class KernelLaunchEmitter
                 writer.Append($"else if ({shape.Identifier} is not null && {ReferenceEqualsMethod}({shape.Identifier}, {parameters[k].Identifier}{path})) ");
                 writer.AppendLine($"{proxy}[0] = ({IntPtrType}){ArrayProxyType}.EmptyArrayData;");
             }
+        }
+
+        if (plan.UsesTable)
+        {
+            writer.AppendLine(
+                $"else if ({shape.Identifier} is not null) {proxy}[0] = {DeviceArrays}.ShareEmptyArray({shape.Identifier}, {proxy}[0]);");
+            return;
         }
 
         for (var k = 0; k < shape.Ordinal; k++)
@@ -785,7 +815,7 @@ internal static class KernelLaunchEmitter
             writer.AppendLine($"{proxy}[0] = {device};");
         }
 
-        WriteEmptyArrayFolding(writer, plan.Parameters, shape, proxy);
+        WriteEmptyArrayFolding(writer, plan, shape, proxy);
         WriteArgumentPointer(writer, shape, paramIndex);
     }
 
