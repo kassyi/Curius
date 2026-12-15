@@ -50,7 +50,7 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         ExpressionSyntax? expressionBody,
         ref TranspileContext context)
     {
-        var plan = LambdaCapture.Create(block, expressionBody);
+        var plan = LambdaCapture.Create(node, block, expressionBody, ref context);
         LambdaCapture.Append(context.Emitter.Writer, plan);
 
         if (parameterOrList != null)
@@ -73,6 +73,7 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             AppendParametersOfMissingList(node, ref context);
         }
 
+        LambdaCapture.AppendSpecifiers(context.Emitter.Writer, plan);
         AppendResultType(node, block, expressionBody, ref context);
         context.Emitter.Writer.Append(' ');
 
