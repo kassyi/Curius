@@ -870,6 +870,57 @@
 - {file: "Differential/ChainedLabelGotoDifferentialKernels.cu.cs", method: "ChainedLabelGotoDifferentialKernels.ChainedSameStateInnerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ChainedLabelGotoDifferentialKernels.cu.cs", method: "ChainedLabelGotoDifferentialKernels.ChainedShuffleBackOuterKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ChainedLabelGotoDifferentialKernels.cu.cs", method: "ChainedLabelGotoDifferentialKernels.SplitShuffleBackInnerKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", unsupported: "NativePlain:IrFieldReference/-", count: 3}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddAcc.Add", unsupported: "NativePlain:IrVariableReference/This", count: 3}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddBagExtensions.Add", kind: "DeviceFunction", count: 3}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddBagExtensions.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 3}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddBagExtensions.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 3}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddBagExtensions.Add", unsupported: "NativePlain:IrFieldReference/-", count: 3}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddCtorBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddCtorBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddCtorBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddCtorBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddCtorBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddAcrossBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddSuspendingKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.MetersOf", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.MetersOf", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.MetersOf", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.MetersOf", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.MetersOf", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.MetersOf", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.Returned", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.Returned", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.ShuffleElement", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.Take", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.Take", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.Take", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddInBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddInBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddInBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddInBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddInBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddOnlyBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddOnlyBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddOnlyBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddOnlyBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddOnlyBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddOuter.Add", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddOuter.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddOuter.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddOuter.Add", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddOuter.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddWidthBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddWidthBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddWidthBag.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddWidthBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddWidthBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 5}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddWidthBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 3}
 - {file: "Differential/CollectionInitializerDifferentialKernels.cu.cs", method: "CollectionInitializerBagExtensions.Add", kind: "DeviceFunction", count: 4}
 - {file: "Differential/CollectionInitializerDifferentialKernels.cu.cs", method: "CollectionInitializerBagExtensions.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 4}
 - {file: "Differential/CollectionInitializerDifferentialKernels.cu.cs", method: "CollectionInitializerBagExtensions.Add", unsupported: "NativePlain:IrAssignment/-", count: 2}
@@ -1915,6 +1966,25 @@
 - {file: "Differential/IntrinsicDifferentialKernels.cu.cs", method: "IntrinsicDifferentialKernels.Integer64IntrinsicsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IntrinsicDifferentialKernels.cu.cs", method: "IntrinsicDifferentialKernels.MallocKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IntrinsicDifferentialKernels.cu.cs", method: "IntrinsicDifferentialKernels.SmIdKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarCounter.AddGet", kind: "DeviceFunction", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarCounter.AddGet", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarCounter.AddGet", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarCounter.AddGet", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarCounter.AddGet", unsupported: "NativePlain:IrVariableReference/This", count: 2}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", kind: "DeviceFunction", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterVarResource.AddGet", unsupported: "NativePlain:IrVariableReference/This", count: 2}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachAcrossBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachGetterKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachMethodKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachRefReadonlyVariableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachRefVariableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.ForeachSpanVariableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.PatternVariableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.UsingStatementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.UsingVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/LabeledJumpDifferentialKernels.cu.cs", method: "LabeledJumpDifferentialKernels.ActiveMaskAfterALabeledBreak", kind: "Kernel", count: 1}
 - {file: "Differential/LabeledJumpDifferentialKernels.cu.cs", method: "LabeledJumpDifferentialKernels.BarrierInTheOuterBodyOnly", kind: "Kernel", count: 1}
 - {file: "Differential/LabeledJumpDifferentialKernels.cu.cs", method: "LabeledJumpDifferentialKernels.BarrierLabeledKernel", kind: "Kernel", count: 1}
@@ -4765,6 +4835,75 @@
 - {file: "LanguageFeatures/CSharp9FeatureKernels.cu.cs", method: "TargetTypedNewLocalKernels.Dev", unsupported: "NativePlain:IrStructCreation/-", count: 4}
 - {file: "LanguageFeatures/CSharp9FeatureKernels.cu.cs", method: "TargetTypedNewLocalKernels.DeviceKernel", kind: "Kernel", count: 1}
 - {file: "LanguageFeatures/CSharp9FeatureKernels.cu.cs", method: "TargetTypedNewLocalKernels.InlineKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachCounter.Add", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachCounter.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachCounter.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachCounter.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachCounter.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallBarrierInBody", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallBarrierInBodyKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallRefSpan", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallRefSpan", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallRefSpanKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallSpan", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallSpan", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallSpanKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallStructArray", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallStructArray", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallStructArrayKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallUsingVariable", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallUsingVariable", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "ForeachVariableKernels.MutatingCallUsingVariableKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Dispose", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Dispose", reason: "None", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ForeachVariableCalledInIteration", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ForeachVariableCalledInIteration", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ForeachVariableCalledInIterationKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaReturningLambda", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaReturningLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaReturningLambdaKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaReturningLambdaWrittenLater", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaReturningLambdaWrittenLater", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaReturningLambdaWrittenLaterKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaWritesCapturedLocal", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaWritesCapturedLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaWritesCapturedLocalKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.NestedReturnedLambdaOfStackArray", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.NestedReturnedLambdaOfStackArray", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.NestedReturnedLambdaOfStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.WrittenAfterLambdaCalledInScope", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.WrittenAfterLambdaCalledInScope", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.WrittenAfterLambdaCalledInScopeKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.DelegateArgument", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.DelegateArgument", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.DelegateArgumentKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.DoubleFromInt", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.DoubleFromInt", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.DoubleFromIntKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.LongFromInt", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.LongFromInt", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.LongFromIntKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.RefModifier", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.RefModifier", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.RefModifierKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.ScopedSpan", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.ScopedSpan", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.ScopedSpanKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.SimpleReadOnlySpan", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.SimpleReadOnlySpan", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.SimpleReadOnlySpanKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.SimpleSpan", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.SimpleSpan", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.SimpleSpanKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.WideStruct", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.WideStruct", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.WideStructInKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.WideStructKernel", kind: "Kernel", count: 1}
 - {file: "Layout/FiniteGrowthKernels.cu.cs", method: "FiniteGrowthKernels.FiniteGrowthKernel", kind: "Kernel", count: 1}
 - {file: "Layout/NestedGenericConstructionKernels.cu.cs", method: "NestedGenericConstructionKernels.NestedConstructionKernel", kind: "Kernel", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.BumpThroughRef", kind: "DeviceFunction", count: 1}
@@ -6948,6 +7087,12 @@
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.CarryIntrinsic", unsupported: "NativePlain:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.CloseByExpression", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.CloseByExpression", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.CollectionExpressionAddOnLocal", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.CollectionExpressionAddOnLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.CollectionExpressionAddWritingMemory", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.CollectionExpressionAddWritingMemory", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.CollectionInitializerAddWritingMemory", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.CollectionInitializerAddWritingMemory", reason: "OpaqueNode", detail: "UnsupportedShape/ObjectCreationExpression", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.ConversionWrite", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.ConversionWrite", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.ConversionWrite", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
@@ -7128,6 +7273,12 @@
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.UnwrapsNullable", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.WidensEachElement", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionTrapCases.cs", method: "Traps.WidensEachElement", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "TestCases/Analysis/DirectCalleeCollectionCases.cs", method: "Bag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DirectCalleeCollectionCases.cs", method: "Bag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/DirectCalleeCollectionCases.cs", method: "Bag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analysis/DirectCalleeCollectionCases.cs", method: "Bag.Add", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analysis/DirectCalleeCollectionCases.cs", method: "Bag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analysis/DirectCalleeCollectionCases.cs", method: "Callers.Fill", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Divide", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Divide", reason: "None", count: 1}
 - {file: "TestCases/Analysis/ExpressionTrapCases.cs", method: "Traps.Quiet", kind: "DeviceFunction", count: 1}
@@ -9000,6 +9151,16 @@
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SwitchSectionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.TupleAndStructKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.WithExpressionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.KeptPastBlock", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.KeptPastBlock", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.NestedReturnedLambda", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.NestedReturnedLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.PassedAsArgument", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.PassedAsArgument", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.ReturnedFromTheLambdaOfTheArray", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.ReturnedFromTheLambdaOfTheArray", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.RoundTripKeptPastBlock", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.RoundTripKeptPastBlock", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayShapes.cu.cs", method: "StackArrayShapeKernels.ArgumentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayShapes.cu.cs", method: "StackArrayShapeKernels.DynamicArgumentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayShapes.cu.cs", method: "StackArrayShapeKernels.Length", kind: "DeviceFunction", count: 1}
@@ -9265,6 +9426,62 @@
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.QuietAddKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.ReadOnlyElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.ReadOnlyInitializerKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.ReadOnlyQuietKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.UnmappedBclAddKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.VariantAddKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.WritingAddInitializerKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.WritingAddKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "QuietAddBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "QuietAddBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "QuietAddBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "QuietAddBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "QuietAddBag.Add", unsupported: "NativePlain:IrPropertyReference/ArrayMember", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "QuietAddBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "VariantAddBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "VariantAddBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "VariantAddBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "VariantAddBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "VariantAddBag.Add", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "VariantAddBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WritingAddBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WritingAddBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WritingAddBag.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WritingAddBag.Add", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WritingAddBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WritingAddBag.Add", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WritingAddBag.Add", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WritingAddBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "BarrierBagExtensions.Add", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "CollectionExpressionAddKernels.BarrierAddKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "CollectionExpressionAddKernels.Exchange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "CollectionExpressionAddKernels.GenericAddKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "CollectionExpressionAddKernels.ParamsAddKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "CollectionExpressionAddKernels.SplitInSecondElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "CollectionExpressionAddKernels.SpreadItemsToNullableKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "CollectionExpressionAddKernels.SpreadOverIteratorKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "CollectionExpressionAddKernels.UnmarkedAddKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "CollectionExpressionAddKernels.WithElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "GenericBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "MarkedBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "MarkedBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "MarkedBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "MarkedBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "MarkedBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "NullableItemBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "NullableItemBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "NullableItemBag.Add", unsupported: "NativePlain:IrCoalesce/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "NullableItemBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "NullableItemBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "NullableItemBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "ParamsBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "ParamsBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "ParamsBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "ParamsBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "ParamsBag.Add", unsupported: "NativePlain:IrPropertyReference/ArrayMember", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddUnsupported.cs", method: "ParamsBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "AddBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -9280,7 +9497,6 @@
 - {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.ReturnsList", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.ReturnsList", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.StorageAndBuilderKernel", kind: "Kernel", count: 1}
-- {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.StructWithAddKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Total", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.Total", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.WithElementKernel", kind: "Kernel", count: 1}
@@ -9804,6 +10020,123 @@
 - {file: "TestCases/Diagnostics/KernelMethodGroupAndDelegateCombination.cu.cs", method: "KernelMethodGroupKernels.Set", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/KernelMethodGroupAndDelegateCombination.cu.cs", method: "KernelMethodGroupKernels.Set", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/KernelMethodGroupAndDelegateCombination.cu.cs", method: "KernelMethodGroupKernels.Set", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureCounter.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureCounter.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureCounter.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureCounter.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureCounter.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureDisposable.Dispose", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureDisposable.Dispose", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureDisposable.Dispose", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureDisposable.Dispose", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureDisposable.Dispose", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureExplicitDisposable.System.IDisposable.Dispose", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureExplicitDisposable.System.IDisposable.Dispose", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureExplicitDisposable.System.IDisposable.Dispose", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureExplicitDisposable.System.IDisposable.Dispose", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureExplicitDisposable.System.IDisposable.Dispose", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Get", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Get", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Get", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Get", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Set", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Set", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Set", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Set", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Set", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Set", unsupported: "NativePlain:IrVariableReference/Type:TypeParameter", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureExplicitDisposeKernels.ExplicitDisposeAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureExplicitDisposeKernels.ExplicitDisposeAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.AccumulatorFrozenInLoop", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.AccumulatorFrozenInLoop", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.AccumulatorWrittenAfterLambda", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.AccumulatorWrittenAfterLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.AliasWrittenAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.AliasWrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.BlockReenteredByGoto", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.BlockReenteredByGoto", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.CapturedHolderOfLambda", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.CapturedHolderOfLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.DeclarationRunAgainByGoto", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.DeclarationRunAgainByGoto", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.DelegatePassedAsArgument", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.DelegatePassedAsArgument", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.ForVariable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.ForVariable", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.FrozenWrittenInCreationStatement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.FrozenWrittenInCreationStatement", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.GotoCaseRunsDeclarationAgain", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.GotoCaseRunsDeclarationAgain", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.HolderCapturedAtMethodScope", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.HolderCapturedAtMethodScope", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.HolderCapturedByLambda", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.HolderCapturedByLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.HolderOutsideCalledInIteration", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.HolderOutsideCalledInIteration", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.HolderReferenceTaken", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.HolderReferenceTaken", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.HolderReferenceTakenAtMethodScope", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.HolderReferenceTakenAtMethodScope", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.InlineArrayWrittenAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.InlineArrayWrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.LocalFunctionCapturingIterationLocal", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.LocalFunctionCapturingIterationLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.NeverWritten", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.NeverWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.ReturnsParameterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.ReturnsParameterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.SameScope", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.SameScope", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.StaysInScope", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.StaysInScope", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.StructGetterAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.StructGetterAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.StructIndexerSetAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.StructIndexerSetAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.StructMutatedAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.StructMutatedAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.Twice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.Twice", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.UnsafeAsRefAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.UnsafeAsRefAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.UsingStructVariable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.UsingStructVariable", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.WrittenAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.WrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.WrittenBeforeCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.WrittenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.WrittenInLambda", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.WrittenInLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.GenericHolderKeepsDelegate", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.GenericHolderKeepsDelegate", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.MakeOut", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.MakeOut", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.MakeRef", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.MakeRef", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.RefLocalWrittenAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.RefLocalWrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCalledAfterScope", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCalledAfterScope", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCalledBeforeStore", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCalledBeforeStore", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCapturedByAnotherLambda", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCapturedByAnotherLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.LocalFunctionCalledBeforeDeclaration", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.LocalFunctionCalledBeforeDeclaration", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.LocalFunctionConvertedBeforeDeclaration", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.LocalFunctionConvertedBeforeDeclaration", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefFieldTakenBeforeCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefFieldTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefLocalTakenBeforeCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefLocalTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefLocalWrittenInLoopAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefLocalWrittenInLoopAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefOfRefLocalTakenBeforeCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefOfRefLocalTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefReturnedByCallTakenBeforeCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefReturnedByCallTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureStateMachine.cu.cs", method: "LambdaCaptureStateMachineKernels.BarrierAfterLoopKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureStateMachine.cu.cs", method: "LambdaCaptureStateMachineKernels.BarrierInLoopKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.AsyncTaskKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.AwaitedValue", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.AwaitedValue", reason: "OpaqueNode", detail: "UnsupportedOperation/AwaitExpression", count: 1}
@@ -12646,6 +12979,16 @@
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Store", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Sub", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Sub", reason: "None", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBag.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBag.Add", unsupported: "NativePlain:IrElementReference/None", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBag.Add", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBagCalls.Weigh", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBagCalls.Weigh", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBagCalls.Weigh", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderBagBuilder.Create", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderBagBuilder.Create", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderBagBuilder.Create", unsupported: "NativePlain:IrAssignment/-", count: 1}

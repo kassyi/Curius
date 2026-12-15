@@ -5784,7 +5784,7 @@ __curius_state = -1;return;
 }
 int __curius_id_4_x = __curius_array_at(__curius_id_0_xs, __curius_id_3_tid, 208626833u)&0x3FF;
 int __curius_id_5_y = __curius_array_at(__curius_id_1_ys, __curius_id_3_tid, 5308383u)&0x3FF;
-std::function<int(int, int)> __curius_id_6_blockLambda = [&](auto __curius_id_7_u, auto __curius_id_8_v) {
+std::function<int(int, int)> __curius_id_6_blockLambda = [&](int __curius_id_7_u, int __curius_id_8_v) {
 int __curius_id_9_sum = __curius_add_i32(__curius_id_7_u,__curius_id_8_v);
 int __curius_id_10_diff = __curius_sub_i32(__curius_id_7_u,__curius_id_8_v);
 return __curius_add_i32(__curius_mul_i32(__curius_id_9_sum,3),__curius_id_10_diff);
@@ -10932,7 +10932,7 @@ int __curius_id_7_k2 = __curius_add_i32(__curius_mul_i32(__curius_id_4_x,4),3);
 int __curius_id_8_k3 = __curius_add_i32(__curius_mul_i32(__curius_id_4_x,4),1);
 int __curius_id_9_kvKeys3[4]={ __curius_id_5_k0, __curius_id_6_k1, __curius_id_7_k2, __curius_id_8_k3 };
 int __curius_id_10_kvItems3[4]={ 1, 2, 3, 4 };
-__curius_sort_pairs(__curius_id_9_kvKeys3,__curius_id_10_kvItems3,[&](auto __curius_id_11_a, auto __curius_id_12_b) {
+__curius_sort_pairs(__curius_id_9_kvKeys3,__curius_id_10_kvItems3,[&](int __curius_id_11_a, int __curius_id_12_b) {
 return (__curius_id_11_a<__curius_id_12_b?(-1):((__curius_id_11_a>__curius_id_12_b?1:0)));
 }
 );

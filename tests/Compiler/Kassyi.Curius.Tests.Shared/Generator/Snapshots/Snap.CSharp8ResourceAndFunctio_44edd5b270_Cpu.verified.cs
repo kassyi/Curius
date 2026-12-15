@@ -217,7 +217,7 @@ auto __curius_id_3_Local = [&](int __curius_id_4_x) {
 return __curius_add_i32(__curius_mul_i32(__curius_id_4_x,2),__curius_id_2_k);
 }
 ;
-std::function<int(int)> __curius_id_5_lam = [&](auto __curius_id_6_x) {
+std::function<int(int)> __curius_id_5_lam = [&](int __curius_id_6_x) {
 return __curius_sub_i32(__curius_id_6_x,1);
 }
 ;
@@ -324,7 +324,7 @@ auto __curius_id_6_Local = [&](int __curius_id_7_x) {
 return __curius_add_i32(__curius_mul_i32(__curius_id_7_x,2),__curius_id_5_k);
 }
 ;
-std::function<int(int)> __curius_id_8_lam = [&](auto __curius_id_9_x) {
+std::function<int(int)> __curius_id_8_lam = [&](int __curius_id_9_x) {
 return __curius_sub_i32(__curius_id_9_x,1);
 }
 ;

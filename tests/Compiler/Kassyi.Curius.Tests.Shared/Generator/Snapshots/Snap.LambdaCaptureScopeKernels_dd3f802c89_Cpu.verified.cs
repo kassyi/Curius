@@ -34,7 +34,7 @@ inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCa
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__WrittenAfterLambdaCalledInScope(int __curius_id_0_t){
 int __curius_id_1_j = __curius_id_0_t;
-System_Func<int> __curius_id_2_k = [&]() {
+std::function<int()> __curius_id_2_k = [&]() {
 return __curius_id_1_j;
 }
 ;
@@ -44,7 +44,7 @@ return __curius_id_2_k();
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaWritesCapturedLocal(int __curius_id_0_t){
 int __curius_id_1_j = __curius_id_0_t;
-System_Action<> __curius_id_2_inc = [&]() {
+std::function<void()> __curius_id_2_inc = [&]() {
 return __curius_id_1_j=__curius_add_i32(__curius_id_1_j,2);
 }
 ;
@@ -57,7 +57,7 @@ int __curius_id_1_sum = 0;
 int __curius_id_2_eSource[2]={ __curius_id_0_t, 50 };
 for(int __curius_id_3_e : __curius_id_2_eSource)
 {
-System_Func<int> __curius_id_4_g = [&]() {
+std::function<int()> __curius_id_4_g = [&]() {
 return __curius_id_3_e;
 }
 ;
@@ -77,8 +77,8 @@ return __curius_id_2_x;
 std::function<int()> __curius_id_3_a = __curius_id_1_mk(__curius_add_i32(3,__curius_id_0_t));
 std::function<int()> __curius_id_4_b = __curius_id_1_mk(5);
 return ([&]() {
-auto __curius_seq_0 = __curius_mul_i32(__curius_id_3_a(),10);
-auto __curius_seq_1 = __curius_id_4_b();
+auto __curius_seq_0 = __curius_mul_i32(__curius_delegate_call(__curius_id_3_a)(""Curius: a null delegate is invoked at LambdaCaptureScopeKernels.cs(78,20)""),10);
+auto __curius_seq_1 = __curius_delegate_call(__curius_id_4_b)(""Curius: a null delegate is invoked at LambdaCaptureScopeKernels.cs(78,31)"");
 return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }());
 }
@@ -93,7 +93,7 @@ return __curius_id_1_acc;
 }
 ;
 __curius_id_1_acc=__curius_add_i32(5,__curius_id_0_t);
-return __curius_id_2_mk()();
+return __curius_delegate_call(__curius_id_2_mk())(""Curius: a null delegate is invoked at LambdaCaptureScopeKernels.cs(94,20)"");
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__NestedReturnedLambdaOfStackArray(int __curius_id_0_t){
@@ -105,7 +105,7 @@ return __curius_id_1_arr[0];
 ;
 }
 ;
-return __curius_id_2_make()();
+return __curius_delegate_call(__curius_id_2_make())(""Curius: a null delegate is invoked at LambdaCaptureScopeKernels.cs(110,20)"");
 }
 
 ";
@@ -211,7 +211,10 @@ extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__S
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__curius_block_frames<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__WrittenAfterLambdaCalledInScopeKernel> __curius_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
@@ -220,43 +223,48 @@ int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
 int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
 int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
 __curius_reset_smem(__curius_shared_mem_bytes);
-std::vector<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__WrittenAfterLambdaCalledInScopeKernel> __curius_contexts(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
 for (auto& __curius_launch_ctx : __curius_contexts) {
 __curius_launch_ctx.__curius_state = 0;
 __curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-std::atomic<bool> __curius_any_active{true};
+bool __curius_any_active = true;
 while (__curius_any_active)
 {
 __curius_any_active = false;
 int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
-for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-__curius_active_error_slot = &__curius_launch_error;
-int32_t __curius_tx = __curius_thread_index % __curius_block_dim_x;
-int32_t __curius_ty = (__curius_thread_index / __curius_block_dim_x) % __curius_block_dim_y;
-int32_t __curius_tz = __curius_thread_index / (__curius_block_dim_x * __curius_block_dim_y);
-uint32_t __curius_ctx_tid = __curius_tz * __curius_block_dim_y * __curius_block_dim_x + __curius_ty * __curius_block_dim_x + __curius_tx;
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
+{
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
+{
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__curius_set_thread_idx(__curius_tx, __curius_ty, __curius_tz, __curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
-__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__WrittenAfterLambdaCalledInScopeKernel(__curius_id_0_o, &__curius_contexts[__curius_ctx_tid]);
-if (__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__WrittenAfterLambdaCalledInScopeKernel(__curius_id_0_o, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in LambdaCaptureScopeKernels.WrittenAfterLambdaCalledInScopeKernel, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
 catch (const __curius_step_abort&)
 {
-__curius_contexts[__curius_ctx_tid].__curius_state = -1;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier = false;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_any_active = true;
+}
+}
 }
 }
 }
@@ -277,6 +285,7 @@ catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__curius_launch_error.HasError()) {
@@ -503,7 +512,10 @@ extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__S
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__curius_block_frames<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaWritesCapturedLocalKernel> __curius_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
@@ -512,43 +524,48 @@ int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
 int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
 int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
 __curius_reset_smem(__curius_shared_mem_bytes);
-std::vector<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaWritesCapturedLocalKernel> __curius_contexts(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
 for (auto& __curius_launch_ctx : __curius_contexts) {
 __curius_launch_ctx.__curius_state = 0;
 __curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-std::atomic<bool> __curius_any_active{true};
+bool __curius_any_active = true;
 while (__curius_any_active)
 {
 __curius_any_active = false;
 int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
-for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-__curius_active_error_slot = &__curius_launch_error;
-int32_t __curius_tx = __curius_thread_index % __curius_block_dim_x;
-int32_t __curius_ty = (__curius_thread_index / __curius_block_dim_x) % __curius_block_dim_y;
-int32_t __curius_tz = __curius_thread_index / (__curius_block_dim_x * __curius_block_dim_y);
-uint32_t __curius_ctx_tid = __curius_tz * __curius_block_dim_y * __curius_block_dim_x + __curius_ty * __curius_block_dim_x + __curius_tx;
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
+{
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
+{
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__curius_set_thread_idx(__curius_tx, __curius_ty, __curius_tz, __curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
-__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaWritesCapturedLocalKernel(__curius_id_0_o, &__curius_contexts[__curius_ctx_tid]);
-if (__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaWritesCapturedLocalKernel(__curius_id_0_o, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in LambdaCaptureScopeKernels.LambdaWritesCapturedLocalKernel, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
 catch (const __curius_step_abort&)
 {
-__curius_contexts[__curius_ctx_tid].__curius_state = -1;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier = false;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_any_active = true;
+}
+}
 }
 }
 }
@@ -569,6 +586,7 @@ catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__curius_launch_error.HasError()) {
@@ -795,7 +813,10 @@ extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__S
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__curius_block_frames<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__ForeachVariableCalledInIterationKernel> __curius_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
@@ -804,43 +825,48 @@ int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
 int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
 int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
 __curius_reset_smem(__curius_shared_mem_bytes);
-std::vector<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__ForeachVariableCalledInIterationKernel> __curius_contexts(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
 for (auto& __curius_launch_ctx : __curius_contexts) {
 __curius_launch_ctx.__curius_state = 0;
 __curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-std::atomic<bool> __curius_any_active{true};
+bool __curius_any_active = true;
 while (__curius_any_active)
 {
 __curius_any_active = false;
 int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
-for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-__curius_active_error_slot = &__curius_launch_error;
-int32_t __curius_tx = __curius_thread_index % __curius_block_dim_x;
-int32_t __curius_ty = (__curius_thread_index / __curius_block_dim_x) % __curius_block_dim_y;
-int32_t __curius_tz = __curius_thread_index / (__curius_block_dim_x * __curius_block_dim_y);
-uint32_t __curius_ctx_tid = __curius_tz * __curius_block_dim_y * __curius_block_dim_x + __curius_ty * __curius_block_dim_x + __curius_tx;
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
+{
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
+{
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__curius_set_thread_idx(__curius_tx, __curius_ty, __curius_tz, __curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
-__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__ForeachVariableCalledInIterationKernel(__curius_id_0_o, &__curius_contexts[__curius_ctx_tid]);
-if (__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__ForeachVariableCalledInIterationKernel(__curius_id_0_o, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in LambdaCaptureScopeKernels.ForeachVariableCalledInIterationKernel, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
 catch (const __curius_step_abort&)
 {
-__curius_contexts[__curius_ctx_tid].__curius_state = -1;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier = false;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_any_active = true;
+}
+}
 }
 }
 }
@@ -861,6 +887,7 @@ catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__curius_launch_error.HasError()) {
@@ -1087,7 +1114,10 @@ extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__S
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__curius_block_frames<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaReturningLambdaKernel> __curius_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
@@ -1096,43 +1126,48 @@ int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
 int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
 int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
 __curius_reset_smem(__curius_shared_mem_bytes);
-std::vector<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaReturningLambdaKernel> __curius_contexts(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
 for (auto& __curius_launch_ctx : __curius_contexts) {
 __curius_launch_ctx.__curius_state = 0;
 __curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-std::atomic<bool> __curius_any_active{true};
+bool __curius_any_active = true;
 while (__curius_any_active)
 {
 __curius_any_active = false;
 int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
-for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-__curius_active_error_slot = &__curius_launch_error;
-int32_t __curius_tx = __curius_thread_index % __curius_block_dim_x;
-int32_t __curius_ty = (__curius_thread_index / __curius_block_dim_x) % __curius_block_dim_y;
-int32_t __curius_tz = __curius_thread_index / (__curius_block_dim_x * __curius_block_dim_y);
-uint32_t __curius_ctx_tid = __curius_tz * __curius_block_dim_y * __curius_block_dim_x + __curius_ty * __curius_block_dim_x + __curius_tx;
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
+{
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
+{
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__curius_set_thread_idx(__curius_tx, __curius_ty, __curius_tz, __curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
-__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaReturningLambdaKernel(__curius_id_0_o, &__curius_contexts[__curius_ctx_tid]);
-if (__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaReturningLambdaKernel(__curius_id_0_o, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in LambdaCaptureScopeKernels.LambdaReturningLambdaKernel, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
 catch (const __curius_step_abort&)
 {
-__curius_contexts[__curius_ctx_tid].__curius_state = -1;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier = false;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_any_active = true;
+}
+}
 }
 }
 }
@@ -1153,6 +1188,7 @@ catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__curius_launch_error.HasError()) {
@@ -1379,7 +1415,10 @@ extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__S
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__curius_block_frames<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaReturningLambdaWrittenLaterKernel> __curius_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
@@ -1388,43 +1427,48 @@ int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
 int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
 int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
 __curius_reset_smem(__curius_shared_mem_bytes);
-std::vector<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaReturningLambdaWrittenLaterKernel> __curius_contexts(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
 for (auto& __curius_launch_ctx : __curius_contexts) {
 __curius_launch_ctx.__curius_state = 0;
 __curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-std::atomic<bool> __curius_any_active{true};
+bool __curius_any_active = true;
 while (__curius_any_active)
 {
 __curius_any_active = false;
 int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
-for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-__curius_active_error_slot = &__curius_launch_error;
-int32_t __curius_tx = __curius_thread_index % __curius_block_dim_x;
-int32_t __curius_ty = (__curius_thread_index / __curius_block_dim_x) % __curius_block_dim_y;
-int32_t __curius_tz = __curius_thread_index / (__curius_block_dim_x * __curius_block_dim_y);
-uint32_t __curius_ctx_tid = __curius_tz * __curius_block_dim_y * __curius_block_dim_x + __curius_ty * __curius_block_dim_x + __curius_tx;
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
+{
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
+{
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__curius_set_thread_idx(__curius_tx, __curius_ty, __curius_tz, __curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
-__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaReturningLambdaWrittenLaterKernel(__curius_id_0_o, &__curius_contexts[__curius_ctx_tid]);
-if (__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaReturningLambdaWrittenLaterKernel(__curius_id_0_o, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in LambdaCaptureScopeKernels.LambdaReturningLambdaWrittenLaterKernel, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
 catch (const __curius_step_abort&)
 {
-__curius_contexts[__curius_ctx_tid].__curius_state = -1;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier = false;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_any_active = true;
+}
+}
 }
 }
 }
@@ -1445,6 +1489,7 @@ catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__curius_launch_error.HasError()) {
@@ -1671,7 +1716,10 @@ extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__S
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;
-#pragma omp parallel for schedule(dynamic)
+#pragma omp parallel
+{
+__curius_block_frames<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__NestedReturnedLambdaOfStackArrayKernel> __curius_contexts;
+#pragma omp for schedule(dynamic)
 for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
 {
 try
@@ -1680,43 +1728,48 @@ int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
 int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
 int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
 __curius_reset_smem(__curius_shared_mem_bytes);
-std::vector<__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__NestedReturnedLambdaOfStackArrayKernel> __curius_contexts(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
 for (auto& __curius_launch_ctx : __curius_contexts) {
 __curius_launch_ctx.__curius_state = 0;
 __curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
 }
-std::atomic<bool> __curius_any_active{true};
+bool __curius_any_active = true;
 while (__curius_any_active)
 {
 __curius_any_active = false;
 int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
-for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
 {
-__curius_active_error_slot = &__curius_launch_error;
-int32_t __curius_tx = __curius_thread_index % __curius_block_dim_x;
-int32_t __curius_ty = (__curius_thread_index / __curius_block_dim_x) % __curius_block_dim_y;
-int32_t __curius_tz = __curius_thread_index / (__curius_block_dim_x * __curius_block_dim_y);
-uint32_t __curius_ctx_tid = __curius_tz * __curius_block_dim_y * __curius_block_dim_x + __curius_ty * __curius_block_dim_x + __curius_tx;
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
+{
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
+{
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 try
 {
-__curius_set_thread_idx(__curius_tx, __curius_ty, __curius_tz, __curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
-__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__NestedReturnedLambdaOfStackArrayKernel(__curius_id_0_o, &__curius_contexts[__curius_ctx_tid]);
-if (__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__NestedReturnedLambdaOfStackArrayKernel(__curius_id_0_o, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in LambdaCaptureScopeKernels.NestedReturnedLambdaOfStackArrayKernel, which is not [GpuKernel(Cooperative = true)]"");
 }
 }
 catch (const __curius_step_abort&)
 {
-__curius_contexts[__curius_ctx_tid].__curius_state = -1;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier = false;
-__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync = false;
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
 }
-if (__curius_contexts[__curius_ctx_tid].__curius_state != -1 && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_block_barrier && !__curius_contexts[__curius_ctx_tid].__curius_yielded_for_grid_sync)
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
 {
 __curius_any_active = true;
+}
+}
 }
 }
 }
@@ -1737,6 +1790,7 @@ catch (const __curius_step_abort&) {}
 catch (const std::bad_alloc&)
 {
 __curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
+}
 }
 }
 if (__curius_launch_error.HasError()) {

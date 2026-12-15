@@ -134,7 +134,7 @@ return __curius_id_1_square(__curius_sub_i32(2147483647,__curius_id_0_t));
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__DelegateArgument(int __curius_id_0_t){
 auto __curius_id_1_call = [&](auto __curius_id_2_g) {
-return __curius_id_2_g();
+return __curius_delegate_call(__curius_id_2_g)(""Curius: a null delegate is invoked at LambdaParameterTypeKernels.cs(121,37)"");
 }
 ;
 return __curius_id_1_call([&]() {
@@ -1264,7 +1264,7 @@ __curius_alias_ranges[8] = sizeof(global::System.Int32);
 __curius_alias_ranges[9] = sizeof(global::System.Int32);
 __curius_alias_ranges[10] = 4;
 __curius_alias_ranges[11] = 0;
-__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12), new byte[] {1, 11}, "box,o");
+__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12), new byte[] {5, 11}, "box,o");
 if (__curius_aliases != null)
 {
 __curius_aliases.CopyToDevice(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12), hStream);

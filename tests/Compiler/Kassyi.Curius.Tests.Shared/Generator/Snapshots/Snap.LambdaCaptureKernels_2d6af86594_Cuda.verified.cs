@@ -117,9 +117,9 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__CapturedHolderOfLambda(int __curius_id_0_t);
 
-inline __device__ void __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Touch(auto* __curius_id_0_f);
+template <typename __curius_tq_0> inline __device__ void __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Touch(__curius_tq_0* __curius_id_0_f);
 
-inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Apply(auto __curius_id_0_f);
+template <typename __curius_tq_0> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Apply(__curius_tq_0 __curius_id_0_f);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderCapturedAtMethodScope(int __curius_id_0_t);
 
@@ -169,7 +169,7 @@ return __curius_add_i32(__curius_mul_i32(__curius_id_3_e,100),20);
 ;
 }
 }
-return __curius_id_2_k();
+return __curius_delegate_call(__curius_id_2_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(53,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LoopBodyLocalKeptPastIteration(int __curius_id_0_t){
@@ -188,7 +188,7 @@ return __curius_id_3_j;
 ;
 }
 }
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(76,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockLocalKeptPastBlock(int __curius_id_0_t){
@@ -202,7 +202,7 @@ __curius_id_1_k=[&, __curius_id_2_j]() mutable {
 return __curius_id_2_j;
 }
 ;
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(97,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LocalFunctionConvertedKeptPastIteration(int __curius_id_0_t){
@@ -222,7 +222,7 @@ if(__curius_id_2_i==1)
 __curius_id_1_k=__curius_id_4_F;
 }
 }
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(121,20)"");
 }
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureBox__
@@ -256,7 +256,7 @@ return __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureBo
 ;
 }
 }
-return __curius_id_2_k();
+return __curius_delegate_call(__curius_id_2_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(145,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__TwoCapturedLocalsKeptPastIteration(int __curius_id_0_t){
@@ -276,7 +276,7 @@ return __curius_add_i32(__curius_id_3_a,__curius_id_4_b);
 ;
 }
 }
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(170,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__DelegateCapturingDelegateKeptPastIteration(int __curius_id_0_t){
@@ -299,7 +299,7 @@ return __curius_add_i32(__curius_id_4_g(),1);
 ;
 }
 }
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(194,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__NestedLambdaKeptPastIteration(int __curius_id_0_t){
@@ -322,7 +322,7 @@ return __curius_id_4_h();
 ;
 }
 }
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(221,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__AccumulatorFrozenBeforeLambda(int __curius_id_0_t){
@@ -340,7 +340,7 @@ __curius_id_1_k=[&, __curius_id_2_acc]() mutable {
 return __curius_id_2_acc;
 }
 ;
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(247,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__IfElseAssignedBeforeLambda(int __curius_id_0_t){
@@ -361,7 +361,7 @@ __curius_id_1_k=[&, __curius_id_2_j]() mutable {
 return __curius_id_2_j;
 }
 ;
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(275,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__WhileConditionOutVariableKeptPastIteration(int __curius_id_0_t){
@@ -393,13 +393,11 @@ return __curius_id_4_j;
 }
 }
 return ([&]() {
-auto __curius_seq_0 = ([&]() {
-auto __curius_seq_1 = __curius_id_1_k0();
-auto __curius_seq_2 = __curius_mul_i32(__curius_id_2_k1(),100);
-return __curius_add_i32(__curius_seq_1,__curius_seq_2);
-}());
+auto __curius_seq_0 = __curius_delegate_call(__curius_id_1_k0)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(305,20)"");
+auto __curius_seq_1 = __curius_mul_i32(__curius_delegate_call(__curius_id_2_k1)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(305,27)""),100);
+auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
 auto __curius_seq_3 = __curius_id_0_t;
-return __curius_add_i32(__curius_seq_0,__curius_seq_3);
+return __curius_add_i32(__curius_seq_2,__curius_seq_3);
 }());
 }
 
@@ -431,8 +429,8 @@ return __curius_id_4_v;
 }
 }
 return ([&]() {
-auto __curius_seq_0 = __curius_mul_i32(__curius_id_1_k0(),1000);
-auto __curius_seq_1 = __curius_id_2_k1();
+auto __curius_seq_0 = __curius_mul_i32(__curius_delegate_call(__curius_id_1_k0)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(333,20)""),1000);
+auto __curius_seq_1 = __curius_delegate_call(__curius_id_2_k1)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(333,34)"");
 return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }());
 }
@@ -456,7 +454,7 @@ return __curius_add_i32(__curius_id_3_F(),__curius_id_0_t);
 ;
 }
 }
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(357,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LambdaInLoopHolderInsideScope(int __curius_id_0_t){
@@ -493,7 +491,7 @@ return __curius_id_2_v;
 ;
 }
 __curius_id_2_v=__curius_add_i32(__curius_id_2_v,1);
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(408,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockReenteredByGoto(int __curius_id_0_t){
@@ -515,7 +513,7 @@ if(__curius_id_2_n<2)
 {
 goto __curius_id_3_Again;
 }
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(438,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__CapturedHolderOfLambda(int __curius_id_0_t){
@@ -524,7 +522,7 @@ return 0;
 }
 ;
 auto __curius_id_2_show = [&]() {
-return __curius_id_1_k();
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(454,36)"");
 }
 ;
 int __curius_id_3_eSource[2]={ __curius_id_0_t, 1 };
@@ -540,11 +538,11 @@ return __curius_id_5_j;
 return __curius_id_2_show();
 }
 
-inline __device__ void __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Touch(auto* __curius_id_0_f){
+template <typename __curius_tq_0> inline __device__ void __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Touch(__curius_tq_0* __curius_id_0_f){
 }
 
-inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Apply(auto __curius_id_0_f){
-return __curius_id_0_f();
+template <typename __curius_tq_0> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Apply(__curius_tq_0 __curius_id_0_f){
+return __curius_delegate_call(__curius_id_0_f)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(479,50)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderCapturedAtMethodScope(int __curius_id_0_t){
@@ -554,7 +552,7 @@ return 0;
 }
 ;
 auto __curius_id_3_show = [&]() {
-return __curius_id_2_k();
+return __curius_delegate_call(__curius_id_2_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(488,36)"");
 }
 ;
 __curius_id_2_k=[&]() {
@@ -577,7 +575,7 @@ return __curius_id_1_acc;
 ;
 __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Touch(&__curius_id_2_k);
 __curius_id_1_acc=5;
-return __curius_id_2_k();
+return __curius_delegate_call(__curius_id_2_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(510,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument(int __curius_id_0_t){

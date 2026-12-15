@@ -116,14 +116,14 @@ __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,1), 21095959
 }
 // [GpuUnroll] start=0, count=2
 {
-std::function<int(int)> __curius_id_9_twice = [&](auto __curius_id_10_i) {
+std::function<int(int)> __curius_id_9_twice = [&](int __curius_id_10_i) {
 return __curius_mul_i32(__curius_id_10_i,2);
 }
 ;
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_add_i32(__curius_id_4_o,2),0), 1416160348u)=__curius_add_i32(__curius_id_9_twice(__curius_add_i32(__curius_id_3_x,5)),0);
 }
 {
-std::function<int(int)> __curius_id_9_twice = [&](auto __curius_id_10_i) {
+std::function<int(int)> __curius_id_9_twice = [&](int __curius_id_10_i) {
 return __curius_mul_i32(__curius_id_10_i,2);
 }
 ;
