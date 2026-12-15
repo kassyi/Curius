@@ -6,7 +6,8 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// Finds the array that a kernel assigned to its <c>ref</c> or <c>out</c> array parameter among the arrays of the
 /// launch. The device cannot create an array for the caller, so the array it read back is one of the launch's arguments,
 /// or a slice of one; the generated launcher compares its address with each of them and gives the caller that argument,
-/// as C# would have assigned it.
+/// as C# would have assigned it. When the kernel failed after it assigned the parameter, the launcher gives the caller
+/// that argument before it throws the kernel's exception, as C#'s alias does.
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class ArrayReferenceMatch
@@ -22,7 +23,9 @@ public static class ArrayReferenceMatch
     /// <returns>The offset of <paramref name="value"/>'s first element, or -1.</returns>
     public static int OffsetIn(CuriusArrayProxy value, IntPtr argumentData, int argumentLength, int elementSize)
     {
-        if (value.Data == IntPtr.Zero || argumentData == IntPtr.Zero || elementSize <= 0)
+        // [WHY] A length below 0 is no array: the slice that the launcher would make of it throws, which would replace the
+        // error of a kernel that failed while it wrote the slot
+        if (value.Data == IntPtr.Zero || argumentData == IntPtr.Zero || elementSize <= 0 || value.Length < 0)
         {
             return -1;
         }
@@ -67,6 +70,39 @@ public static class ArrayReferenceMatch
     public static InvalidOperationException NotAnArgument(string kernel, string parameter) =>
         new($"Curius: kernel '{kernel}' assigned to its ref/out parameter '{parameter}' an array that is not one of the " +
             "launch's arguments; the device cannot create an array for the caller.");
+
+    /// <summary>
+    /// Creates the exception of a launch that ended without error although its kernel left an <c>out</c> array
+    /// parameter unassigned (the slot still holds <see cref="CuriusArrayProxy.UnassignedArrayData"/>). C# requires every
+    /// thread to assign an <c>out</c> parameter before it returns, so this is a defect of Curius, not of the kernel.
+    /// </summary>
+    /// <param name="kernel">The kernel as the user wrote it.</param>
+    /// <param name="parameter">The parameter.</param>
+    /// <returns>The exception to throw.</returns>
+    public static InvalidOperationException OutNotAssigned(string kernel, string parameter) =>
+        new($"Curius: internal error: kernel '{kernel}' returned without error, but its out parameter '{parameter}' was " +
+            "never assigned. Please report it.");
+
+    /// <summary>
+    /// Creates the exception of a kernel that assigned to an array field of a struct argument an array that is none of
+    /// the launch's arrays.
+    /// </summary>
+    /// <param name="kernel">The kernel as the user wrote it.</param>
+    /// <param name="field">The field (<c>Holder.Items</c>).</param>
+    /// <returns>The exception to throw.</returns>
+    public static InvalidOperationException FieldNotAnArgument(string kernel, string field) =>
+        new($"Curius: kernel '{kernel}' assigned to the field '{field}' of a struct argument an array that is not one of " +
+            "the launch's arrays; the device cannot create an array for the caller.");
+
+    /// <summary>
+    /// Creates the exception of an <c>Unmarshal_</c> call without the launch's arrays whose array field holds, after the
+    /// launch, an array of another length than before: the array the kernel assigned cannot be found without them.
+    /// </summary>
+    /// <param name="field">The field (<c>Holder.Items</c>).</param>
+    /// <returns>The exception to throw.</returns>
+    public static InvalidOperationException FieldWithoutLaunchArrays(string field) =>
+        new($"Curius: the field '{field}' holds another array after the launch, and Unmarshal_ got no launch arrays to " +
+            "find it among; pass the ILaunchArrayRegions of the launch.");
 
     /// <summary>
     /// Creates the exception of a <c>Launch{Kernel}Ptr</c> call that passed one proxy variable for two <c>ref</c> /

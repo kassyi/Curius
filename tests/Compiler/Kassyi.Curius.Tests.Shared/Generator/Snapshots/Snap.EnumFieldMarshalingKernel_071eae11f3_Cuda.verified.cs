@@ -223,6 +223,59 @@ handle.Free();
 }
 }
 }
+public static unsafe void Unmarshal_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+{
+global::System.IntPtr before = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
+if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
+{
+int size = checked(host.Data.Length * sizeof(global::System.Int32));
+if (size > 0)
+{
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+}
+}
+if (native.Data.Data == global::System.IntPtr.Zero) host.Data = default;
+else if (global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.IsReassigned(before, host.Data, native.Data)) host.Data = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Data, sizeof(global::System.Int32), host.Data, "EnumFieldJob.Data");
+}
+host.Mode = native.Mode;
+host.ByteMode = native.ByteMode;
+host.LongMode = native.LongMode;
+host.Property = native.Property;
+Unmarshal_EnumFieldInner(ref host.Nested, ref native.Nested, launchArrays, hStream);
+host.SByteMode = native.SByteMode;
+host.ULongMode = native.ULongMode;
+}
+public static unsafe void UnmarshalArrays_EnumFieldJob(in global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+{
+global::System.IntPtr before = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
+if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
+{
+int size = checked(host.Data.Length * sizeof(global::System.Int32));
+if (size > 0)
+{
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+}
+}
+}
+}
 public static void AliasHeldArrays_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
 {
 if (host.Data != null)
@@ -242,6 +295,10 @@ public static unsafe void Marshal_EnumFieldInner(ref global::Kassyi.Curius.Tests
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner, AotContexts.EnumFieldInner>(ref host);
 }
 public static unsafe void Unmarshal_EnumFieldInner(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner host, ref AotContexts.EnumFieldInner native, global::System.IntPtr hStream = default)
+{
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.EnumFieldInner, global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner>(ref native);
+}
+public static unsafe void Unmarshal_EnumFieldInner(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner host, ref AotContexts.EnumFieldInner native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.EnumFieldInner, global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner>(ref native);
 }
@@ -565,7 +622,7 @@ if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
 global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_aliases, __curius_alias_group, hStream);
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
-global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], hStream);
+global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
 }
 }
 }
@@ -576,9 +633,10 @@ if (!(__curius_aliases?.IsMember(0) == true))
 // Fast zero-allocation copy from device
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)(&__curius_native_0), __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
-global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref job, ref __curius_native_0, hStream);
+global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref job, ref __curius_native_0, __curius_device_arrays, hStream);
 }
 global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+__curius_device_arrays.ThrowIfUnresolved("EnumFieldMarshalingKernels.WriteEnumFieldsKernel");
 }
 finally
 {

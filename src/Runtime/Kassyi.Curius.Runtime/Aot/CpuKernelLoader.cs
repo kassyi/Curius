@@ -231,6 +231,21 @@ public static class CpuKernelLoader
     /// <param name="dllPath">The file path to the native dynamic library.</param>
     public static void ThrowIfNativeError(string dllPath)
     {
+        if (TakeNativeError(dllPath) is { } error)
+        {
+            throw error;
+        }
+    }
+
+    /// <summary>
+    /// Checks the native runtime error slot like <see cref="ThrowIfNativeError"/> and returns the exception instead of
+    /// throwing it, so that a launcher can give the caller the <c>ref</c> / <c>out</c> arrays the kernel assigned before
+    /// it failed (C# assigns through the alias at once) and then throw it.
+    /// </summary>
+    /// <param name="dllPath">The file path to the native dynamic library.</param>
+    /// <returns>The exception of the recorded error, or <see langword="null"/> when there is none.</returns>
+    public static Exception? TakeNativeError(string dllPath)
+    {
         var fullPath = Path.GetFullPath(dllPath);
         var module = GetOrLoadModule(fullPath);
 
@@ -245,7 +260,7 @@ public static class CpuKernelLoader
                 out var blockYZ);
             if (detailedCode == 0)
             {
-                return;
+                return null;
             }
 
             var detailedMessage = detailedMsgPtr != IntPtr.Zero
@@ -254,7 +269,7 @@ public static class CpuKernelLoader
 
             var (bx, by, bz) = CuriusErrorMapper.UnpackBlockIndex(blockX, blockYZ);
 
-            throw CuriusErrorMapper.CreateException(
+            return CuriusErrorMapper.CreateException(
                 (CuriusErrorCode)detailedCode,
                 siteId,
                 moduleId: 0u,
@@ -269,7 +284,7 @@ public static class CpuKernelLoader
         var errorCode = consumeLastError(out var msgPtr);
         if (errorCode == 0)
         {
-            return;
+            return null;
         }
 
         // The native error slot holds UTF-8 text (a message may name a source file with non-ASCII characters)
@@ -277,7 +292,7 @@ public static class CpuKernelLoader
             ? Marshal.PtrToStringUTF8(msgPtr) ?? "Unknown Curius CPU runtime error."
             : "Unknown Curius CPU runtime error.";
 
-        throw CuriusErrorMapper.CreateException(
+        return CuriusErrorMapper.CreateException(
             (CuriusErrorCode)errorCode,
             siteId: 0u,
             moduleId: 0u,
