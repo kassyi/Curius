@@ -93,6 +93,7 @@ return __curius_id_0_source[__curius_id_1_index];
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(char16_t* __curius_id_0_source, int __curius_id_1_count){
+__curius_ensure_stack(740283061u);
 return (__curius_id_1_count==0?0:([&]() {
 auto __curius_seq_0 = __curius_id_0_source[__curius_sub_i32(__curius_id_1_count,1)];
 auto __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(__curius_id_0_source,__curius_sub_i32(__curius_id_1_count,1));
@@ -219,7 +220,11 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.c
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(char* source, int count) => count == 0 ? 0 : global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in source[count - 1], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo) + global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(source, count - 1);
+public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(char* source, int count)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("SumTo", "CSharpFormsDifferentialKernels.cs(100,23)");
+return count == 0 ? 0 : global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in source[count - 1], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo) + global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(source, count - 1);
+}
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 100, 74, "SumTo", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
@@ -430,11 +435,13 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1450571890u, "CSharpFormsD
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1400912291u, "CSharpFormsDifferentialKernels.cs", 364, 9, "FieldInitializerNameKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(859103528u, "CSharpFormsDifferentialKernels.cs", 379, 17, "ScopedRefForKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2101827631u, "CSharpFormsDifferentialKernels.cs", 385, 9, "ScopedRefForKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(740283061u, "CSharpFormsDifferentialKernels.cs", 100, 23, "SumTo", "Insufficient stack to continue executing the program."),
 };
 }
 internal static partial class __curius_functions
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_FixedStringKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_FixedStringKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("CSharpFormsDifferentialKernels.FixedStringKernel", "SumTo at CSharpFormsDifferentialKernels.cs(100,23)");
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_RefLocalForKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__RefLocalForKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_OutVarInitializerKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__OutVarInitializerKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_InitializerNamesKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__InitializerNamesKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
@@ -541,6 +548,7 @@ __curius_kernel_params[1] = __curius_proxy_1;
 // Marshal scalar: n
 __curius_kernel_params[2] = &n;
 __curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__curius_host.__curius_functions.__curius_recursion_FixedStringKernel);
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
@@ -612,6 +620,7 @@ __curius_kernel_params[1] = __curius_proxy_1;
 // Marshal scalar: n
 __curius_kernel_params[2] = &n;
 __curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__curius_host.__curius_functions.__curius_recursion_FixedStringKernel);
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim

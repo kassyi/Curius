@@ -4849,7 +4849,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_values;
 CuriusArray<int> __curius_id_1_o;
-Kassyi_Curius_Core_SharedMemory<System_ValueTuple<int, int>> __curius_id_2_shared;
+System_ValueTuple<int, int>* __curius_id_2_shared;
 int __curius_id_3_i;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__SharedTupleKernel(const CuriusArray<int>& __curius_in___curius_id_0_values, const CuriusArray<int>& __curius_in___curius_id_1_o, __curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__SharedTupleKernel* __curius_ctx){

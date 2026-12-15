@@ -248,6 +248,103 @@ inline void __curius_translate_sort_failure(CuriusErrorCode& code, const char*& 
     __curius_trap_site(code, site_id);
 }
 
+// --- The stack of the running GPU thread (a function that can call itself checks it, RecursionCycles) ---
+// C# fails a call that finds the stack exhausted (StackOverflowException, which a program cannot catch); Curius fails it with
+// InsufficientExecutionStackException from the place of the function, as RuntimeHelpers.EnsureSufficientExecutionStack
+// does, before the stack is gone.
+
+// The lowest address that the stack of the running GPU thread may reach before a call of a recursive device function
+// fails: the low end of the stack plus a margin for one more frame, its calls that do not recurse and the unwinding of
+// the failure (CoreCLR keeps 128 KiB for TryEnsureSufficientExecutionStack). 0 until the calling OS thread has asked; the
+// stack model sets it to the stack of each GPU thread it resumes (StackThreads.hpp)
+inline thread_local uintptr_t __curius_stack_floor = 0;
+
+inline uintptr_t __curius_stack_floor_of(uintptr_t low, uintptr_t high) noexcept
+{
+    const uintptr_t half = (high - low) / 2;
+    return low + (half < 64u * 1024u ? half : 64u * 1024u);
+}
+
+#if defined(_WIN32)
+extern "C" {
+__declspec(dllimport) void __stdcall GetCurrentThreadStackLimits(unsigned long long* low, unsigned long long* high);
+}
+#elif defined(__linux__)
+#include <pthread.h>
+#endif
+
+// The floor of the stack that the calling thread (or fiber) runs on; 1 (never reached, no check) when the platform does
+// not say where the stack is
+inline uintptr_t __curius_os_stack_floor() noexcept
+{
+#if defined(_WIN32)
+    unsigned long long low = 0;
+    unsigned long long high = 0;
+    GetCurrentThreadStackLimits(&low, &high);
+    return high > low ? __curius_stack_floor_of(static_cast<uintptr_t>(low), static_cast<uintptr_t>(high)) : 1u;
+#elif defined(__linux__)
+    pthread_attr_t attributes;
+    if (pthread_getattr_np(pthread_self(), &attributes) != 0) {
+        return 1u;
+    }
+    void* low = nullptr;
+    size_t size = 0;
+    const int result = pthread_attr_getstack(&attributes, &low, &size);
+    pthread_attr_destroy(&attributes);
+    if (result != 0 || size == 0) {
+        return 1u;
+    }
+    const uintptr_t bottom = reinterpret_cast<uintptr_t>(low);
+    return __curius_stack_floor_of(bottom, bottom + size);
+#else
+    return 1u;
+#endif
+}
+
+[[noreturn]] __CURIUS_COLD inline void __curius_stack_exhausted(uint32_t site_id)
+{
+    __curius_trap_site(CuriusErrorCode::InsufficientExecutionStack, site_id);
+}
+
+[[noreturn]] __CURIUS_COLD inline void __curius_stack_exhausted(const char* message)
+{
+    __curius_trap(CuriusErrorCode::InsufficientExecutionStack, message);
+}
+
+// The first statement of a device function, struct member or local function that can call itself (RecursionCycles). The
+// site is the error site of the function (uint32_t) or a message that names it (const char*)
+template <typename TSite>
+inline void __curius_ensure_stack_check(TSite site)
+{
+    uintptr_t floor = __curius_stack_floor;
+    if (floor == 0) {
+        floor = __curius_os_stack_floor();
+        __curius_stack_floor = floor;
+    }
+    if (reinterpret_cast<uintptr_t>(__curius_stack_pointer()) < floor) {
+        __curius_stack_exhausted(site);
+    }
+}
+
+// [WHY] The check lives in a local that the function keeps until it returns, and its destructor runs after the
+// recursive call. Without that, GCC and Clang at -O2 turn the recursion of `n == 0 ? 0 : 1 + F(n - 1)` (a call in tail
+// position, or one followed only by an addition) into a loop: the stack never grows, the check never fails, and a
+// depth that C# overflows runs to the end. The empty volatile asm in the destructor is no instruction; it only keeps
+// the call from being the last thing the function does. MSVC does not make that transformation.
+struct __curius_stack_scope {
+    template <typename TSite>
+    explicit __curius_stack_scope(TSite site)
+    {
+        __curius_ensure_stack_check(site);
+    }
+    __curius_stack_scope(const __curius_stack_scope&) = delete;
+    __curius_stack_scope& operator=(const __curius_stack_scope&) = delete;
+#if defined(__GNUC__) || defined(__clang__)
+    ~__curius_stack_scope() { __asm__ volatile("" ::: "memory"); }
+#endif
+};
+#define __curius_ensure_stack(site) __curius_stack_scope __curius_stack_scope_local(site)
+
 // The failure path of a using on the CPU. The transpiler writes the body of a using in a try, and its catch disposes
 // the resource as C# runs Dispose in a finally, then rethrows (UsingCpuEmitter):
 //   catch (...) { int o = __curius_using_enter(); try { r.__curius_dispose(); } catch (...) {
@@ -264,6 +361,26 @@ __CURIUS_COLD inline int __curius_using_enter() noexcept
     bool recorded = false;
     try {
         throw;
+    } catch (const __curius_step_abort&) {
+        recorded = true;
+    } catch (...) {
+        // Any other exception (std::bad_alloc) was not recorded as a failed check; the launcher records it
+    }
+    int outer = __curius_failure_replaces ? 1 : 0;
+    __curius_failure_replaces = recorded && __curius_failure_reported;
+    return outer;
+}
+
+// The same for a using of a function that can call itself (RecursionCycles): its catch only keeps the exception and
+// leaves, and the Dispose runs after it with the exception in pending (UsingCpuEmitter).
+// [WHY] MSVC runs the funclet of a catch below the frame that threw, and the throw inside it starts the next unwinding
+// lower still: a Dispose in the catch of every level of a recursion that has run out of stack would use more stack at each
+// level and end the process
+__CURIUS_COLD inline int __curius_using_enter(const std::exception_ptr& pending) noexcept
+{
+    bool recorded = false;
+    try {
+        std::rethrow_exception(pending);
     } catch (const __curius_step_abort&) {
         recorded = true;
     } catch (...) {

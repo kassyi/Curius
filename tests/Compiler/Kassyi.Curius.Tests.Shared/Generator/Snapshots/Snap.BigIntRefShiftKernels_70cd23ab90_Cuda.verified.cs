@@ -107,6 +107,33 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algor
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__GpuBigIntContext,__curius_mb_Operands)==0,""Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms.GpuBigIntContext.Operands: offset"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__GpuBigIntContext,__curius_mb_NumberOfWords)==112,""Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms.GpuBigIntContext.NumberOfWords: offset"");
 #endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef__
+struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef
+{
+CuriusArray<unsigned int> __curius_mb_Data;
+__device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef() {}
+__device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef(CuriusArray<unsigned int> v);
+__device__ inline operator CuriusArray<unsigned int>() const;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef)==16,""Kassyi.Curius.Stdlib.GpuMath.BigNum.GpuBigIntRef: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef)==8,""Kassyi.Curius.Stdlib.GpuMath.BigNum.GpuBigIntRef: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef,__curius_mb_Data)==0,""Kassyi.Curius.Stdlib.GpuMath.BigNum.GpuBigIntRef.Data: offset"");
+__device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef __curius_ctor_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef(CuriusArray<unsigned int> __curius_id_0_data) {
+__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef __curius_self{};
+__curius_self.__curius_mb_Data = __curius_id_0_data;
+return __curius_self;
+}
+__device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef__op_uImplicit_o0(CuriusArray<unsigned int> __curius_id_0_data) {
+return __curius_ctor_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef(__curius_id_0_data);
+}
+__device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef::__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef(CuriusArray<unsigned int> v) { *this = __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef__op_uImplicit_o0(v); }
+__device__ inline CuriusArray<unsigned int> __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef__op_uImplicit_o1(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef __curius_id_0_data) {
+return __curius_id_0_data.__curius_mb_Data;
+}
+__device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef::operator CuriusArray<unsigned int>() const { return __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef__op_uImplicit_o1(*this); }
+#endif
 inline __device__ void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ExecuteShiftLeft_o1(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__GpuBigIntContext* __curius_id_0_ctx, CuriusArray<unsigned int> __curius_id_1_result, CuriusArray<unsigned int> __curius_id_2_left, int __curius_id_3_shiftBits){
 long long __curius_id_4_amount = __curius_id_3_shiftBits;
 if(__curius_id_4_amount<0)
@@ -247,13 +274,6 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algo
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef() {}
-__device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef(CuriusArray<unsigned int> v) {
-this->__curius_mb_Data = v;
-}
-__device__ inline operator CuriusArray<unsigned int>() const {
-return this->__curius_mb_Data;
-}
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef)==16,""Kassyi.Curius.Stdlib.GpuMath.BigNum.GpuBigIntRef: size"");

@@ -74,7 +74,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_smem;
+int* __curius_id_3_smem;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncIntKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<int>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncIntKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -412,7 +412,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<float4> __curius_id_0_input;
 CuriusArray<float4> __curius_id_1_output;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<float4> __curius_id_3_smem;
+float4* __curius_id_3_smem;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncVector4Kernel(const CuriusArray<float4>& __curius_in___curius_id_0_input, const CuriusArray<float4>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncVector4Kernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -750,7 +750,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_smem;
+int* __curius_id_3_smem;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncTwoGroupsKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<int>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncTwoGroupsKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state

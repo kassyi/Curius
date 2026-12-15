@@ -27,7 +27,7 @@ struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKern
 int __curius_state = 0;
 int __curius_id_0_count;
 int __curius_id_1_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_s;
+int* __curius_id_2_s;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion(int __curius_in___curius_id_0_count, int __curius_in___curius_id_1_tid, __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion* __curius_ctx, TRoot* __curius_root, int* __curius_result){
 #define __curius_state __curius_ctx->__curius_state
@@ -207,7 +207,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_s;
+int* __curius_id_2_s;
 int __curius_id_3_i;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_n, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__FillKernel* __curius_ctx){
@@ -860,8 +860,8 @@ CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_a;
 int __curius_id_2_b;
 int __curius_id_3_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_4_first;
-Kassyi_Curius_Core_SharedMemory<double> __curius_id_5_second;
+int* __curius_id_4_first;
+double* __curius_id_5_second;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_a, int __curius_in___curius_id_2_b, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__TwoRegionsKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -1217,7 +1217,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
 int __curius_id_2_n;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_a;
+int* __curius_id_3_a;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__HoistedCountKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -1559,7 +1559,7 @@ int __curius_id_2_b;
 int __curius_id_3_tid;
 int __curius_call_temp_0;
 int __curius_id_4_first;
-Kassyi_Curius_Core_SharedMemory<double> __curius_id_5_second;
+double* __curius_id_5_second;
 __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__FirstRegion __curius_call_frame_0;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_a, int __curius_in___curius_id_2_b, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__RegionOrderKernel* __curius_ctx){
@@ -3140,8 +3140,8 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_n;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_first;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_second;
+int* __curius_id_2_first;
+int* __curius_id_3_second;
 int __curius_id_4_tid;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_n, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLimitKernels__PerBlockCountKernel* __curius_ctx){
