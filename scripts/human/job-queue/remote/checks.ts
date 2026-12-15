@@ -196,7 +196,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
     assert.strictEqual(isExcludedSyncPath("tmp"), false, "regular root file tmp is not excluded");
     assert.strictEqual(isExcludedSyncPath("scripts/bin"), false, "regular file scripts/bin is not excluded");
     assert.strictEqual(isExcludedSyncPath("src/Compiler/Emit.cs"), false);
-    assert.strictEqual(isExcludedSyncPath("src/Compiler/Kassyi.GSharp.Compiler/StackLinqEmbedded/Linq.cs"), false);
+    assert.strictEqual(isExcludedSyncPath("src/Compiler/Kassyi.Curius.Compiler/StackLinqEmbedded/Linq.cs"), false);
     assert.strictEqual(isExcludedSyncPath("tests/Snap.received.cs"), false);
 
     const customRules = { excludePrefixes: ["target/", "generated/"], excludeFindNames: ["*.snap.new"] };
@@ -242,7 +242,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
         log: () => {},
       });
 
-      // Pure script builders include plugin rules and omit hardcoded .NET/Henicos names
+      // Pure script builders include plugin rules and omit hardcoded .NET/Curius names
       const execScript = buildExecScript({
         workspace: "~/demo",
         maxJobMinutes: 10,
@@ -270,7 +270,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       assert.ok(resetScript.includes('fuser "$WS/.job-queue-slot.lock"'));
       assert.ok(resetScript.includes("{ matching_pids; lock_pids; }"));
       assert.ok(resetScript.includes('"$WS"/CrashDir'));
-      assert.ok(!resetScript.includes("StackLinqEmbedded"), "core reset script has no Henicos hardcode");
+      assert.ok(!resetScript.includes("StackLinqEmbedded"), "core reset script has no Curius hardcode");
       assert.ok(!resetScript.includes("VBCSCompiler"), "core reset script has no dotnet hardcode");
       const killPassIdx = resetScript.indexOf("kill -KILL");
       const secondTargetIdx = resetScript.lastIndexOf("all_target_pids");
@@ -755,7 +755,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       remotes: {
         ubuntu: {
           host: "jobrunner@ubuntu-server.lan",
-          workspace: "~/henicos",
+          workspace: "~/curius",
           slots: 1,
           cpus: 4,
           memoryMb: 6144,
@@ -814,7 +814,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
             remotes: {
               ubuntu: {
                 host: "ubuntu-server.lan",
-                workspace: "~/henicos",
+                workspace: "~/curius",
                 cpus: 4,
                 memoryMb: 6144,
                 ...remoteOverrides,
@@ -835,7 +835,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       "///",
       "~user",
       "~user/",
-      "~user/henicos",
+      "~user/curius",
       "~/.",
       "~/..",
       "~/./a",
@@ -846,28 +846,28 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       "/..",
       "/a/..",
       "/tmp",
-      "henicos",
+      "curius",
       "~/a//b",
       "~/a$b",
       "~/a\\b",
-      "~/henicos\n",
+      "~/curius\n",
       "~/a/-rf",
     ]) {
       assert.strictEqual(isValidRemoteWorkspace(badWorkspace), false, `rejects ${JSON.stringify(badWorkspace)}`);
       rejectRemote({ workspace: badWorkspace }, `workspace ${JSON.stringify(badWorkspace)}`);
     }
     for (const goodWorkspace of [
-      "~/henicos",
-      "~/sub/henicos",
+      "~/curius",
+      "~/sub/curius",
       "~/my..repo",
-      "/srv/henicos",
-      "/home/jobrunner/henicos",
+      "/srv/curius",
+      "/home/jobrunner/curius",
     ]) {
       assert.strictEqual(isValidRemoteWorkspace(goodWorkspace), true, `accepts ${goodWorkspace}`);
     }
     for (const badProvisionerWorkspace of [
       "/etc/ssh",
-      "/srv/henicos",
+      "/srv/curius",
       "/home/ubuntu/ws",
       "/home/jobrunner",
       "/var/lib/jobrunner",
@@ -875,7 +875,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       "/opt/.hidden/ws",
       "/opt/containerd/bin",
       "/srv/ftp/pub",
-      "~/henicos\u0085",
+      "~/curius\u0085",
     ]) {
       assert.strictEqual(
         isValidRemoteWorkspace(badProvisionerWorkspace, { provisionerRunnerUser: "jobrunner" }),
@@ -884,11 +884,11 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       );
     }
     for (const goodProvisionerWorkspace of [
-      "~/henicos",
-      "/srv/jobrunner/henicos",
-      "/opt/jobrunner/henicos",
-      "/home/jobrunner/henicos",
-      "/var/lib/jobrunner/henicos",
+      "~/curius",
+      "/srv/jobrunner/curius",
+      "/opt/jobrunner/curius",
+      "/home/jobrunner/curius",
+      "/var/lib/jobrunner/curius",
     ]) {
       assert.strictEqual(
         isValidRemoteWorkspace(goodProvisionerWorkspace, { provisionerRunnerUser: "jobrunner" }),
@@ -911,10 +911,10 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       entry: "scripts/human/job-queue.js",
       plugins: [],
       remotes: {
-        ubuntu: { host: "ubuntu-server.lan", workspace: "  ~/henicos  ", cpus: 4, memoryMb: 6144 },
+        ubuntu: { host: "ubuntu-server.lan", workspace: "  ~/curius  ", cpus: 4, memoryMb: 6144 },
       },
     });
-    assert.strictEqual(trimmedConfig.remotes?.ubuntu?.workspace, "~/henicos");
+    assert.strictEqual(trimmedConfig.remotes?.ubuntu?.workspace, "~/curius");
     rejectRemote({ slots: 2 }, "slots: 2");
     for (const sshOptions of [
       ["-o", "ProxyCommand=evil"],
@@ -955,7 +955,7 @@ export const RemoteChecks: Record<string, (assert: AssertModule) => void | Promi
       remotes: {
         ubuntu: {
           host: "ubuntu-server.lan",
-          workspace: "~/henicos",
+          workspace: "~/curius",
           cpus: 4,
           memoryMb: 6144,
           probe: { argv: ["ssh", "-o", "ConnectTimeout=5", "--", "ubuntu-server.lan", "free", "-m"], min: 100 },

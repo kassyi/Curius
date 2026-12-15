@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.Single Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.Single Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-09T00:00:00.000Z"
 language: "en"
 description: "Returns the only element of a sequence, and throws an exception if there is not exactly one element."
@@ -164,7 +164,7 @@ Console.WriteLine($"Single: {singleItem}, Match: {matchingItem}, Missing: {missi
 
 ## Remarks
 
-This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.
+This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the Curius Transpiler.
 
 ## See also
 

@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntView Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigIntView Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-28T00:00:00.000Z"
 language: "en"
 description: "A borrowed, stack-only view of a signed arbitrary-precision integer in GPU device memory."
@@ -10,8 +10,8 @@ description: "A borrowed, stack-only view of a signed arbitrary-precision intege
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 A borrowed view of a signed arbitrary-precision integer: a [`GpuBigUIntView`](GpuBigUIntView.md) of the magnitude and the sign. `GpuBigIntArray.GetElement` returns it.
 
@@ -51,15 +51,15 @@ The rules of [`GpuBigUIntView`](GpuBigUIntView.md) apply: the view lives only in
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 using var array = new GpuBigIntArray(workspace, length: 2, wordsPerElement: 4);
 using var seed = new GpuBigUInt(workspace, [42u]);
 

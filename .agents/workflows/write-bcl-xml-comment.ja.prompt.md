@@ -8,7 +8,7 @@ description: BCL・公開ライブラリ・フレームワーク向けの完全�
 
 # BCL / 公開ライブラリ向けコメント記述規約
 
-公開NuGetパッケージ、SDK、BCL、およびGPU/低レイヤーフレームワーク（Henicos/GSharpなど）におけるコメント付与は、**「ソースコードを読まずにバイナリ（DLL + IntelliSense + ドキュメント）のみを利用する第三者開発者」** にとって完全な契約情報を提供することを目的とします。
+公開NuGetパッケージ、SDK、BCL、およびGPU/低レイヤーフレームワーク（Curiusなど）におけるコメント付与は、**「ソースコードを読まずにバイナリ（DLL + IntelliSense + ドキュメント）のみを利用する第三者開発者」** にとって完全な契約情報を提供することを目的とします。
 
 ---
 
@@ -62,7 +62,7 @@ description: BCL・公開ライブラリ・フレームワーク向けの完全�
 ### ❌ 不十分な例：アプリ開発用（公開ライブラリとしては情報欠如）
 
 ```csharp
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>Joins multiple IDs into a string.</summary>
 public class IdFormatter
@@ -85,7 +85,7 @@ public class IdFormatter
 ### ⭕ 模範例：BCL / Framework Design Guidelines 準拠（完全な契約記述）
 
 ```csharp
-namespace Kassyi.GSharp.Core;
+namespace Kassyi.Curius.Core;
 
 /// <summary>
 /// GPUおよびホスト環境間での識別子シーケンスのフォーマット処理を提供します。

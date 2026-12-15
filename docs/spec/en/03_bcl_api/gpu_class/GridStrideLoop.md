@@ -1,6 +1,6 @@
 ---
-title: "Gpu.GridStrideLoop Method (G#)"
-site: "G# Documentation"
+title: "Gpu.GridStrideLoop Method (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Runs a body once for each index, spread over every thread of the launch."
@@ -10,8 +10,8 @@ description: "Runs a body once for each index, spread over every thread of the l
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Runs a body once for each index of a range, spread over every thread of the launch (a grid-stride loop).
 
@@ -82,13 +82,13 @@ Thrown when evaluated on the host CPU outside managed execution.
 ### Grid Stride Loop
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 try {
     int totalElements = 1024;
     // Automates standard CUDA Grid-Stride Loop
@@ -112,11 +112,11 @@ The call expands into a flat loop without any delegate allocation. The CUDA buil
 ```cpp
 // Execution Context: Generated C++ (GPU)
 {
-unsigned int __gsharp_gsl_n_0 = __gsharp_grid_stride_count(count);
-unsigned int __gsharp_gsl_s_0 = __gsharp_grid_stride_step();
-for(unsigned int __gsharp_gsl_0 = __gsharp_grid_stride_start(); __gsharp_gsl_0 < __gsharp_gsl_n_0; __gsharp_gsl_0 += __gsharp_gsl_s_0)
+unsigned int __curius_gsl_n_0 = __curius_grid_stride_count(count);
+unsigned int __curius_gsl_s_0 = __curius_grid_stride_step();
+for(unsigned int __curius_gsl_0 = __curius_grid_stride_start(); __curius_gsl_0 < __curius_gsl_n_0; __curius_gsl_0 += __curius_gsl_s_0)
 {
-int i = (int)__gsharp_gsl_0;
+int i = (int)__curius_gsl_0;
 // body...
 }
 }
@@ -127,7 +127,7 @@ The step is read once, next to the count. The start and the step stop at 2^31, w
 A loop that gives each row of a 2D launch its own `Gpu.GridStrideLoop` (reading the row from `BlockIndex.Y` or `ThreadIndex.Y`) spreads the indices of every row over all the threads of the launch, so each row only sees part of them. Write such a per-row loop over `ThreadIndex.X` yourself:
 
 ```csharp
-// Execution Context: G# Kernel (GPU), launched with gridDimY: rows
+// Execution Context: Curius Kernel (GPU), launched with gridDimY: rows
 int row = BlockIndex.Y;
 for (int c = BlockIndex.X * BlockDimension.X + ThreadIndex.X; c < cols; c += GridDimension.X * BlockDimension.X)
 {
@@ -135,7 +135,7 @@ for (int c = BlockIndex.X * BlockDimension.X + ThreadIndex.X; c < cols; c += Gri
 }
 ```
 
-The body is written into the surrounding code, so two things that are legal in an ordinary C# lambda are rejected with [GSH0003](../diagnostics/GSH0003.md):
+The body is written into the surrounding code, so two things that are legal in an ordinary C# lambda are rejected with [CURI0003](../diagnostics/CURI0003.md):
 
 - A `return` statement. In C# it would end one iteration, but in the generated code it would end the kernel. Instead of leaving early with `return`, wrap the rest of the body in `if (...) { ... }`. A `return` inside a nested lambda or local function of the body belongs to that function and is allowed.
 - An assignment to the loop variable (`i = 0`, `i += 1`, `i++`, `--i`, or passing it as a `ref` / `out` argument), or a reference to it (an `in` argument, or `&i`). The generated code uses the loop's own index, which the loop advances and which has no address of its own. A local variable declared in the body, and the context parameter of the `ref TContext` overload, can be assigned.
@@ -144,14 +144,14 @@ The body is written into the surrounding code, so two things that are legal in a
 
 ### Getting Started
 
-- [0. Getting Started with G# (GSharp)](../../00_getting_started/00_index.md)
+- [0. Getting Started with Curius](../../00_getting_started/00_index.md)
 - [3. The "Hello GPU" Tutorial](../../00_getting_started/03_hello_gpu.md)
 
 ### BCL API > Execution Context
 
 - [Execution Context](../execution_context/00_index.md)
-- [BlockDimension Struct (Kassyi.GSharp.Core)](../execution_context/BlockDimension.md)
-- [ThreadIndex Struct (Kassyi.GSharp.Core)](../execution_context/ThreadIndex.md)
+- [BlockDimension Struct (Kassyi.Curius.Core)](../execution_context/BlockDimension.md)
+- [ThreadIndex Struct (Kassyi.Curius.Core)](../execution_context/ThreadIndex.md)
 
 ### Guides
 

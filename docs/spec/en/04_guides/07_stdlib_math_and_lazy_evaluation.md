@@ -1,18 +1,18 @@
 ---
 title: "Advanced Math & Lazy Evaluation (Expression Trees)"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "A deep dive into why GSharp's arbitrary-precision math libraries use Lazy Evaluation and Expression Trees to conquer GPU register pressure and zero-allocation constraints."
+description: "A deep dive into why Curius's arbitrary-precision math libraries use Lazy Evaluation and Expression Trees to conquer GPU register pressure and zero-allocation constraints."
 ---
 
 # Advanced Math & Lazy Evaluation (Expression Trees)
 
-GSharp provides powerful arbitrary-precision arithmetic libraries (`GpuBigInt`, `GpuBigFloat`) in the `Kassyi.GSharp.Stdlib.GpuMath` namespace. However, if you look at the API reference, you'll notice a strict warning: **These types cannot be used inside `[GpuKernel]` methods.**
+Curius provides powerful arbitrary-precision arithmetic libraries (`GpuBigInt`, `GpuBigFloat`) in the `Kassyi.Curius.Stdlib.GpuMath` namespace. However, if you look at the API reference, you'll notice a strict warning: **These types cannot be used inside `[GpuKernel]` methods.**
 
 Why? And why do their operator overloads (`+`, `*`) return strange `Expr` (Expression Tree) types instead of the computed results?
 
-This guide explains the architectural necessity behind this design: how GSharp conquers GPU Register Pressure and the Zero-Allocation rule using **Lazy Evaluation**.
+This guide explains the architectural necessity behind this design: how Curius conquers GPU Register Pressure and the Zero-Allocation rule using **Lazy Evaluation**.
 
 ---
 
@@ -26,7 +26,7 @@ As covered in the [Anti-Patterns Guide](06_antipatterns_and_best_practices.md), 
 
 ```csharp
 // ❌ Bad: Allocation inside a kernel (Compile Error)
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void BadAllocationKernel() {
     BigInteger a = 100;
@@ -45,7 +45,7 @@ When registers run out, the GPU is forced to "spill" the data into **Local Memor
 
 ```csharp
 // ❌ Bad: Heavy struct by-value (Register Spilling)
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 public struct HeavyBigInt {
     public fixed uint Data[64]; // 256 bytes per instance
 }
@@ -66,7 +66,7 @@ If we cannot allocate heap memory inside the kernel, and we cannot use massive v
 
 **The answer: We don't do it inside the kernel. We orchestrate it from the Host.**
 
-GSharp implements **Lazy Evaluation** using **Expression Trees (AST)**.
+Curius implements **Lazy Evaluation** using **Expression Trees (AST)**.
 
 ### How it Works
 
@@ -108,7 +108,7 @@ To actually compute the result, you must call `.Evaluate()` and provide a `GpuWo
 using var result = expr.Node.Evaluate(workspace, null);
 ```
 
-When you call `Evaluate`, the GSharp Runtime does something magical:
+When you call `Evaluate`, the Curius Runtime does something magical:
 1. It analyzes the Expression Tree to determine exactly how much intermediate memory is needed.
 2. It "checks out" temporary buffers from the `GpuWorkspace`'s pre-allocated memory pool.
 3. It dispatches a highly optimized CUDA kernel to compute `A + B`, writing the result directly into the checked-out temporary buffer.
@@ -126,10 +126,10 @@ Another core optimization you will notice in the `GpuBigInt` module is the stric
 ### Why Separate Them? (Avoiding Warp Divergence)
 As explained in the Anti-Patterns guide, GPUs suffer massive performance penalties from `if-else` branches (Warp Divergence). If a GPU kernel had to check `if (isNegative)` during every bitwise addition or multiplication step, it would cause catastrophic divergence and pipeline stalls.
 
-To prevent this, GSharp enforces a strict rule: **All GPU kernels operate purely on unsigned memory buffers (`GpuBigUInt`)**. The GPU never knows or cares about the "sign" of a number.
+To prevent this, Curius enforces a strict rule: **All GPU kernels operate purely on unsigned memory buffers (`GpuBigUInt`)**. The GPU never knows or cares about the "sign" of a number.
 
 ### Sign-Magnitude vs Two's Complement
-Unlike standard CPU integers (which use Two's Complement representation), GSharp uses a **Sign-Magnitude** representation for arbitrary-precision numbers:
+Unlike standard CPU integers (which use Two's Complement representation), Curius uses a **Sign-Magnitude** representation for arbitrary-precision numbers:
 - **Magnitude**: The underlying `GpuBigUInt` array sitting in GPU VRAM.
 - **Sign**: A simple boolean flag (`IsNegative`) managed entirely on the Host CPU.
 
@@ -160,17 +160,17 @@ Given that `GpuBigInt` and `GpuBigFloat` are strictly Host-Side orchestration ty
 
 > [!WARNING]
 > **What happens if I use GpuBigInt inside a `[GpuKernel]`?**
-> If you attempt to instantiate a `GpuBigInt` or evaluate `A + B` inside a kernel, the GSharp Roslyn Transpiler will immediately halt the build with a **compilation error** (such as [`GSH0001: Object creation not supported in GPU kernels`](../03_bcl_api/diagnostics/GSH0001.md) or [`RS0030: Banned API usage`](../03_bcl_api/diagnostics/RS0030.md)). 
+> If you attempt to instantiate a `GpuBigInt` or evaluate `A + B` inside a kernel, the Curius Roslyn Transpiler will immediately halt the build with a **compilation error** (such as [`CURI0001: Object creation not supported in GPU kernels`](../03_bcl_api/diagnostics/CURI0001.md) or [`RS0030: Banned API usage`](../03_bcl_api/diagnostics/RS0030.md)). 
 > Because GBI/GBF are not annotated with `[GpuDeviceFunction]` and they allocate AST nodes on the managed heap, the transpiler's static analyzer guarantees at compile-time that these orchestration types cannot leak into device code.
 
 ### Use Standard Primitives
 If your mathematical bounds fit within standard IEEE 754 precision or 64-bit integers, simply use C# primitives like `long`, `ulong`, `float`, or `double` along with standard `System.Math`. 
 
-The GSharp transpiler effortlessly converts standard C# math into ultra-fast, native PTX register instructions. Because these are scalar primitives, they fit perfectly into GPU registers without causing spills.
+The Curius transpiler effortlessly converts standard C# math into ultra-fast, native PTX register instructions. Because these are scalar primitives, they fit perfectly into GPU registers without causing spills.
 
 ```csharp
 // ✅ Good: Using native primitives inside a kernel
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void FastMathKernel(float[] data, int index) {
     // Native PTX execution, zero allocations, fits in registers

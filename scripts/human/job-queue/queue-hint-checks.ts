@@ -279,7 +279,7 @@ async function checkWorktreeChange(assert: AssertModule): Promise<void> {
   await scheduler.listen();
   process.env.JOB_QUEUE_CHECK_SESSION = "a session";
   try {
-    // slow: the digest at the queue comes only after the grant; off: GSHARP_JOB_QUEUE_DIGEST=0
+    // slow: the digest at the queue comes only after the grant; off: CURIUS_JOB_QUEUE_DIGEST=0
     const cases: {
       digests: (string | undefined)[];
       inGpuLock?: boolean;

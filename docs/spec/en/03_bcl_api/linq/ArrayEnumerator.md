@@ -1,6 +1,6 @@
 ---
-title: "ArrayEnumerator<T> Struct (G#)"
-site: "G# Documentation"
+title: "ArrayEnumerator<T> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides a zero-allocation, forward-only stack enumerator over a managed array."

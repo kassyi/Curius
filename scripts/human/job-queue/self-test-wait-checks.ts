@@ -1,4 +1,4 @@
-// Checks of the waits of the self-test itself: the value of GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS, the limit of the whole
+// Checks of the waits of the self-test itself: the value of CURIUS_JOB_QUEUE_SELFTEST_WAIT_MS, the limit of the whole
 // self-test, and what a positive wait says when it runs out (what it waited for and the last state it saw). A fake
 // scheduler on an ephemeral port answers status; no child processes.
 

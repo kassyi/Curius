@@ -8,7 +8,7 @@
 // starts, after it has been recorded in owner.json, so that a hard kill during the reading leaves a lock that can be
 // taken over; and after the command has ended, before the lock is released. It prints one line, appends a row to
 // gpu-pool-log.tsv next to the lock directory, and warns when the nonpaged pool is above 6 GB before the run, or after
-// the run when the pools grew by more than 1 GB or the nonpaged pool is above 6 GB. GSHARP_GPU_POOL_WATCH=0 turns the
+// the run when the pools grew by more than 1 GB or the nonpaged pool is above 6 GB. CURIUS_GPU_POOL_WATCH=0 turns the
 // reading off. A reading that fails says why; it never changes the exit code.
 //
 // Usage (from gpu-lock.js):

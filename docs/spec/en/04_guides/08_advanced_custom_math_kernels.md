@@ -1,6 +1,6 @@
 # Advanced: Extending GpuBigInt with Custom Algorithms
 
-If you are a library contributor or a developer looking to extend GSharp by implementing entirely new arbitrary-precision mathematical algorithms (e.g., GCD, ModPow, Taylor Series expansions, or custom cryptography), this guide outlines the mandatory architectural patterns you must follow.
+If you are a library contributor or a developer looking to extend Curius by implementing entirely new arbitrary-precision mathematical algorithms (e.g., GCD, ModPow, Taylor Series expansions, or custom cryptography), this guide outlines the mandatory architectural patterns you must follow.
 
 As explained in the earlier guides, `GpuBigInt` and `GpuBigFloat` are strictly Host-Side orchestration types. Extending the mathematical ecosystem requires a careful split between Host-side orchestration and GPU-side execution.
 
@@ -20,8 +20,8 @@ Here is the architectural template for a new algorithm, let's call it `MyCustomM
 // Execution Context: Host (CPU)
 
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 public static class MyCustomMath
 {
@@ -56,7 +56,7 @@ You might wonder why we extract `.Value` (which returns a `GpuBigUInt`) in Step 
 
 Because it is a managed class running on the CPU, you cannot instantiate or call methods on `GpuBigUInt` inside a GPU kernel.
 
-When you pass a `GpuBigUInt` as an argument to a `[GpuKernel]` from the Host, the GSharp transpiler automatically unwraps it. The kernel itself only ever sees the underlying `DevicePointer`—represented in C# as a raw `uint[]` buffer. Therefore, your custom kernel signature must accept `uint[]`, not `GpuBigUInt`.
+When you pass a `GpuBigUInt` as an argument to a `[GpuKernel]` from the Host, the Curius transpiler automatically unwraps it. The kernel itself only ever sees the underlying `DevicePointer`—represented in C# as a raw `uint[]` buffer. Therefore, your custom kernel signature must accept `uint[]`, not `GpuBigUInt`.
 
 ---
 
@@ -71,8 +71,8 @@ If your new algorithm can be expressed purely as a combination of existing basic
 ```csharp
 // Execution Context: Host (CPU)
 
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 public static class MyCustomMath_StrategyA
 {
@@ -87,7 +87,7 @@ public static class MyCustomMath_StrategyA
         // Build the AST: A^2 + B^2
         var expr = (tempA * tempA) + (tempB * tempB);
 
-        // Let the GSharp runtime automatically pool memory and fuse kernels!
+        // Let the Curius runtime automatically pool memory and fuse kernels!
         using var evalResult = expr.Evaluate(workspace, null);
         // copy result into output buffer
     }
@@ -103,9 +103,9 @@ If your algorithm requires complex bitwise manipulation, tight loops, or conditi
 Inside the kernel, you are no longer dealing with `GpuBigInt`. You are manipulating raw C# `uint[]` arrays. Because you are implementing arbitrary-precision math, you must use **PTX Hardware Intrinsics** to track carry and borrow bits across 32-bit word boundaries.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
-using Kassyi.GSharp.Core; // Exposes Gpu Intrinsics and [GpuKernel]
+using Kassyi.Curius.Core; // Exposes Gpu Intrinsics and [GpuKernel]
 
 public static class MyCustomMathKernels
 {
@@ -125,7 +125,7 @@ public static class MyCustomMathKernels
 ```
 
 > [!TIP]
-> **Extreme Parallelism**: The single-thread loop above is fine for small buffers, but for megabyte-sized numbers, you should distribute the addition across thousands of threads. Reference `GpuBigIntKernels.cu.cs` to see how GSharp implements parallel chunk-addition using `AtomicAddWithCarry`.
+> **Extreme Parallelism**: The single-thread loop above is fine for small buffers, but for megabyte-sized numbers, you should distribute the addition across thousands of threads. Reference `GpuBigIntKernels.cu.cs` to see how Curius implements parallel chunk-addition using `AtomicAddWithCarry`.
 
 ---
 
@@ -153,8 +153,8 @@ Allocate `GpuBigUInt` buffers once, outside of your hot loops, and reuse them ac
 ```csharp
 // Execution Context: Host (CPU)
 
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 public static class MyCustomMath_StrategyB
 {
@@ -167,7 +167,7 @@ public static class MyCustomMath_StrategyB
         using var scratch2 = new GpuBigUInt(workspace, workspace.MaxWords);
 
         // 2. Dispatch your custom kernel via the auto-generated launcher method.
-        // The GSharp Source Generator automatically injects Launch{MethodName}Ptr
+        // The Curius Source Generator automatically injects Launch{MethodName}Ptr
         // methods into the partial <KernelClass> for any [GpuKernel]; ToProxy() passes
         // each device buffer with its word count, which the kernel sees as the array Length.
         MyCustomMathKernels.LaunchMyCustomUnsignedKernelPtr(
@@ -197,20 +197,20 @@ flowchart LR
 2. Test it on the CPU until the results are right.
 3. Move it to the device and run the same tests on the GPU.
 
-In step 3, adapt the code to the C# that device code accepts: a CPU reference may use `System.Linq` or allocate, which device code rejects ([Limitations](../01_language/05_limitations.md)). Mark the algorithm `[GpuDeviceFunction]` and call it from a `[GpuKernel]` wrapper, as in section 3. The test then calls the generated launcher (`LaunchMyCustomUnsignedKernelPtr` there), never the kernel method itself, which is [GSH0031](../03_bcl_api/diagnostics/GSH0031.md).
+In step 3, adapt the code to the C# that device code accepts: a CPU reference may use `System.Linq` or allocate, which device code rejects ([Limitations](../01_language/05_limitations.md)). Mark the algorithm `[GpuDeviceFunction]` and call it from a `[GpuKernel]` wrapper, as in section 3. The test then calls the generated launcher (`LaunchMyCustomUnsignedKernelPtr` there), never the kernel method itself, which is [CURI0031](../03_bcl_api/diagnostics/CURI0031.md).
 
 ---
 
 ## Summary
 
-By properly isolating the **Host-Side Sign Evaluation** from the **GPU-Side Unsigned Math**, and rigorously utilizing the `GpuWorkspace` memory pool, you can seamlessly extend GSharp's `Stdlib.Math` library with any advanced algorithm imaginable.
+By properly isolating the **Host-Side Sign Evaluation** from the **GPU-Side Unsigned Math**, and rigorously utilizing the `GpuWorkspace` memory pool, you can seamlessly extend Curius's `Stdlib.Math` library with any advanced algorithm imaginable.
 
 ## See also
 
 ### BCL API > Attributes
 
 - [Attributes](../03_bcl_api/attributes/00_index.md)
-- [GpuDeviceFunctionAttribute Class (G#)](../03_bcl_api/attributes/GpuDeviceFunctionAttribute.md)
+- [GpuDeviceFunctionAttribute Class (Curius)](../03_bcl_api/attributes/GpuDeviceFunctionAttribute.md)
 
 ### BCL API > Math Primitives
 

@@ -14,7 +14,7 @@ import { takesSeparateValue } from "./estimate-keys.ts";
  * The prefix of the pipe name of the servers that the repository's build starts, one per worktree. A server on any other
  * pipe (the one the SDK starts by default, shared by every build of the machine) cannot be blamed on one job.
  */
-export const WorktreePipePrefix = "gsharp-";
+export const WorktreePipePrefix = "curius-";
 
 const PipeArgument = /-pipename:([^\s"]+)/i;
 
@@ -35,11 +35,11 @@ export function compilerServerIdentity(commandLine: string): ExternalMemoryIdent
 
 /**
  * The file whose folder the server's pipe name follows: the Directory.Build.targets that defines
- * `_GSharpCompilerServerKey` from its own folder (MSBuildThisFileDirectory). A nested one that only imports the root's
+ * `_CuriusCompilerServerKey` from its own folder (MSBuildThisFileDirectory). A nested one that only imports the root's
  * gives the root's pipe.
  */
 const ServerRootFile = "Directory.Build.targets";
-const ServerKeyProperty = "_GSharpCompilerServerKey";
+const ServerKeyProperty = "_CuriusCompilerServerKey";
 
 /** The dotnet verbs that start a build, and so a compiler server. */
 const BuildVerbs = new Set(["build", "test", "run", "msbuild", "pack", "publish"]);

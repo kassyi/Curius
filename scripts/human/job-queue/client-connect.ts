@@ -306,7 +306,7 @@ export class SchedulerLauncher {
       "$ErrorActionPreference = 'Stop'; " +
       "$s = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }; " +
       "$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ " +
-      "CommandLine = $env:GSHARP_JOB_QUEUE_WMI_COMMAND; CurrentDirectory = $env:GSHARP_JOB_QUEUE_WMI_DIRECTORY; " +
+      "CommandLine = $env:CURIUS_JOB_QUEUE_WMI_COMMAND; CurrentDirectory = $env:CURIUS_JOB_QUEUE_WMI_DIRECTORY; " +
       "ProcessStartupInformation = $s }; " +
       "if ($null -eq $r -or $null -eq $r.ReturnValue) { exit 1 }; exit [int]$r.ReturnValue";
     const result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
@@ -314,8 +314,8 @@ export class SchedulerLauncher {
       timeout: 8000, // well inside the 15 s that connectOrStart waits, so that the fallback still has time
       env: {
         ...process.env,
-        GSHARP_JOB_QUEUE_WMI_COMMAND: commandLine,
-        GSHARP_JOB_QUEUE_WMI_DIRECTORY: stateDirectory,
+        CURIUS_JOB_QUEUE_WMI_COMMAND: commandLine,
+        CURIUS_JOB_QUEUE_WMI_DIRECTORY: stateDirectory,
       },
     });
     if (result.error || result.status !== 0) {

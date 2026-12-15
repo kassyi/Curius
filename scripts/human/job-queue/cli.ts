@@ -39,7 +39,7 @@ import { PluginHost } from "./plugin-host.ts";
 import { remoteReset } from "./remote/control.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
 import { CommandShell } from "./shell.ts";
-import { prefix, resolveStateDirectory, resolveWorktree } from "./system.ts";
+import { formerQueueVariableError, prefix, resolveStateDirectory, resolveWorktree } from "./system.ts";
 import { watch } from "./watch.ts";
 import { machineAvailableMb, serve, type ServeOptions } from "./server.ts";
 
@@ -215,7 +215,7 @@ function isMode(text: string): text is (typeof Modes)[number] {
 
 /**
  * The options of the scheduler that serve starts: with the machine's free memory for the grants (memory headroom),
- * unless --no-memory-headroom or GSHARP_JOB_QUEUE_MEMORY_HEADROOM=0 (a scheduler started through WMI does not
+ * unless --no-memory-headroom or CURIUS_JOB_QUEUE_MEMORY_HEADROOM=0 (a scheduler started through WMI does not
  * inherit the variable, so a client also puts the switch on the command line).
  */
 export function withMemoryHeadroom(
@@ -409,7 +409,7 @@ export function parseArgs(argv: string[]): Options {
       case "--port": // for the self-test
         options.port = parsePositive("--port", own[++i]);
         break;
-      case "--state-dir": // serve: a scheduler started through WMI does not inherit GSHARP_JOB_QUEUE_STATE_DIR
+      case "--state-dir": // serve: a scheduler started through WMI does not inherit CURIUS_JOB_QUEUE_STATE_DIR
         options.stateDir = own[++i] ?? "";
         break;
       case "--config":
@@ -483,6 +483,10 @@ export function parseArgs(argv: string[]): Options {
 
 export async function main(argv: string[]): Promise<void> {
   const options = parseArgs(argv);
+  const formerVariable = formerQueueVariableError();
+  if (formerVariable !== null) {
+    usageError(formerVariable);
+  }
   let plugins: PluginHost | undefined;
   if (options.mode !== "" && options.mode !== "serve" && options.mode !== "self-test") {
     const loaded = loadConfig({

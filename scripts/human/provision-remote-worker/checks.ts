@@ -45,10 +45,10 @@ function findWorkingPython(): string | null {
 }
 
 function extractPatchUfwPython(script: string): string {
-  const start = script.indexOf("<<'__GSHARP_PY__'\n");
-  const end = script.indexOf("\n__GSHARP_PY__", start);
+  const start = script.indexOf("<<'__CURIUS_PY__'\n");
+  const end = script.indexOf("\n__CURIUS_PY__", start);
   assert.ok(start >= 0 && end > start, "hardening script embeds patch_ufw_rules python block");
-  return script.slice(start + "<<'__GSHARP_PY__'\n".length, end);
+  return script.slice(start + "<<'__CURIUS_PY__'\n".length, end);
 }
 
 function sshOptionKeys(args: readonly string[]): string[] {
@@ -193,7 +193,7 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
     "/",
     "~/",
     "///",
-    "~user/henicos",
+    "~user/curius",
     "~/.",
     "~/..",
     "~/./a",
@@ -207,7 +207,7 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
     "-rf",
     "~/a/-rf",
     "~/a//b",
-    "~/henicos\n",
+    "~/curius\n",
     "/etc",
     "/etc/ssh",
     "/usr",
@@ -218,9 +218,9 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
     "/var/lib/dpkg/ws",
     "/var/lib/jobrunner",
     "/opt",
-    "/opt/henicos",
+    "/opt/curius",
     "/srv",
-    "/srv/henicos",
+    "/srv/curius",
     "/home/ubuntu/ws",
     "/home/jobrunner",
     "//",
@@ -232,7 +232,7 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
     "/opt/containerd/bin",
     "/srv/ftp/pub",
     "/home/jobrunner/.ssh",
-    "~/henicos\u0085",
+    "~/curius\u0085",
   ]) {
     assert.throws(
       () => validateProfile({ ...sampleRaw, workspace: badWorkspace }),
@@ -240,13 +240,13 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
     );
   }
   for (const goodWorkspace of [
-    "~/henicos",
-    "~/sub/henicos",
+    "~/curius",
+    "~/sub/curius",
     "~/my..repo",
-    "/srv/jobrunner/henicos",
-    "/opt/jobrunner/henicos",
-    "/home/jobrunner/henicos",
-    "/var/lib/jobrunner/henicos",
+    "/srv/jobrunner/curius",
+    "/opt/jobrunner/curius",
+    "/home/jobrunner/curius",
+    "/var/lib/jobrunner/curius",
   ]) {
     assert.strictEqual(validateProfile({ ...sampleRaw, workspace: goodWorkspace }).workspace, goodWorkspace);
   }
@@ -258,7 +258,7 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
   const ipv6DnsUserData = buildAutoinstallUserData(ipv6DnsProfile, fakeKey);
   assert.ok(ipv6DnsUserData.includes('addresses: ["192.0.2.1", "2001:4860:4860::8888"]'));
 
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "gsharp-provisioner-test-"));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "curius-provisioner-test-"));
   try {
     const keyFile = path.join(tmpRoot, "id_test.pub");
     fs.writeFileSync(keyFile, `${fakeKey}\n`, "utf8");
@@ -274,7 +274,7 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
     assert.throws(() =>
       resolvePublicKey({
         ...profile,
-        sshPublicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKey\n__GSHARP_PUBKEY__",
+        sshPublicKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKey\n__CURIUS_PUBKEY__",
       }),
     );
     assert.throws(() =>
@@ -335,18 +335,18 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
     const script = buildHardeningShellScript(profile, fakeKey, true);
     assert.ok(script.includes('chown root:root "/etc/ssh/authorized_keys/$RUNNER_USER"'));
     assert.ok(script.includes('chown -h "$RUNNER_USER:$RUNNER_USER" "$dir"'));
-    assert.ok(script.includes('chown -h "$RUNNER_USER:$RUNNER_USER" "/home/$RUNNER_USER/henicos"'));
-    assert.ok(script.includes('chown -hR "$RUNNER_USER:$RUNNER_USER" "/home/$RUNNER_USER/henicos"'));
+    assert.ok(script.includes('chown -h "$RUNNER_USER:$RUNNER_USER" "/home/$RUNNER_USER/curius"'));
+    assert.ok(script.includes('chown -hR "$RUNNER_USER:$RUNNER_USER" "/home/$RUNNER_USER/curius"'));
     assert.ok(script.includes('chown -hR "$RUNNER_USER:$RUNNER_USER" "/home/$RUNNER_USER/.nuget/packages"'));
     assert.ok(script.includes('[ -L "$target" ]'));
     assert.ok(script.includes("--uid-owner ${RUNNER_UID} -j REJECT --reject-with icmp-port-unreachable"));
     assert.ok(script.includes("ufw6-before-output -m owner --uid-owner ${RUNNER_UID} -j REJECT"));
-    assert.ok(script.includes("BEGIN GSHARP-JOBRUNNER-ISOLATION"));
-    assert.ok(script.includes("/home/$RUNNER_USER/henicos"));
+    assert.ok(script.includes("BEGIN CURIUS-JOBRUNNER-ISOLATION"));
+    assert.ok(script.includes("/home/$RUNNER_USER/curius"));
     assert.ok(
-      script.includes(`: > "/home/$RUNNER_USER/henicos/${RemoteWorkspaceMarkerFile}"`) &&
+      script.includes(`: > "/home/$RUNNER_USER/curius/${RemoteWorkspaceMarkerFile}"`) &&
         script.includes(
-          `chown -h "$RUNNER_USER:$RUNNER_USER" "/home/$RUNNER_USER/henicos/${RemoteWorkspaceMarkerFile}"`,
+          `chown -h "$RUNNER_USER:$RUNNER_USER" "/home/$RUNNER_USER/curius/${RemoteWorkspaceMarkerFile}"`,
         ),
       "creates and chowns workspace marker file",
     );
@@ -382,11 +382,11 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
     );
     assert.ok(script.includes("  ufw reload >/dev/null\n"), "non-chroot ufw reload does not swallow failure");
 
-    const nestedProfile = validateProfile({ ...sampleRaw, workspace: "~/sub/henicos" });
+    const nestedProfile = validateProfile({ ...sampleRaw, workspace: "~/sub/curius" });
     const nestedScript = buildHardeningShellScript(nestedProfile, fakeKey, true);
-    const mkdirParent = '  mkdir -p "$(dirname "/home/$RUNNER_USER/sub/henicos")"';
-    const chownParents = '  chown_runner_parents "$(dirname "/home/$RUNNER_USER/sub/henicos")"';
-    const copyCmd = '  cp -a "/home/$ADMIN_USER/sub/henicos" "/home/$RUNNER_USER/sub/henicos"';
+    const mkdirParent = '  mkdir -p "$(dirname "/home/$RUNNER_USER/sub/curius")"';
+    const chownParents = '  chown_runner_parents "$(dirname "/home/$RUNNER_USER/sub/curius")"';
+    const copyCmd = '  cp -a "/home/$ADMIN_USER/sub/curius" "/home/$RUNNER_USER/sub/curius"';
     assert.ok(nestedScript.includes(mkdirParent), "creates nested workspace parent before cp -a");
     assert.ok(nestedScript.includes(chownParents), "chowns intermediate parent dirs under /home/$RUNNER_USER");
     assert.ok(
@@ -395,13 +395,13 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
       "creates and chowns parent dirs before cp -a",
     );
     assert.ok(
-      nestedScript.includes('chown_runner_parents "$(dirname "/home/$RUNNER_USER/sub/henicos")"'),
+      nestedScript.includes('chown_runner_parents "$(dirname "/home/$RUNNER_USER/sub/curius")"'),
       "chowns parent dirs on non-migrated workspace creation path too",
     );
 
     const noMigrateNested = buildHardeningShellScript(nestedProfile, fakeKey, false);
     assert.ok(!noMigrateNested.includes("cp -a"));
-    assert.ok(noMigrateNested.includes('chown_runner_parents "$(dirname "/home/$RUNNER_USER/sub/henicos")"'));
+    assert.ok(noMigrateNested.includes('chown_runner_parents "$(dirname "/home/$RUNNER_USER/sub/curius")"'));
 
     const lanOnlyScript = buildHardeningShellScript(
       validateProfile({ ...sampleRaw, blockAllEgress: false }),
@@ -422,7 +422,7 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
       fs.writeFileSync(pyScriptPath, pyCode, "utf8");
       fs.writeFileSync(
         blockPath,
-        "# BEGIN GSHARP-JOBRUNNER-ISOLATION\n-A ufw-before-output -j ACCEPT\n# END GSHARP-JOBRUNNER-ISOLATION\n",
+        "# BEGIN CURIUS-JOBRUNNER-ISOLATION\n-A ufw-before-output -j ACCEPT\n# END CURIUS-JOBRUNNER-ISOLATION\n",
         "utf8",
       );
       const initialRules = [
@@ -447,7 +447,7 @@ export function runProvisionerSelfTest(exampleProfilePath: string): void {
       };
       const after1 = runPatch();
       const filterEnd = after1.indexOf("*nat");
-      const beginPos = after1.indexOf("# BEGIN GSHARP-JOBRUNNER-ISOLATION");
+      const beginPos = after1.indexOf("# BEGIN CURIUS-JOBRUNNER-ISOLATION");
       assert.ok(beginPos > 0 && beginPos < filterEnd, "inserts rules into *filter before *nat");
       const after2 = runPatch();
       const after3 = runPatch();

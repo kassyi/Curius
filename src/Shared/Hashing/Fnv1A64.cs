@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Hashing;
+namespace Kassyi.Curius.Hashing;
 
 /// <summary>
 /// The 64-bit FNV-1a hash core (offset basis <c>14695981039346656037</c>, prime <c>1099511628211</c>), fed one
@@ -6,7 +6,7 @@ namespace Kassyi.GSharp.Hashing;
 /// a line number mixed in) and how the result is written (full hex, shortened); only the mixing step lives here.
 /// </summary>
 /// <remarks>
-/// The results are persisted (snapshot file names, <c>*.gsym.json</c> source hashes, shared-memory site keys), so the
+/// The results are persisted (snapshot file names, <c>*.csym.json</c> source hashes, shared-memory site keys), so the
 /// arithmetic must never change. Linked into every project that needs it (netstandard2.0 compatible).
 /// Create it with <c>new Fnv1A64()</c>; <c>default</c> would start from zero instead of the offset basis.
 /// </remarks>

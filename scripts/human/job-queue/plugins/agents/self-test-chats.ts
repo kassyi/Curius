@@ -314,13 +314,13 @@ function checkLabelsAndLegend(): void {
   );
   assert.match(
     legend({ on: false, reason: "disabled" }),
-    /\? a "\?" decides what asks \(GSHARP_CHAT_STATUS_SUMMARY=0\); reports: idle/,
+    /\? a "\?" decides what asks \(CURIUS_CHAT_STATUS_SUMMARY=0\); reports: idle/,
   );
   assert.doesNotMatch(legend({ on: false, reason: "disabled" }), /install/);
   const missing = legend({ on: false, reason: "missing" });
   assert.match(
     missing,
-    /a "\?" decides what asks \(no Claude Code CLI\); reports: idle\n.* install Claude Code or set GSHARP_CHAT_STATUS/,
+    /a "\?" decides what asks \(no Claude Code CLI\); reports: idle\n.* install Claude Code or set CURIUS_CHAT_STATUS/,
   );
   assert.doesNotMatch(legend(null), /decides/, "no line when chat-status.js could not tell");
   assert.strictEqual(chatLegend(null).length, 6, "the chat legend without the line of the verdicts");

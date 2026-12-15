@@ -397,6 +397,20 @@ function validateCompilerMemory(raw: unknown, warn: (message: string) => void): 
   return compilerMemory;
 }
 
+/** Plugin ids that were renamed, each with the id that replaced it: a saved config must name the new one. */
+const RenamedPlugins: ReadonlyMap<string, string> = new Map([
+  ["./scripts/human/job-queue-henicos", "./scripts/human/job-queue-curius"], // curius-rename: keep
+]);
+
+/**
+ * A plugin id in the one spelling the RenamedPlugins keys use. The folder resolver also accepts backslashes, a
+ * trailing slash and `.` segments, so the former id written with a trailing slash names the same former folder.
+ */
+function renamedPluginKey(name: string): string {
+  const normalized = path.posix.normalize(name.replace(/\\/g, "/")).replace(/\/+$/, "");
+  return name.startsWith("./") || name.startsWith(".\\") ? `./${normalized}` : normalized;
+}
+
 /**
  * Validates a raw parsed config object.
  * Unknown keys emit warnings via `warn` and are ignored for forward compatibility.
@@ -423,6 +437,10 @@ export function validateConfig(raw: unknown, warn: (message: string) => void = (
     warnUnknownKeys(item, PluginKeys, `plugins[${index}]`, warn);
     if (!isNonEmptyString(item.name)) {
       throw new Error(`config plugins[${index}].name must be a non-empty string`);
+    }
+    const renamed = RenamedPlugins.get(renamedPluginKey(item.name));
+    if (renamed !== undefined) {
+      throw new Error(`config plugins[${index}].name ${item.name} was renamed to ${renamed}; update the config`);
     }
     if (item.options !== undefined && !isPlainObject(item.options)) {
       throw new Error(`config plugins[${index}].options must be an object`);

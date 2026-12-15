@@ -1,6 +1,6 @@
 ---
-title: "WhereWithStateEnumerator<TEnumerator, TSource, TState> Struct (G#)"
-site: "G# Documentation"
+title: "WhereWithStateEnumerator<TEnumerator, TSource, TState> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Filters a sequence with a predicate that receives a caller-supplied state, with zero heap allocations."
@@ -89,7 +89,7 @@ _Boolean_<br>
 
 `WhereWithStateEnumerator` evaluates elements lazily with $O(1)$ auxiliary space. Passing the outer value as state lets the predicate be a `static` lambda, so no closure is allocated.
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for `Where(state, predicate)`; a kernel lambda reads outer values directly.
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for `Where(state, predicate)`; a kernel lambda reads outer values directly.
 
 ## Examples
 

@@ -26,7 +26,7 @@ import { SharedServerChecks } from "./server-shared-checks.ts";
 import { checkCancelLeavesNothing } from "./self-test-cancel.ts";
 import { ClientChecks } from "./self-test-client.ts";
 import { ShareClientChecks } from "./client-share-checks.ts";
-import { ProcessTable } from "./system.ts";
+import { formerQueueVariableError, ProcessTable } from "./system.ts";
 import { gitBashPath, quoteArgument } from "./shell.ts";
 import { MachineProfile, MinimumSlots } from "./machine.ts";
 import {
@@ -69,6 +69,18 @@ function checkShellHelpers(): void {
   assert.strictEqual(quoteArgument("bash", "-p:Foo.Bar=1"), "-p:Foo.Bar=1");
   assert.strictEqual(quoteArgument("bash", "it's"), "'it'\\''s'");
   checkMachineDefaults();
+  checkFormerQueueVariables();
+}
+
+/** A state-directory or port override under the former project name is refused, not ignored. */
+function checkFormerQueueVariables(): void {
+  assert.strictEqual(formerQueueVariableError({}), null);
+  assert.strictEqual(formerQueueVariableError({ CURIUS_JOB_QUEUE_PORT: "47001" }), null);
+  const formerStateDir = "GSHARP_JOB_QUEUE_STATE_DIR"; // curius-rename: keep
+  const formerPort = "GSHARP_JOB_QUEUE_PORT"; // curius-rename: keep
+  assert.strictEqual(formerQueueVariableError({ [formerStateDir]: "" }), null, "an empty value counts as unset");
+  assert.match(formerQueueVariableError({ [formerStateDir]: "/tmp/q" }) ?? "", /reads CURIUS_JOB_QUEUE_STATE_DIR/);
+  assert.match(formerQueueVariableError({ [formerPort]: "47001" }) ?? "", /reads CURIUS_JOB_QUEUE_PORT/);
 }
 
 /** The hardware defaults that follow the machine and configured pool ratios. */
@@ -94,8 +106,8 @@ async function named(name: string, check: () => void | Promise<void>): Promise<v
 }
 
 /**
- * Strips `GSHARP_JOB_QUEUE_*` (except `GSHARP_JOB_QUEUE_LANGUAGE_FUZZ` and `GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS`, which
- * configure the self-test itself), `GSHARP_GPU_LOCK_HELD`, `MSBUILDCORELIMIT`, and `MSBUILDNODECOREALLOCATIONWEIGHT`
+ * Strips `CURIUS_JOB_QUEUE_*` (except `CURIUS_JOB_QUEUE_LANGUAGE_FUZZ` and `CURIUS_JOB_QUEUE_SELFTEST_WAIT_MS`, which
+ * configure the self-test itself), `CURIUS_GPU_LOCK_HELD`, `MSBUILDCORELIMIT`, and `MSBUILDNODECOREALLOCATIONWEIGHT`
  * from `env` so a self-test run inside a queued job does not inherit the outer job's nesting or MSBuild-limit state,
  * and returns a restore callback.
  */
@@ -104,8 +116,8 @@ export function stripQueueEnv(env: NodeJS.ProcessEnv = process.env): () => void 
   for (const key of Object.keys(env)) {
     const upper = key.toUpperCase();
     if (
-      (upper.startsWith("GSHARP_JOB_QUEUE_") &&
-        upper !== "GSHARP_JOB_QUEUE_LANGUAGE_FUZZ" &&
+      (upper.startsWith("CURIUS_JOB_QUEUE_") &&
+        upper !== "CURIUS_JOB_QUEUE_LANGUAGE_FUZZ" &&
         upper !== SelfTestWaitEnvVar) ||
       upper === GpuLockHeldVariable ||
       upper === "MSBUILDCORELIMIT" ||
@@ -129,32 +141,32 @@ export function stripQueueEnv(env: NodeJS.ProcessEnv = process.env): () => void 
 /** Verifies `stripQueueEnv` removes queue nesting and MSBuild-limit variables and restores them cleanly. */
 function checkStripQueueEnv(): void {
   const testEnv: NodeJS.ProcessEnv = {
-    GSHARP_JOB_QUEUE_JOB: "42",
-    GSHARP_JOB_QUEUE_PORT: "47117",
-    GSHARP_JOB_QUEUE_LANGUAGE_FUZZ: "12",
-    GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS: "90000",
-    GSHARP_GPU_LOCK_HELD: "tmp/gpu-test-lock",
+    CURIUS_JOB_QUEUE_JOB: "42",
+    CURIUS_JOB_QUEUE_PORT: "47117",
+    CURIUS_JOB_QUEUE_LANGUAGE_FUZZ: "12",
+    CURIUS_JOB_QUEUE_SELFTEST_WAIT_MS: "90000",
+    CURIUS_GPU_LOCK_HELD: "tmp/gpu-test-lock",
     MSBUILDCORELIMIT: "3",
     MSBUILDNODECOREALLOCATIONWEIGHT: "100",
     UNRELATED_VAR: "keep",
   };
   const restore = stripQueueEnv(testEnv);
-  assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_JOB, undefined, "GSHARP_JOB_QUEUE_JOB stripped");
-  assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_PORT, undefined, "GSHARP_JOB_QUEUE_PORT stripped");
-  assert.strictEqual(testEnv.GSHARP_GPU_LOCK_HELD, undefined, "GSHARP_GPU_LOCK_HELD stripped");
+  assert.strictEqual(testEnv.CURIUS_JOB_QUEUE_JOB, undefined, "CURIUS_JOB_QUEUE_JOB stripped");
+  assert.strictEqual(testEnv.CURIUS_JOB_QUEUE_PORT, undefined, "CURIUS_JOB_QUEUE_PORT stripped");
+  assert.strictEqual(testEnv.CURIUS_GPU_LOCK_HELD, undefined, "CURIUS_GPU_LOCK_HELD stripped");
   assert.strictEqual(testEnv.MSBUILDCORELIMIT, undefined, "MSBUILDCORELIMIT stripped");
   assert.strictEqual(testEnv.MSBUILDNODECOREALLOCATIONWEIGHT, undefined, "MSBUILDNODECOREALLOCATIONWEIGHT stripped");
-  assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_LANGUAGE_FUZZ, "12", "language fuzz setting preserved");
-  assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS, "90000", "self-test wait setting preserved");
+  assert.strictEqual(testEnv.CURIUS_JOB_QUEUE_LANGUAGE_FUZZ, "12", "language fuzz setting preserved");
+  assert.strictEqual(testEnv.CURIUS_JOB_QUEUE_SELFTEST_WAIT_MS, "90000", "self-test wait setting preserved");
   assert.strictEqual(testEnv.UNRELATED_VAR, "keep", "unrelated env preserved");
   restore();
-  assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_JOB, "42", "GSHARP_JOB_QUEUE_JOB restored");
-  assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_PORT, "47117", "GSHARP_JOB_QUEUE_PORT restored");
-  assert.strictEqual(testEnv.GSHARP_GPU_LOCK_HELD, "tmp/gpu-test-lock", "GSHARP_GPU_LOCK_HELD restored");
+  assert.strictEqual(testEnv.CURIUS_JOB_QUEUE_JOB, "42", "CURIUS_JOB_QUEUE_JOB restored");
+  assert.strictEqual(testEnv.CURIUS_JOB_QUEUE_PORT, "47117", "CURIUS_JOB_QUEUE_PORT restored");
+  assert.strictEqual(testEnv.CURIUS_GPU_LOCK_HELD, "tmp/gpu-test-lock", "CURIUS_GPU_LOCK_HELD restored");
   assert.strictEqual(testEnv.MSBUILDCORELIMIT, "3", "MSBUILDCORELIMIT restored");
   assert.strictEqual(testEnv.MSBUILDNODECOREALLOCATIONWEIGHT, "100", "MSBUILDNODECOREALLOCATIONWEIGHT restored");
-  assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_LANGUAGE_FUZZ, "12", "language fuzz still preserved");
-  assert.strictEqual(testEnv.GSHARP_JOB_QUEUE_SELFTEST_WAIT_MS, "90000", "self-test wait setting still preserved");
+  assert.strictEqual(testEnv.CURIUS_JOB_QUEUE_LANGUAGE_FUZZ, "12", "language fuzz still preserved");
+  assert.strictEqual(testEnv.CURIUS_JOB_QUEUE_SELFTEST_WAIT_MS, "90000", "self-test wait setting still preserved");
   assert.strictEqual(testEnv.UNRELATED_VAR, "keep", "unrelated env still preserved");
 }
 
@@ -173,9 +185,9 @@ export async function selfTest(options?: { languageFuzz?: number }): Promise<voi
 
 async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void> {
   const restoreQueueEnv = stripQueueEnv(process.env);
-  const prevFuzz = process.env.GSHARP_JOB_QUEUE_LANGUAGE_FUZZ;
+  const prevFuzz = process.env.CURIUS_JOB_QUEUE_LANGUAGE_FUZZ;
   if (options?.languageFuzz !== undefined && options.languageFuzz > 0) {
-    process.env.GSHARP_JOB_QUEUE_LANGUAGE_FUZZ = String(options.languageFuzz);
+    process.env.CURIUS_JOB_QUEUE_LANGUAGE_FUZZ = String(options.languageFuzz);
   }
   try {
     const cjsAssert = createRequire(import.meta.url)("node:assert") as Record<string, unknown>;
@@ -646,9 +658,9 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
     }
   } finally {
     if (prevFuzz === undefined) {
-      delete process.env.GSHARP_JOB_QUEUE_LANGUAGE_FUZZ;
+      delete process.env.CURIUS_JOB_QUEUE_LANGUAGE_FUZZ;
     } else {
-      process.env.GSHARP_JOB_QUEUE_LANGUAGE_FUZZ = prevFuzz;
+      process.env.CURIUS_JOB_QUEUE_LANGUAGE_FUZZ = prevFuzz;
     }
     restoreQueueEnv();
   }

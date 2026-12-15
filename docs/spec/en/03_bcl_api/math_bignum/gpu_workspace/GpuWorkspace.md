@@ -1,6 +1,6 @@
 ---
-title: "GpuWorkspace Class (G#)"
-site: "G# Documentation"
+title: "GpuWorkspace Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Represents a GPU execution workspace managing memory allocation pools, device workspaces, resource tracking, and backend providers for large integer computations."
@@ -10,15 +10,15 @@ description: "Represents a GPU execution workspace managing memory allocation po
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a GPU execution workspace managing memory allocation pools, device workspaces, composite resource tracking, and backend providers for large integer computations.
 
 ```csharp
 public enum GpuExecutionEngine
 {
-    GSharpAot
+    CuriusAot
 }
 
 public class GpuWorkspace : IGpuResourceScope, IDisposable
@@ -37,7 +37,7 @@ Initializes a new instance of the `GpuWorkspace` class with the specified limb c
 ```csharp
 public GpuWorkspace(
     int maxWords,
-    GpuExecutionEngine engine = GpuExecutionEngine.GSharpAot,
+    GpuExecutionEngine engine = GpuExecutionEngine.CuriusAot,
     bool useIsolatedContext = false);
 ```
 
@@ -47,7 +47,7 @@ public GpuWorkspace(
 The maximum word count for BigInteger operations.
 
 `engine` _GpuExecutionEngine_<br>
-The GPU execution backend engine to utilize (`GSharpAot`).
+The GPU execution backend engine to utilize (`CuriusAot`).
 
 `useIsolatedContext` _Boolean_<br>
 Whether to create and use an isolated CUDA context (`cuCtxCreate_v2`) instead of the shared global context. Do not make a potentially unsafe call (an allocation, such as a `GpuBigUInt` larger than every pooled buffer, a free, or an event query) while the workspace stream of an isolated context captures in global or thread-local mode: in a created context the driver currently ends the process with an access violation instead of returning `CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED` (NVIDIA bug 7081224). Relaxed mode is not affected.
@@ -114,7 +114,7 @@ public int PolyAlgorithmThreshold { get; set; }
 
 ## Provider
 
-Gets the active GPU arithmetic execution provider implementation (`GSharpKernelProvider.Instance`).
+Gets the active GPU arithmetic execution provider implementation (`CuriusKernelProvider.Instance`).
 
 ```csharp
 public IGpuExecutionProvider Provider { get; }
@@ -272,16 +272,16 @@ Prior to this architecture, GPU data structures required granular, per-field man
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // 1. Create a GpuWorkspace with a specific capacity
-using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.CuriusAot);
 
 using (workspace.ActivateContext())
 {

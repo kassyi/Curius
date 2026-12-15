@@ -1,6 +1,6 @@
 ---
-title: "IGpuBoolVectorExpression Interface (G#)"
-site: "G# Documentation"
+title: "IGpuBoolVectorExpression Interface (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Represents a deferred GPU vector expression yielding an array of boolean predicates."
@@ -10,8 +10,8 @@ description: "Represents a deferred GPU vector expression yielding an array of b
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a deferred GPU vector expression yielding an array of boolean predicates (`1` for `true` and `0` for `false` per element).
 
@@ -95,18 +95,18 @@ A borrowed view containing `1` for `true` and `0` for `false` at each element in
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 #nullable enable
 // Execution Context: Host (CPU)
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 using var array = new GpuBigIntArray(workspace, length: 4, wordsPerElement: 2);
 using var threshold = new GpuBigUInt(workspace, new uint[] { 10, 0 });

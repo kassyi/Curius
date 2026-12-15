@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntMath.Gcd Method (G#)"
-site: "G# Documentation"
+title: "GpuBigIntMath.Gcd Method (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Reference for calculating the Greatest Common Divisor (GCD) using Lehmer's algorithm on the GPU."
@@ -10,8 +10,8 @@ description: "Reference for calculating the Greatest Common Divisor (GCD) using 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Calculates the Greatest Common Divisor (GCD) of two arbitrary-precision integers using Lehmer's algorithm.
 
@@ -49,15 +49,15 @@ This method does not return a value. The output is stored directly in the `resul
 ### Calculating GCD of massive numbers
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 using var workspace = new GpuWorkspace(1024);
 
@@ -84,4 +84,4 @@ This method implements Lehmer's GCD algorithm. It relies heavily on 64-bit multi
 ### BCL API > Math Bignum
 
 - [Standard Math Library (Stdlib.Math)](../../00_index.md)
-- [GpuBigInt and GpuBigUInt Operators (G#)](../Operators.md)
+- [GpuBigInt and GpuBigUInt Operators (Curius)](../Operators.md)

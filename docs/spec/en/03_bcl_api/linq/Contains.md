@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.Contains Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.Contains Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-09T00:00:00.000Z"
 language: "en"
 description: "Determines whether a sequence contains a specified element."
@@ -68,7 +68,7 @@ Console.WriteLine($"Contains 20: {hasTwenty}, Contains 50: {hasFifty}");
 
 ## Remarks
 
-This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.
+This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the Curius Transpiler.
 
 ## See also
 

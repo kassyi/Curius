@@ -1,14 +1,14 @@
 ---
 title: "5. Barrier Uniformity Analysis"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-10-30T00:00:00.000Z"
 language: "en"
-description: "How the compiler decides which values, branches and memory may differ between threads, and which barriers only some threads reach (GSH0037, GSH0083, GSH0084)."
+description: "How the compiler decides which values, branches and memory may differ between threads, and which barriers only some threads reach (CURI0037, CURI0083, CURI0084)."
 ---
 
 # 5. Barrier Uniformity Analysis
 
-The analyzer reports a barrier that only some threads of a block (or of the grid) may reach: [GSH0037](../03_bcl_api/diagnostics/GSH0037.md), [GSH0083](../03_bcl_api/diagnostics/GSH0083.md) and [GSH0084](../03_bcl_api/diagnostics/GSH0084.md). This page describes how it decides that. The code is `UniformityAnalysis` and the types under `src/Compiler/Kassyi.GSharp.Compiler/Analysis/Uniformity/`.
+The analyzer reports a barrier that only some threads of a block (or of the grid) may reach: [CURI0037](../03_bcl_api/diagnostics/CURI0037.md), [CURI0083](../03_bcl_api/diagnostics/CURI0083.md) and [CURI0084](../03_bcl_api/diagnostics/CURI0084.md). This page describes how it decides that. The code is `UniformityAnalysis` and the types under `src/Compiler/Kassyi.Curius.Compiler/Analysis/Uniformity/`.
 
 *Note: You do not need to understand this to write kernels. The diagnostic pages say what is reported and what is not.*
 
@@ -114,9 +114,9 @@ The memory summary does not depend on which arguments vary, so the call takes it
 
 ### What is not followed
 
-The assumptions that remain are listed on [GSH0083](../03_bcl_api/diagnostics/GSH0083.md) under "Not reported".
+The assumptions that remain are listed on [CURI0083](../03_bcl_api/diagnostics/CURI0083.md) under "Not reported".
 
 ## See also
 
 - [2. Compiler and Runtime Architecture](00_index.md)
-- [GSH0083](../03_bcl_api/diagnostics/GSH0083.md)
+- [CURI0083](../03_bcl_api/diagnostics/CURI0083.md)

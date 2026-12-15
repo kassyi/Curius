@@ -1,6 +1,6 @@
 # Memory budget of the test host of each test assembly, in MB (1 MB = 1048576 bytes).
 #
-# The watchdog of Kassyi.GSharp.Tests.Infrastructure (MemoryBudget) fails the tests that run when the peak memory of
+# The watchdog of Kassyi.Curius.Tests.Infrastructure (MemoryBudget) fails the tests that run when the peak memory of
 # the test host passes the budget, and a final check per assembly fails when the peak of the whole run passed it.
 # The peak is the peak private memory (commit charge) on Windows and the largest sample of the private resident
 # memory (RssAnon + RssShmem) on Linux; mapped files are not counted.
@@ -22,13 +22,13 @@
 # 4649 MB on the Windows runner, Tests.Cuda 4629 MB on the Ubuntu runner). One value still comes from the Linux VmHWM measured before Linux counted private memory only:
 # FuzzDiff.Tests (1420 MB on the Ubuntu CI runner, which local runs do not reach). Measure it again before lowering it.
 
-Henicos.Benchmarks.Tests: 576
-Kassyi.GSharp.Compiler.Generators.Tests: 64
-Kassyi.GSharp.Stdlib.GpuMath.Tests: 1536
-Kassyi.GSharp.Tests.Cpu: 2880, stress 3392, large 5632
-Kassyi.GSharp.Tests.Cuda: 2496, large 5568
-Kassyi.GSharp.Tests.Infrastructure.Tests: 320
-Kassyi.GSharp.Tests.Integration: 128
-Kassyi.GSharp.Tools.CollectEnv.Tests: 64
-Kassyi.GSharp.Tools.FuzzDiff.Tests: 1728
+Kassyi.Curius.Benchmarks.Tests: 576
+Kassyi.Curius.Compiler.Generators.Tests: 64
+Kassyi.Curius.Stdlib.GpuMath.Tests: 1536
+Kassyi.Curius.Tests.Cpu: 2880, stress 3392, large 5632
+Kassyi.Curius.Tests.Cuda: 2496, large 5568
+Kassyi.Curius.Tests.Infrastructure.Tests: 320
+Kassyi.Curius.Tests.Integration: 128
+Kassyi.Curius.Tools.CollectEnv.Tests: 64
+Kassyi.Curius.Tools.FuzzDiff.Tests: 1728
 Kassyi.ZeroAlloc.Linq.Tests: 128

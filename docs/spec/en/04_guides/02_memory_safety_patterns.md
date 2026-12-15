@@ -1,6 +1,6 @@
 ---
 title: "11. Strict Memory Management and Ownership Patterns (Zero-Leak Analyzer)"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "This specification defines the complete matrix of C# memory management patterns (ownership, lifecycle, disposal, and unsafe escape hatches) enforce..."
@@ -12,30 +12,30 @@ description: "This specification defines the complete matrix of C# memory manage
 
 ## 11.1 Overview & Core Principles
 
-This specification defines the complete matrix of C# memory management patterns (ownership, lifecycle, disposal, and unsafe escape hatches) enforced by G#.
+This specification defines the complete matrix of C# memory management patterns (ownership, lifecycle, disposal, and unsafe escape hatches) enforced by Curius.
 
-By encoding these rules into Roslyn Diagnostic Analyzers (`DisposableOwnershipAnalyzer` and `LocalDisposableOwnershipAnalyzer`), G# reports VRAM leaks at compile time, without requiring a garbage collector on the GPU. The cases the analyzers do not track yet are marked **Not Tracked** below (Layer 5).
+By encoding these rules into Roslyn Diagnostic Analyzers (`DisposableOwnershipAnalyzer` and `LocalDisposableOwnershipAnalyzer`), Curius reports VRAM leaks at compile time, without requiring a garbage collector on the GPU. The cases the analyzers do not track yet are marked **Not Tracked** below (Layer 5).
 
 ### 11.1.1 Strict Ownership Model
 
 Standard C# struggles to enforce strict ownership rules for injected `IDisposable` dependencies (e.g., via constructor injection). If a class receives a `GpuWorkspace`, should it dispose it? Or will the caller dispose it? This ambiguity leads to either memory leaks (missed `.Dispose()`) or double-dispose bugs (both caller and receiver calling `.Dispose()`).
 
-To solve this, G# implements a **Strict Ownership Model** applied strictly to `IDisposable` resources. A resource is either borrowed or moved.
+To solve this, Curius implements a **Strict Ownership Model** applied strictly to `IDisposable` resources. A resource is either borrowed or moved.
 
-**Borrowing** is the default. When an `IDisposable` resource is passed into a method or constructor, it is borrowed, and the receiving class _must not_ call `.Dispose()`. If it does, the analyzer reports `GSH0027` (Double-dispose hazard). Holding a borrowed resource does not require the receiving class to implement `IDisposable` (`GSH0020` is suppressed).
+**Borrowing** is the default. When an `IDisposable` resource is passed into a method or constructor, it is borrowed, and the receiving class _must not_ call `.Dispose()`. If it does, the analyzer reports `CURI0027` (Double-dispose hazard). Holding a borrowed resource does not require the receiving class to implement `IDisposable` (`CURI0020` is suppressed).
 
 ```csharp
 // Example: Borrowing
 // GpuBigIntLeafExpression does NOT need to implement IDisposable because `value` is borrowed.
 public class GpuBigIntLeafExpression(GpuBigInt value) : IGpuBigIntExpression
 {
-    // ❌ ERROR (GSH0027): Calling value.Dispose() here would cause a double-dispose hazard.
+    // ❌ ERROR (CURI0027): Calling value.Dispose() here would cause a double-dispose hazard.
 }
 ```
 
 **Moving** (ownership transfer) needs `[TakesOwnership]` on the parameter. Use it when ownership must be transferred, for example in factories and context wrappers. This explicit contract says that the caller gives up control and the receiving class is now the sole owner.
 
-The analyzer then enforces two rules on the receiving class. It _must_ implement `IDisposable` (`GSH0020`), and it _must_ explicitly call `.Dispose()` on that resource in its own `Dispose()` method (`GSH0022`, `UndisposedGpuScope`). Note that `GSH0021` is obsolete and disabled by default.
+The analyzer then enforces two rules on the receiving class. It _must_ implement `IDisposable` (`CURI0020`), and it _must_ explicitly call `.Dispose()` on that resource in its own `Dispose()` method (`CURI0022`, `UndisposedGpuScope`). Note that `CURI0021` is obsolete and disabled by default.
 
 ```csharp
 // Execution Context: Host (CPU)
@@ -43,7 +43,7 @@ The analyzer then enforces two rules on the receiving class. It _must_ implement
 // GpuBigInt MUST implement IDisposable because it takes ownership of `value`.
 public readonly struct GpuBigInt([TakesOwnership] GpuBigUInt value, bool isNegative) : IDisposable
 {
-    // ❌ ERROR (GSH0022) if Dispose is missing or doesn't dispose `value`.
+    // ❌ ERROR (CURI0022) if Dispose is missing or doesn't dispose `value`.
     // Note: Dispose() is only invoked on the Host side.
     public void Dispose()
     {
@@ -70,8 +70,8 @@ Lifecycle of resources allocated and scoped within a single method execution.
 
 | Pattern | Code Example | Analyzer Evaluation & Diagnostics |
 | :--- | :--- | :--- |
-| **Discarded Allocation** | `new GpuWorkspace(1024);` | ❌ **Error (`GSH0067`)**: Immediate leak. Instantiated without binding or scope management. |
-| **Undisposed Local** | `var ctx = new GpuWorkspace(1024);` | ❌ **Error (`GSH0068`)**: Local variable leaves scope without invoking `Dispose()`. |
+| **Discarded Allocation** | `new GpuWorkspace(1024);` | ❌ **Error (`CURI0067`)**: Immediate leak. Instantiated without binding or scope management. |
+| **Undisposed Local** | `var ctx = new GpuWorkspace(1024);` | ❌ **Error (`CURI0068`)**: Local variable leaves scope without invoking `Dispose()`. |
 | **Scoped Disposal (Standard)** | `using var ctx = new GpuWorkspace(1024);` | ✅ **OK**: Guaranteed automatic disposal upon scope exit. |
 | **Explicit Manual Disposal** | `var ctx = ...; ctx.Dispose();` | ✅ **OK**: Satisfies disposal criteria (Warning may suggest `using` preference). |
 
@@ -101,7 +101,7 @@ void ManualScope() {
 ```
 
 > [!NOTE]
-> **Limits of the Layer 1 check.** The check is not flow-sensitive: one `Dispose()` (or `using`) anywhere in the method satisfies it, so a disposal that only some paths reach is not reported. It tracks only resources created in place with `new` (a discarded `new` expression, or a local initialized with one), not a local assigned later, nor a discarded call result. A local that is returned, assigned, captured by a lambda, passed to a constructor (`new T(..., ctx, ...)`, following Roslyn CA2000 `dispose_ownership_transfer_at_constructor`), or passed to a `[TakesOwnership]` / `ref` / `out` parameter counts as moved (Layer 2). See [GSH0067](../03_bcl_api/diagnostics/GSH0067.md) and [GSH0068](../03_bcl_api/diagnostics/GSH0068.md).
+> **Limits of the Layer 1 check.** The check is not flow-sensitive: one `Dispose()` (or `using`) anywhere in the method satisfies it, so a disposal that only some paths reach is not reported. It tracks only resources created in place with `new` (a discarded `new` expression, or a local initialized with one), not a local assigned later, nor a discarded call result. A local that is returned, assigned, captured by a lambda, passed to a constructor (`new T(..., ctx, ...)`, following Roslyn CA2000 `dispose_ownership_transfer_at_constructor`), or passed to a `[TakesOwnership]` / `ref` / `out` parameter counts as moved (Layer 2). See [CURI0067](../03_bcl_api/diagnostics/CURI0067.md) and [CURI0068](../03_bcl_api/diagnostics/CURI0068.md).
 
 ---
 
@@ -151,23 +151,23 @@ Patterns where resources are retained as class fields and their lifecycle is tie
 
 | Pattern | Code Example & Preconditions | Analyzer Evaluation & Diagnostics |
 | :--- | :--- | :--- |
-| **Missing `IDisposable` on Class** | `class A { GpuWorkspace _c = new(); }` | ❌ **Error (GSH0020)**: Class `A` holds a disposable GPU resource but does not implement `IDisposable`. |
-| **Undisposed Field in `Dispose()`** | `class A : IDisposable { GpuWorkspace _c = new(); public void Dispose() { } }` | ❌ **Error (GSH0022)**: The `Dispose()` method must explicitly invoke `.Dispose()` on the owned `IGpuResourceScope` (note: `GSH0021` is obsolete/disabled). |
+| **Missing `IDisposable` on Class** | `class A { GpuWorkspace _c = new(); }` | ❌ **Error (CURI0020)**: Class `A` holds a disposable GPU resource but does not implement `IDisposable`. |
+| **Undisposed Field in `Dispose()`** | `class A : IDisposable { GpuWorkspace _c = new(); public void Dispose() { } }` | ❌ **Error (CURI0022)**: The `Dispose()` method must explicitly invoke `.Dispose()` on the owned `IGpuResourceScope` (note: `CURI0021` is obsolete/disabled). |
 | **Clean Chained Disposal** | `class A : IDisposable { ... public void Dispose() { _c.Dispose(); } }` | ✅ **OK**: Layer 3 validation passed. Resource lifecycle is safely chained. |
-| **Unsafe Field Overwrite** | `_c = new GpuWorkspace(1024);` (Reassignment) | ❌ **Antipattern**: Reassigning an owned field without prior disposal leaks the previous instance (note: `GSH0022` is `UndisposedGpuScope` in `Dispose()`, not field reassignment). |
+| **Unsafe Field Overwrite** | `_c = new GpuWorkspace(1024);` (Reassignment) | ❌ **Antipattern**: Reassigning an owned field without prior disposal leaks the previous instance (note: `CURI0022` is `UndisposedGpuScope` in `Dispose()`, not field reassignment). |
 
 **Code Examples:**
 
 ```csharp
 // Execution Context: Host (CPU)
 
-// ❌ Error (GSH0020): Class `A` holds a disposable GPU resource but does not implement `IDisposable`.
+// ❌ Error (CURI0020): Class `A` holds a disposable GPU resource but does not implement `IDisposable`.
 class A {
     GpuWorkspace _c = new GpuWorkspace(1024);
 }
 
-// ❌ Error (GSH0022): The Dispose() method must explicitly invoke .Dispose() on the owned
-// IGpuResourceScope '_c' (GSH0021 is obsolete).
+// ❌ Error (CURI0022): The Dispose() method must explicitly invoke .Dispose() on the owned
+// IGpuResourceScope '_c' (CURI0021 is obsolete).
 class B : IDisposable {
     GpuWorkspace _c = new GpuWorkspace(1024);
     public void Dispose() { }
@@ -305,14 +305,14 @@ Honoring C#'s foundational philosophy: **"Safe by default, explicitly bounded in
 | Pattern | Code Example | Analyzer Evaluation & Transpilation Behavior |
 | :--- | :--- | :--- |
 | **Unbounded Pointer Operation** | `int* ptr = ...;` (Without `unsafe` block) | ❌ **C# Compile Error**: Prohibited by standard C# language semantics. |
-| **Stack Allocation (`stackalloc`)** | `unsafe { int* p = stackalloc int[10]; }` | ✅ **OK (No Warning)**: The storage is a C++ local array declared before the statement (`int __gsharp_stackalloc_1[10];`), and `p` points to it after it is zero-filled, as C# does. Reclaimed on scope exit; keeping `p` beyond the scope is GSH0091. |
+| **Stack Allocation (`stackalloc`)** | `unsafe { int* p = stackalloc int[10]; }` | ✅ **OK (No Warning)**: The storage is a C++ local array declared before the statement (`int __curius_stackalloc_1[10];`), and `p` points to it after it is zero-filled, as C# does. Reclaimed on scope exit; keeping `p` beyond the scope is CURI0091. |
 | **Memory Pinning (`fixed`)** | `unsafe { fixed (byte* p = arr) { ... } }` | ✅ **OK (No Warning)**: GC pinning and unpinning are scoped to the block. Fully safe. |
-| **Dynamic Device-side Allocation** | `unsafe { void* p = Gpu.Unsafe.Malloc(sz); }` | **Warning (GSH0029)**: Emits a compiler warning: _"Manual unmanaged memory allocation detected. Ensure corresponding Free is called."_ Preserves developer freedom for advanced kernel development. |
+| **Dynamic Device-side Allocation** | `unsafe { void* p = Gpu.Unsafe.Malloc(sz); }` | **Warning (CURI0029)**: Emits a compiler warning: _"Manual unmanaged memory allocation detected. Ensure corresponding Free is called."_ Preserves developer freedom for advanced kernel development. |
 
 **Code Examples:**
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 // ❌ C# Compile Error: Prohibited by standard C# language semantics.
 int* ptr = ...;
@@ -330,7 +330,7 @@ unsafe {
     }
 }
 
-// Warning (GSH0029): Emits a compiler warning: "Manual unmanaged memory allocation detected."
+// Warning (CURI0029): Emits a compiler warning: "Manual unmanaged memory allocation detected."
 // Preserves developer freedom for advanced kernel development but requires manual Gpu.Unsafe.Free().
 // Malloc(int size) returns a void*; Free(void* ptr) releases it.
 unsafe {
@@ -344,7 +344,7 @@ unsafe {
 
 ## 11.9 Conclusion: Absolute Safety Harmonized with Developer Freedom
 
-G# implements these 7 layers as static Roslyn Diagnostic Analyzers. In standard code, they catch human-error VRAM leaks at compile time, except the cases marked Not Tracked. In advanced systems code, explicit `unsafe` scopes preserve the full expressiveness and power of low-level GPU programming.
+Curius implements these 7 layers as static Roslyn Diagnostic Analyzers. In standard code, they catch human-error VRAM leaks at compile time, except the cases marked Not Tracked. In advanced systems code, explicit `unsafe` scopes preserve the full expressiveness and power of low-level GPU programming.
 
 This achieves a memory management architecture that brings C#'s expressive ergonomics and safety directly to bare-metal CUDA execution.
 
@@ -355,16 +355,16 @@ This achieves a memory management architecture that brings C#'s expressive ergon
 
 ### Getting Started
 
-- [0. Getting Started with G# (GSharp)](../00_getting_started/00_index.md)
+- [0. Getting Started with Curius](../00_getting_started/00_index.md)
 - [2. The Mental Model & Safety Net](../00_getting_started/02_mental_model.md)
 
 ### BCL API > Attributes
 
 - [Attributes](../03_bcl_api/attributes/00_index.md)
-- [Kassyi.GSharp.Core: TakesOwnershipAttribute class](../03_bcl_api/attributes/TakesOwnershipAttribute.md)
+- [Kassyi.Curius.Core: TakesOwnershipAttribute class](../03_bcl_api/attributes/TakesOwnershipAttribute.md)
 
 ### BCL API > Memory
 
 - [Memory Management](../03_bcl_api/memory/00_index.md)
-- [SharedMemory<T> Struct (G#)](../03_bcl_api/memory/SharedMemory.md)
+- [SharedMemory<T> Struct (Curius)](../03_bcl_api/memory/SharedMemory.md)
 

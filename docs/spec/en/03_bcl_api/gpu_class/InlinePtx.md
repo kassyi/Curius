@@ -1,6 +1,6 @@
 ---
-title: "Gpu.InlinePtx Method (G#)"
-site: "G# Documentation"
+title: "Gpu.InlinePtx Method (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Injects raw PTX assembly directly into the generated kernel."
@@ -10,8 +10,8 @@ description: "Injects raw PTX assembly directly into the generated kernel."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Injects raw PTX assembly directly into the generated kernel.
 
@@ -44,13 +44,13 @@ Thrown when evaluated on the host CPU.
 ### Custom PTX Instructions
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 try {
     // Injects raw PTX assembly directly into the transpiled C++ output
@@ -66,9 +66,9 @@ try {
 Reference parameters and locals through interpolation holes. The transpiler emits each hole as the expression's generated C++ name.
 
 ```csharp
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void StoreKernel(uint[] data)
 {
@@ -79,21 +79,21 @@ public static void StoreKernel(uint[] data)
 
 ## Remarks
 
-This method allows utilizing low-level hardware features not explicitly covered by the G# BCL. Use with extreme caution.
+This method allows utilizing low-level hardware features not explicitly covered by the Curius BCL. Use with extreme caution.
 
-The transpiler renames every parameter, local and struct member in the generated C++ (for example `data` becomes `__gsharp_id_0_data`), so C# names written inside a string literal do not refer to anything. Use interpolation holes for C# values, as shown above. Names that the injected text declares itself (such as `extern __shared__ uint32_t s_mem[];`) are unaffected.
+The transpiler renames every parameter, local and struct member in the generated C++ (for example `data` becomes `__curius_id_0_data`), so C# names written inside a string literal do not refer to anything. Use interpolation holes for C# values, as shown above. Names that the injected text declares itself (such as `extern __shared__ uint32_t s_mem[];`) are unaffected.
 
 ## See also
 
 ### Architecture
 
 - [2. Compiler and Runtime Architecture](../../02_architecture/00_index.md)
-- [1. Generator Architecture (`Kassyi.GSharp.Compiler.Generators`)](../../02_architecture/01_aot_transpiler.md)
+- [1. Generator Architecture (`Kassyi.Curius.Compiler.Generators`)](../../02_architecture/01_aot_transpiler.md)
 
 ### BCL API > Attributes
 
 - [Attributes](../attributes/00_index.md)
-- [Kassyi.GSharp.Core: Advanced Mapping Attributes](../attributes/AdvancedMappingAttributes.md)
+- [Kassyi.Curius.Core: Advanced Mapping Attributes](../attributes/AdvancedMappingAttributes.md)
 
 ### Guides
 

@@ -1,9 +1,9 @@
 ---
 title: "Warp Primitives and Thread Masking Guide"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-23T00:00:00.000Z"
 language: "en"
-description: "A comprehensive guide to GPU warp-level communication, active thread masks, deadlock prevention, and register-level shuffle operations in G#."
+description: "A comprehensive guide to GPU warp-level communication, active thread masks, deadlock prevention, and register-level shuffle operations in Curius."
 ---
 
 # Warp Primitives and Thread Masking Guide
@@ -45,7 +45,7 @@ On pre-Volta GPUs (Kepler, Pascal), all 32 threads shared a single program count
 Because threads can now arrive at a shuffle instruction independently, the hardware requires an explicit "participant roster" to know who to wait for:
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void DemonstrateItsBehavior(int myVal)
 {
@@ -70,7 +70,7 @@ The `mask` parameter is exactly this roster. The hardware suspends the arriving 
 Conceptually, the `mask` parameter acts as an **attendance roster** (a bit flag) for the 32 threads in the warp. Because a warp consists of exactly 32 threads, a single 32-bit unsigned integer (`uint`) perfectly represents the participation state of every thread, packed bit-by-bit.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 // Using C# binary literals to visualize the 'Attendance Roster'
 // 1 = Thread Participates, 0 = Thread Skipped
 
@@ -122,7 +122,7 @@ flowchart TD
 When all 32 threads in the warp execute the shuffle together unconditionally (e.g., standard reductions, scans, matrix tiles, **outside of any `if` blocks**):
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void UniformExecution(int val)
 {
@@ -137,7 +137,7 @@ public static void UniformExecution(int val)
 When the shuffle occurs inside a conditional block where some threads in the warp do not enter:
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void DivergentExecution(int val)
 {
@@ -155,7 +155,7 @@ public static void DivergentExecution(int val)
 
 | Target | Returned Mask & Synchronization Behavior |
 | :--- | :--- |
-| **GPU (CUDA)** | Guaranteed to contain the calling lane and no exited lane. Under Independent Thread Scheduling (Volta+), lanes on the same path may diverge, so the GPU may return a subset of lanes on the current path. In practice, it returns lanes that followed the same thread-dependent branches since the last reconvergence point (immediate post-dominator) and have not exited. Inside loops with thread-dependent control flow, G# compares per-lane iteration counters (`__match_any_sync`, one warp instruction per call) so only lanes in the same iteration are included; this check is omitted outside loops or in uniform loops. A loop written inside a local function or lambda is not separated by iteration, so a call in such a loop can see lanes of different iterations ([Semantics §6.5](../01_language/06_semantics.md#65-the-cpu-paths)). |
+| **GPU (CUDA)** | Guaranteed to contain the calling lane and no exited lane. Under Independent Thread Scheduling (Volta+), lanes on the same path may diverge, so the GPU may return a subset of lanes on the current path. In practice, it returns lanes that followed the same thread-dependent branches since the last reconvergence point (immediate post-dominator) and have not exited. Inside loops with thread-dependent control flow, Curius compares per-lane iteration counters (`__match_any_sync`, one warp instruction per call) so only lanes in the same iteration are included; this check is omitted outside loops or in uniform loops. A loop written inside a local function or lambda is not separated by iteration, so a call in such a loop can see lanes of different iterations ([Semantics §6.5](../01_language/06_semantics.md#65-the-cpu-paths)). |
 | **CPU Dialects (Native C++ / Managed)** | Returns the classic reconverged mask: all lanes of the warp that reach the call in the same launcher round. Any kernel or device function that reaches `Warp.ActiveMask()` synchronizes its lanes at the end of thread-dependent branches and loops so they reconverge for the next call, matching GPU behavior. |
 
 In practice, on the GPU, `Warp.ActiveMask()` returns these masks:
@@ -170,7 +170,7 @@ Within those bounds, the exact subset is unspecified, similar to approximate mat
 For a mask that is the same on every target, compute it before entering the branch with `Warp.BallotSync`:
 
 ```csharp
-// Execution Context: G# Kernel (GPU or CPU)
+// Execution Context: Curius Kernel (GPU or CPU)
 [GpuKernel]
 public static void DivergentExecutionOnEveryTarget(int val)
 {
@@ -188,7 +188,7 @@ public static void DivergentExecutionOnEveryTarget(int val)
 When the total data size $N$ is not a multiple of 32, the final warp only processes $K$ active items:
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void PartialWarpProcessing(int totalElements, int warpOffset, int val)
 {
@@ -226,7 +226,7 @@ The CPU dialects match the roster strictly. A lane proceeds from a shuffle, vote
 ### Dangerous Antipattern:
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void DeadlockExample(int val)
 {
@@ -245,7 +245,7 @@ public static void DeadlockExample(int val)
 ### Safe Solution:
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void SafeActiveMaskExample(int val)
 {
@@ -280,7 +280,7 @@ public static void SafeActiveMaskExample(int val)
 Cascading tree reduction where each step halves the active distance. The total sum is accumulated in Lane 0:
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static unsafe void WarpSumReduction(int* data, int* results)
 {
@@ -305,7 +305,7 @@ public static unsafe void WarpSumReduction(int* data, int* results)
 Unlike `ShuffleDownSync`, `ShuffleXorSync` leaves the final reduced sum in **all 32 threads** without needing a broadcast step:
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static unsafe void WarpButterflyAllReduce(int* data)
 {
@@ -334,7 +334,7 @@ public static unsafe void WarpButterflyAllReduce(int* data)
 ### BCL API > Gpu Class
 
 - [Gpu Class](../03_bcl_api/gpu_class/00_index.md)
-- [Warp.ShuffleXorSync Method (G#)](../03_bcl_api/gpu_class/WarpShuffleXor.md)
-- [Warp.ShuffleUpSync Method (G#)](../03_bcl_api/gpu_class/WarpShuffleUp.md)
-- [Warp.ShuffleDownSync Method (G#)](../03_bcl_api/gpu_class/WarpShuffleDown.md)
-- [Gpu.SyncThreads Method (G#)](../03_bcl_api/gpu_class/SyncThreads.md)
+- [Warp.ShuffleXorSync Method (Curius)](../03_bcl_api/gpu_class/WarpShuffleXor.md)
+- [Warp.ShuffleUpSync Method (Curius)](../03_bcl_api/gpu_class/WarpShuffleUp.md)
+- [Warp.ShuffleDownSync Method (Curius)](../03_bcl_api/gpu_class/WarpShuffleDown.md)
+- [Gpu.SyncThreads Method (Curius)](../03_bcl_api/gpu_class/SyncThreads.md)

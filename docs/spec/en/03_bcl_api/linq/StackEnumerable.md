@@ -1,6 +1,6 @@
 ---
-title: "StackEnumerable<TEnumerator, T> Struct (G#)"
-site: "G# Documentation"
+title: "StackEnumerable<TEnumerator, T> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Represents a stack-allocated, zero-allocation sequence wrapping a struct-based enumerator."
@@ -65,7 +65,7 @@ public readonly TEnumerator Enumerator;
 
 | Name | Description |
 | --- | --- |
-| [OfType&lt;TResult&gt;()](OfType.md) | Filters the sequence down to the elements of type `TResult` (`OfTypeEnumerator`). Host-only: a kernel reports `GSH0003`. |
+| [OfType&lt;TResult&gt;()](OfType.md) | Filters the sequence down to the elements of type `TResult` (`OfTypeEnumerator`). Host-only: a kernel reports `CURI0003`. |
 
 ## Remarks
 

@@ -7,10 +7,10 @@
 
   <!-- Package icon and third-party notices for every packable project. In .targets so that IsPackable set by the project is already known. -->
   <PropertyGroup Condition="'$(IsPackable)' != 'false'">
-    <PackageIcon>gsharp-icon-128.png</PackageIcon>
+    <PackageIcon>curius-icon-128.png</PackageIcon>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
-    <None Include="$(MSBuildThisFileDirectory)assets/branding/icons/gsharp-icon-128.png" Pack="true" PackagePath="" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)assets/branding/icons/curius-icon-128.png" Pack="true" PackagePath="" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="" Visible="false" />
   </ItemGroup>
 
@@ -24,24 +24,24 @@
     evaluated, before any target runs.
     Measured with three test projects compiled at once on one server: the server's mean memory 15% lower and its 95th
     percentile 11% lower; build times stayed within the run-to-run spread.
-    Set GSharpCompilerCopy to false to use the SDK's compiler folder.
+    Set CuriusCompilerCopy to false to use the SDK's compiler folder.
   -->
-  <PropertyGroup Condition="'$(GSharpCompilerCopy)' != 'false' and '$(MSBuildRuntimeType)' == 'Core'">
-    <GSharpCompilerServerConserveMemory Condition="'$(GSharpCompilerServerConserveMemory)' == ''">7</GSharpCompilerServerConserveMemory>
-    <_GSharpCompilerCopyRoot Condition="'$(LOCALAPPDATA)' != ''">$([MSBuild]::NormalizeDirectory($(LOCALAPPDATA), 'GSharp', 'compiler'))</_GSharpCompilerCopyRoot>
-    <_GSharpCompilerCopyRoot Condition="'$(_GSharpCompilerCopyRoot)' == '' and '$(HOME)' != ''">$([MSBuild]::NormalizeDirectory($(HOME), '.cache', 'gsharp', 'compiler'))</_GSharpCompilerCopyRoot>
+  <PropertyGroup Condition="'$(CuriusCompilerCopy)' != 'false' and '$(MSBuildRuntimeType)' == 'Core'">
+    <CuriusCompilerServerConserveMemory Condition="'$(CuriusCompilerServerConserveMemory)' == ''">7</CuriusCompilerServerConserveMemory>
+    <_CuriusCompilerCopyRoot Condition="'$(LOCALAPPDATA)' != ''">$([MSBuild]::NormalizeDirectory($(LOCALAPPDATA), 'Curius', 'compiler'))</_CuriusCompilerCopyRoot>
+    <_CuriusCompilerCopyRoot Condition="'$(_CuriusCompilerCopyRoot)' == '' and '$(HOME)' != ''">$([MSBuild]::NormalizeDirectory($(HOME), '.cache', 'curius', 'compiler'))</_CuriusCompilerCopyRoot>
     <!-- One SDK installation and version: installations in other folders share the user's copy folder but never one
          another's pointers or copies -->
-    <_GSharpInstalledSdkRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildExtensionsPath)', '..'))</_GSharpInstalledSdkRoot>
-    <_GSharpSdkRootKey>$([MSBuild]::StableStringHash('$(_GSharpInstalledSdkRoot)').ToString('x8'))</_GSharpSdkRootKey>
+    <_CuriusInstalledSdkRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildExtensionsPath)', '..'))</_CuriusInstalledSdkRoot>
+    <_CuriusSdkRootKey>$([MSBuild]::StableStringHash('$(_CuriusInstalledSdkRoot)').ToString('x8'))</_CuriusSdkRootKey>
     <!-- Names the copy of one SDK installation and version with one setting; it holds the folder of the finished copy -->
-    <_GSharpCompilerCopyPointer Condition="'$(_GSharpCompilerCopyRoot)' != ''">$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-$(_GSharpSdkRootKey)-gc$(GSharpCompilerServerConserveMemory).current</_GSharpCompilerCopyPointer>
+    <_CuriusCompilerCopyPointer Condition="'$(_CuriusCompilerCopyRoot)' != ''">$(_CuriusCompilerCopyRoot)$(NETCoreSdkVersion)-$(_CuriusSdkRootKey)-gc$(CuriusCompilerServerConserveMemory).current</_CuriusCompilerCopyPointer>
     <!-- Every copy of this SDK installation, version and setting is a folder whose name starts with this; a pointer
          elsewhere is not used -->
-    <_GSharpCompilerCopyPrefix Condition="'$(_GSharpCompilerCopyRoot)' != ''">$(_GSharpCompilerCopyRoot)$(NETCoreSdkVersion)-$(_GSharpSdkRootKey)-gc$(GSharpCompilerServerConserveMemory)-</_GSharpCompilerCopyPrefix>
-    <_GSharpCompilerCopyDir Condition="'$(_GSharpCompilerCopyPointer)' != '' and $([System.IO.File]::Exists('$(_GSharpCompilerCopyPointer)'))">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpCompilerCopyDir>
-    <_GSharpCompilerCopyValid Condition="'$(_GSharpCompilerCopyDir)' != '' and $(_GSharpCompilerCopyDir.StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_GSharpCompilerCopyDir.Contains('..')) and Exists('$(_GSharpCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll')">true</_GSharpCompilerCopyValid>
-    <RoslynTasksAssembly Condition="'$(_GSharpCompilerCopyValid)' == 'true'">$(_GSharpCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll</RoslynTasksAssembly>
+    <_CuriusCompilerCopyPrefix Condition="'$(_CuriusCompilerCopyRoot)' != ''">$(_CuriusCompilerCopyRoot)$(NETCoreSdkVersion)-$(_CuriusSdkRootKey)-gc$(CuriusCompilerServerConserveMemory)-</_CuriusCompilerCopyPrefix>
+    <_CuriusCompilerCopyDir Condition="'$(_CuriusCompilerCopyPointer)' != '' and $([System.IO.File]::Exists('$(_CuriusCompilerCopyPointer)'))">$([System.IO.File]::ReadAllText('$(_CuriusCompilerCopyPointer)').Trim())</_CuriusCompilerCopyDir>
+    <_CuriusCompilerCopyValid Condition="'$(_CuriusCompilerCopyDir)' != '' and $(_CuriusCompilerCopyDir.StartsWith('$(_CuriusCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_CuriusCompilerCopyDir.Contains('..')) and Exists('$(_CuriusCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll')">true</_CuriusCompilerCopyValid>
+    <RoslynTasksAssembly Condition="'$(_CuriusCompilerCopyValid)' == 'true'">$(_CuriusCompilerCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll</RoslynTasksAssembly>
   </PropertyGroup>
 
   <!--
@@ -49,16 +49,16 @@
     been seen holding 17 to 28 GB while it compiled nothing. A worktree's own server exits when the worktree has been
     idle for the server's timeout (10 minutes) and gives everything back, and the memory of a worktree's compiles can be
     read from its own server. Each extra server running at once adds about 1 to 2 GB to the peak. Set
-    GSharpCompilerServerPerWorktree to false to share one server.
+    CuriusCompilerServerPerWorktree to false to share one server.
     The name also covers the compiler the build uses (the SDK installation and version, and the copy above, if any), as
     the default name does through the compiler folder: a build never reaches a server of another SDK, or the SDK's
     server without the GC setting once the copy exists.
   -->
-  <PropertyGroup Condition="'$(GSharpCompilerServerPerWorktree)' != 'false' and '$(SharedCompilationId)' == ''">
-    <_GSharpCompilerServerKey>$(MSBuildThisFileDirectory)|$(MSBuildExtensionsPath)|$(NETCoreSdkVersion)|$(RoslynTasksAssembly)</_GSharpCompilerServerKey>
+  <PropertyGroup Condition="'$(CuriusCompilerServerPerWorktree)' != 'false' and '$(SharedCompilationId)' == ''">
+    <_CuriusCompilerServerKey>$(MSBuildThisFileDirectory)|$(MSBuildExtensionsPath)|$(NETCoreSdkVersion)|$(RoslynTasksAssembly)</_CuriusCompilerServerKey>
     <!-- Windows and macOS paths ignore case (p:\ and P:/ are one worktree); Linux paths do not -->
-    <_GSharpCompilerServerKey Condition="!$([MSBuild]::IsOSPlatform('Linux'))">$(_GSharpCompilerServerKey.ToLowerInvariant())</_GSharpCompilerServerKey>
-    <SharedCompilationId>gsharp-$([MSBuild]::StableStringHash('$(_GSharpCompilerServerKey)').ToString('x8'))</SharedCompilationId>
+    <_CuriusCompilerServerKey Condition="!$([MSBuild]::IsOSPlatform('Linux'))">$(_CuriusCompilerServerKey.ToLowerInvariant())</_CuriusCompilerServerKey>
+    <SharedCompilationId>curius-$([MSBuild]::StableStringHash('$(_CuriusCompilerServerKey)').ToString('x8'))</SharedCompilationId>
   </PropertyGroup>
 
   <!-- copy the SDK's compiler folder to a new folder -> add the setting to the server's runtimeconfig.json -> point the
@@ -67,54 +67,54 @@
        A pointer that is empty, names a folder outside the copies of this SDK version or a folder that is gone is replaced.
        The copy only saves memory: every step that fails warns, removes the unfinished copy and leaves the build on the
        SDK's compiler, which evaluation has already chosen. -->
-  <Target Name="GSharpCreateCompilerCopy" BeforeTargets="CoreCompile"
-    Condition="'$(GSharpCompilerCopy)' != 'false' and '$(MSBuildRuntimeType)' == 'Core' and '$(_GSharpCompilerCopyPointer)' != '' and '$(DesignTimeBuild)' != 'true' and '$(_GSharpCompilerCopyValid)' != 'true'">
+  <Target Name="CuriusCreateCompilerCopy" BeforeTargets="CoreCompile"
+    Condition="'$(CuriusCompilerCopy)' != 'false' and '$(MSBuildRuntimeType)' == 'Core' and '$(_CuriusCompilerCopyPointer)' != '' and '$(DesignTimeBuild)' != 'true' and '$(_CuriusCompilerCopyValid)' != 'true'">
     <!-- The pointer as it is now: another project of this build may have written it since this one was evaluated -->
     <PropertyGroup>
-      <_GSharpCurrentCopyDir Condition="$([System.IO.File]::Exists('$(_GSharpCompilerCopyPointer)'))">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpCurrentCopyDir>
-      <_GSharpNeedsCopy Condition="!('$(_GSharpCurrentCopyDir)' != '' and $(_GSharpCurrentCopyDir.StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_GSharpCurrentCopyDir.Contains('..')) and Exists('$(_GSharpCurrentCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll'))">true</_GSharpNeedsCopy>
-      <_GSharpSdkCompilerDir>$([System.IO.Path]::GetDirectoryName('$(RoslynTasksAssembly)'))</_GSharpSdkCompilerDir>
-      <_GSharpSdkServerConfigPath>$(_GSharpSdkCompilerDir)/bincore/VBCSCompiler.runtimeconfig.json</_GSharpSdkServerConfigPath>
-      <_GSharpCopyId>$([System.Guid]::NewGuid().ToString('N'))</_GSharpCopyId>
-      <_GSharpNewCompilerCopyDir>$(_GSharpCompilerCopyPrefix)$(_GSharpCopyId)\</_GSharpNewCompilerCopyDir>
+      <_CuriusCurrentCopyDir Condition="$([System.IO.File]::Exists('$(_CuriusCompilerCopyPointer)'))">$([System.IO.File]::ReadAllText('$(_CuriusCompilerCopyPointer)').Trim())</_CuriusCurrentCopyDir>
+      <_CuriusNeedsCopy Condition="!('$(_CuriusCurrentCopyDir)' != '' and $(_CuriusCurrentCopyDir.StartsWith('$(_CuriusCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_CuriusCurrentCopyDir.Contains('..')) and Exists('$(_CuriusCurrentCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll'))">true</_CuriusNeedsCopy>
+      <_CuriusSdkCompilerDir>$([System.IO.Path]::GetDirectoryName('$(RoslynTasksAssembly)'))</_CuriusSdkCompilerDir>
+      <_CuriusSdkServerConfigPath>$(_CuriusSdkCompilerDir)/bincore/VBCSCompiler.runtimeconfig.json</_CuriusSdkServerConfigPath>
+      <_CuriusCopyId>$([System.Guid]::NewGuid().ToString('N'))</_CuriusCopyId>
+      <_CuriusNewCompilerCopyDir>$(_CuriusCompilerCopyPrefix)$(_CuriusCopyId)\</_CuriusNewCompilerCopyDir>
     </PropertyGroup>
     <!-- The setting is added to the SDK's text before anything is copied, so an SDK of another shape costs no copy -->
-    <PropertyGroup Condition="'$(_GSharpNeedsCopy)' == 'true' and Exists('$(_GSharpSdkServerConfigPath)')">
-      <_GSharpServerConfig>$([System.IO.File]::ReadAllText('$(_GSharpSdkServerConfigPath)'))</_GSharpServerConfig>
-      <_GSharpServerConfigPatched Condition="!$(_GSharpServerConfig.Contains('System.GC.ConserveMemory'))">$(_GSharpServerConfig.Replace('"configProperties": {', '"configProperties": { "System.GC.ConserveMemory": $(GSharpCompilerServerConserveMemory),'))</_GSharpServerConfigPatched>
-      <_GSharpCopyPatched Condition="'$(_GSharpServerConfigPatched)' != '' and '$(_GSharpServerConfigPatched)' != '$(_GSharpServerConfig)'">true</_GSharpCopyPatched>
+    <PropertyGroup Condition="'$(_CuriusNeedsCopy)' == 'true' and Exists('$(_CuriusSdkServerConfigPath)')">
+      <_CuriusServerConfig>$([System.IO.File]::ReadAllText('$(_CuriusSdkServerConfigPath)'))</_CuriusServerConfig>
+      <_CuriusServerConfigPatched Condition="!$(_CuriusServerConfig.Contains('System.GC.ConserveMemory'))">$(_CuriusServerConfig.Replace('"configProperties": {', '"configProperties": { "System.GC.ConserveMemory": $(CuriusCompilerServerConserveMemory),'))</_CuriusServerConfigPatched>
+      <_CuriusCopyPatched Condition="'$(_CuriusServerConfigPatched)' != '' and '$(_CuriusServerConfigPatched)' != '$(_CuriusServerConfig)'">true</_CuriusCopyPatched>
     </PropertyGroup>
     <!-- An SDK without this file, whose file has another shape, or that sets the GC setting itself gets no copy -->
-    <Warning Condition="'$(_GSharpNeedsCopy)' == 'true' and '$(_GSharpCopyPatched)' != 'true'"
-      Text="The compiler server's runtimeconfig.json of SDK $(NETCoreSdkVersion) is missing, has no configProperties section or already sets System.GC.ConserveMemory; the build keeps the SDK's compiler. Set GSharpCompilerCopy to false to silence this." />
-    <ItemGroup Condition="'$(_GSharpCopyPatched)' == 'true'">
-      <_GSharpSdkCompilerFile Include="$(_GSharpSdkCompilerDir)\**\*" Exclude="$(_GSharpSdkCompilerDir)\binfx\**" />
+    <Warning Condition="'$(_CuriusNeedsCopy)' == 'true' and '$(_CuriusCopyPatched)' != 'true'"
+      Text="The compiler server's runtimeconfig.json of SDK $(NETCoreSdkVersion) is missing, has no configProperties section or already sets System.GC.ConserveMemory; the build keeps the SDK's compiler. Set CuriusCompilerCopy to false to silence this." />
+    <ItemGroup Condition="'$(_CuriusCopyPatched)' == 'true'">
+      <_CuriusSdkCompilerFile Include="$(_CuriusSdkCompilerDir)\**\*" Exclude="$(_CuriusSdkCompilerDir)\binfx\**" />
     </ItemGroup>
-    <Copy Condition="'$(_GSharpCopyPatched)' == 'true'" ContinueOnError="WarnAndContinue" SourceFiles="@(_GSharpSdkCompilerFile)" DestinationFiles="@(_GSharpSdkCompilerFile->'$(_GSharpNewCompilerCopyDir)%(RecursiveDir)%(Filename)%(Extension)')" />
-    <PropertyGroup Condition="'$(_GSharpCopyPatched)' == 'true'">
-      <_GSharpCopyDone>$(MSBuildLastTaskResult)</_GSharpCopyDone>
+    <Copy Condition="'$(_CuriusCopyPatched)' == 'true'" ContinueOnError="WarnAndContinue" SourceFiles="@(_CuriusSdkCompilerFile)" DestinationFiles="@(_CuriusSdkCompilerFile->'$(_CuriusNewCompilerCopyDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <PropertyGroup Condition="'$(_CuriusCopyPatched)' == 'true'">
+      <_CuriusCopyDone>$(MSBuildLastTaskResult)</_CuriusCopyDone>
     </PropertyGroup>
-    <WriteLinesToFile Condition="'$(_GSharpCopyDone)' == 'true'" ContinueOnError="WarnAndContinue"
-      File="$(_GSharpNewCompilerCopyDir)bincore\VBCSCompiler.runtimeconfig.json" Lines="$(_GSharpServerConfigPatched)" Overwrite="true" />
-    <PropertyGroup Condition="'$(_GSharpCopyDone)' == 'true'">
-      <_GSharpCopyDone>$(MSBuildLastTaskResult)</_GSharpCopyDone>
+    <WriteLinesToFile Condition="'$(_CuriusCopyDone)' == 'true'" ContinueOnError="WarnAndContinue"
+      File="$(_CuriusNewCompilerCopyDir)bincore\VBCSCompiler.runtimeconfig.json" Lines="$(_CuriusServerConfigPatched)" Overwrite="true" />
+    <PropertyGroup Condition="'$(_CuriusCopyDone)' == 'true'">
+      <_CuriusCopyDone>$(MSBuildLastTaskResult)</_CuriusCopyDone>
     </PropertyGroup>
     <!-- Read the pointer again: the copy wins only if no other copy was finished meanwhile -->
-    <PropertyGroup Condition="'$(_GSharpCopyDone)' == 'true'">
-      <_GSharpLatestCopyDir Condition="$([System.IO.File]::Exists('$(_GSharpCompilerCopyPointer)'))">$([System.IO.File]::ReadAllText('$(_GSharpCompilerCopyPointer)').Trim())</_GSharpLatestCopyDir>
-      <_GSharpCopyWins Condition="!('$(_GSharpLatestCopyDir)' != '' and $(_GSharpLatestCopyDir.StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_GSharpLatestCopyDir.Contains('..')) and Exists('$(_GSharpLatestCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll'))">true</_GSharpCopyWins>
+    <PropertyGroup Condition="'$(_CuriusCopyDone)' == 'true'">
+      <_CuriusLatestCopyDir Condition="$([System.IO.File]::Exists('$(_CuriusCompilerCopyPointer)'))">$([System.IO.File]::ReadAllText('$(_CuriusCompilerCopyPointer)').Trim())</_CuriusLatestCopyDir>
+      <_CuriusCopyWins Condition="!('$(_CuriusLatestCopyDir)' != '' and $(_CuriusLatestCopyDir.StartsWith('$(_CuriusCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_CuriusLatestCopyDir.Contains('..')) and Exists('$(_CuriusLatestCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll'))">true</_CuriusCopyWins>
     </PropertyGroup>
     <!-- The pointer is replaced by a rename, never rewritten in place, so a reader sees no pointer or a whole one -->
-    <WriteLinesToFile Condition="'$(_GSharpCopyWins)' == 'true'" ContinueOnError="WarnAndContinue"
-      File="$(_GSharpCompilerCopyPointer).$(_GSharpCopyId)" Lines="$(_GSharpNewCompilerCopyDir)" Overwrite="true" />
-    <Move Condition="'$(_GSharpCopyWins)' == 'true' and '$(MSBuildLastTaskResult)' == 'true'" ContinueOnError="WarnAndContinue"
-      SourceFiles="$(_GSharpCompilerCopyPointer).$(_GSharpCopyId)" DestinationFiles="$(_GSharpCompilerCopyPointer)" />
-    <PropertyGroup Condition="'$(_GSharpCopyWins)' == 'true'">
-      <_GSharpCopyPublished>$(MSBuildLastTaskResult)</_GSharpCopyPublished>
+    <WriteLinesToFile Condition="'$(_CuriusCopyWins)' == 'true'" ContinueOnError="WarnAndContinue"
+      File="$(_CuriusCompilerCopyPointer).$(_CuriusCopyId)" Lines="$(_CuriusNewCompilerCopyDir)" Overwrite="true" />
+    <Move Condition="'$(_CuriusCopyWins)' == 'true' and '$(MSBuildLastTaskResult)' == 'true'" ContinueOnError="WarnAndContinue"
+      SourceFiles="$(_CuriusCompilerCopyPointer).$(_CuriusCopyId)" DestinationFiles="$(_CuriusCompilerCopyPointer)" />
+    <PropertyGroup Condition="'$(_CuriusCopyWins)' == 'true'">
+      <_CuriusCopyPublished>$(MSBuildLastTaskResult)</_CuriusCopyPublished>
     </PropertyGroup>
-    <Delete Condition="'$(_GSharpCopyWins)' == 'true' and '$(_GSharpCopyPublished)' != 'true'" ContinueOnError="WarnAndContinue"
-      Files="$(_GSharpCompilerCopyPointer).$(_GSharpCopyId)" />
-    <RemoveDir Condition="'$(_GSharpCopyPatched)' == 'true' and '$(_GSharpCopyPublished)' != 'true'" Directories="$(_GSharpNewCompilerCopyDir)" ContinueOnError="WarnAndContinue" />
+    <Delete Condition="'$(_CuriusCopyWins)' == 'true' and '$(_CuriusCopyPublished)' != 'true'" ContinueOnError="WarnAndContinue"
+      Files="$(_CuriusCompilerCopyPointer).$(_CuriusCopyId)" />
+    <RemoveDir Condition="'$(_CuriusCopyPatched)' == 'true' and '$(_CuriusCopyPublished)' != 'true'" Directories="$(_CuriusNewCompilerCopyDir)" ContinueOnError="WarnAndContinue" />
   </Target>
 
   <!-- Runs only after a new copy was published, which is when old ones appear. It reads no file, only names, and touches
@@ -122,33 +122,33 @@
        them), and copies of this version and setting other than the new one that are older than two days. A pointer is
        replaced only when it is invalid, so no build chose those copies; the age keeps a copy another build is still
        making. A folder that cannot be removed warns and is tried again next time. -->
-  <Target Name="GSharpRemoveOldCompilerCopies" AfterTargets="GSharpCreateCompilerCopy" Condition="'$(_GSharpCopyPublished)' == 'true'">
+  <Target Name="CuriusRemoveOldCompilerCopies" AfterTargets="CuriusCreateCompilerCopy" Condition="'$(_CuriusCopyPublished)' == 'true'">
     <PropertyGroup>
-      <_GSharpCopyCutoffTicks>$([System.DateTime]::Now.AddDays(-2).Ticks)</_GSharpCopyCutoffTicks>
+      <_CuriusCopyCutoffTicks>$([System.DateTime]::Now.AddDays(-2).Ticks)</_CuriusCopyCutoffTicks>
     </PropertyGroup>
     <ItemGroup>
-      <_GSharpOwnPointerFile Include="$(_GSharpCompilerCopyRoot)*-$(_GSharpSdkRootKey)-gc*.current" />
-      <_GSharpOwnPointerFile>
-        <SdkVersion>$([System.String]::Copy('%(Filename)').Substring(0, $([System.String]::Copy('%(Filename)').LastIndexOf('-$(_GSharpSdkRootKey)-gc'))))</SdkVersion>
-      </_GSharpOwnPointerFile>
-      <_GSharpUninstalledPointerFile Include="@(_GSharpOwnPointerFile)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_GSharpInstalledSdkRoot)%(SdkVersion)')" />
+      <_CuriusOwnPointerFile Include="$(_CuriusCompilerCopyRoot)*-$(_CuriusSdkRootKey)-gc*.current" />
+      <_CuriusOwnPointerFile>
+        <SdkVersion>$([System.String]::Copy('%(Filename)').Substring(0, $([System.String]::Copy('%(Filename)').LastIndexOf('-$(_CuriusSdkRootKey)-gc'))))</SdkVersion>
+      </_CuriusOwnPointerFile>
+      <_CuriusUninstalledPointerFile Include="@(_CuriusOwnPointerFile)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_CuriusInstalledSdkRoot)%(SdkVersion)')" />
       <!-- Listed through the files at the top of each copy: an item wildcard never fails, a directory listing can -->
-      <_GSharpOwnCopyFile Include="$(_GSharpCompilerCopyRoot)*-$(_GSharpSdkRootKey)-*\*" />
-      <_GSharpOwnCopyDir Include="@(_GSharpOwnCopyFile->'%(RootDir)%(Directory)'->Distinct())" />
-      <_GSharpOwnCopyDir>
+      <_CuriusOwnCopyFile Include="$(_CuriusCompilerCopyRoot)*-$(_CuriusSdkRootKey)-*\*" />
+      <_CuriusOwnCopyDir Include="@(_CuriusOwnCopyFile->'%(RootDir)%(Directory)'->Distinct())" />
+      <_CuriusOwnCopyDir>
         <CopyName>$([System.IO.Path]::GetFileName($([System.String]::Copy('%(Identity)').TrimEnd('\/'))))</CopyName>
-      </_GSharpOwnCopyDir>
-      <_GSharpOwnCopyDir Remove="@(_GSharpOwnCopyDir)" Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('%(CopyName)', '^\d+\.\d+\.\d+.*-$(_GSharpSdkRootKey)-gc\d+-[0-9a-f]{32}$'))" />
-      <_GSharpOwnCopyDir>
-        <SdkVersion>$([System.String]::Copy('%(CopyName)').Substring(0, $([System.String]::Copy('%(CopyName)').LastIndexOf('-$(_GSharpSdkRootKey)-'))))</SdkVersion>
+      </_CuriusOwnCopyDir>
+      <_CuriusOwnCopyDir Remove="@(_CuriusOwnCopyDir)" Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('%(CopyName)', '^\d+\.\d+\.\d+.*-$(_CuriusSdkRootKey)-gc\d+-[0-9a-f]{32}$'))" />
+      <_CuriusOwnCopyDir>
+        <SdkVersion>$([System.String]::Copy('%(CopyName)').Substring(0, $([System.String]::Copy('%(CopyName)').LastIndexOf('-$(_CuriusSdkRootKey)-'))))</SdkVersion>
         <WriteTicks>$([System.IO.Directory]::GetLastWriteTime('%(Identity)').Ticks)</WriteTicks>
-      </_GSharpOwnCopyDir>
-      <_GSharpOldCopyDir Include="@(_GSharpOwnCopyDir)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_GSharpInstalledSdkRoot)%(SdkVersion)')" />
-      <_GSharpOldCopyDir Include="@(_GSharpOwnCopyDir)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('$(_GSharpCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and %(WriteTicks) &lt; $(_GSharpCopyCutoffTicks)" />
-      <_GSharpOldCopyDir Remove="$(_GSharpNewCompilerCopyDir)" />
+      </_CuriusOwnCopyDir>
+      <_CuriusOldCopyDir Include="@(_CuriusOwnCopyDir)" Condition="'%(SdkVersion)' != '$(NETCoreSdkVersion)' and !Exists('$(_CuriusInstalledSdkRoot)%(SdkVersion)')" />
+      <_CuriusOldCopyDir Include="@(_CuriusOwnCopyDir)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('$(_CuriusCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and %(WriteTicks) &lt; $(_CuriusCopyCutoffTicks)" />
+      <_CuriusOldCopyDir Remove="$(_CuriusNewCompilerCopyDir)" />
     </ItemGroup>
-    <Delete Files="@(_GSharpUninstalledPointerFile)" ContinueOnError="WarnAndContinue" />
-    <RemoveDir Directories="@(_GSharpOldCopyDir)" ContinueOnError="WarnAndContinue" />
+    <Delete Files="@(_CuriusUninstalledPointerFile)" ContinueOnError="WarnAndContinue" />
+    <RemoveDir Directories="@(_CuriusOldCopyDir)" ContinueOnError="WarnAndContinue" />
   </Target>
 
   <!--
@@ -162,90 +162,90 @@
     Analyzers from packages (NuGetPackageId set, wherever the package folder is), from the SDK or a targeting pack
     (FrameworkReferenceName set), and analyzers that are not built yet (a design-time build, a build with no project
     references) keep their own path.
-    Set GSharpAnalyzerContentPath to false to pass the build output paths again.
+    Set CuriusAnalyzerContentPath to false to pass the build output paths again.
   -->
   <PropertyGroup>
     <!-- Folders that no build used for this many days are removed. -->
-    <GSharpAnalyzerContentDays Condition="'$(GSharpAnalyzerContentDays)' == ''">2</GSharpAnalyzerContentDays>
+    <CuriusAnalyzerContentDays Condition="'$(CuriusAnalyzerContentDays)' == ''">2</CuriusAnalyzerContentDays>
   </PropertyGroup>
-  <Target Name="GSharpCopyAnalyzersToContentPath" BeforeTargets="CoreCompile" Condition="'$(GSharpAnalyzerContentPath)' != 'false'">
+  <Target Name="CuriusCopyAnalyzersToContentPath" BeforeTargets="CoreCompile" Condition="'$(CuriusAnalyzerContentPath)' != 'false'">
     <ItemGroup>
-      <_GSharpBuiltAnalyzer Include="@(Analyzer)"
+      <_CuriusBuiltAnalyzer Include="@(Analyzer)"
         Condition="'%(Analyzer.NuGetPackageId)' == '' and '%(Analyzer.FrameworkReferenceName)' == '' and Exists('%(Analyzer.FullPath)')" />
-      <_GSharpRepoAnalyzer Include="@(_GSharpBuiltAnalyzer)"
+      <_CuriusRepoAnalyzer Include="@(_CuriusBuiltAnalyzer)"
         Condition="$([System.String]::Copy('%(FullPath)').StartsWith('$(MSBuildThisFileDirectory)', System.StringComparison.OrdinalIgnoreCase)) and ('$(NetCoreRoot)' == '' or !$([System.String]::Copy('%(FullPath)').StartsWith('$(NetCoreRoot)', System.StringComparison.OrdinalIgnoreCase)))" />
     </ItemGroup>
-    <GetFileHash Files="@(_GSharpRepoAnalyzer)" Algorithm="SHA256" Condition="'@(_GSharpRepoAnalyzer)' != ''">
-      <Output TaskParameter="Items" ItemName="_GSharpRepoAnalyzerHashed" />
+    <GetFileHash Files="@(_CuriusRepoAnalyzer)" Algorithm="SHA256" Condition="'@(_CuriusRepoAnalyzer)' != ''">
+      <Output TaskParameter="Items" ItemName="_CuriusRepoAnalyzerHashed" />
     </GetFileHash>
-    <PropertyGroup Condition="'@(_GSharpRepoAnalyzer)' != ''">
-      <_GSharpAnalyzerRoot>$([MSBuild]::NormalizeDirectory($(MSBuildThisFileDirectory), 'obj', 'analyzers'))</_GSharpAnalyzerRoot>
+    <PropertyGroup Condition="'@(_CuriusRepoAnalyzer)' != ''">
+      <_CuriusAnalyzerRoot>$([MSBuild]::NormalizeDirectory($(MSBuildThisFileDirectory), 'obj', 'analyzers'))</_CuriusAnalyzerRoot>
     </PropertyGroup>
-    <ItemGroup Condition="'@(_GSharpRepoAnalyzer)' != ''">
-      <_GSharpAnalyzerCopy Include="@(_GSharpRepoAnalyzerHashed)"
-        ContentDir="$(_GSharpAnalyzerRoot)$([System.String]::Copy('%(FileHash)').Substring(0, 16).ToLowerInvariant())" />
+    <ItemGroup Condition="'@(_CuriusRepoAnalyzer)' != ''">
+      <_CuriusAnalyzerCopy Include="@(_CuriusRepoAnalyzerHashed)"
+        ContentDir="$(_CuriusAnalyzerRoot)$([System.String]::Copy('%(FileHash)').Substring(0, 16).ToLowerInvariant())" />
     </ItemGroup>
     <!-- The mark beside each folder records its last use; touching the analyzer itself would make the compiler run again.
          It is written before the copy, so another build never sees a new folder without a mark. -->
-    <MakeDir Directories="$(_GSharpAnalyzerRoot)" Condition="'@(_GSharpAnalyzerCopy)' != ''" />
-    <Touch Files="@(_GSharpAnalyzerCopy->'%(ContentDir).used')" AlwaysCreate="true" ContinueOnError="true" Condition="'@(_GSharpAnalyzerCopy)' != ''" />
+    <MakeDir Directories="$(_CuriusAnalyzerRoot)" Condition="'@(_CuriusAnalyzerCopy)' != ''" />
+    <Touch Files="@(_CuriusAnalyzerCopy->'%(ContentDir).used')" AlwaysCreate="true" ContinueOnError="true" Condition="'@(_CuriusAnalyzerCopy)' != ''" />
     <!-- Builds of other projects copy the same bytes at the same time. Each copies to a name of its own, hashes the copy
          and renames it into the folder of that hash, so a file under its final name is always whole and always holds the
          bytes its folder names; another build only ever replaces it with the same bytes. -->
     <ItemGroup>
-      <_GSharpAnalyzerNew Include="@(_GSharpAnalyzerCopy)" Condition="!Exists('%(ContentDir)/%(Filename)%(Extension)')" />
-      <_GSharpAnalyzerExisting Include="@(_GSharpAnalyzerCopy)" Exclude="@(_GSharpAnalyzerNew)" />
+      <_CuriusAnalyzerNew Include="@(_CuriusAnalyzerCopy)" Condition="!Exists('%(ContentDir)/%(Filename)%(Extension)')" />
+      <_CuriusAnalyzerExisting Include="@(_CuriusAnalyzerCopy)" Exclude="@(_CuriusAnalyzerNew)" />
     </ItemGroup>
-    <PropertyGroup Condition="'@(_GSharpAnalyzerNew)' != ''">
-      <_GSharpAnalyzerCopyId>$(MSBuildProjectName).$([System.Guid]::NewGuid().ToString('N')).tmp</_GSharpAnalyzerCopyId>
+    <PropertyGroup Condition="'@(_CuriusAnalyzerNew)' != ''">
+      <_CuriusAnalyzerCopyId>$(MSBuildProjectName).$([System.Guid]::NewGuid().ToString('N')).tmp</_CuriusAnalyzerCopyId>
     </PropertyGroup>
-    <MakeDir Directories="@(_GSharpAnalyzerNew->'%(ContentDir)')" Condition="'@(_GSharpAnalyzerNew)' != ''" />
-    <Copy SourceFiles="@(_GSharpAnalyzerNew)" DestinationFiles="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')"
-      Condition="'@(_GSharpAnalyzerNew)' != ''" />
-    <ItemGroup Condition="'@(_GSharpAnalyzerNew)' != ''">
-      <_GSharpAnalyzerTemp Include="@(_GSharpAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_GSharpAnalyzerCopyId)')"
+    <MakeDir Directories="@(_CuriusAnalyzerNew->'%(ContentDir)')" Condition="'@(_CuriusAnalyzerNew)' != ''" />
+    <Copy SourceFiles="@(_CuriusAnalyzerNew)" DestinationFiles="@(_CuriusAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_CuriusAnalyzerCopyId)')"
+      Condition="'@(_CuriusAnalyzerNew)' != ''" />
+    <ItemGroup Condition="'@(_CuriusAnalyzerNew)' != ''">
+      <_CuriusAnalyzerTemp Include="@(_CuriusAnalyzerNew->'%(ContentDir)/%(Filename)%(Extension).$(_CuriusAnalyzerCopyId)')"
         ExpectedHash="%(FileHash)" OriginalPath="%(FullPath)" AnalyzerName="%(Filename)%(Extension)" />
     </ItemGroup>
-    <GetFileHash Files="@(_GSharpAnalyzerTemp)" Algorithm="SHA256" Condition="'@(_GSharpAnalyzerTemp)' != ''">
-      <Output TaskParameter="Items" ItemName="_GSharpAnalyzerTempHashed" />
+    <GetFileHash Files="@(_CuriusAnalyzerTemp)" Algorithm="SHA256" Condition="'@(_CuriusAnalyzerTemp)' != ''">
+      <Output TaskParameter="Items" ItemName="_CuriusAnalyzerTempHashed" />
     </GetFileHash>
     <!-- The source can be rebuilt by another build between the first hash and the copy. The copy then goes to the folder of
          its own bytes, never under the first hash, and this build uses it from there. -->
-    <ItemGroup Condition="'@(_GSharpAnalyzerTempHashed)' != ''">
-      <_GSharpAnalyzerPublish Include="@(_GSharpAnalyzerTempHashed)"
-        PublishedDir="$(_GSharpAnalyzerRoot)$([System.String]::Copy('%(FileHash)').Substring(0, 16).ToLowerInvariant())" />
-      <_GSharpAnalyzerMismatch Include="@(_GSharpAnalyzerTempHashed)" Condition="'%(FileHash)' != '%(ExpectedHash)'" />
+    <ItemGroup Condition="'@(_CuriusAnalyzerTempHashed)' != ''">
+      <_CuriusAnalyzerPublish Include="@(_CuriusAnalyzerTempHashed)"
+        PublishedDir="$(_CuriusAnalyzerRoot)$([System.String]::Copy('%(FileHash)').Substring(0, 16).ToLowerInvariant())" />
+      <_CuriusAnalyzerMismatch Include="@(_CuriusAnalyzerTempHashed)" Condition="'%(FileHash)' != '%(ExpectedHash)'" />
     </ItemGroup>
-    <Message Importance="high" Condition="'@(_GSharpAnalyzerMismatch)' != ''"
-      Text="%(_GSharpAnalyzerMismatch.AnalyzerName) changed while it was copied to the analyzer store; this build uses the copy under the hash of its own bytes." />
-    <MakeDir Directories="@(_GSharpAnalyzerPublish->'%(PublishedDir)')" Condition="'@(_GSharpAnalyzerPublish)' != ''" />
-    <Touch Files="@(_GSharpAnalyzerPublish->'%(PublishedDir).used')" AlwaysCreate="true" ContinueOnError="true" Condition="'@(_GSharpAnalyzerPublish)' != ''" />
-    <ItemGroup Condition="'@(_GSharpAnalyzerPublish)' != ''">
-      <_GSharpAnalyzerToMove Include="@(_GSharpAnalyzerPublish)" Condition="!Exists('%(PublishedDir)/%(AnalyzerName)')" />
+    <Message Importance="high" Condition="'@(_CuriusAnalyzerMismatch)' != ''"
+      Text="%(_CuriusAnalyzerMismatch.AnalyzerName) changed while it was copied to the analyzer store; this build uses the copy under the hash of its own bytes." />
+    <MakeDir Directories="@(_CuriusAnalyzerPublish->'%(PublishedDir)')" Condition="'@(_CuriusAnalyzerPublish)' != ''" />
+    <Touch Files="@(_CuriusAnalyzerPublish->'%(PublishedDir).used')" AlwaysCreate="true" ContinueOnError="true" Condition="'@(_CuriusAnalyzerPublish)' != ''" />
+    <ItemGroup Condition="'@(_CuriusAnalyzerPublish)' != ''">
+      <_CuriusAnalyzerToMove Include="@(_CuriusAnalyzerPublish)" Condition="!Exists('%(PublishedDir)/%(AnalyzerName)')" />
     </ItemGroup>
-    <Move SourceFiles="@(_GSharpAnalyzerToMove)" DestinationFiles="@(_GSharpAnalyzerToMove->'%(PublishedDir)/%(AnalyzerName)')"
-      ContinueOnError="true" Condition="'@(_GSharpAnalyzerToMove)' != ''" />
+    <Move SourceFiles="@(_CuriusAnalyzerToMove)" DestinationFiles="@(_CuriusAnalyzerToMove->'%(PublishedDir)/%(AnalyzerName)')"
+      ContinueOnError="true" Condition="'@(_CuriusAnalyzerToMove)' != ''" />
     <!-- Left when another build published the same bytes first. -->
-    <Delete Files="@(_GSharpAnalyzerTemp)" ContinueOnError="true" Condition="'@(_GSharpAnalyzerTemp)' != ''" />
-    <ItemGroup Condition="'@(_GSharpAnalyzerCopy)' != ''">
-      <_GSharpAnalyzerStore Include="@(_GSharpAnalyzerExisting->'%(ContentDir)/%(Filename)%(Extension)')" OriginalPath="%(FullPath)" />
-      <_GSharpAnalyzerStore Include="@(_GSharpAnalyzerPublish->'%(PublishedDir)/%(AnalyzerName)')" />
+    <Delete Files="@(_CuriusAnalyzerTemp)" ContinueOnError="true" Condition="'@(_CuriusAnalyzerTemp)' != ''" />
+    <ItemGroup Condition="'@(_CuriusAnalyzerCopy)' != ''">
+      <_CuriusAnalyzerStore Include="@(_CuriusAnalyzerExisting->'%(ContentDir)/%(Filename)%(Extension)')" OriginalPath="%(FullPath)" />
+      <_CuriusAnalyzerStore Include="@(_CuriusAnalyzerPublish->'%(PublishedDir)/%(AnalyzerName)')" />
       <!-- An analyzer that could not be published keeps its build output path for this build. -->
-      <_GSharpAnalyzerReady Include="@(_GSharpAnalyzerStore)" Condition="Exists('%(FullPath)')" />
-      <Analyzer Remove="@(_GSharpAnalyzerReady->'%(OriginalPath)')" />
-      <Analyzer Include="@(_GSharpAnalyzerReady)" />
+      <_CuriusAnalyzerReady Include="@(_CuriusAnalyzerStore)" Condition="Exists('%(FullPath)')" />
+      <Analyzer Remove="@(_CuriusAnalyzerReady->'%(OriginalPath)')" />
+      <Analyzer Include="@(_CuriusAnalyzerReady)" />
     </ItemGroup>
     <!-- Not in a design-time build, which runs beside command line builds of the same project. -->
-    <ItemGroup Condition="'@(_GSharpAnalyzerCopy)' != '' and '$(DesignTimeBuild)' != 'true'">
-      <_GSharpStaleAnalyzerDir Include="$([System.IO.Directory]::GetDirectories($(_GSharpAnalyzerRoot)))" />
-      <_GSharpStaleAnalyzerDir Remove="@(_GSharpStaleAnalyzerDir)"
-        Condition="$([System.IO.File]::GetLastWriteTime('%(FullPath).used').Ticks) &gt; $([System.DateTime]::Now.AddDays(-$(GSharpAnalyzerContentDays)).Ticks)" />
+    <ItemGroup Condition="'@(_CuriusAnalyzerCopy)' != '' and '$(DesignTimeBuild)' != 'true'">
+      <_CuriusStaleAnalyzerDir Include="$([System.IO.Directory]::GetDirectories($(_CuriusAnalyzerRoot)))" />
+      <_CuriusStaleAnalyzerDir Remove="@(_CuriusStaleAnalyzerDir)"
+        Condition="$([System.IO.File]::GetLastWriteTime('%(FullPath).used').Ticks) &gt; $([System.DateTime]::Now.AddDays(-$(CuriusAnalyzerContentDays)).Ticks)" />
       <!-- A folder this build uses stays even when its mark could not be written. -->
-      <_GSharpStaleAnalyzerDir Remove="@(_GSharpAnalyzerCopy->'%(ContentDir)')" />
-      <_GSharpStaleAnalyzerDir Remove="@(_GSharpAnalyzerPublish->'%(PublishedDir)')" />
+      <_CuriusStaleAnalyzerDir Remove="@(_CuriusAnalyzerCopy->'%(ContentDir)')" />
+      <_CuriusStaleAnalyzerDir Remove="@(_CuriusAnalyzerPublish->'%(PublishedDir)')" />
     </ItemGroup>
     <!-- The server loads a copy of each analyzer, so removing a folder never breaks a running server -->
-    <RemoveDir Directories="@(_GSharpStaleAnalyzerDir)" ContinueOnError="WarnAndContinue" Condition="'@(_GSharpStaleAnalyzerDir)' != ''" />
-    <Delete Files="@(_GSharpStaleAnalyzerDir->'%(FullPath).used')" ContinueOnError="WarnAndContinue" Condition="'@(_GSharpStaleAnalyzerDir)' != ''" />
+    <RemoveDir Directories="@(_CuriusStaleAnalyzerDir)" ContinueOnError="WarnAndContinue" Condition="'@(_CuriusStaleAnalyzerDir)' != ''" />
+    <Delete Files="@(_CuriusStaleAnalyzerDir->'%(FullPath).used')" ContinueOnError="WarnAndContinue" Condition="'@(_CuriusStaleAnalyzerDir)' != ''" />
   </Target>
 </Project>

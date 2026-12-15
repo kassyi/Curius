@@ -4,11 +4,11 @@ using System.Text;
 // Reads the JSON lines of a symbol file by hand, also in the demangle tool and the build tasks, so StringBuilder is the intended tool here.
 #pragma warning disable RS0030
 
-namespace Kassyi.GSharp.Naming;
+namespace Kassyi.Curius.Naming;
 
 /// <summary>
-/// Reads the sidecar symbol file (<c>*.gsym.json</c>) that <see cref="GSharpNameEncoding"/> writes: one JSON object per
-/// line, one of them (the writer puts it first; the readers take the first they find) a <c>gsharp_symbols</c> header
+/// Reads the sidecar symbol file (<c>*.csym.json</c>) that <see cref="CuriusNameEncoding"/> writes: one JSON object per
+/// line, one of them (the writer puts it first; the readers take the first they find) a <c>curius_symbols</c> header
 /// that carries the hash of the source the file belongs to.
 /// </summary>
 /// <remarks>
@@ -17,16 +17,16 @@ namespace Kassyi.GSharp.Naming;
 /// </remarks>
 internal static class SymbolFileReader
 {
-    private const string HeaderKey = "gsharp_symbols";
+    private const string HeaderKey = "curius_symbols";
 
     private delegate void EntryHandler<TState>(TState state, string content, int lineStart, int lineEnd);
 
     /// <summary>Reads the error site entries and returns siteId -&gt; record mappings.</summary>
-    public static IReadOnlyDictionary<uint, GSharpNameEncoding.SymbolErrorSiteRecord> ReadErrorSites(
+    public static IReadOnlyDictionary<uint, CuriusNameEncoding.SymbolErrorSiteRecord> ReadErrorSites(
         string content,
         string? expectedHash)
     {
-        var result = new Dictionary<uint, GSharpNameEncoding.SymbolErrorSiteRecord>();
+        var result = new Dictionary<uint, CuriusNameEncoding.SymbolErrorSiteRecord>();
         ReadEntries(content, expectedHash, result, AddErrorSite);
         return result;
     }
@@ -40,7 +40,7 @@ internal static class SymbolFileReader
     }
 
     private static void AddErrorSite(
-        Dictionary<uint, GSharpNameEncoding.SymbolErrorSiteRecord> sites,
+        Dictionary<uint, CuriusNameEncoding.SymbolErrorSiteRecord> sites,
         string content,
         int lineStart,
         int lineEnd)
@@ -55,7 +55,7 @@ internal static class SymbolFileReader
             TryExtractJsonKeyValue(content, lineStart, lineEnd, "member", out var member) &&
             TryExtractJsonKeyValue(content, lineStart, lineEnd, "message", out var message))
         {
-            sites[siteId] = new GSharpNameEncoding.SymbolErrorSiteRecord(siteId, file, line, column, member, message);
+            sites[siteId] = new CuriusNameEncoding.SymbolErrorSiteRecord(siteId, file, line, column, member, message);
         }
     }
 

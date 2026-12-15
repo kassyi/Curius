@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- netstandard2.0 copy of these sources, built into the G# compiler (see Kassyi.ZeroAlloc.Linq.Export) -->
+    <!-- netstandard2.0 copy of these sources, built into the Curius compiler (see Kassyi.ZeroAlloc.Linq.Export) -->
     <StackLinqExportTool>$(MSBuildThisFileDirectory)..\Kassyi.ZeroAlloc.Linq.Export\$(BaseOutputPath)$(Configuration)\net10.0\Kassyi.ZeroAlloc.Linq.Export.dll</StackLinqExportTool>
     <StackLinqExportDir>$(MSBuildThisFileDirectory)$(BaseOutputPath)$(Configuration)\$(TargetFramework)\export\netstandard2.0\</StackLinqExportDir>
   </PropertyGroup>

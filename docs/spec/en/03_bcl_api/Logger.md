@@ -1,6 +1,6 @@
 ---
-title: "Logger Class (G#)"
-site: "G# Documentation"
+title: "Logger Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides logging, Microsoft.Extensions.Logging integration, and performance interval tracking."
@@ -10,8 +10,8 @@ description: "Provides logging, Microsoft.Extensions.Logging integration, and pe
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Provides logging and performance interval tracking, implementing `Microsoft.Extensions.Logging.ILogger`.
 
@@ -297,11 +297,11 @@ protected abstract string GetTag();
 ### Structured Logging and Scope Measurement
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU)
 
@@ -334,4 +334,4 @@ public sealed class SampleWorker
 ### BCL API
 
 - [BCL API and Hardware Intrinsics Reference](00_index.md)
-- [CudaEnvironment Class (G#)](CudaEnvironment.md)
+- [CudaEnvironment Class (Curius)](CudaEnvironment.md)

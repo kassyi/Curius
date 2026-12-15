@@ -1,9 +1,9 @@
 ---
 title: "4. BigNum Expression Trees Guide"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "Detailed explanation of AST-based lazy evaluation, computational graphs, and how G# optimizes BigNum arithmetic."
+description: "Detailed explanation of AST-based lazy evaluation, computational graphs, and how Curius optimizes BigNum arithmetic."
 ---
 
 # 4. BigNum Expression Trees Guide
@@ -20,7 +20,7 @@ When you use operator overloads (`+`, `-`, `*`, `/`, `<<`, `>>`, `&`), the opera
 
 > [!WARNING]
 > **Host-Side Allocations Occur Here**
-> Although GSharp enforces a strict zero-allocation policy on the GPU device and avoids `cudaMalloc` by using `GpuWorkspace` pooling, constructing this Abstract Syntax Tree (AST) via operator overloads *does* allocate lightweight `class` nodes on the managed .NET heap. If you are operating in an extreme high-frequency loop on the CPU, building the expression tree itself will generate garbage.
+> Although Curius enforces a strict zero-allocation policy on the GPU device and avoids `cudaMalloc` by using `GpuWorkspace` pooling, constructing this Abstract Syntax Tree (AST) via operator overloads *does* allocate lightweight `class` nodes on the managed .NET heap. If you are operating in an extreme high-frequency loop on the CPU, building the expression tree itself will generate garbage.
 
 **Example: Comprehensive Expression Tree**
 ```csharp
@@ -40,15 +40,15 @@ This ensures that intermediate buffers can be efficiently reused, and the sequen
 
 ---
 
-## 4.2 Diagnostic GSH0005: Preventing Computation Loss
+## 4.2 Diagnostic CURI0005: Preventing Computation Loss
 
 Because operators only build an AST and do not execute any kernels natively, failing to evaluate the resulting expression leads to a silent "computation lost" bug (the GPU kernel is never dispatched).
 
-To prevent this, the G# Roslyn Analyzer introduces **GSH0005** (`GpuBigIntExpr` discarded without evaluation). This diagnostic produces a **hard compiler error** if a `GpuBigIntExpr` local is declared and neither evaluated, compiled, returned, nor disposed, or if a `GpuBigIntExpr` is assigned to a field without evaluation.
+To prevent this, the Curius Roslyn Analyzer introduces **CURI0005** (`GpuBigIntExpr` discarded without evaluation). This diagnostic produces a **hard compiler error** if a `GpuBigIntExpr` local is declared and neither evaluated, compiled, returned, nor disposed, or if a `GpuBigIntExpr` is assigned to a field without evaluation.
 
 ```csharp
 // Execution Context: Host (CPU)
-// ❌ INCORRECT: Triggers hard compiler error GSH0005 (discarded without evaluation or disposal)
+// ❌ INCORRECT: Triggers hard compiler error CURI0005 (discarded without evaluation or disposal)
 // GpuBigIntExpr recipe = (gpuA + gpuB) * gpuC - gpuA;
 // int words = recipe.Node.NumWords;
 
@@ -60,15 +60,15 @@ using var gpuResult = ((gpuA + gpuB) * gpuC - gpuA).Evaluate(workspace);
 
 ## 4.3 Dynamic Sign Resolution (`SignResolutionKind`)
 
-The standard library (`Kassyi.GSharp.Stdlib.GpuMath`) has been enhanced to support runtime sign evaluation for the `GpuBigIntExpr` type without requiring kernel recompilation.
+The standard library (`Kassyi.Curius.Stdlib.GpuMath`) has been enhanced to support runtime sign evaluation for the `GpuBigIntExpr` type without requiring kernel recompilation.
 
 **Example**
 ```csharp
 // Execution Context: Host (CPU)
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 public static void EvaluateBigInt(GpuWorkspace workspace, int dynamicValue)
 {

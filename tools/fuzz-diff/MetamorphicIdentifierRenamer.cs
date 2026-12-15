@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Consistently alpha-renames non-reserved parameters and local variables
@@ -13,7 +13,7 @@ internal static class MetamorphicIdentifierRenamer
 {
     /// <summary>
     /// Identifiers that are valid unescaped identifiers in C# but are C++ keywords, CUDA built-in variables,
-    /// or C/C++ standard library / G# Prelude symbols (stressing transpiler identifier escaping without triggering <c>GSH0055</c>).
+    /// or C/C++ standard library / Curius Prelude symbols (stressing transpiler identifier escaping without triggering <c>CURI0055</c>).
     /// </summary>
     internal static IReadOnlyList<string> CandidateIdentifiers { get; } =
     [

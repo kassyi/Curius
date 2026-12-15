@@ -16,7 +16,7 @@ Mandatory rules for any code that emits C# (Source Generators) or CUDA C++ (`.cu
    - **Prefer interpolation straight into the writer**: `writer.Append($"{type} {name}")` (also `AppendLine`, `Line`, `AppendIf`, `AppendLineIf`, `LineIf`) goes through `SourceWriterInterpolatedStringHandler` and writes into the writer's buffer with zero allocation. Use it freely; splitting the same text into a chain of `Append` calls, or building it in a separate `StringBuilder`, is slower and harder to read.
    - Holes that are `string` or `char` write without allocating; an integer hole writes its invariant-culture digits (the netstandard2.0 `StringBuilder` formats through a string either way). An enum, a symbol or any other type goes through the generic `AppendFormatted<T>` and boxes and calls `ToString()`; pass a string for it instead (`symbol.Name`, a constant). Numeric holes (and `Append(int)`) format with the invariant culture, but a `float` / `double` hole is not a C++ literal (`2` has no `.0f`, and NaN has none); write a constant through `ConstexprLiteral`.
    - The zero-allocation path applies only when the `$""` is the argument of a writer method. `var s = $"..."`, `+` and `string.Format` allocate a string; use them only when a string value is actually needed (a dictionary key, a name stored in a model).
-   - **Generated code is written with `SourceWriter`**: `StringBuilder` is banned (RS0030) in `Kassyi.GSharp.Compiler`, `Kassyi.GSharp.Compiler.Generators` and `tools/fuzz-diff`. Build a name from a few parts with `+` or an interpolated string; a name or text built in a loop goes through a `SourceWriter` as well. Text that ends up in the output goes through `SourceWriter`, escaping and template replacement included (`XmlDocEscaping.Escape` for the `///` comments). Only input parsing (the YAML parser) and comparison (the masking of `tools/fuzz-diff`) may keep a `StringBuilder`, behind `#pragma warning disable RS0030` with a comment saying which of the two it is; `SourceWriter.cs` and its interpolated string handler (`SourceWriterInterpolatedStringHandler.cs`) are built on one.
+   - **Generated code is written with `SourceWriter`**: `StringBuilder` is banned (RS0030) in `Kassyi.Curius.Compiler`, `Kassyi.Curius.Compiler.Generators` and `tools/fuzz-diff`. Build a name from a few parts with `+` or an interpolated string; a name or text built in a loop goes through a `SourceWriter` as well. Text that ends up in the output goes through `SourceWriter`, escaping and template replacement included (`XmlDocEscaping.Escape` for the `///` comments). Only input parsing (the YAML parser) and comparison (the masking of `tools/fuzz-diff`) may keep a `StringBuilder`, behind `#pragma warning disable RS0030` with a comment saying which of the two it is; `SourceWriter.cs` and its interpolated string handler (`SourceWriterInterpolatedStringHandler.cs`) are built on one.
 
 ## 2. Scoped Brackets
 
@@ -55,7 +55,7 @@ open a lambda by hand for that purpose.
 Fixed text without a separately written closer is a literal: `Append("()")`, `Append(",")`, `Append("if")`,
 `AppendLine(";")`. `SourceWriter` has no per-token methods (`AppendComma`, `AppendKeyword`, ...); they only hid the text.
 Conditional text, generated-file headers and the name helpers are listed in
-[helpers/writing.md](../skills/gsharp-transpiler-guidelines/references/helpers/writing.md).
+[helpers/writing.md](../skills/curius-transpiler-guidelines/references/helpers/writing.md).
 
 ## 3. Dense, Left-Aligned Output
 
@@ -68,7 +68,7 @@ Conditional text, generated-file headers and the name helpers are listed in
 
 Rewriters (`Lowering/`, `ManagedCSharpTranspiler`) build C# with nested `SyntaxFactory` calls, which are unreadable without help.
 
-1. **Shape comment**: Above every tree of more than a few calls, write the C# it produces on one line, with placeholders in `<>` (e.g. `// if (!__gsharp_resume(<call>, <frame index>)) { __gsharp_state = <n>; return; }`). Helpers that build a fixed shape carry it above the declaration.
+1. **Shape comment**: Above every tree of more than a few calls, write the C# it produces on one line, with placeholders in `<>` (e.g. `// if (!__curius_resume(<call>, <frame index>)) { __curius_state = <n>; return; }`). Helpers that build a fixed shape carry it above the declaration.
 2. **One argument per line**: If a call does not fit on one line, put each argument on its own line, one level deeper, and close the parenthesis on its own line aligned with the start of the call. Never stack closers (`))))`).
 3. **Name the inner parts**: When nesting goes past about three levels, pull inner nodes into locals (`var label = ...;`) or small helpers (`CreateStateAssignment`) instead of nesting further.
 
