@@ -698,8 +698,8 @@ public class CrossAssemblyDiagnosticsTests
     }
 
     // The record of the ref struct failed for one dialect only: the consumer of the other dialect uses its conversions,
-    // in a getter and through an operator macro's argument as well as in a kernel, and the consumer of that dialect
-    // reports each one
+    // in a getter, through an operator macro's argument and in a standalone iterator as well as in a kernel, and the
+    // consumer of that dialect reports each one
     [Theory]
     [InlineData("Cpu", "CppFailed", "RefStructConversionKernelConsumer.cs", 2)]
     [InlineData("Cpu", "CppFailed", "RefStructConversionMemberConsumer.cs", 2)]
@@ -713,6 +713,10 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cuda", "CppFailed", "RefStructConversionKernelConsumer.cs", 0)]
     [InlineData("Cuda", "CppFailed", "RefStructConversionMemberConsumer.cs", 0)]
     [InlineData("Cuda", "CppFailed", "RefStructConversionMacroConsumer.cs", 0)]
+    [InlineData("Cpu", "CppFailed", "RefStructConversionIteratorConsumer.cs", 2)]
+    [InlineData("Cpu", "CudaFailed", "RefStructConversionIteratorConsumer.cs", 0)]
+    [InlineData("Cuda", "CudaFailed", "RefStructConversionIteratorConsumer.cs", 2)]
+    [InlineData("Cuda", "CppFailed", "RefStructConversionIteratorConsumer.cs", 0)]
     [Scenario(TestScenario.SadPath)]
     public async Task RecordThatFailedInOneDialect_RefStructConversion_ReportsCuri0089InThatDialectOnly(
         string dialect,
@@ -784,6 +788,8 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cuda", "RefStructConversionMacroConsumer.cs")]
     [InlineData("Cpu", "RefStructConversionNestedMacroConsumer.cs")]
     [InlineData("Cuda", "RefStructConversionNestedMacroConsumer.cs")]
+    [InlineData("Cpu", "RefStructConversionIteratorConsumer.cs")]
+    [InlineData("Cuda", "RefStructConversionIteratorConsumer.cs")]
     [Scenario(TestScenario.HappyPath)]
     public async Task LibraryWithRecords_RefStructConversion_ReportsNothing(string dialect, string consumer)
     {

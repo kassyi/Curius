@@ -74,7 +74,7 @@ public static class MethodTranspiler
     {
         if (plan.Kind == MethodEmissionKind.Iterator)
         {
-            ReportStandaloneIterator(in plan, reportFailure, dialect);
+            ReportStandaloneIterator(in plan, reportFailure, dialect, checksImportsForCuda);
             requiredIncludes = [];
             return "";
         }
@@ -149,7 +149,7 @@ public static class MethodTranspiler
     // An iterator is inlined into its consumer and emits nothing itself. It is still transpiled once into a discarded
     // writer, so that what it cannot emit is reported; its consumer passes the table of dynamic shared memory regions on.
     private static void ReportStandaloneIterator(in MethodEmissionPlan plan, Action<TranspileFailure>? reportFailure,
-        ITranspilerDialect dialect)
+        ITranspilerDialect dialect, bool? checksImportsForCuda)
     {
         if (reportFailure == null || plan.Declaration.Body == null || plan.Symbol == null)
         {
@@ -164,6 +164,7 @@ public static class MethodTranspiler
 
         using var dummyWriter = new SourceWriter();
         ref var iteratorContext = ref iteratorSession.Context;
+        iteratorContext.Emitter.ChecksImportsForCuda = checksImportsForCuda ?? dialect.IsCuda;
         iteratorContext.Emitter.Writer = dummyWriter;
         DynamicSharedMemoryEmitter.BeginMethod(in plan, ref iteratorContext);
         var expanded = IteratorInliner.ExpandStandalone(
