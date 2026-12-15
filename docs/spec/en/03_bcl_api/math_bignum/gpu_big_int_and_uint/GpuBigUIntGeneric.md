@@ -1,6 +1,6 @@
 ---
-title: "GpuBigUInt<TSize> Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigUInt<TSize> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "Represents a fixed-size arbitrary-precision unsigned integer stored in value-type memory on the GPU."
@@ -10,8 +10,8 @@ description: "Represents a fixed-size arbitrary-precision unsigned integer store
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a fixed-size arbitrary-precision unsigned integer stored in value-type memory on the GPU.
 
@@ -360,12 +360,12 @@ The difference of the two values.
 ### Fixed-Size Arithmetic Operations
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
-// Execution Context: Host (CPU) or G# Kernel
+// Execution Context: Host (CPU) or Curius Kernel
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 var a = GpuBigUInt<LimbBuffer4>.One;
 

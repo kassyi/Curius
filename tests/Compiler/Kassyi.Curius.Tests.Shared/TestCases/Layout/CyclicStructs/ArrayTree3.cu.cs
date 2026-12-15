@@ -1,0 +1,22 @@
+using Kassyi.Curius.Core;
+
+namespace Kassyi.Curius.Tests.TestCases.Layout.CyclicStructs;
+
+// Valid C#: a struct with three array fields of its own type (no cycle by value) as a kernel parameter
+[SkipSnapshotConsistency("Analyzer test case: CyclicStructLayoutTests")]
+public static partial class ArrayTree3
+{
+    public struct Node
+    {
+        public Node[] F0;
+        public Node[] F1;
+        public Node[] F2;
+        public int X;
+    }
+
+    [GpuKernel]
+    public static void ArrayTreeKernel(Node value, int[] output)
+    {
+        output[0] = value.X;
+    }
+}

@@ -317,12 +317,12 @@ export function chatLegend(view: ChatView | null): LegendEntry[] {
       { sample: " ", style: "", text: "question and title (Claude Code); reports: idle" },
     );
   } else {
-    const why = state.reason === "disabled" ? "GSHARP_CHAT_STATUS_SUMMARY=0" : "no Claude Code CLI";
+    const why = state.reason === "disabled" ? "CURIUS_CHAT_STATUS_SUMMARY=0" : "no Claude Code CLI";
     entries.push(
       { sample: "?", style: "dim", text: `a "?" decides what asks (${why}); reports: idle` },
       ...(state.reason === "disabled"
         ? []
-        : [{ sample: " ", style: "" as const, text: "install Claude Code or set GSHARP_CHAT_STATUS_CLAUDE" }]),
+        : [{ sample: " ", style: "" as const, text: "install Claude Code or set CURIUS_CHAT_STATUS_CLAUDE" }]),
     );
   }
   return entries;

@@ -2,8 +2,8 @@
 // Runs one test project once to see where its test host memory goes (`just test-memory`).
 // Usage: node scripts/human/test-memory.js <project> [--filter <expr>] [-c <configuration>] [--no-build]
 //                                          [--keep-budget] [-- <dotnet test args>...]
-//   The run sets GSHARP_TEST_MEMORY_REPORT (peaks and the tests that raised the peak, written by the final memory check
-//   of the assembly), GSHARP_TEST_MEMORY_DUMP_AT_END=1 (a dotnet-gcdump of what the run left on the heap) and, unless
+//   The run sets CURIUS_TEST_MEMORY_REPORT (peaks and the tests that raised the peak, written by the final memory check
+//   of the assembly), CURIUS_TEST_MEMORY_DUMP_AT_END=1 (a dotnet-gcdump of what the run left on the heap) and, unless
 //   --keep-budget is given, a budget too large to breach. While the tests run, dotnet-counters samples the test host
 //   into counters.csv. The diagnostic tools run one-shot through `dotnet dnx` at a pinned version.
 //   Output: tmp/tool-owned/test-memory/run-<project>-<time>/ (test.log, <assembly>.tsv, <assembly>.top.tsv, counters.csv, the
@@ -223,11 +223,11 @@ async function main() {
     const env = {
         ...process.env,
         DiffEngine_Disabled: 'true',
-        GSHARP_TEST_MEMORY_REPORT: outDir,
-        GSHARP_TEST_MEMORY_DUMP_AT_END: '1',
+        CURIUS_TEST_MEMORY_REPORT: outDir,
+        CURIUS_TEST_MEMORY_DUMP_AT_END: '1',
     };
     if (!options.keepBudget) {
-        env.GSHARP_TEST_MEMORY_BUDGET_MB = '1000000';
+        env.CURIUS_TEST_MEMORY_BUDGET_MB = '1000000';
     }
 
     const args = ['test', project, '-c', options.configuration, '--filter', options.filter];

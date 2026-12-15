@@ -1,7 +1,7 @@
 # cuBLAS host API bindings (showcase for the YAML native API plugin architecture).
-# Consumed by Kassyi.GSharp.Runtime via <AdditionalFiles GSharpApi="true" />.
+# Consumed by Kassyi.Curius.Runtime via <AdditionalFiles CuriusApi="true" />.
 # Matrices are column-major; scalar arguments (alpha / beta / results) use host pointer mode.
-namespace: Kassyi.GSharp.Runtime.Interop
+namespace: Kassyi.Curius.Runtime.Interop
 className: CuBlasApi
 libraryName: cublas
 libraryNames:

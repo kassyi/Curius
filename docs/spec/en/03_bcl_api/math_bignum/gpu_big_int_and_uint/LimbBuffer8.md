@@ -1,6 +1,6 @@
 ---
-title: "LimbBuffer8 Struct (G#)"
-site: "G#"
+title: "LimbBuffer8 Struct (Curius)"
+site: "Curius"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "A 256-bit (8 limbs * 32-bit) zero-allocation inline array buffer."
@@ -10,8 +10,8 @@ description: "A 256-bit (8 limbs * 32-bit) zero-allocation inline array buffer."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 A 256-bit (8 limbs * 32-bit) zero-allocation inline array buffer.
 
@@ -29,11 +29,11 @@ No remarks available.
 ### Iterating Over a LimbBuffer
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Create an 8-limb inline array buffer (256-bit)
 var buffer = new LimbBuffer8();

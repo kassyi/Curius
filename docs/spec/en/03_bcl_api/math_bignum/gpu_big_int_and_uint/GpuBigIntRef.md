@@ -1,19 +1,19 @@
 ---
-title: "GpuBigIntRef Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigIntRef Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
-description: "A ref struct representing a pointer to a BigInteger limb array in GPU device/shared memory during G# kernel transpilation."
+description: "A ref struct representing a pointer to a BigInteger limb array in GPU device/shared memory during Curius kernel transpilation."
 ---
 
 ## GpuBigIntRef Struct
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-A `ref struct` representing a pointer/reference to a BigInteger limb array in GPU device or shared memory during G# kernel transpilation.
+A `ref struct` representing a pointer/reference to a BigInteger limb array in GPU device or shared memory during Curius kernel transpilation.
 
 ```csharp
 public ref struct GpuBigIntRef
@@ -54,17 +54,17 @@ public ref struct GpuBigIntRef
 > `GpuBigIntRef` cannot be executed directly on the CPU. This example demonstrates the equivalent host-side simulation using AST expression evaluation.
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 using var uintA = GpuBigUInt.FromBigInteger(workspace, new BigInteger(150), 4);
 using var uintB = GpuBigUInt.FromBigInteger(workspace, new BigInteger(50), 4);
 
@@ -79,19 +79,19 @@ Console.WriteLine($"Conceptually computes on GPU: 150 + 50 = {sumResult.ToBigInt
 ### Immediate Evaluation (GPU)
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Execution Context: Host (CPU)
 Console.WriteLine("GpuBigIntRef kernel definition compiled.");
 
 public class Example
 {
-    // Execution Context: G# Kernel (GPU)
+    // Execution Context: Curius Kernel (GPU)
     [GpuKernel]
     public static void KernelEntry()
     {
@@ -110,7 +110,7 @@ public class Example
 
 ## Remarks
 
-Overloads C# arithmetic operators to permit expressions like `a = b + c` inside GPU kernels. The GSharp Transpiler replaces these with optimized device function calls.
+Overloads C# arithmetic operators to permit expressions like `a = b + c` inside GPU kernels. The Curius Transpiler replaces these with optimized device function calls.
 
 **Target:** GPU device functions and kernels only. Will throw `GpuOnlyException` if executed on the host.
 

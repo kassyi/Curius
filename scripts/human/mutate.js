@@ -8,7 +8,7 @@
 //   the start in <output>/run-started and exits 1 unless the report is newer than that record. When the Stryker
 //   arguments choose another output directory (-O / --output), the report is not under <output> and the check is
 //   skipped.
-//   The test host heap is capped at 8 GB (GSharpTestHeapHardLimit, in bytes; set it to override), so a mutant that
+//   The test host heap is capped at 8 GB (CuriusTestHeapHardLimit, in bytes; set it to override), so a mutant that
 //   allocates without bound fails its tests instead of exhausting memory.
 //   VSTest waits 600 s instead of 90 s for its test host and for Stryker to connect (VSTEST_CONNECTION_TIMEOUT, in
 //   seconds; set it to override): on a loaded machine a 90 s wait ended a nine-hour run with an unhandled exception.
@@ -25,9 +25,9 @@ const markerName = 'run-started';
 const reportRelativePath = path.join('reports', 'mutation-report.json');
 
 const phaseDirectories = {
-  'gpumath': 'tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests',
-  'compiler': 'tests/Compiler/Kassyi.GSharp.Tests.Cpu',
-  'compiler-cuda': 'tests/Compiler/Kassyi.GSharp.Tests.Cuda',
+  'gpumath': 'tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests',
+  'compiler': 'tests/Compiler/Kassyi.Curius.Tests.Cpu',
+  'compiler-cuda': 'tests/Compiler/Kassyi.Curius.Tests.Cuda',
 };
 
 const helpText = [
@@ -119,11 +119,11 @@ function main() {
   const hasCustomOutput = choosesOutput(options.strykerArgs);
   const outputDir = defaultOutputDir;
 
-  const heapLimit = process.env.GSharpTestHeapHardLimit || defaultHeapLimit;
+  const heapLimit = process.env.CuriusTestHeapHardLimit || defaultHeapLimit;
   const vsTestConnectionTimeout = process.env.VSTEST_CONNECTION_TIMEOUT || defaultVsTestConnectionTimeoutSeconds;
   const env = {
     ...process.env,
-    GSharpTestHeapHardLimit: heapLimit,
+    CuriusTestHeapHardLimit: heapLimit,
     VSTEST_CONNECTION_TIMEOUT: vsTestConnectionTimeout,
   };
 
@@ -149,7 +149,7 @@ function main() {
     process.stdout.write('Dry run configuration:\n');
     process.stdout.write(`  Phase: ${options.phase}\n`);
     process.stdout.write(`  Directory: ${targetDir}\n`);
-    process.stdout.write(`  GSharpTestHeapHardLimit: ${heapLimit}\n`);
+    process.stdout.write(`  CuriusTestHeapHardLimit: ${heapLimit}\n`);
     process.stdout.write(`  VSTEST_CONNECTION_TIMEOUT: ${vsTestConnectionTimeout}\n`);
     process.stdout.write(`  Restore command: dotnet tool restore (in ${repoRoot})\n`);
     process.stdout.write(`  Build command: dotnet build ${relativeDir} (in ${repoRoot})\n`);

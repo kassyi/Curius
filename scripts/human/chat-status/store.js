@@ -9,7 +9,7 @@ const { spawnSync } = require('child_process');
 const { interpret } = require('./events.js');
 const { conversationFacts } = require('./antigravity.js');
 
-const DirectoryVariable = 'GSHARP_CHAT_STATUS_DIR';
+const DirectoryVariable = 'CURIUS_CHAT_STATUS_DIR';
 const FormatVersion = 1;
 /** A chat file not updated for this long is not shown, and the hook removes it. */
 const StaleMs = 12 * 60 * 60 * 1000;

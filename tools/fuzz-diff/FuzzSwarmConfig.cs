@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Per-seed Swarm Testing weight configuration controlling operator, type, statement, and composite feature selection.
@@ -25,7 +25,7 @@ public sealed record FuzzSwarmConfig(
     /// <summary>
     /// Samples a deterministic Swarm Testing configuration from <paramref name="rng"/> and <paramref name="focus"/>.
     /// Each seed suppresses a random subset of optional categories while amplifying others so small batches
-    /// explore distinct corners of the G# transpiler grammar.
+    /// explore distinct corners of the Curius transpiler grammar.
     /// </summary>
     public static FuzzSwarmConfig Create(FuzzRandom rng, FuzzSwarmFocus focus = FuzzSwarmFocus.Default)
     {

@@ -49,7 +49,7 @@ export class CommandShell {
   }
 
   /**
-   * The shell that runs the command: --shell, else the one an outer run chose (GSHARP_JOB_QUEUE_SHELL), else the
+   * The shell that runs the command: --shell, else the one an outer run chose (CURIUS_JOB_QUEUE_SHELL), else the
    * caller's: Git Bash on Windows when MSYSTEM or SHELL is set (the Claude Code Bash tool), PowerShell otherwise on
    * Windows (the Claude Code PowerShell tool, Antigravity), /bin/sh elsewhere.
    */
@@ -101,7 +101,7 @@ export class CommandShell {
       case "powershell": {
         // -Command exits with 0 or 1 only; pass the exit code of the last native program on.
         const script =
-          `${command}\n$gsharpOk = $?; ` + "if ($LASTEXITCODE) { exit $LASTEXITCODE }; if (-not $gsharpOk) { exit 1 }";
+          `${command}\n$curiusOk = $?; ` + "if ($LASTEXITCODE) { exit $LASTEXITCODE }; if (-not $curiusOk) { exit 1 }";
         return { file: shell, args: ["-NoProfile", "-NonInteractive", "-Command", script], verbatim: false };
       }
     }

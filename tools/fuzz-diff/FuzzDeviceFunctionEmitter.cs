@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Emits a topological DAG of up to 4 <c>[GpuDeviceFunction]</c> helper methods per kernel class

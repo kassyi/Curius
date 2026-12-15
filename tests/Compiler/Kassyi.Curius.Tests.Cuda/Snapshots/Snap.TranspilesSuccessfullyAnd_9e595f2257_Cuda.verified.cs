@@ -1,0 +1,18 @@
+﻿#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e
+{
+int __curius_mb_First;
+int __curius_mb_Second;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e)==8,"Kassyi.Curius.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>: size");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e)==4,"Kassyi.Curius.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>: alignment");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e,__curius_mb_First)==0,"Kassyi.Curius.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>.First: offset");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e,__curius_mb_Second)==4,"Kassyi.Curius.Tests.Shared.Syntax.Pair_StringsTest<System.Int32>.Second: offset");
+#endif
+extern "C" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__StringsAndAttributesTarget__GenericStruct(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e> __curius_id_0_items, CuriusArray<int> __curius_id_1_output, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Pair_uStringsTest_g1_bSystem__Int32_e __curius_id_2_p = __curius_array_at(__curius_id_0_items, 0, "Curius: a null array is read at StringsAndAttributesTests.cs(45,35)");
+__curius_array_at(__curius_id_1_output, 0, "Curius: a null array is read at StringsAndAttributesTests.cs(46,9)")=__curius_add_i32(__curius_id_2_p.__curius_mb_First,__curius_id_2_p.__curius_mb_Second);
+}

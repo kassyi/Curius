@@ -1,9 +1,9 @@
 ---
 title: "System.Runtime.InteropServices: [In] and [Out] Attributes"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "Standard .NET attributes used in G# to optimize memory transfers across the PCIe bus."
+description: "Standard .NET attributes used in Curius to optimize memory transfers across the PCIe bus."
 ---
 
 ## Parameter Interop Attributes (`[In]`, `[Out]`)
@@ -16,9 +16,9 @@ description: "Standard .NET attributes used in G# to optimize memory transfers a
 Controls host-to-device and device-to-host memory transfers for array and view parameters in `[GpuKernel]` methods.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 [GpuKernel]
 public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, int n)
@@ -30,7 +30,7 @@ Applying `[In]` and `[Out]` eliminates redundant PCIe transfers in performance-c
 
 ### Transfer Directions
 
-By default, G# treats array parameters as read/write (`[In, Out]`). Use `[In]`, `[Out]`, or read-only containers to restrict transfer direction.
+By default, Curius treats array parameters as read/write (`[In, Out]`). Use `[In]`, `[Out]`, or read-only containers to restrict transfer direction.
 
 | Annotation / Type | Host -> Device | Device -> Host | Notes |
 | :--- | :---: | :---: | :--- |
@@ -44,7 +44,7 @@ By default, G# treats array parameters as read/write (`[In, Out]`). Use `[In]`, 
 When a kernel never reassigns a `ref` array-like parameter (`ref T[]`, `ref Span<T>`, ...), the launcher passes it like a plain array parameter. Element writes follow the transfer table above.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void SelectSlice(int[] a, int[] b, bool useSecond, out Span<int> chosen)
 {
@@ -57,7 +57,7 @@ A kernel may reassign the parameter when it is `out`, when the kernel assigns it
 
 Such a parameter goes through a slot. The launcher reads the slot back after the element data returns to the host. Parameters that share one caller variable share one slot, so a write through one is visible through the other.
 
-The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, a launch array-like argument of the same element type, an array that a struct argument holds (at any depth, also in an element of an array of structs), or a slice of one of them. The caller's variable gets that array, sliced as C# slices it. Assigning anything else throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [GSH0091](../diagnostics/GSH0091.md).
+The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, a launch array-like argument of the same element type, an array that a struct argument holds (at any depth, also in an element of an array of structs), or a slice of one of them. The caller's variable gets that array, sliced as C# slices it. Assigning anything else throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [CURI0091](../diagnostics/CURI0091.md).
 
 A `ref` struct argument that holds a field of the parameter's type may be passed beside it (`K(ref s, ref s.Items)`, `K(ref s, out s.Items)`). The parameter is then that field, so an assignment through one is what the other reads.
 
@@ -67,14 +67,14 @@ A failure that the driver reports, or one whose error record another synchroniza
 
 Reading the slot back requires synchronization. So a launch on a stream that is being captured into a CUDA Graph throws `InvalidOperationException` before launch. No node is added, and caller variables (including `out`) remain unchanged.
 
-The `Launch{Kernel}Ptr` overload accepts the parameter as `ref GSharpArrayProxy` and returns the proxy left by the kernel, also when the kernel failed. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
+The `Launch{Kernel}Ptr` overload accepts the parameter as `ref CuriusArrayProxy` and returns the proxy left by the kernel, also when the kernel failed. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
 
 Launchers take `in` and `ref readonly` arrays by value. The kernel gets the array that the caller's variable held at the call.
 
 ### `T[]` Fields That the Kernel Assigns
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 public struct Holder { public int[] Items; }
 
 [GpuKernel]
@@ -106,7 +106,7 @@ A hand-written call of a generated `Unmarshal_` (after `Launch{Kernel}Ptr`) uses
 
 ### Shared Arrays and Overlapping Memory Aliasing
 
-In C#, two parameters receiving the same array—or overlapping slices of one array—refer to the same memory. G# preserves this aliasing across parameters, struct fields, and converted elements.
+In C#, two parameters receiving the same array—or overlapping slices of one array—refer to the same memory. Curius preserves this aliasing across parameters, struct fields, and converted elements.
 
 ```csharp
 // Execution Context: Host (CPU)
@@ -142,7 +142,7 @@ On CPU paths, an all-`[In]` overlapping group receives one shared copy: `Span<T>
 C# passes `in` parameters by reference, so a write through any alias (`ref` of another type, `Unsafe.As`, `MemoryMarshal.Cast`, or an explicit-layout union) is visible through the `in` parameter.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void ReadAliased(in int src, ref int dst)
 {
@@ -165,17 +165,17 @@ On the launcher, every `in` / `ref readonly` kernel parameter that is not an arr
 ### Optimizing Vector Addition Transfers
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU)
 Console.WriteLine("VectorKernels defined with [In] and [Out] transfer attributes.");
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 public static partial class VectorKernels
 {
     [GpuKernel]
@@ -190,7 +190,7 @@ public static partial class VectorKernels
 }
 ```
 
-Host code invokes the generated launcher (it needs the G# compiler package in the project, which writes the launcher); only `a` and `b` are copied to the GPU, and only `c` is copied back:
+Host code invokes the generated launcher (it needs the Curius compiler package in the project, which writes the launcher); only `a` and `b` are copied to the GPU, and only `c` is copied back:
 
 ```csharp
 // Execution Context: Host (CPU)

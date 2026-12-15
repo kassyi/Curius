@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kassyi.Curius.Compiler.Generators.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Kassyi.Curius.Compiler\SourceWriter.cs" Link="SourceWriter.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\SourceWriterScope.cs" Link="SourceWriterScope.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\SourceWriterInlineScope.cs" Link="SourceWriterInlineScope.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\SourceWriterImmediatelyInvokedLambdaScope.cs" Link="SourceWriterImmediatelyInvokedLambdaScope.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\SourceWriterWarningSuppression.cs" Link="SourceWriterWarningSuppression.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\SourceWriterInterpolatedStringHandler.cs" Link="SourceWriterInterpolatedStringHandler.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\XmlDocEscaping.cs" Link="XmlDocEscaping.cs" />
+    <!-- The demangle mode decodes with the same rules the compiler encodes with. -->
+    <Compile Include="..\..\Shared\Naming\CuriusNameEncoding.cs" Link="Naming\CuriusNameEncoding.cs" />
+    <Compile Include="..\..\Shared\Naming\SymbolFileReader.cs" Link="Naming\SymbolFileReader.cs" />
+    <Compile Include="..\..\Shared\Naming\GlobalNamePath.cs" Link="Naming\GlobalNamePath.cs" />
+    <Compile Include="..\..\Shared\Naming\GlobalNameSegment.cs" Link="Naming\GlobalNameSegment.cs" />
+    <Compile Include="..\..\Shared\Hashing\Fnv1A64.cs" Link="Hashing\Fnv1A64.cs" />
+    <!-- Shared with the build tasks so CURI5006 and the CUDA prelude guard use one minimum release. -->
+    <Compile Include="..\..\Shared\Cuda\NvccMinimum.cs" Link="Cuda\NvccMinimum.cs" />
+    <Using Include="System.Collections.Immutable" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Text" />
+    <Using Include="Kassyi.Curius.Compiler.NativeApi" />
+    <!-- ModuleKernelParameterTypes reads YAML parameter types with the C# parser -->
+    <Using Include="Microsoft.CodeAnalysis" />
+    <Using Include="Microsoft.CodeAnalysis.CSharp" />
+    <Using Include="Microsoft.CodeAnalysis.CSharp.Syntax" />
+    <!-- Shared with the NativeApiGenerator source generator so built-in and user YAML are handled identically. -->
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\NativeApiDefinition.cs" Link="NativeApi\NativeApiDefinition.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\NativeApiBindingKind.cs" Link="NativeApi\NativeApiBindingKind.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\NativeLibraryNames.cs" Link="NativeApi\NativeLibraryNames.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\ApiMethodDefinition.cs" Link="NativeApi\ApiMethodDefinition.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\ClassDocumentationDefinition.cs" Link="NativeApi\ClassDocumentationDefinition.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\TypeTemplateDefinition.cs" Link="NativeApi\TypeTemplateDefinition.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\TypeParameterDefinition.cs" Link="NativeApi\TypeParameterDefinition.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\ParameterDefinition.cs" Link="NativeApi\ParameterDefinition.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\NativeApiReadErrorKind.cs" Link="NativeApi\NativeApiReadErrorKind.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\NativeApiReadError.cs" Link="NativeApi\NativeApiReadError.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\NativeApiReadException.cs" Link="NativeApi\NativeApiReadException.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\YamlSubsetParser.cs" Link="NativeApi\YamlSubsetParser.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\YamlNode.cs" Link="NativeApi\YamlNode.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\YamlScalar.cs" Link="NativeApi\YamlScalar.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\YamlSequence.cs" Link="NativeApi\YamlSequence.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\YamlMapping.cs" Link="NativeApi\YamlMapping.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\YamlInlineParser.cs" Link="NativeApi\YamlInlineParser.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\NativeApiYamlReader.cs" Link="NativeApi\NativeApiYamlReader.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\NativeApiMethodReader.cs" Link="NativeApi\NativeApiMethodReader.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\NativeApiYamlValues.cs" Link="NativeApi\NativeApiYamlValues.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\ModuleKernelParameterTypes.cs" Link="NativeApi\ModuleKernelParameterTypes.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\ModuleKernelParameterKind.cs" Link="NativeApi\ModuleKernelParameterKind.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\ModuleLaunchSetting.cs" Link="NativeApi\ModuleLaunchSetting.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\ModuleParameterType.cs" Link="NativeApi\ModuleParameterType.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\NativeIntrinsicEmitter.cs" Link="NativeApi\NativeIntrinsicEmitter.cs" />
+    <Compile Include="..\Kassyi.Curius.Compiler\NativeApi\NativeApiDocumentation.cs" Link="NativeApi\NativeApiDocumentation.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kassyi.Curius.Compiler.Generators.Tests" />
+  </ItemGroup>
+
+</Project>

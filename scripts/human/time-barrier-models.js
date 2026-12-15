@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds and times Kassyi.GSharp.Tests.Cpu across barrier-model configurations (default, stack, managed-stack,
+// Builds and times Kassyi.Curius.Tests.Cpu across barrier-model configurations (default, stack, managed-stack,
 // both-stack), or runs the BarrierModelBenchmark micro-harness (--kernels), and writes a Markdown summary.
 //
 // Usage:
@@ -19,18 +19,18 @@ const repoRoot = path.resolve(__dirname, '..', '..');
 const cpuTestProject = path.join(
     'tests',
     'Compiler',
-    'Kassyi.GSharp.Tests.Cpu',
-    'Kassyi.GSharp.Tests.Cpu.csproj'
+    'Kassyi.Curius.Tests.Cpu',
+    'Kassyi.Curius.Tests.Cpu.csproj'
 );
 
 const VARIANT_PROPS = {
     default: [],
-    stack: ['-p:GSharpNativeBarrierModel=Stack', '-p:GSharpOutputVariant=stack'],
-    'managed-stack': ['-p:GSharpManagedBarrierModel=Stack', '-p:GSharpOutputVariant=managed-stack'],
+    stack: ['-p:CuriusNativeBarrierModel=Stack', '-p:CuriusOutputVariant=stack'],
+    'managed-stack': ['-p:CuriusManagedBarrierModel=Stack', '-p:CuriusOutputVariant=managed-stack'],
     'both-stack': [
-        '-p:GSharpNativeBarrierModel=Stack',
-        '-p:GSharpManagedBarrierModel=Stack',
-        '-p:GSharpOutputVariant=both-stack',
+        '-p:CuriusNativeBarrierModel=Stack',
+        '-p:CuriusManagedBarrierModel=Stack',
+        '-p:CuriusOutputVariant=both-stack',
     ],
 };
 const DEFAULT_VARIANTS = ['default', 'stack', 'managed-stack', 'both-stack'];
@@ -154,7 +154,7 @@ function parseArgs(argv) {
 }
 
 function getMsbuildArgs() {
-    const queueArgs = (process.env.GSHARP_JOB_QUEUE_MSBUILD_ARGS || '')
+    const queueArgs = (process.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS || '')
         .split(/\s+/)
         .filter(Boolean);
     const nonWindows = process.platform === 'win32' ? [] : ['-p:EmbedUntrackedSources=false'];
@@ -166,7 +166,7 @@ function runDotnet(args, extraEnv) {
         ...process.env,
         DiffEngine_Disabled: 'true',
         CI: 'true',
-        GSHARP_TEST_NO_CUDA: '1',
+        CURIUS_TEST_NO_CUDA: '1',
         CUDA_VISIBLE_DEVICES: '-1',
         ...extraEnv,
     };
@@ -695,8 +695,8 @@ function runKernelsMode(options) {
             'mini',
         ];
         const res = runDotnet(args, {
-            GSHARP_BARRIER_BENCH_OUT: benchTsv,
-            GSHARP_BARRIER_BENCH_LABEL: variant,
+            CURIUS_BARRIER_BENCH_OUT: benchTsv,
+            CURIUS_BARRIER_BENCH_LABEL: variant,
         });
         const passed = res.exitCode === 0;
         if (!passed) {
@@ -715,7 +715,7 @@ function runKernelsMode(options) {
 }
 
 function runSelfTest() {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gsharp-time-barrier-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'curius-time-barrier-'));
     try {
         const trxDefault = path.join(tmpDir, 'default-run1.trx');
         const trxStack = path.join(tmpDir, 'both-stack-run1.trx');
@@ -731,8 +731,8 @@ function runSelfTest() {
                 '    <UnitTestResult testId="id2" testName="ClassB.Slow" duration="00:00:02.0000000" outcome="Passed" />',
                 '  </Results>',
                 '  <TestDefinitions>',
-                '    <UnitTest id="id1" storage="Tests.Cpu.dll"><TestMethod codeBase="Tests.Cpu.dll" className="Kassyi.GSharp.Tests.Cpu.ClassA" name="Fast" /></UnitTest>',
-                '    <UnitTest id="id2" storage="Tests.Cpu.dll"><TestMethod codeBase="Tests.Cpu.dll" className="Kassyi.GSharp.Tests.Cpu.ClassB" name="Slow" /></UnitTest>',
+                '    <UnitTest id="id1" storage="Tests.Cpu.dll"><TestMethod codeBase="Tests.Cpu.dll" className="Kassyi.Curius.Tests.Cpu.ClassA" name="Fast" /></UnitTest>',
+                '    <UnitTest id="id2" storage="Tests.Cpu.dll"><TestMethod codeBase="Tests.Cpu.dll" className="Kassyi.Curius.Tests.Cpu.ClassB" name="Slow" /></UnitTest>',
                 '  </TestDefinitions>',
                 '  <ResultSummary outcome="Completed"><Counters total="3" executed="2" passed="2" failed="0" notExecuted="1" /></ResultSummary>',
                 '</TestRun>',
@@ -751,8 +751,8 @@ function runSelfTest() {
                 '    <UnitTestResult testId="id2" testName="ClassB.Slow" duration="00:00:08.0000000" outcome="Passed" />',
                 '  </Results>',
                 '  <TestDefinitions>',
-                '    <UnitTest id="id1" storage="Tests.Cpu.dll"><TestMethod codeBase="Tests.Cpu.dll" className="Kassyi.GSharp.Tests.Cpu.ClassA" name="Fast" /></UnitTest>',
-                '    <UnitTest id="id2" storage="Tests.Cpu.dll"><TestMethod codeBase="Tests.Cpu.dll" className="Kassyi.GSharp.Tests.Cpu.ClassB" name="Slow" /></UnitTest>',
+                '    <UnitTest id="id1" storage="Tests.Cpu.dll"><TestMethod codeBase="Tests.Cpu.dll" className="Kassyi.Curius.Tests.Cpu.ClassA" name="Fast" /></UnitTest>',
+                '    <UnitTest id="id2" storage="Tests.Cpu.dll"><TestMethod codeBase="Tests.Cpu.dll" className="Kassyi.Curius.Tests.Cpu.ClassB" name="Slow" /></UnitTest>',
                 '  </TestDefinitions>',
                 '  <ResultSummary outcome="Completed"><Counters total="3" executed="2" passed="2" failed="0" notExecuted="1" /></ResultSummary>',
                 '</TestRun>',
@@ -766,8 +766,8 @@ function runSelfTest() {
         assert.strictEqual(stackSum.xunitWallSeconds, 15);
         assert.strictEqual(defaultSum.counts.passed, 2);
         assert.strictEqual(defaultSum.counts.skipped, 1);
-        assert.strictEqual(defaultSum.classSums.get('Kassyi.GSharp.Tests.Cpu.ClassB'), 2);
-        assert.strictEqual(stackSum.classSums.get('Kassyi.GSharp.Tests.Cpu.ClassB'), 8);
+        assert.strictEqual(defaultSum.classSums.get('Kassyi.Curius.Tests.Cpu.ClassB'), 2);
+        assert.strictEqual(stackSum.classSums.get('Kassyi.Curius.Tests.Cpu.ClassB'), 8);
 
         const summary = buildSuiteSummary({
             config: 'Release',
@@ -804,8 +804,8 @@ function runSelfTest() {
         });
 
         assert.ok(summary.includes('| both-stack | 1/1 | 18.00 | 1.50x | 15.00 | 1.50x |'), summary);
-        assert.ok(summary.includes('| 1 | `Kassyi.GSharp.Tests.Cpu.ClassB` | 2.000 | 8.000 | +6.000 | 4.00x |'), summary);
-        assert.ok(summary.includes('| 2 | `Kassyi.GSharp.Tests.Cpu.ClassA` | 1.000 | 1.500 | +0.500 | 1.50x |'), summary);
+        assert.ok(summary.includes('| 1 | `Kassyi.Curius.Tests.Cpu.ClassB` | 2.000 | 8.000 | +6.000 | 4.00x |'), summary);
+        assert.ok(summary.includes('| 2 | `Kassyi.Curius.Tests.Cpu.ClassA` | 1.000 | 1.500 | +0.500 | 1.50x |'), summary);
 
         const benchTsv = path.join(tmpDir, 'bench.tsv');
         fs.writeFileSync(
