@@ -24,7 +24,10 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 /// result;</description></item>
 /// <item><description><c>Math.DivRem</c> named as a method group, which the managed path replaces with the
 /// <c>ManagedGpuContext</c> function of the same signature (<see cref="ManagedDivision.PlanDivRemMethodGroup"/>), so
-/// that a delegate call gives the GPU result too.</description></item>
+/// that a delegate call gives the GPU result too;</description></item>
+/// <item><description>a use of a property or an indexer of a generic struct that declares
+/// <c>SharedMemory&lt;T&gt;</c> (<see cref="ManagedTypeKeyedMembers"/>, #543), which runs inside the type-key scope of
+/// the closed struct so that each closed type gets its own buffer, as on CUDA.</description></item>
 /// </list>
 /// </para>
 /// <para>
@@ -57,6 +60,8 @@ internal static class ManagedRewriteClassifier
             "an integer division or remainder, or Math.DivRem (int.MinValue / -1 is int.MinValue on the GPU and throws in C#)",
         _ when ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) != null =>
             "Math.DivRem named as a method group (int.MinValue / -1 is int.MinValue on the GPU and throws in C#)",
+        ExpressionSyntax use when ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) != null =>
+            "a use of a member of a generic struct that declares SharedMemory<T> (one buffer per closed type)",
         _ => null
     };
 
