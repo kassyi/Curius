@@ -85,14 +85,20 @@ public static partial class GenericShadowNameKernels
         r[1] = b.W.Y + b.Extra;
     }
 
-    // r = [a.Extra.First + a.V.Y, b.Extra.First + b.V.Y]; the pairs swap their arguments
+    // r = [a.Extra.First + a.V.Y, b.Extra.First + b.V.Y], pairs = [a.Extra.First, a.Extra.Second, b.Extra.First,
+    // b.Extra.Second]; the pairs swap their arguments
     [GpuKernel]
     public static void SwappedArgumentsKernel(
         float[] r,
+        long[] pairs,
         ShadowBox<ShadowPair<int, long>> a,
         ShadowBox<ShadowPair<long, int>> b)
     {
         r[0] = a.Extra.First + a.V.Y;
         r[1] = b.Extra.First + b.V.Y;
+        pairs[0] = a.Extra.First;
+        pairs[1] = a.Extra.Second;
+        pairs[2] = b.Extra.First;
+        pairs[3] = b.Extra.Second;
     }
 }

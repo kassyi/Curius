@@ -17600,8 +17600,8 @@
     "IrVariableReference/Parameter": {matched: 8}
   "GenericShadowNameKernels.SwappedArgumentsKernel":
     "IrBinary/Plain": {unobservable: 2}
-    "IrConstant/Literal": {matched: 2}
-    "IrVariableReference/Parameter": {matched: 6}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 14}
   "GenericShadowNameKernels.TwoConstructionsKernel":
     "IrBinary/Plain": {unobservable: 2}
     "IrConstant/Literal": {matched: 2}
@@ -26799,7 +26799,13 @@
   "DelegateRepresentationAcceptedKernels.Negate":
     "IrUnary/Helper": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationAcceptedKernels.NegateOf":
+    "IrUnary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "DelegateRepresentationAcceptedKernels.Square":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "DelegateRepresentationAcceptedKernels.SquareOf":
     "IrBinary/Helper": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "DelegateRepresentationAcceptedKernels.StaticMethodValuesKernel":
@@ -26813,6 +26819,11 @@
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationAcceptedKernels.UnqualifiedGenericStaticMethodValuesKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Diagnostics/DelegateRepresentationForms.cu.cs":
   "DelegateRepresentationFormsKernels.ArraysKernel":
     "IrConstant/Literal": {matched: 3}

@@ -65,7 +65,8 @@ internal static class DelegateNullCheck
             // in a kernel, CURI0001, so this branch is reached only where that rule has reported already)
             case BaseObjectCreationExpressionSyntax { ArgumentList.Arguments: [var created] }:
                 return IsProvenNonNull(created.Expression, model);
-            case IdentifierNameSyntax or MemberAccessExpressionSyntax:
+            // SimpleNameSyntax: an unqualified generic method group (F<int>) is a GenericNameSyntax
+            case SimpleNameSyntax or MemberAccessExpressionSyntax:
                 return model.GetSymbol(expression) switch
                 {
                     // f.Invoke as a method group is the delegate f

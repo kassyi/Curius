@@ -92,9 +92,13 @@ public class GenericShadowNameTests : TranspilerTestBase
             Extra = new ShadowPair<long, int> { First = 1 << 20, Second = 9 }
         };
 
-        Run(forceManaged, () => GenericShadowNameKernels.LaunchSwappedArgumentsKernel(r, a, b));
+        var pairs = new long[4];
+        Run(forceManaged, () => GenericShadowNameKernels.LaunchSwappedArgumentsKernel(r, pairs, a, b));
 
         Assert.Equal([43f, 7f + (1 << 20)], r);
+        // Each field of each pair as an integer: a field read at the other construction's offset differs, and so does
+        // a.Extra.Second (above 32 bits) truncated to the int of the other construction
+        Assert.Equal([40L, 1L << 33, 1L << 20, 9L], pairs);
     }
 
     // The managed path exists only on the CPU dialects
