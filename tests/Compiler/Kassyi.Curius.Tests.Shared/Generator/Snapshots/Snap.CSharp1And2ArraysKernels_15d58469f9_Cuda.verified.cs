@@ -1669,6 +1669,7 @@ internal static class __curius_sites
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(679512134u, "CSharp1And2ArraysKernels.cs", 232, 13, "ArrayNewLocalKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1934220409u, "CSharp1And2ArraysKernels.cs", 229, 48, "ArrayNewLocalKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1267509476u, "CSharp1And2ArraysKernels.cs", 239, 13, "ArrayNewLocalCallKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(776040143u, "CSharp1And2ArraysKernels.cs", 239, 37, "ArrayNewLocalCallKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of ArrayNewLocal. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
 };
