@@ -30,4 +30,27 @@ public class ActiveMaskScopeDiagnosticsTests
             ],
             diagnostics.Where(d => d.Id == id).ToArray());
     }
+
+    // Line 15: Warp.ActiveMask(ActiveMaskScope) as a Func; line 16: Warp.ActiveMask() as a Func; line 17: ActiveMask named
+    // through using static as an argument. The calls of the lambda kernel are not reported
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ActiveMask_MethodGroup_ReportsCuri0003AtEachName(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Analyzers/ActiveMaskMethodGroupSadPath.cs", dialect);
+        string id = CuriusDiagnostics.UnsupportedSyntax.Id;
+
+        Assert.Equal(
+            [
+                new ReportedDiagnostic(Analyzer, id, 15, 43, 15, 58, Unsupported("Warp.ActiveMask(ActiveMaskScope)")),
+                new ReportedDiagnostic(Analyzer, id, 16, 29, 16, 44, Unsupported("Warp.ActiveMask()")),
+                new ReportedDiagnostic(Analyzer, id, 17, 72, 17, 82, Unsupported("Warp.ActiveMask(ActiveMaskScope)"))
+            ],
+            diagnostics.Where(d => d.Id == id).ToArray());
+    }
+
+    private static string Unsupported(string signature) =>
+        $"The syntax '{signature} (used as a method group)' is not supported in Curius GPU kernels";
 }
