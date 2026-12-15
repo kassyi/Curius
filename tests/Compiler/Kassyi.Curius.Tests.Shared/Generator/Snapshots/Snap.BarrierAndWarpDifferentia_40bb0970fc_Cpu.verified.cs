@@ -143,11 +143,11 @@ __curius_switch_1_state_0:
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_gid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_ctx->__curius_id_2_tid);
 __curius_ctx->__curius_id_4_n=__curius_array_ref(__curius_ctx->__curius_id_0_input, 589651897u).length;
-__curius_ctx->__curius_id_5_sReduce={ (int*)__curius_allocate_smem_static(0xd46ee30bdd437966ull, (64) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_6_sScanA={ (int*)__curius_allocate_smem_static(0xd46ee40bdd437b19ull, (64) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_7_sScanB={ (int*)__curius_allocate_smem_static(0xd46ee10bdd437600ull, (64) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_8_sHalo={ (int*)__curius_allocate_smem_static(0xd46ee20bdd4377b3ull, (64) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_9_sWide={ (long long*)__curius_allocate_smem_static(0xd46ee70bdd438032ull, (64) * sizeof(long long), alignof(long long)) };
+__curius_ctx->__curius_id_5_sReduce={ (int*)__curius_allocate_smem_static(0x34a4b538ea9e0190ull, (64) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_6_sScanA={ (int*)__curius_allocate_smem_static(0x34a4b638ea9e0343ull, (64) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_7_sScanB={ (int*)__curius_allocate_smem_static(0x34a4b738ea9e04f6ull, (64) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_8_sHalo={ (int*)__curius_allocate_smem_static(0x34a4b838ea9e06a9ull, (64) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_9_sWide={ (long long*)__curius_allocate_smem_static(0x34a4b938ea9e085cull, (64) * sizeof(long long), alignof(long long)) };
 __curius_ctx->__curius_id_10_v=(__curius_ctx->__curius_id_3_gid<__curius_ctx->__curius_id_4_n?__curius_sub_i32(__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_3_gid, 1904598723u)&0x3FFF,0x1FFF):0);
 __curius_ctx->__curius_id_5_sReduce[__curius_ctx->__curius_id_2_tid]=__curius_ctx->__curius_id_10_v;
 __curius_ctx->__curius_id_6_sScanA[__curius_ctx->__curius_id_2_tid]=__curius_ctx->__curius_id_10_v;
@@ -396,11 +396,11 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__SharedMemoryBlockReductionAndScanKernel(int[] __curius_in_input, int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__SharedMemoryBlockReductionAndScanKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> sReduce = new global::Kassyi.Curius.Core.SharedMemory<int>(64, 0xd46ee30bdd437966UL);
-global::Kassyi.Curius.Core.SharedMemory<int> sScanA = new global::Kassyi.Curius.Core.SharedMemory<int>(64, 0xd46ee40bdd437b19UL);
-global::Kassyi.Curius.Core.SharedMemory<int> sScanB = new global::Kassyi.Curius.Core.SharedMemory<int>(64, 0xd46ee10bdd437600UL);
-global::Kassyi.Curius.Core.SharedMemory<int> sHalo = new global::Kassyi.Curius.Core.SharedMemory<int>(64, 0xd46ee20bdd4377b3UL);
-global::Kassyi.Curius.Core.SharedMemory<long> sWide = new global::Kassyi.Curius.Core.SharedMemory<long>(64, 0xd46ee70bdd438032UL);
+global::Kassyi.Curius.Core.SharedMemory<int> sReduce = new global::Kassyi.Curius.Core.SharedMemory<int>(64, 0x34a4b538ea9e0190UL);
+global::Kassyi.Curius.Core.SharedMemory<int> sScanA = new global::Kassyi.Curius.Core.SharedMemory<int>(64, 0x34a4b638ea9e0343UL);
+global::Kassyi.Curius.Core.SharedMemory<int> sScanB = new global::Kassyi.Curius.Core.SharedMemory<int>(64, 0x34a4b738ea9e04f6UL);
+global::Kassyi.Curius.Core.SharedMemory<int> sHalo = new global::Kassyi.Curius.Core.SharedMemory<int>(64, 0x34a4b838ea9e06a9UL);
+global::Kassyi.Curius.Core.SharedMemory<long> sWide = new global::Kassyi.Curius.Core.SharedMemory<long>(64, 0x34a4b938ea9e085cUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.input = __curius_in_input;
 __curius_ctx.output = __curius_in_output;
@@ -2351,7 +2351,7 @@ __curius_ctx->__curius_id_5_lane=__curius_ctx->__curius_id_3_tid&31;
 __curius_ctx->__curius_id_6_warp=__curius_ctx->__curius_id_3_tid>>5;
 __curius_ctx->__curius_id_7_n=__curius_array_ref(__curius_ctx->__curius_id_0_input, 168125205u).length;
 __curius_ctx->__curius_id_8_mask=0xFFFFFFFFu;
-__curius_ctx->__curius_id_9_warpSums={ (int*)__curius_allocate_smem_static(0xa6ed653285ef11e1ull, (2) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_9_warpSums={ (int*)__curius_allocate_smem_static(0x44e0a13e118beadfull, (2) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_10_v=(__curius_ctx->__curius_id_4_gid<__curius_ctx->__curius_id_7_n?__curius_sub_i32(__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_4_gid, 61760205u)&0x3FFF,0x1FFF):0);
 __curius_ctx->__curius_id_11_sum=__curius_ctx->__curius_id_10_v;
 __curius_warp_publish(__curius_root,__curius_ctx,0,__curius_ctx->__curius_id_8_mask,__curius_ctx->__curius_id_11_sum,""Warp.ShuffleDownSync"",""BarrierAndWarpDifferentialKernels.cs(344,19)"");
@@ -2590,7 +2590,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__HybridWarpAndSharedMemoryBlockReduceKernel(int[] __curius_in_input, int[] __curius_in_output, float[] __curius_in_floatOutput, __curius_context_Kassyi__Curius__Tests__Shared__Differential__BarrierAndWarpDifferentialKernels__HybridWarpAndSharedMemoryBlockReduceKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> warpSums = new global::Kassyi.Curius.Core.SharedMemory<int>(2, 0xa6ed653285ef11e1UL);
+global::Kassyi.Curius.Core.SharedMemory<int> warpSums = new global::Kassyi.Curius.Core.SharedMemory<int>(2, 0x44e0a13e118beadfUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.input = __curius_in_input;
 __curius_ctx.output = __curius_in_output;
@@ -3362,7 +3362,7 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__S
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SharedSlot_g1_bSystem__Int32_e,__curius_mb_Value)==0,""Kassyi.Curius.Tests.Shared.Differential.SharedSlot<System.Int32>.Value: offset"");
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SharedSlot_g1_bSystem__Int32_e __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__SharedSlot_g1_bSystem__Int32_e(bool __curius_id_0_write, int __curius_id_1_lane, int __curius_id_2_inputValue) {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SharedSlot_g1_bSystem__Int32_e __curius_self{};
-int* __curius_id_3_smem = (int*)__curius_allocate_smem_static(0xcadb9d958737725cull, (32) * sizeof(int), alignof(int));
+int* __curius_id_3_smem = (int*)__curius_allocate_smem_static(0x731d0791991782f4ull, (32) * sizeof(int), alignof(int));
 if(__curius_id_0_write)
 {
 __curius_id_3_smem[__curius_id_1_lane]=__curius_id_2_inputValue;
@@ -3387,7 +3387,7 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__S
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SharedSlot_g1_bSystem__UInt32_e,__curius_mb_Value)==0,""Kassyi.Curius.Tests.Shared.Differential.SharedSlot<System.UInt32>.Value: offset"");
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SharedSlot_g1_bSystem__UInt32_e __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__SharedSlot_g1_bSystem__UInt32_e(bool __curius_id_0_write, int __curius_id_1_lane, int __curius_id_2_inputValue) {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SharedSlot_g1_bSystem__UInt32_e __curius_self{};
-int* __curius_id_3_smem = (int*)__curius_allocate_smem_static(0xdd38639da8f103f9ull, (32) * sizeof(int), alignof(int));
+int* __curius_id_3_smem = (int*)__curius_allocate_smem_static(0x2301621b2e7d8fc1ull, (32) * sizeof(int), alignof(int));
 if(__curius_id_0_write)
 {
 __curius_id_3_smem[__curius_id_1_lane]=__curius_id_2_inputValue;

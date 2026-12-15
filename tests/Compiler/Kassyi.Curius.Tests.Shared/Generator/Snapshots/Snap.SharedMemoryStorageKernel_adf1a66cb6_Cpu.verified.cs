@@ -76,7 +76,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0x840892079b7dc309ull, (8) * sizeof(int), alignof(int));
+int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0xdd425792cb2fbb1bull, (8) * sizeof(int), alignof(int));
 int* __curius_id_3_v;
 if(([&]() {
 auto __curius_seq_0 = __curius_id_2_a;
@@ -198,7 +198,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var a = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x840892079b7dc309UL);
+var a = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xdd425792cb2fbb1bUL);
 if (a is global::Kassyi.Curius.Core.SharedMemory<int> v)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref v[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryStorageKernels__PatternVariableKernel) = tid + 1;

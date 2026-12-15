@@ -1907,7 +1907,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_5_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_6_template={ (int*)__curius_allocate_smem_static(0x5baa53526ed1de37ull, (32) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_6_template={ (int*)__curius_allocate_smem_static(0xd1b7d703186f2d19ull, (32) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_7_register=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_5_tid, 2085774974u),__curius_ctx->__curius_id_1_bx),__curius_ctx->__curius_id_2_tx),__curius_ctx->__curius_id_3_ctx),__curius_ctx->__curius_id_4_anyActive);
 __curius_ctx->__curius_id_6_template[__curius_ctx->__curius_id_5_tid]=__curius_ctx->__curius_id_7_register;
 __curius_yielded_for_block_barrier=true;
@@ -2031,7 +2031,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__CppIdentifierRenameKernels__BarrierHoistedNamesKernel(int[] __curius_in_data, int __curius_in_bx, int __curius_in_tx, int __curius_in_ctx, int __curius_in_anyActive, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__CppIdentifierRenameKernels__BarrierHoistedNamesKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> template = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0x5baa53526ed1de37UL);
+global::Kassyi.Curius.Core.SharedMemory<int> template = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0xd1b7d703186f2d19UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.data = __curius_in_data;
 __curius_ctx.bx = __curius_in_bx;

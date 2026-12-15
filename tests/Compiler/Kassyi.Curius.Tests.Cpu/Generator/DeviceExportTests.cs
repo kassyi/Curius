@@ -36,7 +36,7 @@ public class DeviceExportTests
         Assert.DoesNotContain(result.Diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
         Assert.Empty(output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
         // A library without kernels gets the records and the managed state machines of its suspending functions
-        Assert.Equal(["DeviceExportCase__LibMath.DeviceStateMachines.g.cs", DeviceExportEmitter.HintName],
+        Assert.Equal([DeviceExportEmitter.HintName, "DeviceExportCase__LibMath.DeviceStateMachines.g.cs"],
             result.GeneratedSources.Select(static s => s.HintName).Order(StringComparer.Ordinal));
 
         Assert.Equal(

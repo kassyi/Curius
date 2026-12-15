@@ -95,7 +95,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate(int __curius_in_tag, __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate __curius_ctx, ref int __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x29dba61783aa753fUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0xee4c6bbe7c89b98dUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.tag = __curius_in_tag;
 }
@@ -133,7 +133,7 @@ private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate(int tag)
 {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x29dba61783aa753fUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0xee4c6bbe7c89b98dUL);
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[tid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate) = tag + tid;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("StructHostOnlyMemberKernels.cs(20,9)");

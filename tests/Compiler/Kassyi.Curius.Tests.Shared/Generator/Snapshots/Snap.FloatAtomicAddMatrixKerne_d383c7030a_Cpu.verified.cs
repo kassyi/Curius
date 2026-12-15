@@ -90,10 +90,10 @@ __curius_switch_1_state_0:
 {
 int __curius_id_3_tid = (int)threadIdx.x;
 int __curius_id_4_row = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_id_3_tid);
-float* __curius_id_5_staticStored = (float*)__curius_allocate_smem_static(0x44e1636ffcc27180ull, (64) * sizeof(float), alignof(float));
-float* __curius_id_6_staticReduction = (float*)__curius_allocate_smem_static(0x44e1646ffcc27333ull, (64) * sizeof(float), alignof(float));
-float* __curius_id_7_dynamicStored = (float*)__curius_allocate_smem_dynamic(0x44e1656ffcc274e6ull, (long long)((int)blockDim.x), sizeof(float), alignof(float), ""FloatAtomicAddMatrixKernels.cs(34,29)"");
-float* __curius_id_8_dynamicReduction = (float*)__curius_allocate_smem_dynamic(0x44e1666ffcc27699ull, (long long)((int)blockDim.x), sizeof(float), alignof(float), ""FloatAtomicAddMatrixKernels.cs(35,32)"");
+float* __curius_id_5_staticStored = (float*)__curius_allocate_smem_static(0x4c3a19a43bd03c0eull, (64) * sizeof(float), alignof(float));
+float* __curius_id_6_staticReduction = (float*)__curius_allocate_smem_static(0x4c3a1aa43bd03dc1ull, (64) * sizeof(float), alignof(float));
+float* __curius_id_7_dynamicStored = (float*)__curius_allocate_smem_dynamic(0x4c3a17a43bd038a8ull, (long long)((int)blockDim.x), sizeof(float), alignof(float), ""FloatAtomicAddMatrixKernels.cs(34,29)"");
+float* __curius_id_8_dynamicReduction = (float*)__curius_allocate_smem_dynamic(0x4c3a18a43bd03a5bull, (long long)((int)blockDim.x), sizeof(float), alignof(float), ""FloatAtomicAddMatrixKernels.cs(35,32)"");
 if(__curius_id_4_row>=__curius_array_ref(__curius_id_0_left, 461478231u).length)
 {
 __curius_state = -1;return;
@@ -229,10 +229,10 @@ case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 int row = global::Kassyi.Curius.Core.BlockIndex.X * global::Kassyi.Curius.Core.BlockDimension.X + tid;
-var staticStored = new global::Kassyi.Curius.Core.SharedMemory<float>(global::Kassyi.Curius.Tests.Shared.Differential.FloatAtomicAddMatrixKernels.StaticSharedCount, 0x44e1636ffcc27180UL);
-var staticReduction = new global::Kassyi.Curius.Core.SharedMemory<float>(global::Kassyi.Curius.Tests.Shared.Differential.FloatAtomicAddMatrixKernels.StaticSharedCount, 0x44e1646ffcc27333UL);
-var dynamicStored = new global::Kassyi.Curius.Core.SharedMemory<float>(global::Kassyi.Curius.Core.BlockDimension.X, 0x44e1656ffcc274e6UL, "FloatAtomicAddMatrixKernels.cs(34,29)");
-var dynamicReduction = new global::Kassyi.Curius.Core.SharedMemory<float>(global::Kassyi.Curius.Core.BlockDimension.X, 0x44e1666ffcc27699UL, "FloatAtomicAddMatrixKernels.cs(35,32)");
+var staticStored = new global::Kassyi.Curius.Core.SharedMemory<float>(global::Kassyi.Curius.Tests.Shared.Differential.FloatAtomicAddMatrixKernels.StaticSharedCount, 0x4c3a19a43bd03c0eUL);
+var staticReduction = new global::Kassyi.Curius.Core.SharedMemory<float>(global::Kassyi.Curius.Tests.Shared.Differential.FloatAtomicAddMatrixKernels.StaticSharedCount, 0x4c3a1aa43bd03dc1UL);
+var dynamicStored = new global::Kassyi.Curius.Core.SharedMemory<float>(global::Kassyi.Curius.Core.BlockDimension.X, 0x4c3a17a43bd038a8UL, "FloatAtomicAddMatrixKernels.cs(34,29)");
+var dynamicReduction = new global::Kassyi.Curius.Core.SharedMemory<float>(global::Kassyi.Curius.Core.BlockDimension.X, 0x4c3a18a43bd03a5bUL, "FloatAtomicAddMatrixKernels.cs(35,32)");
 if (row >= left.Length)
 {
 {

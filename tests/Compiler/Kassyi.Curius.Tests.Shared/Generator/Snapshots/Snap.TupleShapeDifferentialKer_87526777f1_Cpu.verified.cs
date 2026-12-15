@@ -4866,7 +4866,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_shared={ (System_ValueTuple<int, int>*)__curius_allocate_smem_static(0x1a48398004e89e08ull, (32) * sizeof(System_ValueTuple<int, int>), alignof(System_ValueTuple<int, int>)) };
+__curius_ctx->__curius_id_2_shared={ (System_ValueTuple<int, int>*)__curius_allocate_smem_static(0x8513cec2d5f8ed22ull, (32) * sizeof(System_ValueTuple<int, int>), alignof(System_ValueTuple<int, int>)) };
 __curius_ctx->__curius_id_3_i=(int)threadIdx.x;
 __curius_ctx->__curius_id_2_shared[__curius_ctx->__curius_id_3_i].Item1=__curius_array_at(__curius_ctx->__curius_id_0_values, __curius_ctx->__curius_id_3_i, 1559018847u);
 __curius_ctx->__curius_id_2_shared[__curius_ctx->__curius_id_3_i].Item2=([&]() {
@@ -4990,7 +4990,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__SharedTupleKernel(int[] __curius_in_values, int[] __curius_in_o, __curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__SharedTupleKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<(int Value, int Square)> shared = new global::Kassyi.Curius.Core.SharedMemory<(int Value, int Square)>(32, 0x1a48398004e89e08UL);
+global::Kassyi.Curius.Core.SharedMemory<(int Value, int Square)> shared = new global::Kassyi.Curius.Core.SharedMemory<(int Value, int Square)>(32, 0x8513cec2d5f8ed22UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.values = __curius_in_values;
 __curius_ctx.o = __curius_in_o;

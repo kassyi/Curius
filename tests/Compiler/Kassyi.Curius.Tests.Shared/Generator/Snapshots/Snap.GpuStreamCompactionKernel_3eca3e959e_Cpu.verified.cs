@@ -288,7 +288,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_7_sharedMem={ (unsigned int*)__curius_allocate_smem_static(0x50a36458aec438a9ull, (2176) * sizeof(unsigned int), alignof(unsigned int)) };
+__curius_ctx->__curius_id_7_sharedMem={ (unsigned int*)__curius_allocate_smem_static(0xe786ab1f731b4145ull, (2176) * sizeof(unsigned int), alignof(unsigned int)) };
 __curius_ctx->__curius_id_8_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_9_bIdx=(int)blockIdx.x;
 __curius_ctx->__curius_id_10_elementsPerBlock=(int)blockDim.x*2;
@@ -543,7 +543,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan(uint[] __curius_in_output, uint[] __curius_in_input, int __curius_in_elementCount, uint[]? __curius_in_blockSums, global::Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels.GpuBigIntVectorKernels.ElementCountContext __curius_in_count, uint[]? __curius_in_total, bool __curius_in_flags, __curius_context_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuStreamCompactionKernels__BlockExclusiveScan __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<uint> sharedMem = new global::Kassyi.Curius.Core.SharedMemory<uint>(2048 + 128, 0x50a36458aec438a9UL);
+global::Kassyi.Curius.Core.SharedMemory<uint> sharedMem = new global::Kassyi.Curius.Core.SharedMemory<uint>(2048 + 128, 0xe786ab1f731b4145UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.output = __curius_in_output;
 __curius_ctx.input = __curius_in_input;

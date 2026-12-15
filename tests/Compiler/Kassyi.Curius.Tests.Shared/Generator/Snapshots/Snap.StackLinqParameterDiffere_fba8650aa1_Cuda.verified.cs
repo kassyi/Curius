@@ -94,7 +94,7 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }
 
 template <typename __curius_tq_0, typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumInSharedMemory(__curius_tq_0 __curius_id_0_query, int __curius_id_1_count, TDsmem* __curius_dsmem){
-int* __curius_id_2_shared = (int*)__curius_dsmem_place<TDsmem::template Slot<0x57f3a5a06cd21a62ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_2_shared = (int*)__curius_dsmem_place<TDsmem::template Slot<0x2d27a1c5fa53a948ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 ([&]() {
 auto&& __curius_seq_0 = __curius_id_2_shared[0];
 int __curius_seq_1 = Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__curius_id_0_query);
@@ -123,7 +123,7 @@ public partial class StackLinqParameterDifferentialKernels
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumInSharedMemory(global::Kassyi.ZeroAlloc.Linq.StackEnumerable<global::Kassyi.ZeroAlloc.Linq.ArrayEnumerator<int>, int> query, int count)
 {
-var shared = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0x57f3a5a06cd21a62UL, "StackLinqParameterDifferentialKernels.cs(37,22)");
+var shared = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0x2d27a1c5fa53a948UL, "StackLinqParameterDifferentialKernels.cs(37,22)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumInSharedMemory) = global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.Sum(query);
 return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in shared[0], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumInSharedMemory + 1);
 }
@@ -1019,7 +1019,7 @@ finally
 public const string SharedKernel_Source = @"// SharedKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SharedKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x57f3a5a06cd21a62ull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x2d27a1c5fa53a948ull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];

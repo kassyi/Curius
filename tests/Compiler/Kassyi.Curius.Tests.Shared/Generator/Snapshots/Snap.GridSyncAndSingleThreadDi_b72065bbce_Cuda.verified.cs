@@ -550,7 +550,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 // CooperativeMultiPhaseReduceNormalizeKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__CooperativeMultiPhaseReduceNormalizeKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x7105b840213e9245ull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x7fe659ee91ab8969ull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -568,7 +568,7 @@ int __curius_id_8_blockId = __curius_add_i32((int)blockIdx.x,__curius_mul_i32((i
 int __curius_id_9_blockSize = (int)blockDim.x*(int)blockDim.y;
 int __curius_id_10_numBlocks = __curius_mul_i32((int)gridDim.x,(int)gridDim.y);
 int __curius_id_11_gid = __curius_add_i32(__curius_mul_i32(__curius_id_8_blockId,__curius_id_9_blockSize),__curius_id_7_localTid);
-int* __curius_id_12_sBlock = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__CooperativeMultiPhaseReduceNormalizeKernel::Slot<0x7105b840213e9245ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_6_dynBlockCap) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_12_sBlock = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__CooperativeMultiPhaseReduceNormalizeKernel::Slot<0x7fe659ee91ab8969ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_6_dynBlockCap) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 int __curius_id_13_v = __curius_sub_i32(__curius_array_at(__curius_id_0_input, __curius_id_11_gid, 899363901u)&0x7FF,0x3FF);
 __curius_id_12_sBlock[__curius_id_7_localTid]=__curius_id_13_v;
 __syncthreads();

@@ -1807,7 +1807,7 @@ finally
 public const string MultiDimSharedMemoryAndBarrierKernel_Source = @"// MultiDimSharedMemoryAndBarrierKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x8b24ed3365e1e1f3ull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x7e32f7e6b3a7e7a1ull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -1828,7 +1828,7 @@ long long __curius_id_10_blockBid = __curius_add_i64(__curius_add_i64((int)block
 int __curius_id_11_gid = (int)(__curius_add_i64(__curius_mul_i64(__curius_id_10_blockBid,__curius_id_9_blockThreads),__curius_id_8_blockTid));
 int __curius_id_12_rows = __curius_array_ref(__curius_id_0_src, 258701348u).length;
 __shared__ int __curius_id_13_staticBuf[128];
-int* __curius_id_14_dynamicBuf = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel::Slot<0x8b24ed3365e1e1f3ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_9_blockThreads) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_14_dynamicBuf = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel::Slot<0x7e32f7e6b3a7e7a1ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_9_blockThreads) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 int __curius_id_15_val = (__curius_id_11_gid<__curius_id_12_rows?__curius_array_at(__curius_id_0_src, __curius_id_11_gid, 912633486u):0);
 __curius_id_13_staticBuf[__curius_id_8_blockTid]=__curius_id_15_val;
 __curius_id_14_dynamicBuf[__curius_id_8_blockTid]=__curius_mul_i32(__curius_id_15_val,2);

@@ -102,9 +102,9 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_3_intSmem={ (int*)__curius_allocate_smem_static(0x671c4908e990809cull, (256) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_4_floatSmem={ (float*)__curius_allocate_smem_static(0x671c4a08e990824full, (256) * sizeof(float), alignof(float)) };
-__curius_ctx->__curius_id_5_pointSmem={ (__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint*)__curius_allocate_smem_static(0x671c4b08e9908402ull, (64) * sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint), alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint)) };
+__curius_ctx->__curius_id_3_intSmem={ (int*)__curius_allocate_smem_static(0x23e9e6f412e76294ull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_4_floatSmem={ (float*)__curius_allocate_smem_static(0x23e9e7f412e76447ull, (256) * sizeof(float), alignof(float)) };
+__curius_ctx->__curius_id_5_pointSmem={ (__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint*)__curius_allocate_smem_static(0x23e9e8f412e765faull, (64) * sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint), alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CustomPoint)) };
 __curius_ctx->__curius_id_6_tid=(int)threadIdx.x;
 if(__curius_ctx->__curius_id_6_tid<256)
 {
@@ -239,9 +239,9 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel(int[] __curius_in_intOutput, float[] __curius_in_floatOutput, global::Kassyi.Curius.Tests.Shared.Syntax.CustomPoint[] __curius_in_pointOutput, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__MemoryAndFixedArraysKernels__SharedMemoryStaticKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> intSmem = new(256, 0x671c4908e990809cUL);
-global::Kassyi.Curius.Core.SharedMemory<float> floatSmem = new(256, 0x671c4a08e990824fUL);
-global::Kassyi.Curius.Core.SharedMemory<global::Kassyi.Curius.Tests.Shared.Syntax.CustomPoint> pointSmem = new(64, 0x671c4b08e9908402UL);
+global::Kassyi.Curius.Core.SharedMemory<int> intSmem = new(256, 0x23e9e6f412e76294UL);
+global::Kassyi.Curius.Core.SharedMemory<float> floatSmem = new(256, 0x23e9e7f412e76447UL);
+global::Kassyi.Curius.Core.SharedMemory<global::Kassyi.Curius.Tests.Shared.Syntax.CustomPoint> pointSmem = new(64, 0x23e9e8f412e765faUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.intOutput = __curius_in_intOutput;
 __curius_ctx.floatOutput = __curius_in_floatOutput;

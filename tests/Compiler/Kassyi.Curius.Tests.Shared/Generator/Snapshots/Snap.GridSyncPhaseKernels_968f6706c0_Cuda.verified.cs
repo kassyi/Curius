@@ -185,7 +185,7 @@ public static partial class AotContexts
 public const string SharedMemoryAcrossGridSyncKernel_Source = @"// SharedMemoryAcrossGridSyncKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__GridSyncPhaseKernels__SharedMemoryAcrossGridSyncKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0xa87fc8c9cb75d2c5ull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0xdba9232925f64ebbull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -196,7 +196,7 @@ __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__GridSyncPhaseKernels__Shared
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__GridSyncPhaseKernels__SharedMemoryAcrossGridSyncKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
 __shared__ int __curius_id_3_staticCopy[32];
-int* __curius_id_4_dynamicCopy = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__GridSyncPhaseKernels__SharedMemoryAcrossGridSyncKernel::Slot<0xa87fc8c9cb75d2c5ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_2_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_4_dynamicCopy = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__GridSyncPhaseKernels__SharedMemoryAcrossGridSyncKernel::Slot<0xdba9232925f64ebbull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_2_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 int __curius_id_5_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
 int __curius_id_6_local = (int)threadIdx.x;
 __curius_id_3_staticCopy[__curius_id_6_local]=__curius_add_i32(__curius_mul_i32(1000,(int)blockIdx.x),__curius_id_6_local);

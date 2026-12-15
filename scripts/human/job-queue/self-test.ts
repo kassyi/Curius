@@ -26,7 +26,7 @@ import { SharedServerChecks } from "./server-shared-checks.ts";
 import { checkCancelLeavesNothing } from "./self-test-cancel.ts";
 import { ClientChecks } from "./self-test-client.ts";
 import { ShareClientChecks } from "./client-share-checks.ts";
-import { ProcessTable } from "./system.ts";
+import { formerQueueVariableError, ProcessTable } from "./system.ts";
 import { gitBashPath, quoteArgument } from "./shell.ts";
 import { MachineProfile, MinimumSlots } from "./machine.ts";
 import {
@@ -69,6 +69,18 @@ function checkShellHelpers(): void {
   assert.strictEqual(quoteArgument("bash", "-p:Foo.Bar=1"), "-p:Foo.Bar=1");
   assert.strictEqual(quoteArgument("bash", "it's"), "'it'\\''s'");
   checkMachineDefaults();
+  checkFormerQueueVariables();
+}
+
+/** A state-directory or port override under the former project name is refused, not ignored. */
+function checkFormerQueueVariables(): void {
+  assert.strictEqual(formerQueueVariableError({}), null);
+  assert.strictEqual(formerQueueVariableError({ CURIUS_JOB_QUEUE_PORT: "47001" }), null);
+  const formerStateDir = "GSHARP_JOB_QUEUE_STATE_DIR"; // curius-rename: keep
+  const formerPort = "GSHARP_JOB_QUEUE_PORT"; // curius-rename: keep
+  assert.strictEqual(formerQueueVariableError({ [formerStateDir]: "" }), null, "an empty value counts as unset");
+  assert.match(formerQueueVariableError({ [formerStateDir]: "/tmp/q" }) ?? "", /reads CURIUS_JOB_QUEUE_STATE_DIR/);
+  assert.match(formerQueueVariableError({ [formerPort]: "47001" }) ?? "", /reads CURIUS_JOB_QUEUE_PORT/);
 }
 
 /** The hardware defaults that follow the machine and configured pool ratios. */

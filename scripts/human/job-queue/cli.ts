@@ -39,7 +39,7 @@ import { PluginHost } from "./plugin-host.ts";
 import { remoteReset } from "./remote/control.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
 import { CommandShell } from "./shell.ts";
-import { prefix, resolveStateDirectory, resolveWorktree } from "./system.ts";
+import { formerQueueVariableError, prefix, resolveStateDirectory, resolveWorktree } from "./system.ts";
 import { watch } from "./watch.ts";
 import { machineAvailableMb, serve, type ServeOptions } from "./server.ts";
 
@@ -483,6 +483,10 @@ export function parseArgs(argv: string[]): Options {
 
 export async function main(argv: string[]): Promise<void> {
   const options = parseArgs(argv);
+  const formerVariable = formerQueueVariableError();
+  if (formerVariable !== null) {
+    usageError(formerVariable);
+  }
   let plugins: PluginHost | undefined;
   if (options.mode !== "" && options.mode !== "serve" && options.mode !== "self-test") {
     const loaded = loadConfig({

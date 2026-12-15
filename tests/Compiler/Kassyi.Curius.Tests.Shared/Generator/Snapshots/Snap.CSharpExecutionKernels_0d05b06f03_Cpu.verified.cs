@@ -23,7 +23,7 @@ internal static class CuriusSharedCpuDeviceCode
 public const string Source = @"inline int __curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibMath__StaticTile(int __curius_id_0_tid);
 
 inline int __curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibMath__StaticTile(int __curius_id_0_tid){
-int* __curius_id_1_tile = (int*)__curius_allocate_smem_static(0x2dba33e454f09a21ull, (64) * sizeof(int), alignof(int));
+int* __curius_id_1_tile = (int*)__curius_allocate_smem_static(0x24b111d6743206e7ull, (64) * sizeof(int), alignof(int));
 __curius_id_1_tile[__curius_id_0_tid]=__curius_add_i32(__curius_id_0_tid,1);
 return __curius_id_1_tile[__curius_id_0_tid];
 }
@@ -3853,7 +3853,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-int* __curius_id_1_tile = (int*)__curius_allocate_smem_static(0x14ca21cda49cd8feull, (32) * sizeof(int), alignof(int));
+int* __curius_id_1_tile = (int*)__curius_allocate_smem_static(0x6ff2ca592f62b908ull, (32) * sizeof(int), alignof(int));
 __curius_id_1_tile[(int)threadIdx.x]=__curius_array_at(__curius_id_0_data, (int)threadIdx.x, 597053405u);
 __curius_array_at(__curius_id_0_data, (int)threadIdx.x, 1346481842u)=__curius_add_i32(__curius_id_1_tile[(int)threadIdx.x],1);
 __curius_state=-1;
@@ -3966,7 +3966,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-var tile = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0x14ca21cda49cd8feUL);
+var tile = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0x6ff2ca592f62b908UL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref tile[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Runtime__CSharpExecutionKernels__SharedMemoryKernel) = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Runtime__CSharpExecutionKernels__SharedMemoryKernel + 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(data, global::Kassyi.Curius.Core.ThreadIndex.X, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in tile[global::Kassyi.Curius.Core.ThreadIndex.X], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Runtime__CSharpExecutionKernels__SharedMemoryKernel + 3) + 1, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Runtime__CSharpExecutionKernels__SharedMemoryKernel + 2);
 __curius_ctx.__curius_state = -1;

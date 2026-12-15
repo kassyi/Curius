@@ -2223,7 +2223,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue* __curius_id_1_shared = (__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue*)__curius_allocate_smem_static(0xa91a8bfdb2c2f629ull, (2) * sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue), alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue));
+__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue* __curius_id_1_shared = (__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue*)__curius_allocate_smem_static(0x482ef8fbe39f1693ull, (2) * sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue), alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue));
 __curius_id_1_shared[0]=__curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue(3);
 __curius_id_1_shared[1]=__curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue(5);
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue __curius_id_2_a = __curius_ctor_Kassyi__Curius__Tests__Shared__Syntax__SharedInValue(1);
@@ -2348,7 +2348,7 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-global::Kassyi.Curius.Core.SharedMemory<global::Kassyi.Curius.Tests.Shared.Syntax.SharedInValue> shared = new global::Kassyi.Curius.Core.SharedMemory<global::Kassyi.Curius.Tests.Shared.Syntax.SharedInValue>(2, 0xa91a8bfdb2c2f629UL);
+global::Kassyi.Curius.Core.SharedMemory<global::Kassyi.Curius.Tests.Shared.Syntax.SharedInValue> shared = new global::Kassyi.Curius.Core.SharedMemory<global::Kassyi.Curius.Tests.Shared.Syntax.SharedInValue>(2, 0x482ef8fbe39f1693UL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroArgumentKernels__SharedRefSpillKernel) = new global::Kassyi.Curius.Tests.Shared.Syntax.SharedInValue(3);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroArgumentKernels__SharedRefSpillKernel + 1) = new global::Kassyi.Curius.Tests.Shared.Syntax.SharedInValue(5);
 global::Kassyi.Curius.Tests.Shared.Syntax.SharedInValue a = new global::Kassyi.Curius.Tests.Shared.Syntax.SharedInValue(1);

@@ -37,30 +37,30 @@ public class FermatPrpProofSmallOrderTests
     // short for the many exponents it covers; the public bound is checked by the cases below it.
     private const int SweepBound = 1 << 16;
 
-    // The first draw of each of these forgeries of a prime N (E = 3, 31, 51; base 3) that passes every final check, from a
-    // Python model of the format: u_E is the honest one, u_K is |h^j * u_K| for h of order 5 (E = 3, 31) or 13 (E = 51), the
-    // round 0 witnesses are multiplied by powers of h, and the later witnesses are honest for the forged claims. Without the
-    // order rule each is accepted as a composite.
+    // The first of these forgeries of a prime N (E = 3, 31, 51; base 3) that passes every final check, from a search with a
+    // Python model of the format: u_E is |h^i * u_E| and u_K is |h^j * u_K| with i != j, for h of order 5 (E = 3, 31) or 13
+    // (E = 51), and each witness is the honest one for the forged claims multiplied by a power of h. Only E = 3 needed a
+    // forged u_E (i = 1). Without the order rule each is accepted as a composite.
     public static TheoryData<int, uint, int, string, string, string[]> ForgeriesPassingEveryCopy =>
         new()
         {
-            { 3, 3u, 1, "11", "35", ["30", "26"] },
+            { 3, 3u, 1, "59", "65", ["30", "63"] },
             {
-                31, 3u, 2, "1714764079147554214", "3105452583832514058",
+                31, 3u, 2, "967433634623603932", "398960303150291652",
                 [
-                    "1252461595431465899", "1298246770457647587", "1730101299144441758", "972122902436853608",
-                    "3039231570208607832",
+                    "2872970738824151905", "807664337578699759", "1998886138742471385", "4071549420455580880",
+                    "18851237952897270",
                 ]
             },
             {
-                51, 3u, 4, "123225652872129505612085742899", "253601894437044900198651361546",
+                51, 3u, 4, "123225652872129505612085742899", "4766425488819241296395530309364",
                 [
-                    "3317215985356848373471686321495", "1429505443489233473460325867775",
-                    "4721373001094338516003970437091", "4796080510149469444621702600755",
-                    "992283361092500798280600148936", "3666963200308519587292433423391",
-                    "5053624864578822073852058880882", "97675061705606829193587076197",
-                    "193497213948671177360126515428", "4314255918407954633891155161677",
-                    "2420919218984176457956111440550",
+                    "3402487259308468709116475618159", "3783069496296182073841101605830",
+                    "1251136652536752961592537229733", "1298605865580900458515329059052",
+                    "3082946117296653929905320577326", "4143410548052029685121591346245",
+                    "1434184582253786395300292238114", "1862059753304544965583703080701",
+                    "372604098031068433521709309975", "4943239820906333793236335788136",
+                    "2191398716838640589638449204865",
                 ]
             },
         };
@@ -81,7 +81,7 @@ public class FermatPrpProofSmallOrderTests
     // (u_E, |h^j * u_K|, [|h^sA * mu_A|, |h^sB * mu_B|]) at index 25 * (j - 1) + 5 * sA + sB for j = 1..4, sA, sB = 0..4: the
     // first copy whose final check fails in the Python model ('0', '1', '2'), or 'A' when the three copies pass.
     private const string FirstFailingCopyOfOrderFiveFamily =
-        "100111A000010000011000000100010000101110110010110010000010000001000000001001010000002000020000000100";
+        "1100000100000010012010010121200100001000000000000010100000100001001000000011000100000100000000000000";
 
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
@@ -123,10 +123,10 @@ public class FermatPrpProofSmallOrderTests
             3,
             1,
             "22646639279342617725166768655142177845711304058050030",
-            "23381133818426800740753745416679016440580907553868972",
+            "23120060329406731973743189235465033419450368151044950",
             [
-                "15334315176865396570982708907459171701186217412845170",
-                "22997821232562401331593086180224131443653368065482206",
+                "12128023754779129203753610013893804542574435793663185",
+                "5558527080043616337491628195991364392110043948663670",
             ]);
 
         Assert.True(BigInteger.ModPow(3, n - 1, n).IsOne, "The vector is not for a prime modulus.");
@@ -140,11 +140,11 @@ public class FermatPrpProofSmallOrderTests
     [Scenario(TestScenario.SadPath)]
     public void VerifyProof_ForgeryPassingTheFirstTwoCopiesOnly_IsRejectedByTheThirdCopy()
     {
-        // E = 3, base 3, k = 1: u_K = 39 and the witnesses [30, 14] pass the final check of copies 0 and 1 and fail copy 2
-        // (Python model, drawn among the forgeries through elements of order 5 and 13). The order rule would not refuse
-        // it either: it fails before a verdict is reached.
+        // E = 3, base 3, k = 1: u_K = 35 and the witnesses [37, 64] pass the final check of copies 0 and 1 and fail copy 2
+        // (Python model; the forgery at index 18 of the order 5 family below, j = 1 and h^3 on both witnesses). The order
+        // rule would not refuse it either: it fails before a verdict is reached.
         // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:Verify `copy < xs.Length` -> `copy < xs.Length - 1`
-        var proof = BuildProof(3, 3, 1, "11", "39", ["30", "14"]);
+        var proof = BuildProof(3, 3, 1, "11", "35", ["37", "64"]);
 
         var verification = FermatAlgorithm.VerifyProof(proof);
 
@@ -159,9 +159,9 @@ public class FermatPrpProofSmallOrderTests
     public void VerifyProof_FamilyOfOrderFiveForgeries_FailsOnTheCopyThePythonModelPredicts()
     {
         // 100 forgeries of N(3) through h of order 5, verified with a bound below 5 so that the order rule is off: the
-        // copy that fails (or acceptance, for the one draw that passes all three) is the model's. A mixing that uses fewer
-        // challenges per row, a row that does not depend on every column or a different hash order changes the failing copy of
-        // many of them.
+        // copy that fails (or acceptance, for a draw that passes all three; none of the 100 does) is the model's. A mixing
+        // that uses fewer challenges per row, a row that does not depend on every column or a different hash order changes
+        // the failing copy of many of them.
         // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakArithmetic.cs:FoldClaims `left = MulPow64(xs[j], challenge, left);` -> `left = MulPow64(xs[j], j == i % m ? challenge : 1UL << 63, left);` (diagonal mixing)
         const int E = 3;
         var n = ModulusOf(E);

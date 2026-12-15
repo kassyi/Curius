@@ -457,9 +457,9 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0x3dc772d8f62680bbull, (4) * sizeof(int), alignof(int));
+int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xedaef170145bc88dull, (4) * sizeof(int), alignof(int));
 __curius_fn_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__WriteLane(__curius_smem_0);
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0x3dc771d8f6267f08ull, (4) * sizeof(int), alignof(int));
+int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xedaef070145bc6daull, (4) * sizeof(int), alignof(int));
 __curius_fn_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__WriteLane(__curius_smem_1);
 __curius_array_at(__curius_id_1_output, 0, 386567679u)=(*__curius_id_0_value);
 __curius_state=-1;
@@ -572,8 +572,8 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-global::Kassyi.Curius.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__curius_managed_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__WriteLane(new global::Kassyi.Curius.Core.SharedMemory<int>(4, 0x3dc772d8f62680bbUL));
-global::Kassyi.Curius.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__curius_managed_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__WriteLane(new global::Kassyi.Curius.Core.SharedMemory<int>(4, 0x3dc771d8f6267f08UL));
+global::Kassyi.Curius.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__curius_managed_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__WriteLane(new global::Kassyi.Curius.Core.SharedMemory<int>(4, 0xedaef170145bc88dUL));
+global::Kassyi.Curius.Tests.TestCases.Emission.TwoFormStorageShapeKernels.__curius_managed_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__WriteLane(new global::Kassyi.Curius.Core.SharedMemory<int>(4, 0xedaef070145bc6daUL));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref output[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__TwoSharedMemoryLiftsKernel) = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in value, __curius_race_first_site_sm_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__TwoSharedMemoryLiftsKernel + 1);
 __curius_ctx.__curius_state = -1;
 return;

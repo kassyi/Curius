@@ -91,7 +91,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_smem={ (int*)__curius_allocate_smem_static(0x39a63ba5ba61bc86ull, (32) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_smem={ (int*)__curius_allocate_smem_static(0x6a8fec033e578b64ull, (32) * sizeof(int), alignof(int)) };
 __curius_cp_async(&__curius_ctx->__curius_id_3_smem[__curius_ctx->__curius_id_2_tid],&__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_tid, 923688764u));
 __curius_cp_async_commit_group();
 __curius_cp_async_wait_group(0);
@@ -211,7 +211,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncIntKernel(int[] __curius_in_input, int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncIntKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> smem = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0x39a63ba5ba61bc86UL);
+global::Kassyi.Curius.Core.SharedMemory<int> smem = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0x6a8fec033e578b64UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.input = __curius_in_input;
 __curius_ctx.output = __curius_in_output;
@@ -429,7 +429,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_smem={ (float4*)__curius_allocate_smem_static(0xd6cc35b95389e938ull, (32) * sizeof(float4), alignof(float4)) };
+__curius_ctx->__curius_id_3_smem={ (float4*)__curius_allocate_smem_static(0x66c7033690ee228aull, (32) * sizeof(float4), alignof(float4)) };
 __curius_cp_async(&__curius_ctx->__curius_id_3_smem[__curius_ctx->__curius_id_2_tid],&__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_tid, 297365736u));
 __curius_cp_async_commit_group();
 __curius_cp_async_wait_group(0);
@@ -549,7 +549,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncVector4Kernel(global::System.Numerics.Vector4[] __curius_in_input, global::System.Numerics.Vector4[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncVector4Kernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<global::System.Numerics.Vector4> smem = new global::Kassyi.Curius.Core.SharedMemory<global::System.Numerics.Vector4>(32, 0xd6cc35b95389e938UL);
+global::Kassyi.Curius.Core.SharedMemory<global::System.Numerics.Vector4> smem = new global::Kassyi.Curius.Core.SharedMemory<global::System.Numerics.Vector4>(32, 0x66c7033690ee228aUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.input = __curius_in_input;
 __curius_ctx.output = __curius_in_output;
@@ -767,7 +767,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_smem={ (int*)__curius_allocate_smem_static(0x8c84be897736d55full, (32) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_smem={ (int*)__curius_allocate_smem_static(0x7c7868413ca568e1ull, (32) * sizeof(int), alignof(int)) };
 if(__curius_ctx->__curius_id_2_tid<16)
 {
 __curius_cp_async(&__curius_ctx->__curius_id_3_smem[__curius_ctx->__curius_id_2_tid],&__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_2_tid, 1568010707u));
@@ -910,7 +910,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncTwoGroupsKernel(int[] __curius_in_input, int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__CopyAsyncKernels__CopyAsyncTwoGroupsKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> smem = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0x8c84be897736d55fUL);
+global::Kassyi.Curius.Core.SharedMemory<int> smem = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0x7c7868413ca568e1UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.input = __curius_in_input;
 __curius_ctx.output = __curius_in_output;

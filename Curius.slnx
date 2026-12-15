@@ -1,12 +1,12 @@
 <Solution>
   <Folder Name="/assets/">
-    <File Path="assets/branding/banners/curius-hero-banner-clean.svg" />
-    <File Path="assets/branding/banners/curius-hero-banner.svg" />
+    <File Path="assets/branding/banners/curius-hero-banner-dark.svg" />
+    <File Path="assets/branding/banners/curius-hero-banner-light.svg" />
     <File Path="assets/branding/icons/curius-icon-128.png" />
-    <File Path="assets/branding/icons/curius-icon-medium-color.svg" />
-    <File Path="assets/branding/icons/curius-icon-medium-mono.svg" />
-    <File Path="assets/branding/icons/curius-icon-small-color.svg" />
-    <File Path="assets/branding/icons/curius-icon-small-mono.svg" />
+    <File Path="assets/branding/icons/curius-icon-dark.svg" />
+    <File Path="assets/branding/icons/curius-icon-light.svg" />
+    <File Path="assets/branding/logotype/curius-logotype-dark.svg" />
+    <File Path="assets/branding/logotype/curius-logotype-light.svg" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Apps/Kassyi.Curius.Benchmarks/Kassyi.Curius.Benchmarks.csproj" />

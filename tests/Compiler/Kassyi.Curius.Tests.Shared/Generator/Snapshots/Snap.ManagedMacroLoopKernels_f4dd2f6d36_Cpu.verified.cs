@@ -3642,12 +3642,12 @@ int __curius_id_1_tid = (int)threadIdx.x;
 int __curius_id_2_sum = 0;
 // [GpuUnroll] start=0, count=2
 {
-int* __curius_id_4_smem = (int*)__curius_allocate_smem_static(0x07e2819a0444743cull, (4) * sizeof(int), alignof(int));
+int* __curius_id_4_smem = (int*)__curius_allocate_smem_static(0xe00ca8a1edc4c62eull, (4) * sizeof(int), alignof(int));
 __curius_id_4_smem[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,0);
 __curius_id_2_sum=__curius_add_i32(__curius_id_2_sum,__curius_id_4_smem[__curius_id_1_tid]);
 }
 {
-int* __curius_id_4_smem = (int*)__curius_allocate_smem_static(0x07e2819a0444743cull, (4) * sizeof(int), alignof(int));
+int* __curius_id_4_smem = (int*)__curius_allocate_smem_static(0xe00ca8a1edc4c62eull, (4) * sizeof(int), alignof(int));
 __curius_id_4_smem[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
 __curius_id_2_sum=__curius_add_i32(__curius_id_2_sum,__curius_id_4_smem[__curius_id_1_tid]);
 }
@@ -3766,7 +3766,7 @@ int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 int sum = 0;
 for (int __curius_unroll_0 = 0; __curius_unroll_0 < unchecked(0 + 2); __curius_unroll_0++)
 {
-var smem = new global::Kassyi.Curius.Core.SharedMemory<int>(4, 0x07e2819a0444743cUL);
+var smem = new global::Kassyi.Curius.Core.SharedMemory<int>(4, 0xe00ca8a1edc4c62eUL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref smem[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ManagedMacroLoopKernels__ForUnrollSharedMemoryKernel) = tid + __curius_unroll_0;
 sum += global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in smem[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ManagedMacroLoopKernels__ForUnrollSharedMemoryKernel + 1);
 }
