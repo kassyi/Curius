@@ -63,14 +63,17 @@ public class WarpActiveMaskAnyIterationTests
         Assert.Contains(CuriusInternalNames.StackWarp.ActiveMask + "(", generated, StringComparison.Ordinal);
     }
 
-    // The native stack form calls the prelude entry with its three arguments: the frame, the site and the place
+    // The native stack form calls the prelude entry with its three arguments: the frame, the site and the place. The
+    // kernel reads it twice in its loop (the scoped overload and the default one) and the device function once, and
+    // each of those places is called; the device function may be written more than once, so the calls are matched by
+    // place, not counted. The definition of the entry in the shared prelude is left out
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMask_AnyIterationInNativeStackModel_CallsThePreludeEntryWithThreeArguments()
     {
         var generated = Generate("build_property.CuriusNativeBarrierModel");
 
-        var calls = 0;
+        var calls = new List<(string Text, int Commas)>();
         for (var at = generated.IndexOf(Entry, StringComparison.Ordinal);
              at >= 0;
              at = generated.IndexOf(Entry, at + Entry.Length, StringComparison.Ordinal))
@@ -79,7 +82,8 @@ public class WarpActiveMaskAnyIterationTests
             var depth = 1;
             var commas = 0;
             var inQuotes = false;
-            for (var i = at + Entry.Length; depth > 0; i++)
+            var i = at + Entry.Length;
+            for (; depth > 0; i++)
             {
                 var c = generated[i];
                 if (c == '"')
@@ -100,18 +104,24 @@ public class WarpActiveMaskAnyIterationTests
                 }
             }
 
-            Assert.Equal(2, commas);
-            calls++;
+            calls.Add((generated[at..i], commas));
         }
 
-        // Three reads in the kernel and one in the device function, each written at least once
-        Assert.True(calls >= 4, $"{calls} calls of the entry");
+        var described = string.Join("\n", calls.Select(static c => $"{c.Commas + 1} arguments: {c.Text}"));
+        Assert.All(calls, call => Assert.True(call.Commas == 2, $"a call without three arguments: {call.Text}"));
+
+        string[] expected = [$"{KernelFile}(17,34)", $"{KernelFile}(18,40)", $"{KernelFile}(28,46)"];
+        var places = expected.Where(place => calls.Any(call => call.Text.Contains(place, StringComparison.Ordinal)));
+        Assert.True(places.Count() == expected.Length, $"expected a call at each of {string.Join(", ", expected)}:\n{described}");
+        Assert.All(calls, call => Assert.True(
+            expected.Any(place => call.Text.Contains(place, StringComparison.Ordinal)),
+            $"a call at another place:\n{described}"));
     }
 
     private const string Entry = CuriusInternalNames.StackWarp.ActiveMask + "(";
 
-    // The text that the generator adds for the kernel file with the barrier model of the property set to Stack, after
-    // checking that it holds no error
+    // The text that the generator adds for the kernel file with the barrier model of the property set to Stack, without
+    // the shared prelude, after checking that it holds no error
     private static string Generate(string property)
     {
         var path = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Differential", KernelFile);
@@ -125,6 +135,9 @@ public class WarpActiveMaskAnyIterationTests
             .ToArray();
         Assert.True(errors.Length == 0, string.Join("\n", errors.Select(static d => d.ToString())));
 
-        return string.Concat(driver.GetRunResult().GeneratedTrees.Select(static t => t.GetText().ToString()));
+        // The shared prelude defines the entries that the kernel calls; only the code of the kernel file is returned
+        return string.Concat(driver.GetRunResult().GeneratedTrees
+            .Where(static t => !t.FilePath.Contains("Prelude", StringComparison.Ordinal))
+            .Select(static t => t.GetText().ToString()));
     }
 }
