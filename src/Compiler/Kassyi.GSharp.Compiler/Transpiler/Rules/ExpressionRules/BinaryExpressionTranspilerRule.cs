@@ -73,6 +73,12 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
+        // A lifted operator (p + q of int?) has no C++ operator: it tests HasValue and operates on the values, as C# lowers it
+        if (LiftedOperatorEmitter.TryAppendBinary(node, operation, ref context))
+        {
+            return;
+        }
+
         // Operands that interfere are evaluated into temporaries in the C# order
         if (PlanSequence(node, operation, ref context) is { } sequenced)
         {
