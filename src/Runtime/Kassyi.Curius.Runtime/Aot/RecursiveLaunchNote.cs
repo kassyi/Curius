@@ -1,13 +1,14 @@
 namespace Kassyi.Curius.Runtime.Aot;
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
 using Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
-/// The kernel that last launched through a generated CUDA launcher and reaches a device function that can call itself,
-/// kept to explain the fault of a thread that ran out of stack.
+/// For each CUDA context, the kernel that was last submitted through a generated CUDA launcher and reaches a device
+/// function that can call itself, kept to explain the fault of a thread that ran out of stack.
 /// </summary>
 /// <remarks>
 /// A CUDA thread has a stack of the size <c>CU_LIMIT_STACK_SIZE</c> of its context, which the driver raises for a launch that needs more and does not lower again.
@@ -15,17 +16,19 @@ using Kassyi.Curius.Runtime.Interop;
 /// error record of Curius and ends every launch of the context. The release build has no instruction for the check (the
 /// CPU paths and the checked build report the place of the function), so the exception of that fault names the kernel
 /// that may have caused it. A kernel that does not recurse does not note itself: the note names the last kernel that
-/// does, whichever kernel faulted, and the message says so. The note is kept for the CUDA context the kernel was
-/// launched in and only after the driver accepted the launch, so a fault names neither a launch the driver rejected nor
-/// a kernel of another context; destroying a context through <see cref="GpuKernelLoader.DestroyContext"/> drops it.
+/// does, whichever kernel faulted, and the message says so. Each CUDA context keeps its own note, made only after the
+/// driver accepted the launch, so a fault names neither a launch the driver rejected nor a kernel of another context,
+/// and a launch in one context does not replace the note of another; destroying a context through
+/// <see cref="GpuKernelLoader.DestroyContext"/> drops its note. The note follows submissions through the generated
+/// launcher, not executions: a launch captured into a CUDA graph is noted when it is captured, and a replay of the graph
+/// does not go through the launcher and notes nothing. The message calls it a submission for that reason.
 /// </remarks>
 public static class RecursiveLaunchNote
 {
     private static readonly Lock s_gate = new();
 
-    // The context of the noted launch (IntPtr.Zero: none) and its note, written together under s_gate
-    private static IntPtr s_context;
-    private static RecursionNote? s_last;
+    // The note of each context, keyed by its handle; read and written under s_gate
+    private static readonly Dictionary<IntPtr, RecursionNote> s_notes = [];
 
     /// <summary>
     /// Notes that the kernel of <paramref name="note"/> was launched in the CUDA context current on this thread. The
@@ -47,8 +50,7 @@ public static class RecursiveLaunchNote
 
         lock (s_gate)
         {
-            s_context = context;
-            s_last = note;
+            s_notes[context] = note;
         }
     }
 
@@ -66,8 +68,8 @@ public static class RecursiveLaunchNote
 
     /// <summary>
     /// The message of the exception for the kernel fault <paramref name="result"/> raised in <paramref name="context"/>,
-    /// or <see langword="null"/> when the fault is not one a recursion causes or the last kernel with recursion was not
-    /// launched in that context.
+    /// or <see langword="null"/> when the fault is not one a recursion causes or no kernel with recursion was launched in
+    /// that context.
     /// </summary>
     internal static string? DescribeFault(CUresult result, string? fallbackMessage, IntPtr context)
     {
@@ -79,7 +81,7 @@ public static class RecursiveLaunchNote
         RecursionNote? note;
         lock (s_gate)
         {
-            note = s_context == context ? s_last : null;
+            note = s_notes.GetValueOrDefault(context);
         }
 
         if (note == null)
@@ -87,8 +89,9 @@ public static class RecursiveLaunchNote
             return null;
         }
 
-        return $"{fallbackMessage ?? $"CUDA Error: {result}"}. The last kernel launched that reaches recursion is " +
-               $"'{note.Kernel}' ({note.Recursion}). A thread whose recursion needs more stack than the stack limit of " +
+        return $"{fallbackMessage ?? $"CUDA Error: {result}"}. The last kernel submitted to this context through its " +
+               $"generated launcher that reaches recursion is '{note.Kernel}' ({note.Recursion}); a CUDA graph replay " +
+               "is not tracked. A thread whose recursion needs more stack than the stack limit of " +
                "the context (CU_LIMIT_STACK_SIZE, which the driver may have raised for an earlier launch) faults " +
                "with this error, which may be the cause here. The context cannot be used after this error.";
     }
@@ -101,21 +104,16 @@ public static class RecursiveLaunchNote
     {
         lock (s_gate)
         {
-            if (s_context == context)
-            {
-                s_context = IntPtr.Zero;
-                s_last = null;
-            }
+            s_notes.Remove(context);
         }
     }
 
-    /// <summary>Forgets the kernel noted last; for tests.</summary>
+    /// <summary>Forgets the notes of every context; for tests.</summary>
     internal static void Reset()
     {
         lock (s_gate)
         {
-            s_context = IntPtr.Zero;
-            s_last = null;
+            s_notes.Clear();
         }
     }
 

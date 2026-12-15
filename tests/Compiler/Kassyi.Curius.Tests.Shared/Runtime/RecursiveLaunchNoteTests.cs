@@ -85,6 +85,25 @@ public class RecursiveLaunchNoteTests
         RecursiveLaunchNote.Reset();
     }
 
+    // A launch in another context keeps the note of the first context, so a fault there still names its own kernel
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void DescribeFault_LaunchInAnotherContext_KeepsTheNoteOfEachContext()
+    {
+        SkipOnCuda();
+        RecursiveLaunchNote.Reset();
+        RecursiveLaunchNote.Launched(s_context, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+        RecursiveLaunchNote.Launched(s_otherContext, new RecursionNote("OtherKernel", "Other at File.cu.cs(2,1)"));
+
+        var first = RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context);
+        var second = RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_otherContext);
+
+        Assert.Contains("DeepKernel", first, StringComparison.Ordinal);
+        Assert.DoesNotContain("OtherKernel", first, StringComparison.Ordinal);
+        Assert.Contains("OtherKernel", second, StringComparison.Ordinal);
+        RecursiveLaunchNote.Reset();
+    }
+
     // A destroyed context drops its note, so a context that later gets the same handle does not inherit it; the note of
     // another context stays
     [SkippableFact]
