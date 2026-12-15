@@ -1836,7 +1836,11 @@ auto __curius_id_8_r = __curius_id_1_results;
 int __curius_id_9_f = __curius_array_at(__curius_id_7_fallbacks, __curius_id_2_tid, 1056237826u);
 int __curius_id_10_sideCounter = 0;
 int __curius_id_11_coalesced1 = ([&]() {
-auto __curius_coalesce_tmp = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect(__curius_array_at(__curius_id_3_hasA, __curius_id_2_tid, 603797219u),__curius_array_at(__curius_id_4_valsA, __curius_id_2_tid, 1626026656u),&__curius_id_10_sideCounter);
+auto __curius_coalesce_tmp = ([&]() {
+int __curius_seq_0 = __curius_array_at(__curius_id_3_hasA, __curius_id_2_tid, 603797219u);
+int __curius_seq_1 = __curius_array_at(__curius_id_4_valsA, __curius_id_2_tid, 1626026656u);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect(__curius_seq_0,__curius_seq_1,&__curius_id_10_sideCounter);
+}());
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect(__curius_id_9_f,&__curius_id_10_sideCounter);
 }());
 System_Nullable<int> __curius_id_12_a = {};

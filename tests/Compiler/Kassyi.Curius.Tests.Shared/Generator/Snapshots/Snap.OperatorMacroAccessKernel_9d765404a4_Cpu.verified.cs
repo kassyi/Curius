@@ -710,7 +710,11 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__AccessCtx __curius_id_2_ctx = {};
-__curius_array_at(__curius_id_1_result, 0, 1032934071u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroAccessKernels__SumOfSquares(&__curius_id_2_ctx,__curius_array_at(__curius_id_0_values, 0, 607212398u),__curius_array_at(__curius_id_0_values, 1, 1028962935u));
+__curius_array_at(__curius_id_1_result, 0, 1032934071u)=([&]() {
+int __curius_seq_0 = __curius_array_at(__curius_id_0_values, 0, 607212398u);
+int __curius_seq_1 = __curius_array_at(__curius_id_0_values, 1, 1028962935u);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroAccessKernels__SumOfSquares(&__curius_id_2_ctx,__curius_seq_0,__curius_seq_1);
+}());
 __curius_array_at(__curius_id_1_result, 1, 1837890057u)=__curius_id_2_ctx.__curius_mb_Calls;
 __curius_state=-1;
 return;

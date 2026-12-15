@@ -466,7 +466,11 @@ auto&& __curius_seq_0 = __curius_id_3_buf[0];
 int __curius_seq_1 = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 359230764u)&0x3FF;
 return __curius_seq_0 = __curius_seq_1;
 }());
-__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 152643909u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__curius_id_3_buf[0],&__curius_id_3_buf[0]);
+__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 152643909u)=([&]() {
+auto&& __curius_seq_2 = __curius_id_3_buf[0];
+auto&& __curius_seq_3 = __curius_id_3_buf[0];
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__curius_seq_2,&__curius_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -646,7 +650,11 @@ auto&& __curius_seq_0 = __curius_id_3_buf[0];
 int __curius_seq_1 = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 1664237348u)&0x3FF;
 return __curius_seq_0 = __curius_seq_1;
 }());
-__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 724603893u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&(__curius_id_3_buf[0]),&__curius_id_3_buf[0]);
+__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 724603893u)=([&]() {
+auto&& __curius_seq_2 = (__curius_id_3_buf[0]);
+auto&& __curius_seq_3 = __curius_id_3_buf[0];
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__curius_seq_2,&__curius_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1144,7 +1152,11 @@ auto&& __curius_seq_0 = __curius_id_3_buf[0];
 int __curius_seq_1 = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 1857685328u)&0x3FF;
 return __curius_seq_0 = __curius_seq_1;
 }());
-__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 2076010435u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite(&__curius_id_3_buf[0],&__curius_id_3_buf[0]);
+__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 2076010435u)=([&]() {
+auto&& __curius_seq_2 = __curius_id_3_buf[0];
+auto&& __curius_seq_3 = __curius_id_3_buf[0];
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadOnlyAfterWrite(&__curius_seq_2,&__curius_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1337,7 +1349,11 @@ auto&& __curius_seq_0 = __curius_id_3_holder.__curius_mb_Inner[0];
 int __curius_seq_1 = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 1596369319u)&0x3FF;
 return __curius_seq_0 = __curius_seq_1;
 }());
-__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 1047429307u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__curius_id_3_holder.__curius_mb_Inner[0],&__curius_id_3_holder.__curius_mb_Inner[0]);
+__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 1047429307u)=([&]() {
+auto&& __curius_seq_2 = __curius_id_3_holder.__curius_mb_Inner[0];
+auto&& __curius_seq_3 = __curius_id_3_holder.__curius_mb_Inner[0];
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__curius_seq_2,&__curius_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1539,7 +1555,11 @@ auto&& __curius_seq_0 = __curius_id_3_outer[1][0];
 int __curius_seq_1 = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 445856467u)&0x3FF;
 return __curius_seq_0 = __curius_seq_1;
 }());
-__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 160274643u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__curius_id_3_outer[1][0],&__curius_id_3_outer[1][0]);
+__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 160274643u)=([&]() {
+auto&& __curius_seq_2 = __curius_id_3_outer[1][0];
+auto&& __curius_seq_3 = __curius_id_3_outer[1][0];
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWrite(&__curius_seq_2,&__curius_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1721,7 +1741,11 @@ return __curius_seq_0 = __curius_seq_1;
 }());
 __curius_id_3_buf[1]=5000;
 int __curius_id_4_i = 0;
-__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 716716819u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(&__curius_id_3_buf[__curius_id_4_i],&__curius_id_3_buf[0],&__curius_id_4_i);
+__curius_array_at(__curius_id_1_r, __curius_id_2_tid, 716716819u)=([&]() {
+auto&& __curius_seq_2 = __curius_id_3_buf[__curius_id_4_i];
+auto&& __curius_seq_3 = __curius_id_3_buf[0];
+return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(&__curius_seq_2,&__curius_seq_3,&__curius_id_4_i);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

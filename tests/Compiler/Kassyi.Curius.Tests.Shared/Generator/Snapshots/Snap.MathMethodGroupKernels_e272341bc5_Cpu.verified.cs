@@ -1457,7 +1457,12 @@ int __curius_id_6_r;
 ([&]() {
 auto __curius_seq_0 = __curius_id_2_quotient;
 auto __curius_seq_1 = __curius_id_4_i;
-int __curius_seq_2 = __curius_id_5_divRem(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 2725851u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 1936760351u),&__curius_id_6_r);
+int __curius_seq_2 = ([&]() {
+auto __curius_seq_3 = __curius_id_5_divRem;
+int __curius_seq_4 = __curius_array_at(__curius_id_0_a, __curius_id_4_i, 2725851u);
+int __curius_seq_5 = __curius_array_at(__curius_id_1_b, __curius_id_4_i, 1936760351u);
+return __curius_seq_3(__curius_seq_4,__curius_seq_5,&__curius_id_6_r);
+}());
 return __curius_array_at(__curius_seq_0, __curius_seq_1, 158745311u) = __curius_seq_2;
 }());
 __curius_array_at(__curius_id_3_remainder, __curius_id_4_i, 1313556352u)=__curius_id_6_r;
@@ -1786,7 +1791,12 @@ long long __curius_id_6_r;
 ([&]() {
 auto __curius_seq_0 = __curius_id_2_quotient;
 auto __curius_seq_1 = __curius_id_4_i;
-long long __curius_seq_2 = __curius_id_5_divRem(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1234631111u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 1287725255u),&__curius_id_6_r);
+long long __curius_seq_2 = ([&]() {
+auto __curius_seq_3 = __curius_id_5_divRem;
+long long __curius_seq_4 = __curius_array_at(__curius_id_0_a, __curius_id_4_i, 1234631111u);
+long long __curius_seq_5 = __curius_array_at(__curius_id_1_b, __curius_id_4_i, 1287725255u);
+return __curius_seq_3(__curius_seq_4,__curius_seq_5,&__curius_id_6_r);
+}());
 return __curius_array_at(__curius_seq_0, __curius_seq_1, 736626731u) = __curius_seq_2;
 }());
 __curius_array_at(__curius_id_3_remainder, __curius_id_4_i, 2073229168u)=__curius_id_6_r;
@@ -3069,7 +3079,11 @@ __curius_switch_1_state_0:
 {
 int __curius_id_4_i = (int)threadIdx.x;
 int __curius_id_5_r;
-__curius_array_at(__curius_id_2_quotient, __curius_id_4_i, 542479683u)=__curius_fn_Kassyi__Curius__Tests__Shared__Runtime__MathMethodGroupKernels__DivideThroughGroup(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 92145369u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 251291005u),&__curius_id_5_r);
+__curius_array_at(__curius_id_2_quotient, __curius_id_4_i, 542479683u)=([&]() {
+int __curius_seq_0 = __curius_array_at(__curius_id_0_a, __curius_id_4_i, 92145369u);
+int __curius_seq_1 = __curius_array_at(__curius_id_1_b, __curius_id_4_i, 251291005u);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__MathMethodGroupKernels__DivideThroughGroup(__curius_seq_0,__curius_seq_1,&__curius_id_5_r);
+}());
 __curius_array_at(__curius_id_3_remainder, __curius_id_4_i, 1834147514u)=__curius_id_5_r;
 __curius_state=-1;
 return;

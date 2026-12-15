@@ -455,7 +455,11 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__RouteCtx __curius_id_2_ctx = {};
-__curius_array_at(__curius_id_1_result, 0, 404140995u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__AddThroughCall(&__curius_id_2_ctx,__curius_array_at(__curius_id_0_values, 0, 1694327231u),__curius_array_at(__curius_id_0_values, 1, 1682904337u));
+__curius_array_at(__curius_id_1_result, 0, 404140995u)=([&]() {
+int __curius_seq_0 = __curius_array_at(__curius_id_0_values, 0, 1694327231u);
+int __curius_seq_1 = __curius_array_at(__curius_id_0_values, 1, 1682904337u);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__AddThroughCall(&__curius_id_2_ctx,__curius_seq_0,__curius_seq_1);
+}());
 __curius_array_at(__curius_id_1_result, 1, 907322937u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__Twice(__curius_array_at(__curius_id_0_values, 2, 291583627u));
 __curius_array_at(__curius_id_1_result, 2, 1865863231u)=__curius_id_2_ctx.__curius_mb_Calls;
 __curius_state=-1;
@@ -1085,7 +1089,11 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__RouteCtx __curius_id_2_ctx = {};
-__curius_array_at(__curius_id_1_result, 0, 1178527679u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__RouteExtensions__AddInto(&__curius_id_2_ctx,__curius_array_at(__curius_id_0_values, 0, 1615760956u),__curius_array_at(__curius_id_0_values, 1, 54970627u));
+__curius_array_at(__curius_id_1_result, 0, 1178527679u)=([&]() {
+int __curius_seq_0 = __curius_array_at(__curius_id_0_values, 0, 1615760956u);
+int __curius_seq_1 = __curius_array_at(__curius_id_0_values, 1, 54970627u);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__RouteExtensions__AddInto(&__curius_id_2_ctx,__curius_seq_0,__curius_seq_1);
+}());
 __curius_array_at(__curius_id_1_result, 1, 504658611u)=__curius_id_2_ctx.__curius_mb_Calls;
 __curius_state=-1;
 return;
@@ -2214,7 +2222,11 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__RouteCtx __curius_id_2_ctx = {};
-__curius_array_at(__curius_id_1_result, 0, 119792240u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__AddNested(&__curius_id_2_ctx,__curius_array_at(__curius_id_0_values, 0, 33535299u),__curius_array_at(__curius_id_0_values, 1, 236784373u));
+__curius_array_at(__curius_id_1_result, 0, 119792240u)=([&]() {
+int __curius_seq_0 = __curius_array_at(__curius_id_0_values, 0, 33535299u);
+int __curius_seq_1 = __curius_array_at(__curius_id_0_values, 1, 236784373u);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__RouteOuter__NestedRoutingKernels__AddNested(&__curius_id_2_ctx,__curius_seq_0,__curius_seq_1);
+}());
 __curius_array_at(__curius_id_1_result, 1, 687901170u)=__curius_id_2_ctx.__curius_mb_Calls;
 __curius_state=-1;
 return;

@@ -37,14 +37,22 @@ public static partial class AotContexts
 public const string CopyAndReleaseKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__NativeApi__GenericIntrinsicCallKernels__CopyAndReleaseKernel(CuriusArray<int> __curius_id_0_dst, CuriusArray<int> __curius_id_1_src, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_tid = (int)threadIdx.x;
-test_copy_async<int>(&__curius_array_at(__curius_id_0_dst, __curius_id_2_tid, 371196506u),&__curius_array_at(__curius_id_1_src, __curius_id_2_tid, 371196506u));
-test_copy_async<int>(&__curius_array_at(__curius_id_0_dst, __curius_id_2_tid, 371196506u),&__curius_array_at(__curius_id_1_src, __curius_id_2_tid, 371196506u));
-test_release(__curius_id_2_tid);
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_dst, __curius_id_2_tid, 371196506u);
-auto __curius_seq_1 = __curius_seq_0;
-auto __curius_seq_2 = test_count();
-return __curius_seq_0 = (int)__curius_add_i32(__curius_seq_1,__curius_seq_2);
+auto&& __curius_seq_1 = __curius_array_at(__curius_id_1_src, __curius_id_2_tid, 371196506u);
+return test_copy_async<int>(&__curius_seq_0,&__curius_seq_1);
+}());
+([&]() {
+auto&& __curius_seq_2 = __curius_array_at(__curius_id_0_dst, __curius_id_2_tid, 371196506u);
+auto&& __curius_seq_3 = __curius_array_at(__curius_id_1_src, __curius_id_2_tid, 371196506u);
+return test_copy_async<int>(&__curius_seq_2,&__curius_seq_3);
+}());
+test_release(__curius_id_2_tid);
+([&]() {
+auto&& __curius_seq_4 = __curius_array_at(__curius_id_0_dst, __curius_id_2_tid, 371196506u);
+auto __curius_seq_5 = __curius_seq_4;
+auto __curius_seq_6 = test_count();
+return __curius_seq_4 = (int)__curius_add_i32(__curius_seq_5,__curius_seq_6);
 }());
 }
 ";

@@ -663,10 +663,18 @@ CuriusArray<unsigned int> __curius_id_6_difference = __curius_id_1_results.__cur
 CuriusArray<long long> __curius_id_7_borrowOut = __curius_id_1_results.__curius_mb_BorrowOut;
 int __curius_id_8_tid = (int)threadIdx.x;
 unsigned long long __curius_id_9_carry = (unsigned long long)(__curius_id_8_tid&1);
-__curius_array_at(__curius_id_4_sum, __curius_id_8_tid, 1947060854u)=__curius_add_cc(__curius_array_at(__curius_id_2_a, __curius_id_8_tid, 846952579u),__curius_array_at(__curius_id_3_b, __curius_id_8_tid, 72833579u),&__curius_id_9_carry);
+__curius_array_at(__curius_id_4_sum, __curius_id_8_tid, 1947060854u)=([&]() {
+unsigned int __curius_seq_0 = __curius_array_at(__curius_id_2_a, __curius_id_8_tid, 846952579u);
+unsigned int __curius_seq_1 = __curius_array_at(__curius_id_3_b, __curius_id_8_tid, 72833579u);
+return __curius_add_cc(__curius_seq_0,__curius_seq_1,&__curius_id_9_carry);
+}());
 __curius_array_at(__curius_id_5_carryOut, __curius_id_8_tid, 1767116583u)=__curius_id_9_carry;
 long long __curius_id_10_borrow = __curius_id_8_tid&1;
-__curius_array_at(__curius_id_6_difference, __curius_id_8_tid, 63555053u)=__curius_sub_cc(__curius_array_at(__curius_id_2_a, __curius_id_8_tid, 2076443715u),__curius_array_at(__curius_id_3_b, __curius_id_8_tid, 1857616987u),&__curius_id_10_borrow);
+__curius_array_at(__curius_id_6_difference, __curius_id_8_tid, 63555053u)=([&]() {
+unsigned int __curius_seq_2 = __curius_array_at(__curius_id_2_a, __curius_id_8_tid, 2076443715u);
+unsigned int __curius_seq_3 = __curius_array_at(__curius_id_3_b, __curius_id_8_tid, 1857616987u);
+return __curius_sub_cc(__curius_seq_2,__curius_seq_3,&__curius_id_10_borrow);
+}());
 __curius_array_at(__curius_id_7_borrowOut, __curius_id_8_tid, 1920870228u)=__curius_id_10_borrow;
 __curius_state=-1;
 return;

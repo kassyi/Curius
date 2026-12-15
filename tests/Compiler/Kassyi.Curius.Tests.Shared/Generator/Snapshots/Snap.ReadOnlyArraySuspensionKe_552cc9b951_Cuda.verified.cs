@@ -377,7 +377,11 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnly
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__FieldArgumentKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySuspensionContext __curius_id_0_ctx, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_fn_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(__curius_array_ref(__curius_id_0_ctx.__curius_mb_Source, 1712877539u),__curius_array_ref(__curius_id_0_ctx.__curius_mb_Output, 461014902u));
+([&]() {
+CuriusArray<int> __curius_seq_0 = __curius_id_0_ctx.__curius_mb_Source;
+CuriusArray<int> __curius_seq_1 = __curius_id_0_ctx.__curius_mb_Output;
+return __curius_fn_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(__curius_array_ref(__curius_seq_0, 1712877539u),__curius_array_ref(__curius_seq_1, 461014902u));
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

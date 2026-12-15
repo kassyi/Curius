@@ -496,7 +496,11 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_4_pair = (int)threadIdx.x;
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__IntOperators(__curius_array_at(__curius_id_0_us, __curius_div_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_ns, 1664852753u).length,2078038145u), 2114482903u),__curius_array_at(__curius_id_1_ns, __curius_rem_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_ns, 174032885u).length,2117174365u), 445879127u),__curius_id_2_values,__curius_id_3_flags,__curius_id_4_pair);
+([&]() {
+unsigned int __curius_seq_0 = __curius_array_at(__curius_id_0_us, __curius_div_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_ns, 1664852753u).length,2078038145u), 2114482903u);
+int __curius_seq_1 = __curius_array_at(__curius_id_1_ns, __curius_rem_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_ns, 174032885u).length,2117174365u), 445879127u);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__IntOperators(__curius_seq_0,__curius_seq_1,__curius_id_2_values,__curius_id_3_flags,__curius_id_4_pair);
+}());
 __curius_state=-1;
 return;
 }
@@ -813,7 +817,11 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_4_pair = (int)threadIdx.x;
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ShortOperators(__curius_array_at(__curius_id_0_us, __curius_div_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_ss, 1597012701u).length,1949844861u), 569077267u),__curius_array_at(__curius_id_1_ss, __curius_rem_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_ss, 2111785937u).length,1189487977u), 2126697099u),__curius_id_2_values,__curius_id_3_flags,__curius_id_4_pair);
+([&]() {
+unsigned int __curius_seq_0 = __curius_array_at(__curius_id_0_us, __curius_div_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_ss, 1597012701u).length,1949844861u), 569077267u);
+short __curius_seq_1 = __curius_array_at(__curius_id_1_ss, __curius_rem_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_ss, 2111785937u).length,1189487977u), 2126697099u);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__ShortOperators(__curius_seq_0,__curius_seq_1,__curius_id_2_values,__curius_id_3_flags,__curius_id_4_pair);
+}());
 __curius_state=-1;
 return;
 }
@@ -1130,7 +1138,11 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_4_pair = (int)threadIdx.x;
-__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__SByteOperators(__curius_array_at(__curius_id_0_us, __curius_div_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_bs, 1119293045u).length,90214389u), 625318383u),__curius_array_at(__curius_id_1_bs, __curius_rem_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_bs, 2098130713u).length,1870694657u), 1011556143u),__curius_id_2_values,__curius_id_3_flags,__curius_id_4_pair);
+([&]() {
+unsigned int __curius_seq_0 = __curius_array_at(__curius_id_0_us, __curius_div_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_bs, 1119293045u).length,90214389u), 625318383u);
+signed char __curius_seq_1 = __curius_array_at(__curius_id_1_bs, __curius_rem_i32(__curius_id_4_pair,__curius_array_ref(__curius_id_1_bs, 2098130713u).length,1870694657u), 1011556143u);
+return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MixedSignPromotionKernels__SByteOperators(__curius_seq_0,__curius_seq_1,__curius_id_2_values,__curius_id_3_flags,__curius_id_4_pair);
+}());
 __curius_state=-1;
 return;
 }

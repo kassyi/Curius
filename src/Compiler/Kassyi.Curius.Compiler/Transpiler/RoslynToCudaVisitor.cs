@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Backends.Cpp;
+
 namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
@@ -253,12 +255,42 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         }
         else
         {
-            // Implicitly typed parameter of a lambda
-            Rules.ExpressionRules.LambdaExpressionTranspilerRule.AppendImplicitParameterType(node, ref Context);
+            // Implicitly typed parameter of a lambda: write the type C# infers, as an explicit one is written, where
+            // the C++ can spell it; otherwise the device rule of the lambda (or auto)
+            if (Context.Query.SemanticModel.GetDeclaredSymbol<IParameterSymbol>(node) is { } inferred &&
+                CanSpellInferredType(node, inferred))
+            {
+                MethodSignatureTranspiler.WriteParameterDeclaration(node, inferred.Type, inferred, ref Context);
+            }
+            else
+            {
+                Rules.ExpressionRules.LambdaExpressionTranspilerRule.AppendImplicitParameterType(node, ref Context);
+            }
         }
 
         Context.Emitter.Writer.Append(' ');
         CppNameResolver.AppendDeclaredName(node, node.Identifier, ref Context);
+    }
+
+    // A lambda parameter without a type keeps `auto` when the C++ has no spelling of the type: a StackLinq query, an
+    // anonymous or unresolved type, a type parameter; a delegate type that CUDA spells as `auto`; and a lambda that
+    // runs where it is written, which keeps its output as it is. Everywhere else the explicit type makes the call
+    // convert its arguments to the parameter type as C# does (Span from an array, double from int), which an `auto`
+    // parameter would skip.
+    private bool CanSpellInferredType(ParameterSyntax node, IParameterSymbol parameter)
+    {
+        var type = parameter.Type;
+        if (type is ITypeParameterSymbol or IErrorTypeSymbol or IDynamicTypeSymbol or { IsAnonymousType: true } ||
+            StackLinqParameterTypes.IsLocalFunctionParameter(parameter) ||
+            StackLinqSymbols.IsStackLinqType(type) ||
+            CppTypeWriter.IsSpelledAsAuto(Context.Emitter.Dialect, type))
+        {
+            return false;
+        }
+
+        var lambda = node.Parent is ParameterListSyntax list ? list.Parent : node.Parent;
+        return lambda is AnonymousFunctionExpressionSyntax function &&
+               !DelegateCarrierScanner.RunsInPlace(function, Context.Query.SemanticModel);
     }
 
     /// <summary>
@@ -489,10 +521,9 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
                     GpuCodeConstraints.FormatCollectionExpressionTarget(target.Type));
                 AppendUnsupportedPlaceholder(node);
                 return;
-            // A braced list would not call Add: it is a wrong value or a build error
+            // A braced list would not call Add: the struct is created and C# calls Add for each element
             case CollectionExpressionTargetKind.AddCalls:
-                Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, StructWithAddNotSupportedYet);
-                AppendUnsupportedPlaceholder(node);
+                Rules.ExpressionRules.CollectionExpressionAddCalls.Append(node, target, ref Context);
                 return;
             case CollectionExpressionTargetKind.TypeParameter:
                 throw new InvalidOperationException(
@@ -506,9 +537,6 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
                 return;
         }
     }
-
-    private const string StructWithAddNotSupportedYet =
-        "a collection expression whose target is a struct with Add (not supported yet)";
 
     public override void VisitExpressionElement(ExpressionElementSyntax node) => Visit(node.Expression);
 

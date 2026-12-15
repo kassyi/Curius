@@ -3203,7 +3203,7 @@ __curius_switch_1_state_0:
 {
 if(((int)threadIdx.x|(int)threadIdx.y|(int)threadIdx.z|(int)blockIdx.x|(int)blockIdx.y|(int)blockIdx.z)==0)
 {
-__curius_sort(__curius_id_0_data,[&](auto __curius_id_2_a, auto __curius_id_3_b) {
+__curius_sort(__curius_id_0_data,[&](int __curius_id_2_a, int __curius_id_3_b) {
 return ((__curius_id_2_a&__curius_id_1_mask)<(__curius_id_3_b&__curius_id_1_mask)?(-1):(((__curius_id_2_a&__curius_id_1_mask)>(__curius_id_3_b&__curius_id_1_mask)?1:0)));
 }
 );
@@ -5471,7 +5471,7 @@ __curius_switch_1_state_0:
 {
 if(((int)threadIdx.x|(int)threadIdx.y|(int)threadIdx.z|(int)blockIdx.x|(int)blockIdx.y|(int)blockIdx.z)==0)
 {
-__curius_sort_pairs(__curius_id_0_keys,__curius_id_1_items,[&](auto __curius_id_3_a, auto __curius_id_4_b) {
+__curius_sort_pairs(__curius_id_0_keys,__curius_id_1_items,[&](int __curius_id_3_a, int __curius_id_4_b) {
 return ((__curius_id_3_a&__curius_id_2_mask)<(__curius_id_4_b&__curius_id_2_mask)?(-1):(((__curius_id_3_a&__curius_id_2_mask)>(__curius_id_4_b&__curius_id_2_mask)?1:0)));
 }
 );
@@ -6846,7 +6846,7 @@ __curius_switch_1_state_0:
 {
 if(((int)threadIdx.x|(int)threadIdx.y|(int)threadIdx.z|(int)blockIdx.x|(int)blockIdx.y|(int)blockIdx.z)==0)
 {
-__curius_sort(__curius_id_0_data,[&](auto __curius_id_2_a, auto __curius_id_3_b) {
+__curius_sort(__curius_id_0_data,[&](int __curius_id_2_a, int __curius_id_3_b) {
 return (([&]() {
 auto __curius_seq_0 = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_1_table, 451616303u)),__curius_id_2_a,166922133u);
 auto __curius_seq_1 = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_1_table, 2088338615u)),__curius_id_3_b,506488466u);

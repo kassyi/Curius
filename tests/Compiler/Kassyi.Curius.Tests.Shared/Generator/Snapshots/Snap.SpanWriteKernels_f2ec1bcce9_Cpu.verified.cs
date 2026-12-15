@@ -2778,7 +2778,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 __curius_state = -1;return;
 }
 CuriusArray<int> __curius_id_4_span = __curius_id_0_data;
-__curius_id_4_span.Slice(__curius_id_1_srcOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(168,9)"").CopyTo(__curius_id_4_span.Slice(__curius_id_2_dstOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(168,45)""));
+([&]() {
+auto __curius_seq_0 = __curius_id_4_span.Slice(__curius_id_1_srcOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(168,9)"");
+auto __curius_seq_1 = __curius_id_4_span.Slice(__curius_id_2_dstOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(168,45)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 __curius_state=-1;
 return;
 }
@@ -3102,7 +3106,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 __curius_state = -1;return;
 }
 CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SpanWritePair> __curius_id_4_span = __curius_id_0_data;
-__curius_id_4_span.Slice(__curius_id_1_srcOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(180,9)"").CopyTo(__curius_id_4_span.Slice(__curius_id_2_dstOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(180,45)""));
+([&]() {
+auto __curius_seq_0 = __curius_id_4_span.Slice(__curius_id_1_srcOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(180,9)"");
+auto __curius_seq_1 = __curius_id_4_span.Slice(__curius_id_2_dstOffset,__curius_id_3_count, ""Curius: index was out of range at SpanWriteKernels.cs(180,45)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 __curius_state=-1;
 return;
 }
@@ -3424,7 +3432,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 __curius_state = -1;return;
 }
 CuriusArray<int> __curius_id_4_ro = __curius_id_0_src;
-__curius_id_4_ro.Slice(1,4, ""Curius: index was out of range at SpanWriteKernels.cs(192,9)"").CopyTo(__curius_id_1_dst1.AsSpan(2,5, ""Curius: index was out of range at SpanWriteKernels.cs(192,31)""));
+([&]() {
+auto __curius_seq_0 = __curius_id_4_ro.Slice(1,4, ""Curius: index was out of range at SpanWriteKernels.cs(192,9)"");
+auto __curius_seq_1 = __curius_id_1_dst1.AsSpan(2,5, ""Curius: index was out of range at SpanWriteKernels.cs(192,31)"");
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 __curius_id_0_src.CopyTo(__curius_id_2_dst2.AsSpan(1, ""Curius: index was out of range at SpanWriteKernels.cs(194,20)""));
 int __curius_id_5_local[3]={ 100, 200, 300 };
 __curius_stackalloc_span(__curius_id_5_local).CopyTo(__curius_id_3_dst3.AsSpan(0,4, ""Curius: index was out of range at SpanWriteKernels.cs(197,22)""));
@@ -3752,7 +3764,11 @@ if((int)threadIdx.x!=0||(int)blockIdx.x!=0)
 {
 __curius_state = -1;return;
 }
-__curius_id_0_src.AsSpan().CopyTo(__curius_id_1_dst.AsSpan());
+([&]() {
+auto __curius_seq_0 = __curius_id_0_src.AsSpan();
+auto __curius_seq_1 = __curius_id_1_dst.AsSpan();
+return __curius_seq_0.CopyTo(__curius_seq_1);
+}());
 __curius_state=-1;
 return;
 }
@@ -4469,7 +4485,11 @@ int __curius_id_5_dstOffset = __curius_id_1_range.__curius_mb_DestinationOffset;
 int __curius_id_6_dstCount = __curius_id_1_range.__curius_mb_DestinationCount;
 CuriusArray<int> __curius_id_7_ok = __curius_id_2_copied;
 CuriusArray<int> __curius_id_8_span = __curius_id_0_data;
-__curius_array_at(__curius_id_7_ok, 0, 155755762u)=(__curius_id_8_span.Slice(__curius_id_3_srcOffset,__curius_id_4_srcCount, ""Curius: index was out of range at SpanWriteKernels.cs(247,17)"").TryCopyTo(__curius_id_8_span.Slice(__curius_id_5_dstOffset,__curius_id_6_dstCount, ""Curius: index was out of range at SpanWriteKernels.cs(247,59)""))?1:0);
+__curius_array_at(__curius_id_7_ok, 0, 155755762u)=(([&]() {
+auto __curius_seq_0 = __curius_id_8_span.Slice(__curius_id_3_srcOffset,__curius_id_4_srcCount, ""Curius: index was out of range at SpanWriteKernels.cs(247,17)"");
+auto __curius_seq_1 = __curius_id_8_span.Slice(__curius_id_5_dstOffset,__curius_id_6_dstCount, ""Curius: index was out of range at SpanWriteKernels.cs(247,59)"");
+return __curius_seq_0.TryCopyTo(__curius_seq_1);
+}())?1:0);
 __curius_state=-1;
 return;
 }

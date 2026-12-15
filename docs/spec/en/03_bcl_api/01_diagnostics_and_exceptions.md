@@ -26,7 +26,7 @@ During the build, the source generator of the `Kassyi.Curius.Compiler` package (
 
 | Category | Representative Codes | Reference |
 | :--- | :--- | :--- |
-| Memory allocation, types & layouts | `CURI0001`, `CURI0002`, `CURI0004`, `CURI0064`, `CURI0078`–`CURI0081`, `CURI0091`, `CURI0112` | [Diagnostics Catalog](diagnostics/00_index.md) |
+| Memory allocation, types & layouts | `CURI0001`, `CURI0002`, `CURI0004`, `CURI0064`, `CURI0078`–`CURI0081`, `CURI0091`, `CURI0112`, `CURI0127` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Kernel syntax, iterators & generics | `CURI0003`, `CURI0007`–`CURI0009`, `CURI0034`, `CURI0038`, `CURI0046`–`CURI0047`, `CURI0070`–`CURI0073`, `CURI0123`, `CURI0126` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Barriers, warp collectives & sync | `CURI0030`, `CURI0037`, `CURI0039`–`CURI0045`, `CURI0061`–`CURI0062`, `CURI0083`–`CURI0084`, `CURI0095`, `CURI0120`–`CURI0121` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Shared memory, WMMA & async copy | `CURI0013`, `CURI0063`, `CURI0069`, `CURI0074`–`CURI0077`, `CURI0116`–`CURI0117` | [Diagnostics Catalog](diagnostics/00_index.md) |
