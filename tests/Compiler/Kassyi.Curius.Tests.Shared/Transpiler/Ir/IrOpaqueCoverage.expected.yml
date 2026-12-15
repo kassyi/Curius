@@ -2004,6 +2004,7 @@
 - {file: "TestCases/Generators/DeviceImportConsumer.cs", method: "ImportKernels.StructKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "ObjectCreationExpression", count: 1}
 - {file: "TestCases/Generators/DeviceImportConsumer.cs", method: "ImportKernels.StructKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "SimpleMemberAccessExpression", count: 1}
 - {file: "TestCases/Generators/DeviceImportConsumer.cs", method: "ImportKernels.TwiceKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 1}
+- {file: "TestCases/Generators/DeviceImportCycleConsumer.cs", method: "CycleImportKernels.BothKernel", node: "expression", reason: "Invalid", operation: "Binary", syntax: "AddExpression", count: 1}
 - {file: "TestCases/Generators/DeviceImportOverloadsConsumer.cs", method: "OverloadKernels.PickKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 2}
 - {file: "TestCases/Generators/DeviceImportStructsConsumer.cs", method: "StructImportKernels.AlphaKernel", node: "expression", reason: "Invalid", operation: "Binary", syntax: "AddExpression", count: 1}
 - {file: "TestCases/Generators/DeviceImportStructsConsumer.cs", method: "StructImportKernels.AlphaKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "ObjectCreationExpression", count: 1}

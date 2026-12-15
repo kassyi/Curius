@@ -20536,6 +20536,11 @@
     "IrConstant/Literal": {matched: 9}
     "IrVariableReference/Local": {matched: 8}
     "IrVariableReference/Parameter": {matched: 3}
+  "StructIndexerKernels.IndexOverloadsBesideFieldKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 2}
   "StructIndexerKernels.IndexOverloadsKernel":
     "IrBinary/Helper": {matched: 7}
     "IrConstant/Literal": {matched: 8}
@@ -20572,6 +20577,11 @@
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 2}
   "StructIndexerKernels.IndexUnusedFormsKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StructIndexerKernels.IndexUnusedKeyParameterKernel":
     "IrBinary/Helper": {unobservable: 2}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 3}
@@ -20679,6 +20689,11 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 2}
+  "StructTruthOperatorKernels.TruthHelperOnlyInOperatorKernel":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "StructTruthOperatorKernels.TruthIfKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 4}
@@ -20703,6 +20718,11 @@
   "StructTruthOperatorKernels.TruthParenthesizedKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StructTruthOperatorKernels.TruthRelayKernel":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
   "StructTruthOperatorKernels.TruthSignedKernel":
     "IrBinary/Helper": {matched: 1}
@@ -26272,6 +26292,9 @@
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 5}
     "IrVariableReference/Parameter": {matched: 4}
+  "StructIndexerUnsupported.UnalignedIndexerKernel":
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 3}
 "TestCases/Analyzers/StructSizeDiagnostics.cs":
   "StructSizeDiagnosticKernels.ArrayAndBlockKernel":
     "IrConstant/Literal": {matched: 1}
@@ -30551,6 +30574,9 @@
     "IrVariableReference/Parameter": {matched: 1}
   "ImportKernels.TwiceKernel":
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Generators/DeviceImportCycleConsumer.cs":
+  "CycleImportKernels.BothKernel":
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Generators/DeviceImportOverloadsConsumer.cs":
   "OverloadKernels.PickKernel":
     "IrVariableReference/Parameter": {matched: 2}
@@ -31107,6 +31133,11 @@
 "TestCases/Generators/HandWrittenStructConsumer.cs":
   "AlphaKernels.FieldKernel":
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Generators/ImportedStructCodeLibrary.cs":
+  "LibFenced.Read":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Generators/KeywordNamespaceKernels.cs":
   "FillKernels.FillKernel":
     "IrConstant/Literal": {matched: 2}
