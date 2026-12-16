@@ -286,10 +286,10 @@ public static partial class GpuBigIntDivRem
     /// <remarks>
     /// <para><b>Algorithm:</b> Shifts the operand left by an even number of bits so that its root fills whole words,
     /// takes that root with an inverse square root and an exact correction, and shifts it back: exactly the floor. The
-    /// work is queued on the workspace stream. The host first reads back the operand's bit length. For a root of at most
-    /// <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words and an operand of two words or more it
-    /// also reads top words of the operand (at most 256), from which the short levels of the inverse square root run on
-    /// the calling thread.</para>
+    /// work is queued on the workspace stream. The host first reads back the operand's bit length. For a root of at
+    /// most <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words and an operand of more than 32 bits it
+    /// also reads top words of the operand (at most 256), from which the short levels of the inverse square root run
+    /// on the calling thread.</para>
     /// <para>A root wider than <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words takes a
     /// half-precision inverse square root by precision doubling driven from the host and one Karp-Markstein step; the
     /// result is the same.</para>

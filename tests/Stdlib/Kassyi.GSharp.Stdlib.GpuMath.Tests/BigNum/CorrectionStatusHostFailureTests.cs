@@ -125,13 +125,13 @@ public class CorrectionStatusHostFailureTests : IDisposable
         var status = workspace.CorrectionStatus ?? throw new InvalidOperationException("The workspace has no status.");
         var started = 0;
         var reported = 0;
+        var stopped = 0;
 
         // Reports one failure per round, a little later in each round, so that the rounds cover the whole begin
         var reporter = new Thread(() =>
         {
-            for (var round = 1; round <= Rounds; round++)
+            for (var round = 1; round <= Rounds && WaitFor(ref started, round, ref stopped); round++)
             {
-                WaitFor(ref started, round);
                 var delay = 0;
                 while (Volatile.Read(ref delay) < round % MaxDelay)
                 {
@@ -148,35 +148,51 @@ public class CorrectionStatusHostFailureTests : IDisposable
         reporter.Start();
 
         var notOnce = 0;
-        for (var round = 1; round <= Rounds; round++)
+        try
         {
-            status.MarkPending();
-            Volatile.Write(ref started, round);
-            var during = status.BeginRead();
-            WaitFor(ref reported, round);
-            var next = status.BeginRead();
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
-            if (Throws(during) == Throws(next))
+            for (var round = 1; round <= Rounds; round++)
             {
-                notOnce++;
+                status.MarkPending();
+                Volatile.Write(ref started, round);
+                var during = status.BeginRead();
+                WaitFor(ref reported, round, ref stopped);
+                var next = status.BeginRead();
+                CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
+                if (Throws(during) == Throws(next))
+                {
+                    notOnce++;
+                }
             }
         }
-
-        reporter.Join();
+        finally
+        {
+            // After a failed call the reporter would wait for the next round forever
+            Volatile.Write(ref stopped, 1);
+            reporter.Join();
+        }
 
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:BeginRead
         //         `Interlocked.Exchange(ref _pending, 0)` -> `Volatile.Write(ref _pending, 0)` (the count is read
         //         before the clear reaches memory)
-        // input: this test (some failures are thrown by neither read)
+        // input: this test (some failures are thrown by neither read). The moments are a matter of chance: the mutant
+        //        failed in 8 of 10 runs, with 4 to 17 such rounds.
         Assert.Equal(0, notOnce);
     }
 
-    private static void WaitFor(ref int value, int expected)
+    // Returns false when the other thread gave up before it wrote the value
+    private static bool WaitFor(ref int value, int expected, ref int stopped)
     {
         while (Volatile.Read(ref value) != expected)
         {
+            if (Volatile.Read(ref stopped) != 0)
+            {
+                return false;
+            }
+
             Thread.SpinWait(1);
         }
+
+        return true;
     }
 
     private static bool Throws(GpuCorrectionStatus.PendingRead? read)
