@@ -1,4 +1,4 @@
-﻿// ReSharper disable All
+// ReSharper disable All
 using System.Diagnostics.CodeAnalysis;
 using Kassyi.Curius.Core;
 

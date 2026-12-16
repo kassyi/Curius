@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System;
 using Kassyi.Curius.Runtime;
 using Xunit;

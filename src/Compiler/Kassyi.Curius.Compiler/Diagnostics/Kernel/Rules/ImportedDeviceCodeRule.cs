@@ -1,4 +1,4 @@
-﻿using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Compiler.Models;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;

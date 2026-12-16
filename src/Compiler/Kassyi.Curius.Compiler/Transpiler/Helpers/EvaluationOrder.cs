@@ -1,4 +1,4 @@
-﻿using System.Buffers;
+using System.Buffers;
 
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
