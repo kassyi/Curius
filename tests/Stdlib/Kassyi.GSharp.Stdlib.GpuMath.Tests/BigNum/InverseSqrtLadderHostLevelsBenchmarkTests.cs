@@ -104,10 +104,10 @@ public class InverseSqrtLadderHostLevelsBenchmarkTests(ITestOutputHelper output)
         CudaCapability.EnsureGpuAvailable();
         var marginWords = (operandWords + 1) / 2;
         var schedule = InverseSqrtLadderSchedule.Build(operandWords, marginWords);
-        var hostLevels = CooperativeMegaKernelLauncher.InverseSqrtLadderHostLevelCount(schedule);
+        var hostLevels = InverseSqrtLadderLauncher.HostLevelCount(schedule);
         var operand = RandomOperand(operandWords);
         var seed = InverseSqrtLadderSeedTests.ProductSeed(operand, operandWords);
-        var topCount = CooperativeMegaKernelLauncher.InverseSqrtLadderTopWordCount(operandWords, marginWords);
+        var topCount = InverseSqrtLadderLauncher.TopWordCount(operandWords, marginWords);
         var top = new uint[topCount];
         (operand >> (32 * (operandWords - topCount))).WriteLimbs(top);
         for (var i = 0; i < 200; i++)
@@ -171,22 +171,22 @@ public class InverseSqrtLadderHostLevelsBenchmarkTests(ITestOutputHelper output)
         GpuWorkspace workspace, GpuBigUInt operand, GpuBigUInt result, int marginWords, Config config)
     {
         var previous = (
-            CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride,
-            CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride,
-            CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride);
+            InverseSqrtLadderLauncher.MinWordsOverride,
+            InverseSqrtLadderLauncher.HostMaxLengthOverride,
+            InverseSqrtLadderLauncher.SingleBlockMaxLengthOverride);
         try
         {
-            CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride = config == Config.Old ? int.MaxValue : 2;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride = config == Config.Current ? 0 : null;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride =
+            InverseSqrtLadderLauncher.MinWordsOverride = config == Config.Old ? int.MaxValue : 2;
+            InverseSqrtLadderLauncher.HostMaxLengthOverride = config == Config.Current ? 0 : null;
+            InverseSqrtLadderLauncher.SingleBlockMaxLengthOverride =
                 config == Config.Current ? 1024 : null;
             GpuBigIntDivRem.ApproximateInverseSqrt(operand, result, marginWords);
         }
         finally
         {
-            CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride = previous.Item1;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride = previous.Item2;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride = previous.Item3;
+            InverseSqrtLadderLauncher.MinWordsOverride = previous.Item1;
+            InverseSqrtLadderLauncher.HostMaxLengthOverride = previous.Item2;
+            InverseSqrtLadderLauncher.SingleBlockMaxLengthOverride = previous.Item3;
         }
     }
 

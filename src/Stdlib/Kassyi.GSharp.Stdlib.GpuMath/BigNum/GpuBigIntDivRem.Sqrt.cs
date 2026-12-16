@@ -70,36 +70,45 @@ public static partial class GpuBigIntDivRem
             operand.Workspace, operand, result, marginWords, actualBits, iterations);
     }
 
-    // Runs the precision-doubling ladder when the operand has at least the words that the ladder is switched on at
-    // (2 by default), is normalized (bit length 32n or 32n - 1, which the ladder needs) and has 2 words or more.
-    // An operand that does not qualify, a result buffer of the wrong size and a provider without the ladder leave
-    // everything to the Newton-Raphson iterations, which report the errors. One read of the top words of the operand
-    // (the stream's only wait) decides whether the operand is normalized, gives the seed its leading bits and gives the
-    // levels that run on the host their A_k.
+    // Runs the precision-doubling ladder when the provider has one, the operand has at least the words that the ladder
+    // is switched on at (2 by default), is normalized (bit length 32n or 32n - 1, which the ladder needs) and has 2
+    // words or more. A provider without the ladder, an operand that does not qualify and a result buffer of the wrong
+    // size leave everything to the Newton-Raphson iterations, which report the errors, and the first two cost no read.
+    // One read of the top words of the operand (the stream's only wait) decides whether the operand is normalized,
+    // gives the seed its leading bits and gives the levels that run on the host their A_k.
     private static bool TryApproximateInverseSqrtLadder(GpuBigUInt operand, GpuBigUInt result, int marginWords)
     {
-        var n = operand.NumWords;
-        var minWords = CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride
-            ?? CooperativeMegaKernelLauncher.InverseSqrtLadderMinWords;
-        if (n < minWords || n < 2 || result.NumWords != n + marginWords)
-        {
-            return false;
-        }
-
         var workspace = operand.Workspace;
-        var topCount = CooperativeMegaKernelLauncher.InverseSqrtLadderTopWordCount(n, marginWords);
-        var top = new uint[topCount];
-        workspace.Provider.CopyDeviceToHost(
-            top, operand.Handle.Slice(n - topCount, topCount).DevicePointer, topCount, workspace.Stream);
-        if (!TryLeadingBitsOfNormalized(top, n, out var actualBits, out var leadingBits))
+        var n = operand.NumWords;
+        var minWords = InverseSqrtLadderLauncher.MinWordsOverride ?? InverseSqrtLadderLauncher.MinWords;
+        if (!workspace.Provider.SupportsInverseSqrtLadder || n < minWords || n < 2
+            || result.NumWords != n + marginWords)
         {
             return false;
         }
 
-        // Y0 ~ 2^(16n + 62) / sqrt(a), the two-word first level of the ladder
-        var seed = InitialGuessSquareRootFromLeadingBits(actualBits, leadingBits, 16 * n + 62);
-        return workspace.Provider.TryApproximateInverseSqrtLadderMega(
-            workspace, operand, result, marginWords, seed, top);
+        var schedule = InverseSqrtLadderSchedule.Build(n, marginWords);
+        var topCount = InverseSqrtLadderLauncher.TopWordCount(schedule);
+        var top = ArrayPool<uint>.Shared.Rent(topCount);
+        try
+        {
+            workspace.Provider.CopyDeviceToHost(
+                top, operand.Handle.Slice(n - topCount, topCount).DevicePointer, topCount, workspace.Stream);
+            var topWords = top.AsSpan(0, topCount);
+            if (!TryLeadingBitsOfNormalized(topWords, n, out var actualBits, out var leadingBits))
+            {
+                return false;
+            }
+
+            // Y0 ~ 2^(16n + 62) / sqrt(a), the two-word first level of the ladder
+            var seed = InitialGuessSquareRootFromLeadingBits(actualBits, leadingBits, 16 * n + 62);
+            return workspace.Provider.TryApproximateInverseSqrtLadderMega(
+                workspace, operand, result, schedule, marginWords, seed, topWords);
+        }
+        finally
+        {
+            ArrayPool<uint>.Shared.Return(top);
+        }
     }
 
     /// <summary>

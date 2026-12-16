@@ -51,7 +51,6 @@ internal static class InverseSqrtLadderHostLevels
     {
         ArgumentOutOfRangeException.ThrowIfNegative(levelEnd);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(levelEnd, schedule.LevelCount);
-        var levels = schedule.Levels;
         if (!trace.IsEmpty)
         {
             seed.WriteLimbs(trace[..2]);
@@ -62,34 +61,15 @@ internal static class InverseSqrtLadderHostLevels
             return new Outcome(seed, false);
         }
 
-        // A_k is the words of X from AFirstWord up: the deepest level starts the lowest, so it decides the words needed
-        var operandWords = levels[0].AFirstWord + levels[0].AWords;
-        var topFirstWord = operandWords - topWords.Length;
-        if (topFirstWord > levels[levelEnd - 1].AFirstWord)
-        {
-            throw new ArgumentException(
-                $"The top {topWords.Length} words of an operand of {operandWords} words lack the word "
-                + $"{levels[levelEnd - 1].AFirstWord} that level {levelEnd - 1} reads.",
-                nameof(topWords));
-        }
-
+        var topFirstWord = TopFirstWord(schedule, topWords.Length, levelEnd);
         var top = BigIntExtensions.ToBigInteger(topWords);
         var y = seed;
         var outOfRange = false;
         var traceOffset = 2;
         for (var i = 0; i < levelEnd; i++)
         {
-            var row = levels[i];
-            var square = (y * y) >> (32 * row.SFirstWord);
-            var aK = top >> (32 * (row.AFirstWord - topFirstWord));
-            var residual = (BigInteger.One << row.OneBit) - aK * square;
-            if (checksResidual && IsOutOfRange(residual, row))
-            {
-                outOfRange = true;
-            }
-
-            var d = residual >> row.DShiftBits;
-            y = (y << (32 * (row.P - row.Q))) + ((y * d) >> row.DyShiftBits) - 1;
+            var row = schedule.Levels[i];
+            y = RunLevel(row, y, top, topFirstWord, checksResidual, ref outOfRange);
             if (!trace.IsEmpty)
             {
                 y.WriteLimbs(trace.Slice(traceOffset, row.P));
@@ -109,6 +89,41 @@ internal static class InverseSqrtLadderHostLevels
     /// <returns>The words, 0 when no level runs on the host.</returns>
     public static int TopWordCount(InverseSqrtLadderSchedule schedule, int levelEnd) =>
         levelEnd == 0 ? 0 : schedule.Levels[levelEnd - 1].AWords;
+
+    // The index of the first word of the operand that the top words hold. A_k is the words of X from AFirstWord up: the
+    // deepest level starts the lowest, so it decides the words needed.
+    private static int TopFirstWord(InverseSqrtLadderSchedule schedule, int topWordCount, int levelEnd)
+    {
+        var levels = schedule.Levels;
+        var operandWords = levels[0].AFirstWord + levels[0].AWords;
+        var topFirstWord = operandWords - topWordCount;
+        if (topFirstWord > levels[levelEnd - 1].AFirstWord)
+        {
+            throw new ArgumentException(
+                $"The top {topWordCount} words of an operand of {operandWords} words lack the word "
+                + $"{levels[levelEnd - 1].AFirstWord} that level {levelEnd - 1} reads.",
+                "topWords");
+        }
+
+        return topFirstWord;
+    }
+
+    // One level: Y' from Y_q, and whether a checked residual was out of range (set, never cleared)
+    private static BigInteger RunLevel(
+        in InverseSqrtLadderLevel row, BigInteger y, BigInteger top, int topFirstWord, bool checksResidual,
+        ref bool outOfRange)
+    {
+        var square = (y * y) >> (32 * row.SFirstWord);
+        var aK = top >> (32 * (row.AFirstWord - topFirstWord));
+        var residual = (BigInteger.One << row.OneBit) - aK * square;
+        if (checksResidual && IsOutOfRange(residual, row))
+        {
+            outOfRange = true;
+        }
+
+        var d = residual >> row.DShiftBits;
+        return (y << (32 * (row.P - row.Q))) + ((y * d) >> row.DyShiftBits) - 1;
+    }
 
     // The check of ReportLadderResidualOutOfRange on the value: R is never negative (a negative R sets the top words of
     // the device number) and D = floor(R / 2^DShiftBits) keeps 22 bits to spare in its dw words, that is

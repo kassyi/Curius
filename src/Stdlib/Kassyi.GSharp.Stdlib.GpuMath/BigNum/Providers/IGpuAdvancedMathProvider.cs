@@ -65,6 +65,12 @@ public interface IGpuAdvancedMathProvider
         InverseSqrtMega(workspace, targetOperand, resultBuffer, marginWords, actualBits, iterations);
 
     /// <summary>
+    /// Gets a value indicating whether <see cref="TryApproximateInverseSqrtLadderMega"/> runs the ladder. A caller
+    /// asks first, so that it neither reads the operand nor runs a host level for a provider that has none.
+    /// </summary>
+    internal bool SupportsInverseSqrtLadder => false;
+
+    /// <summary>
     /// Runs the precision-doubling ladder of the inverse square root from a two-word seed, which gives the result of
     /// <see cref="ApproximateInverseSqrtMega"/> (never above <c>floor(2^B / sqrt(a))</c>, within
     /// <see cref="GpuBigIntDivRem.ApproximateInverseSqrtMaxError"/> below it) with products of the length of each
@@ -74,15 +80,19 @@ public interface IGpuAdvancedMathProvider
     /// <param name="targetOperand">The operand <c>a</c> of at least 2 words, with
     /// <c>2^(32n - 2) &lt;= a &lt; 2^(32n)</c>.</param>
     /// <param name="resultBuffer">Receives the result; it holds <c>n + marginWords</c> words.</param>
+    /// <param name="schedule">The levels of the ladder for <c>n</c> words and <paramref name="marginWords"/>, built
+    /// once by the caller.</param>
     /// <param name="marginWords">The extra words of precision above the operand size.</param>
     /// <param name="seed">The first <c>Y</c> of two words, <c>0 &lt;= Y*(2) - seed &lt;= 2^34</c> for
     /// <c>Y*(2) = floor(2^(16n + 62) / sqrt(a))</c>.</param>
     /// <param name="topWords">The top words of the operand, lowest word first, when the caller has read them already;
     /// the ladder reads the words that its host levels need from the device when they are fewer.</param>
-    /// <returns><see langword="true"/> when the provider ran the ladder; <see langword="false"/> when it has none, and
-    /// the caller runs <see cref="ApproximateInverseSqrtMega"/>.</returns>
+    /// <returns><see langword="true"/> when the provider ran the ladder; <see langword="false"/> when it has none
+    /// (<see cref="SupportsInverseSqrtLadder"/>), and the caller runs
+    /// <see cref="ApproximateInverseSqrtMega"/>.</returns>
     internal bool TryApproximateInverseSqrtLadderMega(GpuWorkspace workspace, GpuBigUInt targetOperand,
-        GpuBigUInt resultBuffer, int marginWords, BigInteger seed, ReadOnlySpan<uint> topWords = default) => false;
+        GpuBigUInt resultBuffer, InverseSqrtLadderSchedule schedule, int marginWords, BigInteger seed,
+        ReadOnlySpan<uint> topWords = default) => false;
 
     /// <summary>
     /// Corrects an integer square root estimate <c>r</c> of <c>a</c> to <c>floor(sqrt(a))</c>.

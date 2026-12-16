@@ -63,7 +63,7 @@ public class InverseSqrtLadderHostLevelsTests
     private static (int Host, int Levels, int LastLength) HostSplit(int operandWords)
     {
         var schedule = InverseSqrtLadderSchedule.Build(operandWords, operandWords / 2);
-        return (CooperativeMegaKernelLauncher.InverseSqrtLadderHostLevelCount(schedule), schedule.LevelCount,
+        return (InverseSqrtLadderLauncher.HostLevelCount(schedule), schedule.LevelCount,
             schedule.Levels[^1].Length);
     }
 
@@ -102,11 +102,11 @@ public class InverseSqrtLadderHostLevelsTests
     // mutant: InverseSqrtLadderHostLevels.cs:Run
     //         `for (var i = 0; i < levelEnd; i++)` -> `for (var i = 0; i < levelEnd - 1; i++)` (the last level of the
     //         run is missing)
-    // mutant: InverseSqrtLadderHostLevels.cs:Run
+    // mutant: InverseSqrtLadderHostLevels.cs:RunLevel
     //         `var aK = top >> (32 * (row.AFirstWord - topFirstWord));` -> `var aK = top >> (32 * row.AFirstWord);`
     //         (the whole operand is read: right only when the top words are the whole operand; the trimmed words give
     //         the A_k of another position)
-    // mutant: InverseSqrtLadderHostLevels.cs:Run
+    // mutant: InverseSqrtLadderHostLevels.cs:RunLevel
     //         `+ ((y * d) >> row.DyShiftBits) - 1;` -> `+ ((y * d) >> row.DyShiftBits);` (every level one too high)
     // input: h = 2 .. 40 with the margins 0, 2 and h / 2, and h = 100 .. 3000 around the split; the operands of the
     //        reference model; the exact seed and the worst seed
@@ -153,7 +153,7 @@ public class InverseSqrtLadderHostLevelsTests
 
     // The words of the operand that a level reads are the words from its AFirstWord up: one word fewer than the deepest
     // level needs is refused, and no level to run needs none.
-    // mutant: InverseSqrtLadderHostLevels.cs:Run
+    // mutant: InverseSqrtLadderHostLevels.cs:TopFirstWord
     //         `if (topFirstWord > levels[levelEnd - 1].AFirstWord)` -> `if (topFirstWord > levels[levelEnd -
     //         1].AFirstWord + 1)`
     //         (a run with a word too few reads the position below the words it has)
@@ -202,7 +202,7 @@ public class InverseSqrtLadderHostLevelsTests
     //         (D keeps 23 bits to spare: the seed 2^34 below reports)
     // mutant: InverseSqrtLadderHostLevels.cs:IsOutOfRange
     //         `residual.Sign < 0 ||` removed (a seed above the target is not reported)
-    // mutant: InverseSqrtLadderHostLevels.cs:Run
+    // mutant: InverseSqrtLadderHostLevels.cs:RunLevel
     //         `if (checksResidual && IsOutOfRange(residual, row))` -> `if (IsOutOfRange(residual, row))` (a run that
     //         does not check reports)
     // input: h = 8, m = 4, X = 2^256 - 12345, the seeds Y*(2) + 2^34, Y*(2) - 2^40, - 2^39, - 2^38 and - 2^34 and the
@@ -335,7 +335,7 @@ public class InverseSqrtLadderHostLevelsTests
 
     // The words of the top that the ladder reads are what the host levels need and at least the three of the leading
     // bits: for the default split the 9 levels of h = 5956 read 256 words, a ladder of 128 words 129, and 2 words 2.
-    // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtLadderTopWordCount
+    // mutant: InverseSqrtLadderLauncher.cs:TopWordCount
     //         `return Math.Max(Math.Min(operandWords, 3), hostWords);` -> `return Math.Max(Math.Min(operandWords, 3),
     //         hostWords - 1);` (a word too few)
     // input: h = 2, 3, 128, 5956 and the host max length 0, where only the leading bits are read
@@ -343,31 +343,31 @@ public class InverseSqrtLadderHostLevelsTests
     [Scenario(TestScenario.Boundary)]
     public void InverseSqrtLadderTopWordCount_DefaultSplit_IsTheWordsOfTheDeepestHostLevel()
     {
-        Assert.Equal(2, CooperativeMegaKernelLauncher.InverseSqrtLadderTopWordCount(2, 1));
-        Assert.Equal(3, CooperativeMegaKernelLauncher.InverseSqrtLadderTopWordCount(3, 1));
+        Assert.Equal(2, InverseSqrtLadderLauncher.TopWordCount(2, 1));
+        Assert.Equal(3, InverseSqrtLadderLauncher.TopWordCount(3, 1));
         foreach (var (words, margin) in new[] { (128, 64), (5956, 2978) })
         {
             var schedule = InverseSqrtLadderSchedule.Build(words, margin);
-            var hostLevels = CooperativeMegaKernelLauncher.InverseSqrtLadderHostLevelCount(schedule);
+            var hostLevels = InverseSqrtLadderLauncher.HostLevelCount(schedule);
             var expected = Math.Min(words, schedule.Levels[hostLevels - 1].AWords);
-            Assert.Equal(expected, CooperativeMegaKernelLauncher.InverseSqrtLadderTopWordCount(words, margin));
+            Assert.Equal(expected, InverseSqrtLadderLauncher.TopWordCount(words, margin));
         }
 
-        var previous = CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride;
-        CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride = 0;
+        var previous = InverseSqrtLadderLauncher.HostMaxLengthOverride;
+        InverseSqrtLadderLauncher.HostMaxLengthOverride = 0;
         try
         {
-            Assert.Equal(3, CooperativeMegaKernelLauncher.InverseSqrtLadderTopWordCount(5956, 2978));
+            Assert.Equal(3, InverseSqrtLadderLauncher.TopWordCount(5956, 2978));
         }
         finally
         {
-            CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride = previous;
+            InverseSqrtLadderLauncher.HostMaxLengthOverride = previous;
         }
     }
 
     // The split of the default ladder: the levels of at most 512 points are the host's, in every ladder, and a ladder
     // of at most 255 words is all the host's. The length of exactly 512 points belongs to the host.
-    // mutant: CooperativeMegaKernelLauncher.cs:CountLevelsUpTo
+    // mutant: InverseSqrtLadderLauncher.cs:CountLevelsUpTo
     //         `if (levels[i].Length > maxLength)` -> `if (levels[i].Length >= maxLength)` (the level of 512 points goes
     //         to the grid: the values are the same, only the count of the host's levels shows it)
     // input: h = 3000 (a level of exactly 512 points), 5956, 128 and 255 (all host), 2 (all host)
@@ -380,7 +380,7 @@ public class InverseSqrtLadderHostLevelsTests
             var schedule = InverseSqrtLadderSchedule.Build(words, words / 2);
             var expected = schedule.Levels.ToArray().TakeWhile(level => level.Length <= 512).Count();
 
-            var hostLevels = CooperativeMegaKernelLauncher.InverseSqrtLadderHostLevelCount(schedule);
+            var hostLevels = InverseSqrtLadderLauncher.HostLevelCount(schedule);
 
             Assert.True(hostLevels == expected, $"h={words}: {hostLevels} host levels, not {expected}");
             Assert.True(
@@ -389,13 +389,13 @@ public class InverseSqrtLadderHostLevelsTests
         }
 
         var schedule3000 = InverseSqrtLadderSchedule.Build(3000, 1500);
-        var hostLevels3000 = CooperativeMegaKernelLauncher.InverseSqrtLadderHostLevelCount(schedule3000);
+        var hostLevels3000 = InverseSqrtLadderLauncher.HostLevelCount(schedule3000);
         Assert.True(
             schedule3000.Levels[hostLevels3000 - 1].Length == 512, "the last host level of h = 3000 has 512 points");
-        Assert.Equal(9, CooperativeMegaKernelLauncher.InverseSqrtLadderHostLevelCount(
+        Assert.Equal(9, InverseSqrtLadderLauncher.HostLevelCount(
             InverseSqrtLadderSchedule.Build(5956, 2978)));
         var all = InverseSqrtLadderSchedule.Build(128, 64);
-        Assert.Equal(all.LevelCount, CooperativeMegaKernelLauncher.InverseSqrtLadderHostLevelCount(all));
+        Assert.Equal(all.LevelCount, InverseSqrtLadderLauncher.HostLevelCount(all));
     }
 
     // The sweep: the host's run equals the model at every operand word count where the split changes and at every count
@@ -412,7 +412,7 @@ public class InverseSqrtLadderHostLevelsTests
         foreach (var operandWords in sizes)
         {
             var schedule = InverseSqrtLadderSchedule.Build(operandWords, operandWords / 2);
-            var hostLevels = CooperativeMegaKernelLauncher.InverseSqrtLadderHostLevelCount(schedule);
+            var hostLevels = InverseSqrtLadderLauncher.HostLevelCount(schedule);
             var random = new Random(77003 + operandWords);
             var operands = InverseSqrtLadderReference.Operands(operandWords, random);
             var low = BigInteger.One << (32 * operandWords - 2);

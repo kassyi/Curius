@@ -6,29 +6,29 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 /// <summary>Sets the overrides of the ladder for one test and puts them back afterwards.</summary>
 internal sealed class LadderOverrides : IDisposable
 {
-    private readonly int? _minWords = CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride;
+    private readonly int? _minWords = InverseSqrtLadderLauncher.MinWordsOverride;
     private readonly int? _singleBlockLength =
-        CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride;
-    private readonly int? _hostMaxLength = CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride;
-    private readonly bool? _check = CooperativeMegaKernelLauncher.InverseSqrtLadderCheckOverride;
-    private readonly GpuBigUInt? _trace = CooperativeMegaKernelLauncher.InverseSqrtLadderTraceOverride;
+        InverseSqrtLadderLauncher.SingleBlockMaxLengthOverride;
+    private readonly int? _hostMaxLength = InverseSqrtLadderLauncher.HostMaxLengthOverride;
+    private readonly bool? _check = InverseSqrtLadderLauncher.CheckOverride;
+    private readonly GpuBigUInt? _trace = InverseSqrtLadderLauncher.TraceOverride;
 
     public LadderOverrides(int? minWords, int? singleBlockLength = null, bool? check = true,
         GpuBigUInt? trace = null, int? hostMaxLength = null)
     {
-        CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride = minWords;
-        CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride = hostMaxLength;
-        CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride = singleBlockLength;
-        CooperativeMegaKernelLauncher.InverseSqrtLadderCheckOverride = check;
-        CooperativeMegaKernelLauncher.InverseSqrtLadderTraceOverride = trace;
+        InverseSqrtLadderLauncher.MinWordsOverride = minWords;
+        InverseSqrtLadderLauncher.HostMaxLengthOverride = hostMaxLength;
+        InverseSqrtLadderLauncher.SingleBlockMaxLengthOverride = singleBlockLength;
+        InverseSqrtLadderLauncher.CheckOverride = check;
+        InverseSqrtLadderLauncher.TraceOverride = trace;
     }
 
     public void Dispose()
     {
-        CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride = _minWords;
-        CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride = _hostMaxLength;
-        CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride = _singleBlockLength;
-        CooperativeMegaKernelLauncher.InverseSqrtLadderCheckOverride = _check;
-        CooperativeMegaKernelLauncher.InverseSqrtLadderTraceOverride = _trace;
+        InverseSqrtLadderLauncher.MinWordsOverride = _minWords;
+        InverseSqrtLadderLauncher.HostMaxLengthOverride = _hostMaxLength;
+        InverseSqrtLadderLauncher.SingleBlockMaxLengthOverride = _singleBlockLength;
+        InverseSqrtLadderLauncher.CheckOverride = _check;
+        InverseSqrtLadderLauncher.TraceOverride = _trace;
     }
 }

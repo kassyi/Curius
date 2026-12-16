@@ -1,5 +1,6 @@
 #nullable enable
 using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using static Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum.InverseSqrtLadderTestSupport;
 
 namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 
@@ -8,7 +9,8 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 /// between the host, the launch of one block and the launch of the grid, the default split puts the levels where the
 /// design says, and a ladder that ends on the host launches nothing.
 /// </summary>
-public partial class InverseSqrtLadderKernelTests
+[TestTarget(ExecutionTarget.GpuExecution)]
+public class InverseSqrtLadderSplitTests
 {
     /// <summary>
     /// The operand words <c>h</c> of the split checks, with the margin <c>h / 2</c> of <c>SqrtFloor</c>: the sizes
@@ -52,21 +54,21 @@ public partial class InverseSqrtLadderKernelTests
     // word, the words after the trace are untouched, and the launches are the ones the split says (none for a ladder
     // that ends on the host). The Y of the first level after the host's reads the host's last Y in the buffer of its
     // parity, so every parity of the host's level count is run.
-    // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtLadderMega
-    //         `var yBuffer = (hostLevels & 1) == 0 ? scratch.YEven : scratch.YOdd;` -> `? scratch.YOdd : scratch.YEven`
-    //         (the host's Y goes to the buffer the next level does not read)
-    // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtLadderMega
+    // mutant: InverseSqrtLadderLauncher.cs:UploadFirstY
+    //         `var yBuffer = (plan.HostLevels & 1) == 0 ? scratch.YEven : scratch.YOdd;` -> `? scratch.YOdd :
+    //         scratch.YEven` (the host's Y goes to the buffer the next level does not read)
+    // mutant: InverseSqrtLadderLauncher.cs:LaunchLevels
     //         `ctx.Dimensions.LadderTraceOffset = plan.SingleBlockTraceOffset;` -> `plan.SingleBlockTraceOffset + 1`
     //         (the launch of one block writes its levels one word late)
-    // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtLadderMega
+    // mutant: InverseSqrtLadderLauncher.cs:LaunchLevels
     //         `ctx.Dimensions.LadderFirstLevel = plan.HostLevels;` -> `plan.HostLevels - 1` (a level runs twice)
-    // mutant: CooperativeMegaKernelLauncher.cs:RunInverseSqrtLadderOnHost
-    //         `(y >> plan.Schedule.OutShift).WriteLimbs(words);` -> `(y >> (plan.Schedule.OutShift -
-    //         1)).WriteLimbs(words);`
+    // mutant: InverseSqrtLadderLauncher.cs:RunOnHost
+    //         `y >> plan.Schedule.OutShift` -> `y >> (plan.Schedule.OutShift - 1)`
     //         (the result of a ladder that ends on the host doubles)
-    // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtLadderMega
-    //         `top = ReadTopWords(workspace, targetOperand, topNeeded);` -> `ReadTopWords(workspace, targetOperand,
-    //         topNeeded - 1)` (the words of the top lack the word of the deepest host level: refused)
+    // mutant: InverseSqrtLadderLauncher.cs:Run
+    //         `top = ReadTopWords(workspace, targetOperand, rented, topNeeded);` -> `ReadTopWords(workspace,
+    //         targetOperand, rented, topNeeded - 1)` (the words of the top lack the word of the deepest host level:
+    //         refused)
     // input: h = 2 .. 5956 (SplitShapes), the all ones operand, the power of four and a seeded random operand; the
     // splits
     //        of SplitVariants and the default one
@@ -109,8 +111,8 @@ public partial class InverseSqrtLadderKernelTests
                 }
 
                 AssertLaunchShapes(workspace, schedule,
-                    hostMaxLength ?? CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLength,
-                    singleBlockLength ?? CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLength, where);
+                    hostMaxLength ?? InverseSqrtLadderLauncher.HostMaxLength,
+                    singleBlockLength ?? InverseSqrtLadderLauncher.SingleBlockMaxLength, where);
             }
         }
     }
@@ -119,10 +121,10 @@ public partial class InverseSqrtLadderKernelTests
     // no launch of one block; 3000 words put the level of exactly 512 points on the host; 128 words run on the host to
     // the end and launch nothing; 2 words are all on the host (two levels). The result is the model's. The shape of the
     // grid launch (48 blocks on the machine that measured it) is the one the clamped grid size gives.
-    // mutant: CooperativeMegaKernelLauncher.cs:CountLevelsUpTo
+    // mutant: InverseSqrtLadderLauncher.cs:CountLevelsUpTo
     //         `if (levels[i].Length > maxLength)` -> `if (levels[i].Length >= maxLength)` (the level of 512 points runs
     //         on the grid: the values are the same, the count of host levels shows it)
-    // mutant: CooperativeMegaKernelLauncher.cs:PlanLadderLaunches
+    // mutant: InverseSqrtLadderLauncher.cs:PlanLaunches
     //         `var firstFullLevel = FirstLevelAbove(schedule, singleBlockMaxLength, hostLevels);` with the single-block
     //         length 1024 instead of the default 512 (a level of 1024 points runs in one block)
     // input: h = 2, 128, 255, 3000 and 5956 under the default overrides
@@ -161,8 +163,8 @@ public partial class InverseSqrtLadderKernelTests
             Assert.True((shapes.SingleBlock is not null) == launchesOneBlock, $"{where}: launch of one block");
             Assert.True((shapes.Full is not null) == launchesGrid, $"{where}: launch of the grid");
             AssertLaunchShapes(workspace, schedule,
-                CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLength,
-                CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLength, where);
+                InverseSqrtLadderLauncher.HostMaxLength,
+                InverseSqrtLadderLauncher.SingleBlockMaxLength, where);
             if (launchesGrid)
             {
                 Assert.True(schedule.Levels[hostLevels].Length > 512 && schedule.Levels[hostLevels - 1].Length <= 512,
@@ -174,12 +176,11 @@ public partial class InverseSqrtLadderKernelTests
     // A ladder that runs on the host to its end gives the result of the model in a result buffer that is a piece of a
     // larger one, and writes no word above the piece: the words of the result are exactly n + m and the next four are
     // still all ones. The result is within the contract 0 <= floor(2^B / sqrt(X)) - x <= 1, and nothing was launched.
-    // mutant: CooperativeMegaKernelLauncher.cs:RunInverseSqrtLadderOnHost
-    //         `var words = new uint[resultBuffer.NumWords];` -> `new uint[resultBuffer.NumWords + 1];` (and the copy of
-    //         that many words: a word above the result is written)
-    // mutant: CooperativeMegaKernelLauncher.cs:RunInverseSqrtLadderOnHost
-    //         `(y >> plan.Schedule.OutShift).WriteLimbs(words);` -> `(y >> (plan.Schedule.OutShift +
-    //         1)).WriteLimbs(words);`
+    // mutant: InverseSqrtLadderLauncher.cs:RunOnHost
+    //         `resultBuffer.DevicePointer, y >> plan.Schedule.OutShift, resultBuffer.NumWords)` ->
+    //         `resultBuffer.NumWords + 1` (a word above the result is written)
+    // mutant: InverseSqrtLadderLauncher.cs:RunOnHost
+    //         `y >> plan.Schedule.OutShift` -> `y >> (plan.Schedule.OutShift + 1)`
     //         (the result halves)
     // input: h = 2, 3, 4, 32, 200 and 255 with the margin h / 2 and 0, the all ones operand, the power of four, a
     //        seeded random operand
@@ -201,7 +202,7 @@ public partial class InverseSqrtLadderKernelTests
         foreach (var marginWords in new[] { operandWords / 2, 0 }.Distinct())
         {
             var schedule = InverseSqrtLadderSchedule.Build(operandWords, marginWords);
-            Assert.Equal(schedule.LevelCount, CooperativeMegaKernelLauncher.InverseSqrtLadderHostLevelCount(schedule));
+            Assert.Equal(schedule.LevelCount, InverseSqrtLadderLauncher.HostLevelCount(schedule));
             var resultWords = operandWords + marginWords;
             foreach (var (operandName, operand) in KernelOperands(operandWords, random, wide: operandWords > 40))
             {
@@ -230,17 +231,16 @@ public partial class InverseSqrtLadderKernelTests
         }
     }
 
-    // The leading bits from the top words that the ladder reads from the device are what ReadLeadingBits gives on the
-    // device for the normalized operands, in the edge cases of the normalization: the lowest normalized operand (top
-    // word 2^30) takes the ladder, the one below it (top word 2^30 - 1, bit length 32n - 2) goes to the Newton-Raphson
-    // kernel, and each result is the model's or the Newton kernel's.
+    // The edge cases of the normalization: the lowest normalized operand (top word 2^30) takes the ladder, the one
+    // below it (top word 2^30 - 1, bit length 32n - 2) goes to the Newton-Raphson kernel, and each result is the
+    // model's or the Newton kernel's.
     // mutant: GpuBigIntDivRem.Sqrt.cs:TryApproximateInverseSqrtLadder
     //         `operand.Handle.Slice(n - topCount, topCount).DevicePointer` -> `operand.Handle.Slice(n - topCount - 1,
     //         topCount).DevicePointer` (the words one below the top: the seed and the A_k come from another place)
     // mutant: GpuBigIntDivRem.Sqrt.cs:TryLeadingBitsOfNormalized
     //         `if (highest < 1u << 30)` -> `if (highest <= 1u << 30)` (the lowest normalized operand does not take the
     //         ladder)
-    // input: n = 2, 3, 8, 33, 300; the operands of LeadingBitsOperands that are normalized and the ones that are not
+    // input: n = 2, 3, 8, 33, 300; the operands of NormalizationEdgeOperands
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
@@ -249,32 +249,15 @@ public partial class InverseSqrtLadderKernelTests
     [InlineData(8)]
     [InlineData(33)]
     [InlineData(300)]
-    public void InverseSqrtLadder_NormalizationEdge_DecidesTheKernelAndTheSeed(int operandWords)
+    public void InverseSqrtLadder_NormalizationEdge_DecidesWhichKernelRuns(int operandWords)
     {
         CudaCapability.EnsureGpuAvailable();
         const int MarginWords = 3;
-        var random = new Random(9401 + operandWords);
         using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
         var schedule = InverseSqrtLadderSchedule.Build(operandWords, MarginWords);
         var low = BigInteger.One << (32 * operandWords - 2);
-        var lowWords = 32 * (operandWords - 1);
-        var operands = new List<(string Name, BigInteger Value)>
-        {
-            ("lowest normalized", low),
-            ("lowest normalized + 1", low + 1),
-            ("top word 0x40000000, ones below",
-                ((BigInteger)0x40000000 << lowWords) | ((BigInteger.One << lowWords) - 1)),
-            ("one below the lowest", low - 1),
-            ("top word 0x3FFFFFFF, ones below",
-                ((BigInteger)0x3FFFFFFF << lowWords) | ((BigInteger.One << lowWords) - 1)),
-            ("all ones", (BigInteger.One << (32 * operandWords)) - 1),
-            ("2^(32n-1)", BigInteger.One << (32 * operandWords - 1)),
-            ("2^(32n-1) - 1", (BigInteger.One << (32 * operandWords - 1)) - 1),
-            ("random normalized", InverseSqrtLadderReference.RandomBelow(
-                random, low, BigInteger.One << (32 * operandWords))),
-        };
 
-        foreach (var (name, operand) in operands)
+        foreach (var (name, operand) in NormalizationEdgeOperands(operandWords))
         {
             var where = $"n={operandWords} {name}";
             var normalized = operand >= low;
@@ -295,36 +278,80 @@ public partial class InverseSqrtLadderKernelTests
 
             var x = result.ToBigInteger();
             Assert.Equal(runsBefore + (normalized ? 1 : 0), workspace.InverseSqrtLadderRuns);
-            if (normalized)
-            {
-                var model = InverseSqrtLadderReference.Run(
-                    operand, schedule, InverseSqrtLadderSeedTests.ProductSeed(operand, operandWords));
-                Assert.True(x == model.X, $"{where}: x differs from the model");
-                workspace.Provider.ReadLeadingBits(workspace, operandBuffer, out var bitLength, out var leadingBits);
-                var topCount = Math.Min(operandWords, 3);
-                var top = Words(operand >> (32 * (operandWords - topCount)), 0, topCount);
-                var topWords = new uint[topCount];
-                top.WriteLimbs(topWords);
-                Assert.True(
-                    GpuBigIntDivRem.TryLeadingBitsOfNormalized(
-                        topWords, operandWords, out var topBitLength, out var topLeading)
-                    && topBitLength == bitLength && topLeading == leadingBits,
-                    $"{where}: the top words give ({topBitLength}, {topLeading:X}), "
-                    + $"the device ({bitLength}, {leadingBits:X})");
-            }
-            else
-            {
-                Assert.True(x == newton.ToBigInteger(), $"{where}: the Newton-Raphson kernel did not run");
-            }
+            var expected = normalized
+                ? InverseSqrtLadderReference.Run(
+                    operand, schedule, InverseSqrtLadderSeedTests.ProductSeed(operand, operandWords)).X
+                : newton.ToBigInteger();
+            Assert.True(x == expected, $"{where}: x is not the {(normalized ? "model's" : "Newton-Raphson kernel's")}");
         }
+    }
+
+    // The leading bits from the top words that the ladder reads from the device are what ReadLeadingBits gives on the
+    // device for the normalized operands, at the edges of the normalization.
+    // mutant: GpuBigIntDivRem.Sqrt.cs:TryLeadingBitsOfNormalized
+    //         `if (highest < 1u << 30)` -> `if (highest <= 1u << 30)` (the lowest normalized operand is refused)
+    // input: n = 2, 3, 8, 33, 300; the normalized operands of NormalizationEdgeOperands
+    [SkippableTheory]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(8)]
+    [InlineData(33)]
+    [InlineData(300)]
+    public void TryLeadingBitsOfNormalized_NormalizationEdge_MatchesTheDeviceRead(int operandWords)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var workspace = new GpuWorkspace(256, GpuExecutionEngine.GSharpAot);
+        var low = BigInteger.One << (32 * operandWords - 2);
+
+        foreach (var (name, operand) in NormalizationEdgeOperands(operandWords).Where(o => o.Value >= low))
+        {
+            using var operandBuffer = GpuBigUInt.FromBigInteger(workspace, operand, operandWords);
+            workspace.Provider.ReadLeadingBits(workspace, operandBuffer, out var bitLength, out var leadingBits);
+            var topCount = Math.Min(operandWords, 3);
+            var topWords = new uint[topCount];
+            Words(operand >> (32 * (operandWords - topCount)), 0, topCount).WriteLimbs(topWords);
+
+            var found = GpuBigIntDivRem.TryLeadingBitsOfNormalized(
+                topWords, operandWords, out var topBitLength, out var topLeading);
+
+            Assert.True(
+                found && topBitLength == bitLength && topLeading == leadingBits,
+                $"n={operandWords} {name}: the top words give ({topBitLength}, {topLeading:X}), "
+                + $"the device ({bitLength}, {leadingBits:X})");
+        }
+    }
+
+    // The operands at the edge of the normalization (bit length 32n or 32n - 1) and below it
+    private static List<(string Name, BigInteger Value)> NormalizationEdgeOperands(int operandWords)
+    {
+        var random = new Random(9401 + operandWords);
+        var low = BigInteger.One << (32 * operandWords - 2);
+        var lowWords = 32 * (operandWords - 1);
+        return
+        [
+            ("lowest normalized", low),
+            ("lowest normalized + 1", low + 1),
+            ("top word 0x40000000, ones below",
+                ((BigInteger)0x40000000 << lowWords) | ((BigInteger.One << lowWords) - 1)),
+            ("one below the lowest", low - 1),
+            ("top word 0x3FFFFFFF, ones below",
+                ((BigInteger)0x3FFFFFFF << lowWords) | ((BigInteger.One << lowWords) - 1)),
+            ("all ones", (BigInteger.One << (32 * operandWords)) - 1),
+            ("2^(32n-1)", BigInteger.One << (32 * operandWords - 1)),
+            ("2^(32n-1) - 1", (BigInteger.One << (32 * operandWords - 1)) - 1),
+            ("random normalized", InverseSqrtLadderReference.RandomBelow(
+                random, low, BigInteger.One << (32 * operandWords))),
+        ];
     }
 
     // The final result of the public Sqrt with the ladder switched on: the exact floor of the square root of operands
     // that are normalized after the shift and operands that are not, at the root sizes where the split of the levels
     // changes (a ladder of 255 words is the last that has no level above 512 points) and around them.
-    // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtLadderMega
-    //         `var yBuffer = (hostLevels & 1) == 0 ? scratch.YEven : scratch.YOdd;` -> `? scratch.YOdd : scratch.YEven`
-    //         (the sizes with a host's level before a device's one)
+    // mutant: InverseSqrtLadderLauncher.cs:UploadFirstY
+    //         `var yBuffer = (plan.HostLevels & 1) == 0 ? scratch.YEven : scratch.YOdd;` -> `? scratch.YOdd :
+    //         scratch.YEven` (the sizes with a host's level before a device's one)
     // input: roots of 1 .. 12, 127, 128, 129 and 245 .. 262 words; the all ones operand, powers of two, 2^k - 1,
     //        2^k + 1, an operand with the top word 1, an exact square and its neighbours, seeded random operands
     [SkippableTheory]
