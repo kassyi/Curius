@@ -79,7 +79,8 @@ internal static class PietrzakProofVerifier
         }
 
         var verdict = math.ComputeEndpointVerdict(proof);
-        if (verdict.IsProbablePrime && ProbablePrimeError(header, ys, modulus.GetModulus()) is { } probablePrimeError)
+        if (verdict.IsProbablePrime &&
+            ProbablePrimeError(header, math.MultiplyAll(ys), modulus.GetModulus()) is { } probablePrimeError)
         {
             return FermatPrpVerificationResult.Invalid(math.Squarings, stopwatch.Elapsed, probablePrimeError);
         }
@@ -120,18 +121,16 @@ internal static class PietrzakProofVerifier
     /// The checks never refuse an honest proof: its values are powers of <c>a</c>, a unit, and then
     /// <c>a^(N-1) = 1</c>.
     /// </summary>
-    private static string? ProbablePrimeError(FermatPrpProofHeader header, uint[][] finalClaims, BigInteger n)
+    private static string? ProbablePrimeError(FermatPrpProofHeader header, uint[] claimProduct, BigInteger n)
     {
-        var product = BigInteger.One;
-        foreach (var claim in finalClaims)
-        {
-            product = product * new BigInteger(MemoryMarshal.AsBytes(claim.AsSpan()), isUnsigned: true) % n;
-        }
-
+        var product = new BigInteger(MemoryMarshal.AsBytes(claimProduct.AsSpan()), isUnsigned: true);
         var divisor = BigInteger.GreatestCommonDivisor(product, n);
         if (!divisor.IsOne)
         {
-            return $"The final Pietrzak claims share the divisor {divisor} with N, so a value of the proof is not " +
+            // The divisor can be as large as N (every value N / 3 for an even E), so it is described by its size and
+            // its low bits: a decimal string of an N-sized value takes time quadratic in its length.
+            return $"The final Pietrzak claims share a divisor of {divisor.GetBitLength()} bits " +
+                $"(low 64 bits 0x{(ulong)(divisor & ulong.MaxValue):X16}) with N, so a value of the proof is not " +
                 "invertible modulo N: N is composite and the probable-prime verdict is forged.";
         }
 

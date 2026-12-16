@@ -1,5 +1,7 @@
 #nullable enable
 
+using System.Globalization;
+
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 using static FermatTestMath;
@@ -91,7 +93,39 @@ public class FermatPrpProofForgedVerdictTests
         Assert.False(verification.IsValid);
         Assert.False(verification.IsProbablePrime);
         Assert.NotNull(verification.FailureReason);
-        Assert.Contains($"share the divisor {factor} with N", verification.FailureReason, StringComparison.Ordinal);
+        Assert.Contains(DivisorText(factor), verification.FailureReason, StringComparison.Ordinal);
+    }
+
+    // For an even E, 3 divides N and 9 does not (2^k mod 9 has period 6). Every value m = N / 3 is 0 modulo m and
+    // +-1 modulo 3, so every claim the fold forms is m in the signed form |x| (x is m or 2m), the final checks hold as
+    // m == m, and |u_K * a^10| = m = u_E reports a probable prime. Unlike the host-stage vectors above, these run on
+    // the device stage (E >= 32), where the verifier has no direct check, and the divisor is as large as N.
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(32, 5u, 1)]
+    [InlineData(64, 5u, 2)]
+    [InlineData(1000, 7u, 3)]
+    public void VerifyProof_EvenExponentWithEveryValueOneThirdOfN_IsRejectedByTheUnitCheck(
+        int e,
+        uint @base,
+        int proofPower)
+    {
+        var n = ModulusOf(e);
+        Assert.True((n % 3).IsZero);
+        Assert.False((n % 9).IsZero);
+        var third = (n / 3).ToString(CultureInfo.InvariantCulture);
+        Assert.False(BigInteger.ModPow(@base, n - 1, n).IsOne, "The vector is not for a composite verdict.");
+        var witnesses = new string[2 + (3 * (proofPower - 1))];
+        Array.Fill(witnesses, third);
+        var proof = BuildProof(e, @base, proofPower, third, third, witnesses);
+
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:ProbablePrimeError `if (!divisor.IsOne)` -> `if (false)`
+        var verification = FermatAlgorithm.VerifyProof(proof);
+
+        Assert.False(verification.IsValid);
+        Assert.False(verification.IsProbablePrime);
+        Assert.NotNull(verification.FailureReason);
+        Assert.Contains(DivisorText(n / 3), verification.FailureReason, StringComparison.Ordinal);
     }
 
     [SkippableTheory]
@@ -147,6 +181,12 @@ public class FermatPrpProofForgedVerdictTests
         Assert.True(verification.IsValid);
         Assert.True(verification.IsProbablePrime);
     }
+
+    // The refusal names the divisor by its bit length and its low 64 bits; for a divisor below 2^64 the low bits are
+    // the divisor itself, so the text still identifies it.
+    private static string DivisorText(BigInteger divisor) =>
+        $"share a divisor of {divisor.GetBitLength()} bits " +
+        $"(low 64 bits 0x{(ulong)(divisor & ulong.MaxValue):X16}) with N";
 
     private static FermatPrpProof BuildProof(
         int e,
