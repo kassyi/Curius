@@ -73,6 +73,8 @@ global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctio
 global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerSeparateMemoryArgumentKernel();
 global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerThrowAfterChangeKernel();
 global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerMayAliasArgumentKernel();
+global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerDiscardOutKernel();
+global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerReturnedBufferGetterKernel();
 }}}
 
 
@@ -119,6 +121,10 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Layout__Unalign
 
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair;
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner;
+inline __device__ void __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner* __curius_this, int* __curius_id_0_value);
+
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair;
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner;
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter;
 inline __device__ void __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__BumpOwn(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* __curius_this);
 
@@ -153,6 +159,12 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair;
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner;
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter;
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReadThroughIn(const __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* __curius_id_0_outer);
+
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair;
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner;
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter;
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer;
+inline __device__ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__MakeBuffer(int __curius_id_0_x);
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
@@ -761,6 +773,72 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalign
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_X)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.X: offset"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_Y)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.Y: offset"");
 #endif
+inline __device__ void __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner* __curius_this, int* __curius_id_0_value){
+(*__curius_id_0_value)=(*__curius_this).__curius_mb_X;
+(*__curius_this).__curius_mb_X=__curius_add_i32((*__curius_this).__curius_mb_X,1);
+}
+
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair
+{
+int __curius_mb_A;
+int __curius_mb_B;
+__device__ inline int __curius_mb_Sum() const {
+return __curius_add_i32(__curius_mb_A,__curius_mb_B);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair)==8,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair,__curius_mb_A)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair.A: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair,__curius_mb_B)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair.B: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner
+{
+int __curius_mb_X;
+int __curius_mb_Y;
+__device__ inline int __curius_mb_Twice() const {
+return __curius_mul_i32(__curius_mb_X,2);
+}
+__device__ inline int __curius_mb_Scaled() const {
+return __curius_mul_i32(__curius_mb_X,3);
+}
+__device__ inline void __curius_mb_Scaled(int __curius_id_value) {
+__curius_mb_X=__curius_id_value/3;
+}
+__device__ inline int __curius_mb_Tripled() const {
+return __curius_mul_i32(__curius_mb_X,3);
+}
+__device__ inline void __curius_mb_Tripled(int __curius_id_value) {
+__curius_mb_X=__curius_id_value/3;
+}
+__device__ inline int __curius_mb_Counted() {
+__curius_mb_Y=__curius_add_i32(__curius_mb_Y,1);
+return __curius_mb_X;
+}
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair __curius_mb_Pair() const {
+return ([&]() {
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair __curius_tmp{}; __curius_tmp.__curius_mb_A = __curius_mb_X; __curius_tmp.__curius_mb_B = __curius_mb_Y; return __curius_tmp; }
+());
+}
+__device__ inline int __curius_mb_Mirrored() {
+__curius_mb_Y=__curius_add_i32(__curius_mb_Y,1);
+return __curius_mb_X;
+}
+__device__ inline void __curius_mb_Mirrored(int __curius_id_value) {
+__curius_mb_Y=__curius_id_value;
+__curius_mb_X=__curius_id_value;
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner)==8,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_X)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.X: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_Y)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.Y: offset"");
+#endif
 #pragma pack(push, 1)
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__
@@ -1274,6 +1352,118 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_3);
 }());
 }
 
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair
+{
+int __curius_mb_A;
+int __curius_mb_B;
+__device__ inline int __curius_mb_Sum() const {
+return __curius_add_i32(__curius_mb_A,__curius_mb_B);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair)==8,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair,__curius_mb_A)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair.A: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair,__curius_mb_B)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair.B: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner
+{
+int __curius_mb_X;
+int __curius_mb_Y;
+__device__ inline int __curius_mb_Twice() const {
+return __curius_mul_i32(__curius_mb_X,2);
+}
+__device__ inline int __curius_mb_Scaled() const {
+return __curius_mul_i32(__curius_mb_X,3);
+}
+__device__ inline void __curius_mb_Scaled(int __curius_id_value) {
+__curius_mb_X=__curius_id_value/3;
+}
+__device__ inline int __curius_mb_Tripled() const {
+return __curius_mul_i32(__curius_mb_X,3);
+}
+__device__ inline void __curius_mb_Tripled(int __curius_id_value) {
+__curius_mb_X=__curius_id_value/3;
+}
+__device__ inline int __curius_mb_Counted() {
+__curius_mb_Y=__curius_add_i32(__curius_mb_Y,1);
+return __curius_mb_X;
+}
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair __curius_mb_Pair() const {
+return ([&]() {
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair __curius_tmp{}; __curius_tmp.__curius_mb_A = __curius_mb_X; __curius_tmp.__curius_mb_B = __curius_mb_Y; return __curius_tmp; }
+());
+}
+__device__ inline int __curius_mb_Mirrored() {
+__curius_mb_Y=__curius_add_i32(__curius_mb_Y,1);
+return __curius_mb_X;
+}
+__device__ inline void __curius_mb_Mirrored(int __curius_id_value) {
+__curius_mb_Y=__curius_id_value;
+__curius_mb_X=__curius_id_value;
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner)==8,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_X)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.X: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_Y)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.Y: offset"");
+#endif
+#pragma pack(push, 1)
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter
+{
+unsigned char __curius_mb_A;
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_Inner;
+__device__ inline int __curius_mb_OwnTwice() const {
+return ([&]() {
+auto&& __curius_seq_0 = (*this);
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+return __curius_seq_1.__curius_mb_Twice();
+}());
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter)==9,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter)==1,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter,__curius_mb_A)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter.A: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter,__curius_mb_Inner)==1,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter.Inner: offset"");
+#endif
+#pragma pack(pop)
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer
+{
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter __curius_mb__element[2];
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter& operator[](int index){
+return __curius_mb__element[index];
+}
+__device__ inline const __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter& operator[](int index) const
+{
+return __curius_mb__element[index];
+}
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* begin() { return __curius_mb__element; }
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* end() { return __curius_mb__element + 2; }
+__device__ inline const __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* begin() const { return __curius_mb__element; }
+__device__ inline const __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* end() const { return __curius_mb__element + 2; }
+__device__ inline int size() const { return 2; }
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer)==18,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuterBuffer: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer)==1,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuterBuffer: alignment"");
+#endif
+inline __device__ __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__MakeBuffer(int __curius_id_0_x){
+auto __curius_id_1_buffer = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer>();
+__curius_id_1_buffer[0].__curius_mb_Inner.__curius_mb_X=__curius_id_0_x;
+__curius_id_1_buffer[1].__curius_mb_Inner.__curius_mb_X=__curius_add_i32(__curius_id_0_x,1);
+return __curius_id_1_buffer;
+}
+
 ";
 }
 }
@@ -1298,8 +1488,8 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref X, __c
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedConstInner__Bump = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 142, 9, "Bump", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
-new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 142, 14, "Bump", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 157, 9, "Bump", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 157, 14, "Bump", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedConstInner__Bump = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedConstInner__Bump);
 
@@ -1323,7 +1513,7 @@ public partial struct UnalignedFrozen
 public int __curius_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedFrozen__Plus(int k) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in X, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedFrozen__Plus) + k;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedFrozen__Plus = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 259, 31, "Plus", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 274, 31, "Plus", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedFrozen__Plus = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedFrozen__Plus);
 
@@ -1436,6 +1626,20 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 10
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpAndReadThrough = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpAndReadThrough);
 
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public void __curius_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX(out int value)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_out(out value, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX) = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in X, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX + 1);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref X, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX + 2) += 1;
+}
+private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX = new global::Kassyi.Curius.Core.ManagedRaceSite[]
+{
+new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 110, 9, "TakeX", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 110, 17, "TakeX", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 111, 9, "TakeX", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+};
+private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX);
+
 }
 }
 
@@ -1479,7 +1683,7 @@ public partial struct UnalignedPadded
 public void __curius_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedPadded__SetB(byte b) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref B, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedPadded__SetB) = b;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedPadded__SetB = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 221, 33, "SetB", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 236, 33, "SetB", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedPadded__SetB = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedPadded__SetB);
 
@@ -1510,8 +1714,8 @@ return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in outer.
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughIn = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 354, 9, "BumpThroughIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 355, 16, "BumpThroughIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 369, 9, "BumpThroughIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 370, 16, "BumpThroughIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughIn);
 
@@ -1519,8 +1723,8 @@ private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tes
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReadThroughIn(in global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter outer) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in outer.Inner, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReadThroughIn).Twice + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in outer.Inner, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReadThroughIn + 1).Counted;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReadThroughIn = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 360, 65, "ReadThroughIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
-new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 360, 85, "ReadThroughIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
+new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 375, 65, "ReadThroughIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
+new global::Kassyi.Curius.Core.ManagedRaceSite("UnalignedReceiverKernels.cs", 375, 85, "ReadThroughIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReadThroughIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReadThroughIn);
 
@@ -1552,115 +1756,119 @@ internal static class __curius_sites
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2125125940u, "UnalignedReceiverKernels.cs", 283, 9, "GetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2088975143u, "UnalignedReceiverKernels.cs", 283, 16, "GetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2054471864u, "UnalignedReceiverKernels.cs", 289, 9, "MethodKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1469246703u, "UnalignedReceiverKernels.cs", 289, 16, "MethodKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(573843780u, "UnalignedReceiverKernels.cs", 295, 9, "SetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(746306612u, "UnalignedReceiverKernels.cs", 296, 9, "SetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(553647215u, "UnalignedReceiverKernels.cs", 296, 16, "SetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1004622644u, "UnalignedReceiverKernels.cs", 302, 9, "MutatingMethodKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(375479248u, "UnalignedReceiverKernels.cs", 303, 9, "MutatingMethodKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1871170597u, "UnalignedReceiverKernels.cs", 303, 16, "MutatingMethodKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1982700860u, "UnalignedReceiverKernels.cs", 310, 9, "ArgumentWritesReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(292889721u, "UnalignedReceiverKernels.cs", 310, 16, "ArgumentWritesReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1870157057u, "UnalignedReceiverKernels.cs", 310, 32, "ArgumentWritesReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(593701580u, "UnalignedReceiverKernels.cs", 317, 9, "ChangeSeenAfterCallKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1197294375u, "UnalignedReceiverKernels.cs", 317, 16, "ChangeSeenAfterCallKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1791243321u, "UnalignedReceiverKernels.cs", 317, 44, "ChangeSeenAfterCallKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2139236104u, "UnalignedReceiverKernels.cs", 325, 9, "ReceiverFoundOnceKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1197628868u, "UnalignedReceiverKernels.cs", 326, 9, "ReceiverFoundOnceKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1434618836u, "UnalignedReceiverKernels.cs", 327, 9, "ReceiverFoundOnceKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(683973780u, "UnalignedReceiverKernels.cs", 334, 9, "PerThreadKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1436244816u, "UnalignedReceiverKernels.cs", 335, 9, "PerThreadKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1295546937u, "UnalignedReceiverKernels.cs", 335, 26, "PerThreadKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1985235347u, "UnalignedReceiverKernels.cs", 341, 21, "LocalReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(68272120u, "UnalignedReceiverKernels.cs", 343, 9, "LocalReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1808930616u, "UnalignedReceiverKernels.cs", 344, 9, "LocalReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(802327479u, "UnalignedReceiverKernels.cs", 365, 28, "ReferenceReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2041680122u, "UnalignedReceiverKernels.cs", 366, 29, "ReferenceReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(241676032u, "UnalignedReceiverKernels.cs", 368, 9, "ReferenceReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1458884271u, "UnalignedReceiverKernels.cs", 368, 33, "ReferenceReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(667253272u, "UnalignedReceiverKernels.cs", 369, 9, "ReferenceReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1977342857u, "UnalignedReceiverKernels.cs", 369, 33, "ReferenceReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(692451288u, "UnalignedReceiverKernels.cs", 375, 9, "OwnMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1520045188u, "UnalignedReceiverKernels.cs", 376, 9, "OwnMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(481581473u, "UnalignedReceiverKernels.cs", 376, 16, "OwnMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2126569028u, "UnalignedReceiverKernels.cs", 382, 9, "NestedPackedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1965204608u, "UnalignedReceiverKernels.cs", 383, 9, "NestedPackedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2052169589u, "UnalignedReceiverKernels.cs", 383, 16, "NestedPackedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1740546500u, "UnalignedReceiverKernels.cs", 389, 9, "AlignedInsideUnalignedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1016624908u, "UnalignedReceiverKernels.cs", 390, 9, "AlignedInsideUnalignedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1112910137u, "UnalignedReceiverKernels.cs", 390, 16, "AlignedInsideUnalignedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1538284368u, "UnalignedReceiverKernels.cs", 390, 39, "AlignedInsideUnalignedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(753448724u, "UnalignedReceiverKernels.cs", 396, 9, "PropertyChainKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1558505201u, "UnalignedReceiverKernels.cs", 396, 16, "PropertyChainKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1824402548u, "UnalignedReceiverKernels.cs", 402, 9, "CompoundPropertyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(560438960u, "UnalignedReceiverKernels.cs", 403, 9, "CompoundPropertyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1412193051u, "UnalignedReceiverKernels.cs", 403, 18, "CompoundPropertyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1929258528u, "UnalignedReceiverKernels.cs", 404, 9, "CompoundPropertyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2069964213u, "UnalignedReceiverKernels.cs", 404, 16, "CompoundPropertyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1194389012u, "UnalignedReceiverKernels.cs", 405, 9, "CompoundPropertyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1895727671u, "UnalignedReceiverKernels.cs", 405, 16, "CompoundPropertyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1854217684u, "UnalignedReceiverKernels.cs", 406, 9, "CompoundPropertyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(571910185u, "UnalignedReceiverKernels.cs", 406, 16, "CompoundPropertyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1783891612u, "UnalignedReceiverKernels.cs", 412, 9, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1864221300u, "UnalignedReceiverKernels.cs", 413, 9, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(271269681u, "UnalignedReceiverKernels.cs", 413, 18, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(113013412u, "UnalignedReceiverKernels.cs", 414, 9, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(972461583u, "UnalignedReceiverKernels.cs", 414, 16, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1320240684u, "UnalignedReceiverKernels.cs", 415, 9, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(376068017u, "UnalignedReceiverKernels.cs", 415, 16, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(397667524u, "UnalignedReceiverKernels.cs", 416, 9, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1382278715u, "UnalignedReceiverKernels.cs", 416, 16, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1486815552u, "UnalignedReceiverKernels.cs", 422, 9, "ConstMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(421634928u, "UnalignedReceiverKernels.cs", 423, 9, "ConstMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(156884939u, "UnalignedReceiverKernels.cs", 423, 16, "ConstMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2004282167u, "UnalignedReceiverKernels.cs", 430, 10, "DeconstructionSetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1666553236u, "UnalignedReceiverKernels.cs", 431, 9, "DeconstructionSetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1966567801u, "UnalignedReceiverKernels.cs", 431, 16, "DeconstructionSetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1228707740u, "UnalignedReceiverKernels.cs", 437, 9, "ExtensionReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2116309024u, "UnalignedReceiverKernels.cs", 438, 9, "ExtensionReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1360402559u, "UnalignedReceiverKernels.cs", 438, 16, "ExtensionReceiverKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1279208992u, "UnalignedReceiverKernels.cs", 444, 9, "MutatingGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(568676989u, "UnalignedReceiverKernels.cs", 444, 16, "MutatingGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1513957596u, "UnalignedReceiverKernels.cs", 445, 9, "MutatingGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(88666655u, "UnalignedReceiverKernels.cs", 445, 16, "MutatingGetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(256032940u, "UnalignedReceiverKernels.cs", 451, 9, "ReadOnlyMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1357168865u, "UnalignedReceiverKernels.cs", 451, 16, "ReadOnlyMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(811534705u, "UnalignedReceiverKernels.cs", 451, 38, "ReadOnlyMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1266947964u, "UnalignedReceiverKernels.cs", 452, 9, "ReadOnlyMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2042321707u, "UnalignedReceiverKernels.cs", 452, 16, "ReadOnlyMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2025499444u, "UnalignedReceiverKernels.cs", 458, 9, "PackTwoKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1366263372u, "UnalignedReceiverKernels.cs", 459, 9, "PackTwoKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1668469041u, "UnalignedReceiverKernels.cs", 459, 16, "PackTwoKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1408239320u, "UnalignedReceiverKernels.cs", 466, 9, "AddressCompoundKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1413126032u, "UnalignedReceiverKernels.cs", 467, 9, "AddressCompoundKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2106648748u, "UnalignedReceiverKernels.cs", 468, 9, "AddressCompoundKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(58282327u, "UnalignedReceiverKernels.cs", 468, 23, "AddressCompoundKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(341148420u, "UnalignedReceiverKernels.cs", 475, 9, "AddressPlainKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1069729296u, "UnalignedReceiverKernels.cs", 476, 9, "AddressPlainKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1522143443u, "UnalignedReceiverKernels.cs", 476, 16, "AddressPlainKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(356703728u, "UnalignedReceiverKernels.cs", 484, 9, "WriteAfterStoreKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(221935876u, "UnalignedReceiverKernels.cs", 485, 9, "WriteAfterStoreKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(891161940u, "UnalignedReceiverKernels.cs", 486, 9, "WriteAfterStoreKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1389832216u, "UnalignedReceiverKernels.cs", 487, 9, "WriteAfterStoreKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1509568687u, "UnalignedReceiverKernels.cs", 487, 16, "WriteAfterStoreKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1268248900u, "UnalignedReceiverKernels.cs", 493, 9, "PaddedMemberKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(442998356u, "UnalignedReceiverKernels.cs", 499, 9, "AlignedControlKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1087243108u, "UnalignedReceiverKernels.cs", 500, 9, "AlignedControlKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1537693863u, "UnalignedReceiverKernels.cs", 500, 16, "AlignedControlKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(627218243u, "UnalignedReceiverKernels.cs", 507, 21, "SeparateMemoryArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1631396116u, "UnalignedReceiverKernels.cs", 508, 9, "SeparateMemoryArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(401256097u, "UnalignedReceiverKernels.cs", 511, 21, "SeparateMemoryArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1694447044u, "UnalignedReceiverKernels.cs", 512, 9, "SeparateMemoryArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(849940804u, "UnalignedReceiverKernels.cs", 513, 9, "SeparateMemoryArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1343570381u, "UnalignedReceiverKernels.cs", 523, 13, "ThrowAfterChangeKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(173904183u, "UnalignedReceiverKernels.cs", 523, 20, "ThrowAfterChangeKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(960087765u, "UnalignedReceiverKernels.cs", 527, 13, "ThrowAfterChangeKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1084486399u, "UnalignedReceiverKernels.cs", 527, 20, "ThrowAfterChangeKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1912481564u, "UnalignedReceiverKernels.cs", 536, 9, "MayAliasArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(139611713u, "UnalignedReceiverKernels.cs", 536, 16, "MayAliasArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1199053876u, "UnalignedReceiverKernels.cs", 298, 9, "GetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(641864987u, "UnalignedReceiverKernels.cs", 298, 16, "GetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1578397552u, "UnalignedReceiverKernels.cs", 304, 9, "MethodKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1090718383u, "UnalignedReceiverKernels.cs", 304, 16, "MethodKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1982700860u, "UnalignedReceiverKernels.cs", 310, 9, "SetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(934429156u, "UnalignedReceiverKernels.cs", 311, 9, "SetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1188887291u, "UnalignedReceiverKernels.cs", 311, 16, "SetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(593701580u, "UnalignedReceiverKernels.cs", 317, 9, "MutatingMethodKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1554465180u, "UnalignedReceiverKernels.cs", 318, 9, "MutatingMethodKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1106440409u, "UnalignedReceiverKernels.cs", 318, 16, "MutatingMethodKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2139236104u, "UnalignedReceiverKernels.cs", 325, 9, "ArgumentWritesReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(293446421u, "UnalignedReceiverKernels.cs", 325, 16, "ArgumentWritesReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(405811305u, "UnalignedReceiverKernels.cs", 325, 32, "ArgumentWritesReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(31012940u, "UnalignedReceiverKernels.cs", 332, 9, "ChangeSeenAfterCallKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(178181513u, "UnalignedReceiverKernels.cs", 332, 16, "ChangeSeenAfterCallKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(87781215u, "UnalignedReceiverKernels.cs", 332, 44, "ChangeSeenAfterCallKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(817677984u, "UnalignedReceiverKernels.cs", 340, 9, "ReceiverFoundOnceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(402877604u, "UnalignedReceiverKernels.cs", 341, 9, "ReceiverFoundOnceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1947901372u, "UnalignedReceiverKernels.cs", 342, 9, "ReceiverFoundOnceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1792693572u, "UnalignedReceiverKernels.cs", 349, 9, "PerThreadKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2091915756u, "UnalignedReceiverKernels.cs", 350, 9, "PerThreadKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1747978919u, "UnalignedReceiverKernels.cs", 350, 26, "PerThreadKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(358191087u, "UnalignedReceiverKernels.cs", 356, 21, "LocalReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1662110892u, "UnalignedReceiverKernels.cs", 358, 9, "LocalReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(670374212u, "UnalignedReceiverKernels.cs", 359, 9, "LocalReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2072184385u, "UnalignedReceiverKernels.cs", 380, 28, "ReferenceReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1837316656u, "UnalignedReceiverKernels.cs", 381, 29, "ReferenceReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1965204608u, "UnalignedReceiverKernels.cs", 383, 9, "ReferenceReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1200945949u, "UnalignedReceiverKernels.cs", 383, 33, "ReferenceReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1163321168u, "UnalignedReceiverKernels.cs", 384, 9, "ReferenceReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1807001335u, "UnalignedReceiverKernels.cs", 384, 33, "ReferenceReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1016624908u, "UnalignedReceiverKernels.cs", 390, 9, "OwnMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1995445620u, "UnalignedReceiverKernels.cs", 391, 9, "OwnMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1354788811u, "UnalignedReceiverKernels.cs", 391, 16, "OwnMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(248192588u, "UnalignedReceiverKernels.cs", 397, 9, "NestedPackedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1587723436u, "UnalignedReceiverKernels.cs", 398, 9, "NestedPackedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(757257017u, "UnalignedReceiverKernels.cs", 398, 16, "NestedPackedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1929258528u, "UnalignedReceiverKernels.cs", 404, 9, "AlignedInsideUnalignedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1194389012u, "UnalignedReceiverKernels.cs", 405, 9, "AlignedInsideUnalignedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1895727671u, "UnalignedReceiverKernels.cs", 405, 16, "AlignedInsideUnalignedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(796651162u, "UnalignedReceiverKernels.cs", 405, 39, "AlignedInsideUnalignedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(95472084u, "UnalignedReceiverKernels.cs", 411, 9, "PropertyChainKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2045066657u, "UnalignedReceiverKernels.cs", 411, 16, "PropertyChainKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(114914444u, "UnalignedReceiverKernels.cs", 417, 9, "CompoundPropertyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1949963004u, "UnalignedReceiverKernels.cs", 418, 9, "CompoundPropertyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1626121407u, "UnalignedReceiverKernels.cs", 418, 18, "CompoundPropertyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1848501044u, "UnalignedReceiverKernels.cs", 419, 9, "CompoundPropertyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1077074657u, "UnalignedReceiverKernels.cs", 419, 16, "CompoundPropertyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(733727236u, "UnalignedReceiverKernels.cs", 420, 9, "CompoundPropertyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(647540017u, "UnalignedReceiverKernels.cs", 420, 16, "CompoundPropertyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2102124204u, "UnalignedReceiverKernels.cs", 421, 9, "CompoundPropertyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1519322003u, "UnalignedReceiverKernels.cs", 421, 16, "CompoundPropertyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1312808032u, "UnalignedReceiverKernels.cs", 427, 9, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1080666388u, "UnalignedReceiverKernels.cs", 428, 9, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(843967365u, "UnalignedReceiverKernels.cs", 428, 18, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(417971340u, "UnalignedReceiverKernels.cs", 429, 9, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2104774387u, "UnalignedReceiverKernels.cs", 429, 16, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(886231568u, "UnalignedReceiverKernels.cs", 430, 9, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1370917279u, "UnalignedReceiverKernels.cs", 430, 16, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1666553236u, "UnalignedReceiverKernels.cs", 431, 9, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1966567801u, "UnalignedReceiverKernels.cs", 431, 16, "CompoundReadOnlyGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1228707740u, "UnalignedReceiverKernels.cs", 437, 9, "ConstMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2116309024u, "UnalignedReceiverKernels.cs", 438, 9, "ConstMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1360402559u, "UnalignedReceiverKernels.cs", 438, 16, "ConstMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1796790075u, "UnalignedReceiverKernels.cs", 445, 10, "DeconstructionSetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(938227540u, "UnalignedReceiverKernels.cs", 446, 9, "DeconstructionSetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(464337329u, "UnalignedReceiverKernels.cs", 446, 16, "DeconstructionSetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1266947964u, "UnalignedReceiverKernels.cs", 452, 9, "ExtensionReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1073619276u, "UnalignedReceiverKernels.cs", 453, 9, "ExtensionReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(378443033u, "UnalignedReceiverKernels.cs", 453, 16, "ExtensionReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1366263372u, "UnalignedReceiverKernels.cs", 459, 9, "MutatingGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1668469041u, "UnalignedReceiverKernels.cs", 459, 16, "MutatingGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1028821436u, "UnalignedReceiverKernels.cs", 460, 9, "MutatingGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(576082545u, "UnalignedReceiverKernels.cs", 460, 16, "MutatingGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1408239320u, "UnalignedReceiverKernels.cs", 466, 9, "ReadOnlyMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1066696725u, "UnalignedReceiverKernels.cs", 466, 16, "ReadOnlyMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(848348541u, "UnalignedReceiverKernels.cs", 466, 38, "ReadOnlyMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1413126032u, "UnalignedReceiverKernels.cs", 467, 9, "ReadOnlyMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(72035051u, "UnalignedReceiverKernels.cs", 467, 16, "ReadOnlyMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(987943868u, "UnalignedReceiverKernels.cs", 473, 9, "PackTwoKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1278981424u, "UnalignedReceiverKernels.cs", 474, 9, "PackTwoKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(79580471u, "UnalignedReceiverKernels.cs", 474, 16, "PackTwoKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(494273348u, "UnalignedReceiverKernels.cs", 481, 9, "AddressCompoundKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1704579188u, "UnalignedReceiverKernels.cs", 482, 9, "AddressCompoundKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1431646800u, "UnalignedReceiverKernels.cs", 483, 9, "AddressCompoundKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(171444889u, "UnalignedReceiverKernels.cs", 483, 23, "AddressCompoundKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1906401420u, "UnalignedReceiverKernels.cs", 490, 9, "AddressPlainKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1279899988u, "UnalignedReceiverKernels.cs", 491, 9, "AddressPlainKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1235402417u, "UnalignedReceiverKernels.cs", 491, 16, "AddressPlainKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(442998356u, "UnalignedReceiverKernels.cs", 499, 9, "WriteAfterStoreKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1087243108u, "UnalignedReceiverKernels.cs", 500, 9, "WriteAfterStoreKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1318587624u, "UnalignedReceiverKernels.cs", 501, 9, "WriteAfterStoreKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1093161136u, "UnalignedReceiverKernels.cs", 502, 9, "WriteAfterStoreKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(132189935u, "UnalignedReceiverKernels.cs", 502, 16, "WriteAfterStoreKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1631396116u, "UnalignedReceiverKernels.cs", 508, 9, "PaddedMemberKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(627505828u, "UnalignedReceiverKernels.cs", 514, 9, "AlignedControlKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1431817028u, "UnalignedReceiverKernels.cs", 515, 9, "AlignedControlKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1427048239u, "UnalignedReceiverKernels.cs", 515, 16, "AlignedControlKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(294572485u, "UnalignedReceiverKernels.cs", 522, 21, "SeparateMemoryArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(394074280u, "UnalignedReceiverKernels.cs", 523, 9, "SeparateMemoryArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2016727061u, "UnalignedReceiverKernels.cs", 526, 21, "SeparateMemoryArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1085187088u, "UnalignedReceiverKernels.cs", 527, 9, "SeparateMemoryArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1887584484u, "UnalignedReceiverKernels.cs", 528, 9, "SeparateMemoryArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1652759469u, "UnalignedReceiverKernels.cs", 538, 13, "ThrowAfterChangeKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1496461555u, "UnalignedReceiverKernels.cs", 538, 20, "ThrowAfterChangeKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(790790463u, "UnalignedReceiverKernels.cs", 542, 13, "ThrowAfterChangeKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(920681537u, "UnalignedReceiverKernels.cs", 542, 20, "ThrowAfterChangeKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1215421780u, "UnalignedReceiverKernels.cs", 551, 9, "MayAliasArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(694795391u, "UnalignedReceiverKernels.cs", 551, 16, "MayAliasArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(426933716u, "UnalignedReceiverKernels.cs", 558, 9, "DiscardOutKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1234583860u, "UnalignedReceiverKernels.cs", 559, 9, "DiscardOutKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(726819284u, "UnalignedReceiverKernels.cs", 560, 9, "DiscardOutKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1532234660u, "UnalignedReceiverKernels.cs", 576, 9, "ReturnedBufferGetterKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
@@ -1695,6 +1903,8 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SeparateMemoryArgumentKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__SeparateMemoryArgumentKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ThrowAfterChangeKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ThrowAfterChangeKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_MayAliasArgumentKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__MayAliasArgumentKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_DiscardOutKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__DiscardOutKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ReturnedBufferGetterKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReturnedBufferGetterKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
@@ -1787,8 +1997,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__GetterKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_r, 0, 2125125940u)=([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 2088975143u);
+__curius_array_at(__curius_id_1_r, 0, 1199053876u)=([&]() {
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 641864987u);
 auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
 return __curius_seq_1.__curius_mb_Twice();
 }());
@@ -2049,8 +2259,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__MethodKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_r, 0, 2054471864u)=([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1469246703u);
+__curius_array_at(__curius_id_1_r, 0, 1578397552u)=([&]() {
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1090718383u);
 int __curius_seq_1 = 4;
 auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_2,__curius_seq_1);
@@ -2313,14 +2523,14 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__SetterKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 573843780u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1982700860u);
 int __curius_seq_1 = 30;
 auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
 __curius_seq_3.__curius_mb_Scaled(__curius_seq_1);
 __curius_seq_2.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 746306612u)=__curius_array_at(__curius_id_0_d, 0, 553647215u).__curius_mb_Inner.__curius_mb_X;
+__curius_array_at(__curius_id_1_r, 0, 934429156u)=__curius_array_at(__curius_id_0_d, 0, 1188887291u).__curius_mb_Inner.__curius_mb_X;
 }
 ";
 private static bool __curius_layout_checked_SetterKernel;
@@ -2579,13 +2789,13 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__MutatingMethodKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1004622644u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 593701580u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 375479248u)=__curius_array_at(__curius_id_0_d, 0, 1871170597u).__curius_mb_Inner.__curius_mb_X;
+__curius_array_at(__curius_id_1_r, 0, 1554465180u)=__curius_array_at(__curius_id_0_d, 0, 1106440409u).__curius_mb_Inner.__curius_mb_X;
 }
 ";
 private static bool __curius_layout_checked_MutatingMethodKernel;
@@ -2843,9 +3053,9 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ArgumentWritesReceiverKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_r, 0, 1982700860u)=([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 292889721u);
-int __curius_seq_1 = __curius_array_at(__curius_id_0_d, 0, 1870157057u).__curius_mb_Inner.__curius_mb_X=5;
+__curius_array_at(__curius_id_1_r, 0, 2139236104u)=([&]() {
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 293446421u);
+int __curius_seq_1 = __curius_array_at(__curius_id_0_d, 0, 405811305u).__curius_mb_Inner.__curius_mb_X=5;
 auto __curius_seq_2 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_2,__curius_seq_1);
 }());
@@ -3106,16 +3316,16 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ChangeSeenAfterCallKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_r, 0, 593701580u)=([&]() {
+__curius_array_at(__curius_id_1_r, 0, 31012940u)=([&]() {
 auto __curius_seq_0 = __curius_mul_i32(([&]() {
-auto&& __curius_seq_1 = __curius_array_at(__curius_id_0_d, 0, 1197294375u);
+auto&& __curius_seq_1 = __curius_array_at(__curius_id_0_d, 0, 178181513u);
 auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_1.__curius_mb_Inner));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
 auto __curius_seq_4 = __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpGet(&__curius_seq_3);
 __curius_seq_2.__curius_store();
 return __curius_seq_4;
 }()),10);
-auto __curius_seq_5 = __curius_array_at(__curius_id_0_d, 0, 1791243321u).__curius_mb_Inner.__curius_mb_X;
+auto __curius_seq_5 = __curius_array_at(__curius_id_0_d, 0, 87781215u).__curius_mb_Inner.__curius_mb_X;
 return __curius_add_i32(__curius_seq_0,__curius_seq_5);
 }());
 }
@@ -3377,21 +3587,21 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__U
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_k = 1;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, __curius_sub_i32((__curius_id_2_k=__curius_add_i32(__curius_id_2_k,1)),1), 2139236104u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, __curius_sub_i32((__curius_id_2_k=__curius_add_i32(__curius_id_2_k,1)),1), 817677984u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
 ([&]() {
-auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, __curius_sub_i32((__curius_id_2_k=__curius_add_i32(__curius_id_2_k,1)),1), 1197628868u);
+auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, __curius_sub_i32((__curius_id_2_k=__curius_add_i32(__curius_id_2_k,1)),1), 402877604u);
 int __curius_seq_4 = 30;
 auto __curius_seq_5 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_3.__curius_mb_Inner));
 auto&& __curius_seq_6 = __curius_seq_5.__curius_value();
 __curius_seq_6.__curius_mb_Scaled(__curius_seq_4);
 __curius_seq_5.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 1434618836u)=__curius_id_2_k;
+__curius_array_at(__curius_id_1_r, 0, 1947901372u)=__curius_id_2_k;
 }
 ";
 private static bool __curius_layout_checked_ReceiverFoundOnceKernel;
@@ -3651,16 +3861,16 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__U
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, __curius_id_1_tid, 683973780u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, __curius_id_1_tid, 1792693572u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
 ([&]() {
-auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, __curius_id_1_tid, 1436244816u);
+auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, __curius_id_1_tid, 2091915756u);
 int __curius_seq_4 = ([&]() {
-auto&& __curius_seq_5 = __curius_array_at(__curius_id_0_d, __curius_id_1_tid, 1295546937u);
+auto&& __curius_seq_5 = __curius_array_at(__curius_id_0_d, __curius_id_1_tid, 1747978919u);
 int __curius_seq_6 = __curius_id_1_tid;
 auto __curius_seq_7 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_5.__curius_mb_Inner));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_7,__curius_seq_6);
@@ -3881,7 +4091,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__LocalReceiverKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-auto __curius_id_2_outer = __curius_array_at(__curius_id_0_d, 0, 1985235347u);
+auto __curius_id_2_outer = __curius_array_at(__curius_id_0_d, 0, 358191087u);
 ([&]() {
 auto&& __curius_seq_0 = __curius_id_2_outer;
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
@@ -3889,12 +4099,12 @@ auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 68272120u)=([&]() {
+__curius_array_at(__curius_id_1_r, 0, 1662110892u)=([&]() {
 auto&& __curius_seq_3 = __curius_id_2_outer;
 auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
 return __curius_seq_4.__curius_mb_Twice();
 }());
-__curius_array_at(__curius_id_0_d, 0, 1808930616u)=__curius_id_2_outer;
+__curius_array_at(__curius_id_0_d, 0, 670374212u)=__curius_id_2_outer;
 }
 ";
 private static bool __curius_layout_checked_LocalReceiverKernel;
@@ -4152,8 +4362,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReferenceReceiverKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughRef(&__curius_array_at(__curius_id_0_d, 0, 802327479u));
-__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* __curius_id_2_outer = &__curius_array_at(__curius_id_0_d, 0, 2041680122u);
+__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughRef(&__curius_array_at(__curius_id_0_d, 0, 2072184385u));
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* __curius_id_2_outer = &__curius_array_at(__curius_id_0_d, 0, 1837316656u);
 ([&]() {
 auto&& __curius_seq_0 = (*__curius_id_2_outer);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
@@ -4161,8 +4371,8 @@ auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 241676032u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughIn(&__curius_array_at(__curius_id_0_d, 0, 1458884271u));
-__curius_array_at(__curius_id_1_r, 1, 667253272u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReadThroughIn(&__curius_array_at(__curius_id_0_d, 0, 1977342857u));
+__curius_array_at(__curius_id_1_r, 0, 1965204608u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__BumpThroughIn(&__curius_array_at(__curius_id_0_d, 0, 1200945949u));
+__curius_array_at(__curius_id_1_r, 1, 1163321168u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReadThroughIn(&__curius_array_at(__curius_id_0_d, 0, 1807001335u));
 }
 ";
 private static bool __curius_layout_checked_ReferenceReceiverKernel;
@@ -4420,8 +4630,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__OwnMemberKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__BumpOwn(&__curius_array_at(__curius_id_0_d, 0, 692451288u));
-__curius_array_at(__curius_id_1_r, 0, 1520045188u)=__curius_array_at(__curius_id_0_d, 0, 481581473u).__curius_mb_OwnTwice();
+__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__BumpOwn(&__curius_array_at(__curius_id_0_d, 0, 1016624908u));
+__curius_array_at(__curius_id_1_r, 0, 1995445620u)=__curius_array_at(__curius_id_0_d, 0, 1354788811u).__curius_mb_OwnTwice();
 }
 ";
 private static bool __curius_layout_checked_OwnMemberKernel;
@@ -4688,14 +4898,14 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__NestedPackedKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedNested> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 2126569028u).__curius_mb_Middle;
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 248192588u).__curius_mb_Middle;
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 1965204608u)=([&]() {
-auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 2052169589u).__curius_mb_Middle;
+__curius_array_at(__curius_id_1_r, 0, 1587723436u)=([&]() {
+auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 757257017u).__curius_mb_Middle;
 auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
 return __curius_seq_4.__curius_mb_Twice();
 }());
@@ -4969,15 +5179,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__AlignedInsideUnalignedKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedDeep> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1740546500u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1929258528u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Holder.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Holder.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 1016624908u)=([&]() {
-auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 1112910137u);
-int __curius_seq_4 = __curius_array_at(__curius_id_0_d, 0, 1538284368u).__curius_mb_Holder.__curius_mb_K;
+__curius_array_at(__curius_id_1_r, 0, 1194389012u)=([&]() {
+auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 1895727671u);
+int __curius_seq_4 = __curius_array_at(__curius_id_0_d, 0, 796651162u).__curius_mb_Holder.__curius_mb_K;
 auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Holder.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Holder.__curius_mb_Inner));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_5,__curius_seq_4);
 }());
@@ -5244,8 +5454,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__PropertyChainKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_r, 0, 753448724u)=([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1558505201u);
+__curius_array_at(__curius_id_1_r, 0, 95472084u)=([&]() {
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 2045066657u);
 auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
 return __curius_seq_1.__curius_mb_Pair();
 }()).__curius_mb_Sum();
@@ -5507,7 +5717,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__CompoundPropertyKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1824402548u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 114914444u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 auto __curius_seq_3 = __curius_seq_2.__curius_mb_Scaled();
@@ -5519,8 +5729,8 @@ auto&& __curius_seq_7 = __curius_seq_6.__curius_value();
 __curius_seq_7.__curius_mb_Scaled(__curius_seq_5);
 __curius_seq_6.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 560438960u)=([&]() {
-auto&& __curius_seq_8 = __curius_array_at(__curius_id_0_d, 0, 1412193051u);
+__curius_array_at(__curius_id_1_r, 0, 1949963004u)=([&]() {
+auto&& __curius_seq_8 = __curius_array_at(__curius_id_0_d, 0, 1626121407u);
 auto __curius_seq_9 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_8.__curius_mb_Inner));
 auto&& __curius_seq_10 = __curius_seq_9.__curius_value();
 auto __curius_seq_11 = __curius_seq_10.__curius_mb_Scaled();
@@ -5532,8 +5742,8 @@ __curius_seq_14.__curius_mb_Scaled(__curius_seq_12);
 __curius_seq_13.__curius_store();
 return __curius_seq_12;
 }());
-__curius_array_at(__curius_id_1_r, 1, 1929258528u)=([&]() {
-auto&& __curius_seq_15 = __curius_array_at(__curius_id_0_d, 0, 2069964213u);
+__curius_array_at(__curius_id_1_r, 1, 1848501044u)=([&]() {
+auto&& __curius_seq_15 = __curius_array_at(__curius_id_0_d, 0, 1077074657u);
 auto __curius_seq_16 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_15.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_15.__curius_mb_Inner));
 auto&& __curius_seq_17 = __curius_seq_16.__curius_value();
 auto __curius_seq_18 = __curius_seq_17.__curius_mb_Scaled();
@@ -5545,8 +5755,8 @@ __curius_seq_21.__curius_mb_Scaled(__curius_seq_19);
 __curius_seq_20.__curius_store();
 return __curius_seq_18;
 }());
-__curius_array_at(__curius_id_1_r, 2, 1194389012u)=([&]() {
-auto&& __curius_seq_22 = __curius_array_at(__curius_id_0_d, 0, 1895727671u);
+__curius_array_at(__curius_id_1_r, 2, 733727236u)=([&]() {
+auto&& __curius_seq_22 = __curius_array_at(__curius_id_0_d, 0, 647540017u);
 int __curius_seq_23 = 60;
 auto __curius_seq_24 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_22.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_22.__curius_mb_Inner));
 auto&& __curius_seq_25 = __curius_seq_24.__curius_value();
@@ -5554,7 +5764,7 @@ __curius_seq_25.__curius_mb_Scaled(__curius_seq_23);
 __curius_seq_24.__curius_store();
 return __curius_seq_23;
 }());
-__curius_array_at(__curius_id_1_r, 3, 1854217684u)=__curius_array_at(__curius_id_0_d, 0, 571910185u).__curius_mb_Inner.__curius_mb_X;
+__curius_array_at(__curius_id_1_r, 3, 2102124204u)=__curius_array_at(__curius_id_0_d, 0, 1519322003u).__curius_mb_Inner.__curius_mb_X;
 }
 ";
 private static bool __curius_layout_checked_CompoundPropertyKernel;
@@ -5813,7 +6023,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__CompoundReadOnlyGetterKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1783891612u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1312808032u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 auto __curius_seq_3 = __curius_seq_2.__curius_mb_Tripled();
@@ -5825,8 +6035,8 @@ auto&& __curius_seq_7 = __curius_seq_6.__curius_value();
 __curius_seq_7.__curius_mb_Tripled(__curius_seq_5);
 __curius_seq_6.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 1864221300u)=([&]() {
-auto&& __curius_seq_8 = __curius_array_at(__curius_id_0_d, 0, 271269681u);
+__curius_array_at(__curius_id_1_r, 0, 1080666388u)=([&]() {
+auto&& __curius_seq_8 = __curius_array_at(__curius_id_0_d, 0, 843967365u);
 auto __curius_seq_9 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_8.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_8.__curius_mb_Inner));
 auto&& __curius_seq_10 = __curius_seq_9.__curius_value();
 auto __curius_seq_11 = __curius_seq_10.__curius_mb_Tripled();
@@ -5838,8 +6048,8 @@ __curius_seq_14.__curius_mb_Tripled(__curius_seq_12);
 __curius_seq_13.__curius_store();
 return __curius_seq_12;
 }());
-__curius_array_at(__curius_id_1_r, 1, 113013412u)=([&]() {
-auto&& __curius_seq_15 = __curius_array_at(__curius_id_0_d, 0, 972461583u);
+__curius_array_at(__curius_id_1_r, 1, 417971340u)=([&]() {
+auto&& __curius_seq_15 = __curius_array_at(__curius_id_0_d, 0, 2104774387u);
 auto __curius_seq_16 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_15.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_15.__curius_mb_Inner));
 auto&& __curius_seq_17 = __curius_seq_16.__curius_value();
 auto __curius_seq_18 = __curius_seq_17.__curius_mb_Tripled();
@@ -5851,8 +6061,8 @@ __curius_seq_21.__curius_mb_Tripled(__curius_seq_19);
 __curius_seq_20.__curius_store();
 return __curius_seq_18;
 }());
-__curius_array_at(__curius_id_1_r, 2, 1320240684u)=([&]() {
-auto&& __curius_seq_22 = __curius_array_at(__curius_id_0_d, 0, 376068017u);
+__curius_array_at(__curius_id_1_r, 2, 886231568u)=([&]() {
+auto&& __curius_seq_22 = __curius_array_at(__curius_id_0_d, 0, 1370917279u);
 int __curius_seq_23 = 60;
 auto __curius_seq_24 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_22.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_22.__curius_mb_Inner));
 auto&& __curius_seq_25 = __curius_seq_24.__curius_value();
@@ -5860,7 +6070,7 @@ __curius_seq_25.__curius_mb_Tripled(__curius_seq_23);
 __curius_seq_24.__curius_store();
 return __curius_seq_23;
 }());
-__curius_array_at(__curius_id_1_r, 3, 397667524u)=__curius_array_at(__curius_id_0_d, 0, 1382278715u).__curius_mb_Inner.__curius_mb_X;
+__curius_array_at(__curius_id_1_r, 3, 1666553236u)=__curius_array_at(__curius_id_0_d, 0, 1966567801u).__curius_mb_Inner.__curius_mb_X;
 }
 ";
 private static bool __curius_layout_checked_CompoundReadOnlyGetterKernel;
@@ -6067,14 +6277,14 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ConstMemberKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedConstOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1486815552u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1228707740u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedConstInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 421634928u)=([&]() {
-auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 156884939u);
+__curius_array_at(__curius_id_1_r, 0, 2116309024u)=([&]() {
+auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 1360402559u);
 auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
 return __curius_seq_4.__curius_mb_Next();
 }());
@@ -6339,14 +6549,14 @@ int __curius_id_2_x;
 ([&]() {
 auto __curius_tuple_0 = 30;
 auto __curius_tuple_1 = 1;
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 2004282167u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1796790075u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_seq_2.__curius_mb_Scaled(__curius_tuple_0);
 __curius_seq_1.__curius_store();
 __curius_id_2_x = __curius_tuple_1;
 }());
-__curius_array_at(__curius_id_1_r, 0, 1666553236u)=__curius_add_i32(__curius_array_at(__curius_id_0_d, 0, 1966567801u).__curius_mb_Inner.__curius_mb_X,__curius_id_2_x);
+__curius_array_at(__curius_id_1_r, 0, 938227540u)=__curius_add_i32(__curius_array_at(__curius_id_0_d, 0, 464337329u).__curius_mb_Inner.__curius_mb_X,__curius_id_2_x);
 }
 ";
 private static bool __curius_layout_checked_DeconstructionSetterKernel;
@@ -6605,14 +6815,14 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ExtensionReceiverKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1228707740u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1266947964u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInnerExtensions__BumpByRef(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 2116309024u)=([&]() {
-auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 1360402559u);
+__curius_array_at(__curius_id_1_r, 0, 1073619276u)=([&]() {
+auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 378443033u);
 auto __curius_seq_4 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInnerExtensions__ReadByIn(&__curius_seq_4);
 }());
@@ -6873,15 +7083,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__MutatingGetterKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_r, 0, 1279208992u)=([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 568676989u);
+__curius_array_at(__curius_id_1_r, 0, 1366263372u)=([&]() {
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1668469041u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 auto __curius_seq_3 = __curius_seq_2.__curius_mb_Counted();
 __curius_seq_1.__curius_store();
 return __curius_seq_3;
 }());
-__curius_array_at(__curius_id_1_r, 1, 1513957596u)=__curius_array_at(__curius_id_0_d, 0, 88666655u).__curius_mb_Inner.__curius_mb_Y;
+__curius_array_at(__curius_id_1_r, 1, 1028821436u)=__curius_array_at(__curius_id_0_d, 0, 576082545u).__curius_mb_Inner.__curius_mb_Y;
 }
 ";
 private static bool __curius_layout_checked_MutatingGetterKernel;
@@ -7173,22 +7383,22 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReadOnlyMemberKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedFrozenHolder> __curius_id_0_h, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_1_d, CuriusArray<int> __curius_id_2_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_2_r, 0, 256032940u)=([&]() {
+__curius_array_at(__curius_id_2_r, 0, 1408239320u)=([&]() {
 auto __curius_seq_0 = ([&]() {
-auto&& __curius_seq_1 = __curius_array_at(__curius_id_0_h, 0, 1357168865u);
+auto&& __curius_seq_1 = __curius_array_at(__curius_id_0_h, 0, 1066696725u);
 int __curius_seq_2 = 1;
 auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_1.__curius_mb_Frozen)>>(static_cast<const void*>(&__curius_seq_1.__curius_mb_Frozen));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedFrozen__Plus(&__curius_seq_3,__curius_seq_2);
 }());
 auto __curius_seq_4 = ([&]() {
-auto&& __curius_seq_5 = __curius_array_at(__curius_id_0_h, 0, 811534705u);
+auto&& __curius_seq_5 = __curius_array_at(__curius_id_0_h, 0, 848348541u);
 auto __curius_seq_6 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Frozen)>>(static_cast<const void*>(&__curius_seq_5.__curius_mb_Frozen));
 return __curius_seq_6.__curius_mb_Twice();
 }());
 return __curius_add_i32(__curius_seq_0,__curius_seq_4);
 }());
-__curius_array_at(__curius_id_2_r, 1, 1266947964u)=([&]() {
-auto&& __curius_seq_7 = __curius_array_at(__curius_id_1_d, 0, 2042321707u);
+__curius_array_at(__curius_id_2_r, 1, 1413126032u)=([&]() {
+auto&& __curius_seq_7 = __curius_array_at(__curius_id_1_d, 0, 72035051u);
 auto __curius_seq_8 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_7.__curius_mb_Inner));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__ReadSum(&__curius_seq_8);
 }());
@@ -7501,14 +7711,14 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__PackTwoKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPackTwo> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 2025499444u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 987943868u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 1366263372u)=([&]() {
-auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 1668469041u);
+__curius_array_at(__curius_id_1_r, 0, 1278981424u)=([&]() {
+auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 79580471u);
 int __curius_seq_4 = 0;
 auto __curius_seq_5 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_3.__curius_mb_Inner));
 return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_5,__curius_seq_4);
@@ -7726,14 +7936,14 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__AddressCompoundKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedAddressedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1408239320u).__curius_mb_Inner;
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 494273348u).__curius_mb_Inner;
 auto __curius_seq_1 = __curius_seq_0.__curius_mb_Address();
 auto __curius_seq_2 = 0;
 auto __curius_seq_3 = (long long)__curius_add_i64(__curius_seq_1,__curius_seq_2);
 __curius_seq_0.__curius_mb_Address(__curius_seq_3);
 }());
-__curius_array_at(__curius_id_0_d, 0, 1413126032u).__curius_mb_Inner.__curius_mb_X=77;
-__curius_array_at(__curius_id_1_r, 0, 2106648748u)=*(int*)__curius_array_at(__curius_id_0_d, 0, 58282327u).__curius_mb_Inner.__curius_mb_Saved;
+__curius_array_at(__curius_id_0_d, 0, 1704579188u).__curius_mb_Inner.__curius_mb_X=77;
+__curius_array_at(__curius_id_1_r, 0, 1431646800u)=*(int*)__curius_array_at(__curius_id_0_d, 0, 171444889u).__curius_mb_Inner.__curius_mb_Saved;
 }
 ";
 private static bool __curius_layout_checked_AddressCompoundKernel;
@@ -7947,14 +8157,14 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__AddressPlainKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedAddressedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 341148420u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1906401420u);
 long long __curius_seq_1 = 9;
 auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
 __curius_seq_3.__curius_mb_Address(__curius_seq_1);
 __curius_seq_2.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 1069729296u)=__curius_array_at(__curius_id_0_d, 0, 1522143443u).__curius_mb_Inner.__curius_mb_X;
+__curius_array_at(__curius_id_1_r, 0, 1279899988u)=__curius_array_at(__curius_id_0_d, 0, 1235402417u).__curius_mb_Inner.__curius_mb_X;
 }
 ";
 private static bool __curius_layout_checked_AddressPlainKernel;
@@ -8213,15 +8423,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__WriteAfterStoreKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 356703728u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 442998356u);
 auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
 __curius_seq_1.__curius_store();
 }());
-__curius_array_at(__curius_id_0_d, 0, 221935876u).__curius_mb_Inner.__curius_mb_X=5;
+__curius_array_at(__curius_id_0_d, 0, 1087243108u).__curius_mb_Inner.__curius_mb_X=5;
 ([&]() {
-auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 1, 891161940u);
+auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 1, 1318587624u);
 auto __curius_seq_4 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_3.__curius_mb_Inner));
 auto&& __curius_seq_5 = __curius_seq_4.__curius_value();
 auto __curius_seq_6 = __curius_seq_5.__curius_mb_Mirrored();
@@ -8233,7 +8443,7 @@ auto&& __curius_seq_10 = __curius_seq_9.__curius_value();
 __curius_seq_10.__curius_mb_Mirrored(__curius_seq_8);
 __curius_seq_9.__curius_store();
 }());
-__curius_array_at(__curius_id_1_r, 0, 1389832216u)=__curius_array_at(__curius_id_0_d, 0, 1509568687u).__curius_mb_Inner.__curius_mb_X;
+__curius_array_at(__curius_id_1_r, 0, 1093161136u)=__curius_array_at(__curius_id_0_d, 0, 132189935u).__curius_mb_Inner.__curius_mb_X;
 }
 ";
 private static bool __curius_layout_checked_WriteAfterStoreKernel;
@@ -8437,7 +8647,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__PaddedMemberKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPaddedOuter> __curius_id_0_d, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1268248900u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1631396116u);
 unsigned char __curius_seq_1 = 5;
 auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
@@ -8651,8 +8861,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Aligne
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__AlignedControlKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__AlignedInPacked> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_array_at(__curius_id_0_d, 0, 442998356u).__curius_mb_Inner);
-__curius_array_at(__curius_id_1_r, 0, 1087243108u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_array_at(__curius_id_0_d, 0, 1537693863u).__curius_mb_Inner,0);
+__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_array_at(__curius_id_0_d, 0, 627505828u).__curius_mb_Inner);
+__curius_array_at(__curius_id_1_r, 0, 1431817028u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_array_at(__curius_id_0_d, 0, 1427048239u).__curius_mb_Inner,0);
 }
 ";
 private static bool __curius_layout_checked_AlignedControlKernel;
@@ -8910,17 +9120,17 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__SeparateMemoryArgumentKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-auto __curius_id_2_other = __curius_array_at(__curius_id_0_d, 1, 627218243u).__curius_mb_Inner;
+auto __curius_id_2_other = __curius_array_at(__curius_id_0_d, 1, 294572485u).__curius_mb_Inner;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1631396116u);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 394074280u);
 auto&& __curius_seq_1 = __curius_id_2_other;
 auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
 __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Absorb(&__curius_seq_3,&__curius_seq_1);
 __curius_seq_2.__curius_store();
 }());
-auto __curius_id_3_outer = __curius_array_at(__curius_id_0_d, 0, 401256097u);
-__curius_array_at(__curius_id_1_r, 0, 1694447044u)=([&]() {
+auto __curius_id_3_outer = __curius_array_at(__curius_id_0_d, 0, 2016727061u);
+__curius_array_at(__curius_id_1_r, 0, 1085187088u)=([&]() {
 auto&& __curius_seq_4 = __curius_id_3_outer;
 CuriusArray<int> __curius_seq_5 = __curius_id_1_r;
 auto __curius_seq_6 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_4.__curius_mb_Inner));
@@ -8929,7 +9139,7 @@ auto __curius_seq_8 = __curius_fn_Kassyi__Curius__Tests__Shared__Layout__Unalign
 __curius_seq_6.__curius_store();
 return __curius_seq_8;
 }());
-__curius_array_at(__curius_id_0_d, 0, 849940804u)=__curius_id_3_outer;
+__curius_array_at(__curius_id_0_d, 0, 1887584484u)=__curius_id_3_outer;
 }
 ";
 private static bool __curius_layout_checked_SeparateMemoryArgumentKernel;
@@ -9205,8 +9415,8 @@ __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_tid = (int)threadIdx.x;
 if(__curius_id_4_tid==0)
 {
-__curius_array_at(__curius_id_2_r, 0, 1343570381u)=([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 173904183u);
+__curius_array_at(__curius_id_2_r, 0, 1652759469u)=([&]() {
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 1496461555u);
 int __curius_seq_1 = __curius_id_3_k;
 auto __curius_seq_2 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
 auto&& __curius_seq_3 = __curius_seq_2.__curius_value();
@@ -9219,7 +9429,7 @@ else
 {
 if(__curius_id_4_tid==1)
 {
-__curius_array_at(__curius_id_2_r, 1, 960087765u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpThenDivide(&__curius_array_at(__curius_id_1_a, 0, 1084486399u).__curius_mb_Inner,__curius_id_3_k);
+__curius_array_at(__curius_id_2_r, 1, 790790463u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpThenDivide(&__curius_array_at(__curius_id_1_a, 0, 920681537u).__curius_mb_Inner,__curius_id_3_k);
 }
 }
 }
@@ -9537,7 +9747,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 #pragma pack(pop)
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__MayAliasArgumentKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_r, 0, 1912481564u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpAndReadThrough(&__curius_array_at(__curius_id_0_d, 0, 139611713u).__curius_mb_Inner,__curius_id_0_d);
+__curius_array_at(__curius_id_1_r, 0, 1215421780u)=__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpAndReadThrough(&__curius_array_at(__curius_id_0_d, 0, 694795391u).__curius_mb_Inner,__curius_id_0_d);
 }
 ";
 private static bool __curius_layout_checked_MayAliasArgumentKernel;
@@ -9694,6 +9904,505 @@ __curius_proxy_1[0] = r.Data;
 ((int*)(__curius_proxy_1 + 1))[1] = 0;
 __curius_kernel_params[1] = __curius_proxy_1;
 __curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string DiscardOutKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair
+{
+int __curius_mb_A;
+int __curius_mb_B;
+__device__ inline int __curius_mb_Sum() const {
+return __curius_add_i32(__curius_mb_A,__curius_mb_B);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair)==8,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair,__curius_mb_A)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair.A: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair,__curius_mb_B)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair.B: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner
+{
+int __curius_mb_X;
+int __curius_mb_Y;
+__device__ inline int __curius_mb_Twice() const {
+return __curius_mul_i32(__curius_mb_X,2);
+}
+__device__ inline int __curius_mb_Scaled() const {
+return __curius_mul_i32(__curius_mb_X,3);
+}
+__device__ inline void __curius_mb_Scaled(int __curius_id_value) {
+__curius_mb_X=__curius_id_value/3;
+}
+__device__ inline int __curius_mb_Tripled() const {
+return __curius_mul_i32(__curius_mb_X,3);
+}
+__device__ inline void __curius_mb_Tripled(int __curius_id_value) {
+__curius_mb_X=__curius_id_value/3;
+}
+__device__ inline int __curius_mb_Counted() {
+__curius_mb_Y=__curius_add_i32(__curius_mb_Y,1);
+return __curius_mb_X;
+}
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair __curius_mb_Pair() const {
+return ([&]() {
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair __curius_tmp{}; __curius_tmp.__curius_mb_A = __curius_mb_X; __curius_tmp.__curius_mb_B = __curius_mb_Y; return __curius_tmp; }
+());
+}
+__device__ inline int __curius_mb_Mirrored() {
+__curius_mb_Y=__curius_add_i32(__curius_mb_Y,1);
+return __curius_mb_X;
+}
+__device__ inline void __curius_mb_Mirrored(int __curius_id_value) {
+__curius_mb_Y=__curius_id_value;
+__curius_mb_X=__curius_id_value;
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner)==8,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_X)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.X: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_Y)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.Y: offset"");
+#endif
+#pragma pack(push, 1)
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter
+{
+unsigned char __curius_mb_A;
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_Inner;
+__device__ inline int __curius_mb_OwnTwice() const {
+return ([&]() {
+auto&& __curius_seq_7 = (*this);
+auto __curius_seq_8 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_7.__curius_mb_Inner));
+return __curius_seq_8.__curius_mb_Twice();
+}());
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter)==9,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter)==1,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter,__curius_mb_A)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter.A: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter,__curius_mb_Inner)==1,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter.Inner: offset"");
+#endif
+#pragma pack(pop)
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__DiscardOutKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+int __curius_discard_0{};
+([&]() {
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 426933716u);
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
+__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX(&__curius_seq_2,&__curius_discard_0);
+__curius_seq_1.__curius_store();
+}());
+int __curius_id_2_taken;
+([&]() {
+auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_d, 0, 1234583860u);
+auto&& __curius_seq_4 = __curius_id_2_taken;
+auto __curius_seq_5 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_3.__curius_mb_Inner));
+auto&& __curius_seq_6 = __curius_seq_5.__curius_value();
+__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__TakeX(&__curius_seq_6,&__curius_seq_4);
+__curius_seq_5.__curius_store();
+}());
+__curius_array_at(__curius_id_1_r, 0, 726819284u)=__curius_id_2_taken;
+}
+";
+private static bool __curius_layout_checked_DiscardOutKernel;
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerDiscardOutKernel() => global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_functions.__curius_hfunc_DiscardOutKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchDiscardOutKernel(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter[] d, global::System.Int32[] r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+if (!__curius_layout_checked_DiscardOutKernel)
+{
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter>() != 9) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter", 9, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter>());
+{
+global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter __curius_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Byte, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.A))) != 0) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter", "A", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Byte, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.A))));
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Inner))) != 1) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter", "Inner", 1, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Inner))));
+}
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner>() != 8) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedInner", 8, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner>());
+{
+global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner __curius_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.X))) != 0) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedInner", "X", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.X))));
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Y))) != 4) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedInner", "Y", 4, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Y))));
+}
+__curius_layout_checked_DiscardOutKernel = true;
+}
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UnalignedReceiverKernels.DiscardOutKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "UnalignedReceiverKernels.DiscardOutKernel");
+global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter[] __curius_csharp_arg_0 = d;
+global::System.Int32[] __curius_csharp_arg_1 = r;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.DiscardOutKernel(__curius_csharp_arg_0, __curius_csharp_arg_1));
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_functions.__curius_hfunc_DiscardOutKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "UnalignedReceiverKernels.DiscardOutKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Marshal array: d
+int __curius_size_0 = checked((d?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(d) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_0 + 1))[0] = (d?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter* __curius_p_0 = d)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: r
+int __curius_size_1 = checked((r?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(r) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_1 + 1))[0] = (r?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(r, d))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = r)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+__curius_kernel_params[1] = __curius_proxy_1;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: d
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter* __curius_p_0 = d)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: r
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(r, d))
+{
+fixed (global::System.Int32* __curius_p_1 = r)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchDiscardOutKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy d, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(d, "d");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(r, "r");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UnalignedReceiverKernels.DiscardOutKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnalignedReceiverKernels.DiscardOutKernel", "LaunchDiscardOutKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchDiscardOutKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_functions.__curius_hfunc_DiscardOutKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "UnalignedReceiverKernels.DiscardOutKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Marshal device array: d
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = d.Data;
+((int*)(__curius_proxy_0 + 1))[0] = d.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: r
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = r.Data;
+((int*)(__curius_proxy_1 + 1))[0] = r.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string ReturnedBufferGetterKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair
+{
+int __curius_mb_A;
+int __curius_mb_B;
+__device__ inline int __curius_mb_Sum() const {
+return __curius_add_i32(__curius_mb_A,__curius_mb_B);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair)==8,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair,__curius_mb_A)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair.A: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair,__curius_mb_B)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair.B: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner
+{
+int __curius_mb_X;
+int __curius_mb_Y;
+__device__ inline int __curius_mb_Twice() const {
+return __curius_mul_i32(__curius_mb_X,2);
+}
+__device__ inline int __curius_mb_Scaled() const {
+return __curius_mul_i32(__curius_mb_X,3);
+}
+__device__ inline void __curius_mb_Scaled(int __curius_id_value) {
+__curius_mb_X=__curius_id_value/3;
+}
+__device__ inline int __curius_mb_Tripled() const {
+return __curius_mul_i32(__curius_mb_X,3);
+}
+__device__ inline void __curius_mb_Tripled(int __curius_id_value) {
+__curius_mb_X=__curius_id_value/3;
+}
+__device__ inline int __curius_mb_Counted() {
+__curius_mb_Y=__curius_add_i32(__curius_mb_Y,1);
+return __curius_mb_X;
+}
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair __curius_mb_Pair() const {
+return ([&]() {
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair __curius_tmp{}; __curius_tmp.__curius_mb_A = __curius_mb_X; __curius_tmp.__curius_mb_B = __curius_mb_Y; return __curius_tmp; }
+());
+}
+__device__ inline int __curius_mb_Mirrored() {
+__curius_mb_Y=__curius_add_i32(__curius_mb_Y,1);
+return __curius_mb_X;
+}
+__device__ inline void __curius_mb_Mirrored(int __curius_id_value) {
+__curius_mb_Y=__curius_id_value;
+__curius_mb_X=__curius_id_value;
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner)==8,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_X)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.X: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_Y)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.Y: offset"");
+#endif
+#pragma pack(push, 1)
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter
+{
+unsigned char __curius_mb_A;
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_Inner;
+__device__ inline int __curius_mb_OwnTwice() const {
+return ([&]() {
+auto&& __curius_seq_2 = (*this);
+auto __curius_seq_3 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_2.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_2.__curius_mb_Inner));
+return __curius_seq_3.__curius_mb_Twice();
+}());
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter)==9,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter)==1,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter,__curius_mb_A)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter.A: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter,__curius_mb_Inner)==1,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter.Inner: offset"");
+#endif
+#pragma pack(pop)
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer
+{
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter __curius_mb__element[2];
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter& operator[](int index){
+return __curius_mb__element[index];
+}
+__device__ inline const __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter& operator[](int index) const
+{
+return __curius_mb__element[index];
+}
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* begin() { return __curius_mb__element; }
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* end() { return __curius_mb__element + 2; }
+__device__ inline const __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* begin() const { return __curius_mb__element; }
+__device__ inline const __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter* end() const { return __curius_mb__element + 2; }
+__device__ inline int size() const { return 2; }
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer)==18,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuterBuffer: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuterBuffer)==1,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuterBuffer: alignment"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReturnedBufferGetterKernel(CuriusArray<int> __curius_id_0_r, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+__curius_array_at(__curius_id_0_r, 0, 1532234660u)=([&]() {
+auto __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__MakeBuffer(5)[1];
+auto __curius_seq_1 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_0.__curius_mb_Inner));
+return __curius_seq_1.__curius_mb_Twice();
+}());
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerReturnedBufferGetterKernel() => global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_functions.__curius_hfunc_ReturnedBufferGetterKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchReturnedBufferGetterKernel(global::System.Int32[] r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UnalignedReceiverKernels.ReturnedBufferGetterKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "UnalignedReceiverKernels.ReturnedBufferGetterKernel");
+global::System.Int32[] __curius_csharp_arg_0 = r;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.ReturnedBufferGetterKernel(__curius_csharp_arg_0));
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_functions.__curius_hfunc_ReturnedBufferGetterKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "UnalignedReceiverKernels.ReturnedBufferGetterKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[2];
+// Marshal array: r
+int __curius_size_0 = checked((r?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(r) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_0 + 1))[0] = (r?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = r)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+__curius_kernel_params[1] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: r
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = r)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchReturnedBufferGetterKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(r, "r");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UnalignedReceiverKernels.ReturnedBufferGetterKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnalignedReceiverKernels.ReturnedBufferGetterKernel", "LaunchReturnedBufferGetterKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReturnedBufferGetterKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_functions.__curius_hfunc_ReturnedBufferGetterKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "UnalignedReceiverKernels.ReturnedBufferGetterKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[2];
+// Marshal device array: r
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = r.Data;
+((int*)(__curius_proxy_0 + 1))[0] = r.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+__curius_kernel_params[1] = &__curius_epoch;
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim

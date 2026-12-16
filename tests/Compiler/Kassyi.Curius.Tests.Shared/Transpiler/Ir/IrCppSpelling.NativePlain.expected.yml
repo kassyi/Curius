@@ -15429,6 +15429,9 @@
     "IrVariableReference/Parameter": {matched: 1}
   "UnalignedInner.ReadSum":
     "IrBinary/Helper": {unobservable: 1}
+  "UnalignedInner.TakeX":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
   "UnalignedInnerExtensions.BumpByRef":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
@@ -15476,6 +15479,10 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "UnalignedReceiverKernels.DiscardOutKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
   "UnalignedReceiverKernels.ExtensionReceiverKernel":
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
@@ -15486,6 +15493,11 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
+  "UnalignedReceiverKernels.MakeBuffer":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "UnalignedReceiverKernels.MayAliasArgumentKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
@@ -15532,6 +15544,9 @@
   "UnalignedReceiverKernels.ReferenceReceiverKernel":
     "IrConstant/Literal": {matched: 6}
     "IrVariableReference/Parameter": {matched: 6}
+  "UnalignedReceiverKernels.ReturnedBufferGetterKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "UnalignedReceiverKernels.SeparateMemoryArgumentKernel":
     "IrConstant/Literal": {matched: 5}
     "IrVariableReference/Local": {matched: 3}
@@ -20564,6 +20579,13 @@
     "IrConstant/Literal": {matched: 20}
     "IrVariableReference/Local": {matched: 16}
     "IrVariableReference/Parameter": {matched: 8}
+  "StructIndexerKernels.IndexReadonlyGetterValueReceiverKernel":
+    "IrBinary/Helper": {matched: 5}
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 7}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 2}
   "StructIndexerKernels.IndexReadonlyReceiverKernel":
     "IrBinary/Helper": {matched: 5}
     "IrConstant/Literal": {matched: 5}
@@ -20590,6 +20612,11 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
+  "StructIndexerKernels.IndexUnusedNullableKeyParameterKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
   "StructIndexerKernels.IndexUnusedValueTypesKernel":
     "IrBinary/Helper": {unobservable: 2}
     "IrConstant/Literal": {matched: 2}
@@ -20607,6 +20634,9 @@
     "IrVariableReference/Parameter": {matched: 1}
   "StructIndexerKernels.ReadThroughIn":
     "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "StructIndexerKernels.ResetCell":
+    "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
   "StructIndexerKernels.WriteThroughIn":
     "IrConstant/Literal": {matched: 1}
@@ -20688,6 +20718,18 @@
     "IrConstant/Literal": {matched: 5}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 2}
+  "StructTruthOperatorKernels.TruthGenericGetterKernel":
+    "IrBinary/Helper": {matched: 2, unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StructTruthOperatorKernels.TruthGenericRelayKernel":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "StructTruthOperatorKernels.TruthGetterKernel":
     "IrBinary/Helper": {matched: 3}
     "IrConstant/Literal": {matched: 3}
@@ -26298,6 +26340,13 @@
     "IrConstant/Literal": {matched: 9}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 9}
+  "StructIndexerUnsupported.PointerIndexerKernel":
+    "IrConstant/Literal": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StructIndexerUnsupported.ReceiverInterferenceKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
   "StructIndexerUnsupported.ReferenceTypeIndexerKernel":
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 5}
@@ -27064,8 +27113,8 @@
     "IrVariableReference/RefParameter": {matched: 1}
 "TestCases/Diagnostics/CrossAssembly/RefStructConversionMacroConsumer.cs":
   "ConsumerKernels.ConvertKernel":
-    "IrConstant/Literal": {matched: 1}
-    "IrVariableReference/Parameter": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Diagnostics/CrossAssembly/RefStructConversionMemberConsumer.cs":
   "ConsumerKernels.ConvertKernel":
     "IrConstant/Literal": {matched: 3}
@@ -27755,6 +27804,21 @@
 "TestCases/Diagnostics/GenericInstantiationHostClosedCycle.cu.cs":
   "GenericHostClosedCycleKernels.HostClosedKernel":
     "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Diagnostics/GenericTruthOperatorExpansion.cu.cs":
+  "GenericTruthExpansionKernels.FlatKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 7}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "GenericTruthExpansionKernels.GrowKernel":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "GenericTruthExpansionKernels.MutualKernel":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Diagnostics/GpuConstantArguments.cu.cs":
   "GpuConstantArgumentKernels.ConstantArgumentsKernel":
@@ -31182,6 +31246,8 @@
     "IrBinary/Helper": {unobservable: 1}
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "LibFenced.ReadBox":
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Generators/KeywordNamespaceKernels.cs":
   "FillKernels.FillKernel":
     "IrConstant/Literal": {matched: 2}
