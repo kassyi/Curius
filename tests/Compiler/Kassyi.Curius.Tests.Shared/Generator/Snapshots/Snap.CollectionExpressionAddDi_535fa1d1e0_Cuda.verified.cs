@@ -46,6 +46,7 @@ GetOrLoadModule();
 global::Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddDifferentialKernels.WarmupFunctionPointerCollectionExpressionAddKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddDifferentialKernels.WarmupFunctionPointerCollectionExpressionAddAcrossBarrierKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddDifferentialKernels.WarmupFunctionPointerCollectionExpressionAddSuspendingKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddDifferentialKernels.WarmupFunctionPointerCollectionExpressionAddGenericKernel();
 }}}
 
 
@@ -354,9 +355,9 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref Log, __
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 145, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 146, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 146, 16, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 164, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 165, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 165, 16, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add);
 
@@ -383,7 +384,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref bag.Su
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddBagExtensions__Add_o1 = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 232, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 251, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddBagExtensions__Add_o1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddBagExtensions__Add_o1);
 
@@ -394,7 +395,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref bag.Su
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddBagExtensions__Add_o2 = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 239, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 258, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddBagExtensions__Add_o2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddBagExtensions__Add_o2);
 
@@ -421,7 +422,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref Sum, _
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddCtorBag__Add = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 165, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 184, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddCtorBag__Add = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddCtorBag__Add);
 
@@ -465,14 +466,14 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.value, "Warp.ShuffleXorSync", "CollectionExpressionAddDifferentialKernels.cs(130,52)");
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.value, "Warp.ShuffleXorSync", "CollectionExpressionAddDifferentialKernels.cs(149,52)");
 __curius_ctx.__curius_state = 1;
 return false;
 }
 
 case 1:
 {
-int __curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.value, 1, 32, "CollectionExpressionAddDifferentialKernels.cs(130,52)");
+int __curius_warp_temp_0 = __curius_warp_shuffle_read_xor_sync(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.value, 1, 32, "CollectionExpressionAddDifferentialKernels.cs(149,52)");
 {
 __curius_result = __curius_warp_temp_0;
 __curius_ctx.__curius_state = 0;
@@ -485,7 +486,7 @@ throw new global::System.InvalidOperationException("The device function state ma
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__ShuffleElement(int __curius_warp_frame, int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "CollectionExpressionAddDifferentialKernels.cs(130,52)", 0xFFFFFFFFu, value, 1);
+public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__ShuffleElement(int __curius_warp_frame, int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "CollectionExpressionAddDifferentialKernels.cs(149,52)", 0xFFFFFFFFu, value, 1);
 
 }
 }
@@ -515,11 +516,9 @@ internal static class __curius_sites
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2134297948u, "CollectionExpressionAddDifferentialKernels.cs", 31, 20, "CollectionExpressionAddKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(498919896u, "CollectionExpressionAddDifferentialKernels.cs", 32, 17, "CollectionExpressionAddKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(323729192u, "CollectionExpressionAddDifferentialKernels.cs", 49, 50, "CollectionExpressionAddKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1693575908u, "CollectionExpressionAddDifferentialKernels.cs", 51, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1352284754u, "CollectionExpressionAddDifferentialKernels.cs", 52, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1712802592u, "CollectionExpressionAddDifferentialKernels.cs", 33, 20, "CollectionExpressionAddKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1186993720u, "CollectionExpressionAddDifferentialKernels.cs", 34, 17, "CollectionExpressionAddKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(749916016u, "CollectionExpressionAddDifferentialKernels.cs", 51, 50, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2107463224u, "CollectionExpressionAddDifferentialKernels.cs", 53, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1714847634u, "CollectionExpressionAddDifferentialKernels.cs", 54, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1124132076u, "CollectionExpressionAddDifferentialKernels.cs", 55, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
@@ -534,22 +533,28 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2019612482u, "CollectionEx
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2122805324u, "CollectionExpressionAddDifferentialKernels.cs", 64, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1593214990u, "CollectionExpressionAddDifferentialKernels.cs", 65, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1690971532u, "CollectionExpressionAddDifferentialKernels.cs", 66, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(523200638u, "CollectionExpressionAddDifferentialKernels.cs", 74, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1083181816u, "CollectionExpressionAddDifferentialKernels.cs", 75, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2122144026u, "CollectionExpressionAddDifferentialKernels.cs", 67, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(587807140u, "CollectionExpressionAddDifferentialKernels.cs", 68, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1047281838u, "CollectionExpressionAddDifferentialKernels.cs", 76, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1613894284u, "CollectionExpressionAddDifferentialKernels.cs", 77, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(31869918u, "CollectionExpressionAddDifferentialKernels.cs", 78, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(213407564u, "CollectionExpressionAddDifferentialKernels.cs", 80, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(506663916u, "CollectionExpressionAddDifferentialKernels.cs", 82, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(215113562u, "CollectionExpressionAddDifferentialKernels.cs", 90, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(37212892u, "CollectionExpressionAddDifferentialKernels.cs", 91, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1194438140u, "CollectionExpressionAddDifferentialKernels.cs", 84, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1332842602u, "CollectionExpressionAddDifferentialKernels.cs", 92, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1526138344u, "CollectionExpressionAddDifferentialKernels.cs", 93, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(821366954u, "CollectionExpressionAddDifferentialKernels.cs", 101, 17, "CollectionExpressionAddAcrossBarrierKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2093398920u, "CollectionExpressionAddDifferentialKernels.cs", 106, 9, "CollectionExpressionAddAcrossBarrierKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(13885116u, "CollectionExpressionAddDifferentialKernels.cs", 107, 9, "CollectionExpressionAddAcrossBarrierKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(442142388u, "CollectionExpressionAddDifferentialKernels.cs", 115, 17, "CollectionExpressionAddSuspendingKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1451301316u, "CollectionExpressionAddDifferentialKernels.cs", 119, 9, "CollectionExpressionAddSuspendingKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1657525092u, "CollectionExpressionAddDifferentialKernels.cs", 120, 9, "CollectionExpressionAddSuspendingKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1997903522u, "CollectionExpressionAddDifferentialKernels.cs", 94, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1079603524u, "CollectionExpressionAddDifferentialKernels.cs", 95, 9, "CollectionExpressionAddKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1535503470u, "CollectionExpressionAddDifferentialKernels.cs", 103, 17, "CollectionExpressionAddAcrossBarrierKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(809069212u, "CollectionExpressionAddDifferentialKernels.cs", 108, 9, "CollectionExpressionAddAcrossBarrierKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1536951800u, "CollectionExpressionAddDifferentialKernels.cs", 109, 9, "CollectionExpressionAddAcrossBarrierKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(837356224u, "CollectionExpressionAddDifferentialKernels.cs", 117, 17, "CollectionExpressionAddSuspendingKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(23292748u, "CollectionExpressionAddDifferentialKernels.cs", 121, 9, "CollectionExpressionAddSuspendingKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1988160904u, "CollectionExpressionAddDifferentialKernels.cs", 122, 9, "CollectionExpressionAddSuspendingKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1826896076u, "CollectionExpressionAddDifferentialKernels.cs", 131, 20, "CollectionExpressionAddGenericKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1985201230u, "CollectionExpressionAddDifferentialKernels.cs", 132, 17, "CollectionExpressionAddGenericKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(706887972u, "CollectionExpressionAddDifferentialKernels.cs", 138, 9, "CollectionExpressionAddGenericKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1447939704u, "CollectionExpressionAddDifferentialKernels.cs", 139, 9, "CollectionExpressionAddGenericKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
@@ -557,6 +562,7 @@ internal static partial class __curius_functions
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_CollectionExpressionAddKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__CollectionExpressionAddKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_CollectionExpressionAddAcrossBarrierKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__CollectionExpressionAddAcrossBarrierKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_CollectionExpressionAddSuspendingKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__CollectionExpressionAddSuspendingKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_CollectionExpressionAddGenericKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__CollectionExpressionAddGenericKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
@@ -702,11 +708,11 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__CollectionExpressionAddKernel(CuriusArray<int> __curius_id_0_xs, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
-if(__curius_id_2_tid>=__curius_array_ref(__curius_id_0_xs, 2134297948u).length)
+if(__curius_id_2_tid>=__curius_array_ref(__curius_id_0_xs, 1712802592u).length)
 {
 return;
 }
-int __curius_id_3_x = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 498919896u)&0xFF;
+int __curius_id_3_x = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 1186993720u)&0xFF;
 int __curius_id_4_k = 0;
 int __curius_id_5_o = __curius_mul_i32(__curius_id_2_tid,26);
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_id_6_single = ([&]() {
@@ -748,29 +754,29 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAdd
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_tmp{}; int __curius_seq_19 = __curius_id_3_x; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_19); int __curius_seq_20 = 7; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_20); return __curius_tmp; }
 ()); return __curius_tmp; }
 ());
-__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_id_18_conditional = (__curius_array_ref(__curius_id_0_xs, 323729192u).length>0?([&]() {
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_id_18_conditional = (__curius_array_ref(__curius_id_0_xs, 749916016u).length>0?([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_tmp{}; int __curius_seq_21 = __curius_id_3_x; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_21); return __curius_tmp; }
 ()):([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_tmp{}; int __curius_seq_22 = 2; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_22); return __curius_tmp; }
 ()));
-__curius_array_at(__curius_id_1_r, __curius_id_5_o+0, 1693575908u)=__curius_id_6_single.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,1), 1352284754u)=__curius_id_7_issue.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,2), 2107463224u)=__curius_id_8_order.__curius_mb_Log;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,3), 1714847634u)=__curius_id_4_k;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,4), 1124132076u)=__curius_id_9_empty.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,5), 1700082346u)=__curius_id_10_emptyCtor.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,6), 1969461000u)=__curius_id_11_ctorWithElement.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,7), 434963210u)=__curius_id_12_byValue.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,8), 354398772u)=__curius_id_13_overloads.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,9), 1782256516u)=__curius_id_14_conversion.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,10), 231012030u)=__curius_id_15_nested.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,11), 32205668u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__Take(([&]() {
+__curius_array_at(__curius_id_1_r, __curius_id_5_o+0, 2107463224u)=__curius_id_6_single.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,1), 1714847634u)=__curius_id_7_issue.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,2), 1124132076u)=__curius_id_8_order.__curius_mb_Log;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,3), 1700082346u)=__curius_id_4_k;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,4), 1969461000u)=__curius_id_9_empty.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,5), 434963210u)=__curius_id_10_emptyCtor.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,6), 354398772u)=__curius_id_11_ctorWithElement.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,7), 1782256516u)=__curius_id_12_byValue.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,8), 231012030u)=__curius_id_13_overloads.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,9), 32205668u)=__curius_id_14_conversion.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,10), 2019612482u)=__curius_id_15_nested.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,11), 2122805324u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__Take(([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_tmp{}; int __curius_seq_23 = __curius_id_3_x; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_23); int __curius_seq_24 = 9; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_24); return __curius_tmp; }
 ()));
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,12), 2019612482u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__Returned(__curius_id_3_x).__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,13), 2122805324u)=__curius_id_16_assigned.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,14), 1593214990u)=__curius_id_17_member.__curius_mb_Inner.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,15), 1690971532u)=__curius_id_18_conditional.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,12), 1593214990u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__Returned(__curius_id_3_x).__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,13), 1690971532u)=__curius_id_16_assigned.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,14), 2122144026u)=__curius_id_17_member.__curius_mb_Inner.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,15), 587807140u)=__curius_id_18_conditional.__curius_mb_Sum;
 int __curius_id_19_local[3]={ __curius_id_3_x, 2, 3 };
 CuriusArray<int> __curius_id_20_window = __curius_id_19_local;
 CuriusArray<int> __curius_id_21_none = {};
@@ -789,20 +795,20 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAdd
 __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_foreach_e_2); }
 int __curius_seq_27 = __curius_id_3_x; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_27); return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,16), 523200638u)=__curius_id_22_spreadArray.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,17), 1083181816u)=__curius_id_23_spreadSpan.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,18), 1047281838u)=__curius_id_24_spreadEmpty.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,19), 31869918u)=([&]() {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,16), 1047281838u)=__curius_id_22_spreadArray.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,17), 1613894284u)=__curius_id_23_spreadSpan.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,18), 31869918u)=__curius_id_24_spreadEmpty.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,19), 213407564u)=([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_tmp{}; int __curius_seq_28 = __curius_id_3_x; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_28); int __curius_seq_29 = 5; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_29); return __curius_tmp; }
 ()).__curius_mb_Sum;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddOnlyBag __curius_id_25_only = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddOnlyBag __curius_tmp{}; int __curius_seq_30 = __curius_id_3_x; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddOnlyBag__Add(&__curius_tmp,__curius_seq_30); int __curius_seq_31 = 1; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddOnlyBag__Add(&__curius_tmp,__curius_seq_31); return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,20), 213407564u)=__curius_id_25_only.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,20), 506663916u)=__curius_id_25_only.__curius_mb_Sum;
 System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc> __curius_id_26_nullable = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_tmp{}; int __curius_seq_32 = __curius_id_3_x; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_32); int __curius_seq_33 = 1; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_33); return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,21), 506663916u)=__curius_id_26_nullable.Value.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,21), 1194438140u)=__curius_id_26_nullable.Value.__curius_mb_Sum;
 short __curius_id_27_shorts[2]={ (short)__curius_id_3_x, 4 };
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddWidthBag __curius_id_28_widths = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddWidthBag __curius_tmp{}; for(auto __curius_foreach_e_3 : __curius_id_19_local) {
@@ -819,10 +825,10 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAdd
 int __curius_seq_38 = __curius_foreach_e_5; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_38); }
 int __curius_seq_39 = __curius_id_3_x; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_39); return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,22), 215113562u)=__curius_id_28_widths.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,23), 37212892u)=__curius_id_28_widths.__curius_mb_Log;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,24), 1332842602u)=(int)__curius_id_29_inBag.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,25), 1526138344u)=__curius_id_30_narrow.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,22), 1332842602u)=__curius_id_28_widths.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,23), 1526138344u)=__curius_id_28_widths.__curius_mb_Log;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,24), 1997903522u)=(int)__curius_id_29_inBag.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,25), 1079603524u)=__curius_id_30_narrow.__curius_mb_Sum;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -994,14 +1000,14 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__CollectionExpressionAddAcrossBarrierKernel(CuriusArray<int> __curius_id_0_xs, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
-int __curius_id_3_x = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 821366954u)&0xFF;
+int __curius_id_3_x = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 1535503470u)&0xFF;
 int __curius_id_4_o = __curius_mul_i32(__curius_id_2_tid,2);
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_id_5_live = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_tmp{}; int __curius_seq_0 = __curius_id_3_x; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_0); int __curius_seq_1 = __curius_add_i32(__curius_id_3_x,1); __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_1); return __curius_tmp; }
 ());
 __syncthreads();
-__curius_array_at(__curius_id_1_r, __curius_id_4_o+0, 2093398920u)=__curius_id_5_live.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,1), 13885116u)=__curius_id_5_live.__curius_mb_Log;
+__curius_array_at(__curius_id_1_r, __curius_id_4_o+0, 809069212u)=__curius_id_5_live.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,1), 1536951800u)=__curius_id_5_live.__curius_mb_Log;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1166,13 +1172,13 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__CollectionExpressionAddSuspendingKernel(CuriusArray<int> __curius_id_0_xs, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
-int __curius_id_3_x = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 442142388u)&0xFF;
+int __curius_id_3_x = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 837356224u)&0xFF;
 int __curius_id_4_o = __curius_mul_i32(__curius_id_2_tid,2);
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_id_5_plain = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc __curius_tmp{}; int __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__ShuffleElement(__curius_id_3_x); __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_0); int __curius_seq_1 = 7; __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddAcc__Add(&__curius_tmp,__curius_seq_1); return __curius_tmp; }
 ());
-__curius_array_at(__curius_id_1_r, __curius_id_4_o+0, 1451301316u)=__curius_id_5_plain.__curius_mb_Sum;
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,1), 1657525092u)=__curius_id_5_plain.__curius_mb_Log;
+__curius_array_at(__curius_id_1_r, __curius_id_4_o+0, 23292748u)=__curius_id_5_plain.__curius_mb_Sum;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,1), 1988160904u)=__curius_id_5_plain.__curius_mb_Log;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1321,6 +1327,208 @@ finally
 }
 }
 #pragma warning restore CS8500
+public const string CollectionExpressionAddGenericKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e
+{
+int __curius_mb_Count;
+int __curius_mb_Last;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e)==8,""Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddGenericBag<System.Int32>: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e)==4,""Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddGenericBag<System.Int32>: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e,__curius_mb_Count)==0,""Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddGenericBag<System.Int32>.Count: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e,__curius_mb_Last)==4,""Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddGenericBag<System.Int32>.Last: offset"");
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e() {
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e __curius_self{};
+__curius_self.__curius_mb_Count=7;
+__curius_self.__curius_mb_Last={};
+return __curius_self;
+}
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericHolder_g1_bSystem__Int32_e__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericHolder_g1_bSystem__Int32_e__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericHolder_g1_bSystem__Int32_e
+{
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e __curius_mb_Bag;
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e __curius_mb_Fresh() const {
+return __curius_ctor_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericBag_g1_bSystem__Int32_e();
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericHolder_g1_bSystem__Int32_e)==8,""Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddGenericHolder<System.Int32>: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericHolder_g1_bSystem__Int32_e)==4,""Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddGenericHolder<System.Int32>: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericHolder_g1_bSystem__Int32_e,__curius_mb_Bag)==0,""Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddGenericHolder<System.Int32>.Bag: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddDifferentialKernels__CollectionExpressionAddGenericKernel(CuriusArray<int> __curius_id_0_xs, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+int __curius_id_2_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
+if(__curius_id_2_tid>=__curius_array_ref(__curius_id_0_xs, 1826896076u).length)
+{
+return;
+}
+int __curius_id_3_x = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 1985201230u)&0xFF;
+int __curius_id_4_o = __curius_mul_i32(__curius_id_2_tid,2);
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddGenericHolder_g1_bSystem__Int32_e __curius_id_5_holder = {};
+__curius_id_5_holder.__curius_mb_Bag.__curius_mb_Last=__curius_id_3_x;
+auto __curius_id_6_fresh = __curius_id_5_holder.__curius_mb_Fresh();
+__curius_array_at(__curius_id_1_r, __curius_id_4_o+0, 706887972u)=__curius_id_6_fresh.__curius_mb_Count;
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,1), 1447939704u)=__curius_add_i32(__curius_id_6_fresh.__curius_mb_Last,__curius_id_5_holder.__curius_mb_Bag.__curius_mb_Last);
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerCollectionExpressionAddGenericKernel() => global::Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_CollectionExpressionAddGenericKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddDifferentialKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchCollectionExpressionAddGenericKernel(global::System.Int32[] xs, global::System.Int32[] r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddGenericKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddGenericKernel");
+global::System.Int32[] __curius_csharp_arg_0 = xs;
+global::System.Int32[] __curius_csharp_arg_1 = r;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddDifferentialKernels.CollectionExpressionAddGenericKernel(__curius_csharp_arg_0, __curius_csharp_arg_1));
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_CollectionExpressionAddGenericKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddGenericKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Marshal array: xs
+int __curius_size_0 = checked((xs?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(xs) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_0 + 1))[0] = (xs?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = xs)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: r
+int __curius_size_1 = checked((r?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(r) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_1 + 1))[0] = (r?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(r, xs))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = r)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+__curius_kernel_params[1] = __curius_proxy_1;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: xs
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = xs)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: r
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(r, xs))
+{
+fixed (global::System.Int32* __curius_p_1 = r)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchCollectionExpressionAddGenericKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy xs, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(xs, "xs");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(r, "r");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddGenericKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("CollectionExpressionAddDifferentialKernels.CollectionExpressionAddGenericKernel", "LaunchCollectionExpressionAddGenericKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchCollectionExpressionAddGenericKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_CollectionExpressionAddGenericKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.CollectionExpressionAddDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddGenericKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Marshal device array: xs
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = xs.Data;
+((int*)(__curius_proxy_0 + 1))[0] = xs.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: r
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = r.Data;
+((int*)(__curius_proxy_1 + 1))[0] = r.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
 }
 }
 
@@ -1344,8 +1552,8 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref Sum, _
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddInBag__Add = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 275, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 275, 16, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 294, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 294, 16, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddInBag__Add = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddInBag__Add);
 
@@ -1372,7 +1580,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref Sum, _
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddOnlyBag__Add = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 215, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 234, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddOnlyBag__Add = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddOnlyBag__Add);
 
@@ -1399,7 +1607,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref Sum, _
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddOuter__Add = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 194, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 213, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddOuter__Add = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddOuter__Add);
 
@@ -1427,9 +1635,9 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref Log, __
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddWidthBag__Add = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 260, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 261, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 261, 16, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 279, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 280, 9, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("CollectionExpressionAddDifferentialKernels.cs", 280, 16, "Add", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddWidthBag__Add = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CollectionExpressionAddWidthBag__Add);
 

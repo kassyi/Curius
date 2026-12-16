@@ -3294,6 +3294,12 @@
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 3}
+  "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddGenericKernel":
+    "IrBinary/Helper": {matched: 2, unobservable: 3}
+    "IrBinary/Plain": {matched: 1, unobservable: 2}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 4}
   "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddKernel":
     "IrBinary/Helper": {matched: 26, unobservable: 2}
     "IrBinary/Plain": {matched: 1, unobservable: 3}
@@ -26984,6 +26990,14 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
+  "CollectionExpressionAddAnalysisKernels.VariantCtorElementKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "CollectionExpressionAddAnalysisKernels.VariantCtorEmptyKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
   "CollectionExpressionAddAnalysisKernels.WritingAddInitializerKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
@@ -28094,6 +28108,12 @@
   "LambdaCaptureReferenceKernels.HolderCalledBeforeStore":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
+  "LambdaCaptureReferenceKernels.HolderStoredInShortCircuit":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "LambdaCaptureReferenceKernels.InlineArrayElementAliasWrittenAfterCapture":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "LambdaCaptureReferenceKernels.RefFieldTakenBeforeCapture":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}

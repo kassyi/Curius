@@ -886,6 +886,7 @@
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddCtorBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddCtorBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddAcrossBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddGenericKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddSuspendingKernel", kind: "Kernel", count: 1}
 - {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.MetersOf", kind: "DeviceFunction", count: 1}
@@ -9432,6 +9433,8 @@
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.ReadOnlyQuietKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.UnmappedBclAddKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.VariantAddKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.VariantCtorElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.VariantCtorEmptyKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.WritingAddInitializerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.WritingAddKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "QuietAddBag.Add", kind: "DeviceFunction", count: 1}
@@ -9446,6 +9449,8 @@
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "VariantAddBag.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "VariantAddBag.Add", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "VariantAddBag.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "VariantCtorBag.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "VariantCtorBag.Add", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WritingAddBag.Add", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WritingAddBag.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WritingAddBag.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -10020,6 +10025,7 @@
 - {file: "TestCases/Diagnostics/KernelMethodGroupAndDelegateCombination.cu.cs", method: "KernelMethodGroupKernels.Set", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/KernelMethodGroupAndDelegateCombination.cu.cs", method: "KernelMethodGroupKernels.Set", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/KernelMethodGroupAndDelegateCombination.cu.cs", method: "KernelMethodGroupKernels.Set", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureBumpReader.Read", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureCounter.Add", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureCounter.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureCounter.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -10121,6 +10127,10 @@
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCalledBeforeStore", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCapturedByAnotherLambda", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCapturedByAnotherLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderStoredInShortCircuit", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderStoredInShortCircuit", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.InlineArrayElementAliasWrittenAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.InlineArrayElementAliasWrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.LocalFunctionCalledBeforeDeclaration", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.LocalFunctionCalledBeforeDeclaration", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.LocalFunctionConvertedBeforeDeclaration", kind: "DeviceFunction", count: 1}
@@ -10135,6 +10145,7 @@
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefOfRefLocalTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefReturnedByCallTakenBeforeCapture", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefReturnedByCallTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.TypeParameterGetterAfterCapture", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureStateMachine.cu.cs", method: "LambdaCaptureStateMachineKernels.BarrierAfterLoopKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureStateMachine.cu.cs", method: "LambdaCaptureStateMachineKernels.BarrierInLoopKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.AsyncTaskKernel", kind: "Kernel", count: 1}
