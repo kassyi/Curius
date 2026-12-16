@@ -1,0 +1,76 @@
+using System.Text.RegularExpressions;
+
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
+
+// Where Gpu.Hint.Unroll writes #pragma unroll (TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs): clang accepts
+// the pragma only when the loop keyword follows it directly
+public partial class EmissionShapeTests
+{
+    // After the label, the declarations of the condition and the active mask statements, right before the keyword; a
+    // hint in a switch section included
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu", "LabeledLoopsKernel", 5)]
+    [InlineData("Cuda", "LabeledLoopsKernel", 5)]
+    [InlineData("Cpu", "SwitchSectionKernel", 2)]
+    [InlineData("Cuda", "SwitchSectionKernel", 2)]
+    [InlineData("Cpu", "LocalFunctionAfterLoopKernel", 1)]
+    [InlineData("Cuda", "LocalFunctionAfterLoopKernel", 1)]
+    [InlineData("Cpu", "LocalFunctionInSwitchSectionKernel", 1)]
+    [InlineData("Cuda", "LocalFunctionInSwitchSectionKernel", 1)]
+    public void UnrollPragma_IsFollowedByTheLoopKeyword(string dialect, string kernel, int hints)
+    {
+        var source = KernelSource(Generate("UnrollPragmaKernels", dialect), kernel);
+        var lines = source.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+        var pragmas = 0;
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (!lines[i].StartsWith("#pragma unroll", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            pragmas++;
+            Assert.True(i + 1 < lines.Length, "The pragma ends the kernel.");
+            Assert.Matches(UnrollLoopKeywordRegex(), lines[i + 1]);
+        }
+
+        Assert.Equal(hints, pragmas);
+    }
+
+    // The label and the declaration of the out variable stay before the pragma
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void UnrollPragma_LabelAndConditionDeclarationComeFirst(string dialect)
+    {
+        var source = KernelSource(Generate("UnrollPragmaKernels", dialect), "LabeledLoopsKernel");
+
+        Assert.Matches(@"(?m)^__curius_id_\d+_outerFor:;?\n#pragma unroll\nfor\(", source);
+        Assert.Matches(@"(?m)^__curius_id_\d+_outerWhile:;?\n#pragma unroll 2\nwhile\(", source);
+        Assert.Matches(@"(?m)^__curius_id_\d+_outerDo:;?\n#pragma unroll\ndo\n", source);
+        Assert.Matches(@"(?m)^int __curius_id_\d+_next;\n#pragma unroll\nwhile\(", source);
+    }
+
+    // A hint that no loop follows is reported as CURI0017 as before, and no loop around it gets a pragma
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void UnrollPragma_HintWithoutFollowingLoop_WritesNoPragma(string dialect)
+    {
+        // Not Generate: it requires that no #error is written, and CURI0017 is written as one
+        var generated = string.Join(
+            "\n",
+            GenerateTrees("UnrollPragmaMisplacedKernels", dialect).Select(static t => t.GetText().ToString()));
+        var source = KernelSource(generated.Replace("\r\n", "\n", StringComparison.Ordinal), "HintBeforeIfKernel");
+
+        Assert.Contains("CURI0017", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("#pragma unroll", source, StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex(@"^(for|while|do)\b")]
+    private static partial Regex UnrollLoopKeywordRegex();
+}

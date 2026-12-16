@@ -39,6 +39,14 @@ public struct Emitter(
     public bool IsGpuKernelEntry;
 
     /// <summary>
+    /// The <c>#pragma unroll</c> line of a <c>Gpu.Hint.Unroll</c> call and the loop that writes it right before its
+    /// keyword (<see cref="Helpers.UnrollPragma"/>).
+    /// </summary>
+    public string? PendingUnrollPragma;
+    public StatementSyntax? PendingUnrollLoop;
+    public StatementSyntax? PendingUnrollFollowing;
+
+    /// <summary>
     /// The two-forms plan for kernel emission, tracking whether the kernel emits two forms on CUDA
     /// and which parameters are passed by address.
     /// </summary>

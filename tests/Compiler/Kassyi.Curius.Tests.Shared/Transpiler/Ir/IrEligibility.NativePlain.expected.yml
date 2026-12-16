@@ -12511,6 +12511,15 @@
 - {file: "TestCases/Transpiler/Emission/TwoFormStorageShapeKernels.cu.cs", method: "TwoFormStorageShapeKernels.WriteLane", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Transpiler/Emission/UIntNegationAndConditionalShapeKernels.cu.cs", method: "UIntNegationAndConditionalShapeKernels.ConvertedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UIntNegationAndConditionalShapeKernels.cu.cs", method: "UIntNegationAndConditionalShapeKernels.UnchangedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.LabeledLoopsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.LocalFunctionAfterLoopKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.LocalFunctionInSwitchSectionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.SwitchSectionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.TryNext", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.TryNext", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.TryNext", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.TryNext", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaMisplacedKernels.cu.cs", method: "UnrollPragmaMisplacedKernels.HintBeforeIfKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Apply", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Apply", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Choose", kind: "DeviceFunction", count: 1}

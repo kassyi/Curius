@@ -342,6 +342,8 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
                 Visit(statement);
             }
 
+            UnrollPragma.ClearAfter(statement, ref Context);
+
             Context.Emitter.Writer.AppendLine();
         }
     }

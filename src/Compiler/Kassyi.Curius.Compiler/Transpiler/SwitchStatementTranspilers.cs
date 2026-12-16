@@ -93,6 +93,8 @@ internal static class SwitchStatementTranspilers
                     context.Visitor.Visit(stmt);
                 }
 
+                UnrollPragma.ClearAfter(stmt, ref context);
+
                 context.Emitter.Writer.AppendLine();
             }
         }
