@@ -45,6 +45,7 @@ internal abstract class FloatVectorBinaryVectorExpressionBase(
 
     // The lengths and the target are checked before the inputs are evaluated, so that a rejected request evaluates
     // nothing
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public void Enter(in VectorRequest request)
     {
         VectorShape.ThrowIfLengthsDiffer(Capacity, _rightCapacity, VectorShape.ZipLengthsMessage);
@@ -54,6 +55,7 @@ internal abstract class FloatVectorBinaryVectorExpressionBase(
     // The window of the capacity; the elements are the first Count of them
     public VectorRequest OperandRequest(in VectorRequest request) => request.WindowOf(Capacity);
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public VectorResult Apply(GpuWorkspace workspace, scoped in VectorRequest request, VectorResult first,
         VectorResult second)
     {
