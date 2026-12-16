@@ -8,6 +8,7 @@ using System.Runtime.Loader;
 using System.Threading.Tasks;
 using Kassyi.Curius.Compiler;
 using Kassyi.Curius.Compiler.Diagnostics;
+using Kassyi.Curius.Compiler.Diagnostics.Kernel;
 using Kassyi.Curius.Runtime;
 using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis.CSharp;
@@ -1385,6 +1386,102 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             static line => line.Contains("void Assign", StringComparison.Ordinal));
         Assert.Equal(2, curi0062.Count(d => d.Location.GetLineSpan().StartLinePosition.Line < kernelLine));
     }
+
+    // A kernel that reaches Warp.ActiveMask() runs the structured passes on stacks: the IR keeps a reference that a call
+    // returns, but leaves a ref conditional target to the syntax passes, which would make the shuffle (and Flip, which
+    // changes the flag) run before the conditional selects the array, so only the kernel with the mask is reported
+    // mutant: exempting every stack-only kernel, without asking whether the IR wrote the statement, reports nothing
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FrameUnholdableSplit_RefConditionalTargetInAStackKernelWithTheMask_IsReported(bool readsMask,
+        int expectedCount)
+    {
+        var mask = readsMask ? "if (Warp.ActiveMask() == 0u) { return; }" : "";
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            namespace FrameUnholdableStackMask;
+
+            public static partial class Kernels
+            {
+                [GpuDeviceFunction]
+                private static int Flip(ref bool flag)
+                {
+                    flag = !flag;
+                    return 1;
+                }
+
+                [GpuDeviceFunction]
+                private static ref int Slot(int[] cells, int i) => ref cells[i];
+
+                [GpuKernel]
+                public static void Pick(int[] a, int[] b)
+                {
+                    {{mask}}
+                    int t = ThreadIndex.X;
+                    bool flag = true;
+                    (flag ? ref a[t] : ref b[t]) = Warp.ShuffleSync(0xFFFFFFFFu, Flip(ref flag), 0);
+                    Slot(a, t) = Warp.ShuffleSync(0xFFFFFFFFu, t, 0);
+                }
+            }
+            """;
+
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var options = new Dictionary<string, string>
+        {
+            ["build_property.CuriusNativeBarrierModel"] = "Stack",
+            ["build_property.CuriusManagedBarrierModel"] = "Stack"
+        };
+
+        var diagnostics = await compilation
+            .WithAnalyzers([s_analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider("Cpu", options)))
+            .GetAnalyzerDiagnosticsAsync();
+
+        var curi0062 = diagnostics
+            .Where(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id)
+            .ToArray();
+        Assert.Equal(expectedCount, curi0062.Length);
+        Assert.All(curi0062, static d =>
+            Assert.StartsWith("(flag ?", d.Location.SourceTree!.GetText().ToString(d.Location.SourceSpan),
+                StringComparison.Ordinal));
+    }
+
+    // The both-stacks build compiles the stack differential kernels with this analyzer, the twins that read the mask
+    // included, whose statements the IR writes out
+    // mutant: asking only for the mask, without the statements the IR wrote, reports the twins
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task FrameUnholdableSplit_StackDifferentialKernelsOnBothStacks_HaveNoReport()
+    {
+        var path = StackDifferentialKernelsPath();
+        var compilation = RoslynTestUtility.CreateCompilationAt(path, await File.ReadAllTextAsync(path),
+            ["CURIUS_CPU", "CURIUS_BOTH_STACKS"]);
+        var options = new Dictionary<string, string>
+        {
+            ["build_property.CuriusNativeBarrierModel"] = "Stack",
+            ["build_property.CuriusManagedBarrierModel"] = "Stack"
+        };
+
+        var diagnostics = await compilation
+            .WithAnalyzers([s_analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider("Cpu", options)))
+            .GetAnalyzerDiagnosticsAsync();
+
+        // The by-reference argument of a call that splits (AddAfterBarrier(ref GetHolder(...).X, ...)) is a report of
+        // its own, made for every model, which these kernels have kept since before the assignment and span forms
+        Assert.Contains("RefCallTargetWithMaskKernel", await File.ReadAllTextAsync(path), StringComparison.Ordinal);
+        Assert.DoesNotContain(diagnostics, static d =>
+            d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id &&
+            (d.GetMessage(CultureInfo.InvariantCulture).Contains(FrameUnholdableSplitContexts.RefReturnTargetContext,
+                 StringComparison.Ordinal) ||
+             d.GetMessage(CultureInfo.InvariantCulture).Contains(FrameUnholdableSplitContexts.RefStructValueContext,
+                 StringComparison.Ordinal)));
+    }
+
+    private static string StackDifferentialKernelsPath([System.Runtime.CompilerServices.CallerFilePath] string caller = "") =>
+        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(caller)!, "..", "Differential",
+            "SplitOperandOrderStackDifferentialKernels.cu.cs"));
 
     [Theory]
     [InlineData("Cpu")]

@@ -35,5 +35,7 @@ public sealed class UsingUnwindBarrierTests
 
         Assert.IsType<SwitchExpressionException>(thrown);
         Assert.Equal(1, log[0]);
+        // The wait in Dispose completed: a failure recorded before the cleanup would let the wait leave on the abort
+        Assert.Equal(1, log[1]);
     }
 }

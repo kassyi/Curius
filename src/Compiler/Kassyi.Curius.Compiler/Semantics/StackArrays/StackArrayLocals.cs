@@ -39,11 +39,14 @@ internal static class StackArrayLocals
             return true;
         }
 
+        // [WHY] The size may be a constant of any integer type (new int[4L], new int[4u]); C# converts it to the length
         if (size != null &&
             compilation.GetCachedSemanticModel(declarator.SyntaxTree).GetSafeConstantValue(size) is
-                { HasValue: true, Value: int constant })
+                { HasValue: true, Value: { } value } &&
+            IntegerSemantics.TryGetInteger(value, out var constant) &&
+            constant >= 0 && constant <= int.MaxValue)
         {
-            length = constant;
+            length = (int)constant;
             return true;
         }
 

@@ -31,6 +31,10 @@ public static class ElementBoundsCases
 
     public static void ConstantNegative() { var s = new int[4]; s[-1] = 1; }
 
+    public static void LongSizeOutside() { var s = new int[4L]; s[4] = 1; }
+
+    public static void UIntSizeInside() { var s = new int[4u]; s[3] = 1; }
+
     public static void CountUpBelowLength() { var s = new int[4]; for (int i = 0; i < 4; i++) { s[i] = i; } }
 
     public static void CountUpToLastIndex() { var s = new int[4]; for (int i = 0; i <= 3; i++) { s[i] = i; } }

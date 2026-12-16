@@ -134,7 +134,19 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } declaration &&
         context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is { } method &&
         method.HasAttribute(KnownAttributes.GpuKernel) &&
-        StackOnlyExecution.FindStateMachineReason(method, declaration, context.SemanticModel, models) is null;
+        StackOnlyExecution.FindStateMachineReason(method, declaration, context.SemanticModel, models) is null &&
+        KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel);
+
+    // [WHY] A kernel that reaches Warp.ActiveMask() is not written as it is on stacks: its body runs the structured
+    // passes of the state machine (AstLoweringPipeline.LowerForStack). The split pass of the IR keeps a reference or a
+    // span in a local there, but a statement it leaves to the syntax passes (a ref conditional target, a statement in an
+    // opaque node) gets its split hoisted, and what C# evaluates before the split runs after it, as on the state machine
+    private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol kernel, MethodDeclarationSyntax declaration,
+        SemanticModel model) =>
+        !SuspensionAnalysis.ReachesActiveMaskOnStack(kernel, model.Compilation) ||
+        (node.FirstAncestorOrSelf<StatementSyntax>() is { } statement &&
+         StackBodies.Get(declaration, model, kernel.OriginalDefinition, isDeviceFunction: false).Body is { } body &&
+         body.IrLoweredStatements.Contains(statement.Span));
 
     private static void ReportFrameUnholdable(SyntaxNodeAnalysisContext context,
         FrameUnholdableSplitContexts.Report report) =>

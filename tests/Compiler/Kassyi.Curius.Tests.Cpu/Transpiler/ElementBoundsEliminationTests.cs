@@ -40,6 +40,7 @@ public class ElementBoundsEliminationTests
     [InlineData("MaskedIntoEight")]
     [InlineData("MaskedFromTheLeft")]
     [InlineData("MaskedByTheSmallerOfTwo")]
+    [InlineData("UIntSizeInside")]
     // mutant: MaskLimit returning null keeps every masked index checked
     // mutant: IsLoopVariableInRange returning false keeps every loop access checked
     public void TryGetCheckedLength_IndexProvenInsideTheArray_NeedsNoCheck(string method)
@@ -102,6 +103,8 @@ public class ElementBoundsEliminationTests
     [InlineData("MaskedIntoTooShortArray")]
     [InlineData("MaskedByANegativeConstant")]
     [InlineData("ComposedWithOr")]
+    [InlineData("LongSizeOutside")]
+    // mutant: StackArrayLocals.TryGetLength reading only an int size leaves new int[4L] unchecked
     public void TryGetCheckedLength_IndexNotProvenInsideTheArray_KeepsTheCheck(string method)
     {
         Assert.True(NeedsCheck(method));
