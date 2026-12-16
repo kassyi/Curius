@@ -166,6 +166,17 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1607057764u, "TupleLiteral
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(72563084u, "TupleLiteralDifferentialKernels.cs", 254, 9, "TupleConversionForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(877237988u, "TupleLiteralDifferentialKernels.cs", 255, 9, "TupleConversionForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(178325006u, "TupleLiteralDifferentialKernels.cs", 271, 9, "op_Implicit", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2068352989u, "TupleLiteralDifferentialKernels.cs", 306, 17, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1995749460u, "TupleLiteralDifferentialKernels.cs", 334, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(738560616u, "TupleLiteralDifferentialKernels.cs", 335, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(76888908u, "TupleLiteralDifferentialKernels.cs", 336, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2048019000u, "TupleLiteralDifferentialKernels.cs", 337, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(171689748u, "TupleLiteralDifferentialKernels.cs", 338, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2019714976u, "TupleLiteralDifferentialKernels.cs", 339, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(314379032u, "TupleLiteralDifferentialKernels.cs", 340, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1714004052u, "TupleLiteralDifferentialKernels.cs", 341, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1859045084u, "TupleLiteralDifferentialKernels.cs", 342, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2122867264u, "TupleLiteralDifferentialKernels.cs", 343, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
 };
 }
 }
@@ -379,7 +390,7 @@ long long __curius_seq_11 = (-1LL);
 return ((__curius_seq_8==__curius_seq_10) && (__curius_seq_9==__curius_seq_11));
 }());
 auto __curius_id_10_intPair = System_ValueTuple<int, int>{__curius_id_5_x, 1};
-auto __curius_id_11_uintPair = System_ValueTuple<unsigned int, int>{static_cast<unsigned int>(__curius_id_6_y), 1};
+auto __curius_id_11_uintPair = System_ValueTuple<unsigned int, int>{(unsigned int)__curius_id_6_y, 1};
 bool __curius_id_12_variableMixedSignEqual = ([&]() {
 auto __curius_seq_12 = __curius_id_10_intPair;
 long long __curius_seq_13 = __curius_seq_12.Item1;
@@ -1774,6 +1785,472 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("TupleLiteralDifferentialKernels.TupleConversionForms", "LaunchTupleConversionFormsPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchTupleConversionForms");
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchTupleConversionFormsPtr", "LaunchTupleConversionForms");
 delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__TupleConversionForms", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = a.Data, Length = a.Length }, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = dst.Data, Length = dst.Length }, n);
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+}
+#pragma warning restore CS8500
+public const string NullableTupleConversionForms_Source = @"struct __curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms {
+int __curius_state = 0;
+__curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
+};
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms(CuriusArray<int> __curius_id_0_a, CuriusArray<int> __curius_id_1_dst, int __curius_id_2_n, __curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
+{
+case 0:
+__curius_switch_1_state_0:
+{
+int __curius_id_3_t = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
+if(__curius_id_3_t>=__curius_id_2_n)
+{
+__curius_state = -1;return;
+}
+int __curius_id_4_x = __curius_array_at(__curius_id_0_a, __curius_id_3_t, 2068352989u);
+int __curius_id_5_col = __curius_mul_i32(__curius_id_3_t,10);
+System_Nullable<System_ValueTuple<int, int>> __curius_id_6_present = System_ValueTuple<int, int>{__curius_id_4_x, __curius_id_4_x>>1};
+System_Nullable<System_ValueTuple<int, int>> __curius_id_7_absent = nullptr;
+System_ValueTuple<System_Nullable<System_ValueTuple<long long, long long>>, int> __curius_id_8_converted = System_ValueTuple<System_Nullable<System_ValueTuple<long long, long long>>, int>{([&]() {
+auto __curius_seq_0 = __curius_id_6_present;
+return __curius_seq_0.HasValue ? System_Nullable<System_ValueTuple<long long, long long>>(([&]() {
+auto __curius_seq_1 = __curius_seq_0.Value;
+return System_ValueTuple<long long, long long>{static_cast<long long>(__curius_seq_1.Item1), static_cast<long long>(__curius_seq_1.Item2)};
+}())) : System_Nullable<System_ValueTuple<long long, long long>>();
+}()), 3};
+System_ValueTuple<System_Nullable<System_ValueTuple<long long, long long>>, int> __curius_id_9_convertedAbsent = System_ValueTuple<System_Nullable<System_ValueTuple<long long, long long>>, int>{([&]() {
+auto __curius_seq_2 = __curius_id_7_absent;
+return __curius_seq_2.HasValue ? System_Nullable<System_ValueTuple<long long, long long>>(([&]() {
+auto __curius_seq_3 = __curius_seq_2.Value;
+return System_ValueTuple<long long, long long>{static_cast<long long>(__curius_seq_3.Item1), static_cast<long long>(__curius_seq_3.Item2)};
+}())) : System_Nullable<System_ValueTuple<long long, long long>>();
+}()), 4};
+double __curius_id_10_v = ((__curius_id_4_x&3)==0?__curius_nan_d:__curius_id_4_x*1e7);
+auto __curius_id_11_withCast = System_ValueTuple<int, int>{__curius_to_i32(__curius_id_10_v), 3};
+System_ValueTuple<System_Nullable<System_ValueTuple<int, int>>, int> __curius_id_12_source = System_ValueTuple<System_Nullable<System_ValueTuple<int, int>>, int>{System_Nullable<System_ValueTuple<int, int>>(([&]() {
+auto __curius_seq_4 = System_ValueTuple<int, int>{__curius_id_4_x, 2};
+return System_ValueTuple<int, int>{__curius_seq_4.Item1, __curius_seq_4.Item2};
+}())), 5};
+System_ValueTuple<System_Nullable<System_ValueTuple<int, int>>, int> __curius_id_13_sourceAbsent = System_ValueTuple<System_Nullable<System_ValueTuple<int, int>>, int>{nullptr, 6};
+System_Nullable<System_ValueTuple<long long, long long>> __curius_id_14_stored = {};
+System_Nullable<System_ValueTuple<long long, long long>> __curius_id_15_storedAbsent = System_ValueTuple<long long, long long>{1ll, 1ll};
+int __curius_id_16_count = 0;
+([&]() {
+auto __curius_tuple_src_0 = __curius_id_12_source;
+auto __curius_tuple_0 = ([&]() {
+auto __curius_seq_5 = __curius_tuple_src_0.Item1;
+return __curius_seq_5.HasValue ? System_Nullable<System_ValueTuple<long long, long long>>(([&]() {
+auto __curius_seq_6 = __curius_seq_5.Value;
+return System_ValueTuple<long long, long long>{static_cast<long long>(__curius_seq_6.Item1), static_cast<long long>(__curius_seq_6.Item2)};
+}())) : System_Nullable<System_ValueTuple<long long, long long>>();
+}());
+auto __curius_tuple_1 = __curius_tuple_src_0.Item2;
+__curius_id_14_stored = __curius_tuple_0;
+__curius_id_16_count = __curius_tuple_1;
+}());
+([&]() {
+auto __curius_tuple_src_0 = __curius_id_13_sourceAbsent;
+auto __curius_tuple_0 = ([&]() {
+auto __curius_seq_7 = __curius_tuple_src_0.Item1;
+return __curius_seq_7.HasValue ? System_Nullable<System_ValueTuple<long long, long long>>(([&]() {
+auto __curius_seq_8 = __curius_seq_7.Value;
+return System_ValueTuple<long long, long long>{static_cast<long long>(__curius_seq_8.Item1), static_cast<long long>(__curius_seq_8.Item2)};
+}())) : System_Nullable<System_ValueTuple<long long, long long>>();
+}());
+auto __curius_tuple_1 = __curius_tuple_src_0.Item2;
+__curius_id_15_storedAbsent = __curius_tuple_0;
+__curius_id_16_count = __curius_tuple_1;
+}());
+System_ValueTuple<System_ValueTuple<int, int>, int> __curius_id_17_left = System_ValueTuple<System_ValueTuple<int, int>, int>{System_ValueTuple<int, int>{__curius_id_4_x, 1}, 7};
+System_ValueTuple<System_ValueTuple<int, int>, int> __curius_id_18_right = System_ValueTuple<System_ValueTuple<int, int>, int>{System_ValueTuple<int, int>{__curius_add_i32(__curius_id_4_x,1), 2}, 8};
+System_ValueTuple<long long, long long> __curius_id_19_chosen = {};
+int __curius_id_20_chosenCount = 0;
+([&]() {
+System_ValueTuple<long long, long long> __curius_tuple_0{};
+int __curius_tuple_1{};
+if((__curius_id_4_x&1)==0)
+{
+auto __curius_tuple_src_0 = __curius_id_17_left;
+__curius_tuple_0 = ([&]() {
+auto __curius_seq_9 = __curius_tuple_src_0.Item1;
+return System_ValueTuple<long long, long long>{static_cast<long long>(__curius_seq_9.Item1), static_cast<long long>(__curius_seq_9.Item2)};
+}());
+__curius_tuple_1 = __curius_tuple_src_0.Item2;
+}
+else
+{
+auto __curius_tuple_src_0 = __curius_id_18_right;
+__curius_tuple_0 = ([&]() {
+auto __curius_seq_10 = __curius_tuple_src_0.Item1;
+return System_ValueTuple<long long, long long>{static_cast<long long>(__curius_seq_10.Item1), static_cast<long long>(__curius_seq_10.Item2)};
+}());
+__curius_tuple_1 = __curius_tuple_src_0.Item2;
+}
+__curius_id_19_chosen = __curius_tuple_0;
+__curius_id_20_chosenCount = __curius_tuple_1;
+}());
+System_ValueTuple<System_Nullable<System_ValueTuple<int, int>>, int> __curius_id_21_withPair = System_ValueTuple<System_Nullable<System_ValueTuple<int, int>>, int>{System_Nullable<System_ValueTuple<int, int>>(([&]() {
+auto __curius_seq_11 = System_ValueTuple<int, int>{__curius_id_4_x, 2};
+return System_ValueTuple<int, int>{__curius_seq_11.Item1, __curius_seq_11.Item2};
+}())), 3};
+bool __curius_id_22_castShapeEqual = ([&]() {
+auto __curius_seq_12 = __curius_id_21_withPair;
+auto __curius_seq_13 = (__curius_seq_12.Item1).Value;
+int __curius_seq_14 = __curius_seq_13.Item1;
+int __curius_seq_15 = __curius_seq_13.Item2;
+int __curius_seq_16 = __curius_seq_12.Item2;
+int __curius_seq_17 = __curius_id_4_x;
+int __curius_seq_18 = 2;
+int __curius_seq_19 = 3;
+return ((__curius_seq_14==__curius_seq_17) && (__curius_seq_15==__curius_seq_18) && (__curius_seq_16==__curius_seq_19));
+}());
+__curius_array_at(__curius_id_1_dst, __curius_id_5_col+0, 1995749460u)=(int)(__curius_add_i64(__curius_id_8_converted.Item1.Value.Item1,__curius_id_8_converted.Item2));
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,1), 738560616u)=(int)__curius_id_8_converted.Item1.Value.Item2;
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,2), 76888908u)=(__curius_id_9_convertedAbsent.Item1.HasValue?1:__curius_id_9_convertedAbsent.Item2);
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,3), 2048019000u)=__curius_add_i32(__curius_id_11_withCast.Item1,__curius_id_11_withCast.Item2);
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,4), 171689748u)=__curius_add_i32((int)__curius_id_14_stored.Value.Item1,__curius_id_16_count);
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,5), 2019714976u)=(int)__curius_id_14_stored.Value.Item2;
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,6), 314379032u)=(__curius_id_15_storedAbsent.HasValue?1:0);
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,7), 1714004052u)=__curius_add_i32((int)__curius_id_19_chosen.Item1,__curius_id_20_chosenCount);
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,8), 1859045084u)=(int)__curius_id_19_chosen.Item2;
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,9), 2122867264u)=(__curius_id_22_castShapeEqual?1:0);
+__curius_state=-1;
+return;
+}
+}
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
+}
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_a, CuriusArray<int> __curius_id_1_dst, int __curius_id_2_n)
+{
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
+#pragma omp parallel
+{
+__curius_block_frames<__curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms> __curius_contexts;
+#pragma omp for schedule(dynamic)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+{
+try
+{
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
+}
+bool __curius_any_active = true;
+while (__curius_any_active)
+{
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
+{
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
+{
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
+{
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
+{
+try
+{
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms(__curius_id_0_a, __curius_id_1_dst, __curius_id_2_n, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
+{
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in TupleLiteralDifferentialKernels.NullableTupleConversionForms, which is not [GpuKernel(Cooperative = true)]"");
+}
+}
+catch (const __curius_step_abort&)
+{
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
+}
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
+{
+__curius_any_active = true;
+}
+}
+}
+}
+}
+if (!__curius_any_active)
+{
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+{
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
+{
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
+}
+}
+}
+}
+}
+catch (const __curius_step_abort&) {}
+catch (const std::bad_alloc&)
+{
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
+}
+}
+}
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
+}
+}
+";
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public class __curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms {
+public int __curius_state;
+public uint __curius_warp_path;
+public uint __curius_number_warp_paths(uint next) {
+__curius_warp_path = next++;
+return next;
+}
+}
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms(int[] a, int[] dst, int n, __curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms __curius_ctx) {
+{
+switch (__curius_ctx.__curius_state)
+{
+case 0:
+{
+int t = global::Kassyi.Curius.Core.BlockIndex.X * global::Kassyi.Curius.Core.BlockDimension.X + global::Kassyi.Curius.Core.ThreadIndex.X;
+if (t >= n)
+{
+{
+__curius_ctx.__curius_state = -1;
+return;
+}
+}
+
+int x = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms);
+int col = t * 10;
+(int, int)? present = (x, x >> 1);
+(int, int)? absent = null;
+((long, long)? , int) converted = (present, 3);
+((long, long)? , int) convertedAbsent = (absent, 4);
+double v = (x & 3) == 0 ? double.NaN : x * 1e7;
+var withCast = ((int)v, 3);
+((int, int)? , int) source = ((x, 2), 5);
+((int, int)? , int) sourceAbsent = (null, 6);
+(long, long)? stored = default;
+(long, long)? storedAbsent = (1L, 1L);
+int count = 0;
+(stored, count) = source;
+(storedAbsent, count) = sourceAbsent;
+((int, int), int) left = ((x, 1), 7);
+((int, int), int) right = ((x + 1, 2), 8);
+(long, long) chosen = default;
+int chosenCount = 0;
+(chosen, chosenCount) = (x & 1) == 0 ? left : right;
+((int, int)? Pair, int Tail) withPair = ((x, 2), 3);
+bool castShapeEqual = (((int, int), int))withPair == ((x, 2), 3);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 0, (int)(converted.Item1.Value.Item1 + converted.Item2), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms + 1);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 1, (int)converted.Item1.Value.Item2, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms + 2);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 2, convertedAbsent.Item1.HasValue ? 1 : convertedAbsent.Item2, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms + 3);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 3], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms + 4) = withCast.Item1 + withCast.Item2;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 4, (int)stored.Value.Item1 + count, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms + 5);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 5, (int)stored.Value.Item2, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms + 6);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 6, storedAbsent.HasValue ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms + 7);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 7], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms + 8) = (int)chosen.Item1 + chosenCount;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 8], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms + 9) = (int)chosen.Item2;
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 9], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms + 10) = castShapeEqual ? 1 : 0;
+__curius_ctx.__curius_state = -1;
+return;
+}
+}
+}
+}
+private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms = new global::Kassyi.Curius.Core.ManagedRaceSite[]
+{
+new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 306, 17, "NullableTupleConversionForms", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 334, 9, "NullableTupleConversionForms", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 335, 9, "NullableTupleConversionForms", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 336, 9, "NullableTupleConversionForms", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 337, 9, "NullableTupleConversionForms", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 338, 9, "NullableTupleConversionForms", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 339, 9, "NullableTupleConversionForms", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 340, 9, "NullableTupleConversionForms", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 341, 9, "NullableTupleConversionForms", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 342, 9, "NullableTupleConversionForms", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 343, 9, "NullableTupleConversionForms", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms);
+
+[global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
+private unsafe delegate void __curius_delegate_NullableTupleConversionForms(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy dst, global::System.Int32 n);
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchNullableTupleConversionForms(global::System.Int32[] a, global::System.Int32[] dst, global::System.Int32 n, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "TupleLiteralDifferentialKernels.NullableTupleConversionForms", 101376, "sm_86");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::System.Int32[] __curius_csharp_arg_0 = a;
+global::System.Int32[] __curius_csharp_arg_1 = dst;
+global::System.Int32 __curius_csharp_arg_2 = n;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.NullableTupleConversionForms(__curius_csharp_arg_0, __curius_csharp_arg_1, __curius_csharp_arg_2));
+return;
+}
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
+{
+int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "TupleLiteralDifferentialKernels.NullableTupleConversionForms");
+int __curius_total_blocks = (int)__curius_launch_block_count;
+int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
+__curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms[__curius_context_count];
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
+{
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms();
+}
+bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
+fixed (global::System.Int32* __curius_race_pin_0 = a)
+fixed (global::System.Int32* __curius_race_pin_1 = dst)
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
+[
+new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a"),
+new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(dst?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "dst")
+];
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
+bool __curius_any_grid_active = true;
+try
+{
+while (__curius_any_grid_active)
+{
+__curius_any_grid_active = false;
+for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+{
+int __curius_bx = __curius_block_index % (int)gridDimX;
+int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
+int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
+try
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxX = __curius_bx;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxY = __curius_by;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxZ = __curius_bz;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
+global::Kassyi.Curius.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();
+bool __curius_any_block_active = true;
+while (__curius_any_block_active)
+{
+__curius_any_block_active = false;
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+{
+int __curius_tx = __curius_thread_index % (int)blockDimX;
+int __curius_ty = (__curius_thread_index / (int)blockDimX) % (int)blockDimY;
+int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
+int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
+if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+{
+__curius_any_grid_active = true;
+try
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
+__curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms(a, dst, n, __curius_contexts[__curius_linear_tid]);
+if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
+{
+throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("TupleLiteralDifferentialKernels.NullableTupleConversionForms");
+}
+if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
+{
+__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+}
+}
+catch (global::System.Exception __curius_failure)
+{
+__curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
+global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
+__curius_contexts[__curius_linear_tid].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+}
+if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+{
+__curius_any_block_active = true;
+}
+}
+}
+if (!__curius_any_block_active)
+{
+for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+{
+if (__curius_thread_at_block_barrier[__curius_linear_tid])
+{
+__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_any_block_active = true;
+}
+}
+if (__curius_any_block_active)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
+}
+}
+}
+}
+finally
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
+}
+}
+}
+}
+catch (global::System.Exception) when (__curius_first_failure is not null)
+{
+__curius_first_failure.Throw();
+}
+finally
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.EndGrid();
+}
+__curius_first_failure?.Throw();
+}
+return;
+}
+__curius_delegate_NullableTupleConversionForms __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_NullableTupleConversionForms>("__curius_launch_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.__curius_host.__curius_sites.Table);
+fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(a))
+fixed (global::System.Int32* __curius_p_1 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(dst))
+{
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (a?.Length ?? 0) }, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_1, Length = (dst?.Length ?? 0) }, n);
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchNullableTupleConversionFormsPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy dst, global::System.Int32 n, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(dst, "dst");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "TupleLiteralDifferentialKernels.NullableTupleConversionForms", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("TupleLiteralDifferentialKernels.NullableTupleConversionForms", "LaunchNullableTupleConversionFormsPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchNullableTupleConversionForms");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchNullableTupleConversionFormsPtr", "LaunchNullableTupleConversionForms");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__NullableTupleConversionForms", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Differential.TupleLiteralDifferentialKernels.__curius_host.__curius_sites.Table);
 __curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = a.Data, Length = a.Length }, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = dst.Data, Length = dst.Length }, n);
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
