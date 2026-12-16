@@ -503,7 +503,7 @@ A value that is not in the list (`Gcc`, `v2`) is an error on every operating sys
 
 | Code | Severity | Meaning |
 | :- | :- | :- |
-| `CURI5007` | error | `CuriusNativeCompiler=ClangCl`, but no usable clang-cl was found; the message lists each place probed and why it was rejected |
+| `CURI5007` | error | `CuriusNativeCompiler=ClangCl`, but no usable clang-cl was found; the message lists each place probed and why it was rejected. Also when the installed Visual Studio needs a newer Clang (error `STL1000`): update LLVM |
 | `CURI5008` | warning | clang-cl needs Visual Studio (`vswhere.exe`, `vcvarsall.bat`), which was not found; native kernel compilation is skipped and execution falls back to the managed C# runner |
 | `CURI5009` | warning | `CuriusNativeCompiler=ClangCl` on a non-Windows build; the GCC/Clang toolchain is used |
 

@@ -15,6 +15,9 @@ public sealed class ClangClToolchain : INativeToolchain
 
     private const string X64 = "x64";
 
+    // The static assertion of the MSVC STL (yvals_core.h) on the version of the compiler
+    private const string StlRejectsCompilerCode = "STL1000";
+
     private readonly IProcessRunner _processRunner;
     private readonly MsvcEnvironmentResolver _environment;
     private readonly string? _clangClPathOverride;
@@ -340,6 +343,20 @@ public sealed class ClangClToolchain : INativeToolchain
 
     private static void LogFailure(TaskLoggingHelper log, string step, ProcessResult result)
     {
+        // The MSVC STL rejects a Clang older than the one it was tested with: its own text names the version, but not that
+        // LLVM is what has to be updated
+        if (result.StandardOutput.Contains(StlRejectsCompilerCode) ||
+            result.StandardError.Contains(StlRejectsCompilerCode))
+        {
+            log.LogError(
+                subcategory: null, errorCode: ClangClNotFoundErrorCode, helpKeyword: null, file: null,
+                lineNumber: 0, columnNumber: 0, endLineNumber: 0, endColumnNumber: 0,
+                message: "CuriusNativeCompiler=ClangCl, but this clang-cl is too old for the installed Visual Studio: " +
+                "its STL requires a newer Clang (error STL1000 below names the version). Update LLVM for Windows " +
+                "(https://github.com/llvm/llvm-project/releases, or 'winget upgrade LLVM.LLVM'), or set " +
+                "CuriusClangClPath to a newer clang-cl.exe.");
+        }
+
         log.LogError($"clang-cl {step} failed with exit code {result.ExitCode}.");
         if (!string.IsNullOrWhiteSpace(result.StandardOutput))
         {

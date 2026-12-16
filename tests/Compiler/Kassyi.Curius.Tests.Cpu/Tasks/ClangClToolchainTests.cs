@@ -164,12 +164,30 @@ public class ClangClToolchainTests
         Assert.Equal(ToolchainPreparationResult.Failed, result);
         Assert.Contains("CURI5007", ctx.BuildEngine.LoggedErrorCodes);
         var error = Assert.Single(ctx.BuildEngine.LoggedErrors);
-        Assert.Contains(missing + " (not found)", error, StringComparison.Ordinal);
-        // An override is the only place searched: the default install folder is not probed
-        Assert.DoesNotContain(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "LLVM"),
-            error,
-            StringComparison.OrdinalIgnoreCase);
+        // An override is the only place searched: no other candidate is in the list
+        Assert.Contains($"Probed: {missing} (not found). ", error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("error: static assertion failed: error STL1000: Unexpected compiler version, expected Clang 22 or newer.", true)]
+    [InlineData("error: use of undeclared identifier 'x'", false)]
+    [Scenario(TestScenario.SadPath)]
+    public void ClangClToolchain_CompileFails_LogsCURI5007OnlyWhenTheStlRejectsTheCompiler(string output, bool tooOld)
+    {
+        using var ctx = new CompileTaskTestContext();
+        ctx.Runner.OnRun = (info, _) =>
+        {
+            if (IsClangClCompile(info))
+            {
+                ctx.Runner.NextExitCode = 1;
+                ctx.Runner.NextStandardError = output;
+            }
+        };
+
+        Assert.False(CompileAndLink(ctx, ctx.CreateClangClToolchain(), Path.Combine(ctx.TempDir, "objs")));
+
+        Assert.Equal(tooOld, ctx.BuildEngine.LoggedErrorCodes.Contains("CURI5007"));
+        Assert.Contains(output, ctx.BuildEngine.LoggedErrors);
     }
 
     [Theory]
