@@ -100,6 +100,13 @@ public sealed class GccClangToolchain : INativeToolchain
                 "CPATH", "CPLUS_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS", "GCC_EXEC_PREFIX", "COMPILER_PATH"));
     }
 
+    // [WHY] GCC at -O2 inlines a recursive function into itself, three levels of a 60 KiB frame into one of 176 KiB: one
+    // step of the recursion is then larger than the margin of __curius_ensure_stack (ErrorChannel.hpp), and the next call
+    // runs past the end of the stack before its check. 50 bounds the frame that inlining makes to one and a half times
+    // the frame of the function itself, within the margin for the documented 64 KiB. Frames under 256 bytes
+    // (large-stack-frame) are still inlined, so a small recursion keeps its speed, which noinline would take
+    private const string GccFrameGrowthFlag = " --param=large-stack-frame-growth=50";
+
     // [WHY] -fno-strict-aliasing: C# reads one memory through views of different element types (MemoryMarshal.Cast,
     // an [In] Memory<short> and ArraySegment<int> of one array), and the generated code reaches it through pointers of
     // those types; -O2 would let gcc and clang assume they never overlap and read a value from before a write. MSVC
@@ -114,8 +121,13 @@ public sealed class GccClangToolchain : INativeToolchain
         bool runsOnNativeStacks = false)
     {
         var stackClashFlag = runsOnNativeStacks ? " -fstack-clash-protection" : "";
+        // Clang has no such parameter (it warns about it) and does not inline a function into itself
+        var frameGrowthFlag = ResolveCompilerAndVersion(CancellationToken.None).Version
+            .IndexOf("clang", StringComparison.OrdinalIgnoreCase) >= 0
+            ? ""
+            : GccFrameGrowthFlag;
         return "-c -O2 -fno-strict-aliasing -fPIC -std=c++17 -fopenmp -Wno-unused-label" +
-               $"{stackClashFlag}{BuildSanitizerFlags(sanitizers)} " +
+               $"{frameGrowthFlag}{stackClashFlag}{BuildSanitizerFlags(sanitizers)} " +
                $"\"{sourcePath}\" -o \"{objPath}\"";
     }
 
