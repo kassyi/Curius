@@ -15541,6 +15541,11 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
+  "UnalignedReceiverKernels.RefConditionalReceiverKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 7}
   "UnalignedReceiverKernels.ReferenceReceiverKernel":
     "IrConstant/Literal": {matched: 6}
     "IrVariableReference/Parameter": {matched: 6}
@@ -20543,6 +20548,11 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
+  "StructIndexerKernels.IndexInReceiverArgumentWritesKernel":
+    "IrBinary/Helper": {matched: 7}
+    "IrConstant/Literal": {matched: 7}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 3}
   "StructIndexerKernels.IndexInlineArrayReceiverKernel":
     "IrBinary/Helper": {matched: 8, unobservable: 2}
     "IrBinary/Plain": {matched: 2}
@@ -20632,10 +20642,17 @@
   "StructIndexerKernels.ReadFirst":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "StructIndexerKernels.ReadPlainWhileAliasResets":
+    "IrVariableReference/RefParameter": {matched: 2}
+  "StructIndexerKernels.ReadReadonlyWhileAliasResets":
+    "IrVariableReference/RefParameter": {matched: 2}
   "StructIndexerKernels.ReadThroughIn":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
   "StructIndexerKernels.ResetCell":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "StructIndexerKernels.ResetPlainCell":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
   "StructIndexerKernels.WriteThroughIn":
@@ -27820,6 +27837,12 @@
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
+  "GenericTruthExpansionKernels.UntestedFalseKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 7}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
 "TestCases/Diagnostics/GpuConstantArguments.cu.cs":
   "GpuConstantArgumentKernels.ConstantArgumentsKernel":
     "IrBinary/Plain": {unobservable: 1}

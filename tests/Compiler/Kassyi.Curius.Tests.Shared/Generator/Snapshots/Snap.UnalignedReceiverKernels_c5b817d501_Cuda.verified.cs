@@ -75,6 +75,7 @@ global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctio
 global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerMayAliasArgumentKernel();
 global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerDiscardOutKernel();
 global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerReturnedBufferGetterKernel();
+global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.WarmupFunctionPointerRefConditionalReceiverKernel();
 }}}
 
 
@@ -1869,6 +1870,13 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(426933716u, "UnalignedRece
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1234583860u, "UnalignedReceiverKernels.cs", 559, 9, "DiscardOutKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(726819284u, "UnalignedReceiverKernels.cs", 560, 9, "DiscardOutKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1532234660u, "UnalignedReceiverKernels.cs", 576, 9, "ReturnedBufferGetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(213063029u, "UnalignedReceiverKernels.cs", 584, 23, "RefConditionalReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1938272711u, "UnalignedReceiverKernels.cs", 585, 23, "RefConditionalReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(962270181u, "UnalignedReceiverKernels.cs", 585, 34, "RefConditionalReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(987290232u, "UnalignedReceiverKernels.cs", 586, 9, "RefConditionalReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(301973135u, "UnalignedReceiverKernels.cs", 586, 16, "RefConditionalReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1067493335u, "UnalignedReceiverKernels.cs", 587, 23, "RefConditionalReceiverKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(258398089u, "UnalignedReceiverKernels.cs", 587, 34, "RefConditionalReceiverKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
@@ -1905,6 +1913,7 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_MayAliasArgumentKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__MayAliasArgumentKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_DiscardOutKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__DiscardOutKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ReturnedBufferGetterKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__ReturnedBufferGetterKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_RefConditionalReceiverKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__RefConditionalReceiverKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
@@ -10403,6 +10412,280 @@ __curius_proxy_0[0] = r.Data;
 ((int*)(__curius_proxy_0 + 1))[1] = 0;
 __curius_kernel_params[0] = __curius_proxy_0;
 __curius_kernel_params[1] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string RefConditionalReceiverKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair
+{
+int __curius_mb_A;
+int __curius_mb_B;
+__device__ inline int __curius_mb_Sum() const {
+return __curius_add_i32(__curius_mb_A,__curius_mb_B);
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair)==8,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair,__curius_mb_A)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair.A: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair,__curius_mb_B)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPair.B: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner
+{
+int __curius_mb_X;
+int __curius_mb_Y;
+__device__ inline int __curius_mb_Twice() const {
+return __curius_mul_i32(__curius_mb_X,2);
+}
+__device__ inline int __curius_mb_Scaled() const {
+return __curius_mul_i32(__curius_mb_X,3);
+}
+__device__ inline void __curius_mb_Scaled(int __curius_id_value) {
+__curius_mb_X=__curius_id_value/3;
+}
+__device__ inline int __curius_mb_Tripled() const {
+return __curius_mul_i32(__curius_mb_X,3);
+}
+__device__ inline void __curius_mb_Tripled(int __curius_id_value) {
+__curius_mb_X=__curius_id_value/3;
+}
+__device__ inline int __curius_mb_Counted() {
+__curius_mb_Y=__curius_add_i32(__curius_mb_Y,1);
+return __curius_mb_X;
+}
+__device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair __curius_mb_Pair() const {
+return ([&]() {
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPair __curius_tmp{}; __curius_tmp.__curius_mb_A = __curius_mb_X; __curius_tmp.__curius_mb_B = __curius_mb_Y; return __curius_tmp; }
+());
+}
+__device__ inline int __curius_mb_Mirrored() {
+__curius_mb_Y=__curius_add_i32(__curius_mb_Y,1);
+return __curius_mb_X;
+}
+__device__ inline void __curius_mb_Mirrored(int __curius_id_value) {
+__curius_mb_Y=__curius_id_value;
+__curius_mb_X=__curius_id_value;
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner)==8,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_X)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.X: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner,__curius_mb_Y)==4,""Kassyi.Curius.Tests.Shared.Layout.UnalignedInner.Y: offset"");
+#endif
+#pragma pack(push, 1)
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter
+{
+unsigned char __curius_mb_A;
+__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_Inner;
+__device__ inline int __curius_mb_OwnTwice() const {
+return ([&]() {
+auto&& __curius_seq_7 = (*this);
+auto __curius_seq_8 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_7.__curius_mb_Inner));
+return __curius_seq_8.__curius_mb_Twice();
+}());
+}
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter)==9,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter)==1,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter,__curius_mb_A)==0,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter.A: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter,__curius_mb_Inner)==1,""Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter.Inner: offset"");
+#endif
+#pragma pack(pop)
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__UnalignedReceiverKernels__RefConditionalReceiverKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedOuter> __curius_id_0_d, CuriusArray<int> __curius_id_1_r, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+bool __curius_id_2_second = __curius_array_at(__curius_id_1_r, 0, 213063029u)==1;
+([&]() {
+auto&& __curius_seq_0 = (*(__curius_id_2_second?&__curius_array_at(__curius_id_0_d, 1, 1938272711u):&__curius_array_at(__curius_id_0_d, 0, 962270181u)));
+auto __curius_seq_1 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_0.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_0.__curius_mb_Inner));
+auto&& __curius_seq_2 = __curius_seq_1.__curius_value();
+__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Bump(&__curius_seq_2);
+__curius_seq_1.__curius_store();
+}());
+__curius_array_at(__curius_id_1_r, 1, 987290232u)=__curius_array_at(__curius_id_0_d, 1, 301973135u).__curius_mb_Inner.__curius_mb_X;
+([&]() {
+auto&& __curius_seq_3 = (*(__curius_id_2_second?&__curius_array_at(__curius_id_0_d, 1, 1067493335u):&__curius_array_at(__curius_id_0_d, 0, 258398089u)));
+int __curius_seq_4 = 30;
+auto __curius_seq_5 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_3.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_3.__curius_mb_Inner));
+auto&& __curius_seq_6 = __curius_seq_5.__curius_value();
+__curius_seq_6.__curius_mb_Scaled(__curius_seq_4);
+__curius_seq_5.__curius_store();
+}());
+}
+";
+private static bool __curius_layout_checked_RefConditionalReceiverKernel;
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerRefConditionalReceiverKernel() => global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_functions.__curius_hfunc_RefConditionalReceiverKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchRefConditionalReceiverKernel(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter[] d, global::System.Int32[] r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+if (!__curius_layout_checked_RefConditionalReceiverKernel)
+{
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter>() != 9) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter", 9, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter>());
+{
+global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter __curius_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Byte, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.A))) != 0) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter", "A", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Byte, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.A))));
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Inner))) != 1) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter", "Inner", 1, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Inner))));
+}
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner>() != 8) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedInner", 8, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner>());
+{
+global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner __curius_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.X))) != 0) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedInner", "X", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.X))));
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Y))) != 4) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Layout.UnalignedInner", "Y", 4, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Layout.UnalignedInner, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.Y))));
+}
+__curius_layout_checked_RefConditionalReceiverKernel = true;
+}
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UnalignedReceiverKernels.RefConditionalReceiverKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "UnalignedReceiverKernels.RefConditionalReceiverKernel");
+global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter[] __curius_csharp_arg_0 = d;
+global::System.Int32[] __curius_csharp_arg_1 = r;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.RefConditionalReceiverKernel(__curius_csharp_arg_0, __curius_csharp_arg_1));
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_functions.__curius_hfunc_RefConditionalReceiverKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "UnalignedReceiverKernels.RefConditionalReceiverKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Marshal array: d
+int __curius_size_0 = checked((d?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(d) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_0 + 1))[0] = (d?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter* __curius_p_0 = d)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: r
+int __curius_size_1 = checked((r?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(r) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_1 + 1))[0] = (r?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (global::System.Object.ReferenceEquals(r, d))
+{
+__curius_d_1 = __curius_d_0;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = r)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+__curius_kernel_params[1] = __curius_proxy_1;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: d
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::Kassyi.Curius.Tests.Shared.Layout.UnalignedOuter* __curius_p_0 = d)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+// Copy back array: r
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !global::System.Object.ReferenceEquals(r, d))
+{
+fixed (global::System.Int32* __curius_p_1 = r)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && __curius_d_1 != __curius_d_0) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchRefConditionalReceiverKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy d, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(d, "d");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(r, "r");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UnalignedReceiverKernels.RefConditionalReceiverKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnalignedReceiverKernels.RefConditionalReceiverKernel", "LaunchRefConditionalReceiverKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRefConditionalReceiverKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_functions.__curius_hfunc_RefConditionalReceiverKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Layout.UnalignedReceiverKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "UnalignedReceiverKernels.RefConditionalReceiverKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Marshal device array: d
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = d.Data;
+((int*)(__curius_proxy_0 + 1))[0] = d.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: r
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = r.Data;
+((int*)(__curius_proxy_1 + 1))[0] = r.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+__curius_kernel_params[2] = &__curius_epoch;
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim

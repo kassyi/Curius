@@ -4807,6 +4807,7 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ReadThroughIn", unsupported: "NativePlain:IrFieldReference/-", count: 2}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ReadThroughIn", unsupported: "NativePlain:IrPropertyReference/Getter", count: 2}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ReceiverFoundOnceKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.RefConditionalReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ReferenceReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ReturnedBufferGetterKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.SeparateMemoryArgumentKernel", kind: "Kernel", count: 1}
@@ -6478,6 +6479,7 @@
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.IndexFieldOfValueReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.IndexGetterWritesKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.IndexGridKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.IndexInReceiverArgumentWritesKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.IndexInlineArrayReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.IndexOptionalAndNameKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.IndexOverloadsBesideFieldKernel", kind: "Kernel", count: 1}
@@ -6496,6 +6498,14 @@
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadFirst", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadFirst", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadFirst", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadPlainWhileAliasResets", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadPlainWhileAliasResets", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadPlainWhileAliasResets", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadPlainWhileAliasResets", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadReadonlyWhileAliasResets", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadReadonlyWhileAliasResets", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadReadonlyWhileAliasResets", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadReadonlyWhileAliasResets", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadThroughIn", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadThroughIn", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadThroughIn", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
@@ -6503,6 +6513,10 @@
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetCell", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetCell", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetCell", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetPlainCell", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetPlainCell", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetPlainCell", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetPlainCell", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.WriteThroughIn", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.WriteThroughIn", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.WriteThroughIn", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -9837,6 +9851,7 @@
 - {file: "TestCases/Diagnostics/GenericTruthOperatorExpansion.cu.cs", method: "GenericTruthExpansionKernels.FlatKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericTruthOperatorExpansion.cu.cs", method: "GenericTruthExpansionKernels.GrowKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericTruthOperatorExpansion.cu.cs", method: "GenericTruthExpansionKernels.MutualKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/GenericTruthOperatorExpansion.cu.cs", method: "GenericTruthExpansionKernels.UntestedFalseKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GpuConstantArguments.cu.cs", method: "GpuConstantArgumentKernels.ConstantArgumentsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GpuConstantArguments.cu.cs", method: "GpuConstantArgumentKernels.NonConstantArgumentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GpuFinalizer.cu.cs", method: "HostFinalizerKernels.Run", kind: "Kernel", count: 1}
