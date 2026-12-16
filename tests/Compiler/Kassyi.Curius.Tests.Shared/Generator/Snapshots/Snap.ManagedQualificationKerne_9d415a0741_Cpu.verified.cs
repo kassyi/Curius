@@ -1435,7 +1435,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_shared={ (int*)__curius_allocate_smem_static(0x58bc117134a7632dull, (9) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_shared={ (int*)__curius_allocate_smem_static(0xc6f59220755d0143ull, (9) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_3_shared[__curius_ctx->__curius_id_2_tid]=__curius_array_at(__curius_ctx->__curius_id_0_values, __curius_ctx->__curius_id_2_tid, 2045498307u);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -1553,7 +1553,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__ManagedQualificationKernels__RefStructInitializerKernel(int[] __curius_in_values, int[] __curius_in_result, __curius_context_Kassyi__Curius__Tests__Shared__Core__ManagedQualificationKernels__RefStructInitializerKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new global::Kassyi.Curius.Core.SharedMemory<int>(global::Kassyi.Curius.Tests.Shared.Core.Qualification.QualifyConstants.Count + global::Kassyi.Curius.Tests.Shared.Core.Qualification.QualifyConstants.Offset, 0x58bc117134a7632dUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new global::Kassyi.Curius.Core.SharedMemory<int>(global::Kassyi.Curius.Tests.Shared.Core.Qualification.QualifyConstants.Count + global::Kassyi.Curius.Tests.Shared.Core.Qualification.QualifyConstants.Offset, 0xc6f59220755d0143UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.values = __curius_in_values;
 __curius_ctx.result = __curius_in_result;

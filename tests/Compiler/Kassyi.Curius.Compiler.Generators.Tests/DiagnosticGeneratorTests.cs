@@ -126,6 +126,41 @@ public class DiagnosticGeneratorTests
         Assert.DoesNotContain("Retired", listed);
     }
 
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("SLQ0001")]
+    [InlineData("CURI0001")]
+    [InlineData("CDEV0012")]
+    [InlineData("CURI5006")]
+    public void ThreeOrFourCharacterPrefix_IsAValidId(string id)
+    {
+        var source = DiagnosticGenerator.GenerateSource([Definition("Probe", id, "Error")]);
+
+        Assert.DoesNotContain("#error", source, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("CU0001")]
+    [InlineData("CURIO0001")]
+    [InlineData("CURI001")]
+    [InlineData("CURI00012")]
+    [InlineData("CUR-0001")]
+    [InlineData("CURIA001")]
+    [InlineData("curi0001")]
+    [InlineData("slq0001")]
+    [InlineData("A1BC0001")]
+    [InlineData("C1R0001")]
+    public void IdOfAnotherShape_IsAnErrorDirective(string id)
+    {
+        var source = DiagnosticGenerator.GenerateSource([Definition("Probe", id, "Error")]);
+
+        Assert.Contains(
+            $"#error Invalid diagnostic ID format '{id}' in diagnostics.yml.",
+            source,
+            StringComparison.Ordinal);
+    }
+
     // A YAML double-quoted scalar with the escapes the compiler's YAML parser reads
     private static string Quote(string text)
     {

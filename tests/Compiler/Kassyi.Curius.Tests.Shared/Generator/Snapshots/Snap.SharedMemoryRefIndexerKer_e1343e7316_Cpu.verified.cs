@@ -83,7 +83,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_counter={ (int*)__curius_allocate_smem_static(0x62918454b9598ef2ull, (1) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_counter={ (int*)__curius_allocate_smem_static(0x1bd02f9116528034ull, (1) * sizeof(int), alignof(int)) };
 if(__curius_ctx->__curius_id_1_tid==0)
 {
 __curius_ctx->__curius_id_2_counter[0]=0;
@@ -214,7 +214,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__AtomicAddSharedMemoryKernel(int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__AtomicAddSharedMemoryKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> counter = new global::Kassyi.Curius.Core.SharedMemory<int>(1, 0x62918454b9598ef2UL);
+global::Kassyi.Curius.Core.SharedMemory<int> counter = new global::Kassyi.Curius.Core.SharedMemory<int>(1, 0x1bd02f9116528034UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.output = __curius_in_output;
 }
@@ -442,8 +442,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_bar={ (unsigned long long*)__curius_allocate_smem_static(0xdd78a4a1ffca49ecull, (1) * sizeof(unsigned long long), alignof(unsigned long long)) };
-__curius_ctx->__curius_id_3_data={ (int*)__curius_allocate_smem_static(0xdd78a5a1ffca4b9full, (32) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_bar={ (unsigned long long*)__curius_allocate_smem_static(0xce87adafb88aab82ull, (1) * sizeof(unsigned long long), alignof(unsigned long long)) };
+__curius_ctx->__curius_id_3_data={ (int*)__curius_allocate_smem_static(0xce87aeafb88aad35ull, (32) * sizeof(int), alignof(int)) };
 if(__curius_ctx->__curius_id_1_tid==0)
 {
 (static_cast<void>(&__curius_ctx->__curius_id_2_bar[0]),static_cast<void>(32),__curius_unsupported(""Gpu.MBarrierInit is not implemented by the StandardCppDialect dialect""));
@@ -566,8 +566,8 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__MBarrierSharedMemoryKernel(int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__MBarrierSharedMemoryKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<ulong> bar = new global::Kassyi.Curius.Core.SharedMemory<ulong>(1, 0xdd78a4a1ffca49ecUL);
-global::Kassyi.Curius.Core.SharedMemory<int> data = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0xdd78a5a1ffca4b9fUL);
+global::Kassyi.Curius.Core.SharedMemory<ulong> bar = new global::Kassyi.Curius.Core.SharedMemory<ulong>(1, 0xce87adafb88aab82UL);
+global::Kassyi.Curius.Core.SharedMemory<int> data = new global::Kassyi.Curius.Core.SharedMemory<int>(32, 0xce87aeafb88aad35UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.output = __curius_in_output;
 }

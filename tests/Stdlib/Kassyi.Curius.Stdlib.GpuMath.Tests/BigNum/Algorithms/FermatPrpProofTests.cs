@@ -553,19 +553,24 @@ public class FermatPrpProofTests
             File.WriteAllBytes(tempProofPath, badMagic);
             Assert.Throws<InvalidDataException>(() => FermatPrpProof.Load(tempProofPath));
 
+            // The version is checked before the digest is read, so the message names the version, not a bad digest.
             var badVersion = (byte[])rawBytes.Clone();
             badVersion[4] = 99;
             File.WriteAllBytes(tempProofPath, badVersion);
-            Assert.Throws<InvalidDataException>(() => FermatPrpProof.Load(tempProofPath));
+            var unsupported = Assert.Throws<InvalidDataException>(() => FermatPrpProof.Load(tempProofPath));
+            Assert.Equal("Unsupported Pietrzak proof format version 99.", unsupported.Message);
 
-            // A file of format version 2 (one witness per round, no mixed copies) is refused even with a valid digest.
-            // mutant: FermatPrpProof.cs `FormatVersion = 3` -> `FormatVersion = 2`
-            Assert.Equal((byte)3, rawBytes[4]);
-            var versionTwo = (byte[])rawBytes.Clone();
-            versionTwo[4] = 2;
-            File.WriteAllBytes(tempProofPath, versionTwo);
+            // A file written before the project was renamed (magic GPRP, format version 3) is refused by its magic,
+            // before the version and the digest are read.
+            // mutant: FermatPrpProof.cs `Magic => "CPRP"u8` -> `Magic => "GPRP"u8`
+            Assert.Equal("CPRP"u8.ToArray(), rawBytes[..4]);
+            Assert.Equal((byte)1, rawBytes[4]);
+            var formerFormat = (byte[])rawBytes.Clone();
+            "GPRP"u8.CopyTo(formerFormat);
+            formerFormat[4] = 3;
+            File.WriteAllBytes(tempProofPath, formerFormat);
             var refused = Assert.Throws<InvalidDataException>(() => FermatPrpProof.Load(tempProofPath));
-            Assert.Contains("version 2", refused.Message);
+            Assert.Contains("CPRP", refused.Message);
         }
         finally
         {

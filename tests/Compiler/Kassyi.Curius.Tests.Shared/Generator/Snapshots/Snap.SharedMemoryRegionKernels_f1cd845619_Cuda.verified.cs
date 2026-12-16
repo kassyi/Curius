@@ -61,7 +61,7 @@ public const string Source = @"template <typename TDsmem> inline __device__ int 
 
 template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory(int __curius_id_0_value, int __curius_id_1_count, TDsmem* __curius_dsmem){
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_id_3_shared = (int*)__curius_dsmem_place<TDsmem::template Slot<0xa8ee59f66f63ce77ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_3_shared = (int*)__curius_dsmem_place<TDsmem::template Slot<0x60ec0aff8a5fc525ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_count) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 if(__curius_id_2_tid<__curius_id_1_count)
 {
 __curius_id_3_shared[__curius_id_2_tid]=__curius_id_0_value;
@@ -104,7 +104,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory(int __curius_in_value, int __curius_in_count, __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory __curius_ctx, ref int __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0xa8ee59f66f63ce77UL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0x60ec0aff8a5fc525UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.value = __curius_in_value;
 __curius_ctx.count = __curius_in_count;
@@ -115,7 +115,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 __curius_ctx.tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-shared = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.count, 0xa8ee59f66f63ce77UL, "SharedMemoryRegionKernels.cs(46,22)");
+shared = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.count, 0x60ec0aff8a5fc525UL, "SharedMemoryRegionKernels.cs(46,22)");
 if (__curius_ctx.tid < __curius_ctx.count)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[__curius_ctx.tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory) = __curius_ctx.value;
@@ -157,7 +157,7 @@ private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__S
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory(int value, int count)
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-var shared = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0xa8ee59f66f63ce77UL, "SharedMemoryRegionKernels.cs(46,22)");
+var shared = new global::Kassyi.Curius.Core.SharedMemory<int>(count, 0x60ec0aff8a5fc525UL, "SharedMemoryRegionKernels.cs(46,22)");
 if (tid < count)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[tid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory) = value;
@@ -456,7 +456,7 @@ finally
 public const string GrowingDeclarationKernel_Source = @"// GrowingDeclarationKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__GrowingDeclarationKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0xa8ee59f66f63ce77ull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x60ec0aff8a5fc525ull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];

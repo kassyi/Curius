@@ -582,7 +582,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Tier1I
 // AllInOneKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationKernels__AllInOneKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x132f3873a3a7dea1ull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x4e638e5c4e4994efull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -708,7 +708,7 @@ __curius_array_at(__curius_id_7_results, __curius_id_9_tid, 1142406648u)=__curiu
 }
 }
 int __curius_id_32_t = (int)threadIdx.x;
-float* __curius_id_33_dynamicSharedMem = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationKernels__AllInOneKernel::Slot<0x132f3873a3a7dea1ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_3_dynamicSharedSize) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
+float* __curius_id_33_dynamicSharedMem = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationKernels__AllInOneKernel::Slot<0x4e638e5c4e4994efull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_3_dynamicSharedSize) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
 if(__curius_id_32_t<__curius_id_2_count)
 {
 __curius_id_33_dynamicSharedMem[__curius_id_32_t]=__curius_array_at(__curius_id_7_results, __curius_id_32_t, 256409802u);

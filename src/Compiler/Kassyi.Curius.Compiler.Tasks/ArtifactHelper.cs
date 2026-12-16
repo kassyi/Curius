@@ -15,12 +15,20 @@ public static class ArtifactHelper
     public const string InvalidSigningKeyErrorCode = "CURI5003";
 
     /// <summary>
+    /// The variable that held the signing key under the project's former name. A build that still sets
+    /// only this one stops with error CURI5003 instead of signing with the development key without notice.
+    /// </summary>
+    private const string FormerSigningKeyVariable = "GSHARP_SIGNING_KEY"; // curius-rename: keep
+
+    /// <summary>
     /// Signs the file at <paramref name="outputFilePath"/> in place: appends the Ed25519 signature made with the key in
-    /// <c>CURIUS_SIGNING_KEY</c>, or with the development key (after warning CURI5002) when the variable is not set.
+    /// <c>CURIUS_SIGNING_KEY</c>, or with the development key (after warning CURI5002) when neither that variable nor
+    /// the former one is set.
     /// </summary>
     /// <returns>
     /// <see langword="true"/> when the file was signed; <see langword="false"/> after error CURI5003 when
-    /// <c>CURIUS_SIGNING_KEY</c> holds no valid key, with the file left unchanged.
+    /// <c>CURIUS_SIGNING_KEY</c> holds no valid key, or when only the former variable is set, with the file left
+    /// unchanged.
     /// </returns>
     /// <exception cref="IOException">The file cannot be read or written.</exception>
     public static bool TrySignArtifact(string outputFilePath, TaskLoggingHelper log)
@@ -43,12 +51,18 @@ public static class ArtifactHelper
     /// <summary>
     /// Returns the public key that <see cref="TrySignArtifact"/> signs with (the key in
     /// <c>CURIUS_SIGNING_KEY</c>, or the development key) as lowercase hex, or <c>invalid</c> when the variable
-    /// holds no valid key. A build records it, so that changing the key signs the artifacts again.
+    /// holds no valid key or only the former variable is set. A build records it, so that changing the key signs the
+    /// artifacts again.
     /// </summary>
     public static string GetSigningKeyFingerprint()
     {
         var envKey = Environment.GetEnvironmentVariable("CURIUS_SIGNING_KEY");
         byte[] publicKey;
+        if (string.IsNullOrWhiteSpace(envKey) && IsFormerSigningKeySet())
+        {
+            return "invalid";
+        }
+
         if (string.IsNullOrWhiteSpace(envKey))
         {
             publicKey = Ed25519.DefaultDevPublicKey.ToArray();
@@ -76,6 +90,23 @@ public static class ArtifactHelper
     private static bool TryResolveSigningKey(TaskLoggingHelper log, out byte[] keySeed)
     {
         var envKey = Environment.GetEnvironmentVariable("CURIUS_SIGNING_KEY");
+        if (string.IsNullOrWhiteSpace(envKey) && IsFormerSigningKeySet())
+        {
+            log.LogError(
+                subcategory: null,
+                errorCode: InvalidSigningKeyErrorCode,
+                helpKeyword: null,
+                file: null,
+                lineNumber: 0,
+                columnNumber: 0,
+                endLineNumber: 0,
+                endColumnNumber: 0,
+                message: $"{FormerSigningKeyVariable} is set, but Curius reads the signing key from " +
+                    "CURIUS_SIGNING_KEY. Rename the variable to CURIUS_SIGNING_KEY; the artifact was not signed.");
+            keySeed = [];
+            return false;
+        }
+
         if (string.IsNullOrWhiteSpace(envKey))
         {
             log.LogWarning(
@@ -111,6 +142,9 @@ public static class ArtifactHelper
         keySeed = [];
         return false;
     }
+
+    private static bool IsFormerSigningKeySet() =>
+        !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(FormerSigningKeyVariable));
 
     private static bool TryParseSigningKey(ReadOnlySpan<char> trimmed, out byte[] bytes, out string reason)
     {

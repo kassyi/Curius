@@ -2107,7 +2107,7 @@ finally
 public const string IntegerSharedMemoryTwoStageAtomicsInt32Kernel_Source = @"// IntegerSharedMemoryTwoStageAtomicsInt32Kernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__IntegerSharedMemoryTwoStageAtomicsInt32Kernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x83e0d938fe1f1198ull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x9f534599940ef3d2ull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -2126,7 +2126,7 @@ __shared__ int __curius_id_9_sMin[8];
 __shared__ int __curius_id_10_sAnd[8];
 __shared__ int __curius_id_11_sXor[8];
 __shared__ int __curius_id_12_sCas[4];
-int* __curius_id_13_sDyn = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__IntegerSharedMemoryTwoStageAtomicsInt32Kernel::Slot<0x83e0d938fe1f1198ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_3_dynSize) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
+int* __curius_id_13_sDyn = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__IntegerSharedMemoryTwoStageAtomicsInt32Kernel::Slot<0x9f534599940ef3d2ull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_3_dynSize) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 if(__curius_id_4_localTid<8)
 {
 __curius_id_7_sAdd[__curius_id_4_localTid]=100;
@@ -4165,7 +4165,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 // FloatExactPowersOfTwoAtomicKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__FloatExactPowersOfTwoAtomicKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0x4b72dbafb0fbfeacull ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0x7f254c14e53ea06eull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -4184,7 +4184,7 @@ int __curius_id_8_dynLen = __curius_id_2_sharedBufferLength;
 int __curius_id_9_localTid = (int)threadIdx.x;
 int __curius_id_10_gid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_id_9_localTid);
 __shared__ float __curius_id_11_sStatic[4];
-float* __curius_id_12_sDyn = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__FloatExactPowersOfTwoAtomicKernel::Slot<0x4b72dbafb0fbfeacull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_8_dynLen) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
+float* __curius_id_12_sDyn = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__FloatExactPowersOfTwoAtomicKernel::Slot<0x7f254c14e53ea06eull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_8_dynLen) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
 if(__curius_id_9_localTid<4)
 {
 __curius_id_11_sStatic[__curius_id_9_localTid]=1.0f;

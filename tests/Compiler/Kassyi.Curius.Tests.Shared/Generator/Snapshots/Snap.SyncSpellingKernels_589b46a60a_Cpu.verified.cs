@@ -100,7 +100,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_buffer={ (int*)__curius_allocate_smem_static(0x9e3a086a7a2b01bbull, (4) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_buffer={ (int*)__curius_allocate_smem_static(0xbc24f41c5eb5c7d9ull, (4) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_2_buffer[__curius_ctx->__curius_id_1_tid]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -217,7 +217,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__AliasBarrierRotateKernel(int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__AliasBarrierRotateKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> buffer = new(global::Kassyi.Curius.Tests.Shared.Syntax.SyncSpellingKernels.BlockSize, 0x9e3a086a7a2b01bbUL);
+global::Kassyi.Curius.Core.SharedMemory<int> buffer = new(global::Kassyi.Curius.Tests.Shared.Syntax.SyncSpellingKernels.BlockSize, 0xbc24f41c5eb5c7d9UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.output = __curius_in_output;
 }
@@ -427,7 +427,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_buffer={ (int*)__curius_allocate_smem_static(0x114731488599b6e9ull, (4) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_buffer={ (int*)__curius_allocate_smem_static(0x5e63f39159895487ull, (4) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_2_buffer[__curius_ctx->__curius_id_1_tid]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -544,7 +544,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__UsingStaticBarrierRotateKernel(int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__UsingStaticBarrierRotateKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> buffer = new(global::Kassyi.Curius.Tests.Shared.Syntax.SyncSpellingKernels.BlockSize, 0x114731488599b6e9UL);
+global::Kassyi.Curius.Core.SharedMemory<int> buffer = new(global::Kassyi.Curius.Tests.Shared.Syntax.SyncSpellingKernels.BlockSize, 0x5e63f39159895487UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.output = __curius_in_output;
 }
@@ -1484,7 +1484,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_buffer={ (int*)__curius_allocate_smem_static(0x3fedef037d46c00dull, (4) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_buffer={ (int*)__curius_allocate_smem_static(0xd15b29f55aca598bull, (4) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_2_buffer[__curius_ctx->__curius_id_1_tid]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -1601,7 +1601,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__QualifiedBarrierRotateKernel(int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__QualifiedBarrierRotateKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> buffer = new(global::Kassyi.Curius.Tests.Shared.Syntax.SyncSpellingKernels.BlockSize, 0x3fedef037d46c00dUL);
+global::Kassyi.Curius.Core.SharedMemory<int> buffer = new(global::Kassyi.Curius.Tests.Shared.Syntax.SyncSpellingKernels.BlockSize, 0xd15b29f55aca598bUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.output = __curius_in_output;
 }

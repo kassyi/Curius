@@ -8,7 +8,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 using static FermatTestMath;
 
 /// <summary>
-/// A <see cref="BigInteger"/> prover of the Pietrzak proof format 3, written from the format definition and sharing no
+/// A <see cref="BigInteger"/> prover of the Pietrzak proof format 1, written from the format definition and sharing no
 /// code with <see cref="PietrzakSchedule"/>, <see cref="PietrzakArithmetic"/> or <see cref="PietrzakProverSession"/>:
 /// the challenge hashing, the mixing of the three copies and the halving of the claims are done directly with
 /// <see cref="SHA256"/> and <see cref="BigInteger.ModPow(BigInteger, BigInteger, BigInteger)"/>.
@@ -130,7 +130,7 @@ internal static class PietrzakReferenceProver
         BigInteger[] mus)
     {
         var input = new List<byte>();
-        input.AddRange("curius-prp-round-v3"u8.ToArray());
+        input.AddRange("curius-prp-round-v1"u8.ToArray());
         foreach (var number in new[] { e, unchecked((int)@base), proofPower, words, Copies, round })
         {
             var bytes = new byte[4];

@@ -239,7 +239,7 @@ When you click "Build" in Visual Studio, a complex sequence of events happens au
 ```mermaid
 sequenceDiagram
     participant C as C#35; Source Code
-    participant R as Roslyn G#35;Generator
+    participant R as Roslyn Curius Generator
     participant NV as NVIDIA NVCC
     participant D as Compiled DLL (.cu.dll)
 

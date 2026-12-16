@@ -174,7 +174,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory(int __curius_in_value, int __curius_in_length, __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory __curius_ctx, ref int __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x05d319981395abfcUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x0c6e112ba738a4aeUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.value = __curius_in_value;
 __curius_ctx.length = __curius_in_length;
@@ -233,7 +233,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory(int __curius_in_value, int __curius_in_length, __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory __curius_ctx, ref int __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0xbb276e0ba5a15f7bUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0xf93e1f534fb6be29UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.value = __curius_in_value;
 __curius_ctx.length = __curius_in_length;
@@ -571,7 +571,7 @@ private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tes
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory(int value, int length)
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x05d319981395abfcUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x0c6e112ba738a4aeUL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[tid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory) = value;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("DeviceFunctionBarrierKernels.cs(20,9)");
 int reversed = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in shared[length - 1 - tid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory + 1);
@@ -589,7 +589,7 @@ private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory(int value, int length)
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0xbb276e0ba5a15f7bUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0xf93e1f534fb6be29UL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[tid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory) = value;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("DeviceFunctionBarrierKernels.cs(32,9)");
 int rotated = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in shared[global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i32((tid + 1), length)], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory + 1);

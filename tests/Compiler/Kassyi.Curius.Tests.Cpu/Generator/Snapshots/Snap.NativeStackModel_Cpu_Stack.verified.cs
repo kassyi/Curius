@@ -2769,7 +2769,7 @@ return __curius_auto_result;
 }
 #pragma warning restore CS8500
 public const string SharedMemoryBarrierKernel_Source = @"extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__SharedMemoryBarrierKernel(CuriusArray<int> __curius_id_0_input, CuriusArray<int> __curius_id_1_output){
-int* __curius_id_2_shared = (int*)__curius_allocate_smem_static(0xc7719de65a1f80d8ull, (8) * sizeof(int), alignof(int));
+int* __curius_id_2_shared = (int*)__curius_allocate_smem_static(0x656271f94eb16672ull, (8) * sizeof(int), alignof(int));
 int __curius_id_3_tid = (int)threadIdx.x;
 __curius_id_2_shared[__curius_id_3_tid]=__curius_mul_i32(__curius_array_at(__curius_id_0_input, __curius_id_3_tid, 1827757498u),2);
 __curius_stack_barrier();
@@ -2871,7 +2871,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__SharedMemoryBarrierKernel(int[] __curius_in_input, int[] __curius_in_output, __curius_context_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__SharedMemoryBarrierKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0xc7719de65a1f80d8UL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new global::Kassyi.Curius.Core.SharedMemory<int>(8, 0x656271f94eb16672UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.input = __curius_in_input;
 __curius_ctx.output = __curius_in_output;

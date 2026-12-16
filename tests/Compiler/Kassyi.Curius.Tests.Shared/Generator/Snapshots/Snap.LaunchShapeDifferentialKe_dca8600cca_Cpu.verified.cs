@@ -2462,8 +2462,8 @@ __curius_ctx->__curius_id_9_blockThreads=__curius_mul_i32(__curius_mul_i32(__cur
 __curius_ctx->__curius_id_10_blockBid=__curius_add_i64(__curius_add_i64((int)blockIdx.x,(long long)(int)blockIdx.y*__curius_ctx->__curius_id_6_gdx),__curius_mul_i64((long long)(int)blockIdx.z*__curius_ctx->__curius_id_6_gdx,__curius_ctx->__curius_id_7_gdy));
 __curius_ctx->__curius_id_11_gid=(int)(__curius_add_i64(__curius_mul_i64(__curius_ctx->__curius_id_10_blockBid,__curius_ctx->__curius_id_9_blockThreads),__curius_ctx->__curius_id_8_blockTid));
 __curius_ctx->__curius_id_12_rows=__curius_array_ref(__curius_ctx->__curius_id_0_src, 258701348u).length;
-__curius_ctx->__curius_id_13_staticBuf={ (int*)__curius_allocate_smem_static(0x8b24ec3365e1e040ull, (128) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_14_dynamicBuf={ (int*)__curius_allocate_smem_dynamic(0x8b24ed3365e1e1f3ull, (long long)(__curius_ctx->__curius_id_9_blockThreads), sizeof(int), alignof(int), ""LaunchShapeDifferentialKernels.cs(291,26)"") };
+__curius_ctx->__curius_id_13_staticBuf={ (int*)__curius_allocate_smem_static(0x7e32f6e6b3a7e5eeull, (128) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_14_dynamicBuf={ (int*)__curius_allocate_smem_dynamic(0x7e32f7e6b3a7e7a1ull, (long long)(__curius_ctx->__curius_id_9_blockThreads), sizeof(int), alignof(int), ""LaunchShapeDifferentialKernels.cs(291,26)"") };
 __curius_ctx->__curius_id_15_val=(__curius_ctx->__curius_id_11_gid<__curius_ctx->__curius_id_12_rows?__curius_array_at(__curius_ctx->__curius_id_0_src, __curius_ctx->__curius_id_11_gid, 912633486u):0);
 __curius_ctx->__curius_id_13_staticBuf[__curius_ctx->__curius_id_8_blockTid]=__curius_ctx->__curius_id_15_val;
 __curius_ctx->__curius_id_14_dynamicBuf[__curius_ctx->__curius_id_8_blockTid]=__curius_mul_i32(__curius_ctx->__curius_id_15_val,2);
@@ -2633,8 +2633,8 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel(int[] __curius_in_src, int[] __curius_in_outPermuted, int[] __curius_in_outBlockSum, __curius_context_Kassyi__Curius__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> staticBuf = new global::Kassyi.Curius.Core.SharedMemory<int>(128, 0x8b24ec3365e1e040UL);
-global::Kassyi.Curius.Core.SharedMemory<int> dynamicBuf = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0x8b24ed3365e1e1f3UL);
+global::Kassyi.Curius.Core.SharedMemory<int> staticBuf = new global::Kassyi.Curius.Core.SharedMemory<int>(128, 0x7e32f6e6b3a7e5eeUL);
+global::Kassyi.Curius.Core.SharedMemory<int> dynamicBuf = global::Kassyi.Curius.Core.SharedMemory<int>.FindDynamic(0x7e32f7e6b3a7e7a1UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.src = __curius_in_src;
 __curius_ctx.outPermuted = __curius_in_outPermuted;
@@ -2655,7 +2655,7 @@ __curius_ctx.blockThreads = __curius_ctx.bdx * __curius_ctx.bdy * __curius_ctx.b
 __curius_ctx.blockBid = global::Kassyi.Curius.Core.BlockIndex.X + ((long)global::Kassyi.Curius.Core.BlockIndex.Y * __curius_ctx.gdx) + ((long)global::Kassyi.Curius.Core.BlockIndex.Z * __curius_ctx.gdx * __curius_ctx.gdy);
 __curius_ctx.gid = (int)((__curius_ctx.blockBid * __curius_ctx.blockThreads) + __curius_ctx.blockTid);
 __curius_ctx.rows = __curius_ctx.src.Length;
-dynamicBuf = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.blockThreads, 0x8b24ed3365e1e1f3UL, "LaunchShapeDifferentialKernels.cs(291,26)");
+dynamicBuf = new global::Kassyi.Curius.Core.SharedMemory<int>(__curius_ctx.blockThreads, 0x7e32f7e6b3a7e7a1UL, "LaunchShapeDifferentialKernels.cs(291,26)");
 __curius_ctx.val = __curius_ctx.gid < __curius_ctx.rows ? global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.src[__curius_ctx.gid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel) : 0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref staticBuf[__curius_ctx.blockTid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel + 1) = __curius_ctx.val;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dynamicBuf[__curius_ctx.blockTid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__LaunchShapeDifferentialKernels__MultiDimSharedMemoryAndBarrierKernel + 2) = __curius_ctx.val * 2;

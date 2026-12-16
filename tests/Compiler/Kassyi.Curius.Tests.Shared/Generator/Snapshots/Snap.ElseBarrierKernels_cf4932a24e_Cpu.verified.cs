@@ -88,7 +88,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_4_shared={ (int*)__curius_allocate_smem_static(0x800ff4ae45fcc41eull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_4_shared={ (int*)__curius_allocate_smem_static(0x42d4c729f2e6583cull, (256) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_4_shared[__curius_ctx->__curius_id_3_tid]=__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_3_tid, 100274591u);
 if(!(__curius_ctx->__curius_id_2_length<0))
 {
@@ -223,7 +223,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ElseBarrierKernels__ReverseWithElseBarrierKernel(int[] __curius_in_input, int[] __curius_in_output, int __curius_in_length, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ElseBarrierKernels__ReverseWithElseBarrierKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x800ff4ae45fcc41eUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x42d4c729f2e6583cUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.input = __curius_in_input;
 __curius_ctx.output = __curius_in_output;

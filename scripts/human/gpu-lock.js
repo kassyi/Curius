@@ -323,6 +323,19 @@ async function runExtraSelfTests() {
     });
     assert.deepStrictEqual(envSeats.map(canonicalizePath), [cliLock, `${cliLock}-seat1`]);
 
+    // The override under the former project name is refused before any lock is taken, not ignored.
+    assert.strictEqual(formerLockPathError({}), null);
+    assert.strictEqual(formerLockPathError({ [FormerLockPathVariable]: '' }), null);
+    assert.match(formerLockPathError({ [FormerLockPathVariable]: cliLock }), /from CURIUS_GPU_LOCK_PATH/);
+    const formerRun = spawnSync(process.execPath, [__filename, '--', 'node -e "process.exit(0)"'], {
+      encoding: 'utf8',
+      windowsHide: true,
+      env: { ...process.env, [FormerLockPathVariable]: cliLock },
+    });
+    assert.strictEqual(formerRun.status, 2, formerRun.stderr);
+    assert.match(formerRun.stderr, /\[gpu-lock\] .* is set, but Curius reads the lock path/);
+    assert.strictEqual(fs.existsSync(cliLock), false, 'the refused run took no lock');
+
     const liveCmd =
       "node -e \"const f=require('fs'),e=process.env;" +
       'if(f.realpathSync.native(e.CURIUS_GPU_LOCK_HELD)!==e.E0)process.exit(9);' +
@@ -430,7 +443,31 @@ async function runExtraSelfTests() {
   }
 }
 
+/** The lock-path override under the former project name, which gpu-lock.js no longer reads. */
+const FormerLockPathVariable = 'GSHARP_GPU_LOCK_PATH'; // curius-rename: keep
+
+/**
+ * The refusal when the lock-path override is still set under the former project name, or null. Ignoring it would take
+ * the configured seats while a run that still reads the old name takes the override, so the two could share the GPU.
+ */
+function formerLockPathError(env = process.env) {
+  const value = env[FormerLockPathVariable];
+  if (typeof value !== 'string' || value === '') {
+    return null;
+  }
+  const current = gpuLockConfig.envNames.lockPath;
+  return (
+    `${FormerLockPathVariable} is set, but Curius reads the lock path from ${current}. ` +
+    `Rename the variable to ${current}.`
+  );
+}
+
 function runGpuLock(argv = process.argv.slice(2)) {
+  const formerError = formerLockPathError(process.env);
+  if (formerError !== null) {
+    process.stderr.write(`[gpu-lock] ${formerError}\n`);
+    process.exit(2);
+  }
   if (typeof process.env.CURIUS_GPU_LOCK_PATH === 'string' && process.env.CURIUS_GPU_LOCK_PATH !== '') {
     process.env.CURIUS_GPU_LOCK_PATH = canonicalizePath(process.env.CURIUS_GPU_LOCK_PATH);
   }
@@ -440,7 +477,7 @@ function runGpuLock(argv = process.argv.slice(2)) {
   });
 }
 
-module.exports = { runGpuLock, gpuLockConfig, canonicalizePath };
+module.exports = { runGpuLock, gpuLockConfig, canonicalizePath, formerLockPathError };
 
 if (require.main === module) {
   runGpuLock(process.argv.slice(2)).catch((error) => {

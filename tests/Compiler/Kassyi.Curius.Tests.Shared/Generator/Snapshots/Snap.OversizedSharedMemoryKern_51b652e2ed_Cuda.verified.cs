@@ -104,7 +104,7 @@ public static partial class AotContexts
 public const string FillAndSumOversizedKernel_Source = @"// FillAndSumOversizedKernel reaches 1 dynamic shared memory declaration
 struct __curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__OversizedSharedMemoryKernels__FillAndSumOversizedKernel {
 static constexpr int Slots = 1;
-template <unsigned long long Key> static constexpr int Slot = Key == 0xb50a5d8a3205678full ? 0 : -1;
+template <unsigned long long Key> static constexpr int Slot = Key == 0xc9720b60e777671dull ? 0 : -1;
 unsigned int cursor;
 unsigned int offset[1];
 unsigned int size[1];
@@ -114,7 +114,7 @@ __curius_launch_epoch = __curius_epoch;
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__OversizedSharedMemoryKernels__FillAndSumOversizedKernel __curius_dsmem_storage;
 __curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__OversizedSharedMemoryKernels__FillAndSumOversizedKernel* __curius_dsmem = &__curius_dsmem_storage;
 __curius_dsmem_init(__curius_dsmem);
-unsigned int* __curius_id_2_s = (unsigned int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__OversizedSharedMemoryKernels__FillAndSumOversizedKernel::Slot<0xb50a5d8a3205678full>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(unsigned int), __CURIUS_DSMEM_ALIGN(unsigned int));
+unsigned int* __curius_id_2_s = (unsigned int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Differential__OversizedSharedMemoryKernels__FillAndSumOversizedKernel::Slot<0xc9720b60e777671dull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(unsigned int), __CURIUS_DSMEM_ALIGN(unsigned int));
 int __curius_id_3_tid = (int)threadIdx.x;
 for(int __curius_id_4_i = __curius_id_3_tid;__curius_id_4_i<__curius_id_1_n;__curius_id_4_i=__curius_add_i32(__curius_id_4_i,(int)blockDim.x))
 {

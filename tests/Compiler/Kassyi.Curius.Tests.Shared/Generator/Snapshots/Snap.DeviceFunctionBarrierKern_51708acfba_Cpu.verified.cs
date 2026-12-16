@@ -65,7 +65,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_shared={ (int*)__curius_allocate_smem_static(0x05d319981395abfcull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_shared={ (int*)__curius_allocate_smem_static(0x0c6e112ba738a4aeull, (256) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_3_shared[__curius_ctx->__curius_id_2_tid]=__curius_ctx->__curius_id_0_value;
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -115,7 +115,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_shared={ (int*)__curius_allocate_smem_static(0xbb276e0ba5a15f7bull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_shared={ (int*)__curius_allocate_smem_static(0xf93e1f534fb6be29ull, (256) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_id_3_shared[__curius_ctx->__curius_id_2_tid]=__curius_ctx->__curius_id_0_value;
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -410,7 +410,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory(int __curius_in_value, int __curius_in_length, __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory __curius_ctx, ref int __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x05d319981395abfcUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x0c6e112ba738a4aeUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.value = __curius_in_value;
 __curius_ctx.length = __curius_in_length;
@@ -469,7 +469,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory(int __curius_in_value, int __curius_in_length, __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory __curius_ctx, ref int __curius_result) {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0xbb276e0ba5a15f7bUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0xf93e1f534fb6be29UL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.value = __curius_in_value;
 __curius_ctx.length = __curius_in_length;
@@ -807,7 +807,7 @@ private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tes
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory(int value, int length)
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x05d319981395abfcUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x0c6e112ba738a4aeUL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[tid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory) = value;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("DeviceFunctionBarrierKernels.cs(20,9)");
 int reversed = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in shared[length - 1 - tid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory + 1);
@@ -825,7 +825,7 @@ private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory(int value, int length)
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0xbb276e0ba5a15f7bUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0xf93e1f534fb6be29UL);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref shared[tid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory) = value;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("DeviceFunctionBarrierKernels.cs(32,9)");
 int rotated = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in shared[global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i32((tid + 1), length)], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory + 1);
@@ -3256,7 +3256,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_4_shared={ (int*)__curius_allocate_smem_static(0x01534dba8b5cee4aull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_4_shared={ (int*)__curius_allocate_smem_static(0x2d405f997d671b8cull, (256) * sizeof(int), alignof(int)) };
 __curius_ctx->__curius_arg_temp_0=__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_3_tid, 1817917488u);
 goto __curius_switch_1_state_1;
 }
@@ -3382,7 +3382,7 @@ return next;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__SharedMemoryParameterKernel(int[] __curius_in_input, int[] __curius_in_output, int __curius_in_length, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__SharedMemoryParameterKernel __curius_ctx) {
-global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x01534dba8b5cee4aUL);
+global::Kassyi.Curius.Core.SharedMemory<int> shared = new(256, 0x2d405f997d671b8cUL);
 if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.input = __curius_in_input;
 __curius_ctx.output = __curius_in_output;

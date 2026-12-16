@@ -6,7 +6,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { QueuedRun } from "../job-queue/client-queued-run.ts";
 import type { RunOptions } from "../job-queue/client.ts";
-import { loadConfig } from "../job-queue/config.ts";
+import { loadConfig, validateConfig } from "../job-queue/config.ts";
 import { EntryScript } from "../job-queue/constants.ts";
 import type { TargetDialectModule } from "../job-queue/lib/types.ts";
 import { PluginApiVersion, type AssertModule, type ClientContext, type QueuePlugin } from "../job-queue/plugin-api.ts";
@@ -197,6 +197,23 @@ export async function checkQueuedRunMemoryMb(
 
 /** Moved from plugin-checks.ts: real repo baseline config check. */
 export async function checkRepoBaselineConfig(assert: AssertModule): Promise<void> {
+  // A saved config that still names the plugin under its former id is refused, not loaded without the plugin
+  // The folder resolver accepts a trailing slash, backslashes and `.` segments, so those spellings are refused too
+  for (const formerPlugin of [
+    "./scripts/human/job-queue-henicos", // curius-rename: keep
+    "./scripts/human/job-queue-henicos/", // curius-rename: keep
+    ".\\scripts\\human\\job-queue-henicos", // curius-rename: keep
+    "./scripts/./human/job-queue-henicos", // curius-rename: keep
+  ]) {
+    assert.throws(
+      () => validateConfig({ version: 1, entry: "scripts/human/job-queue.js", plugins: [{ name: formerPlugin }] }),
+      /renamed to \.\/scripts\/human\/job-queue-curius/,
+      formerPlugin,
+    );
+  }
+  for (const currentPlugin of ["./scripts/human/job-queue-curius", "./scripts/human/job-queue-curius/"]) {
+    validateConfig({ version: 1, entry: "scripts/human/job-queue.js", plugins: [{ name: currentPlugin }] });
+  }
   await withConfigEnv(undefined, () => {
     const repoConfig = loadConfig({ mode: "status", fromDirectory: path.dirname(EntryScript), warn: () => {} });
     assert.deepStrictEqual(repoConfig.config.plugins, [
@@ -668,6 +685,9 @@ export function checkCuriusEnvAllowlist(assert: AssertModule, host: PluginHost, 
     [{ MSBUILDCORELIMIT: "8" }, "MSBUILDCORELIMIT"],
     [{ TEST_SEED: "C:\\out" }, "TEST_SEED"],
     [{ CuriusNativeSanitizers: "/tmp/a.so" }, "CuriusNativeSanitizers"],
+    // Names under the former project name: a dummy private key, and an opt-out that must not turn into an offload
+    [{ GSHARP_SIGNING_KEY: "dummy" }, "GSHARP_SIGNING_KEY"], // curius-rename: keep
+    [{ GSHARP_JOB_QUEUE_OFFLOAD: "0" }, "GSHARP_JOB_QUEUE_OFFLOAD"], // curius-rename: keep
   ] as const) {
     const localPref = resolveOffloadPreference({
       options: { ...baseRunOptions(testCmd), remotes: [remote6g] },
@@ -715,6 +735,8 @@ export function checkCuriusEnvAllowlist(assert: AssertModule, host: PluginHost, 
       "VSTEST_HOST_DEBUG",
       "MSBuildSDKsPath",
       "NUGET_PACKAGES",
+      "GSHARP_SIGNING_KEY", // curius-rename: keep
+      "gsharp_gpu_lock_path", // curius-rename: keep
     ]) {
       const res = resolveCallerEnv({ [name]: "1" }, rules, platform);
       assert.ok(!res.ok && res.variable === name, `${platform}: ${name} must force local`);
@@ -770,6 +792,8 @@ export function checkCuriusEnvAllowlist(assert: AssertModule, host: PluginHost, 
     `CuriusSkipCpuCompilation=true dotnet test ${proj}`,
     `TEST_SEED=C:/seed dotnet test ${proj}`,
     `MY_TOOL_DIR=/opt/tool dotnet test ${proj}`,
+    `GSHARP_SIGNING_KEY=dummy dotnet test ${proj}`, // curius-rename: keep
+    `dotnet test ${proj} -e GSHARP_SIGNING_KEY=dummy`, // curius-rename: keep
   ]) {
     assert.strictEqual(plan(command, "bash"), null, `stays local: ${command}`);
   }
