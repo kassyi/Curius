@@ -31,6 +31,9 @@ public sealed class MsvcToolchain : INativeToolchain
     public bool IsWindows => true;
 
     /// <inheritdoc />
+    public IReadOnlyList<string> RuntimeLibraries => [];
+
+    /// <inheritdoc />
     public ToolchainPreparationResult PrepareEnvironment(
         string[] architectures,
         TaskLoggingHelper log,
@@ -168,7 +171,7 @@ public sealed class MsvcToolchain : INativeToolchain
 
         var baseDir = Path.GetDirectoryName(outputPath) ?? "";
         var baseName = Path.GetFileNameWithoutExtension(outputPath);
-        CleanupLinkArtifacts(log, baseDir, baseName);
+        NativeToolchainHelper.CleanupWindowsLinkArtifacts(log, baseDir, baseName);
         return true;
     }
 
@@ -243,18 +246,6 @@ public sealed class MsvcToolchain : INativeToolchain
         }
 
         return startInfo;
-    }
-
-    // MSVC link produces .lib, .exp, and .ilk alongside the DLL; clean them without removing DLL or optional .pdb.
-    private static void CleanupLinkArtifacts(
-        TaskLoggingHelper log,
-        string baseDir,
-        string baseName)
-    {
-        var libPath = Path.Combine(baseDir, baseName + ".lib");
-        var expPath = Path.Combine(baseDir, baseName + ".exp");
-        var ilkPath = Path.Combine(baseDir, baseName + ".ilk");
-        CompileKernelTaskBase.CleanupFiles(log, libPath, expPath, ilkPath);
     }
 
     private static void LogCompileFailure(TaskLoggingHelper log, ProcessResult result)

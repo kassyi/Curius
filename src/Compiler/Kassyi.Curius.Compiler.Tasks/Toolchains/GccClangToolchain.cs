@@ -48,6 +48,9 @@ public sealed class GccClangToolchain : INativeToolchain
     public bool IsWindows => false;
 
     /// <inheritdoc />
+    public IReadOnlyList<string> RuntimeLibraries => [];
+
+    /// <inheritdoc />
     public ToolchainPreparationResult PrepareEnvironment(
         string[] architectures,
         TaskLoggingHelper log,
@@ -302,7 +305,7 @@ public sealed class GccClangToolchain : INativeToolchain
                 return false;
             }
 
-            version = ExtractFirstNonEmptyLine(result.StandardOutput);
+            version = NativeToolchainHelper.ExtractFirstNonEmptyLine(result.StandardOutput);
             return true;
         }
         catch (OperationCanceledException)
@@ -313,25 +316,5 @@ public sealed class GccClangToolchain : INativeToolchain
         {
             return false;
         }
-    }
-
-    private static string ExtractFirstNonEmptyLine(string output)
-    {
-        if (string.IsNullOrWhiteSpace(output))
-        {
-            return "unknown";
-        }
-
-        using var reader = new StringReader(output);
-        while (reader.ReadLine() is { } line)
-        {
-            var trimmed = line.AsSpan().Trim();
-            if (trimmed.Length > 0)
-            {
-                return trimmed.ToString();
-            }
-        }
-
-        return "unknown";
     }
 }
