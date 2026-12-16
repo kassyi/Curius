@@ -45,6 +45,7 @@ internal abstract class FloatVectorBinaryVectorExpressionBase(
 
     // The lengths and the target are checked before the inputs are evaluated, so that a rejected request evaluates
     // nothing
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public void Enter(in VectorRequest request)
     {
         VectorShape.ThrowIfLengthsDiffer(Capacity, _rightCapacity, VectorShape.ZipLengthsMessage);

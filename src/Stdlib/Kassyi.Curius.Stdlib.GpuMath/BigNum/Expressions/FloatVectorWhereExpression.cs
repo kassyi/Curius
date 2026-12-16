@@ -42,6 +42,7 @@ internal sealed class FloatVectorWhereExpression(
     // Released in the order of the node: the source, then the predicate
     public object GetInput(int index) => index == 0 ? source : predicate;
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public void Enter(in VectorRequest request) =>
         WhereDeviceState.ThrowIfCannotSelect(VectorResultCache.HasTarget(request.Target.FloatArray), Capacity,
             predicate);

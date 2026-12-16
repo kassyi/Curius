@@ -46,6 +46,7 @@ internal abstract class VectorBinaryVectorExpressionBase(
 
     // The lengths and the target are checked before the inputs are evaluated, so that a rejected request evaluates
     // nothing, and a Zip below another one rejects its own inputs before any leaf is sliced
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public void Enter(in VectorRequest request)
     {
         VectorShape.ThrowIfLengthsDiffer(Capacity, _rightCapacity, VectorShape.ZipLengthsMessage);

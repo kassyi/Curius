@@ -34,6 +34,10 @@ internal interface IVectorOperator
     /// rejected request evaluates nothing.
     /// </summary>
     /// <param name="request">The request.</param>
+    /// <remarks>
+    /// Every implementation is a public method with <see cref="MethodImplOptions.NoInlining"/>, for the reason given at
+    /// <see cref="Apply"/>.
+    /// </remarks>
     void Enter(in VectorRequest request)
     {
     }

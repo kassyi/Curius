@@ -34,6 +34,7 @@ internal abstract class FloatVectorBinaryScalarExpressionBase(
     public object GetOperand(int index) => vector;
 
     // The target is checked before the vector is evaluated, so that a rejected target evaluates nothing
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public void Enter(in VectorRequest request) => request.FloatTarget(Capacity, WordsPerElement);
 
     // The window of the capacity; the elements are the first Count of them
