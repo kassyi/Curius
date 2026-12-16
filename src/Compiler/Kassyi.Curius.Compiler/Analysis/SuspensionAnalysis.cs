@@ -543,12 +543,13 @@ internal static class SuspensionAnalysis
     // [WHY] A computed accessor, a constructor, an operator or a method of a struct of another assembly has no body here
     // and no function record: the struct's record brings its C++ text, which runs on the receiver all the same and which
     // no record classifies. An auto-property accessor reads or writes its field, and the implicit parameterless
-    // constructor zeroes the struct; neither runs code
+    // constructor zeroes the struct; neither runs code. The record of a generic struct is the record of one construction
+    // (Box<int>), so it is looked up from the member as constructed, not from its definition
     private static bool RunsImportedStructCode(IMethodSymbol method, Compilation compilation)
     {
         var definition = DeviceFunctionEffects.GetDefinition(method);
         if (definition.IsImplicitlyDeclared || !DeviceExportTable.IsOutside(definition, compilation) ||
-            !DirectCallees.TryFindImportedStruct(definition, out _))
+            !DirectCallees.TryFindImportedStruct(method.ReducedFrom ?? method, out _))
         {
             return false;
         }

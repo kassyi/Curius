@@ -159,7 +159,11 @@ internal static class UnalignedReceiverIsolation
                 case IParenthesizedOperation parenthesized:
                     operation = parenthesized.Operand;
                     continue;
-                case IFieldReferenceOperation { Field.IsStatic: false, Instance: { Type.IsValueType: true } instance }:
+                // [WHY] A ref field refers to storage of its own (ref d[0].Inner), not to its holder's: it is no link
+                case IFieldReferenceOperation
+                {
+                    Field: { IsStatic: false, RefKind: RefKind.None }, Instance: { Type.IsValueType: true } instance
+                }:
                     operation = instance;
                     continue;
                 case IInlineArrayAccessOperation inlineArray:

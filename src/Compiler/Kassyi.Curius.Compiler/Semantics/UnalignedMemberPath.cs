@@ -79,6 +79,43 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         return true;
     }
 
+    /// <summary>
+    /// Whether <paramref name="location"/> lies at an offset its alignment does not divide: <see cref="TryFind"/> finds a
+    /// path, or a link of its chain of fields selected through a pointer (<c>p-&gt;Inner</c>, <c>p-&gt;Inner.X</c>) is
+    /// such a field. A chain through a pointer is no path, as no aligned struct around it can be named, but its location
+    /// is unaligned all the same.
+    /// </summary>
+    public static bool LiesUnaligned(ExpressionSyntax location, SemanticModel model, ITranspilerDialect dialect)
+    {
+        if (TryFind(location, model, dialect, out _))
+        {
+            return true;
+        }
+
+        var current = location.UnwrapParentheses();
+        while (current is MemberAccessExpressionSyntax access && model.GetSymbol(access) is { } field &&
+               IsInstanceMember(field))
+        {
+            var holderType = model.GetTypeSymbol(access.Expression);
+            var owner = access.IsKind(SyntaxKind.PointerMemberAccessExpression)
+                ? (holderType as IPointerTypeSymbol)?.PointedAtType
+                : holderType;
+            if (owner is not INamedTypeSymbol { TypeKind: TypeKind.Struct } ownerStruct)
+            {
+                return false;
+            }
+
+            if (IsUnaligned(ownerStruct, field, dialect))
+            {
+                return true;
+            }
+
+            current = access.Expression.UnwrapParentheses();
+        }
+
+        return false;
+    }
+
     // The effective alignment in the owner's layout (lowered by Pack, kept for a CUDA vector) against the natural
     // alignment of the field's type
     private static bool IsUnaligned(INamedTypeSymbol owner, ISymbol member, ITranspilerDialect dialect)

@@ -12,6 +12,7 @@ public class GenericInstantiationExpansionTests
 {
     private const string Direct = "Diagnostics/GenericInstantiationExpansion.cu.cs";
     private const string ThroughNew = "Diagnostics/GenericInstantiationExpansionThroughNew.cu.cs";
+    private const string TruthOperator = "Diagnostics/GenericTruthOperatorExpansion.cu.cs";
 
     // new Deep<Wrap<T>>(n - 1) on line 19
     [Theory]
@@ -79,6 +80,25 @@ public class GenericInstantiationExpansionTests
             dialect);
 
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
+    // An operator true whose body tests a larger construction of its struct (line 15: Next(g) of TruthGrow<T>), or of a
+    // struct whose operator tests it back (line 36: TruthLeft<U> in TruthRight<U>, which TruthLeft<T> tests as
+    // TruthRight<TruthLayer<T>>), is reported at the condition, and the walk of the tested operators ends; two
+    // constructions that a kernel tests with constant type arguments (FlatKernel) are both emitted
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_TruthOperatorTestingALargerConstruction_ReportsCURI0126AtTheCondition(string dialect)
+    {
+        // mutant: FindGrownFrom does not ask for an expansive cycle (FlatKernel reported)
+        // mutant: the tested operators are not checked for growth (the walk never ends)
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TruthOperator, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 15, 69, 15, 76), (Analyzer, 36, 70, 36, 102)],
+            diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
     // The generator alone, without the analyzers, also returns

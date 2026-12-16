@@ -7,8 +7,12 @@ namespace ImportedStructCodeConsumerCase
     {
         public Fenced Inner;
 
+        public FencedBox<int> Boxed;
+
         public int ReadPublished() => Inner.Published;
 
         public int ReadPlain() => Inner.Plain;
+
+        public int ReadBoxedPublished() => Boxed.Published;
     }
 }

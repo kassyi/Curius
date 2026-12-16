@@ -23,8 +23,19 @@ internal sealed class TruthOperatorInterceptor : IExpressionInterceptor
         if (expression is ParenthesizedExpressionSyntax ||
             context.Emitter.SuppressTruthOperatorNode == expression ||
             !StructTruthOperatorEmitter.HasTruthOperators(model.Compilation) ||
-            FindImplicitTruthOperator(model.GetSafeOperation(expression)) is not { } truthOperator)
+            FindImplicitTruthOperator(model.GetSafeOperation(expression)) is not { } found)
         {
+            return false;
+        }
+
+        // The member of the construction that the body is emitted for, for the call and the definition alike
+        var truthOperator = StructTruthOperatorEmitter.Resolve(found, context.Emitter.CurrentStructType, model.Compilation);
+        if (StructTruthOperatorEmitter.FindGrownFrom(truthOperator, context.Emitter.TestedTruthOperators,
+                model.Compilation) is { } earlier)
+        {
+            context.Reporter.Fail(CuriusDiagnostics.GenericInstantiationDoesNotTerminate, expression,
+                (context.Emitter.CurrentStructType ?? earlier.ContainingType).OriginalDefinition,
+                truthOperator.ContainingType.OriginalDefinition);
             return false;
         }
 

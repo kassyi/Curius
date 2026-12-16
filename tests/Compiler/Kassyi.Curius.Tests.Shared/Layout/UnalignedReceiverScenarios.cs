@@ -43,6 +43,8 @@ internal static class UnalignedReceiverScenarios
         nameof(WriteAfterStore),
         nameof(AlignedControl),
         nameof(SeparateMemoryArgument),
+        nameof(DiscardOut),
+        nameof(ReturnedBufferGetter),
     ];
 
     /// <summary>Runs the scenario <paramref name="name"/>, launching its kernel with <paramref name="run"/>.</summary>
@@ -130,6 +132,12 @@ internal static class UnalignedReceiverScenarios
                 break;
             case nameof(SeparateMemoryArgument):
                 SeparateMemoryArgument(run);
+                break;
+            case nameof(DiscardOut):
+                DiscardOut(run);
+                break;
+            case nameof(ReturnedBufferGetter):
+                ReturnedBufferGetter(run);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(name), name, "No such scenario.");
@@ -442,5 +450,23 @@ internal static class UnalignedReceiverScenarios
         run(() => UnalignedReceiverKernels.LaunchSeparateMemoryArgumentKernel(d, r, blockDimX: 1));
         Assert.Equal(29, r[0]);
         Assert.Equal((29, 3), (d[0].Inner.X, d[1].Inner.X));
+    }
+
+    // mutant: DeclareArguments spills an out discard (the C++ binds the bare _)
+    private static void DiscardOut(Action<Action> run)
+    {
+        var d = NewOuters();
+        var r = new int[1];
+        run(() => UnalignedReceiverKernels.LaunchDiscardOutKernel(d, r, blockDimX: 1));
+        Assert.Equal(22, r[0]);
+        Assert.Equal((0xA0, 23, 7), (d[0].A, d[0].Inner.X, d[0].Inner.Y));
+    }
+
+    // mutant: DeclareLocation binds the element of the returned buffer by reference (it dangles past the declaration)
+    private static void ReturnedBufferGetter(Action<Action> run)
+    {
+        var r = new int[1];
+        run(() => UnalignedReceiverKernels.LaunchReturnedBufferGetterKernel(r, blockDimX: 1));
+        Assert.Equal(12, r[0]);
     }
 }

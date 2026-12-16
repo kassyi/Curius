@@ -85,4 +85,35 @@ public static partial class StructIndexerUnsupported
         output[0] = cells[0].Inner[1];
         cells[0].Inner[0] = 2;
     }
+
+    public struct Grid
+    {
+        public int this[int x, int y] => 10 * x + y;
+    }
+
+    // The arguments interfere with each other and with the receiver, which C++ evaluates before their temporaries; a
+    // receiver that reads nothing they write is sequenced as usual
+    [GpuKernel]
+    public static void ReceiverInterferenceKernel(int[] output, Grid[] grids)
+    {
+        int i = 0;
+        output[0] = grids[i++][i++, i];
+        output[1] = grids[0][i++, i];
+    }
+
+    // The same Cell at offset 1 of a PackedCell reached through a pointer; Cell at offset 4 of an aligned struct is used
+    public struct AlignedCell
+    {
+        public int Tag;
+        public Cell Inner;
+    }
+
+    [GpuKernel]
+    public static unsafe void PointerIndexerKernel(int[] output, PackedCell* packed, AlignedCell* aligned)
+    {
+        output[0] = packed->Inner[1];
+        packed->Inner[0] = 2;
+        output[1] = aligned->Inner[1];
+        aligned->Inner[0] = 2;
+    }
 }

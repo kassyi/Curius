@@ -33,7 +33,15 @@ internal static class StructIndexerEmitter
             return true;
         }
 
+        // [WHY] The arguments would be evaluated into temporaries before the receiver, which C# evaluates first, so
+        // BeginCall leaves them in the order C++ picks
         var arguments = node.ArgumentList.Arguments;
+        if (EvaluationOrder.LeavesArgumentsUnsequenced(node.Expression, arguments, getter, context.Query.SemanticModel))
+        {
+            DeconstructionAssignment.Fail(node, GpuCodeConstraints.StructIndexerReceiverInterference, ref context);
+            return true;
+        }
+
         using var sequence = EvaluationOrder.BeginCall(ref context, arguments, getter, node.Expression,
             spillAll: false);
         AppendReceiver(node, indexer, ref context);
@@ -113,9 +121,10 @@ internal static class StructIndexerEmitter
 
         // [WHY] The accessor reads its receiver through this with the struct's own alignment (CUDA error 716 at an odd
         // offset of a packed struct). The aligned copy of UnalignedReceiver does not plan indexers: its isolation check
-        // does not look at the index arguments, and the copy would be taken before they are evaluated
+        // does not look at the index arguments, and the copy would be taken before they are evaluated. A field selected
+        // through a pointer (p->Inner) sits at the same offset of the struct that the pointer points to
         if (reason == null &&
-            UnalignedMemberPath.TryFind(access.Expression, context.Query.SemanticModel, context.Emitter.Dialect, out _))
+            UnalignedMemberPath.LiesUnaligned(access.Expression, context.Query.SemanticModel, context.Emitter.Dialect))
         {
             reason = GpuCodeConstraints.UnalignedStructIndexer;
         }

@@ -155,6 +155,8 @@ public class UnalignedReceiverPlanTests
     [InlineData("LocalRefOtherLocal", true)] // another local
     [InlineData("ElementRefLocal", true)] // a local is not the array element
     [InlineData("ReferenceRefElement", false)] // a ref parameter may point into the array
+    [InlineData("ElementRefThroughRefField", false)] // the ref field refers to the element, not to its local holder
+    [InlineData("LocalRefThroughRefField", false)] // the ref field refers to the receiver's local, not to its holder
     [InlineData("ElementHolderBump", false)] // the receiver's own array field may hold the element's memory
     [InlineData("LocalHolderBump", true)] // but never a local's
     public void TryPlanCall_ArgumentsThatMayReachTheReceiver_AreNotCopied(string name, bool expected)
@@ -163,6 +165,7 @@ public class UnalignedReceiverPlanTests
         // mutant: IsUnreachable answers true for Reach.Arrays whatever the storage (ElementArray, ElementHolderBump)
         // mutant: ReachOf returns Reach.Arrays for a span (LocalSpan)
         // mutant: the ref argument check is dropped (ElementInElement, ReferenceRefElement)
+        // mutant: RootOf follows a ref field to its holder (ElementRefThroughRefField, LocalRefThroughRefField)
         AssertUnaligned(name);
         var (planned, _) = PlanCall(name);
 
@@ -255,6 +258,53 @@ public class UnalignedReceiverPlanTests
         var (planned, _) = PlanCall(name);
 
         Assert.Equal(expected, planned);
+    }
+
+    // A struct that holds one struct type through many paths (each level two fields of the level below) is searched once
+    // per type: a volatile field that only the last field holds is found without walking every path, which would take
+    // two to the power of the depth steps
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void TryPlanCall_VolatileFieldPastAStructHeldThroughManyPaths_IsNotCopiedInTime()
+    {
+        // mutant: HasVolatileField searches a struct type once per path
+        // 28 levels keep the size of Packed under 2^31 bytes, where a layout is still computed
+        const int depth = 28;
+        var source = new System.Text.StringBuilder("""
+            using System.Runtime.InteropServices;
+            public struct Wide0 { public int X; }
+            public struct Flagged { public volatile int Flag; }
+
+            """);
+        for (var level = 1; level <= depth; level++)
+        {
+            source.Append($"public struct Wide{level} {{ public Wide{level - 1} A; public Wide{level - 1} B; }}\n");
+        }
+
+        source.Append($$"""
+            public struct Top
+            {
+                public Wide{{depth}} Many;
+                public Flagged Last;
+                public readonly int ReadFlag() => Last.Flag;
+            }
+            [StructLayout(LayoutKind.Sequential, Pack = 1)]
+            public struct Packed { public byte A; public Top Inner; }
+            public static class Use { public static void Call(Packed[] d) { d[0].Inner.ReadFlag(); } }
+            """);
+        var compilation = RoslynTestUtility.CreateCompilation(source.ToString());
+        var tree = compilation.SyntaxTrees.Single();
+        var model = compilation.GetSemanticModel(tree);
+        var invocation = tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>().Single();
+        var receiver = ((MemberAccessExpressionSyntax)invocation.Expression).Expression;
+        var callee = (IMethodSymbol)(model.GetSymbolInfo(invocation).Symbol ?? throw new System.InvalidOperationException());
+
+        var planning = System.Threading.Tasks.Task.Run(() => UnalignedReceiver.TryPlanCall(receiver, callee,
+            invocation.ArgumentList.Arguments, isDefensiveCopy: false, readOnlyCallee: true, model, s_cudaDialect,
+            hasSelf: false, out _));
+
+        Assert.True(planning.Wait(System.TimeSpan.FromSeconds(30)), "the search did not end");
+        Assert.False(planning.Result);
     }
 
     [Fact]

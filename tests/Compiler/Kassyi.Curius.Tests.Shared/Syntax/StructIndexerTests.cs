@@ -283,6 +283,40 @@ public partial class StructIndexerTests
             Assert.Equal([1, 4, 7, 10], output);
         });
 
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexUnusedNullableKeyParameterKernel_StructNamedOnlyByANullableIndexerParameter_IsDefined() =>
+        OnEveryPathAgainstCSharp(static () =>
+        {
+            // mutant: the dependency walk does not unwrap Nullable, so System_Nullable names an undefined struct
+            var output = new int[Count];
+
+            StructIndexerKernels.LaunchIndexUnusedNullableKeyParameterKernel(output, blockDimX: Count);
+
+            Assert.Equal([1, 4, 7, 10], output);
+        });
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexReadonlyGetterValueReceiverKernel_ArgumentChangesTheVariable_ReadsTheValueTakenBefore() =>
+        OnEveryPathAgainstCSharp(static () =>
+        {
+            // mutant: PlanCopyType copies no value receiver of a readonly getter
+            var output = new int[2 * Count];
+
+            StructIndexerKernels.LaunchIndexReadonlyGetterValueReceiverKernel(output, blockDimX: Count);
+
+            // Per thread t: (even ? a : b)[0] with a.A = t + 1 and b.A = t + 11 as they were, then a.A after the reset
+            var expected = new int[2 * Count];
+            for (int t = 0; t < Count; t++)
+            {
+                expected[2 * t] = (t % 2 == 0 ? t + 1 : t + 11) * 10;
+                expected[2 * t + 1] = 9;
+            }
+
+            Assert.Equal(expected, output);
+        });
+
     // The native build of the dialect, the managed path and the kernel's own C# method (the value C# gives) on the CPU
     private static void OnEveryPathAgainstCSharp(Action check)
     {

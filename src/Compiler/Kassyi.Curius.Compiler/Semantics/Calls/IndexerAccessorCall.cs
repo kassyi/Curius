@@ -106,20 +106,22 @@ internal static class IndexerAccessorCall
 
     /// <summary>
     /// The struct type of the copy that <paramref name="access"/> calls the getter of <paramref name="indexer"/> on, or
-    /// <see langword="null"/> when it calls on the receiver itself: the getter may change its receiver and C# reads the
-    /// receiver as a readonly variable (<see cref="PropertyAccessorCall.PlanCopyType"/> for a property), or as a value
-    /// (the result of a conditional expression, an assignment, a call), which C# calls the getter on a temporary of.
+    /// <see langword="null"/> when it calls on the receiver itself: C# reads the receiver as a value (the result of a
+    /// conditional expression, an assignment, a call), which C# calls the getter on a temporary of, or the getter may
+    /// change its receiver and C# reads the receiver as a readonly variable
+    /// (<see cref="PropertyAccessorCall.PlanCopyType"/> for a property).
     /// </summary>
     /// <remarks>
     /// [WHY] <c>(f ? a : b)[1]</c> is a C++ lvalue of <c>a</c> or <c>b</c> where C# has a value, so a getter that
-    /// changes its receiver would write the variable.
+    /// changes its receiver would write the variable. A readonly getter needs the copy as well: C# takes the value
+    /// before the arguments, which may change the variable (<c>(f ? a : b)[Mutate(ref a)]</c> reads the old <c>a</c>).
     /// </remarks>
     public static INamedTypeSymbol? PlanCopyType(SyntaxNode access, IPropertySymbol indexer, SemanticModel model,
         INamedTypeSymbol? currentStruct) =>
         !PropertyAccessorCall.IsAssignmentTarget(access) &&
-        !PropertyAccessorCall.IsConstGetter(indexer, model.Compilation) &&
         model.GetSafeOperation(access) is IPropertyReferenceOperation { Instance: { } receiver } &&
-        (ReadOnlyReceivers.IsReadOnlyVariable(receiver) || IsValue(receiver))
+        (IsValue(receiver) ||
+         (!PropertyAccessorCall.IsConstGetter(indexer, model.Compilation) && ReadOnlyReceivers.IsReadOnlyVariable(receiver)))
             ? PropertyAccessorCall.CopyTypeOf(indexer, currentStruct, model.Compilation)
             : null;
 

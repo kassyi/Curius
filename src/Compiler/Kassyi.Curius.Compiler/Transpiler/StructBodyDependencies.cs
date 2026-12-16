@@ -247,13 +247,16 @@ internal static class StructBodyDependencies
         }
     }
 
-    // A type that is, or after the substitution of a type parameter can be, a user struct or an array-like of one
+    // A type that is, or after the substitution of a type parameter can be, a user struct, a Nullable of one or an
+    // array-like of either; the type is kept whole, so that its type arguments are substituted with it
+    // [WHY] Unwrapped as StructOrdering.TryGetUserStruct unwraps it: System_Nullable<S> of the prelude needs S defined
     private static void AddIfStructLike(ITypeSymbol? type, IOperation operation, BodyTypes types) =>
         AddIfStructLike(type, operation.Syntax.GetLocation(), types);
 
     private static void AddIfStructLike(ITypeSymbol? type, Location origin, BodyTypes types)
     {
-        var element = type.TryGetArrayLikeElementType(out var elementType) ? elementType : type;
+        var unwrapped = type?.UnwrapNullable();
+        var element = unwrapped.TryGetArrayLikeElementType(out var elementType) ? elementType.UnwrapNullable() : unwrapped;
         if (type != null &&
             (element is ITypeParameterSymbol ||
              (element is INamedTypeSymbol named && EmittedUserTypes.IsEmittedUserType(named))) &&
@@ -273,26 +276,35 @@ internal static class StructBodyDependencies
         private readonly HashSet<IMethodSymbol> _testedOperators;
         private readonly ImmutableArray<IMethodSymbol>.Builder _pending;
 
+        // The struct of the operator whose body is walked: the operators that body tests are named with the type
+        // parameters of its definition
+        private readonly INamedTypeSymbol? _context;
+
         public BodyTypes(Compilation compilation)
             : this(compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default),
-                ImmutableArray.CreateBuilder<IMethodSymbol>())
+                ImmutableArray.CreateBuilder<IMethodSymbol>(), context: null)
         {
         }
 
         private BodyTypes(Compilation compilation, HashSet<IMethodSymbol> testedOperators,
-            ImmutableArray<IMethodSymbol>.Builder pending)
+            ImmutableArray<IMethodSymbol>.Builder pending, INamedTypeSymbol? context)
         {
             _compilation = compilation;
             _testedOperators = testedOperators;
             _pending = pending;
+            _context = context;
         }
 
         public Dictionary<ITypeSymbol, Location> Types { get; } = new(SymbolEqualityComparer.Default);
 
-        // A truth operator that the definition of its struct holds is walked with that struct
+        // A truth operator that the definition of its struct holds is walked with that struct. One that an operator body
+        // tests is first expressed in the type arguments of that operator's struct, so that the types of its own body
+        // come out in those of the struct the walk started from (G<int> tests H<T>, which tests J<T>: H<int>, J<int>)
         public void AddTestedOperator(IMethodSymbol truthOperator)
         {
+            truthOperator = StructTruthOperatorEmitter.Resolve(truthOperator, _context, _compilation);
             if (!StructTruthOperatorEmitter.IsEmittedTruthOperator(truthOperator, _compilation) &&
+                StructTruthOperatorEmitter.FindGrownFrom(truthOperator, _testedOperators, _compilation) is null &&
                 _testedOperators.Add(truthOperator))
             {
                 _pending.Add(truthOperator);
@@ -312,7 +324,7 @@ internal static class StructBodyDependencies
                 }
 
                 var model = _compilation.GetCachedSemanticModel(declaration.SyntaxTree);
-                var found = new BodyTypes(_compilation, _testedOperators, _pending);
+                var found = new BodyTypes(_compilation, _testedOperators, _pending, truthOperator.ContainingType);
                 AddTypes(declaration.Body, model, found);
                 AddTypes(declaration.ExpressionBody, model, found);
                 foreach (var entry in found.Types)

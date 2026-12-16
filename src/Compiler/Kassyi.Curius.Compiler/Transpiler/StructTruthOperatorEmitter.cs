@@ -71,6 +71,76 @@ internal static class StructTruthOperatorEmitter
     }
 
     /// <summary>
+    /// <paramref name="truthOperator"/> as a member of its struct with the type arguments of <paramref name="context"/>
+    /// in place of the type parameters of the definition of <paramref name="context"/>: the operator that a condition in
+    /// a body of a generic struct names is the member of the open struct (<c>Flag&lt;T&gt;</c>, <c>H&lt;T&gt;</c>), while the
+    /// body is emitted for one construction (<c>Flag&lt;int&gt;</c>). <paramref name="truthOperator"/> itself when there is
+    /// nothing to replace.
+    /// </summary>
+    public static IMethodSymbol Resolve(IMethodSymbol truthOperator, INamedTypeSymbol? context, Compilation compilation)
+    {
+        if (StructTypeSubstitution.SubstituteTypeParameters(truthOperator.ContainingType, context, compilation) is not
+                INamedTypeSymbol containing ||
+            containing.IsEqualTo(truthOperator.ContainingType))
+        {
+            return truthOperator;
+        }
+
+        foreach (var member in containing.GetMembers(truthOperator.Name))
+        {
+            if (member is IMethodSymbol candidate && candidate.OriginalDefinition.IsEqualTo(truthOperator.OriginalDefinition))
+            {
+                return candidate;
+            }
+        }
+
+        return truthOperator;
+    }
+
+    /// <summary>
+    /// The operator among <paramref name="tested"/> whose struct <paramref name="truthOperator"/>'s struct is a larger
+    /// construction of (<c>G&lt;Wrap&lt;int&gt;&gt;</c> of <c>G&lt;int&gt;</c>), when a truth operator of that struct
+    /// tests through an expansive cycle of its type parameters; or <see langword="null"/>.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] An operator body that tests a larger construction at every turn of a cycle of type parameters
+    /// (<c>G&lt;T&gt;</c> testing <c>G&lt;Wrap&lt;T&gt;&gt;</c>, directly or through another struct) would add one more
+    /// construction for ever; the walk stops there, and the condition reports CURI0126. Two constructions that a body
+    /// tests with constant type arguments (<c>G&lt;int&gt;</c> and <c>G&lt;Wrap&lt;int&gt;&gt;</c>) are both emitted,
+    /// as <see cref="GenericExpansion"/> decides for structs (StructOrdering.IsUnboundedExpansion).
+    /// </remarks>
+    public static IMethodSymbol? FindGrownFrom(IMethodSymbol truthOperator, IEnumerable<IMethodSymbol> tested,
+        Compilation compilation)
+    {
+        foreach (var earlier in tested)
+        {
+            if (string.Equals(earlier.Name, truthOperator.Name, StringComparison.Ordinal) &&
+                GrowingGenericStructs.GrowsOutOf(truthOperator.ContainingType, earlier.ContainingType) &&
+                TestsThroughExpansiveCycle(truthOperator.ContainingType, compilation))
+            {
+                return earlier;
+            }
+        }
+
+        return null;
+    }
+
+    // Whether a truth operator of the struct calls a member through an expansive edge on a cycle of type parameters
+    private static bool TestsThroughExpansiveCycle(INamedTypeSymbol structType, Compilation compilation)
+    {
+        foreach (var member in structType.OriginalDefinition.GetMembers())
+        {
+            if (member is IMethodSymbol method && IsTruthOperator(method) &&
+                !GenericExpansion.GetExpandingCallees(method, compilation).IsEmpty)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Records that a condition of the method calls <paramref name="truthOperator"/>, whose definition the method then
     /// writes (<see cref="WriteTestedDefinitions"/>) unless the struct definition holds it
     /// (<see cref="IsEmittedTruthOperator"/>).

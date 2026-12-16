@@ -22,9 +22,27 @@ namespace ImportedStructCodeCase
         }
     }
 
+    // A generic struct: its record is the record of the construction that the library uses (FencedBox<int>)
+    public struct FencedBox<T>
+    {
+        public T Raw;
+
+        public T Published
+        {
+            get
+            {
+                Gpu.ThreadFence();
+                return Raw;
+            }
+        }
+    }
+
     public static partial class LibFenced
     {
         [GpuDeviceFunction]
         public static int Read(Fenced f) => f.Published + f.Plain;
+
+        [GpuDeviceFunction]
+        public static int ReadBox(FencedBox<int> f) => f.Published;
     }
 }

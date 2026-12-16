@@ -200,6 +200,27 @@ public struct IndexUnusedKeyParameter
     public int this[IndexSignatureOnlyKey key] => V;
 }
 
+// A struct that only the Nullable parameter of an indexer names: the accessor names System_Nullable of it
+public struct IndexNullableOnlyKey
+{
+    public int K;
+}
+
+public struct IndexUnusedNullableKeyParameter
+{
+    public int V;
+
+    public int this[IndexNullableOnlyKey? key] => V;
+}
+
+// A readonly getter: C# still calls it on a copy of a value receiver, taken before the arguments
+public struct IndexReadonlyGetterCell
+{
+    public int A;
+
+    public readonly int this[int i] => A * 10 + i;
+}
+
 // A readonly indexer whose setter writes memory that the struct only points to: C# calls it on an in receiver
 public struct IndexReadonlySetterCell
 {
@@ -435,5 +456,32 @@ public static partial class StructIndexerKernels
         int t = ThreadIndex.X;
         var unused = new IndexUnusedKeyParameter { V = t };
         output[t] = unused.V * 3 + 1;
+    }
+
+    [GpuKernel]
+    public static void IndexUnusedNullableKeyParameterKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var unused = new IndexUnusedNullableKeyParameter { V = t };
+        output[t] = unused.V * 3 + 1;
+    }
+
+    [GpuDeviceFunction]
+    public static int ResetCell(ref IndexReadonlyGetterCell cell)
+    {
+        cell.A = 9;
+        return 0;
+    }
+
+    [GpuKernel]
+    public static void IndexReadonlyGetterValueReceiverKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var a = new IndexReadonlyGetterCell { A = t + 1 };
+        var b = new IndexReadonlyGetterCell { A = t + 11 };
+        bool even = t % 2 == 0;
+        // The receiver is a value of a or b, taken before the argument resets a
+        output[2 * t] = (even ? a : b)[ResetCell(ref a)];
+        output[2 * t + 1] = a.A;
     }
 }

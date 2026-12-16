@@ -123,6 +123,52 @@ public struct TruthyRelay
 }
 
 /// <summary>
+/// A generic struct whose getter tests the struct itself: the getter of each construction calls the operator of that
+/// construction.
+/// </summary>
+public struct TruthyGeneric<T>
+{
+    public T Payload;
+    public int V;
+
+    public static bool operator true(TruthyGeneric<T> g) => g.V > 0;
+
+    public static bool operator false(TruthyGeneric<T> g) => g.V <= 0;
+
+    public int Sign => this ? 1 : 0;
+}
+
+/// <summary>A generic struct that only the body of <see cref="TruthInner{T}"/>'s operators names.</summary>
+public struct TruthBox<T>
+{
+    public T Item;
+    public int W;
+}
+
+/// <summary>A generic struct whose operators build <see cref="TruthBox{T}"/> of their own type argument.</summary>
+public struct TruthInner<T>
+{
+    public int V;
+
+    public static bool operator true(TruthInner<T> i) => new TruthBox<T> { W = i.V }.W > 1;
+
+    public static bool operator false(TruthInner<T> i) => new TruthBox<T> { W = i.V }.W <= 1;
+}
+
+/// <summary>
+/// A generic struct whose operators test <see cref="TruthInner{T}"/> of their own type argument: the struct that the
+/// inner body names is a construction of the outer struct's type argument.
+/// </summary>
+public struct TruthOuter<T>
+{
+    public int V;
+
+    public static bool operator true(TruthOuter<T> o) => new TruthInner<T> { V = o.V + 1 } ? true : false;
+
+    public static bool operator false(TruthOuter<T> o) => new TruthInner<T> { V = o.V + 1 } ? false : true;
+}
+
+/// <summary>
 /// Conditions that C# tests with <c>operator true</c>. Each thread <c>t</c> builds its value from its index and writes
 /// one result to <c>output[t]</c>; <see cref="StructTruthOperatorTests"/> holds the expected values.
 /// </summary>
@@ -313,5 +359,24 @@ public static partial class StructTruthOperatorKernels
         int t = ThreadIndex.X;
         var h = new TruthyByHelper { V = t };
         output[t] = h ? 1 : 0;
+    }
+
+    // The getter of TruthyGeneric<int> tests TruthyGeneric<int>; a larger construction tested beside it is defined too
+    [GpuKernel]
+    public static void TruthGenericGetterKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var g = new TruthyGeneric<int> { V = t - 1 };
+        var h = new TruthyGeneric<TruthBox<int>> { V = t - 2 };
+        output[t] = g.Sign + (h ? 2 : 0);
+    }
+
+    // TruthBox<int> is named only in the body of TruthInner<int>'s operator, which TruthOuter<int>'s operator tests
+    [GpuKernel]
+    public static void TruthGenericRelayKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var o = new TruthOuter<int> { V = t };
+        output[t] = o ? 1 : 0;
     }
 }

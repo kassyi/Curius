@@ -1,4 +1,5 @@
 using System.Buffers;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
@@ -106,7 +107,13 @@ internal static class EvaluationOrder
             return new LocationTemp(DeclareTemp(ref context, target, reference: true), null);
         }
 
-        context.Emitter.Writer.Append("auto&&");
+        // [WHY] A holder that is a value in C# but a C++ lvalue (an element of an [InlineArray] that a call returns, a
+        // conditional expression) is bound as a copy: a reference would dangle past the declaration, or name a variable
+        // that C# only reads
+        context.Emitter.Writer.Append(path.Base is { } valueHolder &&
+                                      RefSyntaxHelper.NeedsTemporaryValueCopy(valueHolder, context.Query.SemanticModel)
+            ? "auto"
+            : "auto&&");
         var temp = AppendDeclaredName(ref context);
         if (path.Base is { } holder)
         {
@@ -225,6 +232,33 @@ internal static class EvaluationOrder
         BeginCallCore(ref context, default, arguments, callee, spillAll, isCall, instanceReceiver: receiver);
 
     /// <summary>
+    /// Whether <see cref="BeginCall"/> would leave the arguments of an instance call on <paramref name="receiver"/> in the
+    /// order C++ picks: two arguments interfere, and an argument that would be moved into a temporary interferes with
+    /// the receiver, which C++ evaluates first.
+    /// </summary>
+    public static bool LeavesArgumentsUnsequenced(ExpressionSyntax receiver,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model)
+    {
+        if (arguments.Count < 2)
+        {
+            return false;
+        }
+
+        var effects = ArrayPool<ExpressionEffects>.Shared.Rent(arguments.Count);
+        try
+        {
+            var effectsSpan = effects.AsSpan(0, arguments.Count);
+            CollectCallEffects(default, arguments, callee, model, effectsSpan);
+            var last = LastSpilledOperand(effectsSpan);
+            return last >= 0 && InterferesWithReceiver(receiver, effectsSpan, last, model);
+        }
+        finally
+        {
+            ArrayPool<ExpressionEffects>.Shared.Return(effects, clearArray: true);
+        }
+    }
+
+    /// <summary>
     /// Starts a call in reduced extension form (<c>receiver.M(arguments)</c>) that C++ emits as a static call
     /// (<c>M(receiver, arguments)</c>): when the receiver and arguments (or two arguments) interfere, writes the lambda
     /// and the temporaries in the C# evaluation order (receiver first, then arguments left-to-right) and <c>return </c>.
@@ -281,6 +315,13 @@ internal static class EvaluationOrder
         var temps = RentTemps(arguments.Count);
         for (var i = 0; i < arguments.Count; i++)
         {
+            // [WHY] An out discard evaluates nothing; the argument passes the address of its storage
+            // (DiscardOutArgument), which a temporary of the bare _ would not name
+            if (context.Query.SemanticModel.GetSafeOperation(arguments[i].Expression) is IDiscardOperation)
+            {
+                continue;
+            }
+
             temps[i] = DeclareArgument(ref context, arguments[i], callee.FindParameter(arguments, i), isCall: true);
         }
 

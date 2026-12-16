@@ -514,6 +514,7 @@ public class DeviceImportTests
     [InlineData("ImportedStructCodeCase.Fenced", "get_Plain", false)]
     [InlineData("ImportedStructCodeConsumerCase.Holder", "ReadPublished", true)]
     [InlineData("ImportedStructCodeConsumerCase.Holder", "ReadPlain", false)]
+    [InlineData("ImportedStructCodeConsumerCase.Holder", "ReadBoxedPublished", true)]
     [Scenario(TestScenario.Boundary)]
     public void DeviceImport_ComputedGetterOfALibraryStruct_IsTakenAsCommunicatingAndTakingAnAddress(string type,
         string member, bool expected)
@@ -521,6 +522,7 @@ public class DeviceImportTests
         // mutant: ImportedReaches ignores RunsImportedStructCode (get_Published)
         // mutant: ReachesBarrier does not ask RunsImportedStructCode of a callee it does not follow (ReadPublished)
         // mutant: RunsImportedStructCode counts an auto-property accessor (get_Plain, ReadPlain)
+        // mutant: RunsImportedStructCode looks the record up from the open definition (ReadBoxedPublished)
         var library = DeviceLibraryBuilder.Build("ImportedStructCodeLibrary", null,
             RoslynTestUtility.ReadTestCase("Generators/ImportedStructCodeLibrary.cs"));
         var compilation = DeviceLibraryBuilder.CreateConsumer(
@@ -533,6 +535,29 @@ public class DeviceImportTests
 
         Assert.Equal(expected, SuspensionAnalysis.ReachesCommunication(method, compilation));
         Assert.Equal(expected, SuspensionAnalysis.ReachesAddressTaking(method, compilation));
+    }
+
+    // The record of a generic library struct belongs to the construction that the library used (FencedBox<int>), not
+    // to the definition: a getter called on that construction is unseen code too
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void DeviceImport_ComputedGetterOfAClosedGenericLibraryStruct_IsTakenAsCommunicatingAndTakingAnAddress()
+    {
+        // mutant: RunsImportedStructCode looks the record up from the open definition
+        var library = DeviceLibraryBuilder.Build("ImportedStructCodeLibrary", null,
+            RoslynTestUtility.ReadTestCase("Generators/ImportedStructCodeLibrary.cs"));
+        var compilation = DeviceLibraryBuilder.CreateConsumer(
+            RoslynTestUtility.ReadTestCase("Generators/ImportedStructCodeConsumer.cs"), library);
+        var definition = compilation.GetTypeByMetadataName("ImportedStructCodeCase.FencedBox`1") ??
+                         throw new InvalidOperationException("FencedBox`1");
+        var constructed = definition.Construct(compilation.GetSpecialType(SpecialType.System_Int32));
+        var getter = constructed.GetMembers("get_Published").OfType<IMethodSymbol>().Single();
+
+        // Only the construction has a record, which is what makes the lookup from the definition miss it
+        Assert.False(DeviceExportTable.TryFind(definition, out _));
+        Assert.True(DeviceExportTable.TryFind(constructed, out _));
+        Assert.True(SuspensionAnalysis.ReachesCommunication(getter, compilation));
+        Assert.True(SuspensionAnalysis.ReachesAddressTaking(getter, compilation));
     }
 
     // T2: default-config library exports CppStack*; consumer with CuriusNativeBarrierModel=Stack imports the stack forms

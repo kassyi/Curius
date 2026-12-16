@@ -6,7 +6,8 @@ namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 /// An indexer of a struct is a call of its accessor function. The uses that Curius does not write are CURI0003 at the use:
 /// a write other than a simple assignment statement, an indexer that returns a reference or has a <c>params</c>
 /// parameter, one with a parameter or a result of a reference type or of a type the device has no representation for, an assignment whose arguments and value
-/// interfere, and an indexer of a struct at an unaligned offset of a packed struct (its accessor would fault on CUDA).
+/// interfere, a read whose arguments interfere with each other and with its receiver, and an indexer of a struct at an
+/// unaligned offset of a packed struct, directly or through a pointer (its accessor would fault on CUDA).
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class StructIndexerDiagnosticsTests
@@ -19,6 +20,8 @@ public class StructIndexerDiagnosticsTests
     [Scenario(TestScenario.SadPath)]
     public async Task UnsupportedUses_StructIndexer_ReportCuri0003AtTheUse(string dialect)
     {
+        // mutant: a read leaves arguments that interfere with each other and with the receiver unsequenced (line 100)
+        // mutant: the alignment check does not follow a pointer member access (lines 114 and 115)
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Case, dialect);
 
         Assert.Equal(
@@ -35,6 +38,9 @@ public class StructIndexerDiagnosticsTests
                 (Analyzer, 71, 26, 71, 40),
                 (Analyzer, 85, 21, 85, 38),
                 (Analyzer, 86, 9, 86, 26),
+                (Analyzer, 100, 21, 100, 39),
+                (Analyzer, 114, 21, 114, 37),
+                (Analyzer, 115, 9, 115, 25),
             ],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
     }

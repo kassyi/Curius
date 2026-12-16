@@ -38,13 +38,14 @@ internal static class ImportedStructMembers
         DeviceExportTable.IsOutside(conversion, compilation);
 
     /// <summary>
-    /// Whether a Curius assembly that <paramref name="compilation"/> references (one that references Kassyi.Curius.Core)
-    /// declares a <c>ref struct</c> with a user-defined conversion, whether or not it exported device code for it. Read
-    /// once per assembly.
+    /// Whether an assembly that <paramref name="compilation"/> references (other than the framework's and
+    /// Kassyi.Curius.Core) declares a <c>ref struct</c> with a user-defined conversion, whether or not it exported device
+    /// code for it. Read once per assembly.
     /// </summary>
     /// <remarks>
-    /// [WHY] A library that exported nothing (<c>CuriusExportDeviceCode=false</c>, or a version before the records)
-    /// leaves no record to find, and the use still has to fail with CURI0088 instead of a C++ build error.
+    /// [WHY] A library that exported nothing (<c>CuriusExportDeviceCode=false</c>, a version before the records, or a
+    /// library built without Curius) leaves no record to find, and the use still has to fail with CURI0088 instead of a
+    /// C++ build error.
     /// </remarks>
     public static bool HasImportedRefStructConversions(Compilation compilation) =>
         AnyReferenceDeclares(compilation, s_hasConversionsByAssembly, static type =>
@@ -53,7 +54,7 @@ internal static class ImportedStructMembers
              type.GetMembers(WellKnownMemberNames.ExplicitConversionName).Length > 0));
 
     /// <summary>
-    /// Whether a Curius assembly that <paramref name="compilation"/> references declares a type with a user-defined
+    /// Whether an assembly that <paramref name="compilation"/> references declares a type with a user-defined
     /// <c>operator true</c> or <c>operator false</c>, whether or not it exported device code for it. Read once per
     /// assembly; the reason is that of <see cref="HasImportedRefStructConversions"/>.
     /// </summary>
@@ -77,22 +78,19 @@ internal static class ImportedStructMembers
         return false;
     }
 
-    private static bool DeclaresType(IAssemblySymbol assembly, Func<INamedTypeSymbol, bool> isMatch)
-    {
-        // A module's referenced assemblies are an ImmutableArray; the modules themselves are a lazy sequence, which
-        // StackLinq does not start from
-        foreach (var module in assembly.Modules)
-        {
-            if (module.ReferencedAssemblies
-                .AsStackEnumerable()
-                .Any(static identity => string.Equals(identity.Name, TypeConstants.CoreNamespace, StringComparison.Ordinal)))
-            {
-                return ContainsType(assembly.GlobalNamespace, isMatch);
-            }
-        }
+    // [WHY] A library built without Curius (no reference to Kassyi.Curius.Core) can declare such a struct as well, and
+    // the consumer's device code can name it (IsImportedRefStructConversion and the truth test take any user struct);
+    // only the framework's assemblies and Core itself, whose structs are no user structs, are left out
+    private static bool DeclaresType(IAssemblySymbol assembly, Func<INamedTypeSymbol, bool> isMatch) =>
+        !IsFrameworkOrCore(assembly.Identity.Name) && ContainsType(assembly.GlobalNamespace, isMatch);
 
-        return false;
-    }
+    private static bool IsFrameworkOrCore(string name) =>
+        string.Equals(name, TypeConstants.CoreNamespace, StringComparison.Ordinal) ||
+        string.Equals(name, "mscorlib", StringComparison.Ordinal) ||
+        string.Equals(name, "netstandard", StringComparison.Ordinal) ||
+        string.Equals(name, "System", StringComparison.Ordinal) ||
+        name.StartsWith("System.", StringComparison.Ordinal) ||
+        name.StartsWith("Microsoft.", StringComparison.Ordinal);
 
     private static bool ContainsType(INamespaceOrTypeSymbol container, Func<INamedTypeSymbol, bool> isMatch)
     {

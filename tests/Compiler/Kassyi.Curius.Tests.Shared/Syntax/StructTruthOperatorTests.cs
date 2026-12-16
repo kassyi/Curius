@@ -164,4 +164,30 @@ public class StructTruthOperatorTests
 
         Assert.Equal([0, 0, 1, 1], output);
     }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void TruthGenericGetterKernel_GetterOfAGenericStruct_CallsTheOperatorOfItsConstruction()
+    {
+        var output = new int[Count];
+
+        // mutant: the condition calls the operator of the open definition (TruthyGeneric<T>, not defined)
+        StructTruthOperatorKernels.LaunchTruthGenericGetterKernel(output, blockDimX: Count);
+
+        // g.V = t - 1 is positive from t = 2, h.V = t - 2 from t = 3
+        Assert.Equal([0, 0, 1, 3], output);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void TruthGenericRelayKernel_GenericStructNamedOnlyInANestedOperatorBody_IsDefined()
+    {
+        var output = new int[Count];
+
+        // mutant: the nested operator is walked as its definition (TruthBox<T> keeps its type parameter)
+        StructTruthOperatorKernels.LaunchTruthGenericRelayKernel(output, blockDimX: Count);
+
+        // The inner V is t + 1, which exceeds 1 from t = 1
+        Assert.Equal([0, 1, 1, 1], output);
+    }
 }

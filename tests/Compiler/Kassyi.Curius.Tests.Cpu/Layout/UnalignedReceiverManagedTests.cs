@@ -46,7 +46,17 @@ public class UnalignedReceiverManagedTests
             var d = new UnalignedAddressedOuter[1];
             d[0].Inner.X = 5;
             var r = new int[1];
-            run(() => UnalignedReceiverKernels.LaunchAddressCompoundKernel(d, r, blockDimX: 1));
+            // The managed path runs the kernel on d itself: the array is pinned so that the address it keeps stays valid
+            var pin = System.Runtime.InteropServices.GCHandle.Alloc(d, System.Runtime.InteropServices.GCHandleType.Pinned);
+            try
+            {
+                run(() => UnalignedReceiverKernels.LaunchAddressCompoundKernel(d, r, blockDimX: 1));
+            }
+            finally
+            {
+                pin.Free();
+            }
+
             Assert.Equal(77, r[0]);
         }
     }

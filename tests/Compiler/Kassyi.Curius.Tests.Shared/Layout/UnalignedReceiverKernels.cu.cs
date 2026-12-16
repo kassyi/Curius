@@ -102,6 +102,21 @@ public partial struct UnalignedInner
         X += 1;
         return data[0].Inner.X;
     }
+
+    // Gives X through an out parameter, then changes the struct
+    [GpuDeviceFunction]
+    public void TakeX(out int value)
+    {
+        value = X;
+        X += 1;
+    }
+}
+
+// Two UnalignedOuter by value: an element of a buffer that a call returns is a value
+[System.Runtime.CompilerServices.InlineArray(2)]
+public struct UnalignedOuterBuffer
+{
+    private UnalignedOuter _element;
 }
 
 public struct UnalignedPair
@@ -534,5 +549,30 @@ public static partial class UnalignedReceiverKernels
     public static void MayAliasArgumentKernel(UnalignedOuter[] d, int[] r)
     {
         r[0] = d[0].Inner.BumpAndReadThrough(d);
+    }
+
+    // The first call passes an out discard, the second a declared variable; each runs on a copy that is stored back
+    [GpuKernel]
+    public static void DiscardOutKernel(UnalignedOuter[] d, int[] r)
+    {
+        d[0].Inner.TakeX(out _);
+        d[0].Inner.TakeX(out int taken);
+        r[0] = taken;
+    }
+
+    [GpuDeviceFunction]
+    public static UnalignedOuterBuffer MakeBuffer(int x)
+    {
+        var buffer = new UnalignedOuterBuffer();
+        buffer[0].Inner.X = x;
+        buffer[1].Inner.X = x + 1;
+        return buffer;
+    }
+
+    // The getter runs on a copy of an element of the buffer that the call returns, which lives only in the statement
+    [GpuKernel]
+    public static void ReturnedBufferGetterKernel(int[] r)
+    {
+        r[0] = MakeBuffer(5)[1].Inner.Twice;
     }
 }

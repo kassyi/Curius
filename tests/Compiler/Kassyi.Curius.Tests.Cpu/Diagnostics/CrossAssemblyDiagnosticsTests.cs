@@ -663,7 +663,8 @@ public class CrossAssemblyDiagnosticsTests
     }
 
     // An operator macro passes its ref struct operands to parameters of another type through the C++ conversion members
-    // of the struct, which no C# conversion names (line 14: a and b of a + b)
+    // of the struct, which no C# conversion names (line 14: a and b of a + b; line 17: a and b of the inner a + b, then
+    // the inner a + b itself, whose result converts the same way, and d)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -675,7 +676,12 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionMacroConsumer.cs"),
             library);
 
-        Assert.Equal([(Analyzer, 14, 17, 14, 18), (Analyzer, 14, 21, 14, 22)],
+        // mutant: AppendOperand checks no conversion of a nested operand (17, 17, 17, 22)
+        Assert.Equal(
+            [
+                (Analyzer, 14, 17, 14, 18), (Analyzer, 14, 21, 14, 22), (Analyzer, 17, 17, 17, 18),
+                (Analyzer, 17, 21, 17, 22), (Analyzer, 17, 17, 17, 22), (Analyzer, 17, 25, 17, 26),
+            ],
             diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
         Assert.Contains(diagnostics, static d =>
             d.Id == CuriusDiagnostics.DeviceFunctionNotExported.Id &&
@@ -733,6 +739,68 @@ public class CrossAssemblyDiagnosticsTests
             library);
 
         Assert.Equal([(Analyzer, 10, 28, 10, 33)], diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
+    // A library built without Curius references no Kassyi.Curius.Core, and its structs are user structs all the same:
+    // the getters of the consumer's struct, which the analyzer's rule does not walk, fail at the condition (line 10) and
+    // at the conversions (lines 14 and 24) as they do for a Curius library that exported nothing
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryBuiltWithoutCurius_TruthOperatorInAGetter_ReportsCuri0088(string dialect)
+    {
+        // mutant: the search for imported truth operators takes only assemblies that reference Core
+        var library = BuildWithoutCurius(s_truthLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "TruthOperatorMemberConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 10, 28, 10, 33)], diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryBuiltWithoutCurius_RefStructConversionInAGetter_ReportsCuri0088(string dialect)
+    {
+        // mutant: the search for imported ref struct conversions takes only assemblies that reference Core
+        var library = BuildWithoutCurius("""
+            namespace XasmLib
+            {
+                public ref struct Scaled
+                {
+                    public int V;
+
+                    public static implicit operator Scaled(int x) => new Scaled { V = x * 2 };
+
+                    public static explicit operator int(Scaled s) => s.V + 1;
+                }
+            }
+            """);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionMemberConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 14, 28, 14, 29), (Analyzer, 24, 24, 24, 30)],
+            diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
+    // The library compiled as a plain C# library: no generator, and (as asserted) no reference to Kassyi.Curius.Core
+    private static MetadataReference BuildWithoutCurius(string source)
+    {
+        var compilation = RoslynTestUtility.CreateCompilationAt("XasmLib_0.cs", source).WithAssemblyName("XasmLib");
+        using var image = new System.IO.MemoryStream();
+        var result = compilation.Emit(image);
+        Assert.True(result.Success, string.Join(System.Environment.NewLine, result.Diagnostics));
+        var reference = MetadataReference.CreateFromImage(image.ToArray());
+        var consumer = DeviceLibraryBuilder.CreateConsumer("", reference);
+        var assembly = (IAssemblySymbol)(consumer.GetAssemblyOrModuleSymbol(reference) ??
+                                         throw new InvalidOperationException("XasmLib"));
+        Assert.DoesNotContain(assembly.Modules.SelectMany(static module => module.ReferencedAssemblies),
+            static identity => identity.Name == "Kassyi.Curius.Core");
+        return reference;
     }
 
     // Partial [GpuDeviceFunction] export divergence matches between PartialDefinitionPart and

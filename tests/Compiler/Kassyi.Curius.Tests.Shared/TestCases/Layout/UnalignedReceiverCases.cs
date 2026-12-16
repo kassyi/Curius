@@ -358,6 +358,11 @@ public static class UnalignedReceiverCalls
         d[0].Inner.TakeRef(ref count);
         // ReferenceRefElement
         byRef.Inner.TakeRef(ref d[0].Inner.X);
+        // ElementRefThroughRefField
+        d[0].Inner.TakeRef(ref toElement.Target.X);
+        var toLocal = new UnalignedCaseRefHolder { Target = ref local.Inner };
+        // LocalRefThroughRefField
+        local.Inner.TakeRef(ref toLocal.Target.X);
         // ElementRefReturn
         _ = d[0].Inner.Field();
         // ElementHolderBump

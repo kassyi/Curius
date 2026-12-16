@@ -152,18 +152,22 @@ internal readonly record struct UnalignedReceiver(
     private static bool TryFindPath(ExpressionSyntax receiver, SemanticModel model, ITranspilerDialect dialect,
         bool hasSelf, out UnalignedMemberPath path) =>
         UnalignedMemberPath.TryFind(receiver, model, dialect, out path) && (path.Base is not null || hasSelf) &&
-        model.GetTypeSymbol(receiver) is { } type && !HasVolatileField(type, depth: 0);
+        model.GetTypeSymbol(receiver) is { } type &&
+        !HasVolatileField(type, depth: 0, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
 
     // [WHY] A member that reads a volatile field waits for another thread's write (a flag polled in a loop): on a copy it
-    // would never see it, even though it writes nothing
-    private static bool HasVolatileField(ITypeSymbol type, int depth) =>
+    // would never see it, even though it writes nothing. A struct type is searched once: one that several fields hold
+    // (a struct with two fields of a struct with two fields, ...) would otherwise be searched once per path, which grows
+    // with the power of the depth
+    private static bool HasVolatileField(ITypeSymbol type, int depth, HashSet<ITypeSymbol> searched) =>
         depth < MaxFieldDepth &&
+        searched.Add(type) &&
         type.GetMembers()
             .AsStackEnumerable()
-            .Any(depth, static (member, depth) => member is IFieldSymbol { IsStatic: false } field &&
+            .Any((depth, searched), static (member, state) => member is IFieldSymbol { IsStatic: false } field &&
                 (field.IsVolatile ||
                  (field.Type is { TypeKind: TypeKind.Struct, SpecialType: SpecialType.None } fieldType &&
-                  HasVolatileField(fieldType, depth + 1))));
+                  HasVolatileField(fieldType, state.depth + 1, state.searched))));
 
     // Deeper than any struct the layouts accept; a struct cannot contain itself
     private const int MaxFieldDepth = 32;
