@@ -154,6 +154,20 @@ public class SequencedArgumentDifferentialTests
         launch: static (b, s) => K.LaunchConvertedWrittenByCalleeKernel(
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
+    // C#: the in parameter is a copy of the property, 5: 5 * 10 + 9
+    internal static readonly DifferentialCase s_packedProperty = Create(
+        nameof(K.PackedPropertyKernel),
+        values: [(5, 59), (0, 9)],
+        launch: static (b, s) => K.LaunchPackedPropertyKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: next(5) = 6, then i++ gives 5
+    internal static readonly DifferentialCase s_delegateArgument = Create(
+        nameof(K.DelegateArgumentKernel),
+        values: [(5, 65), (0, 10)],
+        launch: static (b, s) => K.LaunchDelegateArgumentKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
     // C#: 5 is selected before i++ runs; x = 0 selects 3
     internal static readonly DifferentialCase s_conditional = Create(
         nameof(K.ConditionalKernel),
@@ -268,6 +282,14 @@ public class SequencedArgumentDifferentialTests
     [SkippableFact]
     public void Call_ConvertedVariablePassedByInAndWrittenByTheCallee_PassesACopy() =>
         DifferentialRunner.Run(s_convertedWrittenByCallee);
+
+    [SkippableFact]
+    public void Call_PackedPropertyPassedByIn_PassesACopy() =>
+        DifferentialRunner.Run(s_packedProperty);
+
+    [SkippableFact]
+    public void Call_DelegatePassedByValue_PassesTheDelegate() =>
+        DifferentialRunner.Run(s_delegateArgument);
 
     [SkippableFact]
     public void Call_ConditionalPassedByIn_PassesTheOldValue() =>

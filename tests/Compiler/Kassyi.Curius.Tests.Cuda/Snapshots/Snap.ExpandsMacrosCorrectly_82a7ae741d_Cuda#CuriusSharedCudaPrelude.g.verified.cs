@@ -58,7 +58,8 @@ __device__ inline void __curius_unwind() { resource.__curius_dispose(); }
 template <class T> __device__ __host__ inline const T* __curius_temp_address(const T& v) { return &v; }
 // A copy of a variable that C# passes as a value: __curius_temp_address<int>(__curius_value_copy<int>(x)). Not a cast:
 // MSVC without /Zc:rvalueCast, and nvcc on Windows after it, take static_cast<int>(x) and (int)x of an int x as x itself.
-template <class T> __device__ __host__ inline T __curius_value_copy(const T& v) { return v; }
+// By value: no reference can be bound to a member of a packed struct.
+template <class T> __device__ __host__ inline T __curius_value_copy(T v) { return v; }
 // Only prvalues reach this helper (planned by ReceiverPlanner); the temporary lives until the end of the full
 // expression, unlike __curius_temp_address which binds a const reference that must not be written.
 template <class T> __device__ __host__ inline T* __curius_temp_mutable_address(T&& v) { return &v; }

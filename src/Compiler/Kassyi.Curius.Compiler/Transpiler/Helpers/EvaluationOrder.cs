@@ -1,4 +1,5 @@
 using System.Buffers;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
@@ -629,10 +630,12 @@ internal static class EvaluationOrder
         }
     }
 
-    // static_cast<<type>>( ... ), or nothing for a type that the operand deduces
+    // static_cast<<type>>( ... ), or nothing for a type that the operand deduces (a CUDA delegate has no name to cast to)
     private static SourceWriterInlineScope ConvertedTo(ITypeSymbol? type, ref TranspileContext context)
     {
-        if (type is null or IPointerTypeSymbol || !TypeMapping.HasDirectCppType(type))
+        if (type is null or IPointerTypeSymbol ||
+            !TypeMapping.HasDirectCppType(type) ||
+            CppTypeWriter.IsSpelledAsAuto(context.Emitter.Dialect, type))
         {
             return default;
         }

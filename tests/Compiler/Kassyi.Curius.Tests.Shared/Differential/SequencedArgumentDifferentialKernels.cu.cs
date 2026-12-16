@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 using Kassyi.Curius.Core;
 
@@ -276,6 +277,33 @@ public static unsafe partial class SequencedArgumentDifferentialKernels
         o[0] = ReadAfterSetNative(n, ref n);
     }
 
+    [GpuDeviceFunction]
+    private static int ReadAfterAssignPacked(in int value, ref SequencedArgumentPacked packed)
+    {
+        packed.Property = 9;
+        return value * 10 + packed.Property;
+    }
+
+    // The property is at offset 1, so no reference to an int can be bound to it
+    [GpuKernel]
+    public static void PackedPropertyKernel(int[] o, int x)
+    {
+        var packed = new SequencedArgumentPacked { Head = 1, Property = x };
+        o[0] = ReadAfterAssignPacked(packed.Property, ref packed);
+    }
+
+    [GpuDeviceFunction]
+    private static int Apply(Func<int, int> function, int a, int b) => function(a) * 10 + b;
+
+    // The delegate moves into the list with i and i++; on CUDA its type has no name
+    [GpuKernel]
+    public static void DelegateArgumentKernel(int[] o, int x)
+    {
+        int i = x;
+        Func<int, int> next = v => v + 1;
+        o[0] = Apply(next, i, i++);
+    }
+
     [GpuKernel]
     public static void ConditionalKernel(int[] o, int x)
     {
@@ -329,6 +357,14 @@ public static unsafe partial class SequencedArgumentDifferentialKernels
 public struct SequencedArgumentPair
 {
     public int X;
+
+    public int Property { get; set; }
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct SequencedArgumentPacked
+{
+    public byte Head;
 
     public int Property { get; set; }
 }

@@ -8821,6 +8821,11 @@
   "SequencedArgumentDifferentialKernels.AddTo":
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.Apply":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "SequencedArgumentDifferentialKernels.Assign":
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
@@ -8844,6 +8849,10 @@
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.ConvertedWrittenByCalleeKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.DelegateArgumentKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
@@ -8924,6 +8933,10 @@
     "IrUnary/Folded": {matched: 1}
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.PackedPropertyKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.Plus":
     "IrBinary/Helper": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
@@ -8945,6 +8958,10 @@
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.ReadAfterAssign":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 3}
+  "SequencedArgumentDifferentialKernels.ReadAfterAssignPacked":
     "IrBinary/Helper": {matched: 1, unobservable: 1}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 3}
