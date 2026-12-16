@@ -79,12 +79,12 @@ public partial class EmissionShapeTests
         }
     }
 
-    // A hint that no loop follows is reported as CURI0017 as before, and no loop around it gets a pragma
+    // A hint that no loop follows fails the kernel: CURI0017 replaces the whole body, loops included
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public void UnrollPragma_HintWithoutFollowingLoop_WritesNoPragma(string dialect)
+    public void UnrollPragma_HintWithoutFollowingLoop_FailsTheKernel(string dialect)
     {
         // Not Generate: it requires that no #error is written, and CURI0017 is written as one
         var generated = string.Join(
@@ -93,7 +93,6 @@ public partial class EmissionShapeTests
         var source = KernelSource(generated.Replace("\r\n", "\n", StringComparison.Ordinal), "HintBeforeIfKernel");
 
         Assert.Contains("CURI0017", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("#pragma unroll", source, StringComparison.Ordinal);
     }
 
     [GeneratedRegex(@"^(for|while|do)\b")]

@@ -5,8 +5,7 @@ namespace Kassyi.Curius.Tests.TestCases.Emission;
 [SkipSnapshotConsistency("Emission shapes checked line by line by EmissionShapeTests")]
 public static partial class UnrollPragmaMisplacedKernels
 {
-    // The hint is not followed by a loop (CURI0017 is reported by the analyzer): neither this loop nor the one after the
-    // if statement gets a pragma
+    // The hint is not followed by a loop: neither the loop inside the if statement nor the one after it is its loop
     [GpuKernel]
     public static void HintBeforeIfKernel(int[] data)
     {
