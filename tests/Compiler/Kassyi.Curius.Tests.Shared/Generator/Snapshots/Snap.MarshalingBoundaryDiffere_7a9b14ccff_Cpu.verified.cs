@@ -4703,7 +4703,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKe
 }
 if (!(__curius_aliases?.IsMember(3) == true))
 {
-__curius_shadow_4 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_4);
+__curius_shadow_4 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_4, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed> __curius_native_4 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed>(__curius_shadow_4.AsSpan(0, __curius_size_4));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed> __curius_host_4 = arr;
 for (int __curius_index_4 = 0; __curius_index_4 < __curius_native_4.Length; __curius_index_4++)

@@ -2298,7 +2298,6 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_0[0] = __curius_d_0;
 }
-else if (a is not null && global::System.Object.ReferenceEquals(a, holder.Items)) __curius_proxy_0[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 else if (a is not null) __curius_proxy_0[0] = __curius_device_arrays.ShareEmptyArray(a, __curius_proxy_0[0]);
 // Pass ref/out array through a device slot: a
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_slot_0, (global::System.IntPtr)16, hStream));

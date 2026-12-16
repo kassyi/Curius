@@ -1991,7 +1991,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKe
 }
 if (!(__curius_aliases?.IsMember(0) == true))
 {
-__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_0);
+__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_0, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_0 = arrBags;
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
@@ -2001,7 +2001,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKe
 }
 if (!(__curius_aliases?.IsMember(1) == true))
 {
-__curius_shadow_1 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_1);
+__curius_shadow_1 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_1, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_1.AsSpan(0, __curius_size_1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_1 = spanBags;
 for (int __curius_index_1 = 0; __curius_index_1 < __curius_native_1.Length; __curius_index_1++)
@@ -2011,7 +2011,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKe
 }
 if (!(__curius_aliases?.IsMember(2) == true))
 {
-__curius_shadow_2 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_2);
+__curius_shadow_2 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_2, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_2 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_2.AsSpan(0, __curius_size_2));
 global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_2 = roSpanBags;
 for (int __curius_index_2 = 0; __curius_index_2 < __curius_native_2.Length; __curius_index_2++)
@@ -2022,7 +2022,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKe
 }
 if (!(__curius_aliases?.IsMember(3) == true))
 {
-__curius_shadow_3 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_3);
+__curius_shadow_3 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_3, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_3 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_3.AsSpan(0, __curius_size_3));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_3 = segBags.AsSpan();
 for (int __curius_index_3 = 0; __curius_index_3 < __curius_native_3.Length; __curius_index_3++)
@@ -2032,7 +2032,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKe
 }
 if (!(__curius_aliases?.IsMember(4) == true))
 {
-__curius_shadow_4 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_4);
+__curius_shadow_4 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_4, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_4 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_4.AsSpan(0, __curius_size_4));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_4 = memBags.Span;
 for (int __curius_index_4 = 0; __curius_index_4 < __curius_native_4.Length; __curius_index_4++)
@@ -2042,7 +2042,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKe
 }
 if (!(__curius_aliases?.IsMember(5) == true))
 {
-__curius_shadow_5 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_5);
+__curius_shadow_5 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_5, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_5 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_5.AsSpan(0, __curius_size_5));
 global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_5 = immBags.AsSpan();
 for (int __curius_index_5 = 0; __curius_index_5 < __curius_native_5.Length; __curius_index_5++)
@@ -2667,7 +2667,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKe
 }
 if (!(__curius_aliases?.IsMember(1) == true))
 {
-__curius_shadow_2 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_2);
+__curius_shadow_2 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_2, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffPrimaryCtorBag> __curius_native_2 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffPrimaryCtorBag>(__curius_shadow_2.AsSpan(0, __curius_size_2));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffPrimaryCtorBag> __curius_host_2 = arr;
 for (int __curius_index_2 = 0; __curius_index_2 < __curius_native_2.Length; __curius_index_2++)
@@ -5330,7 +5330,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKe
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.Marshal_DiffDeepBag(ref bagB, ref __curius_native_2, __curius_allocated_ptrs_2, hStream);
 if (!(__curius_aliases?.IsMember(1) == true))
 {
-__curius_shadow_3 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_3);
+__curius_shadow_3 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_3, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_3 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_3.AsSpan(0, __curius_size_3));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_3 = bagArray;
 for (int __curius_index_3 = 0; __curius_index_3 < __curius_native_3.Length; __curius_index_3++)
@@ -6352,7 +6352,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocate
 int __curius_size_0 = checked((inBags?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag));
 try
 {
-__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_0);
+__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_0, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_0 = inBags;
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
@@ -6856,7 +6856,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocate
 int __curius_size_2 = checked((inDeepStructs?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffNestedDeep));
 try
 {
-__curius_shadow_2 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_2);
+__curius_shadow_2 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_2, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffNestedDeep> __curius_native_2 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffNestedDeep>(__curius_shadow_2.AsSpan(0, __curius_size_2));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffNestedDeep> __curius_host_2 = inDeepStructs;
 for (int __curius_index_2 = 0; __curius_index_2 < __curius_native_2.Length; __curius_index_2++)
@@ -8913,7 +8913,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocate
 int __curius_size_0 = checked((bags?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag));
 try
 {
-__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_0);
+__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_0, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_0 = bags;
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
@@ -9654,7 +9654,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocate
 int __curius_size_1 = checked((optDeep?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag));
 try
 {
-__curius_shadow_1 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_1);
+__curius_shadow_1 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_1, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag> __curius_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag>(__curius_shadow_1.AsSpan(0, __curius_size_1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag> __curius_host_1 = optDeep;
 for (int __curius_index_1 = 0; __curius_index_1 < __curius_native_1.Length; __curius_index_1++)

@@ -651,6 +651,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_0[0] = __curius_d_0;
 }
+else if (input is not null) __curius_proxy_0[0] = __curius_device_arrays.ShareEmptyArray(input, __curius_proxy_0[0]);
 __curius_kernel_params[0] = __curius_proxy_0;
 global::Kassyi.Curius.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.AotContexts.MultiPhaseReductionWorkspace __curius_native_1 = default;
 global::Kassyi.Curius.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.AotContexts.Marshal_MultiPhaseReductionWorkspace(ref workspace, ref __curius_native_1, __curius_device_arrays, hStream);
@@ -676,6 +677,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_2[0] = __curius_d_2;
 }
+else if (output is not null) __curius_proxy_2[0] = __curius_device_arrays.ShareEmptyArray(output, __curius_proxy_2[0]);
 __curius_kernel_params[2] = __curius_proxy_2;
 // Marshal scalar: sharedBlockCapacity
 __curius_kernel_params[3] = &sharedBlockCapacity;

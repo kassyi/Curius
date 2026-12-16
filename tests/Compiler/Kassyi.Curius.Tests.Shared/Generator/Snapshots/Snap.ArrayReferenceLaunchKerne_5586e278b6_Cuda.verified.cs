@@ -937,7 +937,6 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_0[0] = __curius_d_0;
 }
-else if (keys is not null && global::System.Object.ReferenceEquals(keys, holder.Items)) __curius_proxy_0[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 else if (keys is not null) __curius_proxy_0[0] = __curius_device_arrays.ShareEmptyArray(keys, __curius_proxy_0[0]);
 __curius_kernel_params[0] = __curius_proxy_0;
 // Marshal array: src
@@ -967,7 +966,6 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_1[0] = __curius_d_1;
 }
-else if (src is not null && global::System.Object.ReferenceEquals(src, holder.Items)) __curius_proxy_1[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 else if (src is not null) __curius_proxy_1[0] = __curius_device_arrays.ShareEmptyArray(src, __curius_proxy_1[0]);
 __curius_kernel_params[1] = __curius_proxy_1;
 global::Kassyi.Curius.Tests.Cuda.ArrayReferenceLaunchKernels.AotContexts.ArrayReferenceHolder __curius_native_2 = default;
@@ -1013,7 +1011,6 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_3[0] = __curius_d_3;
 }
-else if (dst is not null && global::System.Object.ReferenceEquals(dst, holder.Items)) __curius_proxy_3[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 else if (dst is not null) __curius_proxy_3[0] = __curius_device_arrays.ShareEmptyArray(dst, __curius_proxy_3[0]);
 // Pass ref/out array through a device slot: dst
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_slot_3, (global::System.IntPtr)16, hStream));
@@ -1047,7 +1044,6 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_4[0] = __curius_d_4;
 }
-else if (result is not null && global::System.Object.ReferenceEquals(result, holder.Items)) __curius_proxy_4[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 else if (result is not null) __curius_proxy_4[0] = __curius_device_arrays.ShareEmptyArray(result, __curius_proxy_4[0]);
 __curius_kernel_params[4] = __curius_proxy_4;
 global::System.IntPtr __curius_slot_at_3 = global::System.Runtime.CompilerServices.Unsafe.AreSame(ref dst, ref holder.Items) ? (global::System.IntPtr)((byte*)__curius_d_2 + ((byte*)&__curius_native_2.Items - (byte*)&__curius_native_2)) : __curius_slot_3;

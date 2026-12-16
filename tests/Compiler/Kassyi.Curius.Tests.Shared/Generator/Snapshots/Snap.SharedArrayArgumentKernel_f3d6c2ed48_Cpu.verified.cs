@@ -3227,7 +3227,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocate
 int __curius_size_1 = checked((second?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag));
 try
 {
-__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_0);
+__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_0, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Core.ConvertBag> __curius_host_0 = first;
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
@@ -3235,7 +3235,7 @@ for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __cu
 global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.Marshal_ConvertBag(ref __curius_host_0[__curius_index_0], ref __curius_native_0[__curius_index_0], __curius_allocated_ptrs_0, hStream);
 }
 __curius_shared_shadow_1 = global::System.Object.ReferenceEquals(second, first) ? __curius_shadow_0 : null;
-__curius_shadow_1 = __curius_shared_shadow_1 ?? global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_1);
+__curius_shadow_1 = __curius_shared_shadow_1 ?? global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_1, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag> __curius_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag>(__curius_shadow_1.AsSpan(0, __curius_size_1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Core.ConvertBag> __curius_host_1 = second;
 if (__curius_shared_shadow_1 == null)
@@ -3623,7 +3623,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocate
 int __curius_size_1 = checked((second?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.SharedArrayAutoElement));
 try
 {
-__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_0);
+__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_0, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.SharedArrayAutoElement> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.SharedArrayAutoElement>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Core.SharedArrayAutoElement> __curius_host_0 = first;
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
@@ -3631,7 +3631,7 @@ for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __cu
 global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.Marshal_SharedArrayAutoElement(ref __curius_host_0[__curius_index_0], ref __curius_native_0[__curius_index_0], __curius_allocated_ptrs_0, hStream);
 }
 __curius_shared_shadow_1 = global::System.Object.ReferenceEquals(second, first) ? __curius_shadow_0 : null;
-__curius_shadow_1 = __curius_shared_shadow_1 ?? global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_1);
+__curius_shadow_1 = __curius_shared_shadow_1 ?? global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_1, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.SharedArrayAutoElement> __curius_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.SharedArrayAutoElement>(__curius_shadow_1.AsSpan(0, __curius_size_1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Core.SharedArrayAutoElement> __curius_host_1 = second;
 if (__curius_shared_shadow_1 == null)
@@ -6011,7 +6011,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocate
 int __curius_size_1 = checked((bags?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag));
 try
 {
-__curius_shadow_1 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_1);
+__curius_shadow_1 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_1, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag> __curius_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.ConvertBag>(__curius_shadow_1.AsSpan(0, __curius_size_1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Core.ConvertBag> __curius_host_1 = bags;
 for (int __curius_index_1 = 0; __curius_index_1 < __curius_native_1.Length; __curius_index_1++)

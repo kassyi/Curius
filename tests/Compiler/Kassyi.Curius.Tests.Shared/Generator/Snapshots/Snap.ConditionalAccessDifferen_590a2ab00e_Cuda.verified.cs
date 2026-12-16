@@ -4217,6 +4217,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_1[0] = __curius_d_1;
 }
+else if (dst is not null) __curius_proxy_1[0] = __curius_device_arrays.ShareEmptyArray(dst, __curius_proxy_1[0]);
 __curius_kernel_params[1] = __curius_proxy_1;
 // Marshal scalar: n
 __curius_kernel_params[2] = &n;
@@ -5731,6 +5732,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_0[0] = __curius_d_0;
 }
+else if (inputValues is not null) __curius_proxy_0[0] = __curius_device_arrays.ShareEmptyArray(inputValues, __curius_proxy_0[0]);
 __curius_kernel_params[0] = __curius_proxy_0;
 global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessDifferentialKernels.AotContexts.VoidExtensionStatementTargets __curius_native_1 = default;
 global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessDifferentialKernels.AotContexts.Marshal_VoidExtensionStatementTargets(ref targets, ref __curius_native_1, __curius_device_arrays, hStream);
@@ -5756,6 +5758,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_2[0] = __curius_d_2;
 }
+else if (results is not null) __curius_proxy_2[0] = __curius_device_arrays.ShareEmptyArray(results, __curius_proxy_2[0]);
 __curius_kernel_params[2] = __curius_proxy_2;
 __curius_kernel_params[3] = &__curius_epoch;
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
@@ -5969,6 +5972,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_0[0] = __curius_d_0;
 }
+else if (inputValues is not null) __curius_proxy_0[0] = __curius_device_arrays.ShareEmptyArray(inputValues, __curius_proxy_0[0]);
 __curius_kernel_params[0] = __curius_proxy_0;
 global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessDifferentialKernels.AotContexts.VoidExtensionBodyTargets __curius_native_1 = default;
 global::Kassyi.Curius.Tests.Shared.Differential.ConditionalAccessDifferentialKernels.AotContexts.Marshal_VoidExtensionBodyTargets(ref targets, ref __curius_native_1, __curius_device_arrays, hStream);
@@ -5994,6 +5998,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_2[0] = __curius_d_2;
 }
+else if (results is not null) __curius_proxy_2[0] = __curius_device_arrays.ShareEmptyArray(results, __curius_proxy_2[0]);
 __curius_kernel_params[2] = __curius_proxy_2;
 __curius_kernel_params[3] = &__curius_epoch;
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
