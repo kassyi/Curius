@@ -47,6 +47,11 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
             return;
         }
 
+        if (value is InvocationExpressionSyntax invocation)
+        {
+            AddReturnedByLocalFunction(invocation, storages);
+        }
+
         var children = _childLists.Count > 0
             ? _childLists.Pop()
             : ImmutableArray.CreateBuilder<(ExpressionSyntax Child, Carry Carry)>();
@@ -157,6 +162,18 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         }
 
         AddArguments(invocation.ArgumentList, children);
+    }
+
+    // What the local function that an invocation calls returns: a delegate that it makes refers to the variables around
+    // the local function, which its caller can hand on (StackArrayEscapeAnalysis adds them to the symbol)
+    private void AddReturnedByLocalFunction(
+        InvocationExpressionSyntax invocation, ImmutableArray<Storage>.Builder storages)
+    {
+        if (model.GetSymbol(invocation) is IMethodSymbol { MethodKind: MethodKind.LocalFunction } callee &&
+            held.TryGetValue(callee.OriginalDefinition, out var returned))
+        {
+            storages.AddRange(returned);
+        }
     }
 
     private static void AddCreationChildren(BaseObjectCreationExpressionSyntax creation, ChildList children)

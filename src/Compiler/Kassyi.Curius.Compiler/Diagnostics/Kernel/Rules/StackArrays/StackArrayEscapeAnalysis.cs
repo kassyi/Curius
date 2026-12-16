@@ -21,7 +21,8 @@ internal sealed class StackArrayEscapeAnalysis
     private readonly SemanticModel _model;
     private SyntaxNode? _root;
 
-    // The storages that a local or a value parameter may point into
+    // The storages that a local or a value parameter may point into, and those that a closure returned by a local
+    // function refers to (the key is the local function)
     private readonly Dictionary<ISymbol, ImmutableArray<Storage>.Builder> _held = new(SymbolEqualityComparer.Default);
     private readonly StorageGatherer _gatherer;
 
@@ -233,6 +234,11 @@ internal sealed class StackArrayEscapeAnalysis
                 }
             }
 
+            foreach (var value in _returns)
+            {
+                changed |= AddReturned(value);
+            }
+
             foreach (var arguments in _callsWithReferences)
             {
                 var passed = StoragesOfArguments(arguments, except: null);
@@ -247,6 +253,31 @@ internal sealed class StackArrayEscapeAnalysis
         }
         while (changed);
     }
+
+    // Gives the local function around a returned value the closures' storages that its caller gets with the value. One
+    // that lives inside the local function ends there and is reported at that return, and so is a stack array that is
+    // returned by its name
+    private bool AddReturned(ExpressionSyntax value)
+    {
+        if (FunctionAround(value) is not LocalFunctionStatementSyntax function ||
+            _model.GetDeclaredSymbol(function) is not { } symbol)
+        {
+            return false;
+        }
+
+        var returned = ImmutableArray.CreateBuilder<Storage>();
+        _gatherer.StorageOf(value)
+            .AsStackEnumerable()
+            .Where(function, static (s, f) => (s.IsCaptured || s.ViaClosure) && !f.Span.Contains(s.Scope.Span))
+            .AddTo(returned);
+        return AddHeld(symbol, returned.ToImmutable());
+    }
+
+    // The innermost lambda or local function around a node
+    private static SyntaxNode? FunctionAround(SyntaxNode node) =>
+        node.Ancestors()
+            .AsStackEnumerable()
+            .FirstOrDefault(static a => a is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
 
     // Adds the storages that local does not hold yet; returns whether a storage was added
     private bool AddHeld(ISymbol local, ImmutableArray<Storage> storages)
@@ -430,9 +461,7 @@ internal sealed class StackArrayEscapeAnalysis
     // returning lambda is handed on through the call of that lambda, which is a value like any other
     private bool ReturnLeavesVariable(ExpressionSyntax value, Storage storage)
     {
-        var function = value.Ancestors()
-            .AsStackEnumerable()
-            .FirstOrDefault(static a => a is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
+        var function = FunctionAround(value);
         return function == null ||
                (storage.Variable is { DeclaringSyntaxReferences.Length: > 0 } variable &&
                 variable.DeclaringSyntaxReferences[0].SyntaxTree == function.SyntaxTree &&
@@ -444,9 +473,7 @@ internal sealed class StackArrayEscapeAnalysis
     // it while it lives
     private static bool ReturnLeavesStackArray(ExpressionSyntax value, Storage storage)
     {
-        var function = value.Ancestors()
-            .AsStackEnumerable()
-            .FirstOrDefault(static a => a is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
+        var function = FunctionAround(value);
         return function == null ||
                (function.SyntaxTree == storage.Scope.SyntaxTree && function.Span.Contains(storage.Scope.Span));
     }

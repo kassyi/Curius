@@ -265,10 +265,14 @@ internal static class LambdaCaptureEscapes
             return false;
         }
 
-        // Every change is a statement of the member itself, not of a function, that ends before the closure is made
+        // Every change is a statement of the function that declares the variable, not of one inside it (which can run at
+        // any time), that ends before the closure is made
+        var declaration = variable.DeclaringSyntaxReferences[0].Span;
         foreach (var change in changes)
         {
-            if (change.Ancestors().AsStackEnumerable().Any(IsFunction) ||
+            if (change.Ancestors()
+                    .AsStackEnumerable()
+                    .Any(declaration, static (a, d) => IsFunction(a) && !a.Span.Contains(d)) ||
                 change.AncestorsAndSelf()
                     .AsStackEnumerable()
                     .FirstOrDefault(static a => a is StatementSyntax) is not StatementSyntax statement ||

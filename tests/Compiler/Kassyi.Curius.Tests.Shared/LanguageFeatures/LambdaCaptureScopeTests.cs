@@ -123,6 +123,82 @@ public class LambdaCaptureScopeTests : SpanKernelPathTestBase
         Assert.Equal(5, output[5]);
     }
 
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ParameterCapture_LambdaReturnedByInnerLocalFunction_KeepsTheValue(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureScopeKernels.LambdaOfInnerLocalFunction);
+
+        Run(managed,
+            () => LambdaCaptureScopeKernels.LaunchLambdaOfInnerLocalFunctionKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle
+        Assert.Equal(5070, output[0]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ParameterCapture_HeldLambdaReturnedByInnerLocalFunction_KeepsTheValue(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureScopeKernels.HeldLambdaOfInnerLocalFunction);
+
+        Run(managed,
+            () => LambdaCaptureScopeKernels.LaunchHeldLambdaOfInnerLocalFunctionKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle
+        Assert.Equal(5070, output[0]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ParameterCapture_LambdaReturnedThroughTwoLocalFunctions_KeepsTheValue(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureScopeKernels.LambdaThroughTwoLocalFunctions);
+
+        Run(managed,
+            () => LambdaCaptureScopeKernels.LaunchLambdaThroughTwoLocalFunctionsKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle
+        Assert.Equal(5070, output[0]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void ParameterCapture_WrittenBeforeTheReturnedLambda_KeepsTheWrittenValue(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureScopeKernels.ParameterWrittenBeforeReturnedLambda);
+
+        Run(managed,
+            () => LambdaCaptureScopeKernels.LaunchParameterWrittenBeforeReturnedLambdaKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle
+        Assert.Equal(6071, output[0]);
+    }
+
     private static int[] HostValues(Func<int, int> function)
     {
         var values = new int[ThreadCount];

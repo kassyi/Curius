@@ -15677,6 +15677,20 @@
   "LambdaCaptureScopeKernels.ForeachVariableCalledInIterationKernel":
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureScopeKernels.HeldLambdaOfInnerLocalFunction":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+  "LambdaCaptureScopeKernels.HeldLambdaOfInnerLocalFunctionKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureScopeKernels.LambdaOfInnerLocalFunction":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+  "LambdaCaptureScopeKernels.LambdaOfInnerLocalFunctionKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "LambdaCaptureScopeKernels.LambdaReturningLambda":
     "IrBinary/Helper": {unobservable: 2}
     "IrConstant/Literal": {matched: 1}
@@ -15692,6 +15706,13 @@
   "LambdaCaptureScopeKernels.LambdaReturningLambdaWrittenLaterKernel":
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureScopeKernels.LambdaThroughTwoLocalFunctions":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+  "LambdaCaptureScopeKernels.LambdaThroughTwoLocalFunctionsKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "LambdaCaptureScopeKernels.LambdaWritesCapturedLocal":
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
@@ -15699,6 +15720,13 @@
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
   "LambdaCaptureScopeKernels.NestedReturnedLambdaOfStackArrayKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureScopeKernels.ParameterWrittenBeforeReturnedLambda":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+  "LambdaCaptureScopeKernels.ParameterWrittenBeforeReturnedLambdaKernel":
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
   "LambdaCaptureScopeKernels.WrittenAfterLambdaCalledInScope":
@@ -28065,6 +28093,10 @@
   "LambdaCaptureLeavingKernels.MakeRef":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureReferenceKernels.ForeachRefReadonlyReadsInlineArrayAfterCapture":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "LambdaCaptureReferenceKernels.GetterOnFieldAfterCapture":
     "IrVariableReference/Local": {matched: 2}

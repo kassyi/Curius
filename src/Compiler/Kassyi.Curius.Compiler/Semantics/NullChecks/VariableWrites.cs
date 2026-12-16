@@ -76,21 +76,34 @@ internal static class VariableWrites
     }
 
     // The variable and the ref locals that stand for it or for one of its fields (ref int r = ref x; ref int f = ref
-    // s.X;), also through another ref local: a write through one of them is a write to the variable
+    // s.X; foreach (ref int e in buffer) over an inline array), also through another ref local: a write through one of
+    // them is a write to the variable
     private static List<ISymbol> FindTargets(ISymbol variable, List<SyntaxNode> nodes, SemanticModel model)
     {
-        List<VariableDeclaratorSyntax> refLocals = [];
-        nodes
-            .AsStackEnumerable()
-            .OfType<VariableDeclaratorSyntax>()
-            .AddIf(refLocals, static d => d.Initializer?.Value is RefExpressionSyntax);
+        List<(SyntaxNode Declaration, ExpressionSyntax Source)> refLocals = [];
+        foreach (var node in nodes)
+        {
+            if (node is VariableDeclaratorSyntax { Initializer.Value: RefExpressionSyntax initializer })
+            {
+                refLocals.Add((node, initializer.Expression));
+            }
+            else if (node is ForEachStatementSyntax
+                     {
+                         Type: RefTypeSyntax { ReadOnlyKeyword.RawKind: 0 }
+                     } loop &&
+                     IsInlineArray(loop.Expression, model))
+            {
+                refLocals.Add((loop, loop.Expression));
+            }
+        }
+
         List<ISymbol> targets = [variable];
         for (var added = refLocals.Count > 0; added;)
         {
             added = false;
-            foreach (var declarator in refLocals)
+            foreach (var (declaration, source) in refLocals)
             {
-                if (FindNewAlias(declarator, targets, model) is { } alias)
+                if (FindNewAlias(declaration, source, targets, model) is { } alias)
                 {
                     targets.Add(alias);
                     added = true;
@@ -101,13 +114,20 @@ internal static class VariableWrites
         return targets;
     }
 
-    // The ref local that a declarator makes of one of the targets, when it is not one of them yet. An element of a
+    private static bool IsInlineArray(ExpressionSyntax expression, SemanticModel model) =>
+        model.GetTypeInfo(expression).Type is { IsValueType: true } type && type.HasAttribute(KnownAttributes.InlineArray);
+
+    // Whether an expression makes a writable Span over the elements of an inline array: buffer[..], (Span<int>)buffer
+    private static bool IsSpanOverInlineArray(ExpressionSyntax expression, ExpressionSyntax source, SemanticModel model) =>
+        model.GetTypeInfo(expression).Type is INamedTypeSymbol { Name: TypeConstants.SpanType } span &&
+        span.ContainingNamespace.IsSystemNamespace() && IsInlineArray(source, model);
+
+    // The ref local that a declaration makes of one of the targets, when it is not one of them yet. An element of a
     // struct (an inline array) is part of the target, as in the strict question that follows the aliases
     private static ILocalSymbol? FindNewAlias(
-        VariableDeclaratorSyntax declarator, List<ISymbol> targets, SemanticModel model)
+        SyntaxNode declaration, ExpressionSyntax source, List<ISymbol> targets, SemanticModel model)
     {
-        if (declarator.Initializer?.Value is not RefExpressionSyntax initializer ||
-            model.GetDeclaredSymbol(declarator) is not ILocalSymbol { IsRef: true } alias ||
+        if (model.GetDeclaredSymbol(declaration) is not ILocalSymbol { IsRef: true } alias ||
             targets.AsStackEnumerable().Any(alias, static (t, a) => SymbolEqualityComparer.Default.Equals(t, a)))
         {
             return null;
@@ -115,7 +135,7 @@ internal static class VariableWrites
 
         foreach (var target in targets)
         {
-            if (TargetsVariable(initializer.Expression, target, model, strictElements: true))
+            if (TargetsVariable(source, target, model, strictElements: true))
             {
                 return alias;
             }
@@ -138,7 +158,9 @@ internal static class VariableWrites
         InvocationExpressionSyntax invocation => model.GetSymbol(invocation) is not IMethodSymbol callee ||
             ReturnsReference(callee),
         MemberAccessExpressionSyntax member => model.GetSymbol(member) is IPropertySymbol { ReturnsByRef: true },
-        ElementAccessExpressionSyntax element => model.GetSymbol(element) is IPropertySymbol { ReturnsByRef: true },
+        ElementAccessExpressionSyntax element => model.GetSymbol(element) is IPropertySymbol { ReturnsByRef: true } ||
+            IsSpanOverInlineArray(element, element.Expression, model),
+        CastExpressionSyntax cast => IsSpanOverInlineArray(cast, cast.Expression, model),
         IdentifierNameSyntax => true,
         _ => false
     };
@@ -210,6 +232,10 @@ internal static class VariableWrites
                         model.GetTypeInfo(member.Expression).Type is ITypeParameterSymbol) &&
                        TargetsReceiver(member.Expression, variable, model, strictElements: true);
             // A getter or a ref-returning indexer of a struct: v[i]
+            case ElementAccessExpressionSyntax element when IsSpanOverInlineArray(element, element.Expression, model):
+                return TargetsReceiver(element.Expression, variable, model, strictElements: true);
+            case CastExpressionSyntax cast when IsSpanOverInlineArray(cast, cast.Expression, model):
+                return TargetsReceiver(cast.Expression, variable, model, strictElements: true);
             case ElementAccessExpressionSyntax element:
                 return model.GetSymbol(element) is IPropertySymbol { IsStatic: false } indexer &&
                        (indexer.ContainingType.IsValueType ||

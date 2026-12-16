@@ -116,5 +116,98 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures
             int t = ThreadIndex.X;
             o[t] = NestedReturnedLambdaOfStackArray(t);
         }
+
+        // The delegate type of the maker keeps the C++ compiler from inlining it into the caller, where a closure that
+        // refers to the ended parameter could still read its value
+        [GpuDeviceFunction]
+        public static int LambdaOfInnerLocalFunction(int t)
+        {
+            Func<int> Outer(int p)
+            {
+                Func<int> Inner() => () => p;
+                return Inner();
+            }
+
+            Func<int, Func<int>> make = Outer;
+            Func<int> first = make(t + 5);
+            Func<int> second = make(t + 70);
+            return first() * 1000 + second();
+        }
+
+        [GpuKernel]
+        public static void LambdaOfInnerLocalFunctionKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = LambdaOfInnerLocalFunction(t);
+        }
+
+        [GpuDeviceFunction]
+        public static int HeldLambdaOfInnerLocalFunction(int t)
+        {
+            Func<int> Outer(int p)
+            {
+                Func<int> k = () => p;
+                Func<int> Get() => k;
+                return Get();
+            }
+
+            Func<int, Func<int>> make = Outer;
+            Func<int> first = make(t + 5);
+            Func<int> second = make(t + 70);
+            return first() * 1000 + second();
+        }
+
+        [GpuKernel]
+        public static void HeldLambdaOfInnerLocalFunctionKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = HeldLambdaOfInnerLocalFunction(t);
+        }
+
+        // The local function that makes the lambda is reached through another one
+        [GpuDeviceFunction]
+        public static int LambdaThroughTwoLocalFunctions(int t)
+        {
+            Func<int> Outer(int p)
+            {
+                Func<int> Last() => () => p;
+                Func<int> Middle() => Last();
+                return Middle();
+            }
+
+            Func<int, Func<int>> make = Outer;
+            Func<int> first = make(t + 5);
+            Func<int> second = make(t + 70);
+            return first() * 1000 + second();
+        }
+
+        [GpuKernel]
+        public static void LambdaThroughTwoLocalFunctionsKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = LambdaThroughTwoLocalFunctions(t);
+        }
+
+        [GpuDeviceFunction]
+        public static int ParameterWrittenBeforeReturnedLambda(int t)
+        {
+            Func<int> Outer(int p)
+            {
+                ++p;
+                return () => p;
+            }
+
+            Func<int, Func<int>> make = Outer;
+            Func<int> first = make(t + 5);
+            Func<int> second = make(t + 70);
+            return first() * 1000 + second();
+        }
+
+        [GpuKernel]
+        public static void ParameterWrittenBeforeReturnedLambdaKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = ParameterWrittenBeforeReturnedLambda(t);
+        }
     }
 }

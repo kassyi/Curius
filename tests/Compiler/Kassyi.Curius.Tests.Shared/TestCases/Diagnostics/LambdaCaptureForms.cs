@@ -950,6 +950,116 @@ public static partial class LambdaCaptureReferenceKernels
 
         return k();
     }
+
+    // Reported: the loop writes the elements of the captured inline array after the lambda
+    [GpuDeviceFunction]
+    public static int ForeachRefWritesInlineArrayAfterCapture(int t)
+    {
+        Func<int> Make(CaptureInline buffer)
+        {
+            Func<int> k = () => buffer[0];
+            foreach (ref int e in buffer)
+            {
+                e += t;
+            }
+
+            return k;
+        }
+
+        return Make(default)();
+    }
+
+    // Not reported: the loop only reads the elements
+    [GpuDeviceFunction]
+    public static int ForeachRefReadonlyReadsInlineArrayAfterCapture(int t)
+    {
+        Func<int> Make(CaptureInline buffer)
+        {
+            Func<int> k = () => buffer[0];
+            int sum = 0;
+            foreach (ref readonly int e in buffer)
+            {
+                sum += e;
+            }
+
+            return k;
+        }
+
+        return Make(default)() + t;
+    }
+
+    // Reported: a writable span over the captured inline array, made by a range
+    [GpuDeviceFunction]
+    public static int RangeSpanWritesInlineArrayAfterCapture(int t)
+    {
+        Func<int> Make(CaptureInline buffer)
+        {
+            Func<int> k = () => buffer[0];
+            Span<int> view = buffer[..];
+            view[0] = t;
+            return k;
+        }
+
+        return Make(default)();
+    }
+
+    // Reported: the same span made by a cast
+    [GpuDeviceFunction]
+    public static int CastSpanWritesInlineArrayAfterCapture(int t)
+    {
+        Func<int> Make(CaptureInline buffer)
+        {
+            Func<int> k = () => buffer[0];
+            var view = (Span<int>)buffer;
+            view[0] = t;
+            return k;
+        }
+
+        return Make(default)();
+    }
+
+    // Reported at the return of Make: the local function inside it returns a lambda that captures j, which changes
+    [GpuDeviceFunction]
+    public static int LambdaOfInnerLocalFunctionReturnedAndWritten(int t)
+    {
+        Func<int> Make(int j)
+        {
+            Func<int> Inner() => () => j;
+            Func<int> k = Inner();
+            j += 10;
+            return k;
+        }
+
+        return Make(t)();
+    }
+
+    // Not reported: every write is before the lambda is made, in the function that declares the parameter
+    [GpuDeviceFunction]
+    public static int ParameterWrittenBeforeReturnedLambda(int t)
+    {
+        Func<int> Make(int j)
+        {
+            ++j;
+            return () => j;
+        }
+
+        return Make(t)();
+    }
+
+    // Reported: a local function inside Make writes the parameter, and it runs after the lambda is made
+    [GpuDeviceFunction]
+    public static int ParameterWrittenByInnerFunctionAfterCapture(int t)
+    {
+        Func<int> Make(int j)
+        {
+            void Bump() => ++j;
+            Func<int> k = () => j;
+            Bump();
+            return k;
+        }
+
+        return Make(t)();
+    }
 }
 
 public struct CaptureGetterHolder
