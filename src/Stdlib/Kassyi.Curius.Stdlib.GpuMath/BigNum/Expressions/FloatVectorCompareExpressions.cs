@@ -23,6 +23,7 @@ internal sealed class FloatVectorCompareScalarExpression(
 
     public object GetOperand(int index) => vector;
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public VectorResult Apply(GpuWorkspace workspace, scoped in VectorRequest request, VectorResult first,
         VectorResult second) =>
         VectorResult.Of(Apply(workspace, first.Float));

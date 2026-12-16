@@ -47,6 +47,7 @@ internal class VectorWhereExpression(
     // Released in the order of the node: the source, then the predicate
     public object GetInput(int index) => index == 0 ? source : predicate;
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public void Enter(in VectorRequest request) =>
         WhereDeviceState.ThrowIfCannotSelect(VectorResultCache.HasTarget(request.Target.Words), Capacity, predicate);
 
@@ -64,6 +65,7 @@ internal class VectorWhereExpression(
         }
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public VectorResult Apply(GpuWorkspace workspace, scoped in VectorRequest request, VectorResult first,
         VectorResult second)
     {

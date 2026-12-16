@@ -1,4 +1,4 @@
-﻿using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Backends.Cpp;
 using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 namespace Kassyi.Curius.Compiler.Transpiler;

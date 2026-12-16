@@ -69,6 +69,7 @@ public static class CpuKernelLoader
     {
         s_delegateCache.Clear();
         s_exportCache.Clear();
+        MsvcOpenMpRuntime.KeepLoaded();
 
         foreach (var pair in s_moduleCache)
         {

@@ -152,7 +152,7 @@ public static partial class RecursionStackKernels
         result[tid] = Down(depths[tid]) + shared[0];
     }
 
-    // About 32 KiB of locals: half the 64 KiB margin that the stack check keeps above the low end of the stack
+    // About 32 KiB of locals: half the 64 KiB that the documentation allows between two checks
     private const int WideLength = 8_000;
 
     // Each level fills a stack array, recurses, then reads it, so the array stays in the frame across the call.
@@ -186,5 +186,40 @@ public static partial class RecursionStackKernels
     {
         int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
         result[tid] = Padded(pads[tid], depths[tid], tid);
+    }
+
+    // About 60 KiB of locals: just under the 64 KiB that the documentation allows between two checks
+    private const int NearLimitLength = 15_000;
+
+    // Wide with a frame near the documented limit. NearLimit(n, seed) is n + 1
+    [GpuDeviceFunction]
+    public static int NearLimit(int n, int seed)
+    {
+        int[] scratch = new int[NearLimitLength];
+        for (int k = 0; k < NearLimitLength; k++)
+        {
+            scratch[k] = seed + k;
+        }
+
+        int below = n == 0 ? 0 : NearLimit(n - 1, seed);
+        int slot = n % NearLimitLength;
+        return below + scratch[slot] - seed - slot + 1;
+    }
+
+    // About 1 KiB per level: moves the start of NearLimit down the stack by `pad` KiB
+    [GpuDeviceFunction]
+    public static int PaddedNearLimit(int pad, int n, int seed)
+    {
+        int[] filler = new int[256];
+        filler[pad % 256] = pad;
+        int value = pad == 0 ? NearLimit(n, seed) : PaddedNearLimit(pad - 1, n, seed);
+        return value + filler[pad % 256] - pad;
+    }
+
+    [GpuKernel]
+    public static void NearLimitKernel(int[] pads, int[] depths, int[] result)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        result[tid] = PaddedNearLimit(pads[tid], depths[tid], tid);
     }
 }

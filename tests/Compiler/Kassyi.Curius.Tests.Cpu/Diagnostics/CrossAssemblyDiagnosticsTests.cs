@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using Kassyi.Curius.Compiler.Models;
 using Kassyi.Curius.Compiler.Transpiler;
 using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
