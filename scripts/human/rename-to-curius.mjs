@@ -30,7 +30,7 @@
 //   Before anything is moved the script stops when: the working tree has changes;
 //   a new ID would exceed 9999 or two old IDs would get the same new ID; a new prefix is already used next to old IDs;
 //   two paths would get the same new name (untracked files that a renamed folder carries along included) or a new
-//   path already exists; --log is a symlink; or
+//   path already exists; --log is a symlink, inside the checkout or in a missing folder; or
 //   gitignored files (build output, DocTest/Program.cs, StackLinqEmbedded) sit in folders that git mv would rename.
 //   New prefixes have 3-4 capital letters, must not contain GSH or HNT, and must not read as an old name (GSYM while
 //   artifacts are renamed, a prefix ending in GS). Symlinks are never read, written or followed.
@@ -286,6 +286,14 @@ function insideRepo(abs) {
     const r = fs.realpathSync(abs);
     return r === realRepo || r.startsWith(realRepo + path.sep);
 }
+function logInsideRepo() {
+    // The log's folder may not exist yet: resolve the nearest folder that does.
+    let dir = path.dirname(opt.log), rest = [path.basename(opt.log)];
+    while (!fs.existsSync(dir) && path.dirname(dir) !== dir) { rest.unshift(path.basename(dir)); dir = path.dirname(dir); }
+    realRepo ??= fs.realpathSync(opt.repo);
+    const r = path.join(fs.realpathSync(dir), ...rest);
+    return r === realRepo || r.startsWith(realRepo + path.sep);
+}
 function fileKind(abs) {
     const st = fs.lstatSync(abs, { throwIfNoEntry: false });
     if (!st) return 'missing';
@@ -358,6 +366,9 @@ function run() {
     const status = git('status', '--porcelain', '--untracked-files=no').trim();
     if (opt.apply && status) die('the working tree has changes; commit or stash them first (git status)');
     if (opt.apply && fs.lstatSync(opt.log, { throwIfNoEntry: false })?.isSymbolicLink()) die(`--log ${opt.log} is a symlink; give another file`);
+    // Inside the checkout a renamed folder can carry a tracked symlink onto the log path during the run.
+    if (opt.apply && logInsideRepo()) die(`--log ${opt.log} is inside the checkout; give a file outside it`);
+    if (opt.apply && !fs.lstatSync(path.dirname(opt.log), { throwIfNoEntry: false })?.isDirectory()) die(`--log ${opt.log}: its folder does not exist`);
 
     const files = trackedFiles();
     console.log('checks before moving anything:');
@@ -453,8 +464,12 @@ function run() {
     if (links.length) console.log(`symlinks (or paths through one) left as they are: ${links.join(', ')}`);
     if (manual.length) console.log(`manual edits:\n  ${manual.join('\n  ')}`);
     if (opt.apply) {
-        fs.writeFileSync(opt.log, [`# applied ${new Date().toISOString()}`,
-            `# options ${JSON.stringify({ ...opt, repo: undefined, log: undefined })}`, ...changed].join('\n') + '\n');
+        // O_NOFOLLOW (where the platform has it) refuses a symlink put at the log path after the check above.
+        const fd = fs.openSync(opt.log, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_TRUNC | (fs.constants.O_NOFOLLOW ?? 0));
+        try {
+            fs.writeSync(fd, [`# applied ${new Date().toISOString()}`,
+                `# options ${JSON.stringify({ ...opt, repo: undefined, log: undefined })}`, ...changed].join('\n') + '\n');
+        } finally { fs.closeSync(fd); }
         console.log(`list of files: ${opt.log}`);
     }
     if (!opt.apply) console.log('dry run: nothing was written. Add --apply to do it.');
@@ -510,11 +525,17 @@ function acceptReceived() {
         }
     })(root);
     if (!all.length) { console.log('no *.received.* files under tests/.'); return; }
+    // A verified file with uncommitted edits is left alone: replacing it would lose edits that git has not recorded.
+    const edited = new Set(git('status', '--porcelain=v1', '-z', '--untracked-files=no', '--', 'tests').split('\0')
+        .filter(Boolean).map(e => path.join(opt.repo, e.slice(3))));
+    let accepted = 0;
     for (const r of all) {
         const v = path.join(path.dirname(r), path.basename(r).replace('.received.', '.verified.'));
         if (!fs.existsSync(v)) { console.log(`${path.relative(opt.repo, r)}: no ${path.basename(v)} next to it, left alone`); continue; }
+        if (edited.has(v)) { console.log(`${path.relative(opt.repo, v)} has uncommitted changes; commit or stash them first. Left alone`); continue; }
         console.log(`${path.relative(opt.repo, r)} -> ${path.basename(v)}`);
         if (opt.apply) fs.renameSync(r, v);
+        accepted++;
     }
-    console.log(opt.apply ? `${all.length} accepted.` : `${all.length} would be accepted. Add --apply to do it.`);
+    console.log(opt.apply ? `${accepted} accepted.` : `${accepted} would be accepted. Add --apply to do it.`);
 }
