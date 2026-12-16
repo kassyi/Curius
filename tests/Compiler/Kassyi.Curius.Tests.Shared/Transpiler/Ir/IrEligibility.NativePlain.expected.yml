@@ -12273,8 +12273,11 @@
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "CountedItems.Clear", unsupported: "NativePlain:IrVariableReference/This", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.AssignedInLocalFunction", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.DeepFieldWritten", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.DeepNamedTupleOtherFieldWritten", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.HolderOnPathWritten", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.MethodOfHolderCalled", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.NestedTupleFieldWrittenMixed", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.NestedTupleFieldWrittenMixedOther", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.OtherFieldWritten", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.PathFieldWritten", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.ReadBesideAssigned", kind: "Kernel", count: 1}
