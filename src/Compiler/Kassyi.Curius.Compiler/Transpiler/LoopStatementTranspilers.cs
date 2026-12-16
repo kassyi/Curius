@@ -31,7 +31,7 @@ internal static class LoopStatementTranspilers
             StatementPrelude.Emit(incrementor, ref context);
         }
 
-        UnrollPragma.EmitIfPending(node, ref context);
+        UnrollPragma.EmitFor(node, ref context);
         context.Emitter.Writer.Append("for");
         using (context.Emitter.Writer.Parentheses())
         {
@@ -273,7 +273,7 @@ internal static class LoopStatementTranspilers
     public static void TranspileWhileStatement(WhileStatementSyntax node, ref TranspileContext context)
     {
         StatementPrelude.Emit(node.Condition, ref context);
-        UnrollPragma.EmitIfPending(node, ref context);
+        UnrollPragma.EmitFor(node, ref context);
         context.Emitter.Writer.Append("while");
         using (context.Emitter.Writer.Parentheses())
         {
@@ -290,7 +290,7 @@ internal static class LoopStatementTranspilers
     public static void TranspileDoStatement(DoStatementSyntax node, ref TranspileContext context)
     {
         StatementPrelude.Emit(node.Condition, ref context);
-        UnrollPragma.EmitIfPending(node, ref context);
+        UnrollPragma.EmitFor(node, ref context);
         context.Emitter.Writer
             .Append("do")
             .AppendLine();

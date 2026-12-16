@@ -5,44 +5,25 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 /// keyword follows it directly, so the hint call only records the pragma and the loop writes it, after its label,
 /// its statement prelude and the active mask statements.
 /// </summary>
+/// <remarks>
+/// [WHY] The pragmas are kept by loop, not in one pending slot: a local function that is written between a hint and its
+/// loop can hold hinted loops of its own. A pragma whose loop is never written stays unused, so nothing is cleared.
+/// </remarks>
 internal static class UnrollPragma
 {
     /// <summary>Records the pragma that <paramref name="loop"/> writes in front of its keyword.</summary>
     public static void Set(StatementSyntax loop, int factor, ref TranspileContext context)
     {
-        context.Emitter.PendingUnrollLoop = loop;
-        context.Emitter.PendingUnrollFollowing = ActiveMaskIterationPlanner.OuterLabeledStatement(loop);
-        context.Emitter.PendingUnrollPragma = factor > 0 ? $"#pragma unroll {factor}" : "#pragma unroll";
+        context.Emitter.UnrollPragmas ??= [];
+        context.Emitter.UnrollPragmas[loop] = factor > 0 ? $"#pragma unroll {factor}" : "#pragma unroll";
     }
 
-    /// <summary>Writes the pending pragma when it belongs to <paramref name="loop"/>, right before its keyword.</summary>
-    public static void EmitIfPending(StatementSyntax loop, ref TranspileContext context)
+    /// <summary>Writes the pragma recorded for <paramref name="loop"/>, if any, right before its keyword.</summary>
+    public static void EmitFor(StatementSyntax loop, ref TranspileContext context)
     {
-        if (context.Emitter.PendingUnrollPragma != null &&
-            ReferenceEquals(context.Emitter.PendingUnrollLoop, loop))
+        if (context.Emitter.UnrollPragmas?.TryGetValue(loop, out var pragma) == true)
         {
-            context.Emitter.Writer.AppendLine(context.Emitter.PendingUnrollPragma);
-            Clear(ref context);
+            context.Emitter.Writer.AppendLine(pragma);
         }
-    }
-
-    /// <summary>
-    /// Drops a pending pragma whose loop did not reach a loop transpiler (the hint never changes the result), once
-    /// the statement of the list that follows the hint has been visited. Statements that are visited while that
-    /// statement is written (the body of a local function written in front of it) leave the pragma alone.
-    /// </summary>
-    public static void ClearAfter(StatementSyntax visited, ref TranspileContext context)
-    {
-        if (ReferenceEquals(context.Emitter.PendingUnrollFollowing, visited))
-        {
-            Clear(ref context);
-        }
-    }
-
-    private static void Clear(ref TranspileContext context)
-    {
-        context.Emitter.PendingUnrollLoop = null;
-        context.Emitter.PendingUnrollFollowing = null;
-        context.Emitter.PendingUnrollPragma = null;
     }
 }
