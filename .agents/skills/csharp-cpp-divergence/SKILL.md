@@ -100,7 +100,8 @@ written, each for one more position. Check every new form against this list:
   (value, `ref`, `in`, `out`, array, `Span`/`ReadOnlySpan`, `Memory`, `ArraySegment`, `ImmutableArray`, a struct
   holding any of these at any depth). Compute containment with one transitive closure and a
   `SymbolEqualityComparer` visited set plus a growth guard (`GrowingGenericStructs.IsLargerConstruction`: a
-  struct `N<T>` holding `N<T[]>[]` never repeats a type), decide "written" from the body and not from the parameter type, and
+  struct `N<T>` holding `N<T[]>[]` never repeats a type; a walk the guard stops has not seen every field, so
+  treat the pair as sharing storage), decide "written" from the body and not from the parameter type, and
   test a non-aliased control so an over-broad rule fails too. #1841 (out clearing changed three times), #1842
   (the in-by-address rule widened level by level, then found over-broad, 9484dba03), #1858 (read-only decided
   from the parameter type, 1d2a3e2a3; every overlapping pair joined, 00ac24b35).

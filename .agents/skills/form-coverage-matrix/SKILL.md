@@ -89,7 +89,8 @@ Read the listed pull requests and count those that fix one root cause: a feature
 collects review findings that are separate causes, and those do not make a chain. If this one would be the
 third, stop patching. Write the invariant as a closed rule (section 1), then implement it once. The commit hook (`scripts/human/check-commit-messages.js`) asks for this: the first fix commit of an
 `issue-<n>` branch, when two fix pull requests for the issue are already merged, needs a line
-`  - Invariant: <one sentence>` under "- Technical background:". Chains that ended only this way:
+`  - Invariant: <one sentence>` under "- Technical background:". The hook counts branch names and does not judge
+causes, so it asks for the line after two fixes of separate causes too; write the rule this fix restores. Chains that ended only this way:
 
 | Issue | Fixes | What each round added |
 | :- | -: | :- |
