@@ -152,6 +152,24 @@ public class NullableLiftedOperatorDifferentialTests
             }
         });
 
+    internal static readonly DifferentialCase s_propertyDivisionAtTheMinimum = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedPropertyDivisionAtTheMinimumKernel,
+        ["int_quotient", "long_quotient", "int_remainder", "long_remainder", "null_divisor"],
+        reference: static (buffers, shape) =>
+        {
+            // C# throws OverflowException for MinValue / -1 once the divisor has stored -1; Curius reads the property
+            // first and gives the GPU result (06_semantics.md): MinValue (1 for a long), 0 (2 for a long), and null (7)
+            var dst = buffers.Get<int>("dst");
+            for (int t = 0; t < shape.Rows; t++)
+            {
+                dst[t * 5] = int.MinValue;
+                dst[t * 5 + 1] = 1;
+                dst[t * 5 + 2] = 0;
+                dst[t * 5 + 3] = 2;
+                dst[t * 5 + 4] = 7;
+            }
+        });
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -247,4 +265,13 @@ public class NullableLiftedOperatorDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void NullableOperations_LiftedCompoundDivisionOfTheMinimumByMinusOne_GivesTheGpuResultOnEveryPath() =>
         DifferentialRunner.Run(s_compoundDivisionAtTheMinimum);
+
+    // mutant: PlanCompound keeps the operator of a lifted /= of a property that is not repeatable (the managed path
+    // throws OverflowException after the divisor stored -1) (#2804 review)
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_LiftedPropertyDivisionOfTheMinimumByMinusOne_GivesTheGpuResultOnEveryPath() =>
+        DifferentialRunner.Run(s_propertyDivisionAtTheMinimum);
 }

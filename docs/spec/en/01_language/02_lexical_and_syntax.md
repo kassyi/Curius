@@ -63,7 +63,14 @@ Tuple swaps and deconstructions are supported when the right-hand side is a tupl
 
 `ValueTuple` values can be kernel or device function parameters (including `ref`), array elements (`(int, long)[]`), and struct fields, with named elements (`pair.A`) and 8+ elements (`t.Item9`). Because the CLR lays out tuples automatically, launchers copy tuple elements individually into declaration order on the device.
 
-Tuple literals (typed locals, arguments and return values of device functions, nested and of nine or more elements) and `==` / `!=` on tuples are supported. Two forms report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298): deconstructing a value that has a `Deconstruct` method instead of a tuple type, and using a deconstruction's result value. `==` / `!=` also reports it for a `Nullable` tuple and for an element type that has no `==` in device code (`string`, a struct, `nint`). A kernel or device function parameter whose tuple type contains a non-array reference type, such as `(int, string)`, reports [CURI0112](../03_bcl_api/diagnostics/CURI0112.md).
+Tuple literals (typed locals, arguments and return values of device functions, nested and of nine or more elements) and `==` / `!=` on tuples are supported. These forms report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298):
+
+- deconstructing a value that has a `Deconstruct` method instead of a tuple type;
+- using a deconstruction's result value;
+- deconstructing or comparing an explicit tuple cast that converts an element with a user-defined operator, such as `((long, int))pair` for a `(Wrapped, int)` pair, also when the element is a discard or sits in a `Nullable` tuple element;
+- `==` / `!=` on a `Nullable` tuple, or on an element type that has no `==` in device code (`string`, a struct, `nint`).
+
+A kernel or device function parameter whose tuple type contains a non-array reference type, such as `(int, string)`, reports [CURI0112](../03_bcl_api/diagnostics/CURI0112.md).
 
 A deconstructed variable used after `Gpu.SyncThreads()` stops the managed build (#967).
 

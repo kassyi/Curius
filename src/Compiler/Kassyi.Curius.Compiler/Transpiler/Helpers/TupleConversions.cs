@@ -20,6 +20,16 @@ internal static class TupleConversions
         AddUserDefinedOperators(source, target, compilation, null);
 
     /// <summary>
+    /// Whether the conversion of <paramref name="source"/> to <paramref name="target"/> converts the elements of a tuple
+    /// to other element types, also as the value of a <c>Nullable</c> on either side (<c>(int, int)?</c> to
+    /// <c>(long, long)?</c>): C++ cannot make it of the whole value, and <see cref="Append"/> makes it element by element.
+    /// </summary>
+    public static bool ConvertsElements(ITypeSymbol source, ITypeSymbol target) =>
+        source.UnwrapNullable() is INamedTypeSymbol { IsTupleType: true } sourceTuple &&
+        target.UnwrapNullable() is INamedTypeSymbol { IsTupleType: true } targetTuple &&
+        !SymbolEqualityComparer.Default.Equals(sourceTuple, targetTuple);
+
+    /// <summary>
     /// Adds to <paramref name="operators"/> the user-defined operators that the conversion of <paramref name="source"/>
     /// to <paramref name="target"/> runs, at the top or for the elements of a tuple at any depth; returns whether there
     /// is one. <see langword="null"/> <paramref name="operators"/> stops at the first.
@@ -41,6 +51,13 @@ internal static class TupleConversions
             }
 
             return true;
+        }
+
+        // A conversion of or to a Nullable converts the value as its underlying conversion does: (Wrapped, int)? to
+        // (long, int)? runs the operator of Wrapped for a value that is present (Append unwraps it the same way)
+        if (IsNullable(source) || IsNullable(target))
+        {
+            return AddUserDefinedOperators(source.UnwrapNullable(), target.UnwrapNullable(), compilation, operators);
         }
 
         if (source is not INamedTypeSymbol { IsTupleType: true } sourceTuple ||

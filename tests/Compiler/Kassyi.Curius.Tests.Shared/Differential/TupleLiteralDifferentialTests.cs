@@ -80,6 +80,14 @@ public class TupleLiteralDifferentialTests
         shapes: LaunchShapes.OneDimensionalMatrix(Rows),
         launchExpression: "TupleLiteralDifferentialKernels.LaunchTupleConversionForms");
 
+    internal static readonly DifferentialCase s_nullableConversionForms = DiffCases.Create(
+        TupleLiteralDifferentialKernels.LaunchNullableTupleConversionForms,
+        inputs: static (rng, rows) => new DiffBuffers()
+            .In("a", DiffValues.Int32(rng, rows))
+            .Out<int>("dst", rows, TupleLiteralDifferentialKernels.NullableConversionFormColumns, OutputPolicy.Exact),
+        shapes: LaunchShapes.OneDimensionalMatrix(Rows),
+        launchExpression: "TupleLiteralDifferentialKernels.LaunchNullableTupleConversionForms");
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -103,4 +111,14 @@ public class TupleLiteralDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void TupleConversions_ElementByElementAndBeforeComparison_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_conversionForms);
+
+    // mutant: TupleValues casts a whole Nullable tuple element or writes an explicit double-to-int cast as a static_cast,
+    // DeconstructionAssignment stores a Nullable tuple element unconverted or declares a conditional's temporary with the
+    // unconverted type, TupleEqualityEmitter reads a Nullable tuple element as one leaf of a tuple cast (#2804 review)
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void TupleConversions_NullableTupleElementsAndExplicitCasts_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_nullableConversionForms);
 }

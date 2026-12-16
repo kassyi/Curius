@@ -47,8 +47,8 @@ internal static class TupleValues
     /// <summary>
     /// Writes <paramref name="element"/> with the type <paramref name="type"/> that C# converts it to:
     /// <c>static_cast&lt;T&gt;(&lt;operand&gt;)</c> for an implicit conversion, a tuple converted element by element
-    /// for a conversion of a tuple to a tuple of other element types (<see cref="TupleConversions"/>), the element as
-    /// written otherwise.
+    /// for a conversion of a tuple (or a <c>Nullable</c> tuple) to a tuple of other element types
+    /// (<see cref="TupleConversions"/>), the element as written otherwise (an explicit cast included).
     /// </summary>
     /// <remarks>
     /// <paramref name="original"/> is the expression the semantic model knows and <paramref name="lowered"/> the one that
@@ -60,27 +60,33 @@ internal static class TupleValues
         if (element is IConversionOperation { OperatorMethod: null, Conversion.IsIdentity: false } conversion &&
             conversion.Operand.Syntax is ExpressionSyntax conversionOperand &&
             NullChecks.LoweredOperands.Counterpart(conversionOperand, original, lowered) is { } operand &&
-            !SymbolEqualityComparer.Default.Equals(conversion.Operand.Type, type))
+            conversion.Operand.Type is { } operandType &&
+            !SymbolEqualityComparer.Default.Equals(operandType, type))
         {
-            // C++ has no conversion between two System_ValueTuple specializations
-            if (conversion.Operand.Type is INamedTypeSymbol { IsTupleType: true } sourceTuple &&
-                type is INamedTypeSymbol { IsTupleType: true })
+            // C++ has no conversion between two System_ValueTuple specializations, also as the value of a Nullable:
+            // (int, int)? to (long, long)? keeps an absent value and converts the elements of a present one
+            if (TupleConversions.ConvertsElements(operandType, type))
             {
-                TupleConversions.Append(sourceTuple, type, (ref TranspileContext ctx) => ctx.Visitor.Visit(operand),
+                TupleConversions.Append(operandType, type, (ref TranspileContext ctx) => ctx.Visitor.Visit(operand),
                     ref context);
                 return;
             }
 
-            var writer = context.Emitter.Writer;
-            writer.Append("static_cast<");
-            context.Emitter.Dialect.AppendType(ref context, type);
-            writer.Append(">");
-            using (writer.Parentheses())
+            // An explicit cast written in the literal, ((int)v, 3), is written as it is below: the cast writer converts
+            // a double to an int as .NET does (saturating, NaN giving 0), which a static_cast does not
+            if (conversion.IsImplicit)
             {
-                context.Visitor.Visit(operand);
-            }
+                var writer = context.Emitter.Writer;
+                writer.Append("static_cast<");
+                context.Emitter.Dialect.AppendType(ref context, type);
+                writer.Append(">");
+                using (writer.Parentheses())
+                {
+                    context.Visitor.Visit(operand);
+                }
 
-            return;
+                return;
+            }
         }
 
         if (element.Syntax is ExpressionSyntax elementSyntax &&

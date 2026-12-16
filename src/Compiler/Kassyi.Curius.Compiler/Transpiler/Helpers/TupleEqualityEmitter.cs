@@ -103,9 +103,10 @@ internal static class TupleEqualityEmitter
         if (source is IConversionOperation
             {
                 IsImplicit: false,
-                Operand.Type: INamedTypeSymbol { IsTupleType: true } castSource,
+                Operand.Type: { } castSource,
                 Type: { } castType
-            })
+            } &&
+            castSource.UnwrapNullable() is INamedTypeSymbol { IsTupleType: true })
         {
             return TupleConversions.HasUserDefinedConversion(castSource, castType, compilation);
         }
@@ -351,6 +352,21 @@ internal static class TupleEqualityEmitter
             {
                 FlattenPath(nested, elementCast as INamedTypeSymbol, number, elementPath, targets, isLeft, leaves,
                     ref index, ref context);
+                continue;
+            }
+
+            // A cast that makes a tuple of an element that is not one (the Value of a (int, int)? element): the converted
+            // element is copied once, and its elements are the leaves, as the comparison plans them
+            if (elementCast is INamedTypeSymbol { IsTupleType: true } castTuple)
+            {
+                var converted = EvaluationOrder.BeginDeclaration(ref context);
+                TupleConversions.Append(elementType, castTuple, (ref TranspileContext ctx) =>
+                {
+                    EvaluationOrder.AppendTempName(ctx.Emitter.Writer, number);
+                    ctx.Emitter.Writer.Append(elementPath);
+                }, ref context);
+                context.Emitter.Writer.AppendLine(";");
+                FlattenPath(castTuple, null, converted, string.Empty, targets, isLeft, leaves, ref index, ref context);
                 continue;
             }
 

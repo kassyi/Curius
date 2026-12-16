@@ -540,6 +540,86 @@ public static partial class ManagedGpuContext
         set(receiver, result);
         return result;
     }
+
+    // The lifted forms (int? P /= d): the result is null when the property or the divisor is null, as the lifted
+    // operator gives
+
+    /// <summary>Sets the property to <c>current / b</c>, null when either is null, <c>MinValue / -1</c> giving MinValue.</summary>
+    /// <typeparam name="TReceiver">The type of the variable.</typeparam>
+    /// <typeparam name="TValue">The value type of the property (int or long).</typeparam>
+    /// <param name="receiver">The variable the property belongs to.</param>
+    /// <param name="current">The value the property held before the divisor was evaluated.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="set">The setter.</param>
+    /// <returns>The value stored.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static TValue? __curius_div_property_store<TReceiver, TValue>(
+        ref TReceiver receiver, TValue? current, TValue? b, ManagedRefSetter<TReceiver, TValue?> set)
+        where TValue : struct, IBinaryInteger<TValue>, ISignedNumber<TValue>
+    {
+        TValue? result = current is { } x && b is { } y ? (y == TValue.NegativeOne ? unchecked(-x) : x / y) : null;
+        set(ref receiver, result);
+        return result;
+    }
+
+    /// <summary>Sets the property to <c>current % b</c>, null when either is null, <c>MinValue % -1</c> giving 0.</summary>
+    /// <typeparam name="TReceiver">The type of the variable.</typeparam>
+    /// <typeparam name="TValue">The value type of the property (int or long).</typeparam>
+    /// <param name="receiver">The variable the property belongs to.</param>
+    /// <param name="current">The value the property held before the divisor was evaluated.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="set">The setter.</param>
+    /// <returns>The value stored.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static TValue? __curius_rem_property_store<TReceiver, TValue>(
+        ref TReceiver receiver, TValue? current, TValue? b, ManagedRefSetter<TReceiver, TValue?> set)
+        where TValue : struct, IBinaryInteger<TValue>, ISignedNumber<TValue>
+    {
+        TValue? result = current is { } x && b is { } y ? (y == TValue.NegativeOne ? TValue.Zero : x % y) : null;
+        set(ref receiver, result);
+        return result;
+    }
+
+    /// <summary>
+    /// Sets the property of the object to <c>current / b</c>, null when either is null, <c>MinValue / -1</c> giving
+    /// MinValue.
+    /// </summary>
+    /// <typeparam name="TReceiver">The type of the object.</typeparam>
+    /// <typeparam name="TValue">The value type of the property (int or long).</typeparam>
+    /// <param name="receiver">The object the property belongs to.</param>
+    /// <param name="current">The value the property held before the divisor was evaluated.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="set">The setter.</param>
+    /// <returns>The value stored.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static TValue? __curius_div_property_store_of<TReceiver, TValue>(
+        TReceiver receiver, TValue? current, TValue? b, Action<TReceiver, TValue?> set)
+        where TValue : struct, IBinaryInteger<TValue>, ISignedNumber<TValue>
+    {
+        TValue? result = current is { } x && b is { } y ? (y == TValue.NegativeOne ? unchecked(-x) : x / y) : null;
+        set(receiver, result);
+        return result;
+    }
+
+    /// <summary>
+    /// Sets the property of the object to <c>current % b</c>, null when either is null, <c>MinValue % -1</c> giving 0.
+    /// </summary>
+    /// <typeparam name="TReceiver">The type of the object.</typeparam>
+    /// <typeparam name="TValue">The value type of the property (int or long).</typeparam>
+    /// <param name="receiver">The object the property belongs to.</param>
+    /// <param name="current">The value the property held before the divisor was evaluated.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="set">The setter.</param>
+    /// <returns>The value stored.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static TValue? __curius_rem_property_store_of<TReceiver, TValue>(
+        TReceiver receiver, TValue? current, TValue? b, Action<TReceiver, TValue?> set)
+        where TValue : struct, IBinaryInteger<TValue>, ISignedNumber<TValue>
+    {
+        TValue? result = current is { } x && b is { } y ? (y == TValue.NegativeOne ? TValue.Zero : x % y) : null;
+        set(receiver, result);
+        return result;
+    }
 }
 
 /// <summary>The getter of a property of a value type, which takes the variable it belongs to by reference.</summary>

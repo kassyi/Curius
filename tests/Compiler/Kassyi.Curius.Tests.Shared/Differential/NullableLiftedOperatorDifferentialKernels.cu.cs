@@ -395,6 +395,35 @@ public static partial class NullableLiftedOperatorDifferentialKernels
         dst[col + 5] = Quotient((int?)u / minusOne);
         dst[col + 6] = Quotient((int?)u % minusOne);
     }
+
+    // A lifted /= and %= of an auto-property whose divisor writes the property reads the property first, and gives the
+    // GPU result at the minimum (the managed path binds the receiver and takes the Nullable property store helpers)
+    [GpuKernel]
+    public static void LiftedPropertyDivisionAtTheMinimumKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t];
+        var quotient = new NullablePropertyCell { Value = int.MinValue + (x & 0), Wide = long.MinValue + (x & 0) };
+        quotient.Value /= (quotient.Value = -1 - (x & 0));
+        quotient.Wide /= (quotient.Wide = -1L - (x & 0));
+        var remainder = new NullablePropertyCell { Value = int.MinValue + (x & 0), Wide = long.MinValue + (x & 0) };
+        remainder.Value %= (remainder.Value = -1 - (x & 0));
+        remainder.Wide %= (remainder.Wide = -1L - (x & 0));
+        var absent = new NullablePropertyCell { Value = 5 + (x & 0) };
+        absent.Value /= (absent.Value = null);
+
+        int col = t * 5;
+        dst[col + 0] = Quotient(quotient.Value);
+        dst[col + 1] = LongQuotient(quotient.Wide);
+        dst[col + 2] = Quotient(remainder.Value);
+        dst[col + 3] = LongQuotient(remainder.Wide);
+        dst[col + 4] = Quotient(absent.Value);
+    }
 }
 
 /// <summary>A struct whose user-defined conversion gives a value for a null operand.</summary>
@@ -409,4 +438,12 @@ public struct NullConvertible
 public struct NullableCell
 {
     public int? Value;
+}
+
+/// <summary>A struct with <c>Nullable</c> auto-properties, which a compound assignment reads and sets.</summary>
+public struct NullablePropertyCell
+{
+    public int? Value { get; set; }
+
+    public long? Wide { get; set; }
 }

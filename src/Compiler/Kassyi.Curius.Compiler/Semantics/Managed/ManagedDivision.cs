@@ -195,9 +195,8 @@ internal static class ManagedDivision
             targetKind = ManagedDivisionTarget.Property;
             repeatableProperty = IsRepeatableTarget(property, valueWrites, model);
 
-            // The property store helpers take the value type itself (IBinaryInteger), not its Nullable: a lifted
-            // compound assignment of a property that is not repeatable keeps the operator
-            if (!repeatableProperty && !operation.IsLifted)
+            // A lifted one (int? P /= d) takes the Nullable overloads of the property store helpers
+            if (!repeatableProperty)
             {
                 // The rewriter writes the getter and the setter over the receiver of a written <receiver>.<name>; a
                 // target that is not one (a conditional access is not an assignment target in C# at all) keeps the

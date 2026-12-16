@@ -311,4 +311,39 @@ public class ManagedDivisionFactsTests
         Assert.Equal(new ManagedDivisionPlan(Names.DivideInt32, ManagedDivisionForm.Reassign), plans[7]);
         Assert.Equal(8, plans.Count);
     }
+
+    // mutant: PlanCompound keeps the operator of a lifted /= or %= of an auto-property whose divisor writes it, which
+    // throws on the managed path after the divisor stored -1 where the native path gives MinValue (#2804 review)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_LiftedCompoundDivisionOfAPropertyThatIsNotRepeatable_BindsTheReceiver()
+    {
+        const string source = """
+            public static class PropertyDivisions
+            {
+                public struct Cell { public int? P { get; set; } public long? Q { get; set; } }
+
+                public static void Run(Cell c)
+                {
+                    c.P /= (c.P = -1);
+                    c.Q %= (c.Q = -1);
+                }
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var tree = compilation.SyntaxTrees.Last(static t => t.ToString().Contains("class PropertyDivisions"));
+        var model = compilation.GetSemanticModel(tree);
+        var plans = tree.GetRoot().DescendantNodes().OfType<AssignmentExpressionSyntax>()
+            .Where(static node => node.IsKind(SyntaxKind.DivideAssignmentExpression) ||
+                                  node.IsKind(SyntaxKind.ModuloAssignmentExpression))
+            .Select(node => ManagedDivision.Plan(node, model))
+            .ToList();
+        var cell = compilation.GetTypeByMetadataName("PropertyDivisions+Cell")!;
+
+        Assert.Equal(2, plans.Count);
+        Assert.Equal(new ManagedDivisionPlan(Names.DividePropertyStore, ManagedDivisionForm.PropertyByReference,
+            Names.ReadProperty, cell, cell.GetMembers("P").OfType<IPropertySymbol>().Single().Type), plans[0]);
+        Assert.Equal(new ManagedDivisionPlan(Names.RemainderPropertyStore, ManagedDivisionForm.PropertyByReference,
+            Names.ReadProperty, cell, cell.GetMembers("Q").OfType<IPropertySymbol>().Single().Type), plans[1]);
+    }
 }

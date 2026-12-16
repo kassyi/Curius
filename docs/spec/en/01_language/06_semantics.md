@@ -135,7 +135,7 @@ Plain C# (`KernelExecution.CSharp`) runs the user's C# as-is and throws `Overflo
 
 Two compound-assignment forms keep the C# operator, so the managed path still throws `OverflowException` there. The first is a compound assignment (`/=`, `%=`) of an indexer whose receiver or argument writes, may throw, or reads what the right side writes (`g[k++] /= -1`); rewriting it would make the getter and setter evaluate that part twice. The second is a compound assignment of a value-type property whose receiver is not a variable, or of a property of a type parameter. A call that returns the value type by value (`MakeCell().P /= d`) is not a variable; a call that returns a `ref` is a variable and is rewritten.
 
-All other compound assignments are rewritten, including when the right side writes the target variable or property receiver: the target is located once and read before the right side.
+All other compound assignments are rewritten, lifted ones of `int?` and `long?` included, also when the right side writes the target variable or property receiver: the target is located once and read before the right side.
 
 ```csharp
 int a = data[0];             // int.MinValue at run time

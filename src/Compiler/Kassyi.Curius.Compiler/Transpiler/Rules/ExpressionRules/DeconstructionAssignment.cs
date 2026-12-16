@@ -177,8 +177,24 @@ internal static class DeconstructionAssignment
                 var types = ImmutableArray.CreateBuilder<ITypeSymbol>(end - firstTarget);
                 AddElementTypes(left, model.GetTypeSymbol(conditional) ?? model.GetConvertedTypeSymbol(conditional),
                     types);
-                return new ConditionalValue(conditional.Condition, whenTrue, whenFalse,
-                    types.Count == end - firstTarget ? types.MoveToImmutable() : default, firstTarget);
+                if (types.Count != end - firstTarget)
+                {
+                    return new ConditionalValue(conditional.Condition, whenTrue, whenFalse, default, firstTarget);
+                }
+
+                // A slot that a branch writes converted to the type of its variable (a user-defined or a tuple
+                // conversion, AppendConvertedElement) holds that type
+                for (var k = 0; k < types.Count; k++)
+                {
+                    if ((FindConvertedTarget(whenTrue, firstTarget + k, model.Compilation) ??
+                         FindConvertedTarget(whenFalse, firstTarget + k, model.Compilation)) is { } converted)
+                    {
+                        types[k] = converted;
+                    }
+                }
+
+                return new ConditionalValue(conditional.Condition, whenTrue, whenFalse, types.MoveToImmutable(),
+                    firstTarget);
             }
             default:
                 return CreateTupleSource(shape, right, targets, model, ref next);
@@ -470,7 +486,9 @@ internal static class DeconstructionAssignment
     }
 
     // auto __curius_tuple_<i> = <value>; in order, (void)(<value>); for a discard, and the if of a conditional
-    private static void EmitValue(Value value, in Plan plan, bool declared, ref TranspileContext context)
+    // <slots> holds the types of the temporaries that a conditional declared before its branches (default outside one)
+    private static void EmitValue(Value value, in Plan plan, bool declared, ref TranspileContext context,
+        ConditionalSlots slots = default)
     {
         var writer = context.Emitter.Writer;
         switch (value)
@@ -489,7 +507,7 @@ internal static class DeconstructionAssignment
                     writer.Append(declared
                         ? $"{CuriusInternalNames.Lowering.TupleTempPrefix}{leaf.TargetIndex} = "
                         : $"auto {CuriusInternalNames.Lowering.TupleTempPrefix}{leaf.TargetIndex} = ");
-                    context.Visitor.Visit(leaf.Expression);
+                    AppendLeafValue(leaf, slots.TypeOf(leaf.TargetIndex), ref context);
                 }
 
                 writer.AppendLine(";");
@@ -497,7 +515,7 @@ internal static class DeconstructionAssignment
             case TupleValue tuple:
                 foreach (var element in tuple.Elements)
                 {
-                    EmitValue(element, plan, declared, ref context);
+                    EmitValue(element, plan, declared, ref context, slots);
                 }
 
                 return;
@@ -505,7 +523,7 @@ internal static class DeconstructionAssignment
                 writer.Append($"auto {CuriusInternalNames.Lowering.TupleTempPrefix}src_{source.Id} = ");
                 context.Visitor.Visit(source.Source);
                 writer.AppendLine(";");
-                EmitValue(source.Elements, plan, declared, ref context);
+                EmitValue(source.Elements, plan, declared, ref context, slots);
                 return;
             case PathValue path:
                 if (plan.Targets[path.TargetIndex].Node == null)
@@ -533,6 +551,7 @@ internal static class DeconstructionAssignment
                 if (!declared)
                 {
                     DeclareElements(conditional, plan, ref context);
+                    slots = new ConditionalSlots(conditional.ElementTypes, conditional.FirstTarget);
                 }
 
                 writer.Append("if");
@@ -544,17 +563,43 @@ internal static class DeconstructionAssignment
                 writer.AppendLine();
                 using (writer.Scope())
                 {
-                    EmitValue(conditional.WhenTrue, plan, declared: true, ref context);
+                    EmitValue(conditional.WhenTrue, plan, declared: true, ref context, slots);
                 }
 
                 writer.AppendLine("else");
                 using (writer.Scope())
                 {
-                    EmitValue(conditional.WhenFalse, plan, declared: true, ref context);
+                    EmitValue(conditional.WhenFalse, plan, declared: true, ref context, slots);
                 }
 
                 return;
         }
+    }
+
+    // The value of a target of a tuple literal; in a conditional's temporary of another tuple type (a slot that the other
+    // branch writes converted to its variable, FindConvertedTarget) it is converted element by element, as C++ cannot
+    // convert one System_ValueTuple to another
+    private static void AppendLeafValue(LeafValue leaf, ITypeSymbol? slotType, ref TranspileContext context)
+    {
+        var expression = leaf.Expression;
+        var model = context.Query.SemanticModel;
+        if (slotType != null &&
+            (model.GetConvertedTypeSymbol(expression) ?? model.GetTypeSymbol(expression)) is { } valueType &&
+            TupleConversions.ConvertsElements(valueType, slotType))
+        {
+            TupleConversions.Append(valueType, slotType, (ref TranspileContext ctx) => ctx.Visitor.Visit(expression),
+                ref context);
+            return;
+        }
+
+        context.Visitor.Visit(expression);
+    }
+
+    // The types of the temporaries __curius_tuple_<First>.. that a conditional declares before its branches
+    private readonly record struct ConditionalSlots(ImmutableArray<ITypeSymbol> Types, int First)
+    {
+        public ITypeSymbol? TypeOf(int index) =>
+            !Types.IsDefault && index >= First && index - First < Types.Length ? Types[index - First] : null;
     }
 
     // The element as C# converts it on its way to the target: an explicit conversion of a tuple cast (element by
@@ -583,28 +628,55 @@ internal static class DeconstructionAssignment
             current = castType;
         }
 
-        if (conversion.Target != null && !SymbolEqualityComparer.Default.Equals(conversion.Target, current))
+        if (ConvertsToTarget(current, conversion.Target, compilation))
         {
-            if (compilation.ClassifyConversion(current, conversion.Target) is
-                {
-                    IsUserDefined: true,
-                    MethodSymbol: { } method
-                })
-            {
-                UserDefinedConversionHelper.AppendConversionCall(method, current, writePath, conversion.Target,
-                    ref context);
-                return;
-            }
-
-            if (current is INamedTypeSymbol { IsTupleType: true } &&
-                conversion.Target is INamedTypeSymbol { IsTupleType: true })
-            {
-                TupleConversions.Append(current, conversion.Target, writePath, ref context);
-                return;
-            }
+            // A user-defined conversion is a call of its function, a tuple (or a Nullable tuple) one is built element
+            // by element; TupleConversions.Append makes both
+            TupleConversions.Append(current, conversion.Target!, writePath, ref context);
+            return;
         }
 
         writePath(ref context);
+    }
+
+    // Whether the element, of the type <current> after its cast, is converted to the type of its variable <target> before
+    // the store: a user-defined conversion, or one of a tuple to a tuple of other element types (also as the value of a
+    // Nullable), which C++ cannot make by itself
+    private static bool ConvertsToTarget(ITypeSymbol current, ITypeSymbol? target, Compilation compilation) =>
+        target != null &&
+        !SymbolEqualityComparer.Default.Equals(target, current) &&
+        (compilation.ClassifyConversion(current, target) is { IsUserDefined: true, MethodSymbol: not null } ||
+         TupleConversions.ConvertsElements(current, target));
+
+    // The type of the variable of the target <index> when <value> writes it converted to that type (ConvertsToTarget);
+    // null otherwise
+    private static ITypeSymbol? FindConvertedTarget(Value value, int index, Compilation compilation)
+    {
+        switch (value)
+        {
+            case PathValue path when path.TargetIndex == index:
+                var conversion = path.Conversion;
+                return ConvertsToTarget(conversion.Cast ?? conversion.Source, conversion.Target, compilation)
+                    ? conversion.Target
+                    : null;
+            case TupleValue tuple:
+                foreach (var element in tuple.Elements)
+                {
+                    if (FindConvertedTarget(element, index, compilation) is { } found)
+                    {
+                        return found;
+                    }
+                }
+
+                return null;
+            case TupleSourceValue source:
+                return FindConvertedTarget(source.Elements, index, compilation);
+            case ConditionalValue conditional:
+                return FindConvertedTarget(conditional.WhenTrue, index, compilation) ??
+                       FindConvertedTarget(conditional.WhenFalse, index, compilation);
+            default:
+                return null;
+        }
     }
 
     // Whether the explicit conversion of a tuple cast converts the element, or an element of it at any depth, with a

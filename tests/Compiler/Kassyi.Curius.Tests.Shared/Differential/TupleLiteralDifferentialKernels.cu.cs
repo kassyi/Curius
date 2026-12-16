@@ -272,3 +272,74 @@ public struct TupleSlotWriter
         return writer.Value;
     }
 }
+
+// The Nullable tuple forms sit after the types above, so that their generated sites keep their lines
+public static partial class TupleLiteralDifferentialKernels
+{
+    public static readonly string[] NullableConversionFormColumns =
+    [
+        "payload_first",
+        "payload_second",
+        "payload_absent",
+        "explicit_cast",
+        "store_first",
+        "store_second",
+        "store_absent",
+        "conditional_first",
+        "conditional_second",
+        "cast_shape_equal",
+    ];
+
+    // A Nullable tuple element converted to a Nullable tuple of other element types keeps its absence and converts the
+    // elements of its value; an explicit cast in a tuple literal converts as the cast does alone; the temporaries of a
+    // conditional deconstruction hold the converted values; a cast that unwraps a Nullable tuple element compares the
+    // elements of its value
+    [GpuKernel]
+    public static void NullableTupleConversionForms(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t];
+        int col = t * 10;
+
+        (int, int)? present = (x, x >> 1);
+        (int, int)? absent = null;
+        ((long, long)?, int) converted = (present, 3);
+        ((long, long)?, int) convertedAbsent = (absent, 4);
+
+        double v = (x & 3) == 0 ? double.NaN : x * 1e7;
+        var withCast = ((int)v, 3);
+
+        ((int, int)?, int) source = ((x, 2), 5);
+        ((int, int)?, int) sourceAbsent = (null, 6);
+        (long, long)? stored = default;
+        (long, long)? storedAbsent = (1L, 1L);
+        int count = 0;
+        (stored, count) = source;
+        (storedAbsent, count) = sourceAbsent;
+
+        ((int, int), int) left = ((x, 1), 7);
+        ((int, int), int) right = ((x + 1, 2), 8);
+        (long, long) chosen = default;
+        int chosenCount = 0;
+        (chosen, chosenCount) = (x & 1) == 0 ? left : right;
+
+        ((int, int)? Pair, int Tail) withPair = ((x, 2), 3);
+        bool castShapeEqual = (((int, int), int))withPair == ((x, 2), 3);
+
+        dst[col + 0] = (int)(converted.Item1.Value.Item1 + converted.Item2);
+        dst[col + 1] = (int)converted.Item1.Value.Item2;
+        dst[col + 2] = convertedAbsent.Item1.HasValue ? 1 : convertedAbsent.Item2;
+        dst[col + 3] = withCast.Item1 + withCast.Item2;
+        dst[col + 4] = (int)stored.Value.Item1 + count;
+        dst[col + 5] = (int)stored.Value.Item2;
+        dst[col + 6] = storedAbsent.HasValue ? 1 : 0;
+        dst[col + 7] = (int)chosen.Item1 + chosenCount;
+        dst[col + 8] = (int)chosen.Item2;
+        dst[col + 9] = castShapeEqual ? 1 : 0;
+    }
+}
