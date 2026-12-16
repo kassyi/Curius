@@ -2621,6 +2621,8 @@
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.SuppressedAssignKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.TwoSpansKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.WriteThroughRefKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefConditionalTargetSplitDifferentialKernels.cu.cs", method: "RefConditionalTargetSplitDifferentialKernels.SyncStore", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/RefConditionalTargetSplitDifferentialKernels.cu.cs", method: "RefConditionalTargetSplitDifferentialKernels.TargetsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SameNameLabelDifferentialKernels.cu.cs", method: "SameNameLabelDifferentialKernels.SiblingLabelsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", kind: "DeviceFunction", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -8499,6 +8501,12 @@
 - {file: "TestCases/Analyzers/BarrierUsage/RecursiveDeviceFunctionBarrierKernels.cu.cs", method: "RecursiveDeviceFunctionBarrierKernels.DirectlyRecursiveBarrier", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RecursiveDeviceFunctionBarrierKernels.cu.cs", method: "RecursiveDeviceFunctionBarrierKernels.DirectlyRecursiveBarrier", reason: "SplitCall", detail: "BlockBarrier", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RecursiveLocalFunctionBarrierKernels.cu.cs", method: "RecursiveLocalFunctionBarrierKernels.RecursiveLocalFunctionBarrierKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.IsFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.IsFirst", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.ReportedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.StaysInPlaceKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncOnly", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncStore", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.IncrementAcrossBarrier", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.RefReturnArgumentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.Select", kind: "DeviceFunction", count: 1}
