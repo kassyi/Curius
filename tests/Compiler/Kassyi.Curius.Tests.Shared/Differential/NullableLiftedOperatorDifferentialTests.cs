@@ -126,6 +126,32 @@ public class NullableLiftedOperatorDifferentialTests
             }
         });
 
+    internal static readonly DifferentialCase s_nullConstantForms = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedNullConstantFormsKernel,
+        ["not_default", "not_null", "negated_null", "user_defined_null_conversion", "nested_lifted_comparison",
+            "nested_tuple_comparison"]);
+
+    internal static readonly DifferentialCase s_compoundDivisionAtTheMinimum = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedCompoundDivisionAtTheMinimumKernel,
+        ["int_quotient", "int_remainder", "long_quotient", "null_quotient", "field_quotient", "uint_dividend_quotient",
+            "uint_dividend_remainder"],
+        reference: static (buffers, shape) =>
+        {
+            // C# throws OverflowException for MinValue / -1; Curius gives the GPU result (06_semantics.md), so the oracle
+            // is written out: MinValue and 0, and null (7) when the target is null.
+            var dst = buffers.Get<int>("dst");
+            for (int t = 0; t < shape.Rows; t++)
+            {
+                dst[t * 7] = int.MinValue;
+                dst[t * 7 + 1] = 0;
+                dst[t * 7 + 2] = 1;
+                dst[t * 7 + 3] = 7;
+                dst[t * 7 + 4] = int.MinValue;
+                dst[t * 7 + 5] = int.MinValue;
+                dst[t * 7 + 6] = 0;
+            }
+        });
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -204,4 +230,21 @@ public class NullableLiftedOperatorDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void NullableOperations_LiftedDivisionOfTheMinimumByMinusOne_GivesTheGpuResultOnEveryPath() =>
         DifferentialRunner.Run(s_divisionAtTheMinimum);
+
+    // mutant: TryAppendUnary declines a null constant, IsNullConstant follows a user-defined conversion, PlanOperand
+    // flattens a lifted or tuple comparison (#2804 review)
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_NullConstantOperandsAndNestedComparisons_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_nullConstantForms);
+
+    // mutant: PlanCompound keeps the operator of a lifted /= (the managed path throws OverflowException)
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_LiftedCompoundDivisionOfTheMinimumByMinusOne_GivesTheGpuResultOnEveryPath() =>
+        DifferentialRunner.Run(s_compoundDivisionAtTheMinimum);
 }

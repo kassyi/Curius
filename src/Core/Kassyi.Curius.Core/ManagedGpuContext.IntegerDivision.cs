@@ -250,6 +250,115 @@ public static partial class ManagedGpuContext
     public static long __curius_rem_store_i64(ref long target, long current, long b) =>
         target = __curius_rem_i64(current, b);
 
+    // The lifted compound assignments (int? x /= d): the same forms on Nullable locations, storing null when an operand
+    // is null, as the native path does
+
+    /// <summary><c>target /= b</c> of a Nullable, <c>MinValue / -1</c> giving MinValue and a null operand null.</summary>
+    /// <param name="target">The variable divided and assigned.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The value assigned.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int? __curius_div_assign_i32(ref int? target, int? b) => target = __curius_div_i32(target, b);
+
+    /// <summary><c>target /= b</c> of a Nullable, <c>MinValue / -1</c> giving MinValue and a null operand null.</summary>
+    /// <param name="target">The variable divided and assigned.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The value assigned.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static long? __curius_div_assign_i64(ref long? target, long? b) => target = __curius_div_i64(target, b);
+
+    /// <summary><c>target %= b</c> of a Nullable, <c>MinValue % -1</c> giving 0 and a null operand null.</summary>
+    /// <param name="target">The variable divided and assigned.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The value assigned.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int? __curius_rem_assign_i32(ref int? target, int? b) => target = __curius_rem_i32(target, b);
+
+    /// <summary><c>target %= b</c> of a Nullable, <c>MinValue % -1</c> giving 0 and a null operand null.</summary>
+    /// <param name="target">The variable divided and assigned.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The value assigned.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static long? __curius_rem_assign_i64(ref long? target, long? b) => target = __curius_rem_i64(target, b);
+
+    /// <summary>Reads the Nullable <paramref name="target"/> into <paramref name="current"/> and returns the same
+    /// location.</summary>
+    /// <param name="target">The location of the compound assignment.</param>
+    /// <param name="current">The value of the location before the value of the assignment runs.</param>
+    /// <returns><paramref name="target"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ref int? __curius_read_ref_i32(ref int? target, out int? current)
+    {
+        current = target;
+        return ref target;
+    }
+
+    /// <summary>Reads the Nullable <paramref name="target"/> into <paramref name="current"/> and returns the same
+    /// location.</summary>
+    /// <param name="target">The location of the compound assignment.</param>
+    /// <param name="current">The value of the location before the value of the assignment runs.</param>
+    /// <returns><paramref name="target"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ref long? __curius_read_ref_i64(ref long? target, out long? current)
+    {
+        current = target;
+        return ref target;
+    }
+
+    /// <summary>
+    /// Stores <c>current / b</c> into the Nullable <paramref name="target"/>, <c>MinValue / -1</c> giving MinValue and a null operand null.
+    /// </summary>
+    /// <param name="target">The location of the compound assignment.</param>
+    /// <param name="current">The value the location held before the divisor was evaluated.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The value stored.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int? __curius_div_store_i32(ref int? target, int? current, int? b) =>
+        target = __curius_div_i32(current, b);
+
+    /// <summary>
+    /// Stores <c>current / b</c> into the Nullable <paramref name="target"/>, <c>MinValue / -1</c> giving MinValue and a null operand null.
+    /// </summary>
+    /// <param name="target">The location of the compound assignment.</param>
+    /// <param name="current">The value the location held before the divisor was evaluated.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The value stored.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static long? __curius_div_store_i64(ref long? target, long? current, long? b) =>
+        target = __curius_div_i64(current, b);
+
+    /// <summary>
+    /// Stores <c>current % b</c> into the Nullable <paramref name="target"/>, <c>MinValue % -1</c> giving 0 and a null operand null.
+    /// </summary>
+    /// <param name="target">The location of the compound assignment.</param>
+    /// <param name="current">The value the location held before the divisor was evaluated.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The value stored.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int? __curius_rem_store_i32(ref int? target, int? current, int? b) =>
+        target = __curius_rem_i32(current, b);
+
+    /// <summary>
+    /// Stores <c>current % b</c> into the Nullable <paramref name="target"/>, <c>MinValue % -1</c> giving 0 and a null operand null.
+    /// </summary>
+    /// <param name="target">The location of the compound assignment.</param>
+    /// <param name="current">The value the location held before the divisor was evaluated.</param>
+    /// <param name="b">The divisor.</param>
+    /// <returns>The value stored.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static long? __curius_rem_store_i64(ref long? target, long? current, long? b) =>
+        target = __curius_rem_i64(current, b);
+
     // nint is a 64-bit integer in device code and takes the long result: the same functions for a nint operand, so that
     // the generated managed code of a nint division calls them without a conversion
 

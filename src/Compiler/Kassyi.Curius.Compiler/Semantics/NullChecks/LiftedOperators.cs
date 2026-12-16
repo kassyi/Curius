@@ -139,13 +139,14 @@ internal static class LiftedOperators
     private static bool IsNullable(ITypeSymbol type) =>
         type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
 
-    // The null literal, default, and a conversion of one of them to a Nullable type
+    // The null literal, default, and a standard conversion of one of them to a Nullable type. A user-defined conversion
+    // runs its operator, which may return a value for a null operand
     private static bool IsNullConstant(IOperation operation) =>
         operation switch
         {
             { ConstantValue: { HasValue: true, Value: null } } => true,
             IDefaultValueOperation { Type: { } type } => IsNullable(type),
-            IConversionOperation conversion => IsNullConstant(conversion.Operand),
+            IConversionOperation { OperatorMethod: null } conversion => IsNullConstant(conversion.Operand),
             _ => false
         };
 }

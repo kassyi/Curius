@@ -223,6 +223,13 @@ internal static class LiftedOperatorEmitter
         var writer = context.Emitter.Writer;
         var isEquality = kind is BinaryOperatorKind.Equals or BinaryOperatorKind.NotEquals;
         var isNegated = kind == BinaryOperatorKind.NotEquals;
+        // Two null constants ((null, i) == (null, j) pairs the two literals): equal, and never ordered
+        if (left.Kind == LiftedOperandKind.NullConstant && right.Kind == LiftedOperandKind.NullConstant)
+        {
+            writer.Append(isEquality && !isNegated ? "true" : "false");
+            return;
+        }
+
         if (left.Kind == LiftedOperandKind.NullConstant || right.Kind == LiftedOperandKind.NullConstant)
         {
             var other = left.Kind == LiftedOperandKind.NullConstant ? right : left;
@@ -316,12 +323,22 @@ internal static class LiftedOperatorEmitter
     public static bool TryAppendUnary(ExpressionSyntax node, IOperation? operation, ref TranspileContext context)
     {
         if (operation is not IUnaryOperation { IsLifted: true, OperatorMethod: null, Type: { } resultType } unary ||
-            LiftedOperators.ClassifyOperand(unary.Operand) is not { Kind: LiftedOperandKind.Nullable } operand)
+            LiftedOperators.ClassifyOperand(unary.Operand) is not
+                { Kind: LiftedOperandKind.Nullable or LiftedOperandKind.NullConstant } operand)
         {
             return false;
         }
 
         var writer = context.Emitter.Writer;
+
+        // !default(bool?), -(int?)null: a null constant has no value, so the result is null (and nothing to evaluate)
+        if (operand.Kind == LiftedOperandKind.NullConstant)
+        {
+            AppendResultType(resultType, ref context);
+            writer.Append("()");
+            return true;
+        }
+
         var valueType = resultType.UnwrapNullable();
         var facts = new IntegerUnaryFacts(unary.OperatorKind, valueType, IsBuiltIn: true, HasConstantValue: false,
             Operand: null);

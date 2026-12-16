@@ -171,4 +171,104 @@ public static partial class TupleLiteralDifferentialKernels
         dst[col + 10] = kept;
         dst[col + 11] = (int)(castFirst >> 31);
     }
+
+    public static readonly string[] ConversionFormColumns =
+    [
+        "nested_literal_first",
+        "nested_literal_second",
+        "cast_saturated_first",
+        "cast_saturated_second",
+        "cast_nullable",
+        "tuple_leaf_first",
+        "tuple_leaf_second",
+        "cast_compared",
+        "null_pair_equal",
+        "nested_null_pair_not_equal",
+        "slot",
+        "slot_target_first",
+        "slot_target_second",
+        "slot_count",
+    ];
+
+    // Conversions that C++ cannot make of a whole System_ValueTuple, nor of a Nullable or a double element, are made
+    // element by element as C# makes them; a pair of null literals is equal; the target of a deconstruction is found
+    // before a user-defined element conversion runs
+    [GpuKernel]
+    public static void TupleConversionForms(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t];
+        int col = t * 14;
+
+        // A tuple element of a literal converted to a tuple of other element types
+        var pair = (x, x >> 1);
+        ((long, long), int) nested = (pair, 3);
+
+        // A tuple cast of double elements saturates, and NaN gives 0, as .NET converts a double to an int
+        double v = (x & 3) == 0 ? double.NaN : x * 1e7;
+        var doubles = (v, -v);
+        var (saturatedFirst, saturatedSecond) = ((int, int))doubles;
+
+        // A tuple cast of a Nullable element reads its value
+        int? present = x;
+        var withNullable = (present, 4);
+        var (unwrapped, four) = ((int, int))withNullable;
+
+        // A tuple element assigned to a variable of another tuple type
+        ((int, int), int) outer = ((x, 2), 3);
+        (long, long) destination = default;
+        int rest = 0;
+        (destination, rest) = outer;
+
+        // An explicit tuple cast converts the elements before they are compared
+        var halves = (x + 0.5, 0.0);
+        bool castCompared = ((int, int))halves == (x, 0);
+
+        // A pair of null literals is equal, also in a nested literal
+        int i = x;
+        bool nullPairEqual = (null, i) == (null, i);
+        bool nestedNullPairNotEqual = ((null, i), 1) != ((null, i + 1), 1);
+
+        // The target dst[col + 11 + dst[col + 10]] is found before the conversion writes dst[col + 10]
+        dst[col + 10] = 0;
+        dst[col + 11] = 0;
+        dst[col + 12] = 0;
+        var writerPair = (new TupleSlotWriter { Slots = dst, Slot = col + 10, Value = 5 + (x & 7) }, 2);
+        int count = 0;
+        (dst[col + 11 + dst[col + 10]], count) = writerPair;
+
+        dst[col + 0] = (int)(nested.Item1.Item1 + nested.Item2);
+        dst[col + 1] = (int)nested.Item1.Item2;
+        dst[col + 2] = saturatedFirst;
+        dst[col + 3] = saturatedSecond;
+        dst[col + 4] = unwrapped + four;
+        dst[col + 5] = (int)destination.Item1 + rest;
+        dst[col + 6] = (int)destination.Item2;
+        dst[col + 7] = castCompared ? 1 : 0;
+        dst[col + 8] = nullPairEqual ? 1 : 0;
+        dst[col + 9] = nestedNullPairNotEqual ? 1 : 0;
+        dst[col + 13] = count;
+    }
+}
+
+/// <summary>
+/// A struct whose implicit conversion to <c>int</c> writes a slot of an array: a deconstruction runs it after it finds
+/// the locations of its targets.
+/// </summary>
+public struct TupleSlotWriter
+{
+    public int[] Slots;
+    public int Slot;
+    public int Value;
+
+    public static implicit operator int(TupleSlotWriter writer)
+    {
+        writer.Slots[writer.Slot] = 1;
+        return writer.Value;
+    }
 }

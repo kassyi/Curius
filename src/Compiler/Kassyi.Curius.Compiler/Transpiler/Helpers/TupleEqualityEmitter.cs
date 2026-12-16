@@ -14,6 +14,8 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 /// __curius_seq_2) &amp;&amp; (__curius_seq_1 == __curius_seq_3); }())</c>. The temporaries of a pair have the type that
 /// C# converts the pair to, so that <c>(i, -1) == (i, u)</c> of <c>int</c> and <c>uint</c> compares <c>long</c> values.
 /// An element of a <c>Nullable</c> type is compared as a lifted <c>==</c>, an element that is a tuple element by element.
+/// An explicit tuple cast (<c>((int, int))p</c>) converts each element of the value as the cast says before the pair is
+/// promoted, and a pair of two null literals is equal without a temporary.
 /// </remarks>
 internal static class TupleEqualityEmitter
 {
@@ -47,9 +49,23 @@ internal static class TupleEqualityEmitter
         }
 
         var compilation = context.Query.SemanticModel.Compilation;
-        var targets = new List<(ITypeSymbol Left, ITypeSymbol Right)>(leftTypes.Count);
+        if (HasUserDefinedCast(operation.LeftOperand, compilation) ||
+            HasUserDefinedCast(operation.RightOperand, compilation))
+        {
+            DeconstructionAssignment.Fail(node, DeconstructionAssignment.ElementUserDefinedCast, ref context);
+            return;
+        }
+
+        var targets = new List<(ITypeSymbol? Left, ITypeSymbol? Right)>(leftTypes.Count);
         for (var i = 0; i < leftTypes.Count; i++)
         {
+            // (null, i) == (null, j): the two literals are equal, and only the other pairs are compared
+            if (leftTypes[i] == null && rightTypes[i] == null)
+            {
+                targets.Add((null, null));
+                continue;
+            }
+
             if (!TryGetPairTypes(compilation, leftTypes[i], rightTypes[i], out var pair))
             {
                 DeconstructionAssignment.Fail(node, UncomparableElement, ref context);
@@ -77,6 +93,37 @@ internal static class TupleEqualityEmitter
                 LiftedOperatorEmitter.AppendComparison(BinaryOperatorKind.Equals, left[i], right[i], ref context);
             }
         }
+    }
+
+    // Whether <operand> is, or holds in a literal, an explicit tuple cast that converts an element with a user-defined
+    // operator
+    private static bool HasUserDefinedCast(IOperation operand, Compilation compilation)
+    {
+        var source = Unwrap(operand);
+        if (source is IConversionOperation
+            {
+                IsImplicit: false,
+                Operand.Type: INamedTypeSymbol { IsTupleType: true } castSource,
+                Type: { } castType
+            })
+        {
+            return TupleConversions.HasUserDefinedConversion(castSource, castType, compilation);
+        }
+
+        if (source is not ITupleOperation literal)
+        {
+            return false;
+        }
+
+        foreach (var element in literal.Elements)
+        {
+            if (HasUserDefinedCast(element, compilation))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // A tuple value, or a tuple literal: (null, 1) has no type of its own (it converts to the type of the other side),
@@ -226,7 +273,7 @@ internal static class TupleEqualityEmitter
         SpecialType.System_Char or SpecialType.System_Single or SpecialType.System_Double;
 
     // Declares the elements of <operand> into temporaries in evaluation order, one per leaf element
-    private static void Flatten(IOperation operand, List<(ITypeSymbol Left, ITypeSymbol Right)> targets, bool isLeft,
+    private static void Flatten(IOperation operand, List<(ITypeSymbol? Left, ITypeSymbol? Right)> targets, bool isLeft,
         List<LiftedOperatorEmitter.LiftedTemp> leaves, ref int index, SyntaxNode original, SyntaxNode lowered,
         ref TranspileContext context)
     {
@@ -235,17 +282,42 @@ internal static class TupleEqualityEmitter
         {
             foreach (var element in literal.Elements)
             {
-                if (Unwrap(element) is { Type: INamedTypeSymbol { IsTupleType: true } } nested)
+                // A nested tuple, typed or not ((null, i) has no type), as CollectOperandTypes walks it
+                if (element.Type is INamedTypeSymbol { IsTupleType: true } || Unwrap(element) is ITupleOperation)
                 {
-                    Flatten(nested, targets, isLeft, leaves, ref index, original, lowered, ref context);
+                    Flatten(element, targets, isLeft, leaves, ref index, original, lowered, ref context);
                     continue;
                 }
 
-                var target = GetTarget(targets, index++, isLeft);
+                // A null literal paired with another one has nothing to evaluate
+                if (GetTarget(targets, index++, isLeft) is not { } target)
+                {
+                    leaves.Add(new LiftedOperatorEmitter.LiftedTemp(LiftedOperandKind.NullConstant, -1));
+                    continue;
+                }
+
                 leaves.Add(DeclareLeaf(target, ref context,
                     (ref TranspileContext ctx) => TupleValues.AppendElement(element, target, original, lowered, ref ctx)));
             }
 
+            return;
+        }
+
+        // An explicit tuple cast, ((int, int))p: p is evaluated once, and each element read from the copy is converted
+        // as the cast converts it (C++ cannot convert one System_ValueTuple to another)
+        if (source is IConversionOperation
+            {
+                IsImplicit: false,
+                OperatorMethod: null,
+                Operand: { Type: INamedTypeSymbol { IsTupleType: true } castSource, Syntax: ExpressionSyntax castOperand },
+                Type: INamedTypeSymbol { IsTupleType: true } castType
+            })
+        {
+            var castSyntax = LoweredOperands.Counterpart(castOperand, original, lowered) ?? castOperand;
+            var castCopy = EvaluationOrder.BeginDeclaration(ref context);
+            context.Visitor.Visit(castSyntax);
+            context.Emitter.Writer.AppendLine(";");
+            FlattenPath(castSource, castType, castCopy, string.Empty, targets, isLeft, leaves, ref index, ref context);
             return;
         }
 
@@ -261,39 +333,54 @@ internal static class TupleEqualityEmitter
         var number = EvaluationOrder.BeginDeclaration(ref context);
         context.Visitor.Visit(syntax);
         context.Emitter.Writer.AppendLine(";");
-        FlattenPath(sourceType, number, string.Empty, targets, isLeft, leaves, ref index, ref context);
+        FlattenPath(sourceType, null, number, string.Empty, targets, isLeft, leaves, ref index, ref context);
     }
 
-    // Reads each element of the tuple copy __curius_seq_<number> (of the type <sourceType>) into a temporary
-    private static void FlattenPath(INamedTypeSymbol sourceType, int number, string path,
-        List<(ITypeSymbol Left, ITypeSymbol Right)> targets, bool isLeft,
+    // Reads each element of the tuple copy __curius_seq_<number> (of the type <sourceType>) into a temporary, converted
+    // to the element of <castType> when it is the operand of an explicit tuple cast
+    private static void FlattenPath(INamedTypeSymbol sourceType, INamedTypeSymbol? castType, int number, string path,
+        List<(ITypeSymbol? Left, ITypeSymbol? Right)> targets, bool isLeft,
         List<LiftedOperatorEmitter.LiftedTemp> leaves, ref int index, ref TranspileContext context)
     {
         for (var i = 0; i < sourceType.TupleElements.Length; i++)
         {
             var elementPath = path + "." + TupleElementNames.SpellIndex(i);
-            if (sourceType.TupleElements[i].Type is INamedTypeSymbol { IsTupleType: true } nested)
+            var elementType = sourceType.TupleElements[i].Type;
+            var elementCast = castType?.TupleElements[i].Type;
+            if (elementType is INamedTypeSymbol { IsTupleType: true } nested)
             {
-                FlattenPath(nested, number, elementPath, targets, isLeft, leaves, ref index, ref context);
+                FlattenPath(nested, elementCast as INamedTypeSymbol, number, elementPath, targets, isLeft, leaves,
+                    ref index, ref context);
                 continue;
             }
 
-            var target = GetTarget(targets, index++, isLeft);
-            leaves.Add(DeclareLeaf(target, ref context, (ref TranspileContext ctx) =>
+            // A tuple type has no untyped element, so the pair always has types
+            var target = GetTarget(targets, index++, isLeft)!;
+            UserDefinedConversionHelper.WriteOperand readElement = (ref TranspileContext ctx) =>
             {
                 EvaluationOrder.AppendTempName(ctx.Emitter.Writer, number);
                 ctx.Emitter.Writer.Append(elementPath);
-            }));
+            };
+            WriteValue writeLeaf = elementCast == null
+                ? (ref TranspileContext ctx) => readElement(ref ctx)
+                : (ref TranspileContext ctx) =>
+                    TupleConversions.Append(elementType, elementCast, readElement, ref ctx);
+            leaves.Add(DeclareLeaf(target, ref context, writeLeaf));
         }
     }
 
-    // The implicit conversion of a whole tuple, (int, int) to (long, long), converts each element on its own
+    // The implicit conversion of a whole tuple, (int, int) to (long, long), converts each element on its own; an
+    // explicit one (a cast) converts the elements first (Flatten)
     private static IOperation Unwrap(IOperation operation) =>
-        operation is IConversionOperation { OperatorMethod: null, Operand.Type.IsTupleType: true } conversion
+        operation is IConversionOperation
+        {
+            IsImplicit: true, OperatorMethod: null, Operand.Type.IsTupleType: true
+        } conversion
             ? conversion.Operand
             : operation;
 
-    private static ITypeSymbol GetTarget(List<(ITypeSymbol Left, ITypeSymbol Right)> targets, int index, bool isLeft) =>
+    private static ITypeSymbol? GetTarget(List<(ITypeSymbol? Left, ITypeSymbol? Right)> targets, int index,
+        bool isLeft) =>
         isLeft ? targets[index].Left : targets[index].Right;
 
     // <type> __curius_seq_<n> = <value>;

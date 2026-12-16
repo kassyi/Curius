@@ -42,6 +42,9 @@ public class NullableSwitchDifferentialTests
     internal static readonly DifferentialCase s_nonIntegerSubject = Case(
         NullableSwitchDifferentialKernels.LaunchNonIntegerSubjectKernel, ["struct", "double", "single"]);
 
+    internal static readonly DifferentialCase s_convertedSubject = Case(
+        NullableSwitchDifferentialKernels.LaunchConvertedSubjectKernel, ["to_int", "to_nullable_int"]);
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -83,4 +86,12 @@ public class NullableSwitchDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void NullableSwitch_StructAndFloatingPointSubjects_TakeTheNullAndDefaultSections() =>
         DifferentialRunner.Run(s_nonIntegerSubject);
+
+    // mutant: the switch dispatches on the type of its expression, not on the governing type of its conversion
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableSwitch_SubjectConvertedByAUserDefinedOperator_SwitchesOnTheGoverningType() =>
+        DifferentialRunner.Run(s_convertedSubject);
 }

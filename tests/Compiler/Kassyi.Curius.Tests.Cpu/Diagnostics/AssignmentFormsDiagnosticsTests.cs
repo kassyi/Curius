@@ -39,7 +39,8 @@ public class AssignmentFormsDiagnosticsTests
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "deconstruction assignment whose value is used"));
     }
 
-    // A discarded element is still converted, so a user-defined cast is reported there too (#2804 review)
+    // A discarded element is still converted, so a user-defined cast is reported there too, also for an element of a
+    // nested tuple and for the cast operand of a tuple comparison (#2804 review)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -50,7 +51,8 @@ public class AssignmentFormsDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 80, 18, 80, 36), (Analyzer, 81, 18, 81, 36)],
+            [(Analyzer, 80, 18, 80, 36), (Analyzer, 81, 18, 81, 36), (Analyzer, 92, 21, 92, 45),
+                (Analyzer, 93, 21, 93, 45), (Analyzer, 94, 19, 94, 58)],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "converts an element with a user-defined operator"));
     }
 

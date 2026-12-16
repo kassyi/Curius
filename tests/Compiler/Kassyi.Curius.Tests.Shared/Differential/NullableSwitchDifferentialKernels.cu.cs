@@ -249,5 +249,69 @@ namespace Kassyi.Curius.Tests.Shared.Differential
             dst[col + 1] = doubleResult;
             dst[col + 2] = singleResult;
         }
+
+        // A Nullable struct subject switches on the type its user-defined conversion gives: an int (never null, and
+        // case 2 is reached) or an int? (null for a negative value, else its value)
+        [GpuKernel]
+        public static void ConvertedSubjectKernel(int[] a, int[] dst, int n)
+        {
+            int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+            if (t >= n)
+            {
+                return;
+            }
+
+            int x = a[t];
+            int value = (x >> 1) % 4 - 1;
+            SwitchToInt? toInt = (x & 1) == 0 ? null : new SwitchToInt { Value = value };
+            int first;
+            switch (toInt)
+            {
+                case -1:
+                    first = 1;
+                    break;
+                case 2:
+                    first = 2;
+                    break;
+                default:
+                    first = 3;
+                    break;
+            }
+
+            SwitchToNullableInt? toNullable = (x & 1) == 0 ? null : new SwitchToNullableInt { Value = value };
+            int second;
+            switch (toNullable)
+            {
+                case 2:
+                    second = 20;
+                    break;
+                case null:
+                    second = 30;
+                    break;
+                default:
+                    second = 40;
+                    break;
+            }
+
+            dst[t * 2] = first;
+            dst[t * 2 + 1] = second;
+        }
+    }
+
+    /// <summary>A struct that a switch converts to its int governing type with a user-defined operator.</summary>
+    public struct SwitchToInt
+    {
+        public int Value;
+
+        public static implicit operator int(SwitchToInt? source) => source.HasValue ? source.Value.Value : -1;
+    }
+
+    /// <summary>A struct that a switch converts to its int? governing type with a user-defined operator.</summary>
+    public struct SwitchToNullableInt
+    {
+        public int Value;
+
+        public static implicit operator int?(SwitchToNullableInt? source) =>
+            source.HasValue && source.Value.Value >= 0 ? source.Value.Value : null;
     }
 }

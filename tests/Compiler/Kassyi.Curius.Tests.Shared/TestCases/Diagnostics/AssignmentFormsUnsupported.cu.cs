@@ -81,6 +81,19 @@ public static partial class AssignmentFormsUnsupportedKernels
         (a, _) = ((long, long))pair;
         data[2] = (int)a;
     }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void NestedTupleCastUserDefinedElementKernel(int[] data)
+    {
+        var pair = ((new ConvertedElement { Value = data[0] }, data[1]), data[2]);
+        int tail = 0;
+        (long, int) head = default;
+        (_, tail) = (((long, int), int))pair;
+        (head, _) = (((long, int), int))pair;
+        data[3] = (((long, int), int))pair == ((1, 2), 3) ? 1 : 0;
+        data[4] = tail + (int)head.Item1;
+    }
 }
 
 public struct ConvertedElement

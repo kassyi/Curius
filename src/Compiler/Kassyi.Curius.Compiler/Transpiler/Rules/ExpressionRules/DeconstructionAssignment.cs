@@ -557,15 +557,17 @@ internal static class DeconstructionAssignment
         }
     }
 
-    // The element as C# converts it on its way to the target: an explicit conversion of a tuple cast
-    // (static_cast<long long>(<path>)), then the implicit conversion to the variable, which C++ makes by itself unless
-    // it is a user-defined one (a call of its function)
+    // The element as C# converts it on its way to the target: an explicit conversion of a tuple cast (element by
+    // element for a tuple, the Value of a Nullable, a saturating helper for a float to an integer: TupleConversions),
+    // then the implicit conversion to the variable, which C++ makes by itself unless it is a user-defined one (a call of
+    // its function) or one of a tuple to a tuple of other element types (built element by element)
     private static void AppendConvertedElement(PathValue element, ref TranspileContext context)
     {
         var conversion = element.Conversion;
         var compilation = context.Query.SemanticModel.Compilation;
         var current = conversion.Source;
-        ITypeSymbol? castType = null;
+        var path = element.Path;
+        UserDefinedConversionHelper.WriteOperand writePath = (ref TranspileContext ctx) => ctx.Emitter.Writer.Append(path);
         if (conversion.Cast != null && !SymbolEqualityComparer.Default.Equals(conversion.Cast, current))
         {
             if (HasUserDefinedCast(conversion, compilation))
@@ -574,47 +576,42 @@ internal static class DeconstructionAssignment
                 return;
             }
 
-            castType = conversion.Cast;
-            current = conversion.Cast;
+            var source = current;
+            var castType = conversion.Cast;
+            var readPath = writePath;
+            writePath = (ref TranspileContext ctx) => TupleConversions.Append(source, castType, readPath, ref ctx);
+            current = castType;
         }
 
-        var path = element.Path;
-        UserDefinedConversionHelper.WriteOperand writePath = (ref TranspileContext ctx) =>
+        if (conversion.Target != null && !SymbolEqualityComparer.Default.Equals(conversion.Target, current))
         {
-            if (castType == null)
+            if (compilation.ClassifyConversion(current, conversion.Target) is
+                {
+                    IsUserDefined: true,
+                    MethodSymbol: { } method
+                })
             {
-                ctx.Emitter.Writer.Append(path);
+                UserDefinedConversionHelper.AppendConversionCall(method, current, writePath, conversion.Target,
+                    ref context);
                 return;
             }
 
-            ctx.Emitter.Writer.Append("static_cast<");
-            ctx.Emitter.Dialect.AppendType(ref ctx, castType);
-            ctx.Emitter.Writer.Append(">");
-            using (ctx.Emitter.Writer.Parentheses())
+            if (current is INamedTypeSymbol { IsTupleType: true } &&
+                conversion.Target is INamedTypeSymbol { IsTupleType: true })
             {
-                ctx.Emitter.Writer.Append(path);
+                TupleConversions.Append(current, conversion.Target, writePath, ref context);
+                return;
             }
-        };
-
-        if (conversion.Target != null && !SymbolEqualityComparer.Default.Equals(conversion.Target, current) &&
-            compilation.ClassifyConversion(current, conversion.Target) is
-            {
-                IsUserDefined: true,
-                MethodSymbol: { } method
-            })
-        {
-            UserDefinedConversionHelper.AppendConversionCall(method, current, writePath, conversion.Target,
-                ref context);
-            return;
         }
 
         writePath(ref context);
     }
 
-    // Whether the explicit conversion of a tuple cast converts the element with a user-defined operator
+    // Whether the explicit conversion of a tuple cast converts the element, or an element of it at any depth, with a
+    // user-defined operator
     private static bool HasUserDefinedCast(ElementConversion conversion, Compilation compilation) =>
-        conversion.Cast != null && !SymbolEqualityComparer.Default.Equals(conversion.Cast, conversion.Source) &&
-        compilation.ClassifyConversion(conversion.Source, conversion.Cast).IsUserDefined;
+        conversion.Cast != null &&
+        TupleConversions.HasUserDefinedConversion(conversion.Source, conversion.Cast, compilation);
 
     // <T> __curius_tuple_<i>{}; for each target that the conditional assigns
     private static void DeclareElements(ConditionalValue conditional, in Plan plan, ref TranspileContext context)
@@ -649,11 +646,39 @@ internal static class DeconstructionAssignment
                 return;
             case TupleSourceValue source:
                 effects.Add(ExpressionEffects.Of(source.Source, model));
+                AddConversionEffects(source.Elements, model, effects);
                 return;
             case ConditionalValue conditional:
                 effects.Add(ExpressionEffects.Of(conditional.Condition, model));
                 AddValueEffects(conditional.WhenTrue, model, effects);
                 AddValueEffects(conditional.WhenFalse, model, effects);
+                return;
+        }
+    }
+
+    // The calls of the user-defined operators that convert the elements of a tuple source to their targets, which run
+    // before the stores: an operator that writes what the location of a target reads makes the target bound first
+    private static void AddConversionEffects(Value value, SemanticModel model,
+        ImmutableArray<ExpressionEffects>.Builder effects)
+    {
+        switch (value)
+        {
+            case TupleValue tuple:
+                foreach (var element in tuple.Elements)
+                {
+                    AddConversionEffects(element, model, effects);
+                }
+
+                return;
+            case PathValue { Conversion: { Target: { } target } conversion }:
+                var operators = new List<IMethodSymbol>();
+                TupleConversions.AddUserDefinedOperators(conversion.Cast ?? conversion.Source, target, model.Compilation,
+                    operators);
+                foreach (var method in operators)
+                {
+                    effects.Add(ExpressionEffects.OfCall(method, null, model));
+                }
+
                 return;
         }
     }

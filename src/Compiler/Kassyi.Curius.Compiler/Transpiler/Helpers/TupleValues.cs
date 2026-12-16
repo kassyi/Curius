@@ -46,7 +46,9 @@ internal static class TupleValues
 
     /// <summary>
     /// Writes <paramref name="element"/> with the type <paramref name="type"/> that C# converts it to:
-    /// <c>static_cast&lt;T&gt;(&lt;operand&gt;)</c> for an implicit conversion, the element as written otherwise.
+    /// <c>static_cast&lt;T&gt;(&lt;operand&gt;)</c> for an implicit conversion, a tuple converted element by element
+    /// for a conversion of a tuple to a tuple of other element types (<see cref="TupleConversions"/>), the element as
+    /// written otherwise.
     /// </summary>
     /// <remarks>
     /// <paramref name="original"/> is the expression the semantic model knows and <paramref name="lowered"/> the one that
@@ -60,6 +62,15 @@ internal static class TupleValues
             NullChecks.LoweredOperands.Counterpart(conversionOperand, original, lowered) is { } operand &&
             !SymbolEqualityComparer.Default.Equals(conversion.Operand.Type, type))
         {
+            // C++ has no conversion between two System_ValueTuple specializations
+            if (conversion.Operand.Type is INamedTypeSymbol { IsTupleType: true } sourceTuple &&
+                type is INamedTypeSymbol { IsTupleType: true })
+            {
+                TupleConversions.Append(sourceTuple, type, (ref TranspileContext ctx) => ctx.Visitor.Visit(operand),
+                    ref context);
+                return;
+            }
+
             var writer = context.Emitter.Writer;
             writer.Append("static_cast<");
             context.Emitter.Dialect.AppendType(ref context, type);

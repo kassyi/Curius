@@ -358,8 +358,16 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return null;
         }
 
+        // A tuple comparison and a lifted operator have their own emitters, which the initializer of the operand's
+        // temporary reaches through Visit; flattened, they would be written as the C++ operator
+        if (model.GetSafeOperation(inner) is ITupleBinaryOperation)
+        {
+            return null;
+        }
+
         var operation = GetOperation(inner, ref context);
         if (operation is { ConstantValue.HasValue: true } || IntegerSemantics.GetConstant(operation) != null ||
+            operation != null && LiftedOperators.PlanBinary(operation) != null ||
             PlanSequence(inner, operation, ref context) is not { } plan)
         {
             return null;

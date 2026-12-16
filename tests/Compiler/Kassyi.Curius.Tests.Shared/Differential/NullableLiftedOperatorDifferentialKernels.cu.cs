@@ -327,4 +327,86 @@ public static partial class NullableLiftedOperatorDifferentialKernels
         dst[col + 5] = Quotient(minimum / (int?)-1);
         dst[col + 6] = Quotient(minimum / (minusOne + 1 - 1));
     }
+
+    // A null constant operand of a unary operator gives null; a user-defined conversion of a null runs its operator, which
+    // may give a value; a lifted comparison nested in an operator whose operands interfere keeps its lifted form
+    [GpuKernel]
+    public static void LiftedNullConstantFormsKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t];
+        int? p = (x & 1) == 0 ? null : x;
+        bool? notDefault = !default(bool?);
+        bool? notNull = !(bool?)null;
+        int? negatedNull = -default(int?);
+        int? converted = (int?)(NullConvertible?)null + p;
+
+        // Both operands of the outer == write log, so they are evaluated into temporaries in order
+        int log = 0;
+        bool nested = (Step(ref log, 1, x) < Step(ref log, 2, x >> 1)) == (log++ > 12);
+        int j = x & 7;
+        bool nestedTuple = ((j++, j) == (j, j++)) == (j++ > 3);
+
+        int col = t * 6;
+        dst[col + 0] = BoolCode(notDefault);
+        dst[col + 1] = BoolCode(notNull);
+        dst[col + 2] = Code(negatedNull);
+        dst[col + 3] = Code(converted);
+        dst[col + 4] = (nested ? 1000 : 0) + log;
+        dst[col + 5] = (nestedTuple ? 1000 : 0) + j;
+    }
+
+    // A lifted /= and %= at the minimum gives the GPU result on every path (the managed path does not throw), and so
+    // does a quotient whose int? dividend is a converted uint, which can be int.MinValue
+    [GpuKernel]
+    public static void LiftedCompoundDivisionAtTheMinimumKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t];
+        int? quotient = int.MinValue + (x & 0);
+        int? remainder = int.MinValue + (x & 0);
+        int? minusOne = -1 - (x & 0);
+        quotient /= minusOne;
+        remainder %= minusOne;
+        long? longQuotient = long.MinValue + (x & 0);
+        longQuotient /= -1L - (x & 0);
+        int? nullQuotient = (x & 0) == 0 ? null : x;
+        nullQuotient /= minusOne;
+        var cell = new NullableCell { Value = int.MinValue + (x & 0) };
+        cell.Value /= minusOne;
+        uint u = 0x80000000u + (uint)(x & 0);
+
+        int col = t * 7;
+        dst[col + 0] = Quotient(quotient);
+        dst[col + 1] = Quotient(remainder);
+        dst[col + 2] = LongQuotient(longQuotient);
+        dst[col + 3] = Quotient(nullQuotient);
+        dst[col + 4] = Quotient(cell.Value);
+        dst[col + 5] = Quotient((int?)u / minusOne);
+        dst[col + 6] = Quotient((int?)u % minusOne);
+    }
+}
+
+/// <summary>A struct whose user-defined conversion gives a value for a null operand.</summary>
+public struct NullConvertible
+{
+    public int Value;
+
+    public static explicit operator int?(NullConvertible? source) => source.HasValue ? source.Value.Value : 7;
+}
+
+/// <summary>A struct with a <c>Nullable</c> field, a location that a compound assignment finds by reference.</summary>
+public struct NullableCell
+{
+    public int? Value;
 }

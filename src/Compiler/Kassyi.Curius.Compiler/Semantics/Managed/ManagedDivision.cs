@@ -132,31 +132,44 @@ internal static class ManagedDivision
     }
 
     // The range of the value an operand gives the operator: a Nullable operand has none known, and the conversion of a
-    // value to T? (the lifting of the operand) is the value
+    // value to T? (the lifting of the operand) is the value converted to T: the range of the value when it fits T, as
+    // OperationRanges.Of keeps it for a conversion to T, and the range of T otherwise ((int?)u of a uint u can be
+    // int.MinValue)
     private static IntegerRange? LiftedValueRange(IOperation operand)
     {
-        if (operand.Type?.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T)
+        if (operand.Type is not { } type || type.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T)
         {
             return OperationRanges.Of(operand);
         }
 
-        return operand is IConversionOperation { Operand: { Type: { } source } inner } &&
-               source.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T
-            ? OperationRanges.Of(inner)
-            : null;
+        if (operand is not IConversionOperation { OperatorMethod: null, Operand: { Type: { } source } inner } ||
+            source.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T ||
+            OperationRanges.Of(inner) is not { } range ||
+            OperationRanges.OfType(type.UnwrapNullable()) is not { } valueRange)
+        {
+            return null;
+        }
+
+        return range.Min >= valueRange.Min && range.Max <= valueRange.Max ? range : valueRange;
     }
 
     // The operator type of x /= y is the promotion of the target and the value; only an int or long target can hold
-    // the minimum of the operator type, so the result needs no narrowing
+    // the minimum of the operator type, so the result needs no narrowing. A lifted one (int? x /= d) takes the int? and
+    // long? overloads of the helpers, which store null when an operand is null, as the native path does; a nint? has
+    // none (see PlanBinary)
     private static ManagedDivisionPlan? PlanCompound(AssignmentExpressionSyntax node, SemanticModel model)
     {
         if (model.GetSafeOperation(node) is not ICompoundAssignmentOperation operation ||
             operation.Syntax.RawKind != node.RawKind ||
-            operation is not { OperatorMethod: null, IsLifted: false, IsChecked: false } ||
-            IntegerSemantics.GetCompoundOperatorType(operation) is not
+            operation is not { OperatorMethod: null, IsChecked: false } ||
+            operation.Target.Type is not { } targetType ||
+            (operation.IsLifted && targetType.UnwrapNullable().SpecialType is not
+                (SpecialType.System_Int32 or SpecialType.System_Int64)) ||
+            IntegerSemantics.GetCompoundOperatorType(operation.OperatorKind, targetType.UnwrapNullable(),
+                    operation.Value.Type?.UnwrapNullable()) is not
                 (var type and (SpecialType.System_Int32 or SpecialType.System_Int64)) ||
-            IntegerSemantics.Canonical(operation.Target.Type?.SpecialType ?? SpecialType.None) != type ||
-            !MayNeedHelper(type, OperationRanges.Of(operation.Target), OperationRanges.Of(operation.Value)))
+            IntegerSemantics.Canonical(targetType.UnwrapNullable().SpecialType) != type ||
+            !MayNeedHelper(type, LiftedValueRange(operation.Target), LiftedValueRange(operation.Value)))
         {
             return null;
         }
@@ -181,7 +194,10 @@ internal static class ManagedDivision
         {
             targetKind = ManagedDivisionTarget.Property;
             repeatableProperty = IsRepeatableTarget(property, valueWrites, model);
-            if (!repeatableProperty)
+
+            // The property store helpers take the value type itself (IBinaryInteger), not its Nullable: a lifted
+            // compound assignment of a property that is not repeatable keeps the operator
+            if (!repeatableProperty && !operation.IsLifted)
             {
                 // The rewriter writes the getter and the setter over the receiver of a written <receiver>.<name>; a
                 // target that is not one (a conditional access is not an assignment target in C# at all) keeps the
