@@ -265,6 +265,48 @@ public class StructLayoutCacheTests
         return (new WeakReference(compilation), edited);
     }
 
+    // A tuple of library types only has no source assembly. The corlib symbols stay shared when an editor replaces the
+    // reference to the library, so a table kept under the assembly of ValueTuple<Lib.S, int> would hold the old library
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void GetStructLayout_TupleOfLibraryStructAfterTheLibraryIsReplaced_DoesNotKeepTheOldLibrary()
+    {
+        var (oldLibrary, edited) = LayOutLibraryTupleBeforeAndAfterReplacingTheLibrary();
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(oldLibrary.IsAlive);
+        GC.KeepAlive(edited);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (WeakReference OldLibrary, Compilation Edited) LayOutLibraryTupleBeforeAndAfterReplacingTheLibrary()
+    {
+        const string Source = "public struct H { public (Lib.S, int) T; }";
+        var oldReference = EmitLibrary("namespace Lib { public struct S { public int X; } }");
+        var compilation = RoslynTestUtility.CreateCompilation(Source).AddReferences(oldReference);
+        var tuple = (INamedTypeSymbol)GetType(compilation, "H").GetMembers("T").OfType<IFieldSymbol>().Single().Type;
+        var before = TypeLayoutCalculator.GetStructLayout(tuple, s_cudaDialect);
+        var oldLibrary = new WeakReference(compilation.GetAssemblyOrModuleSymbol(oldReference));
+
+        var newReference = EmitLibrary("namespace Lib { public struct S { public int X; public int Y; } }");
+        var edited = compilation.ReplaceReference(oldReference, newReference)!;
+        var after = TypeLayoutCalculator.GetStructLayout(GetType(edited, "H"), s_cudaDialect);
+
+        Assert.Equal((8, 12), (before.Device.Size, after.Device.Size));
+        return (oldLibrary, edited);
+    }
+
+    private static MetadataReference EmitLibrary(string source)
+    {
+        var library = RoslynTestUtility.CreateCompilation(source);
+        using var image = new MemoryStream();
+        Assert.True(library.Emit(image).Success);
+        return MetadataReference.CreateFromImage(image.ToArray());
+    }
+
     private static INamedTypeSymbol GetType(Compilation compilation, string name) =>
         Assert.IsAssignableFrom<INamedTypeSymbol>(compilation.GetTypeByMetadataName(name));
 }

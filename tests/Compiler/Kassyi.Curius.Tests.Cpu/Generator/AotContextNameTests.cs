@@ -68,4 +68,49 @@ public class AotContextNameTests
         var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
         Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
     }
+
+    // The made-up name of a shadow can be the name of a field it keeps (Box<int> with a field Box_Int32), of the shadow
+    // around it (Outer<int>.Outer_Int32) or of a field of that shadow (Holder.G<int> next to a field G_Int32); C# lets
+    // none of them be the struct's own name, so only the generated code would fail (CS0542, CS0102)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void AotContext_MadeUpNameOfAMemberOrTheEnclosingShadow_GeneratesValidCode(string dialect)
+    {
+        const string Source = """
+            using Kassyi.Curius.Core;
+
+            public struct Box<T> where T : unmanaged { public T Value; public int Box_Int32; }
+
+            public struct Outer<T> where T : unmanaged
+            {
+                public T Value;
+                public Outer_Int32 Nested;
+
+                public struct Outer_Int32 { public int X; }
+            }
+
+            public struct Holder
+            {
+                public G<int> G_Int32;
+
+                public struct G<T> where T : unmanaged { public T V; }
+            }
+
+            public static partial class ShadowMemberNameKernels
+            {
+                [GpuKernel]
+                public static void ReadKernel(int[] data, Box<int> box, Outer<int> outer, Holder holder)
+                {
+                    data[0] = box.Value + box.Box_Int32 + outer.Nested.X + holder.G_Int32.V;
+                }
+            }
+            """;
+
+        var (_, output, diagnostics) = GeneratorTestRunner.RunGenerator(Source, dialect);
+
+        Assert.DoesNotContain(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
+        Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+    }
 }

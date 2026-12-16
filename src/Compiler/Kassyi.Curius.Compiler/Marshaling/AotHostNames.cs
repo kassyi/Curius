@@ -102,21 +102,60 @@ internal static class AotHostNames
             return keyWriter.ToString();
         }
 
-        var name = TrimContextSuffix(symbol.Name);
-        if (symbol is not INamedTypeSymbol named || !HasConstructedArguments(named))
+        return symbol is INamedTypeSymbol named
+            ? GetDeclaredName(named).ToCSharpIdentifier()
+            : TrimContextSuffix(symbol.Name).ToCSharpIdentifier();
+    }
+
+    // The name before a keyword is escaped
+    private static string GetDeclaredName(INamedTypeSymbol named)
+    {
+        var name = TrimContextSuffix(named.Name);
+        if (HasConstructedArguments(named))
         {
-            return name.ToCSharpIdentifier();
+            using var writer = new SourceWriter();
+            writer.Append(name);
+            if (GetEnclosingCustomStruct(named) is null)
+            {
+                AppendEnclosingTypeArguments(writer, named.ContainingType);
+            }
+
+            AppendTypeArgumentKeys(writer, named);
+            name = writer.ToString();
         }
 
-        using var writer = new SourceWriter();
-        writer.Append(name);
-        if (GetEnclosingCustomStruct(named) is null)
+        return AvoidMemberNames(named, name);
+    }
+
+    // [WHY] The name is made up (a trailing Context dropped, the keys of the type arguments appended), so it can be the
+    // name of a field that the shadow keeps (Box<T> with a field Box_Int32: CS0542), of the shadow around it
+    // (Box<int>.Box_Int32: CS0542) or of a field of that shadow (CS0102), none of which C# lets the struct itself have.
+    // An underscore is appended until it is none of them; the declaration and every reference take the name from here
+    private static string AvoidMemberNames(INamedTypeSymbol named, string name)
+    {
+        var parent = GetEnclosingCustomStruct(named);
+        var parentName = parent is null ? null : GetDeclaredName(parent);
+        while (HasFieldNamed(named, name) ||
+               (parent is not null && (string.Equals(name, parentName, StringComparison.Ordinal) ||
+                                       HasFieldNamed(parent, name))))
         {
-            AppendEnclosingTypeArguments(writer, named.ContainingType);
+            name += "_";
         }
 
-        AppendTypeArgumentKeys(writer, named);
-        return writer.ToString();
+        return name;
+    }
+
+    private static bool HasFieldNamed(INamedTypeSymbol structType, string name)
+    {
+        foreach (var member in StructAbiMembers.Get(structType))
+        {
+            if (string.Equals(member.Name, name, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // The arguments of the type itself and of the types around it. A custom struct that directly encloses the type is

@@ -91,52 +91,115 @@ internal static class StructLayoutCache
         return true;
     }
 
-    // The source assembly of the types that make up the construction; the assembly of the definition when none is
-    // from source (such a construction holds symbols of metadata only); null when the types come from more than one
-    // source assembly, since a table kept under either would hold symbols of the other past its own life
+    // The source assembly of the types that make up the construction; null when the types come from more than one source
+    // assembly, since a table kept under either would hold symbols of the other past its own life. A construction of
+    // metadata only (ValueTuple<Lib.S, int>) goes under the one of its assemblies that references all the others (Lib,
+    // which references corlib), and is not kept by value when none does: a table kept under corlib would hold Lib.S
+    // after an editor replaced the reference to Lib, since corlib is shared by both compilations
     private static IAssemblySymbol? FindOwner(INamedTypeSymbol structType)
     {
         IAssemblySymbol? owner = null;
-        if (!TryCollectSourceAssembly(structType, ref owner))
+        var metadata = new List<IAssemblySymbol>();
+        if (!TryCollectAssemblies(structType, ref owner, metadata))
         {
             return null;
         }
 
-        return owner ?? structType.OriginalDefinition.ContainingAssembly;
+        return owner ?? FindReferencingAssembly(metadata);
     }
 
-    private static bool TryCollectSourceAssembly(ITypeSymbol type, ref IAssemblySymbol? owner)
+    private static IAssemblySymbol? FindReferencingAssembly(List<IAssemblySymbol> assemblies)
+    {
+        foreach (var candidate in assemblies)
+        {
+            var referencesAll = true;
+            foreach (var other in assemblies)
+            {
+                referencesAll &= References(candidate, other);
+            }
+
+            if (referencesAll)
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool ContainsAssembly(List<IAssemblySymbol> assemblies, IAssemblySymbol assembly)
+    {
+        foreach (var known in assemblies)
+        {
+            if (SymbolEqualityComparer.Default.Equals(known, assembly))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool References(IAssemblySymbol assembly, IAssemblySymbol other)
+    {
+        if (SymbolEqualityComparer.Default.Equals(assembly, other))
+        {
+            return true;
+        }
+
+        foreach (var module in assembly.Modules)
+        {
+            foreach (var referenced in module.ReferencedAssemblySymbols)
+            {
+                if (SymbolEqualityComparer.Default.Equals(referenced, other))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryCollectAssemblies(ITypeSymbol type, ref IAssemblySymbol? owner, List<IAssemblySymbol> metadata)
     {
         switch (type)
         {
             case IArrayTypeSymbol array:
-                return TryCollectSourceAssembly(array.ElementType, ref owner);
+                return TryCollectAssemblies(array.ElementType, ref owner, metadata);
             case IPointerTypeSymbol pointer:
-                return TryCollectSourceAssembly(pointer.PointedAtType, ref owner);
+                return TryCollectAssemblies(pointer.PointedAtType, ref owner, metadata);
         }
 
         var definition = type.OriginalDefinition;
-        if (definition.ContainingAssembly is { } assembly && IsInSource(definition))
+        if (definition.ContainingAssembly is { } assembly)
         {
-            if (owner is not null && !SymbolEqualityComparer.Default.Equals(owner, assembly))
+            if (IsInSource(definition))
             {
-                return false;
-            }
+                if (owner is not null && !SymbolEqualityComparer.Default.Equals(owner, assembly))
+                {
+                    return false;
+                }
 
-            owner = assembly;
+                owner = assembly;
+            }
+            else if (!ContainsAssembly(metadata, assembly))
+            {
+                metadata.Add(assembly);
+            }
         }
 
         if (type is INamedTypeSymbol named)
         {
             // The type arguments of the outer types (Outer<S>.Mid.Inner) are not arguments of the nested type itself
-            if (named.ContainingType is { } outer && !TryCollectSourceAssembly(outer, ref owner))
+            if (named.ContainingType is { } outer && !TryCollectAssemblies(outer, ref owner, metadata))
             {
                 return false;
             }
 
             foreach (var argument in named.TypeArguments)
             {
-                if (!TryCollectSourceAssembly(argument, ref owner))
+                if (!TryCollectAssemblies(argument, ref owner, metadata))
                 {
                     return false;
                 }
