@@ -115,15 +115,40 @@ internal static class IndexerAccessorCall
     /// [WHY] <c>(f ? a : b)[1]</c> is a C++ lvalue of <c>a</c> or <c>b</c> where C# has a value, so a getter that
     /// changes its receiver would write the variable. A readonly getter needs the copy as well: C# takes the value
     /// before the arguments, which may change the variable (<c>(f ? a : b)[Mutate(ref a)]</c> reads the old <c>a</c>).
+    /// So does a getter that is not declared <c>readonly</c> on a readonly variable, even one that writes nothing
+    /// (<see cref="PropertyAccessorCall.IsConstGetter"/>), when an argument writes: C# copies the variable before the
+    /// arguments (<c>s[Mutate(ref alias)]</c> on an <c>in S s</c> that <c>alias</c> refers to reads the old <c>s</c>),
+    /// where a <c>readonly</c> getter reads the variable itself after them.
     /// </remarks>
     public static INamedTypeSymbol? PlanCopyType(SyntaxNode access, IPropertySymbol indexer, SemanticModel model,
         INamedTypeSymbol? currentStruct) =>
         !PropertyAccessorCall.IsAssignmentTarget(access) &&
         model.GetSafeOperation(access) is IPropertyReferenceOperation { Instance: { } receiver } &&
-        (IsValue(receiver) ||
-         (!PropertyAccessorCall.IsConstGetter(indexer, model.Compilation) && ReadOnlyReceivers.IsReadOnlyVariable(receiver)))
+        (IsValue(receiver) || CopiesReadOnlyVariable(access, indexer, receiver, model))
             ? PropertyAccessorCall.CopyTypeOf(indexer, currentStruct, model.Compilation)
             : null;
+
+    // C#'s defensive copy of a readonly variable for a getter that is not readonly, where the copy can be told apart
+    // from the variable: the getter may change its receiver, or an argument may change the variable before it runs
+    private static bool CopiesReadOnlyVariable(SyntaxNode access, IPropertySymbol indexer, IOperation receiver,
+        SemanticModel model) =>
+        indexer.GetMethod is { IsReadOnly: false } &&
+        ReadOnlyReceivers.IsReadOnlyVariable(receiver) &&
+        (!PropertyAccessorCall.IsConstGetter(indexer, model.Compilation) ||
+         (access is ElementAccessExpressionSyntax element && ArgumentsWrite(element.ArgumentList.Arguments, model)));
+
+    private static bool ArgumentsWrite(SeparatedSyntaxList<ArgumentSyntax> arguments, SemanticModel model)
+    {
+        foreach (var argument in arguments)
+        {
+            if (!ExpressionEffects.Of(argument.Expression, model).Writes.IsEmpty)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     // Whether the receiver is a value that C# calls the getter on a temporary of, rather than a variable. The value
     // forms are listed and anything else is a variable: a name, an element, this, a ref result, a field of a variable,

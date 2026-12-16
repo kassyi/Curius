@@ -85,7 +85,8 @@ public class GenericInstantiationExpansionTests
     // An operator true whose body tests a larger construction of its struct (line 15: Next(g) of TruthGrow<T>), or of a
     // struct whose operator tests it back (line 36: TruthLeft<U> in TruthRight<U>, which TruthLeft<T> tests as
     // TruthRight<TruthLayer<T>>), is reported at the condition, and the walk of the tested operators ends; two
-    // constructions that a kernel tests with constant type arguments (FlatKernel) are both emitted
+    // constructions that a kernel tests with constant type arguments (FlatKernel) are both emitted, also when an
+    // operator false that no condition tests calls a member of a larger construction (UntestedFalseKernel, line 100)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -94,6 +95,7 @@ public class GenericInstantiationExpansionTests
     {
         // mutant: FindGrownFrom does not ask for an expansive cycle (FlatKernel reported)
         // mutant: the tested operators are not checked for growth (the walk never ends)
+        // mutant: FindGrownFrom looks at every truth operator of the struct (UntestedFalseKernel reported)
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TruthOperator, dialect);
 
         Assert.Equal(

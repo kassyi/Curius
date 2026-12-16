@@ -16,6 +16,10 @@ internal static class StructTruthOperatorEmitter
 {
     private static readonly ConditionalWeakTable<Compilation, StrongBox<bool>> s_hasTruthOperatorsCache = new();
 
+    // [WHY] The walk of the bodies is the same for every construction of an operator and every condition that tests
+    // one, so it is made once per definition
+    private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_reachesExpansiveCycle = new();
+
     /// <summary>
     /// Whether <paramref name="compilation"/> declares or imports any user-defined <c>operator true</c> or
     /// <c>operator false</c>. <see cref="Rules.ExpressionInterceptors.TruthOperatorInterceptor"/> uses it to skip the
@@ -99,15 +103,17 @@ internal static class StructTruthOperatorEmitter
 
     /// <summary>
     /// The operator among <paramref name="tested"/> whose struct <paramref name="truthOperator"/>'s struct is a larger
-    /// construction of (<c>G&lt;Wrap&lt;int&gt;&gt;</c> of <c>G&lt;int&gt;</c>), when a truth operator of that struct
-    /// tests through an expansive cycle of its type parameters; or <see langword="null"/>.
+    /// construction of (<c>G&lt;Wrap&lt;int&gt;&gt;</c> of <c>G&lt;int&gt;</c>), when <paramref name="truthOperator"/>
+    /// tests through an expansive cycle of type parameters; or <see langword="null"/>.
     /// </summary>
     /// <remarks>
     /// [WHY] An operator body that tests a larger construction at every turn of a cycle of type parameters
-    /// (<c>G&lt;T&gt;</c> testing <c>G&lt;Wrap&lt;T&gt;&gt;</c>, directly or through another struct) would add one more
-    /// construction for ever; the walk stops there, and the condition reports CURI0126. Two constructions that a body
-    /// tests with constant type arguments (<c>G&lt;int&gt;</c> and <c>G&lt;Wrap&lt;int&gt;&gt;</c>) are both emitted,
-    /// as <see cref="GenericExpansion"/> decides for structs (StructOrdering.IsUnboundedExpansion).
+    /// (<c>G&lt;T&gt;</c> testing <c>G&lt;Wrap&lt;T&gt;&gt;</c>, directly, through another struct or through a helper it
+    /// calls) would add one more construction for ever; the walk stops there, and the condition reports CURI0126. Two
+    /// constructions that a body tests with constant type arguments (<c>G&lt;int&gt;</c> and
+    /// <c>G&lt;Wrap&lt;int&gt;&gt;</c>) are both emitted, as <see cref="GenericExpansion"/> decides for structs
+    /// (StructOrdering.IsUnboundedExpansion). Only the bodies that the tested operator reaches count: an
+    /// <c>operator false</c> that no condition tests, and that is not emitted, makes no finite <c>operator true</c> fail.
     /// </remarks>
     public static IMethodSymbol? FindGrownFrom(IMethodSymbol truthOperator, IEnumerable<IMethodSymbol> tested,
         Compilation compilation)
@@ -116,7 +122,7 @@ internal static class StructTruthOperatorEmitter
         {
             if (string.Equals(earlier.Name, truthOperator.Name, StringComparison.Ordinal) &&
                 GrowingGenericStructs.GrowsOutOf(truthOperator.ContainingType, earlier.ContainingType) &&
-                TestsThroughExpansiveCycle(truthOperator.ContainingType, compilation))
+                ReachesExpansiveCycle(truthOperator, compilation))
             {
                 return earlier;
             }
@@ -125,20 +131,35 @@ internal static class StructTruthOperatorEmitter
         return null;
     }
 
-    // Whether a truth operator of the struct calls a member through an expansive edge on a cycle of type parameters
-    private static bool TestsThroughExpansiveCycle(INamedTypeSymbol structType, Compilation compilation)
-    {
-        foreach (var member in structType.OriginalDefinition.GetMembers())
+    // Whether the operator, or a function that its body calls directly or through other functions (a helper, a truth
+    // operator that it tests), calls a member through an expansive edge on a cycle of type parameters
+    private static bool ReachesExpansiveCycle(IMethodSymbol truthOperator, Compilation compilation) =>
+        s_reachesExpansiveCycle.For(compilation).GetOrAdd(GenericExpansion.GetCanonicalDefinition(truthOperator), d =>
         {
-            if (member is IMethodSymbol method && IsTruthOperator(method) &&
-                !GenericExpansion.GetExpandingCallees(method, compilation).IsEmpty)
+            var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
+            var pending = new Stack<IMethodSymbol>();
+            pending.Push(d);
+            while (pending.Count > 0)
             {
-                return true;
-            }
-        }
+                var method = pending.Pop();
+                if (!visited.Add(method))
+                {
+                    continue;
+                }
 
-        return false;
-    }
+                if (!GenericExpansion.GetExpandingCallees(method, compilation).IsEmpty)
+                {
+                    return true;
+                }
+
+                foreach (var callee in DirectCallees.GetWrittenCallees(method, compilation))
+                {
+                    pending.Push(GenericExpansion.GetCanonicalDefinition(callee));
+                }
+            }
+
+            return false;
+        });
 
     /// <summary>
     /// Records that a condition of the method calls <paramref name="truthOperator"/>, whose definition the method then

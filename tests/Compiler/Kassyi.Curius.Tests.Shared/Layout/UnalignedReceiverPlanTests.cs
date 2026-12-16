@@ -307,6 +307,52 @@ public class UnalignedReceiverPlanTests
         Assert.False(planning.Result);
     }
 
+    // A struct type first reached just above the depth limit (Shared, at depth 31 of a chain) has its own struct field
+    // cut off there; when the receiver also holds it at depth 1, the volatile field below it must still count
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void TryPlanCall_VolatileFieldOfAStructFirstReachedAtTheDepthLimit_IsNotCopied()
+    {
+        // mutant: HasVolatileField takes the depth limit as no volatile field
+        const int chain = 30;
+        var source = new System.Text.StringBuilder("""
+            using System.Runtime.InteropServices;
+            public struct Flagged { public volatile int Flag; }
+            public struct Shared { public Flagged F; }
+
+            """);
+        for (var level = 1; level <= chain; level++)
+        {
+            source.Append(level == chain
+                ? $"public struct Chain{level} {{ public Shared S; }}\n"
+                : $"public struct Chain{level} {{ public Chain{level + 1} Next; }}\n");
+        }
+
+        source.Append("""
+            public struct Top
+            {
+                public Chain1 Deep;
+                public Shared Direct;
+                public readonly int ReadFlag() => Direct.F.Flag;
+            }
+            [StructLayout(LayoutKind.Sequential, Pack = 1)]
+            public struct Packed { public byte A; public Top Inner; }
+            public static class Use { public static void Call(Packed[] d) { d[0].Inner.ReadFlag(); } }
+            """);
+        var compilation = RoslynTestUtility.CreateCompilation(source.ToString());
+        var tree = compilation.SyntaxTrees.Single();
+        var model = compilation.GetSemanticModel(tree);
+        var invocation = tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>().Single();
+        var receiver = ((MemberAccessExpressionSyntax)invocation.Expression).Expression;
+        var callee = (IMethodSymbol)(model.GetSymbolInfo(invocation).Symbol ?? throw new System.InvalidOperationException());
+        Assert.True(UnalignedMemberPath.LiesUnaligned(receiver, model, s_cudaDialect));
+
+        var planned = UnalignedReceiver.TryPlanCall(receiver, callee, invocation.ArgumentList.Arguments,
+            isDefensiveCopy: false, readOnlyCallee: true, model, s_cudaDialect, hasSelf: false, out _);
+
+        Assert.False(planned);
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void TryPlanGetter_PointerProperty_IsNotCopied()

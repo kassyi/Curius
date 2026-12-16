@@ -317,6 +317,29 @@ public partial class StructIndexerTests
             Assert.Equal(expected, output);
         });
 
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexInReceiverArgumentWritesKernel_ArgumentChangesAnInReceiver_GetterReadsAsCSharpDoes() =>
+        OnEveryPathAgainstCSharp(static () =>
+        {
+            // mutant: PlanCopyType copies no in receiver of a getter that writes nothing but is not readonly
+            // mutant: PlanCopyType copies an in receiver of a readonly getter
+            var output = new int[3 * Count];
+
+            StructIndexerKernels.LaunchIndexInReceiverArgumentWritesKernel(output, blockDimX: Count);
+
+            // Per thread t: the plain getter reads A = t + 1 as it was, A is then 9, and the readonly getter reads A = 9
+            var expected = new int[3 * Count];
+            for (int t = 0; t < Count; t++)
+            {
+                expected[3 * t] = (t + 1) * 10;
+                expected[3 * t + 1] = 9;
+                expected[3 * t + 2] = 90;
+            }
+
+            Assert.Equal(expected, output);
+        });
+
     // The native build of the dialect, the managed path and the kernel's own C# method (the value C# gives) on the CPU
     private static void OnEveryPathAgainstCSharp(Action check)
     {

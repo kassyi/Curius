@@ -75,3 +75,28 @@ public static partial class GenericTruthExpansionKernels
         d[1] = (a ? 1 : 0) + (b ? 1 : 0);
     }
 }
+
+// operator true is finite; operator false, which no condition tests and which is not emitted, calls a member of a
+// larger construction: two constructions that a kernel tests with constant type arguments are both emitted
+public struct TruthUntestedFalse<T>
+{
+    public int N;
+
+    public static bool operator true(TruthUntestedFalse<T> u) => u.N > 0;
+
+    public static bool operator false(TruthUntestedFalse<T> u) => TruthUntestedFalse<TruthLayer<T>>.HostFalse();
+
+    public static bool HostFalse() => false;
+}
+
+public static partial class GenericTruthExpansionKernels
+{
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void UntestedFalseKernel(int[] d)
+    {
+        var a = new TruthUntestedFalse<int> { N = d[0] };
+        var b = new TruthUntestedFalse<TruthLayer<int>> { N = d[0] };
+        d[1] = (a ? 1 : 0) + (b ? 1 : 0);
+    }
+}

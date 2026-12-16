@@ -45,6 +45,7 @@ internal static class UnalignedReceiverScenarios
         nameof(SeparateMemoryArgument),
         nameof(DiscardOut),
         nameof(ReturnedBufferGetter),
+        nameof(RefConditionalReceiver),
     ];
 
     /// <summary>Runs the scenario <paramref name="name"/>, launching its kernel with <paramref name="run"/>.</summary>
@@ -138,6 +139,9 @@ internal static class UnalignedReceiverScenarios
                 break;
             case nameof(ReturnedBufferGetter):
                 ReturnedBufferGetter(run);
+                break;
+            case nameof(RefConditionalReceiver):
+                RefConditionalReceiver(run);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(name), name, "No such scenario.");
@@ -468,5 +472,16 @@ internal static class UnalignedReceiverScenarios
         var r = new int[1];
         run(() => UnalignedReceiverKernels.LaunchReturnedBufferGetterKernel(r, blockDimX: 1));
         Assert.Equal(12, r[0]);
+    }
+
+    // Bump makes X 22, and the setter then makes it 10, in d[1]; d[0] keeps 21
+    // mutant: DeclareLocation binds a ref conditional holder as a copy (neither element changes)
+    private static void RefConditionalReceiver(Action<Action> run)
+    {
+        var d = NewOuters(2);
+        var r = new[] { 1, 0 };
+        run(() => UnalignedReceiverKernels.LaunchRefConditionalReceiverKernel(d, r, blockDimX: 1));
+        Assert.Equal(22, r[1]);
+        Assert.Equal((21, 10), (d[0].Inner.X, d[1].Inner.X));
     }
 }

@@ -575,4 +575,15 @@ public static partial class UnalignedReceiverKernels
     {
         r[0] = MakeBuffer(5)[1].Inner.Twice;
     }
+
+    // The receiver lies in a ref conditional, which C# reads as the element it selects: the call and the setter change
+    // that element
+    [GpuKernel]
+    public static void RefConditionalReceiverKernel(UnalignedOuter[] d, int[] r)
+    {
+        bool second = r[0] == 1;
+        (second ? ref d[1] : ref d[0]).Inner.Bump();
+        r[1] = d[1].Inner.X;
+        (second ? ref d[1] : ref d[0]).Inner.Scaled = 30;
+    }
 }

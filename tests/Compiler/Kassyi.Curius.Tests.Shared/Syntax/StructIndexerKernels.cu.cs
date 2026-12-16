@@ -484,4 +484,41 @@ public static partial class StructIndexerKernels
         output[2 * t] = (even ? a : b)[ResetCell(ref a)];
         output[2 * t + 1] = a.A;
     }
+
+    [GpuDeviceFunction]
+    public static int ResetPlainCell(ref IndexPlainGetterCell cell)
+    {
+        cell.A = 9;
+        return 0;
+    }
+
+    // cell and alias are one variable: the argument resets it before the getter runs
+    [GpuDeviceFunction]
+    public static int ReadPlainWhileAliasResets(in IndexPlainGetterCell cell, ref IndexPlainGetterCell alias) =>
+        cell[ResetPlainCell(ref alias)];
+
+    [GpuDeviceFunction]
+    public static int ReadReadonlyWhileAliasResets(in IndexReadonlyGetterCell cell, ref IndexReadonlyGetterCell alias) =>
+        cell[ResetCell(ref alias)];
+
+    [GpuKernel]
+    public static void IndexInReceiverArgumentWritesKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        var plain = new IndexPlainGetterCell { A = t + 1 };
+        var marked = new IndexReadonlyGetterCell { A = t + 1 };
+        // The getter that is not readonly reads the copy taken before the reset, the readonly one reads the reset cell
+        output[3 * t] = ReadPlainWhileAliasResets(in plain, ref plain);
+        output[3 * t + 1] = plain.A;
+        output[3 * t + 2] = ReadReadonlyWhileAliasResets(in marked, ref marked);
+    }
+}
+
+// A getter that writes nothing but is not declared readonly: C# calls it on a copy of an in receiver, taken before the
+// arguments
+public struct IndexPlainGetterCell
+{
+    public int A;
+
+    public int this[int i] => A * 10 + i;
 }
