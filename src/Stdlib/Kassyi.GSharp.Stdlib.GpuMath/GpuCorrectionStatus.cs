@@ -35,11 +35,16 @@ namespace Kassyi.GSharp.Stdlib.GpuMath;
 /// <see cref="GSharpKernelProvider.SynchronizeStream"/> and their asynchronous forms, the kernel-result read of
 /// <see cref="KernelBasicMathHandler"/> (bit lengths, comparisons) and the chunk wait of the ModPow mega kernel. When the
 /// status is pending and the stream is not being captured, <see cref="BeginRead()"/> enqueues an asynchronous copy of
-/// the two words into a page-locked slot; the reader calls <see cref="EndRead"/> after its own wait. A count above the
+/// the two words into a page-locked slot; the reader calls <see cref="PendingRead.EndRead"/> after its own wait. A count above the
 /// largest count already reported is thrown as <see cref="InvalidOperationException"/> once (the largest count is updated
 /// with a compare-and-exchange); for the asynchronous forms the returned <see cref="ValueTask"/> completes with it. Reads
 /// while nothing is pending cost nothing. A read that ends without its wait (an exception or a cancellation) marks the
 /// status pending again, so the next read copies the words.
+/// </para>
+/// <para>
+/// <b>Host failures:</b> a failure that the host finds itself (<see cref="ReportHostFailure"/>) is counted beside the
+/// device count. A read takes the host count when it begins, so the read that begins after the failure reports it and
+/// a read that began before does not; the code of the failure is chosen by the read that reports it.
 /// </para>
 /// <para>
 /// <b>Several threads:</b> a workspace may be used from several threads at once. Because the count only grows and copies
@@ -80,10 +85,9 @@ internal sealed class GpuCorrectionStatus : IDisposable
     private readonly IntPtr _slot;
     private readonly AsyncCheck _asyncCheck;
     private int _pending;
-    private int _reported;
+    private long _reportedFailures;
     private int _reportedDomainErrors;
     private int _hostFailures;
-    private int _hostFailuresDescribed;
     private uint _hostFailureCode;
     private int _readsInFlight;
     private int _slotAbandoned;
@@ -112,7 +116,14 @@ internal sealed class GpuCorrectionStatus : IDisposable
     public IntPtr DevicePointer { get; }
 
     /// <summary>Gets the largest failure count reported so far (for tests).</summary>
-    internal int ReportedFailures => Volatile.Read(ref _reported);
+    internal int ReportedFailures
+    {
+        get
+        {
+            var reported = Volatile.Read(ref _reportedFailures);
+            return (int)(reported >> 32) + (int)reported;
+        }
+    }
 
     /// <summary>Gets the largest domain error count reported so far (for tests).</summary>
     internal int ReportedDomainErrors => Volatile.Read(ref _reportedDomainErrors);
@@ -131,8 +142,8 @@ internal sealed class GpuCorrectionStatus : IDisposable
 
     /// <summary>Begins a check on the status of a workspace stream; see <see cref="BeginRead()"/>.</summary>
     /// <param name="stream">The stream of a read.</param>
-    /// <returns>The status to check after the read's wait, or <see langword="null"/> when there is nothing to check.</returns>
-    public static GpuCorrectionStatus? BeginRead(IntPtr stream) => Find(stream)?.BeginRead();
+    /// <returns>The read to end after its wait, or <see langword="null"/> when there is nothing to check.</returns>
+    public static PendingRead? BeginRead(IntPtr stream) => Find(stream)?.BeginRead();
 
     /// <summary>
     /// Records that a correction kernel or a graph was launched on the stream; the next read checks the words. Called
@@ -142,8 +153,9 @@ internal sealed class GpuCorrectionStatus : IDisposable
 
     /// <summary>
     /// Records a failure that the host found itself, as a kernel that adds to the device count does: the next read of
-    /// the stream throws it with the description of <paramref name="code"/>. The host count is added to the device
-    /// count, so that every failure is reported once.
+    /// the stream that begins after this call throws it with the description of <paramref name="code"/>. A read that
+    /// began before the call does not report it. The host count is kept beside the device count, so that every
+    /// failure is reported once.
     /// </summary>
     /// <param name="code">The code of the failing operation, one of the codes of
     /// <see cref="GpuBigIntDivRemKernels"/>.</param>
@@ -156,11 +168,13 @@ internal sealed class GpuCorrectionStatus : IDisposable
 
     /// <summary>
     /// When a correction may have run since the previous check, enqueues the asynchronous copy of the device words into
-    /// the page-locked slot. The caller must wait for the stream (its own read does) and then call <see cref="EndRead"/>,
-    /// or call <see cref="AbandonRead"/> when it ends without that wait.
+    /// the page-locked slot, and takes the host failures reported so far. The caller must wait for the stream (its own
+    /// read does) and then call <see cref="PendingRead.EndRead"/>, or <see cref="PendingRead.AbandonRead"/> when it ends
+    /// without that wait.
     /// </summary>
-    /// <returns>This status when there is a copy to check, or <see langword="null"/> when there is nothing to check.</returns>
-    public GpuCorrectionStatus? BeginRead()
+    /// <returns>The read to end when there is a copy to check, or <see langword="null"/> when there is nothing to
+    /// check.</returns>
+    public PendingRead? BeginRead()
     {
         if (Volatile.Read(ref _pending) == 0)
         {
@@ -178,6 +192,12 @@ internal sealed class GpuCorrectionStatus : IDisposable
         // Cleared before the copy: a kernel launched after this point marks the status again, and one launched before
         // it is ahead of the copy on the stream.
         Volatile.Write(ref _pending, 0);
+
+        // The host failures this read reports, taken after the clear: a failure reported from here on marks the status
+        // again, so a later read has it; one reported before is counted here, and the largest-count claim keeps it
+        // from being reported twice. The count is read before the code, which ReportHostFailure writes before the count.
+        var hostFailures = Volatile.Read(ref _hostFailures);
+        var hostCode = Volatile.Read(ref _hostFailureCode);
         Interlocked.Increment(ref _readsInFlight);
         try
         {
@@ -192,7 +212,7 @@ internal sealed class GpuCorrectionStatus : IDisposable
             throw;
         }
 
-        return this;
+        return new PendingRead(this, hostFailures, hostCode);
     }
 
     /// <summary>
@@ -206,33 +226,23 @@ internal sealed class GpuCorrectionStatus : IDisposable
         FinishRead();
     }
 
-    /// <summary>
-    /// Ends a read begun with <see cref="BeginRead()"/> after its wait, and throws when a copied count is above the
-    /// largest count of its kind reported so far.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">A correction did not converge since the previous report.</exception>
-    /// <exception cref="OverflowException">A kernel reported a domain error since the previous report.</exception>
-    /// <exception cref="AggregateException">Both happened since the previous report.</exception>
-    public unsafe void EndRead()
+    // Ends a read after its wait: throws when a count it took is above the largest count of its kind reported so far.
+    // The host failures are the ones that the read took when it began; the device words are the slot's.
+    private unsafe void EndRead(int hostFailures, uint hostCode)
     {
         var words = (uint*)_slot;
-        var hostFailures = Volatile.Read(ref _hostFailures);
-        var count = (int)Volatile.Read(ref words[0]) + hostFailures;
-
-        // The code of the last failure: the host's when it found one since the previous report, else the device's
-        var code = hostFailures > Volatile.Read(ref _hostFailuresDescribed)
-            ? Volatile.Read(ref _hostFailureCode)
-            : Volatile.Read(ref words[1]);
-        Volatile.Write(ref _hostFailuresDescribed, hostFailures);
+        var deviceFailures = (int)Volatile.Read(ref words[0]);
+        var deviceCode = Volatile.Read(ref words[1]);
         var domainCount = (int)Volatile.Read(ref words[GpuDomainErrors.CountWord]);
         var domainCode = Volatile.Read(ref words[GpuDomainErrors.CodeWord]);
         FinishRead();
 
-        var correctionError = Claim(ref _reported, count)
+        // The read that wins the claim names the failure: the host's when its count grew, else the device's
+        var correctionError = ClaimFailures(deviceFailures, hostFailures, out var hostGrew, out var count)
             ? new InvalidOperationException(
-                $"The on-device correction of {Describe(code)} did not converge within its step limit, so the " +
-                $"result of that call is wrong ({count} failure(s) on this workspace so far). The failure is " +
-                "reported at the first read of the workspace stream after the call.")
+                $"The on-device correction of {Describe(hostGrew ? hostCode : deviceCode)} did not converge within " +
+                $"its step limit, so the result of that call is wrong ({count} failure(s) on this workspace so far). " +
+                "The failure is reported at the first read of the workspace stream after the call.")
             : null;
         var domainError = Claim(ref _reportedDomainErrors, domainCount)
             ? new OverflowException(
@@ -257,6 +267,32 @@ internal sealed class GpuCorrectionStatus : IDisposable
         }
     }
 
+    // Raises the largest reported device count and host count, held in one word so that the pair changes at once; true
+    // when this call raised either, so that exactly one read reports each increase. total is the two counts after it.
+    private bool ClaimFailures(int deviceFailures, int hostFailures, out bool hostGrew, out int total)
+    {
+        while (true)
+        {
+            var current = Volatile.Read(ref _reportedFailures);
+            var reportedDevice = (int)(current >> 32);
+            var reportedHost = (int)current;
+            var newDevice = Math.Max(reportedDevice, deviceFailures);
+            var newHost = Math.Max(reportedHost, hostFailures);
+            hostGrew = newHost > reportedHost;
+            total = newDevice + newHost;
+            if (newDevice == reportedDevice && !hostGrew)
+            {
+                return false;
+            }
+
+            var next = ((long)newDevice << 32) | (uint)newHost;
+            if (Interlocked.CompareExchange(ref _reportedFailures, next, current) == current)
+            {
+                return true;
+            }
+        }
+    }
+
     // Raises the largest reported count of one kind to count; true when this call did, so that exactly one read reports
     // each increase
     private static bool Claim(ref int reported, int count)
@@ -277,13 +313,47 @@ internal sealed class GpuCorrectionStatus : IDisposable
     }
 
     /// <summary>
-    /// Returns a task that completes when <paramref name="read"/> does, with the failure of a correction if the copied
-    /// count is new. One read at a time uses a reusable source, so awaiting repeatedly does not allocate.
+    /// A read begun with <see cref="BeginRead()"/>: the status and the host failures that the read took when it began.
+    /// Each read holds its own, because reads of one stream can overlap.
     /// </summary>
-    /// <param name="read">The asynchronous read that waits for the copy enqueued by <see cref="BeginRead()"/>.</param>
-    /// <returns>The read followed by the check.</returns>
-    public ValueTask EndReadAfter(ValueTask read) =>
-        _asyncCheck.TryStart(read, out var checkedRead) ? checkedRead : EndReadAfterSlow(read, this);
+    internal readonly struct PendingRead
+    {
+        private readonly GpuCorrectionStatus _owner;
+        private readonly int _hostFailures;
+        private readonly uint _hostFailureCode;
+
+        internal PendingRead(GpuCorrectionStatus owner, int hostFailures, uint hostFailureCode)
+        {
+            _owner = owner;
+            _hostFailures = hostFailures;
+            _hostFailureCode = hostFailureCode;
+        }
+
+        /// <summary>
+        /// Ends the read after its wait, and throws when a copied count, or a host failure that the read took, is
+        /// above the largest count of its kind reported so far.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">A correction did not converge since the previous report.</exception>
+        /// <exception cref="OverflowException">A kernel reported a domain error since the previous report.</exception>
+        /// <exception cref="AggregateException">Both happened since the previous report.</exception>
+        public void EndRead() => _owner.EndRead(_hostFailures, _hostFailureCode);
+
+        /// <summary>
+        /// Records that the read ended without waiting for the stream. The next read copies the words again; the slot
+        /// is not reused, because this copy may still land in it.
+        /// </summary>
+        public void AbandonRead() => _owner.AbandonRead();
+
+        /// <summary>
+        /// Returns a task that completes when <paramref name="read"/> does, with the failure of a correction if the
+        /// copied count is new. One read at a time uses a reusable source, so awaiting repeatedly does not allocate.
+        /// </summary>
+        /// <param name="read">The asynchronous read that waits for the copy enqueued by
+        /// <see cref="GpuCorrectionStatus.BeginRead()"/>.</param>
+        /// <returns>The read followed by the check.</returns>
+        public ValueTask EndReadAfter(ValueTask read) =>
+            _owner._asyncCheck.TryStart(read, this, out var checkedRead) ? checkedRead : EndReadAfterSlow(read, this);
+    }
 
     /// <inheritdoc />
     public void Dispose()
@@ -300,7 +370,7 @@ internal sealed class GpuCorrectionStatus : IDisposable
 
     // Used while another asynchronous read of the same workspace holds the reusable source.
     [AsyncMethodBuilder(typeof(PoolingAsyncValueTaskMethodBuilder))]
-    private static async ValueTask EndReadAfterSlow(ValueTask read, GpuCorrectionStatus status)
+    private static async ValueTask EndReadAfterSlow(ValueTask read, PendingRead pending)
     {
         try
         {
@@ -308,11 +378,11 @@ internal sealed class GpuCorrectionStatus : IDisposable
         }
         catch
         {
-            status.AbandonRead();
+            pending.AbandonRead();
             throw;
         }
 
-        status.EndRead();
+        pending.EndRead();
     }
 
     private static string Describe(uint code) => code switch
@@ -379,10 +449,11 @@ internal sealed class GpuCorrectionStatus : IDisposable
     {
         private ManualResetValueTaskSourceCore<bool> _core;
         private ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter _read;
+        private PendingRead _pending;
         private Action? _onReadCompleted;
         private int _busy;
 
-        public bool TryStart(ValueTask read, out ValueTask checkedRead)
+        public bool TryStart(ValueTask read, PendingRead pending, out ValueTask checkedRead)
         {
             if (Interlocked.Exchange(ref _busy, 1) == 1)
             {
@@ -391,6 +462,7 @@ internal sealed class GpuCorrectionStatus : IDisposable
             }
 
             _core.Reset();
+            _pending = pending;
             _read = read.ConfigureAwait(false).GetAwaiter();
             checkedRead = new ValueTask(this, _core.Version);
             if (_read.IsCompleted)
@@ -430,7 +502,9 @@ internal sealed class GpuCorrectionStatus : IDisposable
         private void OnReadCompleted()
         {
             var read = _read;
+            var pending = _pending;
             _read = default;
+            _pending = default;
             try
             {
                 read.GetResult();
@@ -444,7 +518,7 @@ internal sealed class GpuCorrectionStatus : IDisposable
 
             try
             {
-                owner.EndRead();
+                pending.EndRead();
                 _core.SetResult(true);
             }
             catch (Exception ex) when (ex is InvalidOperationException or OverflowException or AggregateException)

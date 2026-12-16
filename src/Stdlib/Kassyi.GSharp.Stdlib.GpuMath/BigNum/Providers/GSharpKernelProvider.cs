@@ -107,7 +107,7 @@ public sealed class GSharpKernelProvider : IGpuExecutionProvider
             throw;
         }
 
-        return status is null ? read : status.EndReadAfter(read);
+        return status is { } pending ? pending.EndReadAfter(read) : read;
     }
 
     /// <inheritdoc />
@@ -181,7 +181,7 @@ public sealed class GSharpKernelProvider : IGpuExecutionProvider
             throw;
         }
 
-        return status is null ? read : status.EndReadAfter(read);
+        return status is { } pending ? pending.EndReadAfter(read) : read;
     }
 
     #endregion
