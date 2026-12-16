@@ -245,7 +245,7 @@ $y$ is never above the true inverse root and less than $\frac{13}{4} + 2^{-21}$ 
 
 ### Full-Precision Ladder
 
-This section applies to `ApproximateInverseSqrt` of an operand of two words or more, which `SqrtFloor` calls for a root of at most `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` words (`InverseSqrtLadderMegaKernel`). An operand that is not normalized, or a provider without the ladder, takes the Newton-Raphson iterations of the cooperative mega-kernel instead.
+This section applies to `ApproximateInverseSqrt` of an operand of two words or more, which `SqrtFloor` calls for a root of at most `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` words (`InverseSqrtLadderMegaKernel`). An operand that is not normalized takes the Newton-Raphson iterations of the cooperative mega-kernel instead. The CPU fallback has no ladder and computes the exact floor in `System.Numerics.BigInteger`.
 
 #### Ladder stages
 
@@ -255,7 +255,11 @@ $$p_F = \max\left(3, \left\lfloor \frac{h}{2} \right\rfloor + m + 1\right), \qqu
 
 down to a first stage of 2 words (`InverseSqrtLadderSchedule`). For a root of $n$ words, `SqrtFloor` passes $h = n + 1$ and $m = \lceil n / 2 \rceil$. A root of 4 words therefore has the stages 2, 3 and 5.
 
-The bounds of the previous section are proved for its own stages and do not apply here. A ladder stage multiplies by all words of the previous $Y$, not by its top $d_w$ words, and subtracts 1 from its result. This keeps the residual non-negative, so it is stored without an offset.
+Here $A$ is the whole operand, so $w = h$. The first stage starts from the same initial guess, and every stage computes $S$, $A_k$ and $D$ by the formulas of the previous section. Only the last step differs:
+
+$$Y' = Y + \left\lfloor \frac{Y_q D}{2^{32 q + 1}} \right\rfloor - 1,$$
+
+where $Y_q$ is the result of the stage before, of $q$ words, used whole. The subtraction keeps $Y$ from exceeding $Y^\ast$, so the residual is never negative and is stored without an offset. The bounds of the previous section are proved for its own stages and do not apply here.
 
 #### Host levels and the full-grid launch
 
@@ -272,7 +276,7 @@ When residual checks are on (Debug builds), a residual out of range on a host le
 
 ### Karp-Markstein Square Root
 
-This section applies to `SqrtFloor` above `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` (`GpuBigIntDivRem.SqrtKarpMarkstein.cs`). It computes $\lfloor \sqrt{a} \rfloor$ without running the precision doubling to full precision: a half-precision root $s$ and the half-precision inverse root $y$ of the previous section give the full root by one correction proportional to $y\,(a - s^2)$.
+This section applies to `SqrtFloor` above `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` (`GpuBigIntDivRem.SqrtKarpMarkstein.cs`). It computes $\lfloor \sqrt{a} \rfloor$ without running the precision doubling to full precision: a half-precision root $s$ and the half-precision inverse root $y$ of [Precision-Doubling Inverse Square Root](#precision-doubling-inverse-square-root) give the full root by one correction proportional to $y\,(a - s^2)$.
 
 #### Inputs
 
@@ -288,7 +292,7 @@ $y$ is never above $R$. A sufficient integer form is $0 \le \lfloor R \rfloor - 
 
 The wider integer form $0 \le \lfloor R \rfloor - y \le 3$ is not sufficient. For odd $n \ge 5$ it lets $d_{hi}$ reach $2^{16n + 21}$, one bit over the bound below (for example $n = 5$, $A = 2^{192} - \lfloor 0.9 \cdot 2^{99} \rfloor$ and $y = \lfloor R \rfloor - 3$). The constant $\frac{7}{2}$ cannot be relaxed to $\frac{15}{4}$ either, since that fails by a few units of $d_{hi}$.
 
-The step takes $y = Y - 2$ from the previous section, where $Y$ is the value of the last stage. Its stage result bound gives $2 - 2^{-29} < R - y < \frac{13}{4} + 2^{-21}$, which satisfies the condition with a margin of $\frac{1}{4} - 2^{-21}$, so the results are unchanged. Any other source of $y$ must be proved against the real-valued form.
+The step takes $y = Y - 2$ from [Precision-Doubling Inverse Square Root](#precision-doubling-inverse-square-root), where $Y$ is the value of the last stage. Its stage result bound gives $2 - 2^{-29} < R - y < \frac{13}{4} + 2^{-21}$, which satisfies the condition with a margin of $\frac{1}{4} - 2^{-21}$, so the results are unchanged. Any other source of $y$ must be proved against the real-valued form.
 
 #### Constants
 
@@ -329,7 +333,7 @@ $$r'' - \left\lfloor \sqrt{a} \right\rfloor \in \{-1, 0\}.$$
 #### Implementation
 
 - Word counts: $A_t$ has $\lceil n / 2 \rceil + 1$ words, $s_0$ has $\lfloor n / 2 \rfloor + 1$, $d_{hi}$ has $\lceil n / 2 \rceil + 1$, $d'$ has $\lceil n / 2 \rceil$, and $r''$ has $n$.
-- $d_{hi}$ is a checked subtraction. It stays below $2^{16n + 21}$, and $d'$ below $2^{16n - 10}$; both follow from $2^P / \sqrt{A} - y < \frac{13}{4} + 2^{-21}$, which is the output bound of the previous section. Debug builds check only that $d'$ fits its $\lceil n / 2 \rceil$ words (`BigIntWideOps.CheckFitsBits`). $r''$ is a checked addition.
+- $d_{hi}$ is a checked subtraction. It stays below $2^{16n + 21}$, and $d'$ below $2^{16n - 10}$; both follow from $2^P / \sqrt{A} - y < \frac{13}{4} + 2^{-21}$, which is the output bound of [Precision-Doubling Inverse Square Root](#precision-doubling-inverse-square-root). Debug builds check only that $d'$ fits its $\lceil n / 2 \rceil$ words (`BigIntWideOps.CheckFitsBits`). $r''$ is a checked addition.
 - $\delta$ is the top $\lceil n / 2 \rceil$ words of $y d'$, read in place without a copy.
 - The correction computes $a - r''^2$ from $r''^2$: on this NTT one squaring costs less than the two products of $d - 2 s \delta - \delta^2$.
 
