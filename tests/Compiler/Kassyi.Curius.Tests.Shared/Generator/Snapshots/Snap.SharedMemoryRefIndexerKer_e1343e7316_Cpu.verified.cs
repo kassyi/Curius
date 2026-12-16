@@ -67,7 +67,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_counter;
+int* __curius_id_2_counter;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__AtomicAddSharedMemoryKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__AtomicAddSharedMemoryKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -425,8 +425,8 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-Kassyi_Curius_Core_SharedMemory<unsigned long long> __curius_id_2_bar;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_data;
+unsigned long long* __curius_id_2_bar;
+int* __curius_id_3_data;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__MBarrierSharedMemoryKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefIndexerKernels__MBarrierSharedMemoryKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state

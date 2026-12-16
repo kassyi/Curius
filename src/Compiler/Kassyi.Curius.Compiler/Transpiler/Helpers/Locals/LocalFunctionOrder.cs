@@ -216,6 +216,8 @@ internal sealed class LocalFunctionOrder
                         useSelves: true, copiesClosures: false, groupPlan.CopiesVariables, ref context);
                 }
 
+                // A recursive local function checks the stack first, as a device function that calls itself does
+                RecursionStackCheck.WriteForLocalFunction(function, ref context);
                 LambdaTranspilerHelper.TranspileLambdaBody(ref context, function.Body,
                     function.ExpressionBody?.Expression, returnType is { SpecialType: SpecialType.System_Void });
             }

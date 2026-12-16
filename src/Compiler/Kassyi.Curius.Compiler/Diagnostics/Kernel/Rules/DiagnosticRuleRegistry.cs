@@ -3,6 +3,7 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 internal static class DiagnosticRuleRegistry
 {
     public static readonly ImmutableArray<IValidationRule> Rules = ImmutableArray.Create<IValidationRule>(
+        ActiveMaskScopeRule.Instance,
         CallTargetRule.Instance,
         CapturedVariableOutlivesScopeRule.Instance,
         CopyAsyncRule.Instance,

@@ -91,7 +91,7 @@ uint32_t __curius_warp_visits[8] = {};
 CuriusArray<__curius_ty_Kassyi__Curius__Core__Float4> __curius_id_0_input;
 CuriusArray<float> __curius_id_1_output;
 int __curius_id_2_n;
-Kassyi_Curius_Core_SharedMemory<float> __curius_id_3_sdata;
+float* __curius_id_3_sdata;
 int __curius_id_4_tid;
 int __curius_id_5_i;
 float __curius_id_6_sum;

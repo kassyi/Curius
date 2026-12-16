@@ -560,6 +560,7 @@ auto __curius_id_5_B = [&](int __curius_id_6_n) -> int
 return __curius_lf_self___curius_id_5_B(__curius_lf_self___curius_id_3_A, __curius_lf_self___curius_id_5_B, __curius_id_6_n);
 }
 ;
+__curius_ensure_stack(2104266875u);
 {
 return (__curius_id_4_n<=0?__curius_id_2_x:__curius_add_i32(__curius_id_5_B(__curius_sub_i32(__curius_id_4_n,1)),1));
 }
@@ -577,6 +578,7 @@ auto __curius_id_5_B = [&](int __curius_id_6_n) -> int
 return __curius_lf_self___curius_id_5_B(__curius_lf_self___curius_id_3_A, __curius_lf_self___curius_id_5_B, __curius_id_6_n);
 }
 ;
+__curius_ensure_stack(1425217801u);
 {
 return (__curius_id_6_n<=0?__curius_mul_i32(__curius_id_2_x,2):__curius_add_i32(__curius_id_3_A(__curius_sub_i32(__curius_id_6_n,1)),1));
 }
@@ -611,6 +613,7 @@ auto __curius_id_4_F = [&](int __curius_id_5_n) -> int
 return __curius_lf_self___curius_id_4_F(__curius_lf_self___curius_id_4_F, __curius_id_5_n);
 }
 ;
+__curius_ensure_stack(504071109u);
 {
 return (__curius_id_5_n<=0?__curius_id_3_x:__curius_add_i32(__curius_id_4_F(__curius_sub_i32(__curius_id_5_n,1)),1));
 }
@@ -891,6 +894,51 @@ return k0() * 1000 + k1();
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __curius_managed_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveGroupInKeptLambda(int t)
+{
+global::System.Func<int> k = () => -1;
+{
+int x = t + 1;
+k = () =>
+{
+int A(int n)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("A", "LambdaCaptureKernels.cs(426,25)");
+return n <= 0 ? x : B(n - 1) + 1;
+}
+
+int B(int n)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("B", "LambdaCaptureKernels.cs(427,25)");
+return n <= 0 ? x * 2 : A(n - 1) + 1;
+}
+
+return A(3);
+};
+}
+
+return k();
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static int __curius_managed_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveLocalFunctionKeptPastBlock(int t)
+{
+global::System.Func<int, int> k = n => -1;
+{
+int x = t + 2;
+int F(int n)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("F", "LambdaCaptureKernels.cs(449,21)");
+return n <= 0 ? x : F(n - 1) + 1;
+}
+
+k = F;
+}
+
+return k(3);
+}
+
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 private static bool __curius_managed_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Try(int t, out int v)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_out(out v, __curius_race_first_site_managed_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Try) = 7 + t;
@@ -979,6 +1027,9 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(426338176u, "LambdaCapture
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(192290830u, "LambdaCaptureKernels.cs", 594, 13, "HolderCapturedAtMethodScopeKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1008626406u, "LambdaCaptureKernels.cs", 613, 13, "HolderReferenceTakenAtMethodScopeKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(821268994u, "LambdaCaptureKernels.cs", 628, 13, "StackArrayLambdaPassedAsArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2104266875u, "LambdaCaptureKernels.cs", 426, 25, "RecursiveGroupInKeptLambda", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1425217801u, "LambdaCaptureKernels.cs", 427, 25, "RecursiveGroupInKeptLambda", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(504071109u, "LambdaCaptureKernels.cs", 449, 21, "RecursiveLocalFunctionKeptPastBlock", "Insufficient stack to continue executing the program."),
 };
 }
 internal static partial class __curius_functions
@@ -999,7 +1050,9 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ReturnedLambdaCallsCopiedLocalFunctionKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ReturnedLambdaCallsCopiedLocalFunctionKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_RecursiveGroupInKeptLambdaKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveGroupInKeptLambdaKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_RecursiveGroupInKeptLambdaKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("LambdaCaptureKernels.RecursiveGroupInKeptLambdaKernel", "A at LambdaCaptureKernels.cs(426,25); B at LambdaCaptureKernels.cs(427,25)");
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_RecursiveLocalFunctionKeptPastBlockKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveLocalFunctionKeptPastBlockKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_RecursiveLocalFunctionKeptPastBlockKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("LambdaCaptureKernels.RecursiveLocalFunctionKeptPastBlockKernel", "F at LambdaCaptureKernels.cs(449,21)");
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_LambdaInLoopHolderInsideScopeKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LambdaInLoopHolderInsideScopeKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_IfConditionOutVariableWrittenAfterIfKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__IfConditionOutVariableWrittenAfterIfKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_BlockReenteredByGotoKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockReenteredByGotoKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
@@ -2811,6 +2864,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveGroupInKeptLambdaKernel);
 // Copy back array: o
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -2863,6 +2917,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveGroupInKeptLambdaKernel);
 }
 finally
 {
@@ -2927,6 +2982,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveLocalFunctionKeptPastBlockKernel);
 // Copy back array: o
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -2979,6 +3035,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveLocalFunctionKeptPastBlockKernel);
 }
 finally
 {

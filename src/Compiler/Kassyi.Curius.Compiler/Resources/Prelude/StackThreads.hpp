@@ -91,6 +91,7 @@ struct __curius_stack_thread {
     // Windows x64: the bytes this stack has committed (0 where not known)
     size_t committed = 0;
     void* sp = nullptr;                              // Linux: the stack pointer saved while the thread does not run
+    uintptr_t floor = 0;                             // __curius_stack_floor while this thread runs; 0 = ask the OS
 };
 
 // A GPU thread of a kernel that reaches a warp collective: the members that the warp functions of WarpAndHints.hpp read
@@ -290,6 +291,9 @@ __noinline__ inline void __curius_stack_run_current() noexcept {
 
 #if defined(_WIN32)
 inline void __curius_stack_run_guarded(__curius_stack_thread* self) noexcept {
+    // The fiber is on its own stack here, which GetCurrentThreadStackLimits reports
+    self->floor = __curius_os_stack_floor();
+    __curius_stack_floor = self->floor;
     __try {
         __curius_stack_run_current();
     } __except (GetExceptionCode() == 0xC00000FDu ? 1 : 0) {
@@ -680,6 +684,10 @@ inline __curius_stack_block_of<TThread>::__curius_stack_block_of(__curius_stack_
             sp[6] = 0;
             sp[7] = reinterpret_cast<uint64_t>(&__curius_stack_trampoline);
             thread.sp = sp;
+            char* lowPtr = nullptr;
+            __curius_stack_range_of(&thread, &lowPtr, nullptr, nullptr);
+            thread.floor = __curius_stack_floor_of(
+                reinterpret_cast<uintptr_t>(lowPtr) + __curius_stack_guard_bytes, reinterpret_cast<uintptr_t>(topPtr));
 #endif
         }
     } catch (...) {
@@ -725,6 +733,9 @@ inline void __curius_stack_resume(__curius_stack_thread& thread) {
     }
     thread.started = true;
     __curius_stack_current = &thread;
+    // The recursive device functions of the thread compare with its own stack, and the launcher's with its own again
+    const uintptr_t savedFloor = __curius_stack_floor;
+    __curius_stack_floor = thread.floor;
 #if defined(__linux__) && defined(__x86_64__) && !defined(__CURIUS_STACK_ASAN)
     if (__curius_tls_state.node != nullptr) {
         __curius_tls_state.node->current.store(&thread, std::memory_order_release);
@@ -743,6 +754,7 @@ inline void __curius_stack_resume(__curius_stack_thread& thread) {
     }
 #endif
     __curius_stack_current = nullptr;
+    __curius_stack_floor = savedFloor;
     if (thread.overflowed && !thread.overflow_reported) {
         thread.overflow_reported = true;
         char text[512];
