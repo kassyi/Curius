@@ -10,7 +10,7 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The list has five cases today:
+/// The list has six cases today:
 /// <list type="bullet">
 /// <item><description>an operator macro assignment (<c>c = a + b;</c> with a <c>[GpuOperatorMacro]</c> operator), whose
 /// operator body throws <c>GpuOnlyException</c> and has no run-time stand-in;</description></item>

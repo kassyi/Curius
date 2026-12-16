@@ -65,6 +65,21 @@ public class SharedMemoryGenericStructTests : TranspilerTestBase
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
     [InlineData(true)]
+    public void GenericStructSetter_DeconstructionWithAutoPropertyOfAnotherClosedType_KeepsItsScope(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged,
+            () => SharedMemoryGenericStructKernels.LaunchDeconstructionWithAutoPropertyKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void GenericStructStaticMethod_TwoClosedTypes_ShareOneBuffer(bool forceManaged)
     {
         EnsureCapability(DialectCapabilities.SharedMemory);

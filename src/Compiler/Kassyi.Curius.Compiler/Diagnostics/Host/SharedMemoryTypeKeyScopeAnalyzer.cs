@@ -38,19 +38,64 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
 
-        context.RegisterSyntaxNodeAction(AnalyzeStruct, SyntaxKind.StructDeclaration,
-            SyntaxKind.RecordStructDeclaration);
-        context.RegisterSyntaxNodeAction(AnalyzeDeconstruction, SyntaxKind.SimpleAssignmentExpression);
+        // [WHY] Gated per compilation: the struct walk asks the semantic model about every name and member access, and a
+        // compilation without a generic struct that declares SharedMemory<T> has no use to report
+        context.RegisterCompilationStartAction(static start =>
+        {
+            if (!CpuBarrierModels.Read(start.Options.AnalyzerConfigOptionsProvider.GlobalOptions).BuildsCpuPaths ||
+                !HasScopeStruct(start.Compilation, start.CancellationToken))
+            {
+                return;
+            }
+
+            start.RegisterSyntaxNodeAction(AnalyzeStruct, SyntaxKind.StructDeclaration,
+                SyntaxKind.RecordStructDeclaration);
+            start.RegisterSyntaxNodeAction(AnalyzeDeconstruction, SyntaxKind.SimpleAssignmentExpression);
+        });
     }
 
-    private static bool BuildsCpuPaths(SyntaxNodeAnalysisContext context) =>
-        CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions).BuildsCpuPaths;
+    // Whether a struct declared in the compilation is generic, or nested in a generic type, and declares
+    // SharedMemory<T> (ManagedTypeKeyedMembers.DeclaresSharedMemoryInStruct): only its members need a scope
+    private static bool HasScopeStruct(Compilation compilation, CancellationToken cancellationToken)
+    {
+        foreach (var tree in compilation.SyntaxTrees)
+        {
+            var root = tree.GetRoot(cancellationToken);
+            foreach (var node in root.DescendantNodes(static n =>
+                         n is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax or TypeDeclarationSyntax))
+            {
+                if (node is TypeDeclarationSyntax typeDecl &&
+                    typeDecl.Kind() is SyntaxKind.StructDeclaration or SyntaxKind.RecordStructDeclaration &&
+                    IsGenericOrInGeneric(typeDecl) &&
+                    compilation.GetCachedSemanticModel(tree).GetDeclaredSymbol(typeDecl, cancellationToken) is { } symbol &&
+                    ManagedTypeKeyedMembers.DeclaresSharedMemoryInStruct(symbol, compilation))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsGenericOrInGeneric(TypeDeclarationSyntax typeDecl)
+    {
+        for (SyntaxNode? node = typeDecl; node is not null; node = node.Parent)
+        {
+            if (node is TypeDeclarationSyntax { TypeParameterList: not null })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static void AnalyzeStruct(SyntaxNodeAnalysisContext context)
     {
         var typeDecl = (TypeDeclarationSyntax)context.Node;
         var model = context.SemanticModel;
-        if (model.GetDeclaredSymbol(typeDecl, context.CancellationToken) is not { } self || !BuildsCpuPaths(context))
+        if (model.GetDeclaredSymbol(typeDecl, context.CancellationToken) is not { } self)
         {
             return;
         }
@@ -82,9 +127,10 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             // The managed copy wraps a use with a receiver; a member named alone has none to wrap
             if (IsBareMemberUse(identifier) &&
                 model.GetSymbol(identifier, context.CancellationToken) is IPropertySymbol property &&
-                !IsAutoProperty(property) &&
+                !ManagedTypeKeyedMembers.IsAutoProperty(property) &&
                 ManagedTypeKeyedMembers.GetScopeStruct(property, model.Compilation) is { } closedStruct &&
-                !IsInOwnScope(kind, closedStruct, self))
+                !IsInOwnScope(kind, closedStruct, self) &&
+                !NameofOperator.Encloses(identifier, model))
             {
                 Report(context, identifier, $"use of '{property.Name}'", closedStruct, kind == MemberKind.Copied
                     ? "a member named without 'this.' in a device function of the struct is not given a scope"
@@ -95,7 +141,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         }
 
         // The copied bodies are scoped by the managed rewrite; a deconstruction of two closed structs has no scope
-        // anywhere (AnalyzeDeconstruction)
+        // anywhere (AnalyzeDeconstruction). FindScopeStruct leaves out the operand of nameof, which runs nothing
         if (kind == MemberKind.Copied ||
             ManagedTypeKeyedMembers.FindScopeStruct(use, model) is not { } scopeStruct ||
             IsInOwnScope(kind, scopeStruct, self))
@@ -110,7 +156,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         }
         else if (ManagedTypeKeyedMembers.GetAccessTarget(use) is { } target &&
                  model.GetSymbol(target, context.CancellationToken) is IPropertySymbol used &&
-                 !IsAutoProperty(used))
+                 !ManagedTypeKeyedMembers.IsAutoProperty(used))
         {
             label = $"use of '{used.Name}'";
         }
@@ -128,8 +174,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         if (assignment.Left is not TupleExpressionSyntax ||
             !ManagedTypeKeyedMembers.IsMixedDeconstruction(assignment, context.SemanticModel, out var first,
                 out var other) ||
-            !IsInDeviceBody(assignment, context.SemanticModel, context.CancellationToken) ||
-            !BuildsCpuPaths(context))
+            !IsInDeviceBody(assignment, context.SemanticModel, context.CancellationToken))
         {
             return;
         }
@@ -180,8 +225,8 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             ? model.GetDeclaredSymbol(variable, cancellationToken)
             : model.GetDeclaredSymbol(member, cancellationToken);
 
-    // A name that stands for a member of the type around it: not the name after a dot, not a member initializer and
-    // not an argument of nameof
+    // A name that stands for a member of the type around it: not the name after a dot and not a member initializer
+    // (AnalyzeUse leaves out the operand of nameof, which takes the semantic model)
     private static bool IsBareMemberUse(IdentifierNameSyntax identifier) =>
         identifier.Parent switch
         {
@@ -189,34 +234,8 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             MemberBindingExpressionSyntax or NameColonSyntax or NameEqualsSyntax or QualifiedNameSyntax => false,
             AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment
                 when assignment.Left == identifier => false,
-            ArgumentSyntax { Parent.Parent: InvocationExpressionSyntax invocation } => !IsNameof(invocation),
             _ => true
         };
-
-    // An auto-property runs no code, so it reaches no declaration whichever scope it runs in
-    private static bool IsAutoProperty(IPropertySymbol property)
-    {
-        foreach (var syntaxRef in property.OriginalDefinition.DeclaringSyntaxReferences)
-        {
-            if (syntaxRef.GetSyntax() is not PropertyDeclarationSyntax { ExpressionBody: null, AccessorList: { } accessors })
-            {
-                return false;
-            }
-
-            foreach (var accessor in accessors.Accessors)
-            {
-                if (accessor.Body is not null || accessor.ExpressionBody is not null)
-                {
-                    return false;
-                }
-            }
-        }
-
-        return property.OriginalDefinition.DeclaringSyntaxReferences.Length > 0;
-    }
-
-    private static bool IsNameof(InvocationExpressionSyntax invocation) =>
-        invocation.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" };
 
     // A kernel or a device function body that the managed path copies, or a member of a struct
     private static bool IsInDeviceBody(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken)

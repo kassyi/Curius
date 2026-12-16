@@ -38,8 +38,9 @@ internal static class ManagedTypeKeyedMembers
             return other is null ? first : null;
         }
 
+        // A name inside nameof is read by nothing, and the operator takes no call in place of its name
         var property = GetUsedProperty(use, model);
-        if (property is null || !IsWrappable(use, property))
+        if (property is null || !IsWrappable(use, property) || NameofOperator.Encloses(use, model))
         {
             return null;
         }
@@ -107,10 +108,37 @@ internal static class ManagedTypeKeyedMembers
             ? AsScopeStruct(property.ContainingType, compilation)
             : null;
 
+    // An auto-property target reaches no declaration, so it needs no scope and takes none from the other targets
     private static INamedTypeSymbol? FindTargetStruct(ExpressionSyntax target, SemanticModel model) =>
-        AsAccess(target) is { } access && model.GetSymbol(access) is IPropertySymbol property
+        AsAccess(target) is { } access && model.GetSymbol(access) is IPropertySymbol property &&
+        !IsAutoProperty(property)
             ? GetScopeStruct(property, model.Compilation)
             : null;
+
+    /// <summary>
+    /// Whether <paramref name="property"/> is an auto-property declared in source: its accessors run no code, so it
+    /// reaches no <c>SharedMemory&lt;T&gt;</c> declaration whichever scope it runs in.
+    /// </summary>
+    public static bool IsAutoProperty(IPropertySymbol property)
+    {
+        foreach (var syntaxRef in property.OriginalDefinition.DeclaringSyntaxReferences)
+        {
+            if (syntaxRef.GetSyntax() is not PropertyDeclarationSyntax { ExpressionBody: null, AccessorList: { } accessors })
+            {
+                return false;
+            }
+
+            foreach (var accessor in accessors.Accessors)
+            {
+                if (accessor.Body is not null || accessor.ExpressionBody is not null)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return property.OriginalDefinition.DeclaringSyntaxReferences.Length > 0;
+    }
 
     private static INamedTypeSymbol? AsScopeStruct(INamedTypeSymbol? closedStruct, Compilation compilation) =>
         closedStruct is { TypeKind: TypeKind.Struct, IsGenericType: true } &&

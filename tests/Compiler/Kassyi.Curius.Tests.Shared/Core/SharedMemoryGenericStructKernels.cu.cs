@@ -15,6 +15,9 @@ public partial struct SharedGenericCell<T> where T : unmanaged
     public int Input;
     public int Output;
 
+    // An auto-property runs no code, so it reaches no buffer and needs no scope
+    public int Tag { get; set; }
+
     public int Cell
     {
         get
@@ -216,6 +219,30 @@ public static partial class SharedMemoryGenericStructKernels
         read.Lane = lane;
         read.Stored = 0;
         output[lane] = read.Output + other - 5;
+    }
+
+    // A deconstruction that writes an auto-property of another closed type beside a setter still writes the setter in
+    // the scope of its own closed struct: the auto-property reaches no buffer
+    [GpuKernel]
+    public static void DeconstructionWithAutoPropertyKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var second = default(SharedGenericCell<short>);
+        second.Write = true;
+        second.Lane = lane;
+        second.Stored = 200 + lane;
+        Gpu.SyncThreads();
+
+        var first = default(SharedGenericCell<byte>);
+        first.Write = true;
+        first.Lane = lane;
+        (first.Stored, second.Tag) = (100 + lane, 7);
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericCell<byte>);
+        read.Lane = lane;
+        read.Stored = 0;
+        output[lane] = read.Output + second.Tag - 7;
     }
 
     // The later closed type's value is what the first one reads back: the static method has one buffer
