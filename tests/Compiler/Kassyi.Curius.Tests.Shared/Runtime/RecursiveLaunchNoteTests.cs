@@ -17,13 +17,17 @@ public class RecursiveLaunchNoteTests
     private static readonly IntPtr s_context = new(0x1000);
     private static readonly IntPtr s_otherContext = new(0x2000);
 
+    // A context ID of 0 is one the launch could not read: such a note is used without asking for the ID at the fault
+    private const ulong UnknownId = 0;
+
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void DescribeFault_IllegalAddressAfterRecursiveLaunch_NamesTheKernelAndFunction()
     {
         SkipOnCuda();
         RecursiveLaunchNote.Reset();
-        RecursiveLaunchNote.Launched(s_context, new RecursionNote("DeepKernel", "Deep at RecursionStackKernels.cu.cs(17,23)"));
+        RecursiveLaunchNote.Launched(s_context, UnknownId,
+            new RecursionNote("DeepKernel", "Deep at RecursionStackKernels.cu.cs(17,23)"));
 
         var message = RecursiveLaunchNote.DescribeFault(IllegalAddress, "CUDA Error: Illegal address", s_context);
 
@@ -51,7 +55,7 @@ public class RecursiveLaunchNoteTests
     {
         SkipOnCuda();
         RecursiveLaunchNote.Reset();
-        RecursiveLaunchNote.Launched(s_context, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+        RecursiveLaunchNote.Launched(s_context, UnknownId, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
 
         Assert.Null(RecursiveLaunchNote.DescribeFault(CUresult.CudaErrorInvalidValue, null, s_context));
         RecursiveLaunchNote.Reset();
@@ -63,7 +67,7 @@ public class RecursiveLaunchNoteTests
     {
         SkipOnCuda();
         RecursiveLaunchNote.Reset();
-        RecursiveLaunchNote.Launched(s_context, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+        RecursiveLaunchNote.Launched(s_context, UnknownId, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
 
         var message = RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context);
 
@@ -78,7 +82,7 @@ public class RecursiveLaunchNoteTests
     {
         SkipOnCuda();
         RecursiveLaunchNote.Reset();
-        RecursiveLaunchNote.Launched(s_context, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+        RecursiveLaunchNote.Launched(s_context, UnknownId, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
 
         Assert.Null(RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_otherContext));
         Assert.NotNull(RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context));
@@ -92,8 +96,9 @@ public class RecursiveLaunchNoteTests
     {
         SkipOnCuda();
         RecursiveLaunchNote.Reset();
-        RecursiveLaunchNote.Launched(s_context, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
-        RecursiveLaunchNote.Launched(s_otherContext, new RecursionNote("OtherKernel", "Other at File.cu.cs(2,1)"));
+        RecursiveLaunchNote.Launched(s_context, UnknownId, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+        RecursiveLaunchNote.Launched(s_otherContext, UnknownId,
+            new RecursionNote("OtherKernel", "Other at File.cu.cs(2,1)"));
 
         var first = RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context);
         var second = RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_otherContext);
@@ -112,7 +117,7 @@ public class RecursiveLaunchNoteTests
     {
         SkipOnCuda();
         RecursiveLaunchNote.Reset();
-        RecursiveLaunchNote.Launched(s_context, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+        RecursiveLaunchNote.Launched(s_context, UnknownId, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
 
         RecursiveLaunchNote.ForgetContext(s_otherContext);
         Assert.NotNull(RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context));
@@ -129,7 +134,7 @@ public class RecursiveLaunchNoteTests
     {
         SkipOnCuda();
         RecursiveLaunchNote.Reset();
-        RecursiveLaunchNote.Launched(s_context, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+        RecursiveLaunchNote.Launched(s_context, UnknownId, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
 
         var watched = DeviceErrorSlot.CreateExceptionForDriverError(IllegalAddress, "CUDA stream faulted", s_context);
         var other = DeviceErrorSlot.CreateExceptionForDriverError(IllegalAddress, "CUDA stream faulted", s_otherContext);
@@ -147,9 +152,90 @@ public class RecursiveLaunchNoteTests
         SkipOnCuda();
         RecursiveLaunchNote.Reset();
 
-        RecursiveLaunchNote.Launched(IntPtr.Zero, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+        RecursiveLaunchNote.Launched(IntPtr.Zero, UnknownId,
+            new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
 
         Assert.Null(RecursiveLaunchNote.DescribeFault(IllegalAddress, null, IntPtr.Zero));
+    }
+
+    // A context that ended without DestroyContext (a direct cuCtxDestroy, the last release of a primary context) left
+    // its note; a later context that gets the same handle has another ID, and its fault before any recursive
+    // submission names no kernel of the ended one
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void DescribeFault_LaterContextWithTheSameHandle_ReturnsNull()
+    {
+        SkipOnCuda();
+        RecursiveLaunchNote.Reset();
+        RecursiveLaunchNote.Launched(s_context, 7, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+
+        Assert.Null(RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context, static _ => 8));
+        Assert.Contains("DeepKernel", RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context, static _ => 7),
+            StringComparison.Ordinal);
+
+        // The next recursive submission in the later context notes its own kernel
+        RecursiveLaunchNote.Launched(s_context, 8, new RecursionNote("NewKernel", "New at File.cu.cs(2,1)"));
+        Assert.Contains("NewKernel", RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context, static _ => 8),
+            StringComparison.Ordinal);
+        RecursiveLaunchNote.Reset();
+    }
+
+    // An ID that cannot be read at the fault does not drop the note: the message keeps naming the kernel
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void DescribeFault_ContextIdUnreadable_KeepsTheNote()
+    {
+        SkipOnCuda();
+        RecursiveLaunchNote.Reset();
+        RecursiveLaunchNote.Launched(s_context, 7, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+
+        Assert.Contains("DeepKernel", RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context, static _ => 0),
+            StringComparison.Ordinal);
+        RecursiveLaunchNote.Reset();
+    }
+
+    // A note without an ID does not ask the driver for the ID of the context at the fault
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void DescribeFault_NoteWithoutId_DoesNotReadTheId()
+    {
+        SkipOnCuda();
+        RecursiveLaunchNote.Reset();
+        RecursiveLaunchNote.Launched(s_context, UnknownId, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+        var reads = 0;
+
+        var message = RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context, _ =>
+        {
+            reads++;
+            return 8;
+        });
+
+        Assert.Contains("DeepKernel", message, StringComparison.Ordinal);
+        Assert.Equal(0, reads);
+        RecursiveLaunchNote.Reset();
+    }
+
+    // Shutdown drops the note of every context. It runs in a child process, since it unloads the modules that the
+    // launches of other tests use
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Shutdown_DropsTheNoteOfEveryContext()
+    {
+        SkipOnCuda();
+        if (!IsolatedTestProcess.IsChild(nameof(Shutdown_DropsTheNoteOfEveryContext)))
+        {
+            IsolatedTestProcess.Run(typeof(RecursiveLaunchNoteTests), nameof(Shutdown_DropsTheNoteOfEveryContext));
+            return;
+        }
+
+        RecursiveLaunchNote.Launched(s_context, UnknownId, new RecursionNote("DeepKernel", "Deep at File.cu.cs(1,1)"));
+        RecursiveLaunchNote.Launched(s_otherContext, UnknownId,
+            new RecursionNote("OtherKernel", "Other at File.cu.cs(2,1)"));
+
+        GpuKernelLoader.Shutdown();
+
+        Assert.Null(RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_context));
+        Assert.Null(RecursiveLaunchNote.DescribeFault(IllegalAddress, null, s_otherContext));
     }
 
     // The note is one value of the process: the launches of the CUDA kernels of other tests set it as well
