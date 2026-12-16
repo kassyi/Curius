@@ -63,6 +63,9 @@ jobs:
       # fetch step both read these two, so a new pin changes both
       CUDA_HEADER_VERSION: "13.4.49"
       CUDA_HEADER_SHA256: ec3df9f91560db23a064c6b395d4fde17b2893f5bf954c6bd193dd03a44de522
+      # The clang-cl that the Windows Tests.Cpu job builds native modules with; the digest is the one of the .tar.zst asset
+      LLVM_VERSION: "23.1.7"
+      LLVM_SHA256: 525654af41500b4ead89a02f1657d23fc1351ffb3950a936155fd19bf77c5322
 
     steps:
       - name: Enable long paths in Git (Windows)
@@ -120,6 +123,43 @@ jobs:
         env:
           INCLUDE_DIR: ${{ runner.temp }}/cuda-include
         run: echo "CURIUS_CUDA_INCLUDE_DIR=$INCLUDE_DIR" >> "$GITHUB_ENV"
+
+      # The LLVM of the Windows runner is older than its Visual Studio accepts (error STL1000 of the MSVC STL). Only the
+      # files that a clang-cl build uses are taken out of the release archive; they replace the LLVM of the runner,
+      # because the build looks in this folder
+      - name: Cache clang-cl
+        if: matrix.suite == 'cpu' && runner.os == 'Windows'
+        id: llvm
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/llvm
+          key: clang-cl-${{ env.LLVM_VERSION }}-${{ env.LLVM_SHA256 }}
+
+      - name: Fetch clang-cl
+        if: matrix.suite == 'cpu' && runner.os == 'Windows' && steps.llvm.outputs.cache-hit != 'true'
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: clang+llvm-${{ env.LLVM_VERSION }}-x86_64-pc-windows-msvc
+        run: |
+          set -euo pipefail
+          gh release download "llvmorg-$LLVM_VERSION" --repo llvm/llvm-project --pattern "$ARCHIVE.tar.zst"
+          echo "$LLVM_SHA256  $ARCHIVE.tar.zst" | sha256sum -c -
+          mkdir -p llvm
+          zstd -dc --long=31 "$ARCHIVE.tar.zst" | tar -xf - -C llvm --strip-components=1 \
+            "$ARCHIVE/bin/clang-cl.exe" "$ARCHIVE/bin/libomp.dll" "$ARCHIVE/lib/libomp.lib" "$ARCHIVE/lib/clang"
+          rm "$ARCHIVE.tar.zst"
+
+      - name: Install clang-cl
+        if: matrix.suite == 'cpu' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $llvm = Join-Path $env:ProgramFiles 'LLVM'
+          if (Test-Path $llvm) { Remove-Item -Recurse -Force $llvm }
+          Copy-Item -Recurse (Join-Path $env:RUNNER_TEMP 'llvm') $llvm
+          & (Join-Path $llvm 'bin\clang-cl.exe') --version
+          if ($LASTEXITCODE -ne 0) { throw 'clang-cl does not start' }
 
       - name: Select the other test projects
         if: matrix.suite == 'rest'
@@ -186,17 +226,6 @@ jobs:
           --filter "(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark"
           -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
-
-      - name: Check clang-cl
-        id: clang-cl
-        if: matrix.suite == 'cpu' && runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $llvm = Join-Path $env:ProgramFiles 'LLVM'
-          foreach ($f in 'bin\clang-cl.exe', 'bin\libomp.dll', 'lib\libomp.lib') {
-            if (-not (Test-Path (Join-Path $llvm $f))) { throw "LLVM on the runner has no $f" }
-          }
-          & (Join-Path $llvm 'bin\clang-cl.exe') --version
 
       - name: Run CPU Native Tests Built With clang-cl
         id: diff-clang
