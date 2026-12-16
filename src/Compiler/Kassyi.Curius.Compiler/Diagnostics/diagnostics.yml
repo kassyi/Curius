@@ -475,7 +475,7 @@
 - name: DuplicateAotContextName
   id: CURI0058
   title: "Two structs share one AotContexts name"
-  messageFormat: "The structs '{0}' and '{1}' both map to '{2}' in '{3}'. Rename one of the structs; AotContexts drops a trailing 'Context' and namespaces, and writes the type arguments of a generic struct into its name."
+  messageFormat: "The structs '{0}' and '{1}' both map to '{2}' in '{3}'. Rename one of the structs; AotContexts drops a trailing 'Context' and namespaces, writes the type arguments of a generic struct into its name, and declares helper methods named after each struct (Marshal_, Unmarshal_ and others) next to the structs."
   category: CuriusCompiler
   defaultSeverity: Error
   isEnabledByDefault: true

@@ -134,19 +134,13 @@ internal static class AotHostNames
     // name of a member that the shadow declares (Box<T> with a field Box_Int32: CS0542; DebugName_Value<T> with a field
     // Value_Int32, whose shadow declares the constant DebugName_Value_Int32: CS0542), of the shadow around it
     // (Box<int>.Box_Int32: CS0542) or of a member of that shadow (CS0102), none of which C# lets the struct itself have.
-    // A shadow directly in AotContexts sits next to the helpers there, Marshal_{key} and the others, so one whose name
-    // starts with a helper prefix (Marshal_Box<int> next to the Marshal_Box_Int32 of Box<int>: CS0102) gets one
-    // underscore first: a key ends with a type name, so the name now matches a helper only when a type name ends with
-    // an underscore. An underscore is appended until it is none of them; the declaration and every reference take the
-    // name from here
+    // An underscore is appended until it is none of them; the declaration and every reference take the name from here.
+    // The helpers next to a shadow directly in AotContexts belong to the other structs of the kernel class, which this
+    // function does not see, so a shadow that takes the name of one (Marshal_Box<int> next to the Marshal_Box_Int32 of
+    // Box<int>) is not renamed: CollectUniqueStructs drops it and CURI0058 reports it
     private static string AvoidMemberNames(INamedTypeSymbol named, string name)
     {
         var parent = GetEnclosingCustomStruct(named);
-        if (parent is null && StartsWithHelperPrefix(name))
-        {
-            name += "_";
-        }
-
         var parentName = parent is null ? null : GetDeclaredName(parent);
         while (HasMemberNamed(named, name) ||
                (parent is not null && (string.Equals(name, parentName, StringComparison.Ordinal) ||
@@ -157,26 +151,6 @@ internal static class AotHostNames
 
         return name;
     }
-
-    private static bool StartsWithHelperPrefix(string name)
-    {
-        foreach (var prefix in HelperMethodPrefixes)
-        {
-            if (name.StartsWith(prefix, StringComparison.Ordinal))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    // The prefixes of the helper methods that AotContexts declares next to the shadows
-    private static readonly string[] HelperMethodPrefixes =
-    [
-        MarshalMethodPrefix, UnmarshalMethodPrefix, UnmarshalArraysMethodPrefix, CopyArraysMethodPrefix,
-        HoldsArrayMethodPrefix, AliasHeldArraysMethodPrefix,
-    ];
 
     // A field of the struct, which its shadow declares together with a DebugName_{field} constant
     private static bool HasMemberNamed(INamedTypeSymbol structType, string name)
@@ -386,6 +360,17 @@ internal static class AotHostNames
 
     /// <summary>Gets <c>HoldsArray_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>
     public static string GetHoldsArrayMethodName(ISymbol symbol) => GetName(symbol, HoldsArrayMethodPrefix);
+
+    /// <summary>
+    /// The names of the helper methods that <c>AotContexts</c> can declare for <paramref name="symbol"/>, on either
+    /// dialect: <c>Marshal_{key}</c>, <c>Unmarshal_{key}</c>, <c>UnmarshalArrays_{key}</c>, <c>CopyArrays_{key}</c>,
+    /// <c>HoldsArray_{key}</c> and <c>AliasHeldArrays_{key}</c>.
+    /// </summary>
+    public static string[] GetHelperMethodNames(ISymbol symbol) =>
+    [
+        GetMarshalMethodName(symbol), GetUnmarshalMethodName(symbol), GetUnmarshalArraysMethodName(symbol),
+        GetCopyArraysMethodName(symbol), GetHoldsArrayMethodName(symbol), GetAliasHeldArraysMethodName(symbol),
+    ];
 
     private static string GetName(ISymbol symbol, string prefix)
     {

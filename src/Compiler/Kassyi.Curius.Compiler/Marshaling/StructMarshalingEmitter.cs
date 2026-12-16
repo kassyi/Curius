@@ -85,7 +85,9 @@ internal static class StructMarshalingEmitter
 
     /// <summary>
     /// Collects the custom structs of the kernel signatures, one per <c>AotContexts</c> name. A struct that maps to a
-    /// name that another struct already has is skipped and, when <paramref name="duplicates"/> is given, recorded.
+    /// name that another struct already has, or whose shadow directly in <c>AotContexts</c> has the name of a helper of
+    /// another struct (<see cref="AotHostNames.GetHelperMethodNames"/>), is skipped and, when
+    /// <paramref name="duplicates"/> is given, recorded.
     /// </summary>
     /// <remarks>
     /// Two constructions of one generic struct (<c>Box&lt;int&gt;</c>, <c>Box&lt;long&gt;</c>) are not duplicates: the
@@ -105,12 +107,17 @@ internal static class StructMarshalingEmitter
             CollectReturnStruct(kernel.ReturnType, HostDialects.Cpu, structTypes);
         }
 
+        var helperOwners = CollectHelperOwners(structTypes);
         var byName = new Dictionary<string, INamedTypeSymbol>(StringComparer.Ordinal);
         var unique = ImmutableArray.CreateBuilder<INamedTypeSymbol>(structTypes.Count);
         foreach (var s in structTypes)
         {
             var name = AotHostNames.GetAotStructPath(s);
-            if (!byName.TryGetValue(name, out var kept))
+            if (helperOwners.TryGetValue(name, out var owner) && !SymbolEqualityComparer.Default.Equals(owner, s))
+            {
+                duplicates?.Add((owner, s, name));
+            }
+            else if (!byName.TryGetValue(name, out var kept))
             {
                 byName.Add(name, s);
                 unique.Add(s);
@@ -122,6 +129,31 @@ internal static class StructMarshalingEmitter
         }
 
         return unique.ToImmutable();
+    }
+
+    // [WHY] AotContexts declares the helpers of a struct (Marshal_{key} and the others) next to the shadows, and a
+    // shadow directly in AotContexts can take the name of one (Marshal_Box<int> next to the Marshal_Box_Int32 of
+    // Box<int>: CS0102). The shadow keeps its public name and is dropped, so the helper wins whatever order the set
+    // iterates in; a helper name that several structs can have goes to the first by its full name. Every helper that a
+    // struct can get on either dialect counts, whether or not it needs it. A helper name has no '.', so a nested shadow
+    // never matches
+    private static Dictionary<string, INamedTypeSymbol> CollectHelperOwners(HashSet<INamedTypeSymbol> structTypes)
+    {
+        var owners = new Dictionary<string, INamedTypeSymbol>(StringComparer.Ordinal);
+        foreach (var s in structTypes)
+        {
+            foreach (var helper in AotHostNames.GetHelperMethodNames(s))
+            {
+                var path = $"{AotHostNames.AotContextsClassName}.{helper}";
+                if (!owners.TryGetValue(path, out var owner) ||
+                    string.CompareOrdinal(s.GetFullyQualifiedCsharpName(), owner.GetFullyQualifiedCsharpName()) < 0)
+                {
+                    owners[path] = s;
+                }
+            }
+        }
+
+        return owners;
     }
 
     // An array-like parameter whose element a launcher (CUDA or CPU) converts goes through the element's shadow

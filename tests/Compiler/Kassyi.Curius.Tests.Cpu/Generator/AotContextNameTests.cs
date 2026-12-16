@@ -115,31 +115,24 @@ public class AotContextNameTests
     }
 
     // The shadow also declares a DebugName_{field} constant for each field (DebugName_Value<int> with a field
-    // Value_Int32 would declare DebugName_Value_Int32 inside the struct DebugName_Value_Int32: CS0542), and AotContexts
-    // declares the helpers of each struct next to the shadows (Marshal_Box<int> would be the struct Marshal_Box_Int32
-    // next to the method Marshal_Box_Int32 of Box<int>: CS0102)
+    // Value_Int32 would declare DebugName_Value_Int32 inside the struct DebugName_Value_Int32: CS0542)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public void AotContext_MadeUpNameOfADebugNameOrAHelper_GeneratesValidCode(string dialect)
+    public void AotContext_MadeUpNameOfADebugName_GeneratesValidCode(string dialect)
     {
         const string Source = """
             using Kassyi.Curius.Core;
 
             public struct DebugName_Value<T> where T : unmanaged { public T V; public int Value_Int32; }
 
-            public struct Box<T> where T : unmanaged { public T Value; public float[] Data; }
-
-            public struct Marshal_Box<T> where T : unmanaged { public T Value; public float[] Data; }
-
-            public static partial class ShadowHelperNameKernels
+            public static partial class ShadowDebugNameKernels
             {
                 [GpuKernel]
-                public static void ReadKernel(int[] data, DebugName_Value<int> named, Box<int> box,
-                    Marshal_Box<int> marshalBox)
+                public static void ReadKernel(int[] data, DebugName_Value<int> named)
                 {
-                    data[0] = named.V + named.Value_Int32 + box.Value + marshalBox.Value;
+                    data[0] = named.V + named.Value_Int32;
                 }
             }
             """;
@@ -150,7 +143,83 @@ public class AotContextNameTests
         Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
         var generated = string.Concat(output.SyntaxTrees.Select(static tree => tree.ToString()));
         Assert.Contains("partial struct DebugName_Value_Int32_", generated);
-        Assert.Contains("partial struct Marshal_Box_Int32_", generated);
-        Assert.Contains("Marshal_Box_Int32(", generated);
+    }
+
+    // AotContexts declares the helpers of each struct next to the shadows: Marshal_Box<int> is the struct
+    // Marshal_Box_Int32, the name of the Marshal_ helper of Box<int>. The shadow is reported at its declaration
+    // (line 5) in either parameter order, and the generated class does not declare both (CS0102)
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu", "Box<int> box, Marshal_Box<int> marshalBox")]
+    [InlineData("Cuda", "Box<int> box, Marshal_Box<int> marshalBox")]
+    [InlineData("Cpu", "Marshal_Box<int> marshalBox, Box<int> box")]
+    [InlineData("Cuda", "Marshal_Box<int> marshalBox, Box<int> box")]
+    public async Task AotContext_ShadowWithTheNameOfAHelper_ReportsCURI0058(string dialect, string parameters)
+    {
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            public struct Box<T> where T : unmanaged { public T Value; public float[] Data; }
+
+            public struct Marshal_Box<T> where T : unmanaged { public T Value; public float[] Data; }
+
+            public static partial class ShadowHelperNameKernels
+            {
+                [GpuKernel]
+                public static void ReadKernel(int[] data, {{parameters}})
+                {
+                    data[0] = box.Value + marshalBox.Value;
+                }
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+        Assert.Equal(
+            [(DiagnosticOrigin.Analyzer, 5, 15, 5, 26)],
+            diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
+        var report = Assert.Single(diagnostics, static d => d.Id == CuriusDiagnostics.DuplicateAotContextName.Id);
+        Assert.Contains(
+            "'global::Box<global::System.Int32>' and 'global::Marshal_Box<global::System.Int32>' both map to " +
+            "'AotContexts.Marshal_Box_Int32'",
+            report.Message);
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Id == "CS0102");
+        var generated = string.Concat(output.SyntaxTrees.Select(static tree => tree.ToString()));
+        Assert.DoesNotContain("partial struct Marshal_Box_Int32", generated);
+        Assert.Contains("void Marshal_Box_Int32(", generated);
+    }
+
+    // A name that starts like a helper is not changed: with no Box<int> in the kernel class there is no helper
+    // Marshal_Box_Int32, so Marshal_Box<int> keeps its public name and nothing is reported
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task AotContext_HelperLikeNameWithoutTheHelper_KeepsItsName(string dialect)
+    {
+        const string Source = """
+            using Kassyi.Curius.Core;
+
+            public struct Marshal_Box<T> where T : unmanaged { public T Value; public float[] Data; }
+
+            public static partial class HelperLikeNameKernels
+            {
+                [GpuKernel]
+                public static void ReadKernel(int[] data, Marshal_Box<int> marshalBox)
+                {
+                    data[0] = marshalBox.Value;
+                }
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(Source, dialect);
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(Source, dialect);
+        Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+        var generated = string.Concat(output.SyntaxTrees.Select(static tree => tree.ToString()));
+        Assert.Contains("partial struct Marshal_Box_Int32\n", generated.Replace("\r\n", "\n"));
+        Assert.DoesNotContain("Marshal_Box_Int32_", generated);
     }
 }
