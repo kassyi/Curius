@@ -225,11 +225,10 @@ internal static class FrameUnholdableSplitContexts
             _ => false
         };
 
-    // The condition and the places of the branches are read again after the split, so they stay in place only when
-    // nothing before the value could differ then: no call, no read of memory or of a variable that the value writes
-    // (a constant, or an unaliased local or by-value parameter that the value does not write), and no check that C#
-    // makes before the value runs while the value writes memory (a divisor of the condition, the bounds of an element
-    // that a branch names): moved after the split, the value would write before the exception
+    // The condition and the indices of the branches are evaluated again after the split, so the target stays in place only
+    // when nothing before the value could differ then: no call, and no read of memory (another thread may write it across
+    // the split) or of a variable that the value writes. A variable or an element that a branch names is the same place
+    // before and after the split, whatever its value. What else the order decides is left to ValueWritesMemory
     private static bool StaysInPlace(IConditionalOperation conditional, ExpressionSyntax value, SemanticModel model)
     {
         if (conditional.Syntax is not ConditionalExpressionSyntax syntax || HasInvocation(syntax))
@@ -237,19 +236,53 @@ internal static class FrameUnholdableSplitContexts
             return false;
         }
 
-        // [WHY] No call writes a local that has no other name, so what the value writes among the locals is only what it
-        // assigns by name; the "every local" of an unknown call is left out, or a sync intrinsic would reject any condition
         var effects = ExpressionEffects.Of(value, model);
         var writes = effects.Writes;
-        writes.AllLocals = false;
-        var later = new ExpressionEffects(effects.Reads, writes, effects.MayThrow);
-        return !syntax.DescendantNodesAndSelf()
-                   .AsStackEnumerable()
-                   .Any(model, static (node, m) => node is IdentifierNameSyntax identifier &&
-                                                    !IsUnaliasedOrNotAVariable(identifier, m)) &&
-               !ExpressionEffects.Of(syntax.Condition, model).InterferesWith(later) &&
-               !PlaceEffects(syntax.WhenTrue, model).InterferesWith(later) &&
-               !PlaceEffects(syntax.WhenFalse, model).InterferesWith(later);
+        // [WHY] Set for every split, whatever the value itself writes: the other threads run before it ends
+        writes.Memory = true;
+        var acrossSplit = new ExpressionEffects(effects.Reads, writes);
+        var selection = ExpressionEffects.Of(syntax.Condition, model)
+            .Union(PlaceEffects(syntax.WhenTrue, model))
+            .Union(PlaceEffects(syntax.WhenFalse, model));
+        if (selection.DataInterferesWith(acrossSplit))
+        {
+            return false;
+        }
+
+        // A check that C# makes before the value (a divisor of the condition, the bounds of an element that a branch
+        // names) would come after what the value writes, and a compound assignment would read its target after it
+        var isCompound = value.Parent is AssignmentExpressionSyntax { RawKind: not (int)SyntaxKind.SimpleAssignmentExpression };
+        return !(selection.MayThrow || isCompound) || !ValueWritesMemory(value, model);
+    }
+
+    // Whether evaluating the value writes memory that the program can see. [WHY] A warp collective exchanges values and
+    // writes no memory of the program, but ExpressionEffects counts it as a write to keep its order among other operands.
+    // It is looked through here only in the expressions listed; any other expression that holds one counts as a write
+    private static bool ValueWritesMemory(ExpressionSyntax value, SemanticModel model)
+    {
+        if (!model.GetConversion(value).IsUserDefined)
+        {
+            switch (value)
+            {
+                case ParenthesizedExpressionSyntax parenthesized:
+                    return ValueWritesMemory(parenthesized.Expression, model);
+                case CastExpressionSyntax cast when model.GetSymbolInfo(cast).Symbol is null:
+                    return ValueWritesMemory(cast.Expression, model);
+                case BinaryExpressionSyntax binary when
+                    model.GetOperation(binary) is IBinaryOperation { OperatorMethod: null }:
+                    return ValueWritesMemory(binary.Left, model) || ValueWritesMemory(binary.Right, model);
+                case InvocationExpressionSyntax invocation when
+                    model.GetSymbolInfo(invocation).Symbol is IMethodSymbol callee &&
+                    SyncIntrinsicClassifier.Classify(callee).Kind == SyncIntrinsicKind.WarpShuffle:
+                    return invocation.ArgumentList.Arguments
+                        .AsStackEnumerable()
+                        .Any(model, static (argument, m) =>
+                            !argument.RefKindKeyword.IsKind(SyntaxKind.None) ||
+                            ValueWritesMemory(argument.Expression, m));
+            }
+        }
+
+        return ExpressionEffects.Of(value, model).Writes.Memory;
     }
 
     // [WHY] The place 'a[i]' is named by the variable a and the value of i; the element itself is not read when the place
@@ -263,12 +296,18 @@ internal static class FrameUnholdableSplitContexts
             return ExpressionEffects.OfLocation(place, model);
         }
 
-        // The variable that is indexed is read as the variable alone: a span or an array variable is not its elements
+        // An array or a span that a variable holds is read as the variable alone, not its elements. One that is read from
+        // memory (the field of an element) may be another one after the split
         var receiver = ExpressionEffects.Of(element.Expression, model);
         var reads = receiver.Reads;
-        reads.Memory = false;
         reads.AllLocals = false;
-        var effects = new ExpressionEffects(reads, default, ExpressionTraps.MayTrap(place, model));
+        if (model.GetSymbol(element.Expression.UnwrapParentheses()) is
+            ILocalSymbol { IsRef: false } or IParameterSymbol { RefKind: RefKind.None })
+        {
+            reads.Memory = false;
+        }
+
+        var effects = new ExpressionEffects(reads, receiver.Writes, ExpressionTraps.MayTrap(place, model));
         foreach (var argument in element.ArgumentList.Arguments)
         {
             effects = effects.Union(ExpressionEffects.Of(argument.Expression, model));
@@ -276,13 +315,6 @@ internal static class FrameUnholdableSplitContexts
 
         return effects;
     }
-
-    private static bool IsUnaliasedOrNotAVariable(IdentifierNameSyntax identifier, SemanticModel model) =>
-        model.GetSymbol(identifier) is not (ILocalSymbol or IParameterSymbol) ||
-        // [WHY] An array or class variable that the conditional only indexes is named by the 'ref' of its own branches,
-        // which the alias scan counts as another name (a span is held by CURI0039); its elements are what the effect check below compares
-        model.GetTypeSymbol(identifier) is { IsReferenceType: true } or { IsRefLikeType: true } ||
-        Lowering.SpilledArguments.IsUnaliasedVariable(identifier, model);
 
     private static bool HasInvocation(SyntaxNode expression) =>
         expression.DescendantNodesAndSelf()

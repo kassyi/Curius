@@ -498,6 +498,23 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 d.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal));
     }
 
+    // The condition and the indices of a ref conditional run again after the split of the value: the target is reported only
+    // when they could choose another variable then, or throw after the value has written memory
+    // mutant: StaysInPlace returning false reports the statements of StaysInPlaceKernel
+    // mutant: ValueWritesMemory without the case of a warp collective reports its element and compound targets
+    // mutant: the receiver that memory holds taken as a variable drops the report of holders[i].Data[0]
+    [Theory]
+    [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74 })]
+    [InlineData("Cuda", new[] { 68, 69, 70, 71, 73 })]
+    [Scenario(TestScenario.Boundary)]
+    public async Task RefConditionalTargetSplit_SelectionChangesAcrossSplit_ReportsOnlyThatTarget(string dialect,
+        int[] lines)
+    {
+        var actual = await RunReportedAsync("Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", dialect);
+
+        Assert.Equal(lines, actual.Select(static d => d.StartLine));
+    }
+
     // The variable that the user keeps in a ref local is CURI0039's, which is reported once; the check of the target
     // does not add CURI0062 for it
     [Fact]
