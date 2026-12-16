@@ -282,6 +282,48 @@ public class ManagedDivisionFactsTests
             .ToList();
     }
 
+    // The managed form of each division or compound assignment of NativeDivisions.Run, in source order
+    private static List<ManagedDivisionPlan?> PlanLiftedNativeIntegerDivisions()
+    {
+        const string source = """
+            public static class NativeDivisions
+            {
+                public static void Run(nint? p, nint? q, nint? x, nint? y)
+                {
+                    _ = p / q;
+                    _ = p % q;
+                    x /= q;
+                    y %= (y = 5);
+                }
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var tree = compilation.SyntaxTrees.Last(static t => t.ToString().Contains("class NativeDivisions"));
+        var model = compilation.GetSemanticModel(tree);
+        return tree.GetRoot().DescendantNodes()
+            .Where(static node => node is BinaryExpressionSyntax or AssignmentExpressionSyntax &&
+                                  (node.IsKind(SyntaxKind.DivideExpression) || node.IsKind(SyntaxKind.ModuloExpression) ||
+                                   node.IsKind(SyntaxKind.DivideAssignmentExpression) ||
+                                   node.IsKind(SyntaxKind.ModuloAssignmentExpression)))
+            .Select(node => ManagedDivision.Plan(node, model))
+            .ToList();
+    }
+
+    // mutant: PlanBinary or PlanCompound keeps the C# operator of a lifted nint? / or /=, which throws on the managed
+    // path for MinValue / -1 where the native path gives MinValue (#2804 review)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_LiftedNativeIntegerDivision_CallsTheLongHelpersWhoseNintOverloadsKeepTheType()
+    {
+        var plans = PlanLiftedNativeIntegerDivisions();
+
+        Assert.Equal(new ManagedDivisionPlan(Names.DivideInt64, ManagedDivisionForm.Call), plans[0]);
+        Assert.Equal(new ManagedDivisionPlan(Names.RemainderInt64, ManagedDivisionForm.Call), plans[1]);
+        Assert.Equal(new ManagedDivisionPlan(Names.DivideAssignInt64, ManagedDivisionForm.AssignByReference), plans[2]);
+        Assert.Equal(new ManagedDivisionPlan(Names.RemainderInt64, ManagedDivisionForm.Reassign), plans[3]);
+        Assert.Equal(4, plans.Count);
+    }
+
     // mutant: LiftedValueRange keeps the range of a uint converted to int? (0 to uint.MaxValue), which leaves out
     // int.MinValue, so (int?)u / -1 throws on the managed path (#2804 review)
     [Fact]

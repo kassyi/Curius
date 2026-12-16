@@ -40,7 +40,8 @@ public class AssignmentFormsDiagnosticsTests
     }
 
     // A discarded element is still converted, so a user-defined cast is reported there too, also for an element of a
-    // nested tuple, of a Nullable tuple element, and for the cast operand of a tuple comparison (#2804 review)
+    // nested tuple, of a Nullable tuple element, and for the cast operand of a tuple comparison, also when that cast is
+    // the operand of another one (#2804 review)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -53,7 +54,7 @@ public class AssignmentFormsDiagnosticsTests
         Assert.Equal(
             [(Analyzer, 80, 18, 80, 36), (Analyzer, 81, 18, 81, 36), (Analyzer, 92, 21, 92, 45),
                 (Analyzer, 93, 21, 93, 45), (Analyzer, 94, 19, 94, 58), (Analyzer, 103, 25, 103, 50),
-                (Analyzer, 104, 19, 104, 58)],
+                (Analyzer, 104, 19, 104, 58), (Analyzer, 113, 19, 113, 63)],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "converts an element with a user-defined operator"));
     }
 

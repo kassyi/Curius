@@ -95,20 +95,21 @@ internal static class TupleEqualityEmitter
         }
     }
 
-    // Whether <operand> is, or holds in a literal, an explicit tuple cast that converts an element with a user-defined
-    // operator
+    // Whether <operand> is, or holds in a literal or as the operand of another cast (((double, int))((long, int))p), an
+    // explicit tuple cast that converts an element with a user-defined operator
     private static bool HasUserDefinedCast(IOperation operand, Compilation compilation)
     {
         var source = Unwrap(operand);
         if (source is IConversionOperation
             {
                 IsImplicit: false,
-                Operand.Type: { } castSource,
+                Operand: { Type: { } castSource } castOperand,
                 Type: { } castType
             } &&
             castSource.UnwrapNullable() is INamedTypeSymbol { IsTupleType: true })
         {
-            return TupleConversions.HasUserDefinedConversion(castSource, castType, compilation);
+            return TupleConversions.HasUserDefinedConversion(castSource, castType, compilation) ||
+                   HasUserDefinedCast(castOperand, compilation);
         }
 
         if (source is not ITupleOperation literal)

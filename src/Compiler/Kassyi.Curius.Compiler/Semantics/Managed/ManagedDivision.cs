@@ -111,16 +111,9 @@ internal static class ManagedDivision
 
         var operationType = resultType.UnwrapNullable();
 
-        // [WHY] The helper has Nullable overloads for int? and long? only: a nint? (whose canonical type is long) would
-        // bind the long? one, whose result does not convert back to nint?
-        if (!SymbolEqualityComparer.Default.Equals(operationType, resultType) &&
-            operationType.SpecialType is not (SpecialType.System_Int32 or SpecialType.System_Int64))
-        {
-            return null;
-        }
-
         // A lifted operator (int? / int?) divides the values when both have one, so the helper takes Nullable
-        // arguments (its overloads for int? and long?) and the range is that of the value
+        // arguments (its overloads for int?, long? and nint?, whose result keeps the nint? type) and the range is that
+        // of the value
         return PlanBinary(
             operation.OperatorKind,
             isBuiltIn: true,
@@ -154,17 +147,14 @@ internal static class ManagedDivision
     }
 
     // The operator type of x /= y is the promotion of the target and the value; only an int or long target can hold
-    // the minimum of the operator type, so the result needs no narrowing. A lifted one (int? x /= d) takes the int? and
-    // long? overloads of the helpers, which store null when an operand is null, as the native path does; a nint? has
-    // none (see PlanBinary)
+    // the minimum of the operator type, so the result needs no narrowing. A lifted one (int? x /= d) takes the int?,
+    // long? and nint? overloads of the helpers, which store null when an operand is null, as the native path does
     private static ManagedDivisionPlan? PlanCompound(AssignmentExpressionSyntax node, SemanticModel model)
     {
         if (model.GetSafeOperation(node) is not ICompoundAssignmentOperation operation ||
             operation.Syntax.RawKind != node.RawKind ||
             operation is not { OperatorMethod: null, IsChecked: false } ||
             operation.Target.Type is not { } targetType ||
-            (operation.IsLifted && targetType.UnwrapNullable().SpecialType is not
-                (SpecialType.System_Int32 or SpecialType.System_Int64)) ||
             IntegerSemantics.GetCompoundOperatorType(operation.OperatorKind, targetType.UnwrapNullable(),
                     operation.Value.Type?.UnwrapNullable()) is not
                 (var type and (SpecialType.System_Int32 or SpecialType.System_Int64)) ||

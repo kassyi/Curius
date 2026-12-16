@@ -343,3 +343,44 @@ public static partial class TupleLiteralDifferentialKernels
         dst[col + 9] = castShapeEqual ? 1 : 0;
     }
 }
+
+// The conditional common type forms sit after the forms above, so that their generated sites keep
+// their lines
+public static partial class TupleLiteralDifferentialKernels
+{
+    public static readonly string[] CommonTypeFormColumns =
+    [
+        "conditional_rounded_first",
+        "conditional_rounded_second",
+        "conditional_declared_first",
+        "conditional_count",
+    ];
+
+    // A branch of a conditional deconstruction is converted to the type of the conditional before its elements reach
+    // their variables, so an int element read through float rounds (16777217 becomes 16777216) before it is widened to
+    // double, also for a variable that the deconstruction declares with the conditional's element type
+    [GpuKernel]
+    public static void ConditionalCommonTypeForms(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t];
+        int col = t * 4;
+
+        ((int, int), int) wide = ((16777217 + (x & 0), x & 7), 1);
+        ((float, float), int) narrow = ((0.5f, 1.5f), 2);
+        (double, double) chosen = default;
+        int count = 0;
+        (chosen, count) = (x & 1) == 0 ? wide : narrow;
+        var (declared, declaredCount) = (x & 1) == 0 ? wide : narrow;
+
+        dst[col + 0] = (int)((long)chosen.Item1 - 16777000);
+        dst[col + 1] = (int)chosen.Item2;
+        dst[col + 2] = (int)((long)declared.Item1 - 16777000);
+        dst[col + 3] = count * 10 + declaredCount;
+    }
+}

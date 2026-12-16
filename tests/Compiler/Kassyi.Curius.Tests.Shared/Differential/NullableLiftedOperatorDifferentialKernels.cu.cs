@@ -251,8 +251,8 @@ public static partial class NullableLiftedOperatorDifferentialKernels
         dst[col + 5] = (int?)d < p ? 1 : 0;
     }
 
-    // A lifted / and % on nint?: the managed path keeps the C# operator (no helper for nint?), so the generated C#
-    // still compiles
+    // A lifted / and % on nint?: the managed path calls the nint? overloads of the helpers, whose result keeps the nint?
+    // type, so the generated C# compiles
     [GpuKernel]
     public static void LiftedNativeIntegerDivisionKernel(int[] a, int[] dst, int n)
     {
@@ -424,6 +424,57 @@ public static partial class NullableLiftedOperatorDifferentialKernels
         dst[col + 3] = LongQuotient(remainder.Wide);
         dst[col + 4] = Quotient(absent.Value);
     }
+}
+
+// The nint? forms at the minimum sit after the kernels above, so that their generated sites keep their lines
+public static partial class NullableLiftedOperatorDifferentialKernels
+{
+    // 1 for the minimum of a 64-bit nint, 2 for 0, 7 for null
+    [GpuDeviceFunction]
+    public static int NativeQuotient(nint? value) =>
+        value.HasValue ? (value.Value == (nint)long.MinValue ? 1 : (value.Value == 0 ? 2 : 3)) : 7;
+
+    // A lifted / and % of nint? at the minimum, and the compound forms of a local and of a property whose divisor
+    // writes it, give the GPU result on every path: the managed path calls the nint? helpers instead of the C#
+    // operator, which throws OverflowException
+    [GpuKernel]
+    public static void LiftedNativeIntegerDivisionAtTheMinimumKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t];
+        nint? minimum = (nint)(long.MinValue + (x & 0));
+        nint? minusOne = -1 - (x & 0);
+        nint? none = (x & 0) == 0 ? null : x;
+        nint? quotient = minimum;
+        quotient /= minusOne;
+        nint? remainder = minimum;
+        remainder %= minusOne;
+        var cell = new NativeIntegerPropertyCell { Value = minimum, Rest = minimum };
+        cell.Value /= (cell.Value = -1 - (x & 0));
+        cell.Rest %= (cell.Rest = -1 - (x & 0));
+
+        int col = t * 7;
+        dst[col + 0] = NativeQuotient(minimum / minusOne);
+        dst[col + 1] = NativeQuotient(minimum % minusOne);
+        dst[col + 2] = NativeQuotient(minimum / none);
+        dst[col + 3] = NativeQuotient(quotient);
+        dst[col + 4] = NativeQuotient(remainder);
+        dst[col + 5] = NativeQuotient(cell.Value);
+        dst[col + 6] = NativeQuotient(cell.Rest);
+    }
+}
+
+/// <summary>A struct with <c>nint?</c> auto-properties, which a compound assignment reads and sets.</summary>
+public struct NativeIntegerPropertyCell
+{
+    public nint? Value { get; set; }
+
+    public nint? Rest { get; set; }
 }
 
 /// <summary>A struct whose user-defined conversion gives a value for a null operand.</summary>

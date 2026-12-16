@@ -126,6 +126,27 @@ public class NullableLiftedOperatorDifferentialTests
             }
         });
 
+    internal static readonly DifferentialCase s_nativeIntegerDivisionAtTheMinimum = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedNativeIntegerDivisionAtTheMinimumKernel,
+        ["quotient", "remainder", "null_divisor", "compound_quotient", "compound_remainder", "property_quotient",
+            "property_remainder"],
+        reference: static (buffers, shape) =>
+        {
+            // C# throws OverflowException for MinValue / -1; Curius gives the GPU result (06_semantics.md), so the oracle
+            // is written out: MinValue (1) and 0 (2), and null (7) when an operand is.
+            var dst = buffers.Get<int>("dst");
+            for (int t = 0; t < shape.Rows; t++)
+            {
+                dst[t * 7] = 1;
+                dst[t * 7 + 1] = 2;
+                dst[t * 7 + 2] = 7;
+                dst[t * 7 + 3] = 1;
+                dst[t * 7 + 4] = 2;
+                dst[t * 7 + 5] = 1;
+                dst[t * 7 + 6] = 2;
+            }
+        });
+
     internal static readonly DifferentialCase s_nullConstantForms = Case(
         NullableLiftedOperatorDifferentialKernels.LaunchLiftedNullConstantFormsKernel,
         ["not_default", "not_null", "negated_null", "user_defined_null_conversion", "nested_lifted_comparison",
@@ -227,13 +248,21 @@ public class NullableLiftedOperatorDifferentialTests
     public void NullableOperations_LiftedOperandsCastExplicitlyFromFloatingPoint_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_castOperands);
 
-    // mutant: PlanBinary rewrites a lifted nint? division (the generated managed C# fails with CS0266)
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
     [Scenario(TestScenario.Boundary)]
     public void NullableOperations_LiftedNativeIntegerDivision_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_nativeIntegerDivision);
+
+    // mutant: PlanBinary or PlanCompound keeps the C# operator for nint?, which throws OverflowException on the managed
+    // path, or the property store writes its setter with another type than nint? (#2804 review)
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_LiftedNativeIntegerDivisionAtTheMinimum_GivesTheGpuResultOnEveryPath() =>
+        DifferentialRunner.Run(s_nativeIntegerDivisionAtTheMinimum);
 
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]

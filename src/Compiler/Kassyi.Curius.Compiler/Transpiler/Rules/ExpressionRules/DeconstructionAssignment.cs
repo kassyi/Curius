@@ -65,10 +65,22 @@ internal static class DeconstructionAssignment
     private sealed record PathValue(string Path, int TargetIndex, ElementConversion Conversion) : Value;
 
     // An element of a tuple source of the type Source, converted explicitly to Cast when the source is the operand of a
-    // tuple cast (((long, long))t), and then implicitly to Target (the type of the variable it is assigned to; null for
-    // a discard or a declared variable, which has the type of the element). Origin is where a failure is reported.
+    // tuple cast (((long, long))t), then to the element types of the conditionals it is a branch of (Common, innermost
+    // first: f ? srcA : srcB converts the element of srcA to the type of the conditional), and then implicitly to Target
+    // (the type of the variable it is assigned to; null for a discard or a declared variable, which has the type of the
+    // element). Origin is where a failure is reported.
     private readonly record struct ElementConversion(ITypeSymbol Source, ITypeSymbol? Cast, ITypeSymbol? Target,
-        SyntaxNode Origin);
+        SyntaxNode Origin, ImmutableArray<ITypeSymbol> Common = default)
+    {
+        // The type of the element before its conversion to Target
+        public ITypeSymbol Converted => !Common.IsDefaultOrEmpty ? Common[Common.Length - 1] : Cast ?? Source;
+
+        // The conversion that then converts the element to <common>, the element type of a conditional around it
+        public ElementConversion Through(ITypeSymbol common) =>
+            SymbolEqualityComparer.Default.Equals(common, Converted)
+                ? this
+                : this with { Common = (Common.IsDefault ? ImmutableArray<ITypeSymbol>.Empty : Common).Add(common) };
+    }
 
     // The types of the targets FirstTarget.. that both branches assign, from the tuple type of the conditional (default
     // when it has none)
@@ -182,6 +194,12 @@ internal static class DeconstructionAssignment
                     return new ConditionalValue(conditional.Condition, whenTrue, whenFalse, default, firstTarget);
                 }
 
+                // [WHY] C# converts the branch to the type of the conditional before its elements reach their
+                // variables, so an element of a tuple source is converted to that element type first: an int read as
+                // float through (float, long) rounds before it is widened to a double variable
+                whenTrue = AddCommonTypes(whenTrue, types, firstTarget);
+                whenFalse = AddCommonTypes(whenFalse, types, firstTarget);
+
                 // A slot that a branch writes converted to the type of its variable (a user-defined or a tuple
                 // conversion, AppendConvertedElement) holds that type
                 for (var k = 0; k < types.Count; k++)
@@ -198,6 +216,37 @@ internal static class DeconstructionAssignment
             }
             default:
                 return CreateTupleSource(shape, right, targets, model, ref next);
+        }
+    }
+
+    // <value>, a branch of a conditional whose element types of the targets <first>.. are <types>, with each element of a
+    // tuple source in it converted to the element type of its target on the way (ElementConversion.Common)
+    private static Value AddCommonTypes(Value value, ImmutableArray<ITypeSymbol>.Builder types, int first)
+    {
+        switch (value)
+        {
+            case PathValue path when path.TargetIndex - first is var k && k >= 0 && k < types.Count:
+                return path with { Conversion = path.Conversion.Through(types[k]) };
+            case TupleValue tuple:
+            {
+                var elements = ImmutableArray.CreateBuilder<Value>(tuple.Elements.Length);
+                foreach (var element in tuple.Elements)
+                {
+                    elements.Add(AddCommonTypes(element, types, first));
+                }
+
+                return new TupleValue(elements.MoveToImmutable());
+            }
+            case TupleSourceValue source:
+                return source with { Elements = AddCommonTypes(source.Elements, types, first) };
+            case ConditionalValue conditional:
+                return conditional with
+                {
+                    WhenTrue = AddCommonTypes(conditional.WhenTrue, types, first),
+                    WhenFalse = AddCommonTypes(conditional.WhenFalse, types, first)
+                };
+            default:
+                return value;
         }
     }
 
@@ -604,8 +653,9 @@ internal static class DeconstructionAssignment
 
     // The element as C# converts it on its way to the target: an explicit conversion of a tuple cast (element by
     // element for a tuple, the Value of a Nullable, a saturating helper for a float to an integer: TupleConversions),
-    // then the implicit conversion to the variable, which C++ makes by itself unless it is a user-defined one (a call of
-    // its function) or one of a tuple to a tuple of other element types (built element by element)
+    // the conversions to the element types of the conditionals around it, then the implicit conversion to the variable,
+    // which C++ makes by itself unless it is a user-defined one (a call of its function) or one of a tuple to a tuple of
+    // other element types (built element by element)
     private static void AppendConvertedElement(PathValue element, ref TranspileContext context)
     {
         var conversion = element.Conversion;
@@ -626,6 +676,17 @@ internal static class DeconstructionAssignment
             var readPath = writePath;
             writePath = (ref TranspileContext ctx) => TupleConversions.Append(source, castType, readPath, ref ctx);
             current = castType;
+        }
+
+        if (!conversion.Common.IsDefault)
+        {
+            foreach (var common in conversion.Common)
+            {
+                var from = current;
+                var readValue = writePath;
+                writePath = (ref TranspileContext ctx) => TupleConversions.Append(from, common, readValue, ref ctx);
+                current = common;
+            }
         }
 
         if (ConvertsToTarget(current, conversion.Target, compilation))
@@ -656,7 +717,7 @@ internal static class DeconstructionAssignment
         {
             case PathValue path when path.TargetIndex == index:
                 var conversion = path.Conversion;
-                return ConvertsToTarget(conversion.Cast ?? conversion.Source, conversion.Target, compilation)
+                return ConvertsToTarget(conversion.Converted, conversion.Target, compilation)
                     ? conversion.Target
                     : null;
             case TupleValue tuple:
@@ -744,8 +805,17 @@ internal static class DeconstructionAssignment
                 return;
             case PathValue { Conversion: { Target: { } target } conversion }:
                 var operators = new List<IMethodSymbol>();
-                TupleConversions.AddUserDefinedOperators(conversion.Cast ?? conversion.Source, target, model.Compilation,
-                    operators);
+                var from = conversion.Cast ?? conversion.Source;
+                if (!conversion.Common.IsDefault)
+                {
+                    foreach (var common in conversion.Common)
+                    {
+                        TupleConversions.AddUserDefinedOperators(from, common, model.Compilation, operators);
+                        from = common;
+                    }
+                }
+
+                TupleConversions.AddUserDefinedOperators(from, target, model.Compilation, operators);
                 foreach (var method in operators)
                 {
                     effects.Add(ExpressionEffects.OfCall(method, null, model));

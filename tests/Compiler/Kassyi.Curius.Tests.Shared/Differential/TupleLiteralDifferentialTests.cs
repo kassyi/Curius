@@ -88,6 +88,14 @@ public class TupleLiteralDifferentialTests
         shapes: LaunchShapes.OneDimensionalMatrix(Rows),
         launchExpression: "TupleLiteralDifferentialKernels.LaunchNullableTupleConversionForms");
 
+    internal static readonly DifferentialCase s_commonTypeForms = DiffCases.Create(
+        TupleLiteralDifferentialKernels.LaunchConditionalCommonTypeForms,
+        inputs: static (rng, rows) => new DiffBuffers()
+            .In("a", DiffValues.Int32(rng, rows))
+            .Out<int>("dst", rows, TupleLiteralDifferentialKernels.CommonTypeFormColumns, OutputPolicy.Exact),
+        shapes: LaunchShapes.OneDimensionalMatrix(Rows),
+        launchExpression: "TupleLiteralDifferentialKernels.LaunchConditionalCommonTypeForms");
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -121,4 +129,13 @@ public class TupleLiteralDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void TupleConversions_NullableTupleElementsAndExplicitCasts_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_nullableConversionForms);
+
+    // mutant: DeconstructionAssignment converts the element of a conditional's branch straight to its variable, or
+    // stores it unconverted in a declared variable, without the conditional's element type (#2804 review)
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void TupleConversions_ConditionalBranchThroughItsCommonType_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_commonTypeForms);
 }

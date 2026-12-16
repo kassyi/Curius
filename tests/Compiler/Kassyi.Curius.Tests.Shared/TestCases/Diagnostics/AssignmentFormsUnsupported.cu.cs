@@ -104,6 +104,14 @@ public static partial class AssignmentFormsUnsupportedKernels
         data[3] = (((long, int), int))pair == ((1, 2), 3) ? 1 : 0;
         data[4] = tail;
     }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void NestedCastOperandUserDefinedElementKernel(int[] data)
+    {
+        var pair = (new ConvertedElement { Value = data[0] }, data[1]);
+        data[3] = ((double, int))((long, int))pair == (1.0, 2) ? 1 : 0;
+    }
 }
 
 public struct ConvertedElement
