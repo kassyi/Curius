@@ -61,7 +61,7 @@ written, each for one more position. Check every new form against this list:
 | `1.0 / -0.0` folds to -Infinity | MSVC rejects constant division by zero (C2124) | #2188-era fix |
 | `var x = 0;` | `auto` signedness differs | generator-invariants §6 |
 | Out-of-range cast through `static_cast` | undefined | c11e54e3b |
-| `nint` / `nuint` are integer types like the others | every per-type table (literals, type names, prelude indexer overloads, division guards, `BitOperations` overloads) needs a pointer-sized row; drive them from one `[Theory]` over all integer types | #983 (narrow types fixed, "`nint` is not covered") |
+| `nint` / `nuint` are integer types like the others | every per-type table (literals, type names, prelude indexer overloads, division guards, `BitOperations` overloads) needs a pointer-sized row where C# has the operation for that type (no `MinValue / -1` guard for `nuint`); drive them from one `[Theory]` over the integer types each operation accepts | #983 (narrow types fixed, "`nint` is not covered") |
 
 ## 4. Floating point
 
@@ -99,7 +99,8 @@ written, each for one more position. Check every new form against this list:
 - Decide "may these two launch arguments share storage" from one table of argument kinds by argument kinds
   (value, `ref`, `in`, `out`, array, `Span`/`ReadOnlySpan`, `Memory`, `ArraySegment`, `ImmutableArray`, a struct
   holding any of these at any depth). Compute containment with one transitive closure and a
-  `SymbolEqualityComparer` visited set, decide "written" from the body and not from the parameter type, and
+  `SymbolEqualityComparer` visited set plus a growth guard (`GrowingGenericStructs.IsLargerConstruction`: a
+  struct `N<T>` holding `N<T[]>[]` never repeats a type), decide "written" from the body and not from the parameter type, and
   test a non-aliased control so an over-broad rule fails too. #1841 (out clearing changed three times), #1842
   (the in-by-address rule widened level by level, then found over-broad, 9484dba03), #1858 (read-only decided
   from the parameter type, 1d2a3e2a3; every overlapping pair joined, 00ac24b35).
@@ -134,7 +135,7 @@ written, each for one more position. Check every new form against this list:
 - [ ] The native C++ output compiles with MSVC and g++, the CUDA output with nvcc
 - [ ] Every operand position of the new form goes through `EvaluationOrder` (or is one C++17 already sequences)
 - [ ] Integer forms were checked against the table in §3, floating forms against §4
-- [ ] Compound assignments and `++` bind their receiver once; `nint` / `nuint` rows exist in every per-type table
+- [ ] Compound assignments and `++` bind their receiver once; `nint` / `nuint` rows exist in every per-type table whose operation accepts them
 - [ ] Synthesized C# calls bind to the same symbol and overload at their emitted position
 - [ ] Aliased calls `f(ref x, ref x)`, `op(x, x -> x)` and non-adjacent pairs `(0, 2)` of N=3 are tested
 - [ ] Constants were recomputed outside the code under test

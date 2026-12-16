@@ -30,8 +30,8 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
   54aa81f22, e69da18b2; the first fix still allowed a command when a plugin failed).
 - `process.exit` belongs in `finally`, not after the call that may throw.
 - Not only hooks: for every new error or cleanup path, make the first step fail in a test. When the operation
-  cannot recover (a retry that succeeds may keep its error internal), assert that the first error reaches the
-  user and that cleanup ran. If the cleanup fails too, its error may stand beside the first one (an
+  cannot recover, assert that the error that ended it reaches the user and that cleanup ran (a retry keeps the
+  errors it recovered from internal and reports the last one). If the cleanup fails too, its error may stand beside the original one (an
   `AggregateException` of both) but never hides or replaces it. The handler must not use the data that
   failed. #2140 (a failed process-table read left a stop pending forever under `Promise.all`), #2212
   (`process.exit` skipped `finally`; `rmSync` in an exit listener threw EBUSY), #2346 (cleanup replaced the
@@ -51,7 +51,8 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
 - A sample read before a grant must not count after it (memory sampler ordering, #2661 family).
   Tag every sample with where it came from (measured, cached, failed, partial) and the grant it belongs to;
   breach messages and "measured" records of a grant take only measured samples of that grant, and learned
-  estimates take measured samples of earlier runs, never failed or cached ones (#2661:
+  estimates take measured samples of earlier runs, never failed reads or cached values; a valid sample of a run
+  that failed may raise an estimate but not lower it (#2661:
   failed runs lowered the learned memory, cached-only records counted as measured; #2550: a failed read was
   reported with the old value as if measured).
 - An up-to-date check or object cache keys on the tool itself (generator DLL, compiler binary and version),
@@ -90,7 +91,7 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
 - [ ] The change has a scripted interleaving test (reconnect, restart, duplicate grant) and no fixed sleep
 - [ ] A replay of recent real commands still passes
 - [ ] A new record field has a transition table; samples carry their source; cache keys list the tool, its arguments and its environment
-- [ ] An unrecovered failure injected into the first step surfaces its own error unchanged, with any cleanup error beside it
+- [ ] A failure the operation cannot recover from surfaces its own error unchanged, with any cleanup error beside it
 
 Related: [agent-scripts.md](../../rules/agent-scripts.md), [job-queue-reference.md](../../rules/job-queue-reference.md).
 
