@@ -33450,6 +33450,22 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "Kernels.EighthTupleFieldWrittenByName":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "Kernels.EighthTupleFieldWrittenByPosition":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "Kernels.EighthTupleOtherFieldWritten":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 3}
+  "Kernels.EighthTupleRestWritten":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
   "Kernels.HolderOnPathWritten":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
@@ -33496,6 +33512,18 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "Kernels.SixteenthTupleFieldWrittenByName":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "Kernels.SixteenthTupleFieldWrittenThroughRest":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "Kernels.SixteenthTupleOtherElementWritten":
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 4}
   "Kernels.SuppressedOutArgument":
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}

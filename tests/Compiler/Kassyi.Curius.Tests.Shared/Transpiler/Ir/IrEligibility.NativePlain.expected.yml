@@ -12274,6 +12274,10 @@
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.AssignedInLocalFunction", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.DeepFieldWritten", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.DeepNamedTupleOtherFieldWritten", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.EighthTupleFieldWrittenByName", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.EighthTupleFieldWrittenByPosition", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.EighthTupleOtherFieldWritten", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.EighthTupleRestWritten", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.HolderOnPathWritten", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.MethodOfHolderCalled", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.NestedTupleFieldWrittenMixed", kind: "Kernel", count: 1}
@@ -12286,6 +12290,9 @@
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.ShadowedByLambda", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.ShadowedByLocalFunction", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.SiblingStructFieldWritten", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.SixteenthTupleFieldWrittenByName", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.SixteenthTupleFieldWrittenThroughRest", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.SixteenthTupleOtherElementWritten", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.SuppressedDeconstruction", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.SuppressedOutArgument", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.SuppressedRefArgument", kind: "Kernel", count: 1}
