@@ -50,16 +50,28 @@ internal static class __curius_sites
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(103023625u, "LocalFunctionRecursionKernels.cs", 23, 13, "SelfRecursionKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2056186538u, "LocalFunctionRecursionKernels.cs", 21, 9, "SelfRecursionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(428161369u, "LocalFunctionRecursionKernels.cs", 21, 25, "SelfRecursionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(368495697u, "LocalFunctionRecursionKernels.cs", 23, 9, "SelfRecursionKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1011474146u, "LocalFunctionRecursionKernels.cs", 35, 13, "MutualRecursionKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(984235975u, "LocalFunctionRecursionKernels.cs", 41, 13, "MutualRecursionKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(810180302u, "LocalFunctionRecursionKernels.cs", 32, 29, "MutualRecursionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1730148604u, "LocalFunctionRecursionKernels.cs", 33, 9, "MutualRecursionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1727806940u, "LocalFunctionRecursionKernels.cs", 35, 9, "MutualRecursionKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2143555002u, "LocalFunctionRecursionKernels.cs", 41, 9, "MutualRecursionKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2082131820u, "LocalFunctionRecursionKernels.cs", 55, 14, "VoidRecursionKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(534600689u, "LocalFunctionRecursionKernels.cs", 62, 13, "VoidRecursionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2112294281u, "LocalFunctionRecursionKernels.cs", 53, 14, "VoidRecursionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1925550240u, "LocalFunctionRecursionKernels.cs", 55, 9, "VoidRecursionKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2013838695u, "LocalFunctionRecursionKernels.cs", 74, 13, "RecursionBeforeDeclarationKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(769777502u, "LocalFunctionRecursionKernels.cs", 72, 9, "RecursionBeforeDeclarationKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1693760850u, "LocalFunctionRecursionKernels.cs", 72, 27, "RecursionBeforeDeclarationKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1456751006u, "LocalFunctionRecursionKernels.cs", 74, 9, "RecursionBeforeDeclarationKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(676303716u, "LocalFunctionRecursionKernels.cs", 86, 13, "DelegateOfRecursiveKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(732581092u, "LocalFunctionRecursionKernels.cs", 84, 9, "DelegateOfRecursiveKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1942596114u, "LocalFunctionRecursionKernels.cs", 84, 26, "DelegateOfRecursiveKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1247964906u, "LocalFunctionRecursionKernels.cs", 86, 9, "DelegateOfRecursiveKernel", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -93,6 +105,7 @@ auto __curius_id_4_Sum = [=](int __curius_id_5_n) -> int
 return __curius_lf_self___curius_id_4_Sum(__curius_lf_self___curius_id_4_Sum, __curius_id_5_n);
 }
 ;
+__curius_ensure_stack(368495697u);
 {
 return (__curius_id_5_n<=0?__curius_id_1_bonus:__curius_add_i32(__curius_mul_i32(__curius_id_5_n,__curius_id_3_step),__curius_id_4_Sum(__curius_sub_i32(__curius_id_5_n,1))));
 }
@@ -217,7 +230,12 @@ case 0:
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 int step = 2;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(data, tid, Sum(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__SelfRecursionKernel + 1)), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__SelfRecursionKernel);
-int Sum(int n) => n <= 0 ? bonus : n * step + Sum(n - 1);
+int Sum(int n)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("Sum", "LocalFunctionRecursionKernels.cs(23,13)");
+return n <= 0 ? bonus : n * step + Sum(n - 1);
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -421,6 +439,7 @@ auto __curius_id_6_IsOdd = [=](int __curius_id_7_n) -> int
 return __curius_lf_self___curius_id_6_IsOdd(__curius_lf_self___curius_id_4_IsEven, __curius_lf_self___curius_id_6_IsOdd, __curius_id_7_n);
 }
 ;
+__curius_ensure_stack(1727806940u);
 {
 __curius_id_2_calls=__curius_add_i32(__curius_id_2_calls,1);
 return (__curius_id_5_n==0?1:__curius_id_6_IsOdd(__curius_sub_i32(__curius_id_5_n,1)));
@@ -439,6 +458,7 @@ auto __curius_id_6_IsOdd = [=](int __curius_id_7_n) -> int
 return __curius_lf_self___curius_id_6_IsOdd(__curius_lf_self___curius_id_4_IsEven, __curius_lf_self___curius_id_6_IsOdd, __curius_id_7_n);
 }
 ;
+__curius_ensure_stack(2143555002u);
 {
 __curius_id_2_calls=__curius_add_i32(__curius_id_2_calls,1);
 return (__curius_id_7_n==0?0:__curius_id_4_IsEven(__curius_sub_i32(__curius_id_7_n,1)));
@@ -573,12 +593,14 @@ int result = IsEven(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_l
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__MutualRecursionKernel + 1) = result * 100 + calls;
 int IsEven(int n)
 {
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("IsEven", "LocalFunctionRecursionKernels.cs(35,13)");
 calls++;
 return n == 0 ? 1 : IsOdd(n - 1);
 }
 
 int IsOdd(int n)
 {
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("IsOdd", "LocalFunctionRecursionKernels.cs(41,13)");
 calls++;
 return n == 0 ? 0 : IsEven(n - 1);
 }
@@ -779,6 +801,7 @@ auto __curius_id_2_Fill = [=](int __curius_id_3_n, int __curius_id_4_depth) -> v
 __curius_lf_self___curius_id_2_Fill(__curius_lf_self___curius_id_2_Fill, __curius_id_3_n, __curius_id_4_depth);
 }
 ;
+__curius_ensure_stack(1925550240u);
 {
 if(__curius_id_3_n<=0)
 {
@@ -909,6 +932,7 @@ int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 Fill(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__VoidRecursionKernel), 0);
 void Fill(int n, int depth)
 {
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("Fill", "LocalFunctionRecursionKernels.cs(55,14)");
 if (n <= 0)
 {
 return;
@@ -1118,6 +1142,7 @@ auto __curius_id_2_Count = [=](int __curius_id_3_n) -> int
 return __curius_lf_self___curius_id_2_Count(__curius_lf_self___curius_id_2_Count, __curius_id_3_n);
 }
 ;
+__curius_ensure_stack(1456751006u);
 {
 return (__curius_id_3_n<=0?0:__curius_id_4_Bump(__curius_id_2_Count(__curius_sub_i32(__curius_id_3_n,1))));
 }
@@ -1241,7 +1266,12 @@ case 0:
 {
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(data, tid, Count(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel + 1)), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel);
-int Count(int n) => n <= 0 ? 0 : Bump(Count(n - 1));
+int Count(int n)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("Count", "LocalFunctionRecursionKernels.cs(74,13)");
+return n <= 0 ? 0 : Bump(Count(n - 1));
+}
+
 int Bump(int x) => x + 3;
 __curius_ctx.__curius_state = -1;
 return;
@@ -1439,6 +1469,7 @@ auto __curius_id_3_Factorial = [=](int __curius_id_4_n) -> int
 return __curius_lf_self___curius_id_3_Factorial(__curius_lf_self___curius_id_3_Factorial, __curius_id_4_n);
 }
 ;
+__curius_ensure_stack(1247964906u);
 {
 return (__curius_id_4_n<=1?1:__curius_mul_i32(__curius_id_4_n,__curius_id_3_Factorial(__curius_sub_i32(__curius_id_4_n,1))));
 }
@@ -1569,7 +1600,12 @@ case 0:
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 global::System.Func<int, int> pick = Factorial;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(data, tid, pick(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__DelegateOfRecursiveKernel + 1)), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__DelegateOfRecursiveKernel);
-int Factorial(int n) => n <= 1 ? 1 : n * Factorial(n - 1);
+int Factorial(int n)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("Factorial", "LocalFunctionRecursionKernels.cs(86,13)");
+return n <= 1 ? 1 : n * Factorial(n - 1);
+}
+
 __curius_ctx.__curius_state = -1;
 return;
 }

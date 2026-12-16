@@ -70,7 +70,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_branch;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_s;
+int* __curius_id_3_s;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemorySiblingScopesKernels__BarrierAfterScopesKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_branch, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemorySiblingScopesKernels__BarrierAfterScopesKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -423,7 +423,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_branch;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_s;
+int* __curius_id_3_s;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemorySiblingScopesKernels__BarrierInsideScopeKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, int __curius_in___curius_id_1_branch, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemorySiblingScopesKernels__BarrierInsideScopeKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state

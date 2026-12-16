@@ -3995,9 +3995,9 @@ if(__curius_id_3_t>=__curius_id_2_n)
 __curius_state = -1;return;
 }
 int __curius_id_4_col = __curius_mul_i32(__curius_id_3_t,3);
-__curius_array_at(__curius_id_1_dst, __curius_id_4_col+0, 1746502325u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__DefaultValueDifferentialKernels__AddOmittedIn(__curius_array_at(__curius_id_0_a, __curius_id_3_t, 293885952u),__curius_temp_address<int>(__curius_type<int>()));
+__curius_array_at(__curius_id_1_dst, __curius_id_4_col+0, 1746502325u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__DefaultValueDifferentialKernels__AddOmittedIn(__curius_array_at(__curius_id_0_a, __curius_id_3_t, 293885952u),__curius_temp_address<int>(0));
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_4_col,1), 351871817u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__DefaultValueDifferentialKernels__AddOmittedIn(__curius_array_at(__curius_id_0_a, __curius_id_3_t, 490186906u),__curius_temp_address<int>(4));
-__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_4_col,2), 699524989u)=(int)__curius_fn_Kassyi__Curius__Tests__Shared__Differential__DefaultValueDifferentialKernels__AddOmittedInConstant(__curius_array_at(__curius_id_0_a, __curius_id_3_t, 355874760u),__curius_temp_address<long long>(5));
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_4_col,2), 699524989u)=(int)__curius_fn_Kassyi__Curius__Tests__Shared__Differential__DefaultValueDifferentialKernels__AddOmittedInConstant(__curius_array_at(__curius_id_0_a, __curius_id_3_t, 355874760u),__curius_temp_address<long long>(5LL));
 __curius_state=-1;
 return;
 }

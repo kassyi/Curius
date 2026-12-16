@@ -28,7 +28,7 @@ int __curius_state = 0;
 int __curius_id_0_value;
 int __curius_id_1_count;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_shared;
+int* __curius_id_3_shared;
 int __curius_id_4_rotated;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory(int __curius_in___curius_id_0_value, int __curius_in___curius_id_1_count, __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__RotateThroughDynamicSharedMemory* __curius_ctx, TRoot* __curius_root, int* __curius_result){
@@ -226,8 +226,8 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_a;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_b;
+int* __curius_id_2_a;
+int* __curius_id_3_b;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__StaleSpanKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__StaleSpanKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -559,9 +559,9 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_ints;
-Kassyi_Curius_Core_SharedMemory<double> __curius_id_3_doubles;
-Kassyi_Curius_Core_SharedMemory<unsigned char> __curius_id_4_bytes;
+int* __curius_id_2_ints;
+double* __curius_id_3_doubles;
+unsigned char* __curius_id_4_bytes;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__MixedElementTypesKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRegionKernels__MixedElementTypesKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state

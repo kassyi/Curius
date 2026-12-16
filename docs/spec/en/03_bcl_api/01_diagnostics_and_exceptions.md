@@ -129,6 +129,7 @@ Curius does not compile kernels at run time; they are compiled when the project 
 - `NotSupportedException`
 - `InvalidOperationException`
 - `InsufficientExecutionStackException`, when a thread overflows its native stack under `CuriusNativeBarrierModel=Stack`
+- `InsufficientExecutionStackException`, when a device function that can call itself finds its thread stack nearly used up on the managed or native CPU path (C# would fail with `StackOverflowException`)
 
 See the [Exception Handling and Diagnostics Guide](../04_guides/03_exception_handling_guide.md).
 

@@ -48,7 +48,7 @@ int __curius_state = 0;
 int __curius_id_0_value;
 int __curius_id_1_length;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_shared;
+int* __curius_id_3_shared;
 int __curius_id_4_reversed;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory(int __curius_in___curius_id_0_value, int __curius_in___curius_id_1_length, __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ReverseThroughSharedMemory* __curius_ctx, TRoot* __curius_root, int* __curius_result){
@@ -98,7 +98,7 @@ int __curius_state = 0;
 int __curius_id_0_value;
 int __curius_id_1_length;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_shared;
+int* __curius_id_3_shared;
 int __curius_id_4_rotated;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory(int __curius_in___curius_id_0_value, int __curius_in___curius_id_1_length, __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__RotateThroughSharedMemory* __curius_ctx, TRoot* __curius_root, int* __curius_result){
@@ -3235,7 +3235,7 @@ CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_length;
 int __curius_id_3_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_4_shared;
+int* __curius_id_4_shared;
 int __curius_arg_temp_0;
 int __curius_call_temp_1;
 __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__DeviceFunctionBarrierKernels__ExchangeThroughSharedParameter __curius_call_frame_0;

@@ -515,7 +515,7 @@ int __curius_id_8_blockId;
 int __curius_id_9_blockSize;
 int __curius_id_10_numBlocks;
 int __curius_id_11_gid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_12_sBlock;
+int* __curius_id_12_sBlock;
 int __curius_id_13_v;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__CooperativeMultiPhaseReduceNormalizeKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__MultiPhaseReductionWorkspace __curius_in___curius_id_1_workspace, const CuriusArray<int>& __curius_in___curius_id_2_output, int __curius_in___curius_id_3_sharedBlockCapacity, __curius_context_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__CooperativeMultiPhaseReduceNormalizeKernel* __curius_ctx){
@@ -2348,7 +2348,7 @@ int __curius_id_3_localTid;
 int __curius_id_4_blockSize;
 int __curius_id_5_blockId;
 int __curius_id_6_gid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_7_sBroadcast;
+int* __curius_id_7_sBroadcast;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadMultiDimAndReturnKernel(const CuriusArray<int>& __curius_in___curius_id_0_counters, const CuriusArray<int>& __curius_in___curius_id_1_output, int __curius_in___curius_id_2_seedArg, __curius_context_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadMultiDimAndReturnKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -2783,7 +2783,7 @@ int __curius_id_3_localTid;
 int __curius_id_4_blockId;
 int __curius_id_5_blockSize;
 int __curius_id_6_gid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_7_sBlockSum;
+int* __curius_id_7_sBlockSum;
 int __curius_id_8_v;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadCooperativeBarrierKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<int>& __curius_in___curius_id_1_globalState, const CuriusArray<int>& __curius_in___curius_id_2_output, __curius_context_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__SingleThreadCooperativeBarrierKernel* __curius_ctx){
