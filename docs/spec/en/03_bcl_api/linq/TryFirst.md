@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.TryFirst Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.TryFirst Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Finds the first element that satisfies a condition and reports whether one was found."
@@ -96,7 +96,7 @@ Thrown when `predicate` is `null`.
 
 `TryFirst` follows the `TryGetValue` pattern. Unlike [FirstOrDefault](First.md), it tells a match that equals the default value (a `0`, an empty `KeyValuePair<TKey, TValue>`) from no match at all, which replaces a loop that sets a `found` flag and breaks.
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for both overloads.
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for both overloads.
 
 ## Examples
 

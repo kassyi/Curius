@@ -1,6 +1,6 @@
 ---
-title: "Gpu.AtomicAdd Method (G#)"
-site: "G# Documentation"
+title: "Gpu.AtomicAdd Method (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Performs an atomic read-modify-write addition to a memory address."
@@ -10,8 +10,8 @@ description: "Performs an atomic read-modify-write addition to a memory address.
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Performs an atomic read-modify-write addition to a memory address.
 
@@ -135,12 +135,12 @@ Thrown when evaluated on the host CPU outside of a managed execution context.
 ### Histogram Generation
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 try {
     int sharedCounter = 0;
@@ -161,7 +161,7 @@ On the CPU paths the `Gpu.Atomic*` family runs as well: the native CPU library t
 > [!NOTE]
 > **Interlocked vs Gpu.AtomicAdd**
 >
-> G# supports both `System.Threading.Interlocked` and `Gpu.AtomicAdd`. How should you choose?
+> Curius supports both `System.Threading.Interlocked` and `Gpu.AtomicAdd`. How should you choose?
 >
 > - **Use `Interlocked` (Recommended):** For standard integer atomics (e.g., `Interlocked.Add(ref myInt, 1)`). This is the C# standard, making your code highly portable and compatible with CPU fallback modes.
 > - **Use `Gpu.AtomicAdd`:** When you need an atomic addition on `float`. The standard C# `.NET` BCL does not support floating-point atomic additions natively via `Interlocked`, but GPU hardware does. `Gpu.AtomicAdd` has `int`, `uint`, `ulong` and `float` overloads; there is no `double` overload.
@@ -171,7 +171,7 @@ On the CPU paths the `Gpu.Atomic*` family runs as well: the native CPU library t
 ### BCL API > Memory
 
 - [Memory Management](../memory/00_index.md)
-- [SharedMemory<T> Struct (G#)](../memory/SharedMemory.md)
+- [SharedMemory<T> Struct (Curius)](../memory/SharedMemory.md)
 
 ### Guides
 

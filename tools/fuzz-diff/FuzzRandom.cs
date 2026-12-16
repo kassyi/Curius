@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Deterministic SplitMix64 pseudorandom number generator used by the differential kernel fuzzer.

@@ -1,6 +1,6 @@
-using Kassyi.GSharp.Compiler.NativeApi;
+using Kassyi.Curius.Compiler.NativeApi;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Describes a single tracked known issue entry loaded from <c>known-issues.yml</c>.
@@ -34,7 +34,7 @@ public sealed class KnownIssueFilter
     /// <summary>Issue #645: Instance methods of plain structs called from device code are not emitted or diagnosed.</summary>
     public const int Issue645PlainStructInstanceMethod = 645;
 
-    /// <summary>Issue #1102: Nested tuple deconstruction and conditional on the right of a deconstruction fail with GSH0003.</summary>
+    /// <summary>Issue #1102: Nested tuple deconstruction and conditional on the right of a deconstruction fail with CURI0003.</summary>
     public const int Issue1102ComplexTupleDeconstruction = 1102;
 
     /// <summary>Issue #1103: <c>default(T)</c> leaves the fields of a struct with an implicit conversion uninitialized on native and CUDA.</summary>

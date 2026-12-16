@@ -4,15 +4,15 @@ description: Read before writing or changing a test - test tiers, snapshot rules
 paths: "tests/**"
 ---
 
-# G# Test Framework & Tier 1-3 Architecture Guidelines
+# Curius Test Framework & Tier 1-3 Architecture Guidelines
 
-This rule defines the standardized testing framework architecture for G# (Henicos). It enforces our core architectural principle: **"Ensuring G# behaves as valid C# whenever possible"** while maximizing developer experience (DX) and isolating compiler edge cases.
+This rule defines the standardized testing framework architecture for Curius. It enforces our core architectural principle: **"Ensuring Curius behaves as valid C# whenever possible"** while maximizing developer experience (DX) and isolating compiler edge cases.
 
 ---
 
 ## 1. Core Testing Philosophy
 
-1. **C# Mental Model First & .cs Priority**: If code is intended to run as a G# GPU kernel, it should fundamentally be valid, compilable C# with IDE support (syntax highlighting, autocomplete, type-checking, and code formatting). Unless testing deliberately illegal C# syntax (e.g. defensive compiler recovery), **95% of test cases can and must be written directly in `.cs` files / C# syntax. Writing in `.cs` is the absolute highest priority.**
+1. **C# Mental Model First & .cs Priority**: If code is intended to run as a Curius GPU kernel, it should fundamentally be valid, compilable C# with IDE support (syntax highlighting, autocomplete, type-checking, and code formatting). Unless testing deliberately illegal C# syntax (e.g. defensive compiler recovery), **95% of test cases can and must be written directly in `.cs` files / C# syntax. Writing in `.cs` is the absolute highest priority.**
 2. **Snapshot Legitimacy as C# (`.verified.cs`)**: Existing and new snapshot tests producing `.verified.txt` must be rewritten wherever possible so that the generated output forms syntactically valid C# (e.g., wrapped in a dummy class/method or block context) and is emitted as `.verified.cs`.
 3. **Minimize Fragile String-based ASTs**: Avoid writing raw string code fragments (e.g., `ParseBlock("while(condition) { ... }")`). String-based syntax lacks semantic models, symbols, and compiler validation, making tests brittle and prone to artificial behaviors.
 4. **Strict 2-Tier Hierarchy**: Tests must be classified into Tier 1 (default), Tier 2 (AST lowering/rewrite).
@@ -23,9 +23,9 @@ This rule defines the standardized testing framework architecture for G# (Henico
 
 ```mermaid
 graph TD
-    A[G# Test Requirements] --> B{Standard kernel feature or normal transpile?}
+    A[Curius Test Requirements] --> B{Standard kernel feature or normal transpile?}
     B -- Yes (95%) --> Tier1[Tier 1: E2E Snapshot & Execution Tests]
-    B -- No --> C{AST Lowering, rewrite pass, or G#-illegal semantic test?}
+    B -- No --> C{AST Lowering, rewrite pass, or Curius-illegal semantic test?}
     C -- Yes (5%) --> Tier2[Tier 2: Delegate Expression Tests]
 ```
 
@@ -42,7 +42,7 @@ graph TD
 
 ```csharp
 // tests/.../Syntax/ControlFlowKernels.cu.cs
-namespace Kassyi.GSharp.Tests.Shared.Syntax;
+namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public static partial class ControlFlowKernels
 {
@@ -77,7 +77,7 @@ public class ControlFlowTests
 
 ### 2.2. Tier 2: Delegate Expression Tests (~5% of tests)
 
-- **Purpose**: Testing internal AST passes (such as State Machine Lowering Phase 2.1–2.5), localized syntax rewriters, or testing diagnostics for syntax that is **legal in C# but prohibited in G#** (e.g., heap allocations or unsupported keywords).
+- **Purpose**: Testing internal AST passes (such as State Machine Lowering Phase 2.1–2.5), localized syntax rewriters, or testing diagnostics for syntax that is **legal in C# but prohibited in Curius** (e.g., heap allocations or unsupported keywords).
 - **Format**:
     - Written directly in C# using `Action` delegates or lambda expressions.
     - Utilizes `[CallerArgumentExpression]` in the test base runner (`RunLoweringTest`) to capture the syntax expression.
@@ -130,19 +130,19 @@ public abstract class StateMachineTestBase
 
 ### 3.2. Categorization & Metadata Attributes (3-Axis Model)
 
-- Follow `qa-testing-guidelines` (Definitions in `tests/Shared/Kassyi.GSharp.Tests.Infrastructure`, globally imported across test assemblies):
+- Follow `qa-testing-guidelines` (Definitions in `tests/Shared/Kassyi.Curius.Tests.Infrastructure`, globally imported across test assemblies):
     - **Axis 1 (Execution Target)**: `[TestTarget(ExecutionTarget.GpuExecution)]`, `[TestTarget(ExecutionTarget.CpuExecution)]`
     - **Axis 2 (Domain Category)**: `[Category(TestCategory.Compiler)]`, `[Category(TestCategory.Runtime)]`, `[Category(TestCategory.Syntax)]`, `[Category(TestCategory.Stdlib)]`, etc.
     - **Axis 3 (Behavior Scenario)**: `[Scenario(TestScenario.HappyPath)]`, `[Scenario(TestScenario.SadPath)]`, `[Scenario(TestScenario.Boundary)]`
-    - **Timing / performance tests**: Any test that measures execution time or performance MUST carry `[Category(TestCategory.Benchmark)]` (never raw `[Trait]`, which `HNT0008` forbids). Shared GPU runs (`Category!=Stress&Category!=Benchmark&Category!=GpuTrap`, such as `just test`) exclude them, and the `--list-tests` check keeps any name-filtered run that selects a `Benchmark` test exclusive so concurrent workloads cannot skew timings.
-    - **Platform constraint (orthogonal to Category)**: `[Platform(TestPlatform.Windows)]` (`PlatformDiscoverer`, `emitCategoryAlias: false`) on any test or class that requires Windows and skips on non-Windows hosts; keep the runtime `Skip.IfNot(OperatingSystem.IsWindows(), ...)` guard inside the method for local Linux runs, and never substitute raw `[Trait("Platform", "Windows")]` (`HNT0008`).
+    - **Timing / performance tests**: Any test that measures execution time or performance MUST carry `[Category(TestCategory.Benchmark)]` (never raw `[Trait]`, which `CDEV0008` forbids). Shared GPU runs (`Category!=Stress&Category!=Benchmark&Category!=GpuTrap`, such as `just test`) exclude them, and the `--list-tests` check keeps any name-filtered run that selects a `Benchmark` test exclusive so concurrent workloads cannot skew timings.
+    - **Platform constraint (orthogonal to Category)**: `[Platform(TestPlatform.Windows)]` (`PlatformDiscoverer`, `emitCategoryAlias: false`) on any test or class that requires Windows and skips on non-Windows hosts; keep the runtime `Skip.IfNot(OperatingSystem.IsWindows(), ...)` guard inside the method for local Linux runs, and never substitute raw `[Trait("Platform", "Windows")]` (`CDEV0008`).
     - Never hardcode ticket numbers, roadmap IDs, or Feature IDs into test attributes.
 
 ### 3.3. Test Parallelization & Global State Protection
 
 - **Default Parallelism**: By default, xUnit runs test classes in parallel. Do not interfere with this behavior for pure, stateless tests (e.g., AST logic, mathematical operations).
 - **Global State Sequentialization**: Tests that mutate or depend on global process states (e.g., `NativeLibrary.Load`, `Environment.SetEnvironmentVariable`, `CudaEnvironment` initialization) MUST be isolated to run sequentially to prevent flaky tests and process zombification.
-- **Rule**: Never use magic strings for collection names. Always use the strongly-typed constant from `TestCollections` defined in `Kassyi.GSharp.Tests.Infrastructure`.
+- **Rule**: Never use magic strings for collection names. Always use the strongly-typed constant from `TestCollections` defined in `Kassyi.Curius.Tests.Infrastructure`.
     - **[NG]**: `[Collection("GlobalStateSequential")]` (Prone to AI hallucinations like "Global" or "NonParallel")
     - **[OK]**: `[Collection(TestCollections.GlobalStateSequential)]`
     - **GPU Stream / Gate Contention**: Any test that exercises `CudaStreamGate`, `CudaStreamCompletion`, or concurrent GPU kernel launches MUST be decorated with `[Collection(TestCollections.DeviceExclusive)]` so that randomized test execution (`just test-stability`) does not cause thread-pool or CUDA context starvation.
@@ -154,7 +154,7 @@ public abstract class StateMachineTestBase
     ```text
     Snap.{Prefix}_{Hash10}[_{Dialect}].g.verified.cs
     ```
-- **Infrastructure**: Never clone or copy-paste `HashHelper` or snapshot naming methods into individual test assemblies. Use the centralized test foundation in `Kassyi.GSharp.Tests.Shared.Helpers`.
+- **Infrastructure**: Never clone or copy-paste `HashHelper` or snapshot naming methods into individual test assemblies. Use the centralized test foundation in `Kassyi.Curius.Tests.Shared.Helpers`.
 - **Strict Ban on Snapshot Tampering & Blind Promotion (Never Move the Goalposts)**:
     - **NEVER** directly edit, string-replace (`sd` / `sed`), or apply patches (`git apply`) to `.verified.*` snapshot files to make tests pass.
     - **NEVER** blindly copy `.received.*` to `.verified.*` in the same command/one-liner that runs `dotnet test` without inspecting the output first.
@@ -167,7 +167,7 @@ public abstract class StateMachineTestBase
 ### 3.5. OS-Separated Build Outputs (`bin/<os>/`, `obj/<os>/`) & Repository Root Discovery
 
 - Build outputs and intermediate files are strictly isolated by host OS (`bin/win/`, `obj/win/` vs `bin/linux/`, `obj/linux/`) via `Directory.Build.props` so Windows and WSL builds/tests can coexist without file locking or artifact pollution.
-- **Rule**: In tests that locate repository files (`src/`, `Henicos.slnx`, YAML definitions), **NEVER** hardcode relative parent depth (e.g., `../../../../`) and never write your own root search. Use `RepositoryPaths.Root` / `RepositoryPaths.Combine(...)` from `Kassyi.GSharp.Tests.Infrastructure` (globally imported), which walks up to `Henicos.slnx`.
+- **Rule**: In tests that locate repository files (`src/`, `Curius.slnx`, YAML definitions), **NEVER** hardcode relative parent depth (e.g., `../../../../`) and never write your own root search. Use `RepositoryPaths.Root` / `RepositoryPaths.Combine(...)` from `Kassyi.Curius.Tests.Infrastructure` (globally imported), which walks up to `Curius.slnx`.
 
 ### 3.7. `tests/` Layout (Category → Project)
 
@@ -175,14 +175,14 @@ public abstract class StateMachineTestBase
 
 | Folder | Projects |
 | ----- | ----- |
-| `tests/Compiler/` | G# end-to-end suites: `Kassyi.GSharp.Tests.Shared` (shared project), `.Cpu`, `.Cuda`, `.Integration`, `Kassyi.GSharp.DocTest`; `Kassyi.GSharp.Compiler.Generators.Tests` (the build-time generator tool `src/Compiler/Kassyi.GSharp.Compiler.Generators`, run in process) |
-| `tests/Shared/` | Test infrastructure: `Kassyi.GSharp.Tests.Infrastructure`, `Kassyi.GSharp.Tests.Infrastructure.Tests` (the memory budget watchdog, including a child `dotnet test` run that breaches a small budget), `Kassyi.GSharp.Tests.Generators` |
-| `tests/Stdlib/` | `Kassyi.GSharp.Stdlib.GpuMath.Tests` |
-| `tests/Tools/` | `Kassyi.GSharp.Tools.CollectEnv.Tests` (runs `tools/collect-env/collect-env.cs` as a process), `Kassyi.GSharp.Tools.FuzzDiff.Tests` (in-memory determinism, Roslyn/G# diagnostics, oracle guard, and mutant-catching tests for `tools/fuzz-diff/`) |
+| `tests/Compiler/` | Curius end-to-end suites: `Kassyi.Curius.Tests.Shared` (shared project), `.Cpu`, `.Cuda`, `.Integration`, `Kassyi.Curius.DocTest`; `Kassyi.Curius.Compiler.Generators.Tests` (the build-time generator tool `src/Compiler/Kassyi.Curius.Compiler.Generators`, run in process) |
+| `tests/Shared/` | Test infrastructure: `Kassyi.Curius.Tests.Infrastructure`, `Kassyi.Curius.Tests.Infrastructure.Tests` (the memory budget watchdog, including a child `dotnet test` run that breaches a small budget), `Kassyi.Curius.Tests.Generators` |
+| `tests/Stdlib/` | `Kassyi.Curius.Stdlib.GpuMath.Tests` |
+| `tests/Tools/` | `Kassyi.Curius.Tools.CollectEnv.Tests` (runs `tools/collect-env/collect-env.cs` as a process), `Kassyi.Curius.Tools.FuzzDiff.Tests` (in-memory determinism, Roslyn/Curius diagnostics, oracle guard, and mutant-catching tests for `tools/fuzz-diff/`) |
 | `tests/ZeroAlloc/` | `Kassyi.ZeroAlloc.Linq.Tests` |
-| `tests/Apps/` | `Henicos.Benchmarks.Tests` |
+| `tests/Apps/` | `Kassyi.Curius.Benchmarks.Tests` |
 
-`Directory.Build.props`, `BannedSymbols.txt` and `xunit.runner.json` stay at `tests/`. Add a new test project under the category of the `src/` project it covers, and add it to the matching `/tests/<Category>/` folder in `Henicos.slnx`.
+`Directory.Build.props`, `BannedSymbols.txt` and `xunit.runner.json` stay at `tests/`. Add a new test project under the category of the `src/` project it covers, and add it to the matching `/tests/<Category>/` folder in `Curius.slnx`.
 
 ### 3.6. Cross-Platform `justfile` Recipes
 
@@ -190,25 +190,25 @@ public abstract class StateMachineTestBase
     - **No Inline `exec`/`eval` Wrappers**: Do **NOT** use `python3 -c 'exec("...")'` to wrap multi-line scripts in `justfile`. Write clean, native POSIX shell (`sh` / `bash`) for `[unix]` and PowerShell for `[windows]`.
     - **WSL Non-Interactive Login Shell `PATH`**: When invoking WSL from Windows via `wsl -- bash -lc "..."`, note that Ubuntu's default `~/.bashrc` exits early for non-interactive shells (`case $- in *i*) ;; *) return;; esac`). User-scoped tool paths (`~/.dotnet`, `~/.cargo/bin`) must be configured in `~/.profile` or explicitly exported.
 
-### 3.8. Test Convention Analyzers (`HNT*`)
+### 3.8. Test Convention Analyzers (`CDEV*`)
 
-`tests/Directory.Build.props` loads the analyzers of `tests/Shared/Kassyi.GSharp.Tests.Generators` into every test project. `tests/**` is generated code in `.editorconfig`, so each rule has its own severity there; an Error stops the build. A test method is a method with an attribute that derives from `Xunit.FactAttribute` (`[Fact]`, `[Theory]`, `[SkippableFact]`, `[SkippableTheory]`).
+`tests/Directory.Build.props` loads the analyzers of `tests/Shared/Kassyi.Curius.Tests.Generators` into every test project. `tests/**` is generated code in `.editorconfig`, so each rule has its own severity there; an Error stops the build. A test method is a method with an attribute that derives from `Xunit.FactAttribute` (`[Fact]`, `[Theory]`, `[SkippableFact]`, `[SkippableTheory]`).
 
 | ID | Severity | Reports |
 | ----- | ----- | ----- |
-| HNT0002 | Error | A test method without `[Category]`, `[TestTarget]` or `[Scenario]` on the method or its class |
-| HNT0004 | Error | A test method that reaches no `Xunit.Assert`, `VerifyXunit.Verifier` or FluentAssertions call, also through the methods of the same assembly it calls and the overrides and interface implementations they dispatch to |
-| HNT0005 | Error | `System.Diagnostics.Debug.Assert` in a test method (removed in Release) |
-| HNT0006 | Error | An unseeded random source anywhere in a test assembly: `new Random()`, `Random.Shared`, `RandomNumberGenerator` |
-| HNT0007 | Error | `catch` or `catch (Exception)` without a `when` filter in a test method whose handler drops the exception: it neither assigns it, passes it to a method other than a Console / test output / Debug / Trace writer, asserts, nor ends in a `throw` (not a skip) with no `return`, `break` or `continue` before it |
-| HNT0008 | Error | Raw `[Trait]` (`Xunit.TraitAttribute`) on a class or method in a test assembly; use `[Category]`, `[TestTarget]` or `[Scenario]` instead |
-| HNT0009 | Error | A test method starting with `Test` or `Test_`, or whose name does not match `<Unit>_<Condition>[_<Expected>]`; attributes (HNT0002) already state that it is a test and classify it |
-| HNT0010 | Error | `#if` or `#elif` referencing `GSHARP_CPU` or `GSHARP_CUDA` in a shared test file under `tests/Compiler/Kassyi.GSharp.Tests.Shared/` |
-| HNT0011 | Error | A test that loses its meaning on a Linux worker without `[Platform(TestPlatform.Windows)]` on the method or on the concrete class that runs it (an attribute on an outer or a base class does not count; an inherited test is reported at each concrete class that runs it without the attribute): it skips there (`Skip.IfNot(W, ...)`, `Skip.If(L, ...)`, a branch taken on Linux that throws `SkipException`, `[SupportedOSPlatform("windows")]`) or returns there with a bare `return;` in the test method or a constructor of its class before it checks anything (`if (L) return;`; a bare return in a helper ends only the helper and is not reported). `W` is `OperatingSystem.IsWindows()` / `IsWindowsVersionAtLeast(...)` / `IsOSPlatform("windows")`, `RuntimeInformation.IsOSPlatform(OSPlatform.Windows)`, `Environment.OSVersion.Platform == PlatformID.Win32NT`, a local initialized with one of them and never written again, or a parameterless bool property or method of the compilation whose body returns one; `L` is `OperatingSystem.IsLinux()`, `IsOSPlatform(OSPlatform.Linux)`, `!W` or `!(W \|\| OperatingSystem.IsMacOS())`. Followed through the methods, overrides and interface implementations a test calls and the constructors of its class; a condition the analysis cannot decide on Linux is not reported, a skip inside a lambda counts even when the lambda never runs, and only test methods are analyzed in source generator output (`*.g.cs`) |
+| CDEV0002 | Error | A test method without `[Category]`, `[TestTarget]` or `[Scenario]` on the method or its class |
+| CDEV0004 | Error | A test method that reaches no `Xunit.Assert`, `VerifyXunit.Verifier` or FluentAssertions call, also through the methods of the same assembly it calls and the overrides and interface implementations they dispatch to |
+| CDEV0005 | Error | `System.Diagnostics.Debug.Assert` in a test method (removed in Release) |
+| CDEV0006 | Error | An unseeded random source anywhere in a test assembly: `new Random()`, `Random.Shared`, `RandomNumberGenerator` |
+| CDEV0007 | Error | `catch` or `catch (Exception)` without a `when` filter in a test method whose handler drops the exception: it neither assigns it, passes it to a method other than a Console / test output / Debug / Trace writer, asserts, nor ends in a `throw` (not a skip) with no `return`, `break` or `continue` before it |
+| CDEV0008 | Error | Raw `[Trait]` (`Xunit.TraitAttribute`) on a class or method in a test assembly; use `[Category]`, `[TestTarget]` or `[Scenario]` instead |
+| CDEV0009 | Error | A test method starting with `Test` or `Test_`, or whose name does not match `<Unit>_<Condition>[_<Expected>]`; attributes (CDEV0002) already state that it is a test and classify it |
+| CDEV0010 | Error | `#if` or `#elif` referencing `CURIUS_CPU` or `CURIUS_CUDA` in a shared test file under `tests/Compiler/Kassyi.Curius.Tests.Shared/` |
+| CDEV0011 | Error | A test that loses its meaning on a Linux worker without `[Platform(TestPlatform.Windows)]` on the method or on the concrete class that runs it (an attribute on an outer or a base class does not count; an inherited test is reported at each concrete class that runs it without the attribute): it skips there (`Skip.IfNot(W, ...)`, `Skip.If(L, ...)`, a branch taken on Linux that throws `SkipException`, `[SupportedOSPlatform("windows")]`) or returns there with a bare `return;` in the test method or a constructor of its class before it checks anything (`if (L) return;`; a bare return in a helper ends only the helper and is not reported). `W` is `OperatingSystem.IsWindows()` / `IsWindowsVersionAtLeast(...)` / `IsOSPlatform("windows")`, `RuntimeInformation.IsOSPlatform(OSPlatform.Windows)`, `Environment.OSVersion.Platform == PlatformID.Win32NT`, a local initialized with one of them and never written again, or a parameterless bool property or method of the compilation whose body returns one; `L` is `OperatingSystem.IsLinux()`, `IsOSPlatform(OSPlatform.Linux)`, `!W` or `!(W \|\| OperatingSystem.IsMacOS())`. Followed through the methods, overrides and interface implementations a test calls and the constructors of its class; a condition the analysis cannot decide on Linux is not reported, a skip inside a lambda counts even when the lambda never runs, and only test methods are analyzed in source generator output (`*.g.cs`) |
 
-Where shared and dialect tests belong: tests under `tests/Compiler/Kassyi.GSharp.Tests.Shared/` run in both `Tests.Cpu` and `Tests.Cuda` without dialect preprocessor branches. Dialect-specific tests and dialect-only members must reside under `tests/Compiler/Kassyi.GSharp.Tests.Cpu/` or `tests/Compiler/Kassyi.GSharp.Tests.Cuda/`, splitting shared test classes across files as `partial` classes when private state must be shared.
+Where shared and dialect tests belong: tests under `tests/Compiler/Kassyi.Curius.Tests.Shared/` run in both `Tests.Cpu` and `Tests.Cuda` without dialect preprocessor branches. Dialect-specific tests and dialect-only members must reside under `tests/Compiler/Kassyi.Curius.Tests.Cpu/` or `tests/Compiler/Kassyi.Curius.Tests.Cuda/`, splitting shared test classes across files as `partial` classes when private state must be shared.
 
-HNT0001 (a required test base class) was removed (#597). HNT0003 is the compiler-side `TypeNameCheckAnalyzer`. What a strong test needs beyond these checks: [property-test-design](../skills/property-test-design/SKILL.md) §8.
+CDEV0001 (a required test base class) was removed (#597). CDEV0003 is the compiler-side `TypeNameCheckAnalyzer`. What a strong test needs beyond these checks: [property-test-design](../skills/property-test-design/SKILL.md) §8.
 
 ### 3.9. Test Method Names
 
@@ -216,12 +216,12 @@ A test method is named `<Unit>_<Condition>_<Expected>` in PascalCase parts separ
 testing best practices of .NET (`Add_TwoNegativeOperands_ReturnsTheNegativeSum`,
 `Max_DecidedByTheHighWord_PicksTheWiderOperand`). Two parts are enough when the condition says it all
 (`Lower_WhileLoop`). This is the one place where an underscore may separate the words of a member name; everywhere
-else the guidelines of [gsharp-naming-conventions](gsharp-naming-conventions.md) apply.
+else the guidelines of [curius-naming-conventions](curius-naming-conventions.md) apply.
 
 - The condition is the concrete input or situation (`TwoNegativeOperands`, `DecidedByTheHighWord`). The kind of case
   (happy path, sad path, boundary) is what the `[Scenario]` attribute records (3.2); it does not go into the name.
 - No `Test` or `Test_` prefix: `[Fact]` / `[Theory]` and the `[Category]`, `[TestTarget]` and `[Scenario]` attributes
-  that every test carries (HNT0002) already say that it is a test and how it is classified, and the prefix pushes the
+  that every test carries (CDEV0002) already say that it is a test and how it is classified, and the prefix pushes the
   unit under test out of the visible part of a test list.
 - Name the behavior, not the issue, the lane or a case number (see 3.2).
 - Test classes, kernel classes and helpers follow the normal PascalCase rules, without underscores.

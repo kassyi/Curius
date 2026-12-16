@@ -1,6 +1,6 @@
 ---
-title: "GpuStreamCompactionKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuStreamCompactionKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "CUDA kernel implementations for work-efficient parallel prefix sums (Blelloch exclusive scan) and stream compaction on GpuBigUIntArray, GpuBigIntArray, and GpuBigFloatArray."
@@ -10,10 +10,10 @@ description: "CUDA kernel implementations for work-efficient parallel prefix sum
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains native G# (CUDA) kernels and device functions for stream compaction (`Where` filtering), including the work-efficient parallel prefix sum (Blelloch exclusive scan) with zero-bank-conflict shared memory padding, device-side count resolution, and multi-buffer scatter for unsigned, signed, and floating-point vectors.
+Contains native Curius (CUDA) kernels and device functions for stream compaction (`Where` filtering), including the work-efficient parallel prefix sum (Blelloch exclusive scan) with zero-bank-conflict shared memory padding, device-side count resolution, and multi-buffer scatter for unsigned, signed, and floating-point vectors.
 
 ```csharp
 [SkipSnapshotConsistency("Tested in separate suites")]
@@ -271,13 +271,13 @@ The total number of 32-bit words to set to zero.
 ### Internal Kernel Usage
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 Console.WriteLine($"{nameof(GpuStreamCompactionKernels)} provides Blelloch exclusive scan and stream compaction kernels.");
 ```
 

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>The kinds of split point a split kernel holds.</summary>
 [Flags]

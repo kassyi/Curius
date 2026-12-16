@@ -1,12 +1,12 @@
 ---
 name: cross-path-parity
-description: Read before changing behavior that G# implements in more than one place - CUDA vs native C++ vs managed C#, state-machine vs stack lowering, analyzer vs generator, IR route vs syntax route, CPU prelude vs CUDA prelude, read vs write, a method and its mirror (ShiftLeft/ShiftRight, int/float), MSBuild targets that share a pattern - and before calling a fix done. Lists the path pairs that drifted and the check that finds the twin.
+description: Read before changing behavior that Curius implements in more than one place - CUDA vs native C++ vs managed C#, state-machine vs stack lowering, analyzer vs generator, IR route vs syntax route, CPU prelude vs CUDA prelude, read vs write, a method and its mirror (ShiftLeft/ShiftRight, int/float), MSBuild targets that share a pattern - and before calling a fix done. Lists the path pairs that drifted and the check that finds the twin.
 ---
 
 # Cross-Path Parity
 
 Why this skill exists: about 170 of 1,616 `fix:` commits were a guard, conversion or check present on one
-path and missing on its counterpart. Another 170 were found only after testing a single path. G# keeps the
+path and missing on its counterpart. Another 170 were found only after testing a single path. Curius keeps the
 same semantics in several implementations, and a fix in one of them is half a fix until its twins are checked.
 The count is low: read against the issue text (2026-12-12), 38 of the 134 issues whose text named a twin
 ("X already does this", "the other path has its own check") had no fix labelled as an asymmetry, because a
@@ -56,7 +56,7 @@ Before editing, find which rows your change touches and open every cell of those
 8. **Before merging two copies, turn every difference into a test row.** Diff the copies (or the analyzer's
    and the generator's case lists), write a boundary test that tells them apart, and keep, row by row, the behavior a probe
    shows right. Never keep a whole copy because it is the loosest, and never take the union without a test row. #2460 (the merged span-type helper first kept the loosest
-   copy, f257bd8c5), #2121 (a deduplication lost GSH0121 for a generic case the generator did not cover).
+   copy, f257bd8c5), #2121 (a deduplication lost CURI0121 for a generic case the generator did not cover).
 
 ## 3. Checklist
 
@@ -65,7 +65,7 @@ Before editing, find which rows your change touches and open every cell of those
 - [ ] Kernel-semantics changes are asserted on CUDA, native and managed
 - [ ] Diagnostic changes are tested with analyzers on and in a generator snapshot
 - [ ] Mirror methods share one test table
-- [ ] A new check stops the thread the same way on every path and leaves no state set that a later check or another thread reads (Failure stop row)
+- [ ] A new check stops the thread the same way on every path and leaves no unintended state that affects later work; the recorded failure itself stays for the launcher (Failure stop row)
 - [ ] Merged copies kept, per test row, the behavior a boundary test proves right, not the loosest copy
 - [ ] Every new helper has all old callers rerouted (grep shows no direct call left)
 
@@ -78,7 +78,7 @@ Titles of the issues and pull requests cited above, as GitHub shows them. A "-er
 reference points at a fix made around that issue, not at its subject.
 
 - #415: [Bug]: User labels split the CPU state machine without hoisting locals that cross them
-- #461: [Bug]: GSH0065 is reported twice at the same location (analyzer and transpiler both report it)
+- #461: [Bug]: CURI0065 is reported twice at the same location (analyzer and transpiler both report it)
 - #513: [Bug]: Inline array fields are copied in the C# layout: elements read as zero on CUDA, launch failure or garbage when the element has an array field
 - #570: [Bug]: ProhibitedApiRule rejects BitOperations and Interlocked members that the transpiler maps
 - #633: [Bug]: Where keeps the source length, and empty integer Max returns 0
@@ -88,13 +88,13 @@ reference points at a fix made around that issue, not at its subject.
 - #752: fix(gpumath): round big-float operations toward zero and check exponents
 - #788: [Bug]: CPU state-machine lowering evaluates the var argument of a warp shuffle twice and reorders named arguments
 - #860: [Bug]: Array arguments treat null as empty without a marker
-- #899: [Bug]: GSH0003 rejects System.Math members that the dialects map
-- #1004: [Bug]: GSH0039 / GSH0041 miss spans and stack pointers that the CPU state machine reads again after a split
+- #899: [Bug]: CURI0003 rejects System.Math members that the dialects map
+- #1004: [Bug]: CURI0039 / CURI0041 miss spans and stack pointers that the CPU state machine reads again after a split
 - #1061: [Bug]: One variable passed to two ref parameters gets two device copies on CUDA
 - #1409: [Bug]: Reading an element of a null array in a CUDA kernel fails the launch instead of throwing NullReferenceException
 - #1504: [Bug]: NativeApi string literals leave U+2028 and other line separators unescaped, so the generated C# does not compile
 - #1524: fix(compiler): do not define StackLinq enumerables as device structs
-- #1537: fix(compiler): report a call of a method without [GpuDeviceFunction] from GPU code (GSH0107)
+- #1537: fix(compiler): report a call of a method without [GpuDeviceFunction] from GPU code (CURI0107)
 - #1606: [Bug]: A computed struct property read as a receiver or through the implicit this is not seen by the order of evaluation, so the native CPU build evaluates its getter in the wrong order
 - #1608: [Bug]: A deep chain of vectorized GpuBigInt expressions overflows the stack in DeviceCounted.Evaluate
 - #1673: [Bug]: A type in a namespace named with a keyword (@event) makes the generated managed C# fail to compile

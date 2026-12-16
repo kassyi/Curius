@@ -1,6 +1,6 @@
 ---
-title: "GpuBigFloatVectorLinqExtensions Class (G#)"
-site: "G# Documentation"
+title: "GpuBigFloatVectorLinqExtensions Class (Curius)"
+site: "Curius Documentation"
 published: "2026-11-02T00:00:00.000Z"
 language: "en"
 description: "Provides vectorized GPU LINQ extension methods, transcendental projections, stream compaction, and parallel reductions for GpuBigFloatArray."
@@ -10,8 +10,8 @@ description: "Provides vectorized GPU LINQ extension methods, transcendental pro
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides extension methods for constructing and evaluating vectorized GPU LINQ expression trees over [`GpuBigFloatArray`](GpuBigFloatArray.md) and [`IGpuBigFloatVectorExpression`](IGpuBigFloatVectorExpression.md), including scalar and element-wise arithmetic (`Select*`, `Zip*`), unary and transcendental projections (`SelectSqrt`, `SelectRsqrt`, `SelectReciprocal`, `SelectExp`, `SelectLog`, `SelectPow`), stream compaction (`Where`), slicing (`Skip`, `Take`), relational comparisons (`Is*`), and parallel reductions (`Sum`, `Min`, `Max`, `Average`, `Count`).
 
@@ -453,16 +453,16 @@ Two separately constructed `Where` expressions cannot be combined element by ele
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ### 1. Scalar and Transcendental Projections (`Select*`)
 
 ```csharp
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 using var input = new GpuBigFloatArray(workspace, length: 4, wordsPerElement: 4);
 using var offset = new GpuBigFloat(new GpuBigUInt(workspace, [1u]), exponent: 0, isNegative: false);
 
@@ -485,11 +485,11 @@ GpuBigFloatArrayView view = expr.Evaluate(workspace);
 ### 2. Element-Wise Binary Operations (`Zip*`)
 
 ```csharp
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 using var left = new GpuBigFloatArray(workspace, length: 4, wordsPerElement: 4);
 using var right = new GpuBigFloatArray(workspace, length: 4, wordsPerElement: 4);
 
@@ -513,11 +513,11 @@ zipExpr.EvaluateTo(workspace, destination);
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 using var values = new GpuBigFloatArray(workspace, length: 8, wordsPerElement: 4);
 using var threshold = new GpuBigFloat(new GpuBigUInt(workspace, [3u]), exponent: 0, isNegative: false);
 
@@ -541,11 +541,11 @@ Console.WriteLine($"Count: {survivingCount}, View Length: {compactedView.Length}
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 using var data = new GpuBigFloatArray(workspace, length: 4, wordsPerElement: 4);
 
 for (int i = 0; i < 4; i++)

@@ -1,6 +1,6 @@
 ---
-title: "NumberTheoreticTransform Struct (G#)"
-site: "G# Documentation"
+title: "NumberTheoreticTransform Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Execution arguments for NTT-related kernels."
@@ -10,8 +10,8 @@ description: "Execution arguments for NTT-related kernels."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Execution arguments for NTT-related kernels (formerly `NumberTheoreticTransformKernelArgs`).
 
@@ -70,11 +70,11 @@ public struct NttGridContext
 ### Preparing Arguments for NTT Kernel Launch
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 var kernelArgs = new NumberTheoreticTransform
 {

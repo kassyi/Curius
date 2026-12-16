@@ -75,12 +75,12 @@ export interface ServeOptions {
   configPath?: string;
   /** The shared slots of the "gpu" resource (--gpu-slots); absent or 0: the configuration's. */
   gpuSlots?: number;
-  /** Samples no build servers (--no-memory-watch; GSHARP_JOB_QUEUE_MEMORY_WATCH=0 does it for an inheriting scheduler). */
+  /** Samples no build servers (--no-memory-watch; CURIUS_JOB_QUEUE_MEMORY_WATCH=0 does it for an inheriting scheduler). */
   noMemoryWatch?: boolean;
   /**
    * The memory the machine has free now, in MB: the memory headroom of the scheduler reads it. Absent: no headroom (a job
    * is granted by the slots and the test pool alone), as in the self-test's in-process schedulers; the serve command
-   * gives the machine's own (machineAvailableMb) unless --no-memory-headroom or GSHARP_JOB_QUEUE_MEMORY_HEADROOM=0.
+   * gives the machine's own (machineAvailableMb) unless --no-memory-headroom or CURIUS_JOB_QUEUE_MEMORY_HEADROOM=0.
    */
   availableMb?: () => number;
   /** Where the log lines go; stdout (server.log) by default. The self-test's in-process schedulers drop them. */

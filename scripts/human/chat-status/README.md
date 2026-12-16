@@ -24,7 +24,7 @@ chat that only reported is idle, not waiting for an answer.
 ## Where
 
 `<main checkout>/tmp/tool-owned/chat-status/`, the same directory for every worktree (the main checkout is found from the `.git`
-file of the worktree, as the GPU lock and the job queue find theirs). `GSHARP_CHAT_STATUS_DIR` overrides it.
+file of the worktree, as the GPU lock and the job queue find theirs). `CURIUS_CHAT_STATUS_DIR` overrides it.
 
 | File | Content |
 | :- | :- |
@@ -117,7 +117,7 @@ paragraph. It then starts `chat-status/summarizer.js` detached (the hook never w
 question or a permission prompt. The summarizer runs
 `claude -p --model haiku --no-session-persistence --tools "" --strict-mcp-config --setting-sources ""` (the person's
 subscription; no tools, MCP servers or settings, so quoted chat text can shape the answer but never act) in the system
-temporary directory with `GSHARP_CHAT_STATUS_CHILD=1`, which makes the chat-status hook of
+temporary directory with `CURIUS_CHAT_STATUS_CHILD=1`, which makes the chat-status hook of
 that session do nothing, at most 60 s, with the prompt on stdin. Claude Haiku gets the first prompt of the chat, the
 questions open before the turn, the prompt of the turn and the latest text, each a delimited block of data, and
 answers with one JSON object `{"title": "...", "open": ["...?"]}`: it drops the questions the prompt answered or the
@@ -137,11 +137,11 @@ does one that no text explains, since a paraphrase cannot be told from a mistake
 first prompt only tells how the chat began. `SessionStart` with `compact` is not used: the recent prompts make a
 compaction irrelevant.
 
-The CLI: `GSHARP_CHAT_STATUS_CLAUDE` names it (a `.js` file runs with node; a missing file means none), else the
+The CLI: `CURIUS_CHAT_STATUS_CLAUDE` names it (a `.js` file runs with node; a missing file means none), else the
 `CLAUDE_CODE_EXECPATH` of the Claude Code that runs the hook (kept in `claude-executable.txt`), else that file, else
 the newest `anthropic.claude-code-<version>` extension under `~/.antigravity-ide/extensions`, `~/.vscode/extensions`
 or `~/.vscode-insiders/extensions` (versions compared as numbers). Without one, and with
-`GSHARP_CHAT_STATUS_SUMMARY=0`, the heuristic decides alone. `summaryStatus()` tells which.
+`CURIUS_CHAT_STATUS_SUMMARY=0`, the heuristic decides alone. `summaryStatus()` tells which.
 
 ## Reading
 

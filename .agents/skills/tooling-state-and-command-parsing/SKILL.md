@@ -29,9 +29,10 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
   an unparsable stdin, a plugin that fails and a timeout each take the decided path (47f043fcb, 6f92e13b8,
   54aa81f22, e69da18b2; the first fix still allowed a command when a plugin failed).
 - `process.exit` belongs in `finally`, not after the call that may throw.
-- Not only hooks: for every new error or cleanup path, make the first step fail in a test and assert that
-  the first error reaches the user unchanged (a cleanup error may stand beside it, as in an `AggregateException`
-  of both, but never replaces it) and that cleanup ran; the handler must not use the data that
+- Not only hooks: for every new error or cleanup path, make the first step fail in a test. When the operation
+  cannot recover (a retry that succeeds may keep its error internal), assert that the first error reaches the
+  user and that cleanup ran. If the cleanup fails too, its error may stand beside the first one (an
+  `AggregateException` of both) but never hides or replaces it. The handler must not use the data that
   failed. #2140 (a failed process-table read left a stop pending forever under `Promise.all`), #2212
   (`process.exit` skipped `finally`; `rmSync` in an exit listener threw EBUSY), #2346 (cleanup replaced the
   original `CudaException` with an `AggregateException`), #2538 (an error handler threw again).
@@ -89,7 +90,7 @@ queue hook), the accepted-form refusal (7 commits over three review rounds), the
 - [ ] The change has a scripted interleaving test (reconnect, restart, duplicate grant) and no fixed sleep
 - [ ] A replay of recent real commands still passes
 - [ ] A new record field has a transition table; samples carry their source; cache keys list the tool, its arguments and its environment
-- [ ] A failure injected into the first step surfaces its own error unchanged, with any cleanup error beside it
+- [ ] An unrecovered failure injected into the first step surfaces its own error unchanged, with any cleanup error beside it
 
 Related: [agent-scripts.md](../../rules/agent-scripts.md), [job-queue-reference.md](../../rules/job-queue-reference.md).
 

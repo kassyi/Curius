@@ -1,6 +1,6 @@
 ---
-title: "ScopedGpuMemory Struct (G#)"
-site: "G# Documentation"
+title: "ScopedGpuMemory Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "A disposable stack-only ref struct representing a scoped allocation of GPU global device memory."
@@ -10,8 +10,8 @@ description: "A disposable stack-only ref struct representing a scoped allocatio
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 A disposable stack-only `ref struct` representing a scoped allocation of GPU global device memory.
 
@@ -89,16 +89,16 @@ public void Dispose();
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 // Initialize GPU workspace
-using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.CuriusAot);
 var provider = workspace.Provider;
 
 // Create a scoped GPU memory allocation
@@ -122,4 +122,4 @@ Console.WriteLine("ScopedGpuMemory successfully disposed.");
 ### Architecture
 
 - [2. Compiler and Runtime Architecture](../../../../02_architecture/00_index.md)
-- [1. Generator Architecture (`Kassyi.GSharp.Compiler.Generators`)](../../../../02_architecture/01_aot_transpiler.md)
+- [1. Generator Architecture (`Kassyi.Curius.Compiler.Generators`)](../../../../02_architecture/01_aot_transpiler.md)

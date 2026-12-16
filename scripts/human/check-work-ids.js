@@ -8,6 +8,7 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
@@ -33,7 +34,7 @@ const helpText = [
 
 // Text files only; binaries, snapshots of generated output and lock files carry no comments of ours.
 const scannedExtension = /(\.(cs|cu|cpp|h|hpp|md|yml|yaml|json|js|ts|tsx|props|targets|csproj|slnx|txt|prompt)|^justfile)$/i;
-const skippedFile = /(\.verified\.[a-z]+|\.received\.[a-z]+|package-lock\.json|\.gsym\.json)$/i;
+const skippedFile = /(\.verified\.[a-z]+|\.received\.[a-z]+|package-lock\.json|\.csym\.json)$/i;
 
 const patterns = [
     { name: 'tmp-path', regex: /(?<![\w.\-/])tmp[\\/]\S*/g },
@@ -136,11 +137,24 @@ function scanFile(file, text) {
 }
 
 // The lines added since the merge base with `base`, as a map from file to a set of 1-based line numbers.
+// The diff goes to a file, not to a buffer: a change that rewrites thousands of files makes a diff of several hundred
+// MiB, more than a child process buffer or one string holds. Only the file headers and hunk headers are read.
 function addedLines(root, base) {
-    const diff = git(root, ['diff', '-U0', '--no-color', '--no-ext-diff', `${base}...HEAD`]);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-work-ids-'));
+    const file = path.join(dir, 'diff.txt');
+    let diff;
+    try {
+        execFileSync('git', ['diff', '-U0', '--no-color', '--no-ext-diff', `--output=${file}`, `${base}...HEAD`], {
+            cwd: root,
+            stdio: ['ignore', 'ignore', 'inherit'],
+        });
+        diff = fs.readFileSync(file);
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
     const added = new Map();
     let current = null;
-    for (const line of diff.split('\n')) {
+    for (const line of headerLines(diff)) {
         if (line.startsWith('+++ ')) {
             const target = line.slice(4).trimEnd();
             current = target.startsWith('b/') ? target.slice(2) : null; // null for /dev/null (a deleted file)
@@ -159,6 +173,24 @@ function addedLines(root, base) {
         }
     }
     return added;
+}
+
+// The lines of a diff that start with `+++ ` or `@@`, read from the buffer one line at a time.
+function* headerLines(buffer) {
+    let start = 0;
+    while (start < buffer.length) {
+        let end = buffer.indexOf(0x0a, start);
+        if (end < 0) {
+            end = buffer.length;
+        }
+        const plus = buffer[start] === 0x2b && buffer[start + 1] === 0x2b && buffer[start + 2] === 0x2b
+            && buffer[start + 3] === 0x20;
+        const at = buffer[start] === 0x40 && buffer[start + 1] === 0x40;
+        if (plus || at) {
+            yield buffer.toString('utf8', start, end);
+        }
+        start = end + 1;
+    }
 }
 
 // Workflow command data: `%`, CR and LF are escaped; a property value also escapes `:` and `,`.

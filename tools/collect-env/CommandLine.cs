@@ -11,7 +11,7 @@ internal static class CommandLine
 {
     public const string HelpText =
         """
-        collect-env: prints the environment of a G# bug report (OS, CPU, GPU, CUDA, host C++ compiler, .NET, checkout).
+        collect-env: prints the environment of a Curius bug report (OS, CPU, GPU, CUDA, host C++ compiler, .NET, checkout).
 
         Usage: collect-env [--output <file>] [--json] [--help]
 

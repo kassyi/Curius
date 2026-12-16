@@ -5,7 +5,7 @@ description: Use when writing or reviewing a design doc, a brief for an implemen
 
 # Design and review gates
 
-Most GSharp fixes (979 of 1616, about 3 in 5, by the classification) would have been stopped before any code was written,
+Most Curius fixes (979 of 1616, about 3 in 5, by the classification) would have been stopped before any code was written,
 by a design that enumerated the forms and checked its premises. This skill is the gate for the two
 design stages: writing the design and reviewing the result. The implementer stage has its own checklists in
 `form-coverage-matrix`, `cross-path-parity` and `csharp-cpp-divergence`.
@@ -46,7 +46,7 @@ design stages: writing the design and reviewing the result. The implementer stag
    loops that CUDA does not keep for a loop with a thread-dependent jump (#2336, open): a spec must not claim
    more than main does, or must name the open issue next to the claim.
 10. **Say what the fix must not do**, for example narrowing an Error must not leave unrecognised uses silent
-    (GSH0005, e33309ff0 then c3a5d5581 the same day, #2339).
+    (CURI0005, e33309ff0 then c3a5d5581 the same day, #2339).
 
 ## When reviewing an implementation
 
@@ -88,19 +88,19 @@ semantic, an unmodelled state or an approximate analysis.
 Titles of the issues and pull requests cited above, as GitHub shows them. A "-era fix" or "family"
 reference points at a fix made around that issue, not at its subject.
 
-- #808: [Bug]: Private fields of a converted struct give CS0122 in generated code with no G# diagnostic
+- #808: [Bug]: Private fields of a converted struct give CS0122 in generated code with no Curius diagnostic
 - #1119: [Bug]: A struct constructor that calls a device function reaching a barrier fails the native build without a diagnostic
 - #2010: [Bug]: A frame view of a stack array declared after a barrier reads storage whose lifetime ended on the native CPU path
 - #2272: [Bug]: A device function without a managed stack form, passed as a method group, keeps its caller on the stack model and the generated C# fails with CS0117
 - #2279: [Bug]: Warp.ActiveMask() inside a local function called in a branch returns the wrong mask on the CPU paths
 - #2280: [Bug]: A using whose scope holds a barrier or Warp.ActiveMask() skips Dispose or reports the wrong mask on the CPU paths without a diagnostic
 - #2321: [Bug]: An instance device function of a partial struct that reaches a barrier fails the managed build (CS0120) in every configuration
-- #2325: [Feature]: Expand operator macros in local declaration initializers (GSH0003 today)
+- #2325: [Feature]: Expand operator macros in local declaration initializers (CURI0003 today)
 - #2326: [Bug]: fixed in a loop left by continue before Warp.ActiveMask crashes or stalls on every CPU configuration
 - #2336: [Bug]: Warp.ActiveMask() inside a loop with a thread-dependent jump returns lanes of other iterations on CUDA
-- #2339: [Bug]: GSH0005 rejects every GpuBigIntExpr local, including ones that are evaluated, compiled to a graph or disposed, as the API documentation writes them
+- #2339: [Bug]: CURI0005 rejects every GpuBigIntExpr local, including ones that are evaluated, compiled to a graph or disposed, as the API documentation writes them
 - #2421: [Bug]: A block barrier reached by only some threads is released while the rest wait at a grid sync on the managed stack model
 - #2429: [Bug]: Warp.ActiveMask() reached through a device function inside a loop returns lanes of other iterations on CUDA
 - #2550: [Bug]: Tests.Cpu breaks its memory budget in some runs: the budget counts uncollected garbage and the breach message reports the peak after the gcdump
 - #2573: [Bug]: The stack-model form of an async device function with [AsyncMethodBuilder] does not compile (CS0161), without a diagnostic
-- #2665: [Bug]: Deep recursion in a device function overflows the CUDA thread stack and fails with CudaErrorIllegalAddress and no G# diagnostic or location, while the native CPU path crashes the process
+- #2665: [Bug]: Deep recursion in a device function overflows the CUDA thread stack and fails with CudaErrorIllegalAddress and no Curius diagnostic or location, while the native CPU path crashes the process

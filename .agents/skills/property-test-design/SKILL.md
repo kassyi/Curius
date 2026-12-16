@@ -5,7 +5,7 @@ description: Guidelines for designing or reviewing numeric and algorithm tests (
 
 # Property Test Design
 
-Use this skill when you write or review tests for numeric code and algorithms: BigInt / BigFloat / NTT / radix conversion and similar code in `tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests`, and comparisons between a CPU and a GPU implementation.
+Use this skill when you write or review tests for numeric code and algorithms: BigInt / BigFloat / NTT / radix conversion and similar code in `tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests`, and comparisons between a CPU and a GPU implementation.
 Snapshot tests of transpiler output (Verify) are out of scope; follow [test-architecture.md](../../rules/test-architecture.md) for those.
 
 A test is only as strong as its checks. A test that calls an API and does not look at the result, or a check that passes whatever you break, adds to the test count and protects nothing. This procedure prevents that by collecting two pieces of evidence for each property:
@@ -27,7 +27,7 @@ Before you write a test, list the following for the API under test. If the speci
    | Agrees with a reference | Same result as `System.Numerics.BigInteger`, `ReferenceNTT` or the CPU provider |
    | Round trip | `FromDecimal(ToDecimal(x)) == x`, `InverseNtt(Ntt(x)) == x` |
    | Algebraic identity | `q * b + r == a` and `0 <= r < b`; `s * s <= a < (s + 1) * (s + 1)` |
-   | Two paths agree | `GSharpAot` and the CPU implementation agree; fused and unfused kernels agree |
+   | Two paths agree | `CuriusAot` and the CPU implementation agree; fused and unfused kernels agree |
    | Output bound | Word count of the result, floating-point error (write the bound as a formula) |
 
 Agreement with a reference misses a bug that shares an assumption with the reference. Where possible, also check an identity (`q * b + r == a`).
@@ -94,7 +94,7 @@ For each property, find one one-line change (a mutant) that breaks the property,
 
 ```csharp
 // The remainder is smaller than the divisor.
-// mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:CorrectRemainder `if (cmp >= 0)` -> `if (cmp > 0)`
+// mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:CorrectRemainder `if (cmp >= 0)` -> `if (cmp > 0)`
 // input: DivisorEqualsTopWords
 Assert.True(gpuR.ToBigInteger() < expectedB);
 ```
@@ -139,4 +139,4 @@ When you finish a test, or when you review existing tests, confirm:
 ## Attribution
 
 The ideas in §1–§7 (decide the properties first, write checks that always run instead of `assert`, coverage witnesses, mutants, determinism, input bounds) are adapted from §1 and §3 of `.claude/skills/add-project/SKILL.md` in Theorem Labs' [OSS Verify](https://github.com/theorem-labs/oss-verify) (Apache License 2.0).
-The original targets fuzz targets in C / C++ / Rust and other languages that enroll in OSS Verify. This skill rewrites those ideas for G# xUnit tests and leaves out the enrollment steps, the build port and the licence-line rules.
+The original targets fuzz targets in C / C++ / Rust and other languages that enroll in OSS Verify. This skill rewrites those ideas for Curius xUnit tests and leaves out the enrollment steps, the build port and the licence-line rules.

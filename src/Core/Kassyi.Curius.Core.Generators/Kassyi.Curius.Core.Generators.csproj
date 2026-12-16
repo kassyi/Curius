@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsRoslynComponent>true</IsRoslynComponent>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PolySharp" Version="1.15.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.9.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.Text" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Runtime.CompilerServices" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Compiler\SourceWriter.cs" Link="SourceWriter.cs" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Compiler\SourceWriterScope.cs" Link="SourceWriterScope.cs" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Compiler\SourceWriterInlineScope.cs" Link="SourceWriterInlineScope.cs" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Compiler\SourceWriterImmediatelyInvokedLambdaScope.cs" Link="SourceWriterImmediatelyInvokedLambdaScope.cs" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Compiler\SourceWriterWarningSuppression.cs" Link="SourceWriterWarningSuppression.cs" />
+    <Compile Include="..\..\Compiler\Kassyi.Curius.Compiler\SourceWriterInterpolatedStringHandler.cs" Link="SourceWriterInterpolatedStringHandler.cs" />
+  </ItemGroup>
+
+</Project>

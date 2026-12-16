@@ -103,7 +103,7 @@ function checkJustfileValues(assert: AssertModule): void {
 
 /** Verifies envExposures: a clean justfile gives nothing, and each unsafe form gives its own reason. */
 function checkJustfileEnvExposures(assert: AssertModule): void {
-  const target = "GSHARP_CUDA_TRAP_TESTS";
+  const target = "CURIUS_CUDA_TRAP_TESTS";
   const shared = ["test", "test-differential-cuda"];
   const find = (lines: string[]): string[] => justfileReader.envExposures(lines.join("\n"), shared, [target]);
 
@@ -169,7 +169,7 @@ function checkJustfileEnvExposures(assert: AssertModule): void {
     ],
     [
       "name split by a continuation",
-      ["test:", "    GSHARP_CUDA_\\", "    TRAP_TESTS=1 dotnet test"],
+      ["test:", "    CURIUS_CUDA_\\", "    TRAP_TESTS=1 dotnet test"],
       [`line 2: recipe "test" body mentions ${target}`],
     ],
     ["prior dependency", ["test: trap", "    echo ok", ...trapRecipe], [`line 4: ${trapHit}`]],

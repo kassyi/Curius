@@ -15,7 +15,7 @@
 //
 // busySharePercent is the share of samples with a utilization of at least BusyThresholdPercent. When nvidia-smi is
 // missing or fails, the row keeps start, heldSeconds, exit and command, leaves the GPU columns empty and says why in
-// note. The measurement never changes the exit code and never delays the command. GSHARP_GPU_HOLD_WATCH=0 turns it
+// note. The measurement never changes the exit code and never delays the command. CURIUS_GPU_HOLD_WATCH=0 turns it
 // off (no sampler, no row).
 //
 // `node scripts/human/gpu-lock.js --holds [--since <date>] [--log <file>]` summarizes the rows (summarize/format).
@@ -31,7 +31,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 /** Turns the hold record off when set to 0. */
-const DisableVariable = 'GSHARP_GPU_HOLD_WATCH';
+const DisableVariable = 'CURIUS_GPU_HOLD_WATCH';
 
 const SamplePeriodMs = 1000;
 

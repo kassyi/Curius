@@ -321,8 +321,8 @@ function foundByProblem(command, dialect) {
 // [tests/**]), so a repro built in a test project reports no diagnostic for forms a user project rejects; the issue
 // has to show the result with them on. Each issue is judged by its own title, body and body file (read from the
 // directory that command runs in); a body read from stdin (--body-file -) is not known here and counts as empty.
-const diagnosticClaim = /\b(?:no|without(?: a| any)?)(?: G#)? diagnostics?\b|\bworks on (?:the )?(?:CUDA|GPU)\b/i;
-const analyzerEvidence = /\bGSH\d{4}\b|\banalyzers? on\b/i;
+const diagnosticClaim = /\b(?:no|without(?: a| any)?)(?: Curius)? diagnostics?\b|\bworks on (?:the )?(?:CUDA|GPU)\b/i;
+const analyzerEvidence = /\bCURI\d{4}\b|\banalyzers? on\b/i;
 function diagnosticClaimProblem(command, dialect, cwd) {
     return firstIssueCreateProblem(command, dialect, ({ labels, title, body, bodyFile }, dir) => {
         if (!labels.flatMap(l => l.split(',')).some(l => l.trim().toLowerCase() === 'bug')) return null;
@@ -332,7 +332,7 @@ function diagnosticClaimProblem(command, dialect, cwd) {
             ? null
             : 'The issue says a form gets no diagnostic or works on CUDA or the GPU, but shows no analyzer result. '
                 + 'Analyzers are off under tests/ (.editorconfig [tests/**]), so build the repro outside tests/ with '
-                + 'analyzers on, and quote the GSH diagnostics it reports, or write "Analyzers on: no diagnostic" '
+                + 'analyzers on, and quote the CURI diagnostics it reports, or write "Analyzers on: no diagnostic" '
                 + 'in the body.';
     }, cwd);
 }
@@ -504,16 +504,16 @@ function selfTest() {
                 && answer.hookSpecificOutput.permissionDecisionReason.includes('Analyzers are off under tests/');
         };
         const feature = `${issueCreate} --label bug --label found-by:review --title x`;
-        fs.writeFileSync(path.join(root, 'tmp', 'claim.md'), 'The native build fails without a G# diagnostic.\n');
+        fs.writeFileSync(path.join(root, 'tmp', 'claim.md'), 'The native build fails without a Curius diagnostic.\n');
         fs.writeFileSync(path.join(root, 'tmp', 'claim-shown.md'),
-            'The native build fails without a G# diagnostic.\n\nAnalyzers on: no diagnostic.\n');
+            'The native build fails without a Curius diagnostic.\n\nAnalyzers on: no diagnostic.\n');
         test('diagnostic claim: "no diagnostic" without an analyzer result is denied, inline and in a file', () => {
             assert.ok(claimDenied(`${feature} --body "It builds with no diagnostic"`));
             assert.ok(claimDenied(`${feature} --body-file tmp/claim.md`));
             assert.ok(claimDenied(`${feature} --body "The kernel works on CUDA and fails on the CPU"`));
         });
-        test('diagnostic claim: a GSH id or "Analyzers on" in the body is allowed', () => {
-            assert.strictEqual(hook(`${feature} --body "No diagnostic; GSH0003 is reported for the other form"`), null);
+        test('diagnostic claim: a CURI id or "Analyzers on" in the body is allowed', () => {
+            assert.strictEqual(hook(`${feature} --body "No diagnostic; CURI0003 is reported for the other form"`), null);
             assert.strictEqual(hook(`${feature} --body-file tmp/claim-shown.md`), null);
         });
         test('diagnostic claim: the M2 milestone name and other commands are not a claim', () => {
@@ -522,8 +522,8 @@ function selfTest() {
             assert.ok(!claimDenied(`${create} --title x --body "The hook checks gh issue create claims with no diagnostic"`));
         });
         test('diagnostic claim: evidence counts only in the issue that makes the claim', () => {
-            assert.ok(claimDenied(`${feature} --body "No diagnostic"; echo "GSH0003"`));
-            assert.ok(claimDenied(`${feature} --body "No diagnostic" && ${feature} --body "GSH0003 is reported"`));
+            assert.ok(claimDenied(`${feature} --body "No diagnostic"; echo "CURI0003"`));
+            assert.ok(claimDenied(`${feature} --body "No diagnostic" && ${feature} --body "CURI0003 is reported"`));
             assert.ok(claimDenied(`bash -c '${feature} --body "works on the GPU"'`));
             assert.strictEqual(hook(`${feature} --title "No diagnostic for x" --body "Analyzers on: none"`), null);
         });
@@ -539,7 +539,7 @@ function selfTest() {
             assert.strictEqual(hook(`${feature} -Ftmp/claim-shown.md`), null);
         });
         test('diagnostic claim: a repeated body keeps its last value, as gh does', () => {
-            assert.ok(claimDenied(`${feature} --body "GSH0003" --body "No diagnostic"`));
+            assert.ok(claimDenied(`${feature} --body "CURI0003" --body "No diagnostic"`));
             assert.strictEqual(hook(`${feature} --body "No diagnostic" --body "Analyzers on: none"`), null);
         });
         test('diagnostic claim: a body file is read from the directory after cd', () => {

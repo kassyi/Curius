@@ -1,6 +1,6 @@
 ---
-title: "PrimeSearchAlgorithm Class (G#)"
-site: "G# Documentation"
+title: "PrimeSearchAlgorithm Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides high-performance prime generation utilizing CPU trial factoring and Fermat PRP testing."
@@ -10,8 +10,8 @@ description: "Provides high-performance prime generation utilizing CPU trial fac
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Generates probable primes (PRP) on the CPU with trial division and the Miller-Rabin test (formerly `GpuPrimeGenerator`). Nothing runs on the GPU, for any bit length.
 
@@ -53,12 +53,12 @@ A generated probable prime of the specified bit length.
 ### Generating a Probable Prime
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 // Execution Context: Host (CPU)
 BigInteger prime = PrimeSearchAlgorithm.Generate(bitLength: 64);

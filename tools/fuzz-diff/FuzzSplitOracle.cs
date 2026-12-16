@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Builds the oracle twins of split kernels: kernels and device functions that reach a warp shuffle or a block barrier.
@@ -153,7 +153,7 @@ public static class FuzzSplitOracle
             // A twin is a host method that reads the thread index; SequentialOracle.RunEachThread runs it once per
             // thread with that thread's context set. The directives stay inside the class, so that RemoveTwins removes
             // them with it.
-            using (writer.WarningSuppressed("GSH0018", "run once per thread by SequentialOracle.RunEachThread"))
+            using (writer.WarningSuppressed("CURI0018", "run once per thread by SequentialOracle.RunEachThread"))
             {
                 writer.Append(twins);
                 writer.AppendLine();
