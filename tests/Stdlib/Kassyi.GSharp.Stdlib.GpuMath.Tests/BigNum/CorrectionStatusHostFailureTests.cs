@@ -4,6 +4,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 // - A failure that the host reports after a read began is thrown by a read that began after it, never by the earlier
 //   read, so the failing call's own read is the one that throws.
 // - A failure is thrown once and described by its own code, also when two reads end at the same time.
+// - A failure reported while a read begins is thrown by that read or by the next one, never by neither.
 // - A device failure after a host failure is described by the device's code.
 // The host failure is reported straight on the status, as the host levels of the inverse square root ladder do.
 public class CorrectionStatusHostFailureTests : IDisposable
@@ -109,6 +110,86 @@ public class CorrectionStatusHostFailureTests : IDisposable
         // input: this test (every report names an unknown operation)
         Assert.Equal(Rounds, thrown);
         Assert.Equal(0, wrongCode);
+    }
+
+    // A failure reported at any moment of the begin of a read: that read or the next one throws it, and only one does.
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.SadPath)]
+    public void HostFailure_ReportedWhileAReadBegins_IsThrownByThatReadOrTheNext()
+    {
+        const int Rounds = 50_000;
+        const int MaxDelay = 1500;
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.GSharpAot);
+        var status = workspace.CorrectionStatus ?? throw new InvalidOperationException("The workspace has no status.");
+        var started = 0;
+        var reported = 0;
+
+        // Reports one failure per round, a little later in each round, so that the rounds cover the whole begin
+        var reporter = new Thread(() =>
+        {
+            for (var round = 1; round <= Rounds; round++)
+            {
+                WaitFor(ref started, round);
+                var delay = 0;
+                while (Volatile.Read(ref delay) < round % MaxDelay)
+                {
+                    Volatile.Write(ref delay, delay + 1);
+                }
+
+                status.ReportHostFailure(LadderCode);
+                Volatile.Write(ref reported, round);
+            }
+        })
+        {
+            IsBackground = true
+        };
+        reporter.Start();
+
+        var notOnce = 0;
+        for (var round = 1; round <= Rounds; round++)
+        {
+            status.MarkPending();
+            Volatile.Write(ref started, round);
+            var during = status.BeginRead();
+            WaitFor(ref reported, round);
+            var next = status.BeginRead();
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
+            if (Throws(during) == Throws(next))
+            {
+                notOnce++;
+            }
+        }
+
+        reporter.Join();
+
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:BeginRead
+        //         `Interlocked.Exchange(ref _pending, 0)` -> `Volatile.Write(ref _pending, 0)` (the count is read
+        //         before the clear reaches memory)
+        // input: this test (some failures are thrown by neither read)
+        Assert.Equal(0, notOnce);
+    }
+
+    private static void WaitFor(ref int value, int expected)
+    {
+        while (Volatile.Read(ref value) != expected)
+        {
+            Thread.SpinWait(1);
+        }
+    }
+
+    private static bool Throws(GpuCorrectionStatus.PendingRead? read)
+    {
+        try
+        {
+            read?.EndRead();
+            return false;
+        }
+        catch (InvalidOperationException)
+        {
+            return true;
+        }
     }
 
     // A device failure that follows a host failure is described by the device's code, not by the code of the host

@@ -190,8 +190,9 @@ internal sealed class GpuCorrectionStatus : IDisposable
         }
 
         // Cleared before the copy: a kernel launched after this point marks the status again, and one launched before
-        // it is ahead of the copy on the stream.
-        Volatile.Write(ref _pending, 0);
+        // it is ahead of the copy on the stream. An exchange, not a volatile write: the read of the host count below may
+        // not move ahead of the clear, or a failure reported in between is missed here and its mark is cleared.
+        Interlocked.Exchange(ref _pending, 0);
 
         // The host failures this read reports, taken after the clear: a failure reported from here on marks the status
         // again, so a later read has it; one reported before is counted here, and the largest-count claim keeps it
