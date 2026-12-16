@@ -6,18 +6,19 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// </summary>
 /// <remarks>
 /// A closure that is kept in a local declared outside the scope of a captured variable outlives the C++ variable only
-/// when something can call it after that scope ended. The form that cannot: a statement of the block that is one
-/// instance of the variable stores the closure, and every other use of the holder is a call, or a store of another
-/// value, in a statement of that block after it. Each run of the block stores the closure before it calls it (the block
-/// has no label and no <c>goto case</c> that could skip the store), so a call never reaches the closure of a run that
-/// ended, and it sees the variable as C# does.
+/// when something can call it after that scope ended. The form that cannot: an expression statement of the block that
+/// is one instance of the variable is the store of the closure, and every other use of the holder is a call, or a store
+/// of another value, in a statement of that block after it. Each run of the block stores the closure before it calls it
+/// (the block has no label and no <c>goto case</c> that could skip the store), so a call never reaches the closure of a
+/// run that ended, and it sees the variable as C# does. A store inside a larger statement (the right operand of
+/// <c>&amp;&amp;</c>, a branch of <c>?:</c>) may not run, and a later call would reach the closure of an earlier run.
 /// </remarks>
 internal static class KeptHolderUse
 {
     /// <summary>
     /// Whether every use of <paramref name="holder"/> in <paramref name="root"/> is the store <paramref name="store"/>,
     /// a store of another value or a call, and the other uses are in the block <paramref name="instance"/> after the
-    /// statement of the store.
+    /// expression statement that the store is.
     /// </summary>
     /// <param name="holder">The local that keeps the closure.</param>
     /// <param name="store">The assignment that stores the closure.</param>
@@ -29,7 +30,7 @@ internal static class KeptHolderUse
     {
         if (holder is not ILocalSymbol { IsRef: false, Type.TypeKind: TypeKind.Delegate } ||
             instance is not BlockSyntax block ||
-            FindStatement(store) is not { } storeStatement ||
+            store.Parent is not ExpressionStatementSyntax storeStatement ||
             storeStatement.Parent != block ||
             HasJump(block))
         {
@@ -49,9 +50,6 @@ internal static class KeptHolderUse
 
         return true;
     }
-
-    private static StatementSyntax? FindStatement(SyntaxNode node) =>
-        node.AncestorsAndSelf().AsStackEnumerable().FirstOrDefault(static a => a is StatementSyntax) as StatementSyntax;
 
     // The store itself, or a store of another value or a call in the block after the store, and not in a function that
     // could be kept

@@ -152,7 +152,8 @@ internal static class LambdaCapture
         return names.Count == 0 ? default : names.ToImmutable();
     }
 
-    private static bool IsSameName(in CppName x, in CppName y) =>
+    /// <summary>Whether two names of a capture list are the same C++ name.</summary>
+    internal static bool IsSameName(in CppName x, in CppName y) =>
         x.Kind == y.Kind && x.Ordinal == y.Ordinal && x.Region == y.Region && x.Name == y.Name;
 
     /// <summary>

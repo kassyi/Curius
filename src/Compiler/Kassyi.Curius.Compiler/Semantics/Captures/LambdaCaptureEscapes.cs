@@ -193,7 +193,9 @@ internal static class LambdaCaptureEscapes
     }
 
     // A function inside a closure that copies a variable reads the closure's copy: the inner closure copies it as well,
-    // so that it does not refer to the copy by reference when the outer closure is copied or destroyed
+    // so that it does not refer to the copy by reference when the outer closure is copied or destroyed. The same holds
+    // for the copy of a local function that the inner function calls itself (a returned lambda can outlive the outer
+    // closure); one that it reaches only through another local function is the copy of that function's business
     private static void PassToNestedFunctions(
         SyntaxNode root, StorageGatherer gatherer, Dictionary<SyntaxNode, ImmutableArray<ISymbol>.Builder> byValue)
     {
@@ -215,9 +217,9 @@ internal static class LambdaCaptureEscapes
 
                 foreach (var variable in outerVariables.ToArray())
                 {
-                    if (variable is not IMethodSymbol &&
-                        captures.AsStackEnumerable()
-                            .Any(variable, static (c, v) => SymbolEqualityComparer.Default.Equals(c.Symbol, v)))
+                    if (captures.AsStackEnumerable()
+                        .Any(variable, static (c, v) => SymbolEqualityComparer.Default.Equals(c.Symbol, v) &&
+                                                        (v is not IMethodSymbol || !c.ViaLocalFunction)))
                     {
                         AddByValue(byValue, node, variable);
                     }

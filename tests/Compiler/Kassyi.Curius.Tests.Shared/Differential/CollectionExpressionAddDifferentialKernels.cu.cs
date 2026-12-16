@@ -24,6 +24,8 @@ public static partial class CollectionExpressionAddDifferentialKernels
 
     public static readonly string[] SuspendingColumns = ["plain_sum", "plain_log"];
 
+    public static readonly string[] GenericColumns = ["fresh_count", "fresh_last"];
+
     [GpuKernel]
     public static void CollectionExpressionAddKernel(int[] xs, int[] r)
     {
@@ -118,6 +120,23 @@ public static partial class CollectionExpressionAddDifferentialKernels
         CollectionExpressionAddAcc plain = [ShuffleElement(x), 7];
         r[o + 0] = plain.Sum;
         r[o + 1] = plain.Log;
+    }
+
+    // A generic struct builds an empty collection expression of another generic struct in a property: C# runs the
+    // declared constructor of the constructed type
+    [GpuKernel]
+    public static void CollectionExpressionAddGenericKernel(int[] xs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= xs.Length) return;
+        int x = xs[tid] & 0xFF;
+        int o = tid * 2;
+
+        CollectionExpressionAddGenericHolder<int> holder = default;
+        holder.Bag.Last = x;
+        var fresh = holder.Fresh;
+        r[o + 0] = fresh.Count;
+        r[o + 1] = fresh.Last + holder.Bag.Last;
     }
 
     [GpuDeviceFunction]
@@ -276,4 +295,34 @@ public partial struct CollectionExpressionAddInBag : IEnumerable
     }
 
     public IEnumerator GetEnumerator() => throw new System.NotSupportedException();
+}
+
+// A generic struct with a declared parameterless constructor, which C# runs for []. Its Add is not a device function
+// (a generic struct has none yet), which [] does not call
+public partial struct CollectionExpressionAddGenericBag<T> : IEnumerable where T : unmanaged
+{
+    public int Count;
+    public T Last;
+
+    public CollectionExpressionAddGenericBag()
+    {
+        Count = 7;
+        Last = default;
+    }
+
+    public void Add(T value)
+    {
+        Count++;
+        Last = value;
+    }
+
+    public IEnumerator GetEnumerator() => throw new System.NotSupportedException();
+}
+
+// The [] of a property of a generic struct, whose target names the type parameter of the struct
+public partial struct CollectionExpressionAddGenericHolder<T> where T : unmanaged
+{
+    public CollectionExpressionAddGenericBag<T> Bag;
+
+    public CollectionExpressionAddGenericBag<T> Fresh => [];
 }

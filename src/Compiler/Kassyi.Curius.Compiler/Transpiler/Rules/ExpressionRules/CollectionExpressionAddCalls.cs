@@ -94,10 +94,12 @@ internal static class CollectionExpressionAddCalls
                 context.Emitter.Dialect);
         }
 
+        // Inside a generic struct the target is the construction being emitted, and so is its constructor
+        var substituted = StructTypeSubstitution.SubstituteTypeParameters(type, context.Emitter.CurrentStructType,
+            model.Compilation) ?? type;
         return new CollectionExpressionPlan(
-            StructTypeSubstitution.SubstituteTypeParameters(type, context.Emitter.CurrentStructType,
-                model.Compilation) ?? type,
-            constructor,
+            substituted,
+            ObjectCreationHelper.RebindConstructor(substituted, constructor),
             elements);
     }
 

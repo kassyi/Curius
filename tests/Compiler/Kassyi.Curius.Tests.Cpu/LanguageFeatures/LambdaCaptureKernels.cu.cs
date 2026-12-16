@@ -4,6 +4,10 @@ using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Cpu.LanguageFeatures
 {
+    public delegate int LambdaCaptureThunk();
+
+    public delegate LambdaCaptureThunk LambdaCaptureThunkSource();
+
     /// <summary>A struct with a readonly member, which a copy of an iteration variable can call.</summary>
     public partial struct LambdaCaptureBox
     {
@@ -362,6 +366,75 @@ namespace Kassyi.Curius.Tests.Cpu.LanguageFeatures
         {
             int t = ThreadIndex.X;
             o[t] = LocalFunctionCalledFromKeptLambdaNoCapture(t);
+        }
+
+        // The returned lambda calls the copy of F that the kept outer lambda holds: it copies F itself, so that the
+        // call does not reach the outer closure after the holder of that closure is written again
+        [GpuDeviceFunction]
+        public static int ReturnedLambdaCallsCopiedLocalFunction(int t)
+        {
+            LambdaCaptureThunkSource mk = () => () => -1;
+            {
+                int F() => t + 4;
+                mk = () => () => F();
+            }
+
+            LambdaCaptureThunk inner = mk();
+            mk = () => () => -2;
+            return inner() + mk()();
+        }
+
+        [GpuKernel]
+        public static void ReturnedLambdaCallsCopiedLocalFunctionKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = ReturnedLambdaCallsCopiedLocalFunction(t);
+        }
+
+        // Two local functions of a kept lambda call each other and read the variable that the lambda copies
+        [GpuDeviceFunction]
+        public static int RecursiveGroupInKeptLambda(int t)
+        {
+            Func<int> k = () => -1;
+            {
+                int x = t + 1;
+                k = () =>
+                {
+                    int A(int n) => n <= 0 ? x : B(n - 1) + 1;
+                    int B(int n) => n <= 0 ? x * 2 : A(n - 1) + 1;
+                    return A(3);
+                };
+            }
+
+            return k();
+        }
+
+        [GpuKernel]
+        public static void RecursiveGroupInKeptLambdaKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = RecursiveGroupInKeptLambda(t);
+        }
+
+        // A recursive local function that copies the variable is converted to a delegate that outlives the block
+        [GpuDeviceFunction]
+        public static int RecursiveLocalFunctionKeptPastBlock(int t)
+        {
+            Func<int, int> k = n => -1;
+            {
+                int x = t + 2;
+                int F(int n) => n <= 0 ? x : F(n - 1) + 1;
+                k = F;
+            }
+
+            return k(3);
+        }
+
+        [GpuKernel]
+        public static void RecursiveLocalFunctionKeptPastBlockKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = RecursiveLocalFunctionKeptPastBlock(t);
         }
 
         // The delegate stays in its iteration, where C# and C++ agree: nothing is copied

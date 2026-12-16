@@ -101,7 +101,8 @@ internal static class VariableWrites
         return targets;
     }
 
-    // The ref local that a declarator makes of one of the targets, when it is not one of them yet
+    // The ref local that a declarator makes of one of the targets, when it is not one of them yet. An element of a
+    // struct (an inline array) is part of the target, as in the strict question that follows the aliases
     private static ILocalSymbol? FindNewAlias(
         VariableDeclaratorSyntax declarator, List<ISymbol> targets, SemanticModel model)
     {
@@ -114,7 +115,7 @@ internal static class VariableWrites
 
         foreach (var target in targets)
         {
-            if (TargetsVariable(initializer.Expression, target, model))
+            if (TargetsVariable(initializer.Expression, target, model, strictElements: true))
             {
                 return alias;
             }
@@ -200,16 +201,19 @@ internal static class VariableWrites
     {
         switch (node)
         {
-            // A getter of a struct that is not readonly may write the struct: v.P
+            // A getter of a struct that is not readonly may write the struct: v.P, also a member of an interface that a
+            // type parameter stands for (a struct type argument runs its own getter on the variable)
             case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member:
                 return model.GetSymbol(member) is IPropertySymbol { IsStatic: false,
                     GetMethod.IsReadOnly: false } property &&
-                       property.ContainingType.IsValueType &&
+                       (property.ContainingType.IsValueType ||
+                        model.GetTypeInfo(member.Expression).Type is ITypeParameterSymbol) &&
                        TargetsVariable(member.Expression, variable, model, strictElements: true);
             // A getter or a ref-returning indexer of a struct: v[i]
             case ElementAccessExpressionSyntax element:
                 return model.GetSymbol(element) is IPropertySymbol { IsStatic: false } indexer &&
-                       indexer.ContainingType.IsValueType &&
+                       (indexer.ContainingType.IsValueType ||
+                        model.GetTypeInfo(element.Expression).Type is ITypeParameterSymbol) &&
                        (indexer.ReturnsByRef || indexer.GetMethod is { IsReadOnly: false }) &&
                        TargetsVariable(element.Expression, variable, model, strictElements: true);
             // An inline array that becomes a writable Span

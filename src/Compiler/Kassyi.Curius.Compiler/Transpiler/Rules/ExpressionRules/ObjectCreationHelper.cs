@@ -48,20 +48,9 @@ internal static class ObjectCreationHelper
             return;
         }
 
-        var constructor = context.Query.SemanticModel.GetSymbol(node) as IMethodSymbol ??
-                          FindSubstitutedParameterlessConstructor(node, typeSymbol, ref context);
-        if (constructor != null && typeSymbol is INamedTypeSymbol { IsGenericType: true } constructedStruct &&
-            !constructedStruct.IsEqualTo(constructor.ContainingType))
-        {
-            foreach (var candidate in constructedStruct.InstanceConstructors)
-            {
-                if (candidate.OriginalDefinition.IsEqualTo(constructor.OriginalDefinition))
-                {
-                    constructor = candidate;
-                    break;
-                }
-            }
-        }
+        var constructor = RebindConstructor(typeSymbol,
+            context.Query.SemanticModel.GetSymbol(node) as IMethodSymbol ??
+            FindSubstitutedParameterlessConstructor(node, typeSymbol, ref context));
 
         // IsSupportedObjectCreation leaves only a struct here
         if (initializer != null)
@@ -73,6 +62,28 @@ internal static class ObjectCreationHelper
         {
             AppendStructCreation(node, typeSymbol, constructor, argumentList, ref context);
         }
+    }
+
+    /// <summary>
+    /// The constructor of <paramref name="type"/> that <paramref name="constructor"/> stands for: inside a generic
+    /// struct the type is replaced by the construction being emitted, while the bound constructor still belongs to the
+    /// definition, whose C++ name differs.
+    /// </summary>
+    internal static IMethodSymbol? RebindConstructor(ITypeSymbol? type, IMethodSymbol? constructor)
+    {
+        if (constructor != null && type is INamedTypeSymbol { IsGenericType: true } constructedStruct &&
+            !constructedStruct.IsEqualTo(constructor.ContainingType))
+        {
+            foreach (var candidate in constructedStruct.InstanceConstructors)
+            {
+                if (candidate.OriginalDefinition.IsEqualTo(constructor.OriginalDefinition))
+                {
+                    return candidate;
+                }
+            }
+        }
+
+        return constructor;
     }
 
     // [WHY] new T() on a type parameter binds to no constructor (Roslyn's ITypeParameterObjectCreationOperation), and C#

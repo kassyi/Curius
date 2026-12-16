@@ -13,7 +13,8 @@ public class CollectionExpressionAddAnalysisDiagnosticsTests
     private const string TestCase = "Diagnostics/CollectionExpressionAddAnalyses.cu.cs";
 
     // Lines 45 and 72: the barrier whose condition reads what the Add wrote; line 58: an Add that writes no memory;
-    // line 120: the Add stores the thread index in the collection, which the condition reads
+    // line 120: the Add stores the thread index in the collection, which the condition reads; lines 167 and 180: the
+    // declared constructor stores it, for [] and for [1]
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -23,7 +24,10 @@ public class CollectionExpressionAddAnalysisDiagnosticsTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
-            [(Analyzer, 45, 13, 45, 30), (Analyzer, 72, 13, 72, 30), (Analyzer, 120, 13, 120, 30)],
+            [
+                (Analyzer, 45, 13, 45, 30), (Analyzer, 72, 13, 72, 30), (Analyzer, 120, 13, 120, 30),
+                (Analyzer, 167, 13, 167, 30), (Analyzer, 180, 13, 180, 30)
+            ],
             diagnostics.Ranges(CuriusDiagnostics.LaunchDependentDivergentBarrier.Id));
     }
 

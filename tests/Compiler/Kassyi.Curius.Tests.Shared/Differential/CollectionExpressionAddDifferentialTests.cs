@@ -69,6 +69,15 @@ public class CollectionExpressionAddDifferentialTests
             }
         });
 
+    internal static readonly DifferentialCase s_generic = DiffCases.Create(
+        CollectionExpressionAddDifferentialKernels.LaunchCollectionExpressionAddGenericKernel,
+        inputs: static (rng, rows) => new DiffBuffers()
+            .In("xs", DiffValues.Int32(rng, rows))
+            .Out<int>("r", rows, CollectionExpressionAddDifferentialKernels.GenericColumns, OutputPolicy.Exact),
+        shape: LaunchShape.ForRows(Rows, blockX: 64),
+        inputName: "xs",
+        outputName: "r");
+
     [SkippableFact]
     public void CollectionExpressions_EveryForm_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_collectionExpression);
@@ -80,4 +89,8 @@ public class CollectionExpressionAddDifferentialTests
     [SkippableFact]
     public void CollectionExpressionSuspendingElement_FirstValue_MatchTheReferenceOnEveryPath() =>
         DifferentialRunner.Run(s_suspendingElement);
+
+    [SkippableFact]
+    public void CollectionExpressionOfGenericStruct_InItsOwnProperty_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_generic);
 }

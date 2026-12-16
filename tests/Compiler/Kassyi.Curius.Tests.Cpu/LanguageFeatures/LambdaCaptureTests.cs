@@ -255,6 +255,63 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
+    public void ReturnedLambda_CallsLocalFunctionCopiedByOuter_ReadsAfterTheOuterIsReplaced(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureKernels.ReturnedLambdaCallsCopiedLocalFunction);
+
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchReturnedLambdaCallsCopiedLocalFunctionKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle: (0 + 4) + -2
+        Assert.Equal(2, output[0]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void RecursiveGroup_InKeptLambdaThatCopiesTheVariable_ReadsTheCopy(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureKernels.RecursiveGroupInKeptLambda);
+
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchRecursiveGroupInKeptLambdaKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle: 2 * (0 + 1) + 3
+        Assert.Equal(5, output[0]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void RecursiveLocalFunction_ConvertedAndKeptPastBlock_ReadsTheCopy(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureKernels.RecursiveLocalFunctionKeptPastBlock);
+
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchRecursiveLocalFunctionKeptPastBlockKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle: (0 + 2) + 3
+        Assert.Equal(5, output[0]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
     public void LambdaKeptInItsIteration_WrittenAfterCreation_SeesTheWrite(bool managed)
     {
         var output = new int[ThreadCount];

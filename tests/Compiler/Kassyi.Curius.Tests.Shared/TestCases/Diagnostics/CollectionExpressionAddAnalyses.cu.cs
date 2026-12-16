@@ -136,3 +136,50 @@ public partial struct VariantAddBag : IEnumerable
 
     public IEnumerator GetEnumerator() => throw new System.NotSupportedException();
 }
+
+// The declared constructor stores the thread index, which C# runs for [] and for [x] before the first Add
+public partial struct VariantCtorBag : IEnumerable
+{
+    public int Field;
+
+    public VariantCtorBag()
+    {
+        Field = ThreadIndex.X;
+    }
+
+    [GpuDeviceFunction]
+    public void Add(int value)
+    {
+    }
+
+    public IEnumerator GetEnumerator() => throw new System.NotSupportedException();
+}
+
+public static partial class CollectionExpressionAddAnalysisKernels
+{
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void VariantCtorEmptyKernel(int[] cells)
+    {
+        VariantCtorBag bag = [];
+        if (bag.Field == 0)
+        {
+            Gpu.SyncThreads();
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void VariantCtorElementKernel(int[] cells)
+    {
+        VariantCtorBag bag = [1];
+        if (bag.Field == 0)
+        {
+            Gpu.SyncThreads();
+        }
+
+        Gpu.SyncThreads();
+    }
+}

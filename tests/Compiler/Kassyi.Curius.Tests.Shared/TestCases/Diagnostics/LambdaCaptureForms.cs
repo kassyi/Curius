@@ -868,4 +868,67 @@ public static partial class LambdaCaptureReferenceKernels
 
         return g();
     }
+
+    // Reported: the store of the delegate is the right operand of &&, which the second iteration skips, so the call
+    // after it reaches the closure of the first iteration
+    [GpuDeviceFunction]
+    public static int HolderStoredInShortCircuit(int t)
+    {
+        Func<int> k = () => 0;
+        int sum = 0;
+        for (int i = 0; i < 2; i++)
+        {
+            int j = t + i;
+            if (i == 0 && (k = () => j) != null)
+            {
+                sum += 1;
+            }
+
+            j += 10;
+            sum += k();
+        }
+
+        return sum;
+    }
+
+    // Reported: a ref local to an element of an inline array, taken before the lambda, writes it after the lambda
+    [GpuDeviceFunction]
+    public static int InlineArrayElementAliasWrittenAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            CaptureInline buffer = default;
+            buffer[0] = t;
+            ref int r = ref buffer[0];
+            k = () => buffer[0];
+            r = 7;
+        }
+
+        return k();
+    }
+
+    // Reported: the getter of the interface may write the struct that the type parameter stands for
+    [GpuDeviceFunction]
+    public static int TypeParameterGetterAfterCapture<T>(T seed) where T : unmanaged, ICaptureBump
+    {
+        Func<int> k = () => 0;
+        {
+            T value = seed;
+            k = () => CaptureBumpReader.Read(value);
+            int bumped = value.Bump;
+        }
+
+        return k();
+    }
+}
+
+public interface ICaptureBump
+{
+    int Bump { get; }
+}
+
+public static class CaptureBumpReader
+{
+    [GpuDeviceFunction]
+    public static int Read<T>(T value) where T : unmanaged, ICaptureBump => 0;
 }

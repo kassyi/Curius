@@ -51,8 +51,7 @@ internal sealed class UniformityValueReader(UniformityState state)
                 GetCalleeSummary(constructorCallee, constructorDeclaration,
                     GetArgumentMasks(creation.Arguments, graph, current)).This |
                 (creation.Initializer is { } initializer ? Evaluate(initializer, graph, current) : ThreadVariance.Uniform),
-            ICollectionExpressionOperation collection when ImplicitAddCalls.Of(collection, state.Model.Compilation) is { IsEmpty: false } adds =>
-                EvaluateCollectionWithAdds(collection, adds, graph, current),
+            ICollectionExpressionOperation collection => EvaluateCollection(collection, graph, current),
             IBinaryOperation { OperatorMethod: { } binaryOperator } binary =>
                 EvaluateOperator(binary, binaryOperator, binary.LeftOperand, binary.RightOperand, graph, current),
             IUnaryOperation { OperatorMethod: { } unaryOperator } unary =>
@@ -311,12 +310,20 @@ internal sealed class UniformityValueReader(UniformityState state)
         _ => declaration is ArrowExpressionClauseSyntax
     };
 
-    // A collection expression of a struct with Add is as variant as its elements, and as the receivers of its Add calls
-    // end up (what an Add stores in the collection from the element it is given)
-    private ThreadVariance EvaluateCollectionWithAdds(ICollectionExpressionOperation collection,
-        ImmutableArray<ImplicitAddCall> adds, ControlFlowGraph graph, ThreadVariance[] current)
+    // A collection expression is as variant as its elements; one of a struct with Add also as the struct that its
+    // declared constructor makes (for [] too) and as the receivers of its Add calls end up (what an Add stores in the
+    // collection from the element it is given)
+    private ThreadVariance EvaluateCollection(ICollectionExpressionOperation collection, ControlFlowGraph graph,
+        ThreadVariance[] current)
     {
         var variance = EvaluateOperands(collection, graph, current);
+        if (collection.ConstructMethod is { } constructor &&
+            TryGetSummarizedCallee(constructor, out var constructorCallee, out var constructorDeclaration))
+        {
+            variance |= GetCalleeSummary(constructorCallee, constructorDeclaration, default).This;
+        }
+
+        var adds = ImplicitAddCalls.Of(collection, state.Model.Compilation);
         foreach (var call in adds)
         {
             if (TryGetSummarizedCallee(call.Add, out var callee, out var declaration))
