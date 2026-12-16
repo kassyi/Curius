@@ -649,6 +649,16 @@ public static partial class StructHeldArrayDifferentialKernels
         r = a.Length == 0 ? pairs[0].Items : a;
     }
 
+    /// <summary>
+    /// Assigns the array that element 0 of an array of structs holds; <paramref name="a"/>, marshaled after the structs,
+    /// may be the array that element 1 holds.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignFirstOfTwoElementsHeldKernel(ref int[] r, HeldArrayPair[] pairs, int[] a)
+    {
+        r = a.Length == 0 ? pairs[0].Items : a;
+    }
+
     /// <summary>Assigns <paramref name="value"/> to <paramref name="target"/>.</summary>
     [GpuDeviceFunction]
     private static void Store(ref int[] target, int[] value)

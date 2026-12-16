@@ -33,7 +33,7 @@ public static partial class RefArrayLaunchShapeKernels
     }
 
     // A ref array at ordinal 1 and a struct argument that holds an array: an empty ref array that is the array the struct
-    // holds takes the plain empty address
+    // holds takes the address the launch's table gives that array
     [GpuKernel]
     public static void HeldKernel(int[] first, ref int[] a, ShapeHolder holder)
     {
@@ -41,8 +41,8 @@ public static partial class RefArrayLaunchShapeKernels
         first[0] = 1;
     }
 
-    // The array that a struct holds four structs deep, through a Nullable field, and in a Nullable struct argument: each
-    // is named from the generated code as it is written in C#
+    // The array that a struct holds four structs deep, through a Nullable field, and in a Nullable struct argument: the
+    // table gives it its address, however deep it is
     [GpuKernel]
     public static void HeldDeepKernel(int[] first, ref int[] a, ShapeDeep4 deep)
     {
@@ -50,7 +50,7 @@ public static partial class RefArrayLaunchShapeKernels
         first[0] = 1;
     }
 
-    // Two fields of one struct type: each is a path of its own
+    // Two fields of one struct type
     [GpuKernel]
     public static void HeldTwinKernel(int[] first, ref int[] a, ShapeTwin twin)
     {
@@ -70,6 +70,22 @@ public static partial class RefArrayLaunchShapeKernels
     {
         a = first;
         first[0] = holder.HasValue ? 1 : 0;
+    }
+
+    // No slot, and a struct argument that holds an array: the empty arrays still get their addresses from the table, so
+    // that an argument and a field that hold one empty array compare equal on the device, and two empty arrays do not
+    [GpuKernel]
+    public static void NoSlotHeldKernel(int[] first, ShapeHolder holder, int[] o)
+    {
+        o[0] = first == holder.Items ? 1 : 0;
+    }
+
+    // Two arrays of converted elements: on the CPU each gets a shadow of its own, also when both are empty, so that the
+    // kernel compares them as C# does
+    [GpuKernel]
+    public static void ConvertedPairKernel(ShapeHolder[] a, ShapeHolder[] b, int[] o)
+    {
+        o[0] = a == b ? 1 : 0;
     }
 
     // No slot: the launchers are the ones every kernel has

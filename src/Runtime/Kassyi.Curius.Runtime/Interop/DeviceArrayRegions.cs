@@ -23,6 +23,14 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     // [WHY] Up to this many arrays a scan is cheaper than building an index
     internal const int ScanLimit = 8;
 
+    // [WHY] The parameter at ordinal n gives an empty argument the index n + 1 (CuriusArrayProxy.EmptyArrayDataStride),
+    // and the parameter space bounds n below 32,765, so the indexes from 32,768 are no parameter's. The limit keeps
+    // every address below 17 MiB, where no allocation lies, as the addresses of the parameters do
+    internal const int FirstEmptyArrayIndex = 32_768;
+
+    /// <summary>The number of empty arrays in one launch that <see cref="ShareEmptyArray"/> gives addresses of their own.</summary>
+    internal const int EmptyArrayLimit = 32_768;
+
     // Created on the first Add, so that a launch whose arrays are all null or empty allocates only this object
     private List<IntPtr>? _regions;
     private Dictionary<object, Entry>? _byArray;
@@ -30,6 +38,7 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     private Dictionary<IntPtr, object>? _byRegion;
     private List<(IntPtr HostAddress, nint ByteLength, IntPtr Region)>? _sharedViews;
     private string? _unresolvedField;
+    private int _emptyArrayCount;
 
     /// <summary>Gets the region already allocated for <paramref name="array"/> in this launch.</summary>
     /// <param name="array">The host array, compared by reference.</param>
@@ -88,17 +97,20 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
 
     /// <summary>
     /// Gets the device address of the empty array <paramref name="array"/> for one of its holders: the address that an
-    /// earlier holder in this launch gave the same array, or <paramref name="address"/>, which is recorded for the holders
-    /// that follow.
+    /// earlier holder in this launch gave the same array, or else <paramref name="address"/>, which is recorded for the
+    /// holders that follow. A holder that proposes the plain <see cref="CuriusArrayProxy.EmptyArrayData"/> (a struct
+    /// field, an argument of a launch without a <c>ref</c> / <c>out</c> array) gets an address of the array's own instead.
     /// </summary>
     /// <param name="array">The empty host array, compared by reference.</param>
     /// <param name="address">The address this holder would give the array.</param>
     /// <returns>The address of the array on the device.</returns>
     /// <remarks>
-    /// An empty array has no region, only an address that is never dereferenced. A launch with a <c>ref</c> / <c>out</c>
-    /// array gives each empty argument an address of its own, so that the launcher can tell which one the kernel
-    /// assigned; the same array held in a field that the launcher cannot read (a private field, the element of a struct
-    /// array) must still have that address, as it is one object in C#. <see cref="Free"/> releases nothing for it.
+    /// An empty array has no region, only an address that is never dereferenced. In C# two empty arrays are two objects
+    /// and one empty array held twice is one, so the device compares them as C# does, and the launcher finds the array
+    /// that the kernel assigned by its address (<see cref="TryFindArray{T}"/>, <see cref="TryFindWhole{T}"/>). The
+    /// addresses of their own lie past those of the parameters (<see cref="CuriusArrayProxy.EmptyArrayDataStride"/>);
+    /// past 32,768 such arrays a launch gives the plain address to the rest, which then share it.
+    /// <see cref="Free"/> releases nothing for them.
     /// </remarks>
     public IntPtr ShareEmptyArray(object array, IntPtr address)
     {
@@ -107,6 +119,12 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
         if (exists)
         {
             return entry.Region;
+        }
+
+        if (address == CuriusArrayProxy.EmptyArrayData && _emptyArrayCount < EmptyArrayLimit)
+        {
+            address = CuriusArrayProxy.EmptyArrayData +
+                CuriusArrayProxy.EmptyArrayDataStride * (FirstEmptyArrayIndex + _emptyArrayCount++);
         }
 
         entry = new Entry(address);
@@ -331,6 +349,8 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
         // is dropped anyway, so that a table used after Free finds only what it records afterwards
         _byRegion = null;
         _sharedViews?.Clear();
+        _unresolvedField = null;
+        _emptyArrayCount = 0;
     }
 
     // The region of one host array, and whether an array argument already copied it back

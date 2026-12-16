@@ -357,8 +357,21 @@ public sealed class RefArrayThrowDifferentialTests
                 RefArrayThrowDifferentialKernels.LaunchOutBesideRefStopKernel(out x, ref x, o, fail, blockDimX: 1)));
             Assert.True(ReferenceEquals(original, x), $"{path.Name}: x is not the caller's array");
             Assert.True(o[0] == 3, $"{path.Name}: the kernel read the length {o[0]}, not 3");
-            Assert.Equal(fail != 0, thrown is not null);
+            AssertStoppedBeforeAssigning(path.Name, fail, thrown);
         }
+    }
+
+    // No exception for a kernel that ran through, and the kernel's own one for a kernel that stopped
+    private static void AssertStoppedBeforeAssigning(string path, int fail, Exception? thrown)
+    {
+        if (fail == 0)
+        {
+            Assert.True(thrown is null, $"{path}: threw {Describe(thrown)}");
+            return;
+        }
+
+        Assert.True(thrown is InvalidOperationException && thrown.Message.Contains("stopped before assigning", StringComparison.Ordinal),
+            $"{path}: threw {Describe(thrown)}");
     }
 
     // Two variables: the out variable keeps its value when the kernel stops before it assigns it
@@ -379,7 +392,7 @@ public sealed class RefArrayThrowDifferentialTests
                 RefArrayThrowDifferentialKernels.LaunchOutBesideRefStopKernel(out destination, ref source, o, fail,
                     blockDimX: 1)));
             Assert.True(o[0] == 2, $"{path.Name}: the kernel read the length {o[0]}, not 2");
-            Assert.Equal(fail != 0, thrown is not null);
+            AssertStoppedBeforeAssigning(path.Name, fail, thrown);
             Assert.True(ReferenceEquals(fail == 0 ? source : preloaded, destination),
                 $"{path.Name}: destination is not the expected array");
         }
@@ -773,6 +786,8 @@ public sealed class RefArrayThrowDifferentialTests
             int[]? chosen = [9];
             path.Run(() =>
             {
+                // [WHY] null! is the case under test: the launcher's signature is the kernel's, whose arrays C# lets
+                // a caller pass as null anyway, and the launcher must keep a null array null
                 RefArrayArgumentDifferentialKernels.LaunchChooseKernel(null!, null!, useSecond, out var picked,
                     blockDimX: 1);
                 chosen = picked;

@@ -300,7 +300,7 @@ internal static class CpuHostLaunchEmitter
     }
 
     // Marshal_<S>(ref <name>, ref __curius_native_<ord>, false, __curius_allocated_ptrs_<ord>, hStream);                (converted struct)
-    // __curius_shadow_<ord> = ArrayPool<byte>.Shared.Rent(__curius_size_<ord>); <spans>;                                (converted array)
+    // __curius_shadow_<ord> = ArrayPool<byte>.Shared.Rent(Math.Max(__curius_size_<ord>, 1)); <spans>;                   (converted array)
     // for (...) Marshal_<E>(ref __curius_host_<ord>[i], ref __curius_native_<ord>[i], false, __curius_allocated_ptrs_<ord>, hStream); ([In] / in-out)
     // __curius_native_<ord>.Clear();                                       ([Out] of an element without array fields)
     // [WHY] The elements of an array differ in layout, so they are converted into a rented shadow array of the device
@@ -342,7 +342,7 @@ internal static class CpuHostLaunchEmitter
 
                 break;
             case { IsCpuConvertedArray: true }:
-                writer.AppendLineIf(!rented, $"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
+                writer.AppendLineIf(!rented, $"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = {RentShadow(shape)};");
                 ConvertedArrayEmitter.WriteShadowAndHostSpans(writer, shape, shape.Cpu);
                 WriteConvertedElements(writer, sharing, index);
                 break;
@@ -364,7 +364,7 @@ internal static class CpuHostLaunchEmitter
         }
         else
         {
-            writer.AppendLine($"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
+            writer.AppendLine($"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = {RentShadow(shape)};");
         }
 
         HeldArrayWriteBack.WriteCpuEarlyRecord(writer, shape, sharing);
@@ -376,8 +376,15 @@ internal static class CpuHostLaunchEmitter
         var shape = sharing.Parameters[index];
         WriteSharedShadowLookup(writer, sharing, index);
         writer.AppendLine(
-            $"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = {KernelHostNames.GetLocal(LauncherLocal.SharedShadow, shape)} ?? global::System.Buffers.ArrayPool<byte>.Shared.Rent({KernelHostNames.GetLocal(LauncherLocal.Size, shape)});");
+            $"{KernelHostNames.GetLocal(LauncherLocal.Shadow, shape)} = {KernelHostNames.GetLocal(LauncherLocal.SharedShadow, shape)} ?? {RentShadow(shape)};");
     }
+
+    // ArrayPool<byte>.Shared.Rent(Math.Max(__curius_size_<ord>, 1))
+    // [WHY] The kernel tells an empty array from null and two empty arrays apart by address, as C# does by reference:
+    // Rent(0) hands every caller one shared empty array, so distinct empty arguments (and the fields that took their
+    // shadows) would share an address; a rented array of at least one byte is the launch's own until it is returned
+    private static string RentShadow(in KernelParameterShape shape) =>
+        $"global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max({KernelHostNames.GetLocal(LauncherLocal.Size, shape)}, 1))";
 
     // An [Out] array of elements without array fields is cleared instead of converted (ArraySharingPlan.CopiesIn)
     private static void WriteConvertedElements(SourceWriter writer, in ArraySharingPlan sharing, int index)

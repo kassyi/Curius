@@ -600,48 +600,35 @@ internal static class KernelLaunchEmitter
         ArrayReferenceWriteBack.WriteCudaUnassignedProxy(writer, parameters, shape, proxy);
     }
 
-    // else if (<name> is not null && ReferenceEquals(<name>, <struct argument><access to the array field>)) __curius_proxy_<ord>[0] = (IntPtr)EmptyArrayData;   for each public array field of a struct argument
     // Table:    else if (<name> is not null) __curius_proxy_<ord>[0] = deviceArrays.ShareEmptyArray(<name>, __curius_proxy_<ord>[0]);
     // Pairwise: else if (<name> is not null && ReferenceEquals(<name>, <earlier array>)) __curius_proxy_<ord>[0] = (IntPtr)EmptyArrayData + <stride> * (<earlier ord> + 1);
-    // [WHY] The empty arguments of a launch with a ref / out array have an address of each parameter (WriteArrayReference),
-    // but one array object passed for two parameters is one array on the device as well, as it is for a non-empty array
-    // (WriteRegion): it takes the address of the first parameter that holds it. The comparison runs only for an array that
-    // is not copied (null or empty), so a non-empty array costs nothing; a null array keeps the null address.
-    // An empty array that a struct argument holds has the plain address EmptyArrayData (the struct is marshaled by its
-    // own Marshal_ method, which knows no parameter, and no argument has that address otherwise): the array that the
-    // struct holds takes that address too, tested first, so that it is the same address for every holder. The struct is
-    // read as the caller passed it. This is the case for the first parameter as well.
+    // [WHY] One array object passed for two parameters is one array on the device as well, as it is for a non-empty
+    // array (WriteRegion): it takes the address of the first holder. The comparison runs only for an array that is not
+    // copied (null or empty), so a non-empty array costs nothing; a null array keeps the null address.
     // A launch whose structs or elements marshal arrays has the table, and the launcher cannot read every field that may
-    // hold the array (a private field, the element of a struct array): there the holder that comes first gives the array
-    // its address and the table hands it to the others (DeviceArrayRegions.ShareEmptyArray, which the Marshal_ methods
-    // call too), which also covers an earlier parameter that is the same array.
+    // hold the array (a private field, the element of a struct array): there every holder goes through the table
+    // (DeviceArrayRegions.ShareEmptyArray, which the Marshal_ methods call too), which gives each empty array object
+    // one address of its own, also in a launch without a ref / out array, and the same address to every holder of it.
+    // Without the table only the arguments hold arrays, and only a launch with a ref / out array gives them addresses of
+    // their own (WriteArrayReference).
     private static void WriteEmptyArrayFolding(SourceWriter writer, in ArraySharingPlan plan,
         in KernelParameterShape shape, string proxy)
     {
         var parameters = plan.Parameters;
-        if (shape.Container != ArrayContainerKind.Array || !ArrayReferenceWriteBack.HasSlots(parameters))
+        if (shape.Container != ArrayContainerKind.Array)
         {
             return;
-        }
-
-        for (var k = 0; k < parameters.Length; k++)
-        {
-            if (parameters[k] is not { IsCustomStruct: true, IsArray: false, IsNullableValue: false, RefKind: not RefKind.Out })
-            {
-                continue;
-            }
-
-            foreach (var path in parameters[k].HeldArrayPaths)
-            {
-                writer.Append($"else if ({shape.Identifier} is not null && {ReferenceEqualsMethod}({shape.Identifier}, {parameters[k].Identifier}{path})) ");
-                writer.AppendLine($"{proxy}[0] = ({IntPtrType}){ArrayProxyType}.EmptyArrayData;");
-            }
         }
 
         if (plan.UsesTable)
         {
             writer.AppendLine(
                 $"else if ({shape.Identifier} is not null) {proxy}[0] = {DeviceArrays}.ShareEmptyArray({shape.Identifier}, {proxy}[0]);");
+            return;
+        }
+
+        if (!ArrayReferenceWriteBack.HasSlots(parameters))
+        {
             return;
         }
 

@@ -12,12 +12,12 @@ public partial class EmissionShapeTests
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("LaunchSlotKernel", "a = __curius_assigned_2;", false)]
-    [InlineData("LaunchSlotKernelPtr", "a = (*(", false)]
-    [InlineData("LaunchSlotKernel", "a = __curius_assigned_2;", true)]
-    [InlineData("LaunchSlotKernelPtr", "a = (*(", true)]
+    [InlineData("LaunchSlotKernel", "a = __curius_assigned_2;", "dst = __curius_assigned_3;", false)]
+    [InlineData("LaunchSlotKernelPtr", "a = (*(", "dst = (*(", false)]
+    [InlineData("LaunchSlotKernel", "a = __curius_assigned_2;", "dst = __curius_assigned_3;", true)]
+    [InlineData("LaunchSlotKernelPtr", "a = (*(", "dst = (*(", true)]
     public void CudaLauncherWithSlots_TakesTheErrorAndThrowsItAfterTheAssignments(string name, string assignment,
-        bool isCheckedBuild)
+        string outAssignment, bool isCheckedBuild)
     {
         var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda", isCheckedBuild: isCheckedBuild), name).ToString();
 
@@ -37,9 +37,20 @@ public partial class EmissionShapeTests
         Assert.True(readBack >= 0, "The launcher does not copy the slots back.");
         Assert.True(readBack < launcher.IndexOf(take, StringComparison.Ordinal),
             "The error is taken before the slots are read back.");
-        var assigned = launcher.IndexOf(assignment, launcher.IndexOf(take, StringComparison.Ordinal), StringComparison.Ordinal);
-        Assert.True(assigned >= 0 && assigned < launcher.IndexOf(rethrow, StringComparison.Ordinal),
-            "The error is thrown before the caller's variable is assigned.");
+        AssertAssignedBetween(launcher, take, rethrow, assignment, outAssignment);
+    }
+
+    // Each of the caller's variables is assigned after the error is taken and before it is thrown
+    private static void AssertAssignedBetween(string launcher, string take, string rethrow, params string[] assignments)
+    {
+        var taken = launcher.IndexOf(take, StringComparison.Ordinal);
+        var thrown = launcher.IndexOf(rethrow, StringComparison.Ordinal);
+        foreach (var assignment in assignments)
+        {
+            var assigned = launcher.IndexOf(assignment, taken, StringComparison.Ordinal);
+            Assert.True(assigned >= 0 && assigned < thrown,
+                $"The error is thrown before the caller's variable is assigned ({assignment}).");
+        }
     }
 
     [Fact]
@@ -137,76 +148,65 @@ public partial class EmissionShapeTests
         Assert.DoesNotContain("__curius_out_pending", launcher, StringComparison.Ordinal);
     }
 
-    // The array that a struct argument holds has the plain empty address, which no other argument has, and an empty array
-    // of the launch that is that array takes it before it asks the launch's table: the first parameter too
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void CudaLauncherWithSlots_EmptyArrayThatAStructHolds_TakesThePlainEmptyAddress()
-    {
-        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchHeldKernel").ToString();
-
-        const string Prefix = "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.";
-        const string Plain = "(global::System.IntPtr)" + Prefix + "EmptyArrayData;";
-        foreach (var (name, ordinal) in ((string, int)[])[("first", 0), ("a", 1)])
-        {
-            var held = launcher.IndexOf($"else if ({name} is not null && global::System.Object.ReferenceEquals({name}, holder.Items)) __curius_proxy_{ordinal}[0] = {Plain}",
-                StringComparison.Ordinal);
-            Assert.True(held >= 0, $"The held array is not tested for {name}.");
-            var address = launcher.IndexOf($"__curius_proxy_{ordinal}[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull({name})",
-                StringComparison.Ordinal);
-            Assert.True(address >= 0, $"The address of {name} is not set where this test looks for it.");
-            Assert.True(held > address, "The held array is tested before the address of the parameter is set.");
-        }
-
-        // Then the launch's table, which gives an array that an earlier holder already has (an earlier parameter, or a
-        // field the launcher cannot name) that holder's address, and records the parameter's own address otherwise; the
-        // struct's Marshal_ asks it too, so the order of the holders does not matter
-        foreach (var (name, ordinal) in ((string, int)[])[("first", 0), ("a", 1)])
-        {
-            var held = launcher.IndexOf($"ReferenceEquals({name}, holder.Items)) __curius_proxy_{ordinal}[0] = ",
-                StringComparison.Ordinal);
-            var shared = launcher.IndexOf(
-                $"else if ({name} is not null) __curius_proxy_{ordinal}[0] = __curius_device_arrays.ShareEmptyArray({name}, __curius_proxy_{ordinal}[0]);",
-                StringComparison.Ordinal);
-            Assert.True(held >= 0 && shared > held, $"The table is not asked after the held array for {name}.");
-        }
-
-        Assert.DoesNotContain("ReferenceEquals(a, first)", launcher, StringComparison.Ordinal);
-        Assert.Contains(
-            $"native.Items.Data = deviceArrays?.ShareEmptyArray(host.Items, {Prefix}EmptyArrayData) ?? {Prefix}EmptyArrayData;",
-            Generate(RefArrayShapes, "Cuda"), StringComparison.Ordinal);
-        Assert.DoesNotContain("holder", PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchSlotKernel").ToString(),
-            StringComparison.Ordinal);
-    }
-
-    // Two fields of one struct type are two paths: the walk stops at a struct that is on the path above it, not at one it
-    // has met on another branch
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void CudaLauncherWithSlots_TwoFieldsOfOneStructType_AreBothHeldPaths()
-    {
-        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchHeldTwinKernel").ToString();
-
-        foreach (var access in (string[])["twin.A.Items", "twin.B.Items"])
-        {
-            Assert.Contains($"global::System.Object.ReferenceEquals(a, {access})) __curius_proxy_1[0] = ",
-                launcher, StringComparison.Ordinal);
-        }
-    }
-
-    // A held array is named as it is written: four structs deep, after a Nullable field (?. does not read the value of
-    // one without), and in a Nullable struct argument
+    // An empty array of the launch asks the launch's table for its address after the parameter's own is set, and so does
+    // the struct's Marshal_, so the order of the holders does not matter and a field the launcher cannot name is covered:
+    // the table gives an array that an earlier holder already has that holder's address, and one of its own otherwise
+    // (DeviceArrayRegions.ShareEmptyArray). No field of the struct is compared with the arguments
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("LaunchHeldDeepKernel", "deep.A.B.C.Items")]
-    [InlineData("LaunchHeldNullableFieldKernel", "holder.Inner?.Items")]
-    [InlineData("LaunchHeldNullableArgumentKernel", "holder?.Items")]
-    public void CudaLauncherWithSlots_EmptyArrayThatAStructHoldsDeepOrNullable_IsReadAsItIsWritten(string name, string access)
+    [InlineData("LaunchHeldKernel")]
+    [InlineData("LaunchHeldDeepKernel")]
+    [InlineData("LaunchHeldTwinKernel")]
+    [InlineData("LaunchHeldNullableFieldKernel")]
+    [InlineData("LaunchHeldNullableArgumentKernel")]
+    public void CudaLauncherWithSlots_EmptyArrayBesideAStructThatHoldsArrays_AsksTheTable(string name)
     {
         var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), name).ToString();
 
-        Assert.Contains($"global::System.Object.ReferenceEquals(a, {access})) __curius_proxy_1[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;",
-            launcher, StringComparison.Ordinal);
+        foreach (var (parameter, ordinal) in ((string, int)[])[("first", 0), ("a", 1)])
+        {
+            var address = launcher.IndexOf($"__curius_proxy_{ordinal}[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull({parameter})",
+                StringComparison.Ordinal);
+            var shared = launcher.IndexOf(
+                $"else if ({parameter} is not null) __curius_proxy_{ordinal}[0] = __curius_device_arrays.ShareEmptyArray({parameter}, __curius_proxy_{ordinal}[0]);",
+                StringComparison.Ordinal);
+            Assert.True(address >= 0 && shared > address, $"{name}: the table is not asked after the address of {parameter} is set.");
+        }
+
+        Assert.DoesNotContain("ReferenceEquals(a, ", launcher, StringComparison.Ordinal);
+        Assert.DoesNotContain("ReferenceEquals(first, ", launcher, StringComparison.Ordinal);
+    }
+
+    // The struct's Marshal_ proposes the plain empty address, which the table replaces with one of the array's own; a
+    // launch without a struct has no table
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CudaLauncherWithSlots_EmptyArrayThatAStructHolds_MarshalAsksTheTable()
+    {
+        const string Prefix = "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.";
+        Assert.Contains(
+            $"native.Items.Data = deviceArrays?.ShareEmptyArray(host.Items, {Prefix}EmptyArrayData) ?? {Prefix}EmptyArrayData;",
+            Generate(RefArrayShapes, "Cuda"), StringComparison.Ordinal);
+        var slotLauncher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchSlotKernel").ToString();
+        Assert.DoesNotContain("ShareEmptyArray", slotLauncher, StringComparison.Ordinal);
+        Assert.Contains("ReferenceEquals(a, first)", slotLauncher, StringComparison.Ordinal);
+    }
+
+    // Without a slot the arguments keep the plain empty address, and the table, which the struct's array needs, gives
+    // them addresses of their own as it gives the struct's field one
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CudaLauncherWithoutSlots_EmptyArrayBesideAStructThatHoldsArrays_AsksTheTable()
+    {
+        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cuda"), "LaunchNoSlotHeldKernel").ToString();
+
+        Assert.DoesNotContain("EmptyArrayDataStride", launcher, StringComparison.Ordinal);
+        foreach (var (parameter, ordinal) in ((string, int)[])[("first", 0), ("o", 2)])
+        {
+            Assert.Contains(
+                $"else if ({parameter} is not null) __curius_proxy_{ordinal}[0] = __curius_device_arrays.ShareEmptyArray({parameter}, __curius_proxy_{ordinal}[0]);",
+                launcher, StringComparison.Ordinal);
+        }
     }
 
     // The caller may pass one variable for the out array and a ref array of its type: then the variable keeps the
@@ -242,9 +242,10 @@ public partial class EmissionShapeTests
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("LaunchSlotKernel", "a = __curius_assigned_2;")]
-    [InlineData("LaunchSlotKernelPtr", "a = __curius_slot_2;")]
-    public void CpuLauncherWithSlots_TakesTheErrorAndThrowsItAfterTheAssignments(string name, string assignment)
+    [InlineData("LaunchSlotKernel", "a = __curius_assigned_2;", "dst = __curius_assigned_3;")]
+    [InlineData("LaunchSlotKernelPtr", "a = __curius_slot_2;", "dst = __curius_slot_3;")]
+    public void CpuLauncherWithSlots_TakesTheErrorAndThrowsItAfterTheAssignments(string name, string assignment,
+        string outAssignment)
     {
         var launcher = PointerLauncher(Generate(RefArrayShapes, "Cpu"), name).ToString();
 
@@ -253,9 +254,7 @@ public partial class EmissionShapeTests
         Assert.Contains(take, launcher, StringComparison.Ordinal);
         Assert.Contains(rethrow, launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("ThrowIfNativeError", launcher, StringComparison.Ordinal);
-        var assigned = launcher.IndexOf(assignment, launcher.IndexOf(take, StringComparison.Ordinal), StringComparison.Ordinal);
-        Assert.True(assigned >= 0 && assigned < launcher.IndexOf(rethrow, StringComparison.Ordinal),
-            "The error is thrown before the caller's variable is assigned.");
+        AssertAssignedBetween(launcher, take, rethrow, assignment, outAssignment);
     }
 
     // The managed run assigns the caller's variable itself: it gets the value it had back first; the native one is passed
@@ -271,6 +270,25 @@ public partial class EmissionShapeTests
         Assert.True(managed >= 0 && restored > managed, "The managed run does not restore the out array first.");
         Assert.Contains("__curius_slot_3 = new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.UnassignedArrayData, Length = 0 };",
             launcher, StringComparison.Ordinal);
+    }
+
+    // ArrayPool<byte>.Shared.Rent(0) is one shared empty array: a shadow is rented with at least one byte (the second
+    // array's only when it is not the first, whose shadow it shares then), so that two empty arrays of converted
+    // elements have two addresses
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CpuLauncher_ConvertedArrays_RentAShadowOfAtLeastOneByte()
+    {
+        var launcher = PointerLauncher(Generate(RefArrayShapes, "Cpu"), "LaunchConvertedPairKernel").ToString();
+
+        foreach (var ordinal in (int[])[0, 1])
+        {
+            Assert.Contains(
+                $"global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_{ordinal}, 1));",
+                launcher, StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain("Shared.Rent(__curius_size_", launcher, StringComparison.Ordinal);
     }
 
     // A kernel with no slot gets the launchers every kernel had: the error is thrown where it is read, and the empty

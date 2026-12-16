@@ -222,7 +222,7 @@ public static partial class RefArrayThrowDifferentialKernels
         o[0] = a == b ? 1 : 0;
         if (o.Length > 100)
         {
-            a = null!;
+            a = o;
         }
     }
 
@@ -238,7 +238,7 @@ public static partial class RefArrayThrowDifferentialKernels
         o[2] = a == b ? 1 : 0;
         if (o.Length > 100)
         {
-            a = null!;
+            a = o;
         }
     }
 
@@ -254,7 +254,7 @@ public static partial class RefArrayThrowDifferentialKernels
         o[2] = first == a ? 1 : 0;
         if (o.Length > 100)
         {
-            a = null!;
+            a = o;
         }
     }
 
@@ -268,7 +268,7 @@ public static partial class RefArrayThrowDifferentialKernels
         o[0] = a == deep.A.B.C.Items ? 1 : 0;
         if (o.Length > 100)
         {
-            a = null!;
+            a = o;
         }
     }
 
@@ -286,7 +286,7 @@ public static partial class RefArrayThrowDifferentialKernels
         o[2] = first == a ? 1 : 0;
         if (o.Length > 100)
         {
-            a = null!;
+            a = o;
         }
     }
 
@@ -366,7 +366,7 @@ public static partial class RefArrayThrowDifferentialKernels
         o[0] = holder.HasValue && a == holder.Value.Items ? 1 : 0;
         if (o.Length > 100)
         {
-            a = null!;
+            a = o;
         }
     }
 }

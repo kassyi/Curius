@@ -466,6 +466,26 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
+    // Two distinct empty arrays that the elements of an array of structs hold, and an argument after them that is the
+    // second: each empty array has an address of its own, so the ref array that the kernel assigns from the first element
+    // is the first array, not the argument that is the second
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignHeld_TwoDistinctEmptyArraysHeldBeforeAnArgument_RefArrayIsTheOneAssigned()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var e1 = new int[0];
+            var e2 = new int[0];
+            int[] r = [7];
+            HeldArrayPair[] pairs = [new() { Items = e1, Other = [2] }, new() { Items = e2, Other = [3] }];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignFirstOfTwoElementsHeldKernel(ref r, pairs, e2,
+                blockDimX: 1));
+            Assert.True(ReferenceEquals(e1, r), $"{path.Name}: r is not the first element's array");
+        }
+    }
+
     // CUDA gives every empty array one address, so there the field gets an empty array, not necessarily the argument
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]

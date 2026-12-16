@@ -138,8 +138,76 @@ public class DeviceArrayRegionsTests
 
         Assert.Equal(first, regions.ShareEmptyArray(empty, first));
         Assert.Equal(first, regions.ShareEmptyArray(empty, CuriusArrayProxy.EmptyArrayData));
-        Assert.Equal(CuriusArrayProxy.EmptyArrayData, regions.ShareEmptyArray(other, CuriusArrayProxy.EmptyArrayData));
+        var otherAddress = regions.ShareEmptyArray(other, CuriusArrayProxy.EmptyArrayData);
+        Assert.NotEqual(first, otherAddress);
+        Assert.NotEqual(CuriusArrayProxy.EmptyArrayData, otherAddress);
         Assert.True(regions.TryGetData(empty, IntPtr.Zero, out var data));
         Assert.Equal(first, data);
+    }
+
+    // Two empty arrays that struct fields hold (the plain address) get two addresses, past those of the parameters, and
+    // a later holder of either gets its address: the kernel compares them as C# does, and the launcher finds the one the
+    // kernel assigned by its address, also when an argument that is the second array comes after them
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void ShareEmptyArray_TwoHeldEmptyArrays_GetAddressesOfTheirOwn()
+    {
+        var e1 = new int[0];
+        var e2 = new int[0];
+        var regions = new DeviceArrayRegions();
+        var argument = CuriusArrayProxy.EmptyArrayData + CuriusArrayProxy.EmptyArrayDataStride * 3;
+
+        var first = regions.ShareEmptyArray(e1, CuriusArrayProxy.EmptyArrayData);
+        var second = regions.ShareEmptyArray(e2, CuriusArrayProxy.EmptyArrayData);
+        Assert.NotEqual(first, second);
+        Assert.Equal(second, regions.ShareEmptyArray(e2, argument));
+        foreach (var address in (IntPtr[])[first, second])
+        {
+            Assert.True(address > CuriusArrayProxy.EmptyArrayData + CuriusArrayProxy.EmptyArrayDataStride * 32_765,
+                "The address lies among those of the parameters.");
+            Assert.Equal(0, address % 256);
+        }
+
+        Assert.True(regions.TryFindArray<int>(new CuriusArrayProxy(first, 0), sizeof(int), out var found, out _));
+        Assert.Same(e1, found);
+        Assert.True(regions.TryFindWhole<int>(new CuriusArrayProxy(second, 0), out var whole));
+        Assert.Same(e2, whole);
+    }
+
+    // Past the limit the plain address is handed out, which the arrays then share; Free starts the count again
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void ShareEmptyArray_PastTheLimit_GivesThePlainAddressUntilFree()
+    {
+        var regions = new DeviceArrayRegions();
+        var last = IntPtr.Zero;
+        for (var i = 0; i < DeviceArrayRegions.EmptyArrayLimit; i++)
+        {
+            last = regions.ShareEmptyArray(new int[0], CuriusArrayProxy.EmptyArrayData);
+        }
+
+        Assert.True(last < 17 * 1024 * 1024, "The last address is not below 17 MiB.");
+        Assert.Equal(CuriusArrayProxy.EmptyArrayData, regions.ShareEmptyArray(new int[0], CuriusArrayProxy.EmptyArrayData));
+        regions.Free(IntPtr.Zero);
+        Assert.NotEqual(CuriusArrayProxy.EmptyArrayData, regions.ShareEmptyArray(new int[0], CuriusArrayProxy.EmptyArrayData));
+    }
+
+    // A table used again after Free reports nothing that the launch before it left unresolved
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void Free_AfterAnUnresolvedField_ForgetsIt()
+    {
+        var regions = new DeviceArrayRegions();
+        regions.MarkUnresolved("S.F");
+        Assert.Throws<InvalidOperationException>(() => regions.ThrowIfUnresolved("K.M"));
+
+        regions.Free(IntPtr.Zero);
+        regions.ThrowIfUnresolved("K.M");
     }
 }

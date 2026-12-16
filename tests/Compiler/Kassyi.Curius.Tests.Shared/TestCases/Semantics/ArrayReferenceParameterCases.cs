@@ -153,6 +153,30 @@ public static class Kernels
         holder.Clear();
         output[0] = data[0];
     }
+
+    // A named tuple element is one field under two names: a write through the name the tuple gives it (Items) reaches
+    // the field that ArrayFieldPaths spells by its ValueTuple field (Item1); a write to another element does not
+    [GpuKernel]
+    public static void TupleFieldWritten(ref (int[] Items, int Count) holder, ref int[] data, int[] source, int[] output)
+    {
+        holder.Items = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void TupleOtherFieldWritten(ref (int[] Items, int Count) holder, ref int[] data, int[] output)
+    {
+        holder.Count = 1;
+        output[0] = data[0];
+    }
+
+    // The field the caller may pass for data lies 18 struct fields deep: the walk has no depth limit
+    [GpuKernel]
+    public static void DeepFieldWritten(ref Deep0 holder, ref int[] data, int[] source, int[] output)
+    {
+        holder.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.Items = source;
+        output[0] = data[0];
+    }
 }
 
 public partial struct CountedItems
@@ -171,4 +195,99 @@ public struct TwoCounted
 {
     public CountedItems First;
     public CountedItems Second;
+}
+
+public struct Deep0
+{
+    public Deep1 N;
+}
+
+public struct Deep1
+{
+    public Deep2 N;
+}
+
+public struct Deep2
+{
+    public Deep3 N;
+}
+
+public struct Deep3
+{
+    public Deep4 N;
+}
+
+public struct Deep4
+{
+    public Deep5 N;
+}
+
+public struct Deep5
+{
+    public Deep6 N;
+}
+
+public struct Deep6
+{
+    public Deep7 N;
+}
+
+public struct Deep7
+{
+    public Deep8 N;
+}
+
+public struct Deep8
+{
+    public Deep9 N;
+}
+
+public struct Deep9
+{
+    public Deep10 N;
+}
+
+public struct Deep10
+{
+    public Deep11 N;
+}
+
+public struct Deep11
+{
+    public Deep12 N;
+}
+
+public struct Deep12
+{
+    public Deep13 N;
+}
+
+public struct Deep13
+{
+    public Deep14 N;
+}
+
+public struct Deep14
+{
+    public Deep15 N;
+}
+
+public struct Deep15
+{
+    public Deep16 N;
+}
+
+public struct Deep16
+{
+    public Deep17 N;
+}
+
+public struct Deep17
+{
+    public Deep18 N;
+}
+
+public struct Deep18
+{
+    public int[] Items;
 }

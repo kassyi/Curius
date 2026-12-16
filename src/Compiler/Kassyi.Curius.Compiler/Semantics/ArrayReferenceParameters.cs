@@ -71,7 +71,7 @@ internal static class ArrayReferenceParameters
                 !MaySeeAnotherAssignment(parameter);
             foreach (var path in ArrayFieldPaths.Find(other.Type, parameter.Type, method.ContainingAssembly))
             {
-                if (!readOnly || BodyWritesInto(other, path))
+                if (!readOnly || BodyWritesIntoAnySpelling(other, path))
                 {
                     fields.Add((other.Ordinal, path));
                 }
@@ -145,6 +145,78 @@ internal static class ArrayReferenceParameters
             .AsStackEnumerable()
             .Any((structParameter.Name, path),
                 static (reference, state) => ContainsWrite(reference.GetSyntax(), state.Name, state.path));
+    }
+
+    private static IFieldSymbol? FindField(ITypeSymbol? type, string name)
+    {
+        if (type is null)
+        {
+            return null;
+        }
+
+        foreach (var member in type.GetMembers(name))
+        {
+            if (member is IFieldSymbol field)
+            {
+                return field;
+            }
+        }
+
+        return null;
+    }
+
+    // Whether the body writes into the field at path under any of its spellings (FieldSpellings)
+    private static bool BodyWritesIntoAnySpelling(IParameterSymbol structParameter, string path)
+    {
+        foreach (var spelling in FieldSpellings(structParameter.Type, path))
+        {
+            if (BodyWritesInto(structParameter, spelling))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The member accesses that name the field at path (ArrayFieldPaths, which spells a tuple element by its ValueTuple
+    // field, Item1) in source: a tuple element may also be named by the name its tuple type gives it, s.Items for Item1
+    // of (int[] Items, int Count), and the body reads by syntax, so each mix of the two spellings counts. An element past
+    // the seventh is reached through Rest, as ArrayFieldPaths spells it
+    private static ImmutableArray<string> FieldSpellings(ITypeSymbol structType, string path)
+    {
+        var spellings = ImmutableArray.CreateBuilder<string>();
+        CollectSpellings(structType, path.Split('.'), 0, "", spellings);
+        return spellings.ToImmutable();
+    }
+
+    private static void CollectSpellings(ITypeSymbol? type, string[] segments, int index, string prefix,
+        ImmutableArray<string>.Builder spellings)
+    {
+        if (index == segments.Length)
+        {
+            spellings.Add(prefix);
+            return;
+        }
+
+        var segment = segments[index];
+        var name = segment.TrimStart('@');
+        var field = FindField(type, name);
+        var separator = prefix.Length == 0 ? "" : ".";
+        CollectSpellings(field?.Type, segments, index + 1, prefix + separator + segment, spellings);
+        if (type is not INamedTypeSymbol { IsTupleType: true } tuple)
+        {
+            return;
+        }
+
+        foreach (var element in tuple.TupleElements)
+        {
+            if (element.CorrespondingTupleField?.Name == name && element.Name != name)
+            {
+                CollectSpellings(field?.Type, segments, index + 1,
+                    prefix + separator + element.Name.ToCSharpIdentifier(), spellings);
+            }
+        }
     }
 
     private static bool DeclaresParameter(SyntaxNode node, string name) => node switch

@@ -89,7 +89,9 @@ A kernel may assign an array field of a `ref` struct argument, or of an element 
 
 The elements the kernel wrote go back to the array that the field held before the launch, so a write made before the assignment reaches that array, as in C#. An array that is none of the launch's throws `InvalidOperationException` naming the kernel and the field, after the launch's own error. A kernel that failed reports its own error, and the fields it assigned before it failed hold the arrays it assigned.
 
-On CUDA every empty array has one address, so an empty array assigned to a field is an empty array, not necessarily the one the kernel assigned. A field of another array-like type (`Memory<T>`, `ArraySegment<T>`, ...) that the kernel assigns is not written back yet.
+On CUDA an empty array has an address but no memory. Each empty array of the launch gets an address of its own, so the field gets the empty array the kernel assigned. Past 32,768 empty arrays in one launch the rest share one address, and a field assigned one of them gets an empty array, not necessarily that one.
+
+A field of another array-like type (`Memory<T>`, `ArraySegment<T>`, ...) that the kernel assigns is not written back yet.
 
 The launcher records and resolves the launch's arrays only when such an assignment can reach the caller:
 

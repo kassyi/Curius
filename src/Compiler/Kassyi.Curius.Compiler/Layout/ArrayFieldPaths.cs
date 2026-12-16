@@ -27,16 +27,17 @@ internal static class ArrayFieldPaths
         }
 
         var paths = ImmutableArray.CreateBuilder<string>();
-        Collect(named, fieldType, assembly, prefix: "", paths, depth: 0);
+        Collect(named, fieldType, assembly, prefix: "", paths, structPath: null);
         return paths.ToImmutable();
     }
 
-    // [WHY] A struct cannot hold itself by value (CS0523), so the walk ends; the depth bound only guards a malformed
-    // compilation
+    // [WHY] A struct cannot hold itself by value (CS0523), so the walk ends at any depth; the path of the walk guards a
+    // compilation that the IDE still runs on such a struct, without cutting the fields of a deep, valid one
     private static void Collect(INamedTypeSymbol structType, ITypeSymbol fieldType, IAssemblySymbol assembly,
-        string prefix, ImmutableArray<string>.Builder paths, int depth)
+        string prefix, ImmutableArray<string>.Builder paths, StructPath? structPath)
     {
-        if (depth > 16)
+        using var step = StructPath.Enter(structPath, structType);
+        if (step.IsCycle)
         {
             return;
         }
@@ -61,7 +62,7 @@ internal static class ArrayFieldPaths
                 nested.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T &&
                 TypeLayoutCalculator.IsUserStruct(nested))
             {
-                Collect(nested, fieldType, assembly, path + ".", paths, depth + 1);
+                Collect(nested, fieldType, assembly, path + ".", paths, step.Path);
             }
         }
     }

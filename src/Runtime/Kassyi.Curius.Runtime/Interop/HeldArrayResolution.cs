@@ -120,9 +120,10 @@ public static class HeldArrayResolution
             return found;
         }
 
-        // [WHY] CUDA gives every empty array one address that is never dereferenced, so an empty array the kernel
-        // assigned names no array of the launch; it has no elements, so an empty array stands for it. The CPU pins every
-        // empty array at an address of its own, so there a miss is a real one
+        // [WHY] CUDA gives an empty array an address that is never dereferenced, which the launch's table records
+        // (DeviceArrayRegions.ShareEmptyArray); one that no holder recorded (past the table's limit, a holder marshaled
+        // without the table) names no array of the launch; it has no elements, so an empty array stands for it. The CPU
+        // pins every empty array at an address of its own, so there a miss is a real one
         if (value.Length == 0 && regions is DeviceArrayRegions)
         {
             return current is { Length: 0 } ? current : [];
