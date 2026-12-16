@@ -53,8 +53,10 @@ public class GpuBigIntApproximateInverseSqrtTests(ITestOutputHelper output)
     // floor(2^B / sqrt(a)) and at most ApproximateInverseSqrtMaxError below it; the oracle is
     // floor(2^B / sqrt(a)) = isqrt(floor(2^(2B) / a)). The rows with the ladder on run the ladder once, as the
     // default does; the rows with it off (minWords int.MaxValue) run the Newton-Raphson kernel and no ladder.
-    // mutant: GpuBigIntDivRem.Sqrt.cs:PrepareInverseSqrt `CalculateNewtonRaphsonIterationCount(CurrentBits, targetBits)` -> `... - 2`
-    //         (only rows of the Newton-Raphson kernel can fail; the count is in the line itself)
+    // mutant: GpuBigIntDivRem.Sqrt.cs:PrepareInverseSqrt
+    //         `CalculateNewtonRaphsonIterationCount(CurrentBits, targetBits)` -> `... - 2`
+    //         (38 of the 147 tests fail, all of them rows with the ladder off: the rows with the ladder on do not run
+    //         that line)
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
