@@ -18,6 +18,10 @@ public partial class EmissionShapeTests
     [InlineData("Cuda", "LocalFunctionAfterLoopKernel", 1)]
     [InlineData("Cpu", "LocalFunctionInSwitchSectionKernel", 1)]
     [InlineData("Cuda", "LocalFunctionInSwitchSectionKernel", 1)]
+    [InlineData("Cpu", "HintInLocalFunctionKernel", 3)]
+    [InlineData("Cuda", "HintInLocalFunctionKernel", 3)]
+    [InlineData("Cpu", "HintInSwitchSectionLocalFunctionKernel", 2)]
+    [InlineData("Cuda", "HintInSwitchSectionLocalFunctionKernel", 2)]
     public void UnrollPragma_IsFollowedByTheLoopKeyword(string dialect, string kernel, int hints)
     {
         var source = KernelSource(Generate("UnrollPragmaKernels", dialect), kernel);
@@ -54,12 +58,33 @@ public partial class EmissionShapeTests
         Assert.Matches(@"(?m)^int __curius_id_\d+_next;\n#pragma unroll\nwhile\(", source);
     }
 
-    // A hint that no loop follows is reported as CURI0017 as before, and no loop around it gets a pragma
+    // Each loop has the factor of its own hint, told by its bound, also when the local functions of the loop body are
+    // written between the hint and the loop
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu", "HintInLocalFunctionKernel", new[] { 31, 4, 32, 5, 33, 6 })]
+    [InlineData("Cuda", "HintInLocalFunctionKernel", new[] { 31, 4, 32, 5, 33, 6 })]
+    [InlineData("Cpu", "HintInSwitchSectionLocalFunctionKernel", new[] { 41, 4, 42, 5 })]
+    [InlineData("Cuda", "HintInSwitchSectionLocalFunctionKernel", new[] { 41, 4, 42, 5 })]
+    public void UnrollPragma_HintInLocalFunction_EachLoopKeepsItsOwnFactor(string dialect, string kernel,
+        int[] factorsAndBounds)
+    {
+        var source = KernelSource(Generate("UnrollPragmaKernels", dialect), kernel);
+
+        for (var i = 0; i < factorsAndBounds.Length; i += 2)
+        {
+            Assert.Matches(
+                $@"(?m)^#pragma unroll {factorsAndBounds[i]}\nfor\([^;\n]*;[^;\n]*<{factorsAndBounds[i + 1]};",
+                source);
+        }
+    }
+
+    // A hint that no loop follows fails the kernel: CURI0017 replaces the whole body, loops included
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public void UnrollPragma_HintWithoutFollowingLoop_WritesNoPragma(string dialect)
+    public void UnrollPragma_HintWithoutFollowingLoop_FailsTheKernel(string dialect)
     {
         // Not Generate: it requires that no #error is written, and CURI0017 is written as one
         var generated = string.Join(
@@ -68,7 +93,6 @@ public partial class EmissionShapeTests
         var source = KernelSource(generated.Replace("\r\n", "\n", StringComparison.Ordinal), "HintBeforeIfKernel");
 
         Assert.Contains("CURI0017", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("#pragma unroll", source, StringComparison.Ordinal);
     }
 
     [GeneratedRegex(@"^(for|while|do)\b")]

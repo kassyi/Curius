@@ -34236,6 +34236,14 @@
     "IrVariableReference/Local": {matched: 14}
     "IrVariableReference/Parameter": {matched: 15}
 "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs":
+  "UnrollPragmaKernels.HintInLocalFunctionKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UnrollPragmaKernels.HintInSwitchSectionLocalFunctionKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "UnrollPragmaKernels.LabeledLoopsKernel":
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 5}

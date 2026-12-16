@@ -142,4 +142,75 @@ public static partial class UnrollPragmaKernels
 
         data[0] = acc;
     }
+
+    // The local functions that are written in front of the loop have hinted loops of their own, one inside the other;
+    // each loop keeps the factor of its own hint
+    [GpuKernel]
+    public static void HintInLocalFunctionKernel(int[] data)
+    {
+        int acc = 0;
+        Gpu.Hint.Unroll(31);
+        for (int i = 0; i < 4; i++)
+        {
+            acc += SumTo(i);
+        }
+
+        data[0] = acc;
+
+        int SumTo(int n)
+        {
+            int sum = 0;
+            Gpu.Hint.Unroll(32);
+            for (int j = 0; j < 5; j++)
+            {
+                sum += n + CountTo(j);
+            }
+
+            return sum;
+        }
+
+        int CountTo(int n)
+        {
+            int count = 0;
+            Gpu.Hint.Unroll(33);
+            for (int k = 0; k < 6; k++)
+            {
+                count += n;
+            }
+
+            return count;
+        }
+    }
+
+    // The same in a switch section
+    [GpuKernel]
+    public static void HintInSwitchSectionLocalFunctionKernel(int[] data, int k)
+    {
+        int acc = 0;
+        switch (k)
+        {
+            case 1:
+                Gpu.Hint.Unroll(41);
+                for (int i = 0; i < 4; i++)
+                {
+                    acc += SumTo(i);
+                }
+
+                int SumTo(int n)
+                {
+                    int sum = 0;
+                    Gpu.Hint.Unroll(42);
+                    for (int j = 0; j < 5; j++)
+                    {
+                        sum += n;
+                    }
+
+                    return sum;
+                }
+
+                break;
+        }
+
+        data[0] = acc;
+    }
 }
