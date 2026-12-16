@@ -49,6 +49,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     private long _liveWords;
     private int _peakLiveBuffers;
     private int _pooledBuffers;
+    private long _pooledWords;
     private long _driverAllocations;
     private long _driverFrees;
 
@@ -82,6 +83,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
             lazyBag.Value.TryTake(out var pooled))
         {
             Interlocked.Decrement(ref _pooledBuffers);
+            Interlocked.Add(ref _pooledWords, -pooled.TotalWords);
             return Lease(pooled, session);
         }
 
@@ -190,6 +192,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
             static _ => new Lazy<ConcurrentBag<GpuBigIntDeviceBuffer>>(static () => [])).Value;
         bag.Add(buffer);
         Interlocked.Increment(ref _pooledBuffers);
+        Interlocked.Add(ref _pooledWords, buffer.TotalWords);
 
         // A Dispose that ran concurrently may already have drained the pool; release what it could not see
         if (Volatile.Read(ref _disposed) == 1)
@@ -258,6 +261,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
                 static _ => new Lazy<ConcurrentBag<GpuBigIntDeviceBuffer>>(static () => [])).Value;
             bag.Add(buffer);
             Interlocked.Increment(ref _pooledBuffers);
+            Interlocked.Add(ref _pooledWords, buffer.TotalWords);
         }
 
         if (Volatile.Read(ref _disposed) == 1)
@@ -299,6 +303,21 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
         _deferred.Count
     );
 
+    /// <summary>The total number of 32-bit words of the buffers in the pool.</summary>
+    internal long PooledWords => Volatile.Read(ref _pooledWords);
+
+    /// <summary>
+    /// Frees every pooled buffer through the driver, in stream order. The pool keeps a freed buffer per exact word
+    /// count and never shrinks; a caller whose temporaries take many different sizes (each operation of a half-gcd
+    /// does) calls this to bound it.
+    /// </summary>
+    /// <exception cref="ObjectDisposedException">The manager (its workspace) has been disposed.</exception>
+    internal void TrimPool()
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
+        DrainPool(null);
+    }
+
     // Retires and frees every pooled buffer. Without a list (a Free that raced with Dispose) a failure is rethrown to
     // that caller, since the workspace stream may already be destroyed and nothing else would report it.
     private void DrainPool(List<Exception>? exceptions)
@@ -313,6 +332,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
             while (lazyBag.Value.TryTake(out var pooled))
             {
                 Interlocked.Decrement(ref _pooledBuffers);
+                Interlocked.Add(ref _pooledWords, -pooled.TotalWords);
                 ReleaseToDriver(pooled, immediate: false, exceptions);
             }
         }
