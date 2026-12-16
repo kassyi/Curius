@@ -35,11 +35,11 @@ namespace Kassyi.GSharp.Stdlib.GpuMath;
 /// <see cref="GSharpKernelProvider.SynchronizeStream"/> and their asynchronous forms, the kernel-result read of
 /// <see cref="KernelBasicMathHandler"/> (bit lengths, comparisons) and the chunk wait of the ModPow mega kernel. When the
 /// status is pending and the stream is not being captured, <see cref="BeginRead()"/> enqueues an asynchronous copy of
-/// the two words into a page-locked slot; the reader calls <see cref="PendingRead.EndRead"/> after its own wait. A count above the
-/// largest count already reported is thrown as <see cref="InvalidOperationException"/> once (the largest count is updated
-/// with a compare-and-exchange); for the asynchronous forms the returned <see cref="ValueTask"/> completes with it. Reads
-/// while nothing is pending cost nothing. A read that ends without its wait (an exception or a cancellation) marks the
-/// status pending again, so the next read copies the words.
+/// the two words into a page-locked slot; the reader calls <see cref="PendingRead.EndRead"/> after its own wait. A
+/// count above the largest count already reported is thrown as <see cref="InvalidOperationException"/> once (the
+/// largest count is updated with a compare-and-exchange); for the asynchronous forms the returned
+/// <see cref="ValueTask"/> completes with it. Reads while nothing is pending cost nothing. A read that ends without its
+/// wait (an exception or a cancellation) marks the status pending again, so the next read copies the words.
 /// </para>
 /// <para>
 /// <b>Host failures:</b> a failure that the host finds itself (<see cref="ReportHostFailure"/>) is counted beside the
@@ -169,8 +169,8 @@ internal sealed class GpuCorrectionStatus : IDisposable
     /// <summary>
     /// When a correction may have run since the previous check, enqueues the asynchronous copy of the device words into
     /// the page-locked slot, and takes the host failures reported so far. The caller must wait for the stream (its own
-    /// read does) and then call <see cref="PendingRead.EndRead"/>, or <see cref="PendingRead.AbandonRead"/> when it ends
-    /// without that wait.
+    /// read does) and then call <see cref="PendingRead.EndRead"/>, or <see cref="PendingRead.AbandonRead"/> when it
+    /// ends without that wait.
     /// </summary>
     /// <returns>The read to end when there is a copy to check, or <see langword="null"/> when there is nothing to
     /// check.</returns>
@@ -195,7 +195,8 @@ internal sealed class GpuCorrectionStatus : IDisposable
 
         // The host failures this read reports, taken after the clear: a failure reported from here on marks the status
         // again, so a later read has it; one reported before is counted here, and the largest-count claim keeps it
-        // from being reported twice. The count is read before the code, which ReportHostFailure writes before the count.
+        // from being reported twice. The count is read before the code, which ReportHostFailure writes before the
+        // count.
         var hostFailures = Volatile.Read(ref _hostFailures);
         var hostCode = Volatile.Read(ref _hostFailureCode);
         Interlocked.Increment(ref _readsInFlight);
@@ -333,7 +334,9 @@ internal sealed class GpuCorrectionStatus : IDisposable
         /// Ends the read after its wait, and throws when a copied count, or a host failure that the read took, is
         /// above the largest count of its kind reported so far.
         /// </summary>
-        /// <exception cref="InvalidOperationException">A correction did not converge since the previous report.</exception>
+        /// <exception cref="InvalidOperationException">
+        /// A correction did not converge since the previous report.
+        /// </exception>
         /// <exception cref="OverflowException">A kernel reported a domain error since the previous report.</exception>
         /// <exception cref="AggregateException">Both happened since the previous report.</exception>
         public void EndRead() => _owner.EndRead(_hostFailures, _hostFailureCode);

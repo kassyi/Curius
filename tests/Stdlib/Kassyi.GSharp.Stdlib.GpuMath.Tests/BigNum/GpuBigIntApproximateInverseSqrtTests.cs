@@ -5,8 +5,9 @@ using Xunit.Abstractions;
 namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
-/// The approximate inverse square root behind SqrtFloor: by the precision-doubling ladder (the default for an operand of
-/// two words or more) and by the Newton-Raphson iterations of the cooperative mega-kernel (the ladder switched off).
+/// The approximate inverse square root behind SqrtFloor: by the precision-doubling ladder (the default for an operand
+/// of two words or more) and by the Newton-Raphson iterations of the cooperative mega-kernel (the ladder switched
+/// off).
 /// </summary>
 [TestTarget(ExecutionTarget.GpuExecution)]
 public class GpuBigIntApproximateInverseSqrtTests(ITestOutputHelper output)

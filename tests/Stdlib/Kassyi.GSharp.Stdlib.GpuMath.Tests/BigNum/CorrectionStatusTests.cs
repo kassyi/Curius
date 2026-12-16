@@ -160,8 +160,8 @@ public class CorrectionStatusTests : IDisposable
         // input: KernelResult
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/Providers/GSharpKernelProvider.cs:SynchronizeStream `status?.EndRead();` (SynchronizeStream) -> removed
         // input: SynchronizeStream
-        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:OnReadCompleted `pending.EndRead();` (asynchronous
-        //         reads) -> removed
+        // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:OnReadCompleted
+        //         `pending.EndRead();` (asynchronous reads) -> removed
         // input: SynchronizeStreamAsync, CopyDeviceToHostAsync
         // mutant: CooperativeMegaKernelLauncher.cs:ReciprocalMega
         //         `workspace.CorrectionStatus?.MarkPending();` (ReciprocalMega) -> removed

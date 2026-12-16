@@ -123,14 +123,16 @@ public class CorrectionStatusHostFailureTests : IDisposable
         var status = workspace.CorrectionStatus ?? throw new InvalidOperationException("The workspace has no status.");
 
         status.ReportHostFailure(LadderCode);
-        var first = Assert.Throws<InvalidOperationException>(() => workspace.Provider.SynchronizeStream(workspace.Stream));
+        var first = Assert.Throws<InvalidOperationException>(
+            () => workspace.Provider.SynchronizeStream(workspace.Stream));
         Assert.Contains(LadderName, first.Message);
 
         workspace.Provider.WriteWord(status.DevicePointer, 0, 1u, workspace.Stream);
         workspace.Provider.WriteWord(status.DevicePointer, 1, GpuBigIntDivRemKernels.InverseSqrtCorrectionFailed,
             workspace.Stream);
         status.MarkPending();
-        var second = Assert.Throws<InvalidOperationException>(() => workspace.Provider.SynchronizeStream(workspace.Stream));
+        var second = Assert.Throws<InvalidOperationException>(
+            () => workspace.Provider.SynchronizeStream(workspace.Stream));
 
         // mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/GpuCorrectionStatus.cs:EndRead
         //         `Describe(hostGrew ? hostCode : deviceCode)` -> `Describe(hostCode)` (the host's code stays)
