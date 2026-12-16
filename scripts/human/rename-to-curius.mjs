@@ -368,7 +368,7 @@ function run() {
     if (opt.apply && fs.lstatSync(opt.log, { throwIfNoEntry: false })?.isSymbolicLink()) die(`--log ${opt.log} is a symlink; give another file`);
     // Inside the checkout a renamed folder can carry a tracked symlink onto the log path during the run.
     if (opt.apply && logInsideRepo()) die(`--log ${opt.log} is inside the checkout; give a file outside it`);
-    if (opt.apply && !fs.lstatSync(path.dirname(opt.log), { throwIfNoEntry: false })?.isDirectory()) die(`--log ${opt.log}: its folder does not exist`);
+    if (opt.apply && !fs.statSync(path.dirname(opt.log), { throwIfNoEntry: false })?.isDirectory()) die(`--log ${opt.log}: its folder does not exist`);
 
     const files = trackedFiles();
     console.log('checks before moving anything:');
