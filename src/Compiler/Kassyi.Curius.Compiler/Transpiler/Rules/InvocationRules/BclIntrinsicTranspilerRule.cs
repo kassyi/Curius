@@ -43,8 +43,10 @@ internal sealed class BclIntrinsicTranspilerRule : IInvocationTranspilerRule
                     }
                     else
                     {
-                        OmittedArgument.Plan(symbol.Parameters[i], node, context.Query.SemanticModel,
-                            visitsDefaultSyntax: false).Append(symbol.Parameters[i], ref context);
+                        sequence.AppendOmittedArgument(symbol.Parameters[i],
+                            OmittedArgument.Plan(symbol.Parameters[i], node, context.Query.SemanticModel,
+                                visitsDefaultSyntax: false),
+                            ref context);
                     }
                 }
             }

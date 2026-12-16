@@ -50,13 +50,28 @@ internal static class RefSyntaxHelper
 
         // An auto-property (emitted as its backing field) or a conditional / assignment expression (or member chain on one)
         // is a C++ lvalue even though it is a C# value, so copy it into a temporary rather than aliasing it (#999).
-        AppendTempAddress(ref context, expression, semanticModel, NeedsTemporaryValueCopy(expression, semanticModel));
+        // So does a variable that C# converts to a type with the same C++ spelling, by a cast or implicitly (#2783).
+        AppendTempAddress(ref context, expression, semanticModel,
+            NeedsTemporaryValueCopy(expression, semanticModel) || IsConvertedVariable(expression, semanticModel));
+    }
+
+    // Whether the value of expression is a variable after a conversion: (int)x, or a nint passed to an in long. Where
+    // the two types have one C++ type, the C++ expression can be the variable itself, so the value needs a copy
+    private static bool IsConvertedVariable(ExpressionSyntax expression, SemanticModel model)
+    {
+        var current = UnwrapParensAndChecked(expression);
+        while (current is CastExpressionSyntax cast)
+        {
+            current = UnwrapParensAndChecked(cast.Expression);
+        }
+
+        return ClassifyStorage(current, model) is not CppLocation.None;
     }
 
     /// <summary>
     /// Emits <c>__curius_temp_address&lt;T&gt;(...)</c> for <paramref name="expression"/>, copying through
-    /// <c>static_cast&lt;T&gt;(...)</c> when <paramref name="forceValueCopy"/> is <see langword="true"/> so a C++
-    /// lvalue does not alias underlying storage.
+    /// <c>__curius_value_copy&lt;T&gt;(...)</c> when <paramref name="forceValueCopy"/> is <see langword="true"/> so a
+    /// C++ lvalue does not alias underlying storage.
     /// </summary>
     public static void AppendTempAddress(ref TranspileContext context, ExpressionSyntax expression,
         SemanticModel semanticModel, bool forceValueCopy)
@@ -77,7 +92,7 @@ internal static class RefSyntaxHelper
             }
             else if (forceValueCopy)
             {
-                context.Emitter.Writer.Append("static_cast");
+                context.Emitter.Writer.Append(CuriusInternalNames.Prelude.ValueCopy);
                 AppendTempAddressTypeArgument(ref context, expression, semanticModel);
                 using (context.Emitter.Writer.Parentheses())
                 {
@@ -131,7 +146,7 @@ internal static class RefSyntaxHelper
             ? originalModel.GetTypeInfo(original)
             : default;
 
-    // static_cast needs the type that a delegate spelled 'auto' lacks
+    // __curius_value_copy<T> needs the type that a delegate spelled 'auto' lacks
     private static bool IsDeducedDelegate(ExpressionSyntax expression, SemanticModel semanticModel, ref TranspileContext context)
     {
         var typeInfo = GetSafeTypeInfo(expression, semanticModel);
