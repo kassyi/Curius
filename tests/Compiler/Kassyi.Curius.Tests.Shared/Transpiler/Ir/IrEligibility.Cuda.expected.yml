@@ -4847,6 +4847,10 @@
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Cuda:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "ItemStoreBag.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "ItemStoreBag.Add", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "ItemStoreBag.Add", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "ItemStoreBag.Add", unsupported: "Cuda:IrVariableReference/This", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "QuietAddBag.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "QuietAddBag.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "QuietAddBag.Add", unsupported: "Cuda:IrFieldReference/-", count: 1}
@@ -5207,6 +5211,8 @@
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.MakeOut", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.MakeRef", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.RefLocalWrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.GetterOnFieldAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.GetterOnPropertyCopyAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCalledAfterScope", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCalledBeforeStore", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCapturedByAnotherLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}

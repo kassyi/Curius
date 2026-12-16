@@ -27013,6 +27013,14 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
+  "CollectionExpressionAddAnalysisKernels.VariantItemElementKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "CollectionExpressionAddAnalysisKernels.VariantItemSpreadKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
   "CollectionExpressionAddAnalysisKernels.WritingAddInitializerKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
@@ -27020,6 +27028,8 @@
   "CollectionExpressionAddAnalysisKernels.WritingAddKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ItemStoreBag.Add":
     "IrVariableReference/Parameter": {matched: 1}
   "QuietAddBag.Add":
     "IrVariableReference/Parameter": {matched: 1}
@@ -28158,6 +28168,12 @@
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+  "LambdaCaptureReferenceKernels.GetterOnFieldAfterCapture":
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureReferenceKernels.GetterOnPropertyCopyAfterCapture":
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
   "LambdaCaptureReferenceKernels.HolderCalledBeforeStore":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}

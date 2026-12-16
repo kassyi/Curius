@@ -57,6 +57,7 @@ global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.WarmupFunc
 global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.WarmupFunctionPointerForConditionOutVariableKeptPastIterationKernel();
 global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.WarmupFunctionPointerLocalFunctionCalledFromKeptLambdaNoCaptureKernel();
 global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.WarmupFunctionPointerReturnedLambdaCallsCopiedLocalFunctionKernel();
+global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.WarmupFunctionPointerReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel();
 global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.WarmupFunctionPointerRecursiveGroupInKeptLambdaKernel();
 global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.WarmupFunctionPointerRecursiveLocalFunctionKeptPastBlockKernel();
 global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.WarmupFunctionPointerLambdaInLoopHolderInsideScopeKernel();
@@ -111,6 +112,8 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LocalFunctionCalledFromKeptLambdaNoCapture(int __curius_id_0_t);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ReturnedLambdaCallsCopiedLocalFunction(int __curius_id_0_t);
+
+inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ReturnedLambdaCallsLocalFunctionAfterIndirectCall(int __curius_id_0_t);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveGroupInKeptLambda(int __curius_id_0_t);
 
@@ -500,6 +503,44 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }());
 }
 
+inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ReturnedLambdaCallsLocalFunctionAfterIndirectCall(int __curius_id_0_t){
+auto __curius_id_1_mk = [&]() {
+return [&]() {
+return (-1);
+}
+;
+}
+;
+auto __curius_id_2_F = [&]() {
+return __curius_add_i32(__curius_id_0_t,4);
+}
+;
+auto __curius_id_3_G = [&]() {
+return __curius_add_i32(__curius_id_2_F(),1);
+}
+;
+__curius_id_1_mk=[&, __curius_id_3_G, __curius_id_2_F]() mutable {
+return [&, __curius_id_3_G, __curius_id_2_F]() mutable {
+return __curius_add_i32(__curius_id_3_G(),__curius_id_2_F());
+}
+;
+}
+;
+auto __curius_id_4_inner = __curius_delegate_call(__curius_id_1_mk)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(405,40)"");
+__curius_id_1_mk=[&]() {
+return [&]() {
+return (-2);
+}
+;
+}
+;
+return ([&]() {
+auto __curius_seq_0 = __curius_delegate_call(__curius_id_4_inner)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(407,20)"");
+auto __curius_seq_1 = __curius_delegate_call(__curius_delegate_call(__curius_id_1_mk)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(407,30)""))(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(407,30)"");
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
+}
+
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveGroupInKeptLambda(int __curius_id_0_t){
 auto __curius_id_1_k = [&]() {
 return (-1);
@@ -554,7 +595,7 @@ return __curius_lf_impl___curius_id_5_B(__curius_lf_impl___curius_id_3_A, __curi
 return __curius_id_3_A(3);
 }
 ;
-return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(409,20)"");
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(432,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveLocalFunctionKeptPastBlock(int __curius_id_0_t){
@@ -581,7 +622,7 @@ return __curius_lf_impl___curius_id_4_F(__curius_lf_impl___curius_id_4_F, __curi
 }
 ;
 __curius_id_1_k=__curius_id_4_F;
-return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(430,20)"", 3);
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(453,20)"", 3);
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LambdaInLoopHolderInsideScope(int __curius_id_0_t){
@@ -618,7 +659,7 @@ return __curius_id_2_v;
 ;
 }
 __curius_id_2_v=__curius_add_i32(__curius_id_2_v,1);
-return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(481,20)"");
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(504,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockReenteredByGoto(int __curius_id_0_t){
@@ -640,7 +681,7 @@ if(__curius_id_2_n<2)
 {
 goto __curius_id_3_Again;
 }
-return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(511,20)"");
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(534,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__CapturedHolderOfLambda(int __curius_id_0_t){
@@ -649,7 +690,7 @@ return 0;
 }
 ;
 auto __curius_id_2_show = [&]() {
-return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(527,36)"");
+return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(550,36)"");
 }
 ;
 int __curius_id_3_eSource[2]={ __curius_id_0_t, 1 };
@@ -669,7 +710,7 @@ template <typename __curius_tq_0> inline __device__ void __curius_fn_Kassyi__Cur
 }
 
 template <typename __curius_tq_0> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Apply(__curius_tq_0 __curius_id_0_f){
-return __curius_delegate_call(__curius_id_0_f)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(552,50)"");
+return __curius_delegate_call(__curius_id_0_f)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(575,50)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderCapturedAtMethodScope(int __curius_id_0_t){
@@ -679,7 +720,7 @@ return 0;
 }
 ;
 auto __curius_id_3_show = [&]() {
-return __curius_delegate_call(__curius_id_2_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(561,36)"");
+return __curius_delegate_call(__curius_id_2_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(584,36)"");
 }
 ;
 __curius_id_2_k=[&]() {
@@ -702,7 +743,7 @@ return __curius_id_1_acc;
 ;
 __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Touch(&__curius_id_2_k);
 __curius_id_1_acc=5;
-return __curius_delegate_call(__curius_id_2_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(583,20)"");
+return __curius_delegate_call(__curius_id_2_k)(""Curius: a null delegate is invoked at LambdaCaptureKernels.cs(606,20)"");
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument(int __curius_id_0_t){
@@ -857,7 +898,7 @@ return true;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Try = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("LambdaCaptureKernels.cs", 467, 13, "Try", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("LambdaCaptureKernels.cs", 490, 13, "Try", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Try = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__Try);
 
@@ -882,7 +923,7 @@ return global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.App
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("LambdaCaptureKernels.cs", 598, 32, "StackArrayLambdaPassedAsArgument", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("LambdaCaptureKernels.cs", 621, 32, "StackArrayLambdaPassedAsArgument", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument);
 
@@ -928,15 +969,16 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(981417990u, "LambdaCapture
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1426112980u, "LambdaCaptureKernels.cs", 344, 13, "ForConditionOutVariableKeptPastIterationKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(337860432u, "LambdaCaptureKernels.cs", 368, 13, "LocalFunctionCalledFromKeptLambdaNoCaptureKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(496751908u, "LambdaCaptureKernels.cs", 391, 13, "ReturnedLambdaCallsCopiedLocalFunctionKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1048683332u, "LambdaCaptureKernels.cs", 416, 13, "RecursiveGroupInKeptLambdaKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(371300026u, "LambdaCaptureKernels.cs", 437, 13, "RecursiveLocalFunctionKeptPastBlockKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(875420090u, "LambdaCaptureKernels.cs", 460, 13, "LambdaInLoopHolderInsideScopeKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(222534686u, "LambdaCaptureKernels.cs", 488, 13, "IfConditionOutVariableWrittenAfterIfKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(545047926u, "LambdaCaptureKernels.cs", 518, 13, "BlockReenteredByGotoKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1679361326u, "LambdaCaptureKernels.cs", 543, 13, "CapturedHolderOfLambdaKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1002534900u, "LambdaCaptureKernels.cs", 571, 13, "HolderCapturedAtMethodScopeKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1761485542u, "LambdaCaptureKernels.cs", 590, 13, "HolderReferenceTakenAtMethodScopeKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1771937236u, "LambdaCaptureKernels.cs", 605, 13, "StackArrayLambdaPassedAsArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1926350612u, "LambdaCaptureKernels.cs", 414, 13, "ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(470889694u, "LambdaCaptureKernels.cs", 439, 13, "RecursiveGroupInKeptLambdaKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(875420090u, "LambdaCaptureKernels.cs", 460, 13, "RecursiveLocalFunctionKeptPastBlockKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1015936220u, "LambdaCaptureKernels.cs", 483, 13, "LambdaInLoopHolderInsideScopeKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(587404372u, "LambdaCaptureKernels.cs", 511, 13, "IfConditionOutVariableWrittenAfterIfKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(924930838u, "LambdaCaptureKernels.cs", 541, 13, "BlockReenteredByGotoKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(426338176u, "LambdaCaptureKernels.cs", 566, 13, "CapturedHolderOfLambdaKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(192290830u, "LambdaCaptureKernels.cs", 594, 13, "HolderCapturedAtMethodScopeKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1008626406u, "LambdaCaptureKernels.cs", 613, 13, "HolderReferenceTakenAtMethodScopeKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(821268994u, "LambdaCaptureKernels.cs", 628, 13, "StackArrayLambdaPassedAsArgumentKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
@@ -955,6 +997,7 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ForConditionOutVariableKeptPastIterationKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ForConditionOutVariableKeptPastIterationKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_LocalFunctionCalledFromKeptLambdaNoCaptureKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LocalFunctionCalledFromKeptLambdaNoCaptureKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ReturnedLambdaCallsCopiedLocalFunctionKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ReturnedLambdaCallsCopiedLocalFunctionKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_RecursiveGroupInKeptLambdaKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveGroupInKeptLambdaKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_RecursiveLocalFunctionKeptPastBlockKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveLocalFunctionKeptPastBlockKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_LambdaInLoopHolderInsideScopeKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LambdaInLoopHolderInsideScopeKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
@@ -2595,10 +2638,126 @@ finally
 }
 }
 #pragma warning restore CS8500
+public const string ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+int __curius_id_1_t = (int)threadIdx.x;
+__curius_array_at(__curius_id_0_o, __curius_id_1_t, 1926350612u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__ReturnedLambdaCallsLocalFunctionAfterIndirectCall(__curius_id_1_t);
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel() => global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.__curius_host.__curius_functions.__curius_hfunc_ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel.Resolve(global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel(global::System.Int32[] o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "LambdaCaptureKernels.ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "LambdaCaptureKernels.ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel");
+global::System.Int32[] __curius_csharp_arg_0 = o;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel(__curius_csharp_arg_0));
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.__curius_host.__curius_functions.__curius_hfunc_ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel.Resolve(global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "LambdaCaptureKernels.ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[2];
+// Marshal array: o
+int __curius_size_0 = checked((o?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(o) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_0 + 1))[0] = (o?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+__curius_kernel_params[1] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Copy back array: o
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = o)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchReturnedLambdaCallsLocalFunctionAfterIndirectCallKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy o, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(o, "o");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "LambdaCaptureKernels.ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LambdaCaptureKernels.ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel", "LaunchReturnedLambdaCallsLocalFunctionAfterIndirectCallKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.__curius_host.__curius_functions.__curius_hfunc_ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel.Resolve(global::Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "LambdaCaptureKernels.ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[2];
+// Marshal device array: o
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = o.Data;
+((int*)(__curius_proxy_0 + 1))[0] = o.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+__curius_kernel_params[1] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
 public const string RecursiveGroupInKeptLambdaKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveGroupInKeptLambdaKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-__curius_array_at(__curius_id_0_o, __curius_id_1_t, 1048683332u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveGroupInKeptLambda(__curius_id_1_t);
+__curius_array_at(__curius_id_0_o, __curius_id_1_t, 470889694u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveGroupInKeptLambda(__curius_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2714,7 +2873,7 @@ finally
 public const string RecursiveLocalFunctionKeptPastBlockKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveLocalFunctionKeptPastBlockKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-__curius_array_at(__curius_id_0_o, __curius_id_1_t, 371300026u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveLocalFunctionKeptPastBlock(__curius_id_1_t);
+__curius_array_at(__curius_id_0_o, __curius_id_1_t, 875420090u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__RecursiveLocalFunctionKeptPastBlock(__curius_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2830,7 +2989,7 @@ finally
 public const string LambdaInLoopHolderInsideScopeKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LambdaInLoopHolderInsideScopeKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-__curius_array_at(__curius_id_0_o, __curius_id_1_t, 875420090u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LambdaInLoopHolderInsideScope(__curius_id_1_t);
+__curius_array_at(__curius_id_0_o, __curius_id_1_t, 1015936220u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__LambdaInLoopHolderInsideScope(__curius_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2946,7 +3105,7 @@ finally
 public const string IfConditionOutVariableWrittenAfterIfKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__IfConditionOutVariableWrittenAfterIfKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-__curius_array_at(__curius_id_0_o, __curius_id_1_t, 222534686u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__IfConditionOutVariableWrittenAfterIf(__curius_id_1_t);
+__curius_array_at(__curius_id_0_o, __curius_id_1_t, 587404372u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__IfConditionOutVariableWrittenAfterIf(__curius_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3062,7 +3221,7 @@ finally
 public const string BlockReenteredByGotoKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockReenteredByGotoKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-__curius_array_at(__curius_id_0_o, __curius_id_1_t, 545047926u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockReenteredByGoto(__curius_id_1_t);
+__curius_array_at(__curius_id_0_o, __curius_id_1_t, 924930838u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__BlockReenteredByGoto(__curius_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3178,7 +3337,7 @@ finally
 public const string CapturedHolderOfLambdaKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__CapturedHolderOfLambdaKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-__curius_array_at(__curius_id_0_o, __curius_id_1_t, 1679361326u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__CapturedHolderOfLambda(__curius_id_1_t);
+__curius_array_at(__curius_id_0_o, __curius_id_1_t, 426338176u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__CapturedHolderOfLambda(__curius_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3294,7 +3453,7 @@ finally
 public const string HolderCapturedAtMethodScopeKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderCapturedAtMethodScopeKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-__curius_array_at(__curius_id_0_o, __curius_id_1_t, 1002534900u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderCapturedAtMethodScope(__curius_id_1_t);
+__curius_array_at(__curius_id_0_o, __curius_id_1_t, 192290830u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderCapturedAtMethodScope(__curius_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3410,7 +3569,7 @@ finally
 public const string HolderReferenceTakenAtMethodScopeKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderReferenceTakenAtMethodScopeKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-__curius_array_at(__curius_id_0_o, __curius_id_1_t, 1761485542u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderReferenceTakenAtMethodScope(__curius_id_1_t);
+__curius_array_at(__curius_id_0_o, __curius_id_1_t, 1008626406u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__HolderReferenceTakenAtMethodScope(__curius_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3526,7 +3685,7 @@ finally
 public const string StackArrayLambdaPassedAsArgumentKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgumentKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-__curius_array_at(__curius_id_0_o, __curius_id_1_t, 1771937236u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument(__curius_id_1_t);
+__curius_array_at(__curius_id_0_o, __curius_id_1_t, 821268994u)=__curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureKernels__StackArrayLambdaPassedAsArgument(__curius_id_1_t);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
