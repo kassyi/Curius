@@ -108,8 +108,10 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(61873079u, "SwitchSectionS
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1054034139u, "SwitchSectionSharedNamesKernels.cs", 200, 17, "SharedFunctionUsedAboveDeclarationKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1124816167u, "SwitchSectionSharedNamesKernels.cs", 213, 17, "FunctionCallsLaterSectionFunctionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1607338151u, "SwitchSectionSharedNamesKernels.cs", 217, 17, "FunctionCallsLaterSectionFunctionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2069109653u, "SwitchSectionSharedNamesKernels.cs", 230, 21, "SharedRecursiveFunctionKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(9757115u, "SwitchSectionSharedNamesKernels.cs", 231, 17, "SharedRecursiveFunctionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1662488641u, "SwitchSectionSharedNamesKernels.cs", 234, 17, "SharedRecursiveFunctionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1220959573u, "SwitchSectionSharedNamesKernels.cs", 230, 17, "SharedRecursiveFunctionKernel", "Insufficient stack to continue executing the program."),
 };
 }
 }
@@ -3855,6 +3857,7 @@ auto __curius_id_2_Factorial = [=](int __curius_id_3_n) -> int
 return __curius_lf_self___curius_id_2_Factorial(__curius_lf_self___curius_id_2_Factorial, __curius_id_3_n);
 }
 ;
+__curius_ensure_stack(1220959573u);
 {
 return (__curius_id_3_n<=1?1:__curius_mul_i32(__curius_id_3_n,__curius_id_2_Factorial(__curius_sub_i32(__curius_id_3_n,1))));
 }
@@ -3994,7 +3997,12 @@ case 0:
 switch (mode)
 {
 case 0:
-int Factorial(int n) => n <= 1 ? 1 : n * Factorial(n - 1);
+int Factorial(int n)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("Factorial", "SwitchSectionSharedNamesKernels.cs(230,21)");
+return n <= 1 ? 1 : n * Factorial(n - 1);
+}
+
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, 0, Factorial(3), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedRecursiveFunctionKernel);
 break;
 default:

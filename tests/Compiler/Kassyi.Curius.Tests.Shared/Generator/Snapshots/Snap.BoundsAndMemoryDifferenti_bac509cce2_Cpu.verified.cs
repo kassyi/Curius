@@ -3558,7 +3558,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_indices;
 CuriusArray<int> __curius_id_1_dst;
 int __curius_id_2_rows;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_smem;
+int* __curius_id_3_smem;
 int __curius_id_4_tid;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__SharedMemoryBoundsKernel(const CuriusArray<int>& __curius_in___curius_id_0_indices, const CuriusArray<int>& __curius_in___curius_id_1_dst, int __curius_in___curius_id_2_rows, __curius_context_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__SharedMemoryBoundsKernel* __curius_ctx){

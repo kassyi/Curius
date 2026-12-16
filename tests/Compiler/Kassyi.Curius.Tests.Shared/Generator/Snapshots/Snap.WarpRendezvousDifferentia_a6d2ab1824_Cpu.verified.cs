@@ -3529,7 +3529,7 @@ CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_t;
 int __curius_id_3_lane;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_4_shared;
+int* __curius_id_4_shared;
 int __curius_id_5_result;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__WarpRendezvousDifferentialKernels__SyncWarpExchangeKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<int>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Differential__WarpRendezvousDifferentialKernels__SyncWarpExchangeKernel* __curius_ctx){

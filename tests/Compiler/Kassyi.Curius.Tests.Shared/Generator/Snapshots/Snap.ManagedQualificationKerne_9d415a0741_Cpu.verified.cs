@@ -1420,7 +1420,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_values;
 CuriusArray<int> __curius_id_1_result;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_shared;
+int* __curius_id_3_shared;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedQualificationKernels__RefStructInitializerKernel(const CuriusArray<int>& __curius_in___curius_id_0_values, const CuriusArray<int>& __curius_in___curius_id_1_result, __curius_context_Kassyi__Curius__Tests__Shared__Core__ManagedQualificationKernels__RefStructInitializerKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
