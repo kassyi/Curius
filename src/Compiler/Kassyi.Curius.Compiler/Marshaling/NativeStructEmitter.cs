@@ -57,7 +57,7 @@ internal static class NativeStructEmitter
                 continue;
             }
 
-            writer.Append($"public const string DebugName_{field.Name} = \"");
+            writer.Append($"public const string {AotHostNames.DebugNamePrefix}{field.Name} = \"");
             writer.AppendFullyQualifiedCsharpName(field.Type);
             writer.AppendLine("\";");
             writer.AppendLine($"[{HostTypeNames.FieldOffset}({offset})]");

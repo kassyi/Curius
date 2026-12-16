@@ -39,6 +39,9 @@ internal static class AotHostNames
     /// </summary>
     public const string AliasHeldArraysMethodPrefix = "AliasHeldArrays_";
 
+    /// <summary>The prefix of the constant that a shadow struct declares for each field, holding the field's type name.</summary>
+    public const string DebugNamePrefix = "DebugName_";
+
     private const string ContextSuffix = "Context";
 
     /// <summary>
@@ -128,16 +131,26 @@ internal static class AotHostNames
     }
 
     // [WHY] The name is made up (a trailing Context dropped, the keys of the type arguments appended), so it can be the
-    // name of a field that the shadow keeps (Box<T> with a field Box_Int32: CS0542), of the shadow around it
-    // (Box<int>.Box_Int32: CS0542) or of a field of that shadow (CS0102), none of which C# lets the struct itself have.
-    // An underscore is appended until it is none of them; the declaration and every reference take the name from here
+    // name of a member that the shadow declares (Box<T> with a field Box_Int32: CS0542; DebugName_Value<T> with a field
+    // Value_Int32, whose shadow declares the constant DebugName_Value_Int32: CS0542), of the shadow around it
+    // (Box<int>.Box_Int32: CS0542) or of a member of that shadow (CS0102), none of which C# lets the struct itself have.
+    // A shadow directly in AotContexts sits next to the helpers there, Marshal_{key} and the others, so one whose name
+    // starts with a helper prefix (Marshal_Box<int> next to the Marshal_Box_Int32 of Box<int>: CS0102) gets one
+    // underscore first: a key ends with a type name, so the name now matches a helper only when a type name ends with
+    // an underscore. An underscore is appended until it is none of them; the declaration and every reference take the
+    // name from here
     private static string AvoidMemberNames(INamedTypeSymbol named, string name)
     {
         var parent = GetEnclosingCustomStruct(named);
+        if (parent is null && StartsWithHelperPrefix(name))
+        {
+            name += "_";
+        }
+
         var parentName = parent is null ? null : GetDeclaredName(parent);
-        while (HasFieldNamed(named, name) ||
+        while (HasMemberNamed(named, name) ||
                (parent is not null && (string.Equals(name, parentName, StringComparison.Ordinal) ||
-                                       HasFieldNamed(parent, name))))
+                                       HasMemberNamed(parent, name))))
         {
             name += "_";
         }
@@ -145,11 +158,36 @@ internal static class AotHostNames
         return name;
     }
 
-    private static bool HasFieldNamed(INamedTypeSymbol structType, string name)
+    private static bool StartsWithHelperPrefix(string name)
     {
+        foreach (var prefix in HelperMethodPrefixes)
+        {
+            if (name.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The prefixes of the helper methods that AotContexts declares next to the shadows
+    private static readonly string[] HelperMethodPrefixes =
+    [
+        MarshalMethodPrefix, UnmarshalMethodPrefix, UnmarshalArraysMethodPrefix, CopyArraysMethodPrefix,
+        HoldsArrayMethodPrefix, AliasHeldArraysMethodPrefix,
+    ];
+
+    // A field of the struct, which its shadow declares together with a DebugName_{field} constant
+    private static bool HasMemberNamed(INamedTypeSymbol structType, string name)
+    {
+        var debugName = name.StartsWith(DebugNamePrefix, StringComparison.Ordinal)
+            ? name[DebugNamePrefix.Length..]
+            : null;
         foreach (var member in StructAbiMembers.Get(structType))
         {
-            if (string.Equals(member.Name, name, StringComparison.Ordinal))
+            if (string.Equals(member.Name, name, StringComparison.Ordinal) ||
+                string.Equals(member.Name, debugName, StringComparison.Ordinal))
             {
                 return true;
             }

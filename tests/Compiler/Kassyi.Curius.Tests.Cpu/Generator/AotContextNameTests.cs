@@ -113,4 +113,44 @@ public class AotContextNameTests
         Assert.DoesNotContain(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
         Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
     }
+
+    // The shadow also declares a DebugName_{field} constant for each field (DebugName_Value<int> with a field
+    // Value_Int32 would declare DebugName_Value_Int32 inside the struct DebugName_Value_Int32: CS0542), and AotContexts
+    // declares the helpers of each struct next to the shadows (Marshal_Box<int> would be the struct Marshal_Box_Int32
+    // next to the method Marshal_Box_Int32 of Box<int>: CS0102)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void AotContext_MadeUpNameOfADebugNameOrAHelper_GeneratesValidCode(string dialect)
+    {
+        const string Source = """
+            using Kassyi.Curius.Core;
+
+            public struct DebugName_Value<T> where T : unmanaged { public T V; public int Value_Int32; }
+
+            public struct Box<T> where T : unmanaged { public T Value; public float[] Data; }
+
+            public struct Marshal_Box<T> where T : unmanaged { public T Value; public float[] Data; }
+
+            public static partial class ShadowHelperNameKernels
+            {
+                [GpuKernel]
+                public static void ReadKernel(int[] data, DebugName_Value<int> named, Box<int> box,
+                    Marshal_Box<int> marshalBox)
+                {
+                    data[0] = named.V + named.Value_Int32 + box.Value + marshalBox.Value;
+                }
+            }
+            """;
+
+        var (_, output, diagnostics) = GeneratorTestRunner.RunGenerator(Source, dialect);
+
+        Assert.DoesNotContain(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
+        Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+        var generated = string.Concat(output.SyntaxTrees.Select(static tree => tree.ToString()));
+        Assert.Contains("partial struct DebugName_Value_Int32_", generated);
+        Assert.Contains("partial struct Marshal_Box_Int32_", generated);
+        Assert.Contains("Marshal_Box_Int32(", generated);
+    }
 }
