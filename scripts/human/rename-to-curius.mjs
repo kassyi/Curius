@@ -525,14 +525,15 @@ function acceptReceived() {
         }
     })(root);
     if (!all.length) { console.log('no *.received.* files under tests/.'); return; }
-    // A verified file with uncommitted edits is left alone: replacing it would lose edits that git has not recorded.
-    const edited = new Set(git('status', '--porcelain=v1', '-z', '--untracked-files=no', '--', 'tests').split('\0')
+    // A verified file with uncommitted edits, or one that git does not track yet, is left alone: replacing it would
+    // lose content that git has not recorded.
+    const edited = new Set(git('status', '--porcelain=v1', '-z', '--untracked-files=all', '--', 'tests').split('\0')
         .filter(Boolean).map(e => path.join(opt.repo, e.slice(3))));
     let accepted = 0;
     for (const r of all) {
         const v = path.join(path.dirname(r), path.basename(r).replace('.received.', '.verified.'));
         if (!fs.existsSync(v)) { console.log(`${path.relative(opt.repo, r)}: no ${path.basename(v)} next to it, left alone`); continue; }
-        if (edited.has(v)) { console.log(`${path.relative(opt.repo, v)} has uncommitted changes; commit or stash them first. Left alone`); continue; }
+        if (edited.has(v)) { console.log(`${path.relative(opt.repo, v)} has uncommitted changes or is not committed yet; commit or stash it first. Left alone`); continue; }
         console.log(`${path.relative(opt.repo, r)} -> ${path.basename(v)}`);
         if (opt.apply) fs.renameSync(r, v);
         accepted++;
