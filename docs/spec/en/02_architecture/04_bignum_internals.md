@@ -207,7 +207,7 @@ $$D = \left\lfloor \frac{2^{64p + 60} - A_k S}{2^{32p + 60}} \right\rfloor, \qqu
 
 and sets $Y' = Y + \Delta Y$.
 
-$S$ is $Y^2$ scaled to $p$ words and $A_k$ is $A$ cut to $p + 1$ words. When $A$ has fewer words than that ($w < p + 1$, only for $n \le 2$), $A_k = A \cdot 2^{32(p + 1 - w)}$ instead, which is exact. $D$ is the scaled residual $1 - A Y^2$, which can be negative, and $\Delta Y$ is the Newton correction. These four floors and the cut of $Y$ to $Y_t$ are the only roundings in a stage; every other product is exact.
+$S$ is $Y^2$ scaled to $p$ words and $A_k$ is $A$ cut to $p + 1$ words. When $A$ has fewer words than that ($w < p + 1$), $A_k = A \cdot 2^{32(p + 1 - w)}$ instead, which is exact. $D$ is the scaled residual $1 - A Y^2$, which can be negative, and $\Delta Y$ is the Newton correction. These four floors and the cut of $Y$ to $Y_t$ are the only roundings in a stage; every other product is exact.
 
 #### Guarantees
 
@@ -259,7 +259,7 @@ Here $A$ is the whole operand, so $w = h$. The first stage starts from the same 
 
 $$Y' = Y + \left\lfloor \frac{Y_q D}{2^{32 q + 1}} \right\rfloor - 1,$$
 
-where $Y_q$ is the result of the stage before, of $q$ words, used whole. The subtraction keeps $Y$ from exceeding $Y^\ast$, so the residual is never negative and is stored without an offset. The bounds of the previous section are proved for its own stages and do not apply here.
+where $Y_q$ is the result of the stage before, of $q$ words, used whole (the initial guess, with $q = 2$, for the first stage). The subtraction keeps $Y$ from exceeding $Y^\ast$, so the residual is never negative and is stored without an offset. The bounds of the previous section are proved for its own stages and do not apply here.
 
 #### Host levels and the full-grid launch
 
