@@ -1479,6 +1479,114 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                  StringComparison.Ordinal)));
     }
 
+    // An expression-bodied kernel that reaches Warp.ActiveMask() is one statement of its stack body, which the split
+    // pass of the IR records by the span of its arrow clause: a target that a call returns is written out and accepted,
+    // a ref conditional target is left to the syntax passes and stays reported
+    // mutant: asking only for an enclosing statement reports the arrow body that the IR wrote out
+    [Theory]
+    [InlineData("Slot(a, ThreadIndex.X) = Warp.ShuffleSync(Warp.ActiveMask(), ThreadIndex.X, 0)", 0)]
+    [InlineData("(IsFirst(a) ? ref a[0] : ref b[0]) = Warp.ShuffleSync(Warp.ActiveMask(), ThreadIndex.X, 0)", 1)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FrameUnholdableSplit_ExpressionBodiedStackKernelWithTheMask_IsReportedWhereTheIrLeavesIt(
+        string body, int expectedCount)
+    {
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            namespace FrameUnholdableArrowMask;
+
+            public static partial class Kernels
+            {
+                [GpuDeviceFunction]
+                private static bool IsFirst(int[] cells) => cells[0] == 0;
+
+                [GpuDeviceFunction]
+                private static ref int Slot(int[] cells, int i) => ref cells[i];
+
+                [GpuKernel]
+                public static void Pick(int[] a, int[] b) => {{body}};
+            }
+            """;
+
+        var curi0062 = await GetCuri0062OnBothStacksAsync(source);
+
+        Assert.Equal(expectedCount, curi0062.Length);
+    }
+
+    // A target selected by reference and a span that the value makes before the same split are reported once, at the
+    // target, which C# selects first
+    // mutant: reporting the held span without asking for the assignment reports the split twice
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FrameUnholdableSplit_RefTargetAndHeldSpanBeforeOneSplit_IsReportedOnceAtTheTarget()
+    {
+        const string source = """
+            using System;
+            using Kassyi.Curius.Core;
+
+            namespace FrameUnholdableTwoContexts;
+
+            public static partial class Kernels
+            {
+                [GpuDeviceFunction]
+                private static int Reduce(int[] shared)
+                {
+                    shared[ThreadIndex.X] = 100;
+                    Gpu.SyncThreads();
+                    return 1;
+                }
+
+                [GpuDeviceFunction]
+                private static ref int Slot(int[] cells, int i) => ref cells[i];
+
+                [GpuDeviceFunction]
+                private static int ReadSpan(Span<int> span, int value) => span[0] + value;
+
+                [GpuKernel]
+                public static void Both(int[] a)
+                {
+                    Slot(a, ThreadIndex.X) = ReadSpan(a.AsSpan(1), Reduce(a));
+                }
+
+                [GpuKernel]
+                public static void SpanOnly(int[] a)
+                {
+                    a[ThreadIndex.X] = ReadSpan(a.AsSpan(1), Reduce(a));
+                }
+            }
+            """;
+
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var diagnostics = await compilation
+            .WithAnalyzers([s_analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider("Cpu")))
+            .GetAnalyzerDiagnosticsAsync();
+
+        var reported = diagnostics
+            .Where(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id)
+            .Select(static d => d.Location.SourceTree!.GetText().ToString(d.Location.SourceSpan))
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        Assert.Equal(["Slot(a, ThreadIndex.X)", "a.AsSpan(1)"], reported);
+    }
+
+    private static async Task<Diagnostic[]> GetCuri0062OnBothStacksAsync(string source)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var options = new Dictionary<string, string>
+        {
+            ["build_property.CuriusNativeBarrierModel"] = "Stack",
+            ["build_property.CuriusManagedBarrierModel"] = "Stack"
+        };
+
+        var diagnostics = await compilation
+            .WithAnalyzers([s_analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider("Cpu", options)))
+            .GetAnalyzerDiagnosticsAsync();
+
+        return diagnostics
+            .Where(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id)
+            .ToArray();
+    }
+
     private static string StackDifferentialKernelsPath([System.Runtime.CompilerServices.CallerFilePath] string caller = "") =>
         Path.GetFullPath(Path.Combine(Path.GetDirectoryName(caller)!, "..", "Differential",
             "SplitOperandOrderStackDifferentialKernels.cu.cs"));

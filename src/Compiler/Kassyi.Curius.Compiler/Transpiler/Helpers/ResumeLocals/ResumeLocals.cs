@@ -94,7 +94,7 @@ internal static class ResumeLocals
         {
             case StackAllocArrayCreationExpressionSyntax { Type: ArrayTypeSyntax { RankSpecifiers: [{ Sizes: [var size] }] } } creation
                 when size is not OmittedArraySizeExpressionSyntax:
-                if (semanticModel.GetSafeConstantValue(size) is { HasValue: true, Value: int constant })
+                if (StackArrayLocals.TryGetConstantSize(size, semanticModel, out var constant))
                 {
                     length = constant;
                     return true;

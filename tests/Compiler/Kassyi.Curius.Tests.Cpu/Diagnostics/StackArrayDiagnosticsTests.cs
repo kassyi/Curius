@@ -179,6 +179,44 @@ public class StackArrayDiagnosticsTests
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'zero-length array'"));
     }
 
+    // A size that is a zero of another integer type is the same zero length: the length that the bounds check and the
+    // view read (StackArrayLocals.TryGetConstantSize) and the shape check agree, so that new int[0L] is not declared as
+    // a C++ array of length zero
+    // mutant: the shape check reading only an int zero leaves new int[0L] unreported
+    [Theory]
+    [InlineData("0")]
+    [InlineData("0L")]
+    [InlineData("0u")]
+    [InlineData("0UL")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task ZeroLengthArray_SizeOfAnyIntegerType_ReportsCuri0003(string size)
+    {
+        var source = $$"""
+            using System;
+            using Kassyi.Curius.Core;
+
+            namespace ZeroLengthArraySize;
+
+            public static partial class Kernels
+            {
+                [GpuKernel]
+                public static void ZeroKernel(int[] output)
+                {
+                    int[] a = new int[{{size}}];
+                    Span<int> s = new int[{{size}}];
+                    output[0] = a.Length + s.Length;
+                }
+            }
+            """;
+
+        foreach (var dialect in (string[])["Cpu", "Cuda"])
+        {
+            var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+
+            Assert.Equal(2, diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'zero-length array'").Count);
+        }
+    }
+
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]

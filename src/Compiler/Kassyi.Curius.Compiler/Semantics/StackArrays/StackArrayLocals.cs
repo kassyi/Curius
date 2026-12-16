@@ -39,18 +39,30 @@ internal static class StackArrayLocals
             return true;
         }
 
-        // [WHY] The size may be a constant of any integer type (new int[4L], new int[4u]); C# converts it to the length
-        if (size != null &&
-            compilation.GetCachedSemanticModel(declarator.SyntaxTree).GetSafeConstantValue(size) is
-                { HasValue: true, Value: { } value } &&
-            IntegerSemantics.TryGetInteger(value, out var constant) &&
-            constant >= 0 && constant <= int.MaxValue)
+        return size != null &&
+               TryGetConstantSize(size, compilation.GetCachedSemanticModel(declarator.SyntaxTree), out length);
+    }
+
+    /// <summary>
+    /// The constant <paramref name="size"/> of a <c>stackalloc</c> / <c>new T[N]</c> as its element count.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The size may be a constant of any integer type (<c>new int[4L]</c>, <c>stackalloc int[0u]</c>); C# converts
+    /// it to the length. Every reader of the size (the declaration, the empty span, the bounds check) asks here, so that
+    /// they agree on which locals are empty spans.
+    /// </remarks>
+    internal static bool TryGetConstantSize(ExpressionSyntax size, SemanticModel semanticModel, out int length)
+    {
+        length = 0;
+        if (semanticModel.GetSafeConstantValue(size) is not { HasValue: true, Value: { } value } ||
+            !IntegerSemantics.TryGetInteger(value, out var constant) ||
+            constant < 0 || constant > int.MaxValue)
         {
-            length = (int)constant;
-            return true;
+            return false;
         }
 
-        return false;
+        length = (int)constant;
+        return true;
     }
 
     /// <summary>

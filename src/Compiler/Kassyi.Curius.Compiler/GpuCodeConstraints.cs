@@ -522,7 +522,8 @@ internal static class GpuCodeConstraints
 
         var isEmptyArrayCreation = value is ArrayCreationExpressionSyntax &&
                                    size != null &&
-                                   semanticModel.GetSafeConstantValue(size) is { HasValue: true, Value: 0 };
+                                   StackArrayLocals.TryGetConstantSize(size, semanticModel, out var length) &&
+                                   length == 0;
         var isEmptyArrayInitializer = declaredType is IArrayTypeSymbol && count == 0;
         return isEmptyArrayCreation || isEmptyArrayInitializer ? ZeroLengthArray : null;
     }

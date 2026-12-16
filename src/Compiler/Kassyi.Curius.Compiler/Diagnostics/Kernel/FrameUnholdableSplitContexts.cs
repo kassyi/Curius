@@ -43,17 +43,23 @@ internal static class FrameUnholdableSplitContexts
         bool buildsCpuPaths)
     {
         if (!HasInvocation(assignment.Right) ||
-            model.GetSafeOperation(assignment) is not IAssignmentOperation operation ||
-            operation.Value.Syntax is not ExpressionSyntax value ||
-            !SelectsVariableByReference(operation.Target, value, model))
+            model.GetSafeOperation(assignment) is not IAssignmentOperation operation)
         {
             return null;
         }
 
-        return FindFirstSplit(operation.Value, model, buildsCpuPaths) is { } split
+        return FindTargetSplit(operation, model, buildsCpuPaths) is { } split
             ? new Report(assignment.Left, split.Call.TargetMethod.Name, split.Placement, RefReturnTargetContext)
             : null;
     }
+
+    // The first split of the value of an assignment whose target is selected by reference
+    private static SplitCall? FindTargetSplit(IAssignmentOperation assignment, SemanticModel model,
+        bool buildsCpuPaths) =>
+        assignment.Value.Syntax is ExpressionSyntax value &&
+        SelectsVariableByReference(assignment.Target, value, model)
+            ? FindFirstSplit(assignment.Value, model, buildsCpuPaths)
+            : null;
 
     /// <summary>
     /// The report for <paramref name="invocation"/> when it is a split that another operand of its expression
@@ -90,6 +96,11 @@ internal static class FrameUnholdableSplitContexts
             var held = FindHeldValue(parent, child);
             if (held != null && IsFirstSplitAfter(parent, held, child, model, buildsCpuPaths, call))
             {
+                if (IsReportedAtAssignmentTarget(parent, child, call, model, buildsCpuPaths))
+                {
+                    return null;
+                }
+
                 // The value of a named or modified argument, not the argument with its name or modifier
                 var node = held is IArgumentOperation argument ? argument.Value.Syntax : held.Syntax;
                 return new Report(node, call.TargetMethod.Name, split.Placement, RefStructValueContext);
@@ -97,6 +108,23 @@ internal static class FrameUnholdableSplitContexts
         }
 
         return null;
+    }
+
+    // [WHY] One split gets one report: where it is the first split of the value of an enclosing assignment whose target
+    // is selected by reference, FindRefReturnTargetSplit reports it at the target, which C# selects before the span
+    private static bool IsReportedAtAssignmentTarget(IOperation? parent, IOperation child, IInvocationOperation call,
+        SemanticModel model, bool buildsCpuPaths)
+    {
+        for (; parent != null && !EndsEvaluation(parent); child = parent, parent = parent.Parent)
+        {
+            if (parent is IAssignmentOperation assignment && child == assignment.Value &&
+                FindTargetSplit(assignment, model, buildsCpuPaths)?.Call == call)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // The first child of parent before child that evaluates a ref struct value that is not a variable
