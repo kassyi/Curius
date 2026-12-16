@@ -105,7 +105,8 @@ public sealed class GccClangToolchain : INativeToolchain
     // runs past the end of the stack before its check. 0 stops inlining that would make a large frame larger. A bound
     // above 0 is not enough: GCC applies it to one inlining at a time, and with 50 a cycle of three functions still
     // became a frame two and a half times the largest of them. Frames under 256 bytes (large-stack-frame) are still
-    // inlined, so a small recursion keeps its speed, which noinline would take
+    // inlined, so a small recursion keeps its speed, which noinline would take. GCC ignores the parameter for a function
+    // marked always_inline ([GpuInline])
     private const string GccFrameGrowthFlag = " --param=large-stack-frame-growth=0";
 
     // [WHY] -fno-strict-aliasing: C# reads one memory through views of different element types (MemoryMarshal.Cast,
