@@ -177,6 +177,40 @@ public static class Kernels
         holder.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.Items = source;
         output[0] = data[0];
     }
+
+    // A nested named tuple element is named either way at each level, and a write may mix the two spellings
+    // (holder.Item1.Items, holder.Inner.Item1 for Item1.Item1)
+    [GpuKernel]
+    public static void NestedTupleFieldWrittenMixed(ref ((int[] Items, int Count) Inner, int Count) holder, ref int[] data,
+        int[] source, int[] output)
+    {
+        holder.Item1.Items = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void NestedTupleFieldWrittenMixedOther(ref ((int[] Items, int Count) Inner, int Count) holder,
+        ref int[] data, int[] source, int[] output)
+    {
+        holder.Inner.Item1 = source;
+        output[0] = data[0];
+    }
+
+    // 26 nested named tuples give the array field 2^26 mixes of the two spellings; a write to another element is
+    // matched segment by segment, so the mixes are never listed
+    [GpuKernel]
+    public static void DeepNamedTupleOtherFieldWritten(
+        ref ((((((((((((((((((((((((((int[] Items, int Count)
+            Inner, int Count) Inner, int Count) Inner, int Count) Inner, int Count) Inner, int Count)
+            Inner, int Count) Inner, int Count) Inner, int Count) Inner, int Count) Inner, int Count)
+            Inner, int Count) Inner, int Count) Inner, int Count) Inner, int Count) Inner, int Count)
+            Inner, int Count) Inner, int Count) Inner, int Count) Inner, int Count) Inner, int Count)
+            Inner, int Count) Inner, int Count) Inner, int Count) Inner, int Count) Inner, int Count) holder,
+        ref int[] data, int[] output)
+    {
+        holder.Count = 1;
+        output[0] = data[0];
+    }
 }
 
 public partial struct CountedItems

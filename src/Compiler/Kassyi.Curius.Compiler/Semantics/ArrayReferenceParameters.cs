@@ -118,7 +118,7 @@ internal static class ArrayReferenceParameters
     // Whether a node below node writes the name, outside the lambdas and local functions whose own parameter hides it;
     // with a field path, a write to a member of it on that path (name.Inner or name.Inner.Items for Inner.Items) counts
     // as well
-    private static bool ContainsWrite(SyntaxNode node, string name, string? path = null)
+    private static bool ContainsWrite(SyntaxNode node, string name, ImmutableArray<ImmutableArray<string>> path = default)
     {
         foreach (var child in node.ChildNodes())
         {
@@ -134,7 +134,7 @@ internal static class ArrayReferenceParameters
 
     // Whether the kernel's body writes struct parameter structParameter, or one of its fields on the path of the array
     // field (ArrayFieldPaths): a write to another field (s.Count++) leaves the array field as it was
-    private static bool BodyWritesInto(IParameterSymbol structParameter, string path)
+    private static bool BodyWritesInto(IParameterSymbol structParameter, ImmutableArray<ImmutableArray<string>> path)
     {
         if (structParameter.ContainingSymbol is not IMethodSymbol { DeclaringSyntaxReferences.Length: > 0 } method)
         {
@@ -166,57 +166,40 @@ internal static class ArrayReferenceParameters
     }
 
     // Whether the body writes into the field at path under any of its spellings (FieldSpellings)
-    private static bool BodyWritesIntoAnySpelling(IParameterSymbol structParameter, string path)
+    private static bool BodyWritesIntoAnySpelling(IParameterSymbol structParameter, string path) =>
+        BodyWritesInto(structParameter, FieldSpellings(structParameter.Type, path));
+
+    // The names that each segment of the field at path (ArrayFieldPaths, which spells a tuple element by its ValueTuple
+    // field, Item1) may take in source: a tuple element may also be named by the name its tuple type gives it, s.Items
+    // for Item1 of (int[] Items, int Count), and the body reads by syntax, so each segment takes either spelling on its
+    // own (IsOnPath matches a member chain segment by segment, which never lists the mixes). An element past the seventh
+    // is reached through Rest, as ArrayFieldPaths spells it
+    private static ImmutableArray<ImmutableArray<string>> FieldSpellings(ITypeSymbol structType, string path)
     {
-        foreach (var spelling in FieldSpellings(structParameter.Type, path))
+        var segments = path.Split('.');
+        var spellings = ImmutableArray.CreateBuilder<ImmutableArray<string>>(segments.Length);
+        ITypeSymbol? type = structType;
+        foreach (var segment in segments)
         {
-            if (BodyWritesInto(structParameter, spelling))
+            var name = segment.TrimStart('@');
+            var names = ImmutableArray.CreateBuilder<string>();
+            names.Add(segment);
+            if (type is INamedTypeSymbol { IsTupleType: true } tuple)
             {
-                return true;
+                foreach (var element in tuple.TupleElements)
+                {
+                    if (element.CorrespondingTupleField?.Name == name && element.Name != name)
+                    {
+                        names.Add(element.Name.ToCSharpIdentifier());
+                    }
+                }
             }
+
+            spellings.Add(names.ToImmutable());
+            type = FindField(type, name)?.Type;
         }
 
-        return false;
-    }
-
-    // The member accesses that name the field at path (ArrayFieldPaths, which spells a tuple element by its ValueTuple
-    // field, Item1) in source: a tuple element may also be named by the name its tuple type gives it, s.Items for Item1
-    // of (int[] Items, int Count), and the body reads by syntax, so each mix of the two spellings counts. An element past
-    // the seventh is reached through Rest, as ArrayFieldPaths spells it
-    private static ImmutableArray<string> FieldSpellings(ITypeSymbol structType, string path)
-    {
-        var spellings = ImmutableArray.CreateBuilder<string>();
-        CollectSpellings(structType, path.Split('.'), 0, "", spellings);
-        return spellings.ToImmutable();
-    }
-
-    private static void CollectSpellings(ITypeSymbol? type, string[] segments, int index, string prefix,
-        ImmutableArray<string>.Builder spellings)
-    {
-        if (index == segments.Length)
-        {
-            spellings.Add(prefix);
-            return;
-        }
-
-        var segment = segments[index];
-        var name = segment.TrimStart('@');
-        var field = FindField(type, name);
-        var separator = prefix.Length == 0 ? "" : ".";
-        CollectSpellings(field?.Type, segments, index + 1, prefix + separator + segment, spellings);
-        if (type is not INamedTypeSymbol { IsTupleType: true } tuple)
-        {
-            return;
-        }
-
-        foreach (var element in tuple.TupleElements)
-        {
-            if (element.CorrespondingTupleField?.Name == name && element.Name != name)
-            {
-                CollectSpellings(field?.Type, segments, index + 1,
-                    prefix + separator + element.Name.ToCSharpIdentifier(), spellings);
-            }
-        }
+        return spellings.MoveToImmutable();
     }
 
     private static bool DeclaresParameter(SyntaxNode node, string name) => node switch
@@ -233,7 +216,7 @@ internal static class ArrayReferenceParameters
             .AsStackEnumerable()
             .Any(name, static (parameter, n) => parameter.Identifier.ValueText == n);
 
-    private static bool WritesName(SyntaxNode node, string name, string? path = null) => node switch
+    private static bool WritesName(SyntaxNode node, string name, ImmutableArray<ImmutableArray<string>> path = default) => node switch
     {
         AssignmentExpressionSyntax assignment => TargetsName(assignment.Left, name, path),
         // A method of the struct or of a struct on the field's path may assign its fields; the syntax cannot tell, so
@@ -244,7 +227,7 @@ internal static class ArrayReferenceParameters
             {
                 RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
             } method
-        } when path is not null => TargetsName(method.Expression, name, path),
+        } when !path.IsDefault => TargetsName(method.Expression, name, path),
         ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword } argument =>
             TargetsName(argument.Expression, name, path),
         RefExpressionSyntax refExpression => TargetsName(refExpression.Expression, name, path),
@@ -263,14 +246,14 @@ internal static class ArrayReferenceParameters
     // Whether target is the name, or a tuple that names it (a deconstruction assigns each of its elements); the
     // null-forgiving operator leaves a variable, which C# takes in a deconstruction, a ref / out argument and a ref.
     // With a field path, a member access chain on the name counts when it is the path or a struct field that holds it
-    private static bool TargetsName(ExpressionSyntax target, string name, string? path = null)
+    private static bool TargetsName(ExpressionSyntax target, string name, ImmutableArray<ImmutableArray<string>> path = default)
     {
         target = target.UnwrapParentheses();
         // name.Field, name.Inner.Field: the member access chain down to the name, through ! at any link
         var chain = "";
         while (true)
         {
-            if (path is not null && target is MemberAccessExpressionSyntax
+            if (!path.IsDefault && target is MemberAccessExpressionSyntax
                 {
                     RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
                 } member)
@@ -301,10 +284,32 @@ internal static class ArrayReferenceParameters
         }
 
         return target is IdentifierNameSyntax identifier && identifier.Identifier.ValueText == name &&
-            (path is null || IsOnPath(chain, path));
+            (path.IsDefault || IsOnPath(chain, path));
     }
 
-    // Whether the member chain (Inner) is empty, the field path (Inner.Items) or a struct field that holds it
-    private static bool IsOnPath(string chain, string path) =>
-        chain.Length == 0 || chain == path || path.StartsWith(chain + ".", StringComparison.Ordinal);
+    // Whether the member chain (Inner) is empty, the field path (Inner.Items) or a struct field that holds it, each of its
+    // segments under one of the names FieldSpellings gives that segment of the path
+    private static bool IsOnPath(string chain, ImmutableArray<ImmutableArray<string>> path)
+    {
+        if (chain.Length == 0)
+        {
+            return true;
+        }
+
+        var segments = chain.Split('.');
+        if (segments.Length > path.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < segments.Length; i++)
+        {
+            if (!path[i].Contains(segments[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

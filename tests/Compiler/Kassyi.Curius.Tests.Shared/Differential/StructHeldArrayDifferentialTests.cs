@@ -486,10 +486,11 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
-    // CUDA gives every empty array one address, so there the field gets an empty array, not necessarily the argument
+    // CUDA gives the empty argument an address of its own (DeviceArrayRegions.ShareEmptyArray), so there too the field
+    // gets the argument itself
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public void AssignField_EmptyArgument_FieldHoldsItExceptForItsIdentityOnCuda()
+    public void AssignField_EmptyArgument_FieldHoldsIt()
     {
         foreach (var path in Paths())
         {
@@ -498,15 +499,7 @@ public sealed class StructHeldArrayDifferentialTests
             var pair = new HeldArrayPair { Items = former, Other = [2] };
             var other = new int[0];
             path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignFieldKernel(ref pair, other, blockDimX: 1));
-            if (path.Path == DiffPath.Cuda)
-            {
-                Assert.Empty(pair.Items);
-            }
-            else
-            {
-                Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: pair.Items is not other");
-            }
-
+            Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: pair.Items is not other");
             Assert.Equal([1, 1], former);
         }
     }
@@ -1297,13 +1290,12 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
-    // Twelve distinct empty arrays of converted elements: the CPU pins a shadow of its own for each, so each field
-    // gets the mirrored array, as in C#. CUDA gives every empty array one device address (#2600), so no field looks
-    // reassigned and each keeps its own array; this pins that wrong result, so that the fix for #2600 turns the CUDA
-    // branch red and makes it assert the mirrored array as well
+    // Twelve distinct empty arrays of converted elements: the CPU pins a shadow of its own for each, and CUDA gives each
+    // an address of its own (DeviceArrayRegions.ShareEmptyArray), so on every path each field gets the mirrored array,
+    // as in C#
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public void ReverseBagItems_ManyEmptyBags_EachFieldHoldsTheMirroredArrayExceptForItsIdentityOnCuda()
+    public void ReverseBagItems_ManyEmptyBags_EachFieldHoldsTheMirroredArray()
     {
         foreach (var path in Paths())
         {
@@ -1313,28 +1305,19 @@ public sealed class StructHeldArrayDifferentialTests
             path.Run(() => StructHeldArrayDifferentialKernels.LaunchReverseBagItemsKernel(bags, blockDimX: 1));
             for (var i = 0; i < bags.Length; i++)
             {
-                if (path.Path == DiffPath.Cuda)
-                {
-                    Assert.True(ReferenceEquals(items[i], bags[i].Items),
-                        $"{path.Name}: bags[{i}].Items is not its own array (#2600 fixed? assert the mirrored array)");
-                }
-                else
-                {
-                    Assert.True(ReferenceEquals(items[bags.Length - 1 - i], bags[i].Items),
-                        $"{path.Name}: bags[{i}].Items is not the mirrored array");
-                }
+                Assert.True(ReferenceEquals(items[bags.Length - 1 - i], bags[i].Items),
+                    $"{path.Name}: bags[{i}].Items is not the mirrored array");
             }
         }
     }
 
-    // Two distinct empty arrays of converted elements swapped between two ref struct arguments. Only native checks
-    // something here: it pins a shadow of its own for each empty array, so the swap is found by address; a shadow
-    // shared between them (one empty array for both) would leave each field with its own array. Managed runs the C#
-    // itself. CUDA gives both one device address (#2600) and leaves each field with its own array; this pins that
-    // wrong result, so that the fix for #2600 turns the CUDA branch red and makes it assert the swap as well
+    // Two distinct empty arrays of converted elements swapped between two ref struct arguments. Native pins a shadow
+    // of its own for each empty array and CUDA gives each an address of its own (DeviceArrayRegions.ShareEmptyArray),
+    // so both find the swap by address; one address shared between them would leave each field with its own array.
+    // Managed runs the C# itself
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public void SwapBagItems_TwoEmptyArrays_FieldsSwapExceptForTheirIdentityOnCuda()
+    public void SwapBagItems_TwoEmptyArrays_FieldsSwap()
     {
         foreach (var path in Paths())
         {
@@ -1345,16 +1328,8 @@ public sealed class StructHeldArrayDifferentialTests
             var second = new HeldBag { Items = b };
             path.Run(() => StructHeldArrayDifferentialKernels.LaunchSwapBagItemsKernel(ref first, ref second,
                 blockDimX: 1));
-            if (path.Path == DiffPath.Cuda)
-            {
-                Assert.True(ReferenceEquals(a, first.Items) && ReferenceEquals(b, second.Items),
-                    $"{path.Name}: the fields do not hold their own arrays (#2600 fixed? assert the swap)");
-            }
-            else
-            {
-                Assert.True(ReferenceEquals(b, first.Items) && ReferenceEquals(a, second.Items),
-                    $"{path.Name}: the fields are not swapped");
-            }
+            Assert.True(ReferenceEquals(b, first.Items) && ReferenceEquals(a, second.Items),
+                $"{path.Name}: the fields are not swapped");
         }
     }
 }
