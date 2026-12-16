@@ -19,18 +19,23 @@ using Kassyi.Curius.Runtime.Interop;
 /// does, whichever kernel faulted, and the message says so. Each CUDA context keeps its own note, made only after the
 /// driver accepted the launch, so a fault names neither a launch the driver rejected nor a kernel of another context,
 /// and a launch in one context does not replace the note of another; destroying a context through
-/// <see cref="GpuKernelLoader.DestroyContext"/> drops its note. The note follows submissions through the generated
-/// launcher, not executions: a launch captured into a CUDA graph is noted when it is captured, and a replay of the graph
-/// does not go through the launcher and notes nothing. The message calls it a submission for that reason. The note is
-/// written after the driver call returns and is not ordered with it, so when two threads launch into the same context
-/// at once, the note kept is the one written last, which need not be the launch the driver accepted last.
+/// <see cref="GpuKernelLoader.DestroyContext"/> drops its note, and <see cref="GpuKernelLoader.Shutdown"/> drops every
+/// note. A context that ends another way (a direct <c>cuCtxDestroy</c>, the last release of a primary context the caller
+/// retained) keeps its note, so each note also keeps the ID of its context (<c>cuCtxGetId</c>), which changes for every
+/// new context: a later context that gets the same handle has another ID, and its fault names no kernel of the ended
+/// one. When the ID cannot be read at the fault, the note is used as it is. The note follows submissions through the
+/// generated launcher, not executions: a launch captured into a CUDA graph is noted when it is captured, and a replay
+/// of the graph does not go through the launcher and notes nothing. The message calls it a submission for that reason.
+/// The note is written after the driver call returns and is not ordered with it, so when two threads launch into the
+/// same context at once, the note kept is the one written last, which need not be the launch the driver accepted last.
 /// </remarks>
 public static class RecursiveLaunchNote
 {
     private static readonly Lock s_gate = new();
 
-    // The note of each context, keyed by its handle; read and written under s_gate
-    private static readonly Dictionary<IntPtr, RecursionNote> s_notes = [];
+    // The note of each context, keyed by its handle, with the ID of the context it was made in (0 when unknown); read
+    // and written under s_gate
+    private static readonly Dictionary<IntPtr, (RecursionNote Note, ulong ContextId)> s_notes = [];
 
     /// <summary>
     /// Notes that the kernel of <paramref name="note"/> was launched in the CUDA context current on this thread. The
@@ -39,10 +44,17 @@ public static class RecursiveLaunchNote
     /// </summary>
     /// <param name="note">The kernel and the device functions of it that can call themselves.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void Launched(RecursionNote note) => Launched(CurrentContext(), note);
+    public static void Launched(RecursionNote note)
+    {
+        var context = CurrentContext();
+        Launched(context, context == IntPtr.Zero ? 0 : ContextId(context), note);
+    }
 
-    /// <summary>Notes that the kernel of <paramref name="note"/> was launched in <paramref name="context"/>.</summary>
-    internal static void Launched(IntPtr context, RecursionNote note)
+    /// <summary>
+    /// Notes that the kernel of <paramref name="note"/> was launched in <paramref name="context"/>, whose ID is
+    /// <paramref name="contextId"/> (0 when unknown).
+    /// </summary>
+    internal static void Launched(IntPtr context, ulong contextId, RecursionNote note)
     {
         // [WHY] Without a context the fault cannot be matched with the launch, so nothing is noted
         if (context == IntPtr.Zero)
@@ -52,7 +64,7 @@ public static class RecursiveLaunchNote
 
         lock (s_gate)
         {
-            s_notes[context] = note;
+            s_notes[context] = (note, contextId);
         }
     }
 
@@ -73,7 +85,17 @@ public static class RecursiveLaunchNote
     /// or <see langword="null"/> when the fault is not one a recursion causes or no kernel with recursion was launched in
     /// that context.
     /// </summary>
-    internal static string? DescribeFault(CUresult result, string? fallbackMessage, IntPtr context)
+    internal static string? DescribeFault(CUresult result, string? fallbackMessage, IntPtr context) =>
+        DescribeFault(result, fallbackMessage, context, ContextId);
+
+    /// <summary>
+    /// The message of the exception for the kernel fault <paramref name="result"/> raised in
+    /// <paramref name="context"/>, whose ID <paramref name="getContextId"/> reads (0 when it cannot), or
+    /// <see langword="null"/> when the fault is not one a recursion causes or no kernel with recursion was launched in
+    /// that context since it was made.
+    /// </summary>
+    internal static string? DescribeFault(CUresult result, string? fallbackMessage, IntPtr context,
+        Func<IntPtr, ulong> getContextId)
     {
         if ((int)result != 700 || context == IntPtr.Zero)
         {
@@ -81,14 +103,27 @@ public static class RecursiveLaunchNote
         }
 
         RecursionNote? note;
+        ulong noteContextId;
         lock (s_gate)
         {
-            note = s_notes.GetValueOrDefault(context);
+            if (!s_notes.TryGetValue(context, out var entry))
+            {
+                return null;
+            }
+
+            (note, noteContextId) = entry;
         }
 
-        if (note == null)
+        // [WHY] A context that ended without DestroyContext left its note behind; a later context with the same
+        // handle has another ID. The ID is read only for a note that has one, which a real launch made, so the driver
+        // is never asked about a handle that no launch used
+        if (noteContextId != 0)
         {
-            return null;
+            var currentId = getContextId(context);
+            if (currentId != 0 && currentId != noteContextId)
+            {
+                return null;
+            }
         }
 
         return $"{fallbackMessage ?? $"CUDA Error: {result}"}. The last kernel submitted to this context through its " +
@@ -110,7 +145,9 @@ public static class RecursiveLaunchNote
         }
     }
 
-    /// <summary>Forgets the notes of every context; for tests.</summary>
+    /// <summary>
+    /// Forgets the notes of every context; called by <see cref="GpuKernelLoader.Shutdown"/> and by tests.
+    /// </summary>
     internal static void Reset()
     {
         lock (s_gate)
@@ -122,4 +159,8 @@ public static class RecursiveLaunchNote
     // The context current on this thread, or IntPtr.Zero when the driver reports none or fails
     private static IntPtr CurrentContext() =>
         CudaDriverApi.cuCtxGetCurrent(out var context) == CUresult.CudaSuccess ? context : IntPtr.Zero;
+
+    // The ID of the context, which the driver never gives to another context, or 0 when the driver fails
+    private static ulong ContextId(IntPtr context) =>
+        CudaDriverApi.cuCtxGetId(context, out var id) == CUresult.CudaSuccess ? id : 0;
 }
