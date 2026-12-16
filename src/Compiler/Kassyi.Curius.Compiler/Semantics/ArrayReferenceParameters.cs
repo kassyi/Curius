@@ -1,3 +1,7 @@
+// The spellings of each step of an array field path: each a member chain (Items; Rest, Item1)
+using FieldSteps = System.Collections.Immutable.ImmutableArray<
+    System.Collections.Immutable.ImmutableArray<System.Collections.Immutable.ImmutableArray<string>>>;
+
 namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
@@ -118,7 +122,7 @@ internal static class ArrayReferenceParameters
     // Whether a node below node writes the name, outside the lambdas and local functions whose own parameter hides it;
     // with a field path, a write to a member of it on that path (name.Inner or name.Inner.Items for Inner.Items) counts
     // as well
-    private static bool ContainsWrite(SyntaxNode node, string name, ImmutableArray<ImmutableArray<string>> path = default)
+    private static bool ContainsWrite(SyntaxNode node, string name, FieldSteps path = default)
     {
         foreach (var child in node.ChildNodes())
         {
@@ -134,7 +138,7 @@ internal static class ArrayReferenceParameters
 
     // Whether the kernel's body writes struct parameter structParameter, or one of its fields on the path of the array
     // field (ArrayFieldPaths): a write to another field (s.Count++) leaves the array field as it was
-    private static bool BodyWritesInto(IParameterSymbol structParameter, ImmutableArray<ImmutableArray<string>> path)
+    private static bool BodyWritesInto(IParameterSymbol structParameter, FieldSteps path)
     {
         if (structParameter.ContainingSymbol is not IMethodSymbol { DeclaringSyntaxReferences.Length: > 0 } method)
         {
@@ -169,38 +173,88 @@ internal static class ArrayReferenceParameters
     private static bool BodyWritesIntoAnySpelling(IParameterSymbol structParameter, string path) =>
         BodyWritesInto(structParameter, FieldSpellings(structParameter.Type, path));
 
-    // The names that each segment of the field at path (ArrayFieldPaths, which spells a tuple element by its ValueTuple
-    // field, Item1) may take in source: a tuple element may also be named by the name its tuple type gives it, s.Items
-    // for Item1 of (int[] Items, int Count), and the body reads by syntax, so each segment takes either spelling on its
-    // own (IsOnPath matches a member chain segment by segment, which never lists the mixes). An element past the seventh
-    // is reached through Rest, as ArrayFieldPaths spells it
-    private static ImmutableArray<ImmutableArray<string>> FieldSpellings(ITypeSymbol structType, string path)
+    // The member chains that each step of the field at path (ArrayFieldPaths, which spells a tuple element by its
+    // ValueTuple field, Item1) may take in source: a tuple element may also be named by the name its tuple type gives
+    // it, s.Items for Item1 of (int[] Items, int Count), and the body reads by syntax, so each step takes any of its
+    // spellings on its own (IsOnPath matches a member chain step by step, which never lists the mixes). An element past
+    // the seventh is one step that ArrayFieldPaths spells through Rest (Rest.Item1 for the eighth) and source may also
+    // spell from any tuple on the way (s.Item8 or s.Eighth, s.Rest.Item1; s.Rest.Item9 for Rest.Rest.Item2)
+    private static FieldSteps FieldSpellings(ITypeSymbol structType, string path)
     {
         var segments = path.Split('.');
-        var spellings = ImmutableArray.CreateBuilder<ImmutableArray<string>>(segments.Length);
+        var steps = ImmutableArray.CreateBuilder<ImmutableArray<ImmutableArray<string>>>();
+        var levels = new List<ITypeSymbol?>();
         ITypeSymbol? type = structType;
-        foreach (var segment in segments)
+        var index = 0;
+        while (index < segments.Length)
         {
-            var name = segment.TrimStart('@');
-            var names = ImmutableArray.CreateBuilder<string>();
-            names.Add(segment);
-            if (type is INamedTypeSymbol { IsTupleType: true } tuple)
+            // The tuples on the way to an element past the seventh: the one that holds it, then each Rest below it
+            levels.Clear();
+            levels.Add(type);
+            while (index + levels.Count < segments.Length && segments[index + levels.Count - 1] == "Rest" &&
+                   type is INamedTypeSymbol { IsTupleType: true })
             {
-                foreach (var element in tuple.TupleElements)
+                type = FindField(type, "Rest")?.Type;
+                levels.Add(type);
+            }
+
+            var rests = levels.Count - 1;
+            var segment = segments[index + rests];
+            var name = segment.TrimStart('@');
+            var spellings = ImmutableArray.CreateBuilder<ImmutableArray<string>>();
+            spellings.Add(Spelling(rests, segment));
+            if (TupleFieldPosition(name) is { } position)
+            {
+                for (var level = 0; level <= rests; level++)
                 {
-                    if (element.CorrespondingTupleField?.Name == name && element.Name != name)
+                    // The element is the (position + 7 * (rests - level))th of the tuple at this level
+                    var element = position + 7 * (rests - level);
+                    AddSpelling(spellings, level, $"Item{element}");
+                    if (levels[level] is INamedTypeSymbol { IsTupleType: true } tuple &&
+                        element <= tuple.TupleElements.Length)
                     {
-                        names.Add(element.Name.ToCSharpIdentifier());
+                        AddSpelling(spellings, level, tuple.TupleElements[element - 1].Name.ToCSharpIdentifier());
                     }
                 }
             }
 
-            spellings.Add(names.ToImmutable());
+            steps.Add(spellings.ToImmutable());
             type = FindField(type, name)?.Type;
+            index += rests + 1;
         }
 
-        return spellings.MoveToImmutable();
+        return steps.ToImmutable();
     }
+
+    // Rest repeated rests times, then name: the member chain that names an element from the tuple rests levels up
+    private static ImmutableArray<string> Spelling(int rests, string name)
+    {
+        var segments = ImmutableArray.CreateBuilder<string>(rests + 1);
+        for (var i = 0; i < rests; i++)
+        {
+            segments.Add("Rest");
+        }
+
+        segments.Add(name);
+        return segments.MoveToImmutable();
+    }
+
+    private static void AddSpelling(ImmutableArray<ImmutableArray<string>>.Builder spellings, int rests, string name)
+    {
+        foreach (var other in spellings)
+        {
+            if (other.Length == rests + 1 && other[rests] == name)
+            {
+                return;
+            }
+        }
+
+        spellings.Add(Spelling(rests, name));
+    }
+
+    // The position of a ValueTuple field Item1 to Item7 (null for any other name)
+    private static int? TupleFieldPosition(string name) =>
+        name is ['I', 't', 'e', 'm', >= '1' and <= '7'] ? name[4] - '0' : null;
 
     private static bool DeclaresParameter(SyntaxNode node, string name) => node switch
     {
@@ -216,7 +270,7 @@ internal static class ArrayReferenceParameters
             .AsStackEnumerable()
             .Any(name, static (parameter, n) => parameter.Identifier.ValueText == n);
 
-    private static bool WritesName(SyntaxNode node, string name, ImmutableArray<ImmutableArray<string>> path = default) => node switch
+    private static bool WritesName(SyntaxNode node, string name, FieldSteps path = default) => node switch
     {
         AssignmentExpressionSyntax assignment => TargetsName(assignment.Left, name, path),
         // A method of the struct or of a struct on the field's path may assign its fields; the syntax cannot tell, so
@@ -246,7 +300,7 @@ internal static class ArrayReferenceParameters
     // Whether target is the name, or a tuple that names it (a deconstruction assigns each of its elements); the
     // null-forgiving operator leaves a variable, which C# takes in a deconstruction, a ref / out argument and a ref.
     // With a field path, a member access chain on the name counts when it is the path or a struct field that holds it
-    private static bool TargetsName(ExpressionSyntax target, string name, ImmutableArray<ImmutableArray<string>> path = default)
+    private static bool TargetsName(ExpressionSyntax target, string name, FieldSteps path = default)
     {
         target = target.UnwrapParentheses();
         // name.Field, name.Inner.Field: the member access chain down to the name, through ! at any link
@@ -288,28 +342,39 @@ internal static class ArrayReferenceParameters
     }
 
     // Whether the member chain (Inner) is empty, the field path (Inner.Items) or a struct field that holds it, each of its
-    // segments under one of the names FieldSpellings gives that segment of the path
-    private static bool IsOnPath(string chain, ImmutableArray<ImmutableArray<string>> path)
-    {
-        if (chain.Length == 0)
-        {
-            return true;
-        }
+    // steps under one of the spellings FieldSpellings gives that step of the path; a chain that ends inside a step's
+    // spelling (s.Rest for Rest.Item1) is a struct that holds the field
+    private static bool IsOnPath(string chain, FieldSteps path) =>
+        chain.Length == 0 || IsOnPath(chain.Split('.'), 0, path, 0);
 
-        var segments = chain.Split('.');
-        if (segments.Length > path.Length)
+    // [WHY] No spelling of a step is a prefix of another (each is Rest repeated, then a name that is not Rest, which C#
+    // disallows as a tuple element name), so at most one spelling goes on to the next step and the match is linear
+    private static bool IsOnPath(string[] chain, int at, FieldSteps path, int step)
+    {
+        if (step == path.Length)
         {
             return false;
         }
 
-        for (var i = 0; i < segments.Length; i++)
+        foreach (var spelling in path[step])
         {
-            if (!path[i].Contains(segments[i]))
+            var matched = 0;
+            while (matched < spelling.Length && at + matched < chain.Length && spelling[matched] == chain[at + matched])
             {
-                return false;
+                matched++;
+            }
+
+            if (at + matched == chain.Length)
+            {
+                return true;
+            }
+
+            if (matched == spelling.Length)
+            {
+                return IsOnPath(chain, at + matched, path, step + 1);
             }
         }
 
-        return true;
+        return false;
     }
 }

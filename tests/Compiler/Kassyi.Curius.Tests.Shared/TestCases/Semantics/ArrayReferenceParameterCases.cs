@@ -211,6 +211,76 @@ public static class Kernels
         holder.Count = 1;
         output[0] = data[0];
     }
+
+    // An element past the seventh is one field that ArrayFieldPaths spells through Rest (Rest.Item1 for the eighth),
+    // and source names it by its name, by its position or through Rest; each reaches the field the caller may pass
+    [GpuKernel]
+    public static void EighthTupleFieldWrittenByName(
+        ref (int A, int B, int C, int D, int E, int F, int G, (int[] Items, int Count) Eighth) holder, ref int[] data,
+        int[] source, int[] output)
+    {
+        holder.Eighth.Items = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void EighthTupleFieldWrittenByPosition(
+        ref (int A, int B, int C, int D, int E, int F, int G, (int[] Items, int Count) Eighth) holder, ref int[] data,
+        int[] source, int[] output)
+    {
+        holder.Item8.Item1 = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void EighthTupleRestWritten(
+        ref (int A, int B, int C, int D, int E, int F, int G, (int[] Items, int Count) Eighth) holder, ref int[] data,
+        ValueTuple<(int[] Items, int Count)> rest, int[] output)
+    {
+        holder.Rest = rest;
+        output[0] = data[0];
+    }
+
+    // The sixteenth element is Rest.Rest.Item2, which source may also spell as Rest.Item9 or by its name
+    [GpuKernel]
+    public static void SixteenthTupleFieldWrittenThroughRest(
+        ref (int A, int B, int C, int D, int E, int F, int G, int H, int I, int J, int K, int L, int M, int N, int O,
+            (int[] Items, int Count) Last) holder, ref int[] data, int[] source, int[] output)
+    {
+        holder.Rest.Item9.Items = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void SixteenthTupleFieldWrittenByName(
+        ref (int A, int B, int C, int D, int E, int F, int G, int H, int I, int J, int K, int L, int M, int N, int O,
+            (int[] Items, int Count) Last) holder, ref int[] data, int[] source, int[] output)
+    {
+        holder.Last.Items = source;
+        output[0] = data[0];
+    }
+
+    // A write to another field of the eighth element, or to another element through Rest, leaves the array as it was
+    [GpuKernel]
+    public static void EighthTupleOtherFieldWritten(
+        ref (int A, int B, int C, int D, int E, int F, int G, (int[] Items, int Count) Eighth) holder, ref int[] data,
+        int[] output)
+    {
+        holder.Eighth.Count = 1;
+        holder.Rest.Item1.Count = 2;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void SixteenthTupleOtherElementWritten(
+        ref (int A, int B, int C, int D, int E, int F, int G, int H, int I, int J, int K, int L, int M, int N, int O,
+            (int[] Items, int Count) Last) holder, ref int[] data, int[] output)
+    {
+        holder.Rest.Item8 = 1;
+        holder.Rest.Rest.Item1 = 2;
+        holder.Item15 = 3;
+        output[0] = data[0];
+    }
 }
 
 public partial struct CountedItems

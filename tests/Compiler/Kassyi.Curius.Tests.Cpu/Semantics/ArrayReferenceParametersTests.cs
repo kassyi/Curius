@@ -79,6 +79,8 @@ public class ArrayReferenceParametersTests
     [InlineData("SiblingStructFieldWritten")]
     [InlineData("TupleOtherFieldWritten")]
     [InlineData("DeepNamedTupleOtherFieldWritten")]
+    [InlineData("EighthTupleOtherFieldWritten")]
+    [InlineData("SixteenthTupleOtherElementWritten")]
     public void IsPassedByValue_WriteToAnotherFieldOfARefStruct_IsTrue(string kernel)
     {
         var data = Parameter(kernel, "data");
@@ -98,6 +100,11 @@ public class ArrayReferenceParametersTests
     [InlineData("NestedTupleFieldWrittenMixed", "Item1.Item1")]
     [InlineData("NestedTupleFieldWrittenMixedOther", "Item1.Item1")]
     [InlineData("DeepFieldWritten", "N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.Items")]
+    [InlineData("EighthTupleFieldWrittenByName", "Rest.Item1.Item1")]
+    [InlineData("EighthTupleFieldWrittenByPosition", "Rest.Item1.Item1")]
+    [InlineData("EighthTupleRestWritten", "Rest.Item1.Item1")]
+    [InlineData("SixteenthTupleFieldWrittenThroughRest", "Rest.Rest.Item2.Item1")]
+    [InlineData("SixteenthTupleFieldWrittenByName", "Rest.Rest.Item2.Item1")]
     public void IsWritten_WriteThatMayReachTheField_IsTrue(string kernel, string path)
     {
         var data = Parameter(kernel, "data");
