@@ -81,6 +81,10 @@ function checkFormerQueueVariables(): void {
   assert.strictEqual(formerQueueVariableError({ [formerStateDir]: "" }), null, "an empty value counts as unset");
   assert.match(formerQueueVariableError({ [formerStateDir]: "/tmp/q" }) ?? "", /reads CURIUS_JOB_QUEUE_STATE_DIR/);
   assert.match(formerQueueVariableError({ [formerPort]: "47001" }) ?? "", /reads CURIUS_JOB_QUEUE_PORT/);
+  const formerSlots = "GSHARP_JOB_QUEUE_SLOTS"; // curius-rename: keep
+  const formerMemory = "GSHARP_JOB_QUEUE_MEMORY_MB"; // curius-rename: keep
+  assert.match(formerQueueVariableError({ [formerSlots]: "4" }) ?? "", /reads CURIUS_JOB_QUEUE_SLOTS/);
+  assert.match(formerQueueVariableError({ [formerMemory]: "8192" }) ?? "", /reads CURIUS_JOB_QUEUE_MEMORY_MB/);
 }
 
 /** The hardware defaults that follow the machine and configured pool ratios. */

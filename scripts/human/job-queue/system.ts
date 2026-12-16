@@ -5,7 +5,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createRequire } from "node:module";
-import { KillGraceMs, PortVariable, StateDirectoryVariable } from "./constants.ts";
+import { KillGraceMs, MemoryVariable, PortVariable, SlotsVariable, StateDirectoryVariable } from "./constants.ts";
 import { findMarkedProcesses, stopMarkedWindows } from "./command-marker.ts";
 import { errorCode, errorMessage } from "./history.ts";
 import type { MainCheckoutModule, ProcessEntry, ProcessLivenessModule } from "./lib/types.ts";
@@ -75,6 +75,8 @@ export function currentSchedulerFiles(configPath: string): SchedulerFiles {
 const FormerQueueVariables = [
   ["GSHARP_JOB_QUEUE_STATE_DIR", StateDirectoryVariable], // curius-rename: keep
   ["GSHARP_JOB_QUEUE_PORT", PortVariable], // curius-rename: keep
+  ["GSHARP_JOB_QUEUE_SLOTS", SlotsVariable], // curius-rename: keep
+  ["GSHARP_JOB_QUEUE_MEMORY_MB", MemoryVariable], // curius-rename: keep
 ] as const;
 
 /**
