@@ -55,9 +55,51 @@ __device__ inline void __curius_unwind() { resource.__curius_dispose(); }
 };
 
 template <class T> __device__ __host__ inline const T* __curius_temp_address(const T& v) { return &v; }
+// A copy of a variable that C# passes as a value: __curius_temp_address<int>(__curius_value_copy<int>(x)). Not a cast:
+// MSVC without /Zc:rvalueCast, and nvcc on Windows after it, take static_cast<int>(x) and (int)x of an int x as x itself.
+template <class T> __device__ __host__ inline T __curius_value_copy(const T& v) { return v; }
 // Only prvalues reach this helper (planned by ReceiverPlanner); the temporary lives until the end of the full
 // expression, unlike __curius_temp_address which binds a const reference that must not be written.
 template <class T> __device__ __host__ inline T* __curius_temp_mutable_address(T&& v) { return &v; }
+
+// The operands of a call that must be evaluated in the order written, and the call over them:
+// __curius_args{A, B}.call([&](auto&& a, auto&& b) { return f(a, b); }). A braced list is evaluated from left to right
+// (C++17 [dcl.init.list]/4), and the temporaries of an operand live until the end of the full expression, as they do in
+// f(A, B). The operands are held by value: an operand passed by reference is written as its address.
+template <class... T> struct __curius_args;
+template <class... T> __curius_args(T...) -> __curius_args<T...>;
+template <class A> struct __curius_args<A> {
+A a;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a); }
+};
+template <class A, class B> struct __curius_args<A, B> {
+A a; B b;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b); }
+};
+template <class A, class B, class C> struct __curius_args<A, B, C> {
+A a; B b; C c;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c); }
+};
+template <class A, class B, class C, class D> struct __curius_args<A, B, C, D> {
+A a; B b; C c; D d;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d); }
+};
+template <class A, class B, class C, class D, class E> struct __curius_args<A, B, C, D, E> {
+A a; B b; C c; D d; E e;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d, e); }
+};
+template <class A, class B, class C, class D, class E, class F> struct __curius_args<A, B, C, D, E, F> {
+A a; B b; C c; D d; E e; F f;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d, e, f); }
+};
+template <class A, class B, class C, class D, class E, class F, class G> struct __curius_args<A, B, C, D, E, F, G> {
+A a; B b; C c; D d; E e; F f; G g;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d, e, f, g); }
+};
+template <class A, class B, class C, class D, class E, class F, class G, class H> struct __curius_args<A, B, C, D, E, F, G, H> {
+A a; B b; C c; D d; E e; F f; G g; H h;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d, e, f, g, h); }
+};
 
 // T as a single name, so that __curius_type<unsigned char>() and __curius_type<int*>() are valid functional casts
 template <class T> using __curius_type = T;

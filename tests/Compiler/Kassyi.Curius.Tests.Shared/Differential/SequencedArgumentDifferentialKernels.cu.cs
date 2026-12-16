@@ -1,0 +1,355 @@
+#nullable enable
+using System;
+using System.Runtime.CompilerServices;
+using Kassyi.Curius.Core;
+
+namespace Kassyi.Curius.Tests.Shared.Differential;
+
+/// <summary>
+/// Differential kernels for a call whose arguments must keep the C# order because one writes what another reads. Each
+/// kernel passes an argument of another form (a temporary by <c>in</c>, a converted value, a location, a struct copy, a
+/// constant, a receiver, ...), so a change of when an argument is evaluated must not change how it is passed or how long
+/// its temporary lives. <c>o[0]</c> is the result.
+/// </summary>
+public static unsafe partial class SequencedArgumentDifferentialKernels
+{
+    // Not inlined, so that the temporaries it returns a reference to need an address
+    [GpuDeviceFunction]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static ref readonly int MaxOf(in int a, in int b) => ref a > b ? ref a : ref b;
+
+    [GpuDeviceFunction]
+    private static ref readonly int MaxOfThree(in int a, in int b, in int c = 100) => ref MaxOf(in MaxOf(in a, in b), in c);
+
+    [GpuDeviceFunction]
+    private static ref readonly long MaxOfLong(in long a, in long b) => ref a > b ? ref a : ref b;
+
+    [GpuDeviceFunction]
+    private static int Plus(in int a, int b) => a + b;
+
+    [GpuDeviceFunction]
+    private static int PlusLong(in long a, int b) => (int)a + b;
+
+    [GpuDeviceFunction]
+    private static int Digits(int a, int b, int c) => a * 100 + b * 10 + c;
+
+    [GpuDeviceFunction]
+    private static int DigitsIn(in int a, int b) => a * 10 + b;
+
+    // The temporary of i + 1 is what MaxOf returns, and Plus reads it after the call of MaxOf ended
+    [GpuKernel]
+    public static void ReturnedTemporaryKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = Plus(in MaxOf(i + 1, i++), 3);
+    }
+
+    [GpuDeviceFunction]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int HundredsIn(in int a, in int b) => a * 100 + b;
+
+    // Two such references at once: the temporaries of the first call must outlive the second call, which may otherwise
+    // take their place on the stack
+    [GpuKernel]
+    public static void ReturnedTemporariesKernel(int[] o, int x)
+    {
+        int i = x;
+        int j = x;
+        o[0] = HundredsIn(in MaxOf(i + 1, i++), in MaxOf(j + 7, j++));
+    }
+
+    // The constant is the argument that MaxOfThree returns
+    [GpuKernel]
+    public static void ReturnedConstantKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = Plus(in MaxOfThree(i + 1, i++, 100), 3);
+    }
+
+    // The default value of the omitted parameter is the argument that MaxOfThree returns
+    [GpuKernel]
+    public static void ReturnedDefaultKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = Plus(in MaxOfThree(i + 1, i++), 3);
+    }
+
+    // An int passed to an in long parameter is a converted temporary
+    [GpuKernel]
+    public static void ReturnedConversionKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = PlusLong(in MaxOfLong(i, i++), 3);
+    }
+
+    [GpuDeviceFunction]
+    private static ref int Select(ref int a, ref int b, int first, int second) => ref first > second ? ref b : ref a;
+
+    // The call is the target of an assignment, so it must stay the variable itself
+    [GpuKernel]
+    public static void ReturnedVariableKernel(int[] o, int x)
+    {
+        int a = 1;
+        int b = 2;
+        int i = x;
+        Select(ref a, ref b, i, i++) += 5;
+        o[0] = a * 10 + b;
+    }
+
+    [GpuKernel]
+    public static void NamedArgumentsKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = Digits(c: i++, a: i, b: i++);
+    }
+
+    [GpuDeviceFunction]
+    private static int Bump(ref SequencedArgumentPair pair)
+    {
+        pair.X += 10;
+        return pair.X;
+    }
+
+    [GpuDeviceFunction]
+    private static int ReadPair(SequencedArgumentPair pair, int b) => pair.X * 100 + b;
+
+    [GpuKernel]
+    public static void StructCopyKernel(int[] o, int x)
+    {
+        var pair = new SequencedArgumentPair { X = x };
+        o[0] = ReadPair(pair, Bump(ref pair));
+    }
+
+    [GpuDeviceFunction]
+    private static int AddTo(ref int target, int value)
+    {
+        target += value;
+        return target;
+    }
+
+    // The variable is found first and written by the second argument; the call then reads what was written
+    [GpuKernel]
+    public static void VariableKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = AddTo(ref i, i++);
+    }
+
+    [GpuDeviceFunction]
+    private static int DigitsAt(Span<int> values, int first, int second) => values[first] * 10 + values[second];
+
+    [GpuKernel]
+    public static void StackArrayKernel(int[] o, int x)
+    {
+        Span<int> values = stackalloc int[4];
+        for (int j = 0; j < 4; j++)
+        {
+            values[j] = j + x;
+        }
+
+        int k = 0;
+        o[0] = DigitsAt(values, k++, k);
+    }
+
+    [GpuDeviceFunction]
+    private static int DigitsAtPointers(int* first, int* second) => *first * 10 + *second;
+
+    [GpuKernel]
+    public static void PointerKernel(int[] o, int x)
+    {
+        int* values = stackalloc int[4];
+        for (int j = 0; j < 4; j++)
+        {
+            values[j] = j + x;
+        }
+
+        int* p = values;
+        o[0] = DigitsAtPointers(p++, p);
+    }
+
+    [GpuDeviceFunction]
+    private static int DigitsThen(this int a, int b) => a * 10 + b;
+
+    [GpuDeviceFunction]
+    private static ref readonly int Larger(in this int a, in int b) => ref a > b ? ref a : ref b;
+
+    [GpuKernel]
+    public static void ValueReceiverKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = i.DigitsThen(i++);
+    }
+
+    [GpuKernel]
+    public static void ReturnedReceiverKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = Plus(in (i + 1).Larger(i++), 3);
+    }
+
+    [GpuDeviceFunction]
+    private static int Weighted(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j) =>
+        a + b * 2 + c * 3 + d * 4 + e * 5 + f * 6 + g * 7 + h * 8 + i * 9 + j * 10;
+
+    [GpuKernel]
+    public static void ManyArgumentsKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = Weighted(i++, i++, i++, i++, i++, i++, i++, i++, i++, i++);
+    }
+
+    [GpuDeviceFunction]
+    private static int DigitsUnless(int[]? values, int a, int b) => values is null ? a * 10 + b : -1;
+
+    [GpuKernel]
+    public static void NullLiteralKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = DigitsUnless(null, i, i++);
+    }
+
+    [GpuKernel]
+    public static void DelegateKernel(int[] o, int x)
+    {
+        int i = x;
+        Func<int, int, int> digits = (a, b) => a * 10 + b;
+        o[0] = digits(i, i++);
+    }
+
+    [GpuDeviceFunction]
+    private static int Assign(ref SequencedArgumentPair pair, int value)
+    {
+        pair.Property = value;
+        return value;
+    }
+
+    // A property passed to an in parameter is a value: the copy is taken before the second argument writes the property
+    [GpuKernel]
+    public static void PropertyKernel(int[] o, int x)
+    {
+        var pair = new SequencedArgumentPair { Property = x };
+        o[0] = DigitsIn(pair.Property, Assign(ref pair, 9));
+    }
+
+    [GpuDeviceFunction]
+    private static int ReadAfterAssign(in int value, ref SequencedArgumentPair pair)
+    {
+        pair.Property = 9;
+        return value * 10 + pair.Property;
+    }
+
+    // No argument writes, so the call is written as it is; the callee writes the property the copy was taken from
+    [GpuKernel]
+    public static void PropertyWrittenByCalleeKernel(int[] o, int x)
+    {
+        var pair = new SequencedArgumentPair { Property = x };
+        o[0] = ReadAfterAssign(pair.Property, ref pair);
+    }
+
+    [GpuDeviceFunction]
+    private static int ReadAfterSet(in int value, ref int variable)
+    {
+        variable = 9;
+        return value * 10 + variable;
+    }
+
+    // A cast to the type that the variable has is a value as well
+    [GpuKernel]
+    public static void CastWrittenByCalleeKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = ReadAfterSet((int)i, ref i);
+    }
+
+    [GpuDeviceFunction]
+    private static int ReadAfterSetNative(in long value, ref nint variable)
+    {
+        variable = 9;
+        return (int)value * 10 + (int)variable;
+    }
+
+    // A nint converted to long is a value as well; both are one type in C++
+    [GpuKernel]
+    public static void ConvertedWrittenByCalleeKernel(int[] o, int x)
+    {
+        nint n = x;
+        o[0] = ReadAfterSetNative(n, ref n);
+    }
+
+    [GpuKernel]
+    public static void ConditionalKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = DigitsIn(x > 0 ? i : 3, i++);
+    }
+
+    [GpuKernel]
+    public static void ConstructorKernel(int[] o, int x)
+    {
+        int i = x;
+        var created = new SequencedArgumentCreated(second: i++, first: i);
+        o[0] = created.First * 10 + created.Second;
+    }
+
+    [GpuKernel]
+    public static void RecordKernel(int[] o, int x)
+    {
+        int i = x;
+        var created = new SequencedArgumentRecord(Second: i++, First: i);
+        o[0] = created.First * 10 + created.Second;
+    }
+
+    [GpuDeviceFunction]
+    private static int Store(int a, out int result, int b)
+    {
+        result = a * 10 + b;
+        return result;
+    }
+
+    [GpuKernel]
+    public static void OutVariableKernel(int[] o, int x)
+    {
+        int i = x;
+        int returned = Store(i++, out int result, i);
+        o[0] = returned == result ? result : -1;
+    }
+
+    [GpuDeviceFunction]
+    private static int DigitsOfBytes(byte a, SequencedArgumentMode mode, int b) => a * 100 + (int)mode * 10 + b;
+
+    // (byte)i is truncated and the enum is converted before i++ runs
+    [GpuKernel]
+    public static void NarrowKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = DigitsOfBytes((byte)(i + 256), (SequencedArgumentMode)(i - 1), i++);
+    }
+}
+
+public struct SequencedArgumentPair
+{
+    public int X;
+
+    public int Property { get; set; }
+}
+
+public struct SequencedArgumentCreated
+{
+    public int First;
+    public int Second;
+
+    public SequencedArgumentCreated(int first, int second)
+    {
+        First = first;
+        Second = second;
+    }
+}
+
+public record struct SequencedArgumentRecord(int First, int Second);
+
+public enum SequencedArgumentMode
+{
+    None,
+    One,
+    Two
+}
