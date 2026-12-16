@@ -107,7 +107,7 @@ public sealed class CuriusKernelProvider : IGpuExecutionProvider
             throw;
         }
 
-        return status is null ? read : status.EndReadAfter(read);
+        return status is { } pending ? pending.EndReadAfter(read) : read;
     }
 
     /// <inheritdoc />
@@ -181,7 +181,7 @@ public sealed class CuriusKernelProvider : IGpuExecutionProvider
             throw;
         }
 
-        return status is null ? read : status.EndReadAfter(read);
+        return status is { } pending ? pending.EndReadAfter(read) : read;
     }
 
     #endregion
@@ -285,10 +285,14 @@ public sealed class CuriusKernelProvider : IGpuExecutionProvider
             iterations);
 
     /// <inheritdoc />
+    bool IGpuAdvancedMathProvider.SupportsInverseSqrtLadder => AdvancedMathProvider.SupportsInverseSqrtLadder;
+
+    /// <inheritdoc />
     bool IGpuAdvancedMathProvider.TryApproximateInverseSqrtLadderMega(GpuWorkspace workspace,
-        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, int marginWords, BigInteger seed) =>
-        AdvancedMathProvider.TryApproximateInverseSqrtLadderMega(workspace, targetOperand, resultBuffer, marginWords,
-            seed);
+        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, InverseSqrtLadderSchedule schedule, int marginWords,
+        BigInteger seed, ReadOnlySpan<uint> topWords) =>
+        AdvancedMathProvider.TryApproximateInverseSqrtLadderMega(workspace, targetOperand, resultBuffer, schedule,
+            marginWords, seed, topWords);
 
     /// <inheritdoc />
     public void SqrtFloorCorrection(GpuWorkspace workspace, GpuBigUInt operand, GpuBigUInt rootSquared,
