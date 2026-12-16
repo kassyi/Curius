@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// What the purity and effect checks of a metamorphic rewrite need to know about the kernel being rewritten.

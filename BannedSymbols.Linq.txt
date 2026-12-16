@@ -1,6 +1,6 @@
 # System.Linq bans for product code (Microsoft.CodeAnalysis.BannedApiAnalyzers; format: see the root BannedSymbols.txt).
 # The root Directory.Build.props loads this file for every project except the test projects
-# (GSharpAllowsSystemLinq in tests/Directory.Build.props): tests may use System.Linq and StackLinq alike.
+# (CuriusAllowsSystemLinq in tests/Directory.Build.props): tests may use System.Linq and StackLinq alike.
 # tools/fuzz-diff/Directory.Build.props loads it as well, since fuzz-diff does not import the root props.
 
 # Why: System.Linq allocates (enumerator boxing, delegates, closures) on every call.

@@ -11,7 +11,7 @@ internal static class MarkdownReport
         AppendHardware(sb, m);
         AppendGpus(sb, m);
         AppendToolchain(sb, m);
-        AppendGSharp(sb, m);
+        AppendCurius(sb, m);
         return sb.ToString();
     }
 
@@ -49,14 +49,14 @@ internal static class MarkdownReport
         sb.Append("  - Runtimes: ").Append(Join(m.DotnetRuntimes)).Append('\n');
     }
 
-    private static void AppendGSharp(StringBuilder sb, ReportModel m)
+    private static void AppendCurius(StringBuilder sb, ReportModel m)
     {
-        if (m.GSharp is not null)
+        if (m.Curius is not null)
         {
-            sb.Append("- G#: ").Append(m.GSharp).Append('\n');
+            sb.Append("- Curius: ").Append(m.Curius).Append('\n');
         }
 
-        sb.Append("- G# environment variables: ");
+        sb.Append("- Curius environment variables: ");
         bool first = true;
         foreach (KeyValuePair<string, string> pair in m.EnvironmentVariables)
         {

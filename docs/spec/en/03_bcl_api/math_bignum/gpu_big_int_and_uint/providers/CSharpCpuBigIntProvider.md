@@ -1,6 +1,6 @@
 ---
-title: "CSharpCpuBigIntProvider Class (G#)"
-site: "G# Documentation"
+title: "CSharpCpuBigIntProvider Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Reference host (CPU) execution provider for arbitrary-precision large integer arithmetic."
@@ -10,8 +10,8 @@ description: "Reference host (CPU) execution provider for arbitrary-precision la
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides a stateless, thread-safe reference host (CPU) execution provider implementing [`IGpuExecutionProvider`](IGpuExecutionProvider.md) by delegating multi-precision calculations to `System.Numerics.BigInteger` over unmanaged host heap memory (`Marshal.AllocHGlobal`).
 
@@ -989,12 +989,12 @@ The executable graph handle (ignored).
 ### Executing Multi-Precision Operations on the CPU Reference Provider
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 
 IGpuExecutionProvider provider = CSharpCpuBigIntProvider.Instance;
 IntPtr buffer = provider.AllocateMemory(numWords: 2);
@@ -1017,4 +1017,4 @@ finally
 
 - [Arbitrary-Precision Integers (GpuBigInt)](../00_index.md)
 - [IGpuExecutionProvider](IGpuExecutionProvider.md)
-- [GSharpKernelProvider](GSharpKernelProvider.md)
+- [CuriusKernelProvider](CuriusKernelProvider.md)

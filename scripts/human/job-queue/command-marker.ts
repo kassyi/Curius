@@ -3,7 +3,7 @@
 // A process tree is walked through parent pids (Windows taskkill /T) or one process group (Unix), and both lose
 // processes: Git Bash (msys) forks leave no parent link that taskkill follows, a process under WSL ignores the SIGHUP
 // of the closing session, and a Unix child that calls setsid leaves the group. Every process inherits the environment
-// of its parent, so each command gets `GSHARP_JOB_QUEUE_MARK=<port>:<job id>:<random>` (new for every run of a
+// of its parent, so each command gets `CURIUS_JOB_QUEUE_MARK=<port>:<job id>:<random>` (new for every run of a
 // command), and the stop looks for the exact entry. The scheduler keeps the string the client reports (never one it
 // computes again), so that a stop only ever names the command it was made for.
 // What it cannot see: a native Windows program started from msys (dotnet.exe) shows no environment to msys; taskkill /T

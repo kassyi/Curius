@@ -66,7 +66,7 @@ export async function checkDotnetRemoteOffload(assert: AssertModule, dotnetOnlyH
     assert.ok(plan.bashCommand.includes("--blame"), "auto-attaches lightweight --blame");
     assert.strictEqual(plan.env.DiffEngine_Disabled, "true");
     assert.strictEqual(plan.env.MSBUILDCORELIMIT, "4");
-    assert.strictEqual(plan.env.GSHARP_JOB_QUEUE_MSBUILD_ARGS, "-m:4");
+    assert.strictEqual(plan.env.CURIUS_JOB_QUEUE_MSBUILD_ARGS, "-m:4");
     assert.strictEqual(plan.note, "4 MSBuild nodes");
     assert.deepStrictEqual(plan.collectPaths, [{ path: "tmp/trx", kind: "dir" }]);
     assert.deepStrictEqual(plan.redirectedResultsDirs, ["tmp/trx"]);
@@ -222,7 +222,7 @@ export async function checkDotnetRemoteOffload(assert: AssertModule, dotnetOnlyH
     }
 
     // Sequence_*.xml crash attribution & DotnetCrashSummaryRule path pattern
-    const seqPath = "tests/Compiler/Kassyi.GSharp.Tests.Cpu/TestResults/abc/Sequence_123.xml";
+    const seqPath = "tests/Compiler/Kassyi.Curius.Tests.Cpu/TestResults/abc/Sequence_123.xml";
     assert.strictEqual(DotnetCrashSummaryRule.pathPattern.test(seqPath), true);
     assert.strictEqual(DotnetCrashSummaryRule.pathPattern.test("TestResults/guid/Sequence_1.xml"), true);
     const xml = [

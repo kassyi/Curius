@@ -37,7 +37,7 @@ list of cases was read as the definition".
      implicit-`this` receivers. Use the one callee walk (`DirectCallees`, c9ed19e29) instead of a new one;
      82ade2d6f named this root cause in its own body and still patched it locally, and #2273 followed.
 3. Fill one row per member of the set: the expected behavior and the test that pins it. A row may say
-   "diagnostic GSHxxxx" or "not reachable because ..."; it may not be empty.
+   "diagnostic CURIxxxx" or "not reachable because ..."; it may not be empty.
 4. Commit the table as a comment or a `[Theory]` data source next to the rule, so the next change extends
    the table instead of guessing.
 
@@ -47,8 +47,8 @@ A classifier over an open set (calls, operators, properties, shell commands, fil
 "anything I did not list". That branch reports a diagnostic or refuses; it never passes the form through.
 
 - Unmapped BCL calls, operators and properties reached C++ as bare names with no diagnostic: #829 (unmapped
-  static BCL methods are emitted as their bare name), #512 (GSH0060 lets operators of System types without a
-  mapping reach C++), #1731 (GSH0018 misses GPU intrinsic properties), #1721 (GSH0031 sees only invocation
+  static BCL methods are emitted as their bare name), #512 (CURI0060 lets operators of System types without a
+  mapping reach C++), #1731 (CURI0018 misses GPU intrinsic properties), #1721 (CURI0031 sees only invocation
   syntax), #1541 (nameof in GPU code reaches device code). Each was fixed by one closed classifier.
 - After closing a list, run the existing E2E suite: closing broke working `Slice` / `CopyTo` once (d70180043).
 
@@ -56,14 +56,14 @@ A classifier over an open set (calls, operators, properties, shell commands, fil
 
 - The analyzer and the generator/transpiler must call the same helper. Two copies drifted many times:
   #570 (ProhibitedApiRule rejects BitOperations and Interlocked members that the transpiler maps), #899
-  (Math mapped members), GSH0107 decided before the mapping rules (#1537), #461 (the same signature check
+  (Math mapped members), CURI0107 decided before the mapping rules (#1537), #461 (the same signature check
   reported by the analyzer and per dialect by the transpiler).
 - `tests/**` turns analyzers off, so an analyzer-only fix is invisible to the generator tests (acaa409e7,
   4abb5a28e).
 - A diagnostic reported only by the analyzer can be hidden by a `#pragma` or `.editorconfig`, after which the
   generator emits the broken body. "Translatable or not" is decided once, in a predicate the generator also
   calls (`GenericDefinitions.IsLeftOut`, then `AsyncDefinitions.IsLeftOut` in 670aec4e4 for #2573). When
-  GSH0040 became analyzer-only, the managed run looped forever (f4eca0c45, then 7ff792b1f).
+  CURI0040 became analyzer-only, the managed run looped forever (f4eca0c45, then 7ff792b1f).
 - Two predicates that answer the same question must say in a comment why they differ, or be merged
   (on the #2665 branch, `ReachesRecursion` and a new cycle check answer differently for imported
   functions).
@@ -71,7 +71,7 @@ A classifier over an open set (calls, operators, properties, shell commands, fil
   a grid sync, and the export record had no trait to tell them apart (#2421 follow-up a41f99a3d).
 - Identity is the underlying key, never display text: barrier places de-duplicated by their formatted text
   merged distinct places (#2421 follow-up f6d04c322).
-- When narrowing an Error diagnostic, a use the new rule does not recognise must not report (GSH0005 narrowing
+- When narrowing an Error diagnostic, a use the new rule does not recognise must not report (CURI0005 narrowing
   e33309ff0 needed c3a5d5581 the same day, #2339).
 - When you introduce a helper, grep every caller of the code it replaces and reroute all of them in the same
   change (SharedMemory storage 4d3e0eebe then 5be9d9d42 for #2000; kernel-only checks never reached device
@@ -95,7 +95,7 @@ it once. The commit hook (`scripts/human/check-commit-messages.js`) asks for thi
 | #1119 (struct constructor reaching a barrier fails without a diagnostic) | 5 | ctors and accessors, then initializers and conversions, then warp intrinsics, then grid barrier |
 | #1792 (conditional access `?.`) | 7 | receiver forms, extension rebinding, void bodies one kind at a time |
 | #2234 / #2263 / #2408 (goto-loop reconvergence on the CPU paths) | 10+ | one gate per loop shape until the spec rule replaced the list |
-| #1272 (field write of an array/span/shared element not recorded for GSH0083) | 4 | one element form per commit |
+| #1272 (field write of an array/span/shared element not recorded for CURI0083) | 4 | one element form per commit |
 | #1281 (default expression) | 6 | one position or one compiler (`{}` is only valid as an initializer) per commit |
 
 ## 5. Flip-flops mean the question was not answered
@@ -122,29 +122,29 @@ Titles of the issues and pull requests cited above, as GitHub shows them. A "-er
 reference points at a fix made around that issue, not at its subject.
 
 - #397: [Bug]: Stream completion watchdog can make a destroyed CUDA context current (access violation)
-- #461: [Bug]: GSH0065 is reported twice at the same location (analyzer and transpiler both report it)
-- #512: [Bug]: GSH0060 lets operators of System types without a mapping reach C++
+- #461: [Bug]: CURI0065 is reported twice at the same location (analyzer and transpiler both report it)
+- #512: [Bug]: CURI0060 lets operators of System types without a mapping reach C++
 - #570: [Bug]: ProhibitedApiRule rejects BitOperations and Interlocked members that the transpiler maps
-- #829: [Bug]: Unmapped static BCL methods are emitted as their bare name and the C++ build fails without a G# diagnostic
-- #899: [Bug]: GSH0003 rejects System.Math members that the dialects map
+- #829: [Bug]: Unmapped static BCL methods are emitted as their bare name and the C++ build fails without a Curius diagnostic
+- #899: [Bug]: CURI0003 rejects System.Math members that the dialects map
 - #991: [Bug]: Suspending call arguments still misordered on CPU
 - #1119: [Bug]: A struct constructor that calls a device function reaching a barrier fails the native build without a diagnostic
-- #1272: [Bug]: Writing a field of an array, span or shared-memory element is not recorded as a memory write, so GSH0083 is missed
+- #1272: [Bug]: Writing a field of an array, span or shared-memory element is not recorded as a memory write, so CURI0083 is missed
 - #1281: [Bug]: default(T) and the default literal in an expression are emitted as {} and do not compile
 - #1307: [Bug]: The CUDA module and function caches ignore the context, so a launch after an isolated GpuWorkspace crashes in cuLaunchKernel
-- #1537: fix(compiler): report a call of a method without [GpuDeviceFunction] from GPU code (GSH0107)
+- #1537: fix(compiler): report a call of a method without [GpuDeviceFunction] from GPU code (CURI0107)
 - #1541: [Bug]: nameof in GPU code is written into the device code and fails the native build with no diagnostic
-- #1721: [Bug]: GSH0031 sees only invocation syntax, so a [GpuKernel] reached through a method group, a function pointer or a pattern-based call runs on the host as plain C#
-- #1731: [Bug]: GSH0018 misses GPU intrinsic properties such as ThreadIndex.X read in host code
-- #1792: [Bug]: The null-conditional operator ?. in a kernel has no G# diagnostic; the C++ build stops at #error GSH0003 (C1189)
+- #1721: [Bug]: CURI0031 sees only invocation syntax, so a [GpuKernel] reached through a method group, a function pointer or a pattern-based call runs on the host as plain C#
+- #1731: [Bug]: CURI0018 misses GPU intrinsic properties such as ThreadIndex.X read in host code
+- #1792: [Bug]: The null-conditional operator ?. in a kernel has no Curius diagnostic; the C++ build stops at #error CURI0003 (C1189)
 - #1986: [Bug]: An object parameter of a device function is not diagnosed and is written as System_Object in C++
 - #2000: [Bug]: out SharedMemory<T> declares the CPU-only wrapper type in the CUDA output
 - #2234: [Bug]: A goto loop whose last backward goto is inside a block, an if or a loop does not reconverge where CUDA does on the CPU paths
 - #2263: [Bug]: Lanes that come back to a goto loop's label by different backward gotos do not meet there on the CPU paths
 - #2273: [Bug]: An operator macro whose target reaches a warp collective, used in a kernel that reaches a barrier, fails the native build (MSVC C2672) without a diagnostic
-- #2339: [Bug]: GSH0005 rejects every GpuBigIntExpr local, including ones that are evaluated, compiled to a graph or disposed, as the API documentation writes them
+- #2339: [Bug]: CURI0005 rejects every GpuBigIntExpr local, including ones that are evaluated, compiled to a graph or disposed, as the API documentation writes them
 - #2408: [Bug]: The exit branch of an else-if chain before the branch that only jumps back may not reconverge on the CPU paths
 - #2421: [Bug]: A block barrier reached by only some threads is released while the rest wait at a grid sync on the managed stack model
 - #2449: [Bug]: Warp.ActiveMask() in a loop written inside a local function or lambda returns lanes of other iterations on CUDA
 - #2573: [Bug]: The stack-model form of an async device function with [AsyncMethodBuilder] does not compile (CS0161), without a diagnostic
-- #2665: [Bug]: Deep recursion in a device function overflows the CUDA thread stack and fails with CudaErrorIllegalAddress and no G# diagnostic or location, while the native CPU path crashes the process
+- #2665: [Bug]: Deep recursion in a device function overflows the CUDA thread stack and fails with CudaErrorIllegalAddress and no Curius diagnostic or location, while the native CPU path crashes the process

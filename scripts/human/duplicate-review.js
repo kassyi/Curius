@@ -37,8 +37,8 @@ const { DefaultMaxMinutes, defaultSince, candidateArguments } = require('./dupli
 const startedAt = Date.now();
 
 const root = path.resolve(__dirname, '..', '..');
-const project = 'src/Compiler/Kassyi.GSharp.Compiler.Generators';
-const compilerFolder = 'src/Compiler/Kassyi.GSharp.Compiler/';
+const project = 'src/Compiler/Kassyi.Curius.Compiler.Generators';
+const compilerFolder = 'src/Compiler/Kassyi.Curius.Compiler/';
 
 function git(args) {
   const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });

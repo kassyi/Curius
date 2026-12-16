@@ -24,7 +24,7 @@ export function makeRemote(overrides: Partial<RemoteSpec> = {}): RemoteSpec {
   return {
     name: "ubuntu",
     host: "jobrunner@ubuntu-server.lan",
-    workspace: "~/henicos",
+    workspace: "~/curius",
     slots: 1,
     cpus: 4,
     memoryMb: 6144,
@@ -254,7 +254,7 @@ export async function withRemoteWorkspaceServer(
       remotes: {
         ubuntu: {
           host: "jobrunner@ubuntu-server.lan",
-          workspace: "~/henicos",
+          workspace: "~/curius",
           slots: 1,
           cpus: 4,
           memoryMb: 6144,

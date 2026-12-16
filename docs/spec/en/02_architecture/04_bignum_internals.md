@@ -1,6 +1,6 @@
 ---
 title: "4. BigNum (BigInt/BigFloat) Internal Architecture"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "This document details the internal compiler implementation, data layout, and mathematical algorithms used under the hood for the `GpuBigInt` and `G..."
@@ -30,7 +30,7 @@ The digits are not in the struct: the significand is a `GpuBigUInt`, a handle to
 
 ```csharp
 // Execution Context: Host (CPU)
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // A handle to an unsigned big integer whose limbs are in GPU device memory
 [StructLayout(LayoutKind.Sequential)]
@@ -171,13 +171,13 @@ The module utilizes a highly decoupled **Multi-Engine Execution Model** (`GpuExe
 ```mermaid
 flowchart LR
     Host["C# GpuBigInt (Host Wrapper)"] --> Context["GpuWorkspace"]
-    Context -->|Provider| AOT["GSharpKernelProvider (AOT Fatbin)"]
+    Context -->|Provider| AOT["CuriusKernelProvider (AOT Fatbin)"]
     Context -->|Fallback| CPU["CSharpCpuBigIntProvider (Native CPU)"]
 ```
 
 The host wrapper, C# `GpuBigInt`, is an `IDisposable` `readonly struct` that owns a `GpuBigUInt` (the handle to the GPU device memory) and a sign. It provides the high-level API for the host application to allocate, copy, and invoke operations.
 
-The G# kernel engine (`GpuExecutionEngine.GSharpAot`) is handled by `Providers/GSharpKernelProvider.cs`. It dispatches to compiled G# device kernels, written in C# with `[GpuKernel]` and compiled Ahead-Of-Time into GPU FATBIN modules.
+The Curius kernel engine (`GpuExecutionEngine.CuriusAot`) is handled by `Providers/CuriusKernelProvider.cs`. It dispatches to compiled Curius device kernels, written in C# with `[GpuKernel]` and compiled Ahead-Of-Time into GPU FATBIN modules.
 
 The CPU fallback backend (`CSharpCpuBigIntProvider`) runs purely on the CPU. It executes identical arithmetic logic deterministically on the host CPU, for non-GPU testing and debugging.
 
@@ -288,7 +288,7 @@ $$u = P + 32n - h + 1 = T + 32 p_y,$$
 
 so that $2^{P - u} / \sqrt{A} \approx 1 / (2 \sqrt{a})$.
 
-These values put the input and the correction on word boundaries: $A$ is the top $n + 1$ words of $a$, $y$ has $p_y$ words, and $\delta$ is the part of $y\,d'$ above word $p_y$. The other cuts are not word-aligned in general (for $n = 2$, the half root shifts right by 110 bits and the remainder by 31), and the implementation shifts them bit by bit with `ShiftAndResize`. With them the guarantee below holds with a margin of about half a unit. Smaller exponents may work, but G# neither uses nor proves them.
+These values put the input and the correction on word boundaries: $A$ is the top $n + 1$ words of $a$, $y$ has $p_y$ words, and $\delta$ is the part of $y\,d'$ above word $p_y$. The other cuts are not word-aligned in general (for $n = 2$, the half root shifts right by 110 bits and the remainder by 31), and the implementation shifts them bit by bit with `ShiftAndResize`. With them the guarantee below holds with a margin of about half a unit. Smaller exponents may work, but Curius neither uses nor proves them.
 
 #### Steps
 
@@ -431,7 +431,7 @@ When `.Evaluate()` is called, the expression tree is executed using an optimized
 flowchart TD
     Eval[".Evaluate()"] --> Ctx["GpuWorkspace"]
     Ctx --> Pool["Buffer Pooling (RentTemp)\nZero cudaMalloc overhead"]
-    Pool --> Engine["GSharpKernelProvider"]
+    Pool --> Engine["CuriusKernelProvider"]
 ```
 
 The context routes execution to the specified engine. It pre-allocates working buffers within the workspace memory manager, to avoid `cudaMalloc` overhead during computation. It also dispatches fused MegaKernels to minimize global memory bandwidth.
@@ -440,14 +440,14 @@ Intermediate values (`GpuBigIntExpr`) come from the `RentTemp` object pool, so t
 
 ### Zero-Allocation BigInt Building (`GpuBigUIntBuilder` and `LimbBuffer`)
 
-To construct large constant values or intermediate configurations natively inside GPU kernels (e.g., setting up initial states) without allocating memory on the managed heap, G# provides the `GpuBigUIntBuilder` and `LimbBuffer` structures.
+To construct large constant values or intermediate configurations natively inside GPU kernels (e.g., setting up initial states) without allocating memory on the managed heap, Curius provides the `GpuBigUIntBuilder` and `LimbBuffer` structures.
 
 `LimbBuffer` is a memory-safe, generic abstraction over the C# 12 `[System.Runtime.CompilerServices.InlineArray]` feature. It allocates fixed-size limb arrays (e.g., 8, 16, or 32 words) directly on the local execution stack (registers/local memory).
 
 `GpuBigUIntBuilder` is a mutating builder struct that wraps a `LimbBuffer`. It provides host-like API methods (such as `Add`, `ShiftLeft`, `SetBit`) to construct and manipulate small-to-medium arbitrary precision integers directly on the device. The final result is then written to global memory.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 // Example: Using GpuBigUIntBuilder inside a [GpuKernel]
 [GpuKernel]
 public static void SetupInitialState(uint[] globalOutput)

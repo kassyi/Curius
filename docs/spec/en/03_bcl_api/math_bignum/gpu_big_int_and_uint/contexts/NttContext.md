@@ -1,6 +1,6 @@
 ---
-title: "Ntt and DualNtt Structs (G#)"
-site: "G# Documentation"
+title: "Ntt and DualNtt Structs (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Context parameters for single-pass and dual-pass NTT operations in GPU big integer kernels."
@@ -10,8 +10,8 @@ description: "Context parameters for single-pass and dual-pass NTT operations in
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Context parameters for NTT-related operations (`Ntt`, formerly `NttContext`) and dual-pass NTT GPU execution (`DualNtt`).
 
@@ -104,11 +104,11 @@ public struct NttResidues
 ### Creating an Ntt Context
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 var context = new Ntt
 {

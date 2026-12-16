@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Emits structured control-flow statements: <c>if</c> / <c>else</c>, <c>switch</c> statements with acyclic forward

@@ -1,6 +1,6 @@
 ---
-title: "SharedMemory<T> Struct (G#)"
-site: "G# Documentation"
+title: "SharedMemory<T> Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Provides high-speed, on-chip block-local memory allocations."
@@ -10,8 +10,8 @@ description: "Provides high-speed, on-chip block-local memory allocations."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Provides high-speed, on-chip block-local memory allocations.
 
@@ -55,10 +55,10 @@ The line of the declaration, filled in by the compiler. Do not pass it.
 The method of the declaration, filled in by the compiler. Do not pass it.
 
 > [!NOTE]
-> A `SharedMemory<T>` needs an element count. The parameterless constructor is obsolete as an error, so `new SharedMemory<int>()` and the target-typed `new()` are compile errors (CS0619); calling it anyway throws `InvalidOperationException`. `default` cannot be blocked by the language: `SharedMemory<int> s = default;` and `default(SharedMemory<int>)` are reported as [GSH0003](../diagnostics/GSH0003.md), because shared memory has no size until it is declared with a count.
+> A `SharedMemory<T>` needs an element count. The parameterless constructor is obsolete as an error, so `new SharedMemory<int>()` and the target-typed `new()` are compile errors (CS0619); calling it anyway throws `InvalidOperationException`. `default` cannot be blocked by the language: `SharedMemory<int> s = default;` and `default(SharedMemory<int>)` are reported as [CURI0003](../diagnostics/CURI0003.md), because shared memory has no size until it is declared with a count.
 
 > [!NOTE]
-> More constructors, `SharedMemory(int size, ulong siteKey)` and the ones that also take the place of a dynamic declaration, are hidden from IntelliSense. The G# compiler uses them in the code it generates for managed execution; do not call them directly.
+> More constructors, `SharedMemory(int size, ulong siteKey)` and the ones that also take the place of a dynamic declaration, are hidden from IntelliSense. The Curius compiler uses them in the code it generates for managed execution; do not call them directly.
 
 ## Item[int]
 
@@ -81,20 +81,20 @@ A reference to the element at the specified index.
 #### Exceptions
 
 [GpuOnlyException](../01_diagnostics_and_exceptions.md#gpuonlyexception)<br>
-Thrown when evaluated natively on the host CPU outside of the runtime execution scope. Does not throw when executed via the G# CPU Emulation Context for testing.
+Thrown when evaluated natively on the host CPU outside of the runtime execution scope. Does not throw when executed via the Curius CPU Emulation Context for testing.
 
 ## Examples
 
 ### Static Allocation
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 try {
     // Declares block-local shared memory cache
@@ -141,11 +141,11 @@ The CPU and managed dialects allocate shared memory at run time, not statically.
 
 Under managed execution, each static declaration gets its own buffer, while dynamic declarations share one `sharedMemBytes` array placed by the CUDA rules. Regions never move, so an existing `SharedMemory<T>` stays valid as other threads declare more shared memory. A dynamic declaration grows in place only when it is the last region placed (see [Growing a declaration](#growing-a-declaration)).
 
-Managed execution runs barrier-free device functions as ordinary C#, without rewriting them. It identifies each declaration there by `[CallerFilePath]`, `[CallerLineNumber]`, and `[CallerMemberName]`. So two `SharedMemory<T>` declarations on the same line (in one method, or in overloads of the same name) share a buffer and trigger [GSH0063](../diagnostics/GSH0063.md): put each declaration on its own line. Managed mode also treats such declarations as static (not placed in or checked against `sharedMemBytes`), whereas native CPU and CUDA check them normally.
+Managed execution runs barrier-free device functions as ordinary C#, without rewriting them. It identifies each declaration there by `[CallerFilePath]`, `[CallerLineNumber]`, and `[CallerMemberName]`. So two `SharedMemory<T>` declarations on the same line (in one method, or in overloads of the same name) share a buffer and trigger [CURI0063](../diagnostics/CURI0063.md): put each declaration on its own line. Managed mode also treats such declarations as static (not placed in or checked against `sharedMemBytes`), whereas native CPU and CUDA check them normally.
 
 ### Dynamic Shared Memory
 
-A declaration whose count is a C# constant (`new SharedMemory<float>(256)`, or a `const` field) is **static**: on CUDA it becomes `__shared__ T name[N]`, its size is fixed at compile time, and [GSH0013](../diagnostics/GSH0013.md) warns above 32 KB. A constant count of 0 declares empty shared memory, like `new int[0]` (CUDA, which has no array of 0 elements, declares one element that C# cannot reach); a negative constant count is an error, [GSH0117](../diagnostics/GSH0117.md), as C# rejects an array of a negative constant size. Any other count (a parameter, `BlockDimension.X`, a non-constant expression) makes the declaration **dynamic**. Dynamic declarations live in the dynamic shared memory of the launch, whose size the host passes as `sharedMemBytes`:
+A declaration whose count is a C# constant (`new SharedMemory<float>(256)`, or a `const` field) is **static**: on CUDA it becomes `__shared__ T name[N]`, its size is fixed at compile time, and [CURI0013](../diagnostics/CURI0013.md) warns above 32 KB. A constant count of 0 declares empty shared memory, like `new int[0]` (CUDA, which has no array of 0 elements, declares one element that C# cannot reach); a negative constant count is an error, [CURI0117](../diagnostics/CURI0117.md), as C# rejects an array of a negative constant size. Any other count (a parameter, `BlockDimension.X`, a non-constant expression) makes the declaration **dynamic**. Dynamic declarations live in the dynamic shared memory of the launch, whose size the host passes as `sharedMemBytes`:
 
 ```csharp
 // TileKernel declares two dynamic SharedMemory<float>(n) with n = 256: two 1024-byte regions, each starting at a
@@ -172,7 +172,7 @@ Managed execution places the dynamic declarations like the native CPU path: one 
 
 On CUDA, each thread keeps a region table with one slot per reachable dynamic declaration (ordered by site key), populated in run-time order. Any device function that reaches a dynamic declaration receives this table as a hidden last parameter.
 
-Because of that hidden parameter, such a device function cannot be passed as a delegate (`Func<int, int> f = Scratch;`) or called from a struct member (method, computed property, or operator). The compiler reports [GSH0003](../diagnostics/GSH0003.md) in every dialect; call it directly from a kernel, another device function, or a local function/lambda inside one.
+Because of that hidden parameter, such a device function cannot be passed as a delegate (`Func<int, int> f = Scratch;`) or called from a struct member (method, computed property, or operator). The compiler reports [CURI0003](../diagnostics/CURI0003.md) in every dialect; call it directly from a kernel, another device function, or a local function/lambda inside one.
 
 #### Computing `sharedMemBytes`
 
@@ -209,13 +209,13 @@ GPUs of compute capability 10.7 have a third, oversized configuration of up to 3
 When the static shared memory of the kernel plus `sharedMemBytes` is more than the device allows per block, the CUDA launcher throws `ArgumentOutOfRangeException` (`ParamName` `sharedMemBytes`) before the launch, naming the kernel, the requested bytes, the limit and the driver error:
 
 ```text
-G#: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared memory per block of this GPU (sm_86); the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE (Kernels.TileKernel).
+Curius: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared memory per block of this GPU (sm_86); the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE (Kernels.TileKernel).
 ```
 
-The CPU paths (native, managed and C# execution, and the C# execution of a CUDA build) check `sharedMemBytes` plus the static shared memory of the kernel (taken as 0 for now) against the smallest opt-in limit over the target GPUs from `GSharpTargetArchitectures` ([§1.5.1](../../02_architecture/01_aot_transpiler.md#151-target-gpu-architectures-gsharptargetarchitectures), default `sm_86` = 101376 bytes), and throw the same `ArgumentOutOfRangeException` before any thread runs:
+The CPU paths (native, managed and C# execution, and the C# execution of a CUDA build) check `sharedMemBytes` plus the static shared memory of the kernel (taken as 0 for now) against the smallest opt-in limit over the target GPUs from `CuriusTargetArchitectures` ([§1.5.1](../../02_architecture/01_aot_transpiler.md#151-target-gpu-architectures-curiustargetarchitectures), default `sm_86` = 101376 bytes), and throw the same `ArgumentOutOfRangeException` before any thread runs:
 
 ```text
-G#: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared memory per block of the target GPU sm_86 (GSharpTargetArchitectures); the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE (Kernels.TileKernel).
+Curius: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared memory per block of the target GPU sm_86 (CuriusTargetArchitectures); the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE (Kernels.TileKernel).
 ```
 
 #### Growing a declaration
@@ -235,17 +235,17 @@ Declare a region that grows last, or declare it with its largest count first.
 | A count of 0 | Empty region | Empty region | Empty region; element access throws `IndexOutOfRangeException` |
 | A larger count for a region that is not the last | Throws `InvalidOperationException` (`sm_70+`) / Trap (`< sm_70`) | `InvalidOperationException` | Same exception |
 
-A negative count fails first on every path, before placement. (A negative constant count on a static declaration is compile error [GSH0117](../diagnostics/GSH0117.md).) Bounds are then checked with `bytes > sharedMemBytes || offset + bytes > sharedMemBytes`.
+A negative count fails first on every path, before placement. (A negative constant count on a static declaration is compile error [CURI0117](../diagnostics/CURI0117.md).) Bounds are then checked with `bytes > sharedMemBytes || offset + bytes > sharedMemBytes`.
 
 On `sm_70` and later, a failed check on CUDA records the error and ends the thread without faulting the GPU. The launch throws the .NET exception listed above, and the CUDA context stays healthy for later launches. Only when error recording is unavailable (no error record for the launch, or `< sm_70`) does the thread execute a hardware trap. The trap surfaces as `CudaException` and poisons the CUDA context.
 
-CPU paths accept up to the target GPU's opt-in limit directly, checked against `GSharpTargetArchitectures` before any thread runs. Always size `sharedMemBytes` with the alignment formula above, and keep counts non-negative.
+CPU paths accept up to the target GPU's opt-in limit directly, checked against `CuriusTargetArchitectures` before any thread runs. Always size `sharedMemBytes` with the alignment formula above, and keep counts non-negative.
 
 #### Threads must reach dynamic declarations alike
 
 The CUDA table of regions belongs to each **thread**: a thread places a region where its own table says the end of the buffer is, with the count it computed. Every thread of the block gets the same layout only when all threads reach the dynamic declarations in the same order and with the same counts. The CPU and managed runtimes keep one set of regions per block, set up by the first thread to reach each declaration, so a kernel that breaks this rule may also give different results in different dialects.
 
-The analyzer reports [GSH0077](../diagnostics/GSH0077.md) (a warning) for a dynamic declaration, or a call to a device function that reaches one, under a thread-variant condition, and for a dynamic declaration whose count depends on the thread. Declare the shared memory before the branch, with a count every thread computes alike:
+The analyzer reports [CURI0077](../diagnostics/CURI0077.md) (a warning) for a dynamic declaration, or a call to a device function that reaches one, under a thread-variant condition, and for a dynamic declaration whose count depends on the thread. Declare the shared memory before the branch, with a count every thread computes alike:
 
 ```csharp
 [GpuKernel]
@@ -278,7 +278,7 @@ The dialects agree only on the dynamic declarations, and there all instantiation
 
 When executing GPU kernels on the host CPU for testing purposes, `SharedMemory<T>` is fully emulated using host memory (`Span<T>` over `stackalloc` or pooled arrays). 
 
-To accurately simulate block-scoped synchronization (`Gpu.SyncThreads()`) without the massive overhead of OS threads, the G# Source Generator transforms the kernel into an **AOT Flat State Machine**. This enables **Bulk Synchronous Parallel (BSP)** execution, distributing execution phases across the host's logical CPU cores.
+To accurately simulate block-scoped synchronization (`Gpu.SyncThreads()`) without the massive overhead of OS threads, the Curius Source Generator transforms the kernel into an **AOT Flat State Machine**. This enables **Bulk Synchronous Parallel (BSP)** execution, distributing execution phases across the host's logical CPU cores.
 
 #### Emulation Constraints & Support Matrix
 
@@ -288,23 +288,23 @@ Violations are either statically blocked by Roslyn Analyzers at compile-time or 
 | Feature / Pattern | CPU Emulation Support | Diagnostic / Mitigation |
 | :--- | :---: | :--- |
 | **Uniform `SyncThreads()`** | **Fully Supported** | Standard patterns like tiling and reductions work identically to the GPU. |
-| **`SyncThreads()` inside Loops** | **Supported (AST Lowering)** | `for`/`while` loops containing barriers are automatically lowered into flat `goto` structures by the G# Source Generator. |
-| **Divergent Barriers** | **Avoid** | `SyncThreads()` inside thread-dependent conditional branches (e.g., `if (threadIdx.X < 16)`) triggers the warning [GSH0083](../diagnostics/GSH0083.md); a barrier inside the body of `Gpu.GridStrideLoop`, `Gpu.SingleThread` or a local function is the error [GSH0037](../diagnostics/GSH0037.md). |
-| **Exception Handling** | **Strictly Prohibited** | `try-catch-finally` blocks inside kernels cannot cross barrier bounds and trigger a Roslyn compile-time error ([GSH0038](../diagnostics/GSH0038.md)). |
-| **Cross-Barrier `ref struct`** | **Strictly Prohibited** | `ref` variables or `ref struct`s (e.g., `Span<T>`) cannot be held across barriers. Triggers a Roslyn compile-time error ([GSH0039](../diagnostics/GSH0039.md)). |
-| **Cross-Barrier `goto`** | **Strictly Prohibited** | `goto` statements cannot jump across barrier bounds. Triggers a Roslyn compile-time error ([GSH0040](../diagnostics/GSH0040.md)). |
-| **Cross-Barrier Local Pointer** | **Strictly Prohibited** | Pointers to local variables (`&x`) or `stackalloc` memory cannot be held across barriers. Triggers a Roslyn compile-time error ([GSH0041](../diagnostics/GSH0041.md)). |
-| **Barriers outside GPU code** | **Strictly Prohibited** | `Gpu.SyncThreads()` can be called only in a `[GpuKernel]` or `[GpuDeviceFunction]` method; any other method triggers a Roslyn compile-time error ([GSH0042](../diagnostics/GSH0042.md)). Inside those methods, a barrier in a local function or in a lambda other than the body of `Gpu.ForUnroll` or `Gpu.SyncGrid(body)` is the error [GSH0037](../diagnostics/GSH0037.md). |
-| **Barriers inside `fixed` blocks** | **Strictly Prohibited** | Suspending inside a `fixed` block releases the GC pin, risking access violations. Triggers a Roslyn compile-time error ([GSH0043](../diagnostics/GSH0043.md)). |
+| **`SyncThreads()` inside Loops** | **Supported (AST Lowering)** | `for`/`while` loops containing barriers are automatically lowered into flat `goto` structures by the Curius Source Generator. |
+| **Divergent Barriers** | **Avoid** | `SyncThreads()` inside thread-dependent conditional branches (e.g., `if (threadIdx.X < 16)`) triggers the warning [CURI0083](../diagnostics/CURI0083.md); a barrier inside the body of `Gpu.GridStrideLoop`, `Gpu.SingleThread` or a local function is the error [CURI0037](../diagnostics/CURI0037.md). |
+| **Exception Handling** | **Strictly Prohibited** | `try-catch-finally` blocks inside kernels cannot cross barrier bounds and trigger a Roslyn compile-time error ([CURI0038](../diagnostics/CURI0038.md)). |
+| **Cross-Barrier `ref struct`** | **Strictly Prohibited** | `ref` variables or `ref struct`s (e.g., `Span<T>`) cannot be held across barriers. Triggers a Roslyn compile-time error ([CURI0039](../diagnostics/CURI0039.md)). |
+| **Cross-Barrier `goto`** | **Strictly Prohibited** | `goto` statements cannot jump across barrier bounds. Triggers a Roslyn compile-time error ([CURI0040](../diagnostics/CURI0040.md)). |
+| **Cross-Barrier Local Pointer** | **Strictly Prohibited** | Pointers to local variables (`&x`) or `stackalloc` memory cannot be held across barriers. Triggers a Roslyn compile-time error ([CURI0041](../diagnostics/CURI0041.md)). |
+| **Barriers outside GPU code** | **Strictly Prohibited** | `Gpu.SyncThreads()` can be called only in a `[GpuKernel]` or `[GpuDeviceFunction]` method; any other method triggers a Roslyn compile-time error ([CURI0042](../diagnostics/CURI0042.md)). Inside those methods, a barrier in a local function or in a lambda other than the body of `Gpu.ForUnroll` or `Gpu.SyncGrid(body)` is the error [CURI0037](../diagnostics/CURI0037.md). |
+| **Barriers inside `fixed` blocks** | **Strictly Prohibited** | Suspending inside a `fixed` block releases the GC pin, risking access violations. Triggers a Roslyn compile-time error ([CURI0043](../diagnostics/CURI0043.md)). |
 | **Kernel Parameters (`ref`/`out`/`in`)** | **Supported** | The host launcher passes kernel parameters again on every state machine resume, so `ref`/`out`/`in`/`ref readonly` and `ref struct` parameters (`Span<T>`, `ReadOnlySpan<T>`) work across barriers. |
-| **Recursive Barriers** | **Strictly Prohibited** | Recursive local functions containing barriers cause infinite AST inlining and are blocked. Triggers a Roslyn compile-time error ([GSH0045](../diagnostics/GSH0045.md)). |
-| **State Machine Conflicts** | **Strictly Prohibited** | `async`, `await`, `yield`, and `lock` conflict with the G# state machine. Triggers Roslyn compile-time errors ([GSH0046](../diagnostics/GSH0046.md), [GSH0047](../diagnostics/GSH0047.md)). |
+| **Recursive Barriers** | **Strictly Prohibited** | Recursive local functions containing barriers cause infinite AST inlining and are blocked. Triggers a Roslyn compile-time error ([CURI0045](../diagnostics/CURI0045.md)). |
+| **State Machine Conflicts** | **Strictly Prohibited** | `async`, `await`, `yield`, and `lock` conflict with the Curius state machine. Triggers Roslyn compile-time errors ([CURI0046](../diagnostics/CURI0046.md), [CURI0047](../diagnostics/CURI0047.md)). |
 | **Implicit Warp Synchronization** | **Unsupported (Undefined)** | Relying on hardware lock-step execution without explicit barriers causes memory races on the CPU. Always use explicit barriers. |
 | **Address Space Checks** | **Unsupported (Undefined)** | Emulation cannot detect if a shared memory pointer is erroneously passed as a global pointer. This will only fault on the actual GPU. |
 
 #### Hardware-Level Emulation Limitations (Undefined Behaviors)
 
-While the G# Source Generator ensures C# language-level safety and control flow fidelity, simulating the physical CUDA SIMT architecture on a standard CPU (.NET) introduces unavoidable hardware-level discrepancies. It is physically impossible to emulate all undefined behaviors. Two representative limitations follow.
+While the Curius Source Generator ensures C# language-level safety and control flow fidelity, simulating the physical CUDA SIMT architecture on a standard CPU (.NET) introduces unavoidable hardware-level discrepancies. It is physically impossible to emulate all undefined behaviors. Two representative limitations follow.
 
 The CPU can hide data races (memory consistency model). CPUs such as x64 enforce a relatively strong memory model (like Total Store Order), while GPUs use a very weak memory model. If a kernel contains data races (for example, missing explicit memory fences `Gpu.ThreadFence()`), the CPU emulator may run it correctly by chance and so hide the bug. The bug shows up as data corruption or deadlocks only on the actual GPU.
 
@@ -317,7 +317,7 @@ Floating-point (FP32) and FMA results differ in the lowest bits. GPU hardware us
 ### BCL API > Gpu Class
 
 - [Gpu Class](../gpu_class/00_index.md)
-- [Gpu.SyncThreads Method (G#)](../gpu_class/SyncThreads.md)
+- [Gpu.SyncThreads Method (Curius)](../gpu_class/SyncThreads.md)
 
 ### Guides
 

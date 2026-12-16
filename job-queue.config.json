@@ -5,10 +5,10 @@
   "sharedRoot": "git-main-checkout",
   "plugins": [
     {
-      "name": "./scripts/human/job-queue-henicos",
+      "name": "./scripts/human/job-queue-curius",
       "options": {
         "exclusiveCategories": ["Stress", "Benchmark", "GpuTrap"],
-        "exclusiveEnv": ["GSHARP_CUDA_TRAP_TESTS"],
+        "exclusiveEnv": ["CURIUS_CUDA_TRAP_TESTS"],
         "sharedRecipes": ["test", "test-differential-cuda"]
       }
     },

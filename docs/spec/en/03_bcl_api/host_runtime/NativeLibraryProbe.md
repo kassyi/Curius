@@ -1,6 +1,6 @@
 ---
-title: "NativeLibraryProbe Class (G#)"
-site: "G# Documentation"
+title: "NativeLibraryProbe Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Probes native library candidates on behalf of generated DllImportResolver bindings."
@@ -10,8 +10,8 @@ description: "Probes native library candidates on behalf of generated DllImportR
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime.Interop`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime.Interop`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Probes native library candidates on behalf of the `DllImportResolver` emitted for YAML native API definitions that declare `libraryNames` or a path-qualified `libraryName`.
 
@@ -81,12 +81,12 @@ The resolved path to pass to `NativeLibrary`.
 ### Resolving a Native Library Candidate Path
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
 using System.IO;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
 // Execution Context: Host (CPU)
 string resolved = NativeLibraryProbe.ResolveCandidatePath("./native/kassyi_cpu.dll", AppContext.BaseDirectory);

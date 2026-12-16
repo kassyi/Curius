@@ -3,7 +3,7 @@
 // The --hook mode of chat-status.js: reads one payload on stdin, applies it, prints what the agent expects, and always
 // exits 0 (also on a damaged payload or a file error, which go to errors.log). A record that enters a wait starts the
 // summarizer detached (chat-status/summary.js); the hook never waits for it. In the Claude Code session the summarizer
-// itself starts (GSHARP_CHAT_STATUS_CHILD set), the hook does nothing at all.
+// itself starts (CURIUS_CHAT_STATUS_CHILD set), the hook does nothing at all.
 
 const { resolveStatusDirectory, applyPayload, logError } = require('./store.js');
 const { ChildVariable, startSummarizer } = require('./summary.js');

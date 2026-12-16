@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please do not open a public issue for a security problem. Report it privately through
-[GitHub private vulnerability reporting](https://github.com/kassyi/GSharp/security/advisories/new)
+[GitHub private vulnerability reporting](https://github.com/kassyi/Curius/security/advisories/new)
 (the "Report a vulnerability" button on the Security tab).
 
 Examples of what counts:
@@ -12,7 +12,7 @@ Examples of what counts:
 - Marshaling that corrupts host or device memory
 - A build step or tool in this repository that runs code it should not
 
-Include the G# commit, a minimal kernel or project that shows the problem, and the output of `just env-info`
+Include the Curius commit, a minimal kernel or project that shows the problem, and the output of `just env-info`
 (it leaves out user names, host names and serial numbers).
 
 ## What happens next
@@ -22,4 +22,4 @@ a private fork, and the advisory is published, with credit to you unless you ask
 
 ## Supported versions
 
-G# has no release yet. Only the latest `main` receives fixes.
+Curius has no release yet. Only the latest `main` receives fixes.

@@ -10,7 +10,7 @@
   },
   "adminUser": "ubuntu",
   "runnerUser": "jobrunner",
-  "workspace": "~/henicos",
+  "workspace": "~/curius",
   "cpus": 4,
   "memoryMb": 6144,
   "maxJobMinutes": 30,

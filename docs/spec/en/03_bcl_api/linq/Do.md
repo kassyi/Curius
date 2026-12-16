@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.Do Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.Do Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Runs an action on every element of a stack-allocated sequence."
@@ -73,7 +73,7 @@ Thrown when `action` is `null`.
 
 `Do` ends a query the way a `foreach` over its results would: it consumes the sequence and returns nothing. Use it for side effects such as writing each element to a collection that is not an `ICollection<T>` or reporting a diagnostic per element. To act only on some elements, use [DoIf](DoIf.md); to add to an `ICollection<T>`, use [AddTo](AddTo.md).
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for both overloads.
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for both overloads.
 
 ## Examples
 

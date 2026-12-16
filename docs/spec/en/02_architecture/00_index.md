@@ -1,14 +1,14 @@
 ---
 title: "2. Compiler and Runtime Architecture"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "Architectural overview of the G# Roslyn AOT Transpiler, Runtime Loader, and execution pipeline."
+description: "Architectural overview of the Curius Roslyn AOT Transpiler, Runtime Loader, and execution pipeline."
 ---
 
 # 2. Compiler and Runtime Architecture
 
-G# seamlessly bridges high-level C# Roslyn syntax trees with bare-metal NVIDIA CUDA C++ execution through a two-tier architecture: compile-time AOT transpilation and a zero-overhead runtime loader.
+Curius seamlessly bridges high-level C# Roslyn syntax trees with bare-metal NVIDIA CUDA C++ execution through a two-tier architecture: compile-time AOT transpilation and a zero-overhead runtime loader.
 
 This section details the inner workings of the transpilation engine, binary verification, orchestration wrappers, and bignum internals.
 

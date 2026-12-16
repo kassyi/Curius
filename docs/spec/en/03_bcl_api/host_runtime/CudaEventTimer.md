@@ -1,6 +1,6 @@
 ---
-title: "CudaEventTimer Class (G#)"
-site: "G# Documentation"
+title: "CudaEventTimer Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Measures precise GPU kernel execution time using CUDA events."
@@ -10,8 +10,8 @@ description: "Measures precise GPU kernel execution time using CUDA events."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime.Interop`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime.Interop`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 A helper class to measure precise GPU kernel execution time using CUDA events. In CPU fallback mode it measures wall-clock time instead.
 
@@ -173,13 +173,13 @@ The timer has been disposed.
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
-using Kassyi.GSharp.Runtime;
-using Kassyi.GSharp.Runtime.Aot;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Runtime.Interop;
 
 // Execution Context: Host (CPU)
 using (new GpuKernelLoader.CudaContextScope())

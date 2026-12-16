@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Represents a CLI subcommand supported by <c>tools/fuzz-diff</c>.

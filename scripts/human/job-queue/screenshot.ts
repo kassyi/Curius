@@ -301,11 +301,11 @@ const Worktrees: Record<number, string> = {
 
 /** Commands as the jobs of the self-test's sample would have them on a real queue. */
 const Commands: Record<number, string> = {
-  815: "dotnet build src/Compiler/Kassyi.GSharp.Compiler",
+  815: "dotnet build src/Compiler/Kassyi.Curius.Compiler",
   817: "just doctest",
   820: "dotnet build tools/fuzz-diff",
   821: "just test-differential-cuda",
-  822: "dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda",
+  822: "dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda",
 };
 
 /**
@@ -343,7 +343,7 @@ export function screenshotReply(): StatusReply {
         state: "running",
         worktree: Worktrees[818],
         memoryMb: 4096,
-        command: "dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu -c Release",
+        command: "dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu -c Release",
         typicalMs: 12 * Minute,
         grantedAt: Now - 2 * Minute,
         endAt: Now + 10 * Minute,
@@ -353,7 +353,7 @@ export function screenshotReply(): StatusReply {
       ...base.waiting.map(named),
       job(823, {
         weight: 4,
-        command: "dotnet build Henicos.slnx -c Release",
+        command: "dotnet build Curius.slnx -c Release",
         ahead: 3,
         position: 4,
         startAt: Now + 3 * Minute,

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Builds Kassyi.GSharp.Tests.Cpu with native sanitizers (ASan + UBSan on Linux/Unix, ASan on Windows),
+// Builds Kassyi.Curius.Tests.Cpu with native sanitizers (ASan + UBSan on Linux/Unix, ASan on Windows),
 // runs the Differential and Execution test categories, and demangles any sanitizer report via LogDemangler.
-// The sanitized build goes to bin/<os>-sanitized and obj/<os>-sanitized (GSharpOutputVariant in Directory.Build.props),
+// The sanitized build goes to bin/<os>-sanitized and obj/<os>-sanitized (CuriusOutputVariant in Directory.Build.props),
 // so a normal build or `dotnet test --no-build` afterwards still uses the uninstrumented native libraries.
 // Test output is streamed to the console and to tmp/tool-owned/test-sanitized.log.
 //
@@ -16,16 +16,16 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
-const testProject = path.join('tests', 'Compiler', 'Kassyi.GSharp.Tests.Cpu', 'Kassyi.GSharp.Tests.Cpu.csproj');
+const testProject = path.join('tests', 'Compiler', 'Kassyi.Curius.Tests.Cpu', 'Kassyi.Curius.Tests.Cpu.csproj');
 const outputVariant = 'sanitized';
-// Same names as GSharpHostOs in Directory.Build.props.
+// Same names as CuriusHostOs in Directory.Build.props.
 const hostOs = { win32: 'win', linux: 'linux', darwin: 'osx' }[process.platform] || 'unix';
-const symbolsDir = path.join('tests', 'Compiler', 'Kassyi.GSharp.Tests.Cpu', 'obj', `${hostOs}-${outputVariant}`);
-const generatorProject = path.join('src', 'Compiler', 'Kassyi.GSharp.Compiler.Generators');
+const symbolsDir = path.join('tests', 'Compiler', 'Kassyi.Curius.Tests.Cpu', 'obj', `${hostOs}-${outputVariant}`);
+const generatorProject = path.join('src', 'Compiler', 'Kassyi.Curius.Compiler.Generators');
 const defaultFilter = '(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark';
 
 // Only match actual AddressSanitizer / UndefinedBehaviorSanitizer report markers.
-// Do not match `__gsharp_`, which can appear in ordinary managed/assertion failure messages.
+// Do not match `__curius_`, which can appear in ordinary managed/assertion failure messages.
 const SANITIZER_REPORT_PATTERN = /(?:ERROR: AddressSanitizer|runtime error:|SUMMARY: UndefinedBehaviorSanitizer)/;
 
 function printHelp() {
@@ -33,12 +33,12 @@ function printHelp() {
         [
             'Usage: node scripts/human/test-sanitized.js [options] [<dotnet-test-args>...]',
             '',
-            'Builds Kassyi.GSharp.Tests.Cpu with GSharpNativeSanitizers enabled, runs the Differential',
-            'and Execution test suites, and pipes output through the G# demangler if ASan or UBSan triggers.',
+            'Builds Kassyi.Curius.Tests.Cpu with CuriusNativeSanitizers enabled, runs the Differential',
+            'and Execution test suites, and pipes output through the Curius demangler if ASan or UBSan triggers.',
             'The build goes to bin/<os>-sanitized and obj/<os>-sanitized; output is also written to tmp/tool-owned/test-sanitized.log.',
             '',
             'Options:',
-            '  --sanitizers <list>  Sanitizer list passed to GSharpNativeSanitizers',
+            '  --sanitizers <list>  Sanitizer list passed to CuriusNativeSanitizers',
             '                       (default: "address,undefined" on Unix, "address" on Windows).',
             '  --no-build           Skip the dotnet build step before running dotnet test.',
             '  --help, -h           Show this help message.',
@@ -69,7 +69,7 @@ function buildEnv() {
 }
 
 function parseArgs(argv) {
-    let sanitizers = process.env.GSharpNativeSanitizers || (process.platform === 'win32' ? 'address' : 'address,undefined');
+    let sanitizers = process.env.CuriusNativeSanitizers || (process.platform === 'win32' ? 'address' : 'address,undefined');
     let noBuild = false;
     const testArgs = [];
 
@@ -175,13 +175,13 @@ async function main() {
     const logPath = path.join(tmpDir, 'test-sanitized.log');
 
     if (!noBuild) {
-        // Escape ';' and ',' so MSBuild CLI does not split `-p:GSharpNativeSanitizers=address;undefined` into two properties.
+        // Escape ';' and ',' so MSBuild CLI does not split `-p:CuriusNativeSanitizers=address;undefined` into two properties.
         const msbuildSanitizers = sanitizers.replace(/;/g, '%3B').replace(/,/g, '%2C');
         const buildArgs = [
             'build',
             testProject,
-            `-p:GSharpNativeSanitizers=${msbuildSanitizers}`,
-            `-p:GSharpOutputVariant=${outputVariant}`,
+            `-p:CuriusNativeSanitizers=${msbuildSanitizers}`,
+            `-p:CuriusOutputVariant=${outputVariant}`,
             '-nodeReuse:false'
         ];
 
@@ -223,7 +223,7 @@ async function main() {
         }
     }
 
-    const dotnetTestArgs = ['test', testProject, '--no-build', `-p:GSharpOutputVariant=${outputVariant}`];
+    const dotnetTestArgs = ['test', testProject, '--no-build', `-p:CuriusOutputVariant=${outputVariant}`];
     if (!hasCustomFilter(testArgs)) {
         dotnetTestArgs.push('--filter', defaultFilter);
     }

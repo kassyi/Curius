@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntExpr Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigIntExpr Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "A value type wrapper that builds a lazy expression tree of GPU signed BigInteger arithmetic."
@@ -10,8 +10,8 @@ description: "A value type wrapper that builds a lazy expression tree of GPU sig
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 A lightweight value type wrapper that constructs and manages a lazy expression tree of signed GPU BigInteger arithmetic. Deferred sign resolution allows for robust evaluation of operations where resultant signs depend on runtime operand magnitudes (e.g. addition of different signs or subtraction of larger numbers).
 
@@ -281,18 +281,18 @@ This struct serves as the frontend for operator overloading on GPU BigIntegers, 
 ### Building and Evaluating AST on GPU
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
 // Allocate a GPU workspace with 1024 words (4KB) of memory pool.
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
 // Upload initial buffers to the GPU device
 using var uintA = GpuBigUInt.FromBigInteger(workspace, new BigInteger(100), minWords: 4);
@@ -319,17 +319,17 @@ Console.WriteLine($"Result={finalResult.Value.ToBigInteger(finalResult.IsNegativ
 ### Compiling and Launching Repeatedly via CUDA Graph
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(2048, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(2048, GpuExecutionEngine.CuriusAot);
 
 using var uintA = GpuBigUInt.FromBigInteger(workspace, new BigInteger(150), minWords: 4);
 using var uintB = GpuBigUInt.FromBigInteger(workspace, new BigInteger(75), minWords: 4);

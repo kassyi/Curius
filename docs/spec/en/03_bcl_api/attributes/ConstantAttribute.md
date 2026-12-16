@@ -1,6 +1,6 @@
 ---
-title: "GpuConstexprAttribute Class (G#)"
-site: "G# Documentation"
+title: "GpuConstexprAttribute Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Marks a kernel parameter as a compile-time constant."
@@ -13,8 +13,8 @@ description: "Marks a kernel parameter as a compile-time constant."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Marks a kernel parameter as a compile-time constant.
 
@@ -32,12 +32,12 @@ public sealed class GpuConstexprAttribute : Attribute
 
 ### Loop Unrolling with GpuConstexpr
 
-> [!NOTE] Requires assemblies: Kassyi.GSharp.Core
+> [!NOTE] Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
 using System.Reflection;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU) Transpiler Inspection
 
@@ -109,7 +109,7 @@ __global__ void ProcessData(float* data, const float scaleFactor)
 ### BCL API > Gpu Class
 
 - [Gpu Class](../gpu_class/00_index.md)
-- [Gpu.Constant Method (G#)](../gpu_class/Constant.md)
+- [Gpu.Constant Method (Curius)](../gpu_class/Constant.md)
 
 ### BCL API > Memory
 

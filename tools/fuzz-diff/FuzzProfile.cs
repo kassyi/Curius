@@ -1,4 +1,4 @@
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>The paths a <c>fuzz-diff run</c> or <c>fuzz-diff compare</c> builds and runs the batches on.</summary>
 public enum FuzzProfile

@@ -53,7 +53,7 @@ internal static class ToolchainProbe
 
     internal static void CollectDotnet(ReportModel model)
     {
-        string? slnx = CheckoutProbe.FindUp("Henicos.slnx");
+        string? slnx = CheckoutProbe.FindUp("Curius.slnx");
         string start = (slnx is null ? null : Path.GetDirectoryName(slnx)) ?? Directory.GetCurrentDirectory();
         string? version = Run("dotnet", "--version", start);
         model.DotnetSdk = version is null ? NotFound : FirstLine(version);

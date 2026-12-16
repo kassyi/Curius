@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.Take Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.Take Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-09T00:00:00.000Z"
 language: "en"
 description: "Returns a specified number of contiguous elements from the start of a sequence."
@@ -53,7 +53,7 @@ A `StackEnumerable<TEnumerator, TSource>` that contains the specified number of 
 ```csharp
 using Kassyi.ZeroAlloc.Linq;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) or Curius Kernel (GPU)
 
 int[] numbers = [1, 2, 3, 4, 5];
 var taken = numbers
@@ -63,7 +63,7 @@ var taken = numbers
 
 ## Remarks
 
-This extension method guarantees zero heap allocations by returning a `ref struct` enumerator that is fully inlineable by the G# Transpiler.
+This extension method guarantees zero heap allocations by returning a `ref struct` enumerator that is fully inlineable by the Curius Transpiler.
 
 ## See also
 

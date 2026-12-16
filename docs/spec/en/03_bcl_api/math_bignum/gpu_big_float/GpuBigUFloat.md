@@ -1,6 +1,6 @@
 ---
-title: "GpuBigUFloat Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigUFloat Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-09-23T00:00:00.000Z"
 language: "en"
 description: "Reference for arbitrary-precision unsigned floating-point numbers on the GPU."
@@ -10,8 +10,8 @@ description: "Reference for arbitrary-precision unsigned floating-point numbers 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents an arbitrary-precision unsigned floating-point number on the GPU using a dynamic-size significand and separate exponent.
 
@@ -357,16 +357,16 @@ Thrown when `other` is greater than this instance: an unsigned value has no nega
 ### Unsigned Float Operations
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 // 100 * 2^0 = 100
 var sigA = GpuBigUInt.FromBigInteger(workspace, new BigInteger(100), minWords: 4);
@@ -391,4 +391,4 @@ This struct represents an arbitrary-precision unsigned floating-point value $\te
 ### BCL API > Math Bignum
 
 - [Standard Math Library (Stdlib.Math)](../00_index.md)
-- [GpuBigFloat Struct (G#)](GpuBigFloat.md)
+- [GpuBigFloat Struct (Curius)](GpuBigFloat.md)

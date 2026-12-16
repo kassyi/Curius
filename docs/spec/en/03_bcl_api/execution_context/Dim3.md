@@ -1,6 +1,6 @@
 ---
-title: "Dim3 Struct (G#)"
-site: "G# Documentation"
+title: "Dim3 Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-09-23T00:00:00.000Z"
 language: "en"
 description: "Represents a 3-dimensional coordinate vector used for grid and block dimensions in GPU kernels."
@@ -10,8 +10,8 @@ description: "Represents a 3-dimensional coordinate vector used for grid and blo
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Represents a 3-dimensional coordinate vector used for grid and block dimensions in GPU kernels.
 
@@ -85,12 +85,12 @@ Thrown when evaluated on the host CPU.
 
 ### Reading Coordinates
 
-> [!NOTE] Requires assemblies: Kassyi.GSharp.Core
+> [!NOTE] Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
 using System.Reflection;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU) Transpiler Inspection
 
@@ -118,7 +118,7 @@ public class Example
 
 ## Remarks
 
-This struct is a marker intercepted by the GSharp Transpiler and mapped to CUDA `dim3`. It represents 3-dimensional launch dimensions and coordinates.
+This struct is a marker intercepted by the Curius Transpiler and mapped to CUDA `dim3`. It represents 3-dimensional launch dimensions and coordinates.
 
 ## See also
 

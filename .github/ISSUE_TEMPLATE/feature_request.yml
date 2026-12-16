@@ -1,12 +1,12 @@
 name: "Feature / Syntax Request"
-description: "Suggest a new feature, C# syntax support, or GPU capability for G#"
+description: "Suggest a new feature, C# syntax support, or GPU capability for Curius"
 title: "[Feature]: "
 labels: ["feature"]
 body:
   - type: markdown
     attributes:
       value: |
-        G# aims to bring C#'s mental model directly into the GPU realm while enforcing zero-allocation and static determinism.
+        Curius aims to bring C#'s mental model directly into the GPU realm while enforcing zero-allocation and static determinism.
 
   - type: dropdown
     id: category

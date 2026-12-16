@@ -1,6 +1,6 @@
 ---
-title: "Gpu.Constant Method (G#)"
-site: "G# Documentation"
+title: "Gpu.Constant Method (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Directly injects a string literal as a raw C++ expression."
@@ -10,8 +10,8 @@ description: "Directly injects a string literal as a raw C++ expression."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Directly injects a string literal as a raw C++ expression.
 
@@ -49,13 +49,13 @@ Thrown when evaluated on the host CPU.
 ### Preprocessor Inject
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 try {
     // Replaced with literal macro value during GPU compilation
     int blockSize = Gpu.Constant("BLOCK_SIZE");
@@ -69,7 +69,7 @@ try {
 
 This macro guarantees zero allocations at runtime. The transpiler directly substitutes the string literal into the resulting C++ AST.
 
-`macroName` must be a constant string: a literal, `nameof(...)`, a `const string` field (of any class) or a concatenation of constants. The transpiler writes its value, the macro name. Any other argument reports [GSH0012](../diagnostics/GSH0012.md).
+`macroName` must be a constant string: a literal, `nameof(...)`, a `const string` field (of any class) or a concatenation of constants. The transpiler writes its value, the macro name. Any other argument reports [CURI0012](../diagnostics/CURI0012.md).
 
 ## See also
 
@@ -81,7 +81,7 @@ This macro guarantees zero allocations at runtime. The transpiler directly subst
 ### BCL API > Attributes
 
 - [Attributes](../attributes/00_index.md)
-- [ConstantAttribute Class (G#)](../attributes/ConstantAttribute.md)
+- [ConstantAttribute Class (Curius)](../attributes/ConstantAttribute.md)
 
 ### Guides
 
