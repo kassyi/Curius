@@ -2469,6 +2469,7 @@
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LiftedCompoundDivisionAtTheMinimumKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LiftedConvertedOperandsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LiftedDivisionAtTheMinimumKernel", kind: "Kernel", count: 1}
+- {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LiftedNativeIntegerDivisionAtTheMinimumKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LiftedNativeIntegerDivisionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LiftedNestedOperandsSplitByBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LiftedNullConstantFormsKernel", kind: "Kernel", count: 1}
@@ -2478,6 +2479,9 @@
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LongQuotient", kind: "DeviceFunction", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LongQuotient", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LongQuotient", unsupported: "NativePlain:IrPropertyReference/Other", count: 3}
+- {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.NativeQuotient", kind: "DeviceFunction", count: 1}
+- {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.NativeQuotient", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.NativeQuotient", unsupported: "NativePlain:IrPropertyReference/Other", count: 3}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.Quotient", kind: "DeviceFunction", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.Quotient", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.Quotient", unsupported: "NativePlain:IrPropertyReference/Other", count: 2}
@@ -2955,6 +2959,7 @@
 - {file: "Differential/TupleArgumentDifferentialKernels.cu.cs", method: "TupleArgumentDifferentialKernels.ReorderedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleArgumentDifferentialKernels.cu.cs", method: "TupleArgumentDifferentialKernels.TupleKernel", kind: "Kernel", count: 1}
 - {file: "Differential/TupleArgumentDifferentialKernels.cu.cs", method: "TupleArgumentDifferentialKernels.VectorKernel", kind: "Kernel", count: 1}
+- {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.ConditionalCommonTypeForms", kind: "Kernel", count: 1}
 - {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.ElementConversions", kind: "Kernel", count: 1}
 - {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", kind: "DeviceFunction", count: 1}
 - {file: "Differential/TupleLiteralDifferentialKernels.cu.cs", method: "TupleLiteralDifferentialKernels.MakeWrappedPair", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
@@ -9160,6 +9165,7 @@
 - {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.DeconstructionValueUsedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.GenericConditionalDeconstructionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.LiftedComputedPropertyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.NestedCastOperandUserDefinedElementKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.NestedTupleCastUserDefinedElementKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.NullableTupleCastUserDefinedElementKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.SwapIf", kind: "DeviceFunction", count: 1}

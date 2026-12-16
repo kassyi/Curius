@@ -8763,6 +8763,15 @@
     "IrUnary/Folded": {matched: 2}
     "IrVariableReference/Local": {matched: 15, unobservable: 1}
     "IrVariableReference/Parameter": {matched: 9}
+  "NullableLiftedOperatorDifferentialKernels.LiftedNativeIntegerDivisionAtTheMinimumKernel":
+    "IrBinary/Helper": {matched: 8, unobservable: 2}
+    "IrBinary/Plain": {matched: 6, unobservable: 1}
+    "IrConstant/Literal": {matched: 13}
+    "IrConstant/Value": {matched: 1}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 21, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 9}
   "NullableLiftedOperatorDifferentialKernels.LiftedNativeIntegerDivisionKernel":
     "IrBinary/Helper": {matched: 3, unobservable: 2}
     "IrBinary/Plain": {matched: 7}
@@ -8811,6 +8820,13 @@
     "IrConditional/Plain": {unobservable: 3}
     "IrConstant/Literal": {matched: 5}
     "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "NullableLiftedOperatorDifferentialKernels.NativeQuotient":
+    "IrBinary/Plain": {unobservable: 2}
+    "IrConditional/Plain": {unobservable: 3}
+    "IrConstant/Literal": {matched: 5}
+    "IrConstant/Value": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
     "IrVariableReference/Parameter": {matched: 3}
   "NullableLiftedOperatorDifferentialKernels.Quotient":
     "IrConditional/Plain": {unobservable: 1}
@@ -10306,6 +10322,14 @@
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 8}
 "Differential/TupleLiteralDifferentialKernels.cu.cs":
+  "TupleLiteralDifferentialKernels.ConditionalCommonTypeForms":
+    "IrBinary/Helper": {matched: 6, unobservable: 4}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 9}
+    "IrConversion/Cast": {unobservable: 2}
+    "IrConversion/FloatToInteger": {unobservable: 3}
+    "IrVariableReference/Local": {matched: 12}
+    "IrVariableReference/Parameter": {matched: 6}
   "TupleLiteralDifferentialKernels.ElementConversions":
     "IrBinary/Helper": {matched: 13, unobservable: 2}
     "IrBinary/Plain": {matched: 3}
@@ -26675,6 +26699,10 @@
   "AssignmentFormsUnsupportedKernels.LiftedComputedPropertyKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AssignmentFormsUnsupportedKernels.NestedCastOperandUserDefinedElementKernel":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
   "AssignmentFormsUnsupportedKernels.NestedTupleCastUserDefinedElementKernel":
     "IrBinary/Helper": {unobservable: 1}
