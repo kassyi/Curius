@@ -259,10 +259,16 @@ inline void __curius_translate_sort_failure(CuriusErrorCode& code, const char*& 
 // stack model sets it to the stack of each GPU thread it resumes (StackThreads.hpp)
 inline thread_local uintptr_t __curius_stack_floor = 0;
 
+// [WHY] The documented limit of what runs between two checks is 64 KiB; the margin is twice that. Raising the failure
+// takes stack of its own below the last frame: on Windows x64 the C++ throw dispatches through RaiseException and runs
+// the catch before the stack is unwound, and the OS keeps its own guard pages above the low end of the stack. With a
+// margin of 64 KiB, a frame of 40 KiB ended the process there instead of failing the call
+inline constexpr uintptr_t __curius_stack_margin_bytes = 128u * 1024u;
+
 inline uintptr_t __curius_stack_floor_of(uintptr_t low, uintptr_t high) noexcept
 {
     const uintptr_t half = (high - low) / 2;
-    return low + (half < 64u * 1024u ? half : 64u * 1024u);
+    return low + (half < __curius_stack_margin_bytes ? half : __curius_stack_margin_bytes);
 }
 
 #if defined(_WIN32)

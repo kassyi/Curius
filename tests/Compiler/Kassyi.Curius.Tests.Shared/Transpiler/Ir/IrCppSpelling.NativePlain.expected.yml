@@ -16547,6 +16547,18 @@
     "IrBinary/Helper": {unobservable: 2}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "RecursionStackKernels.NearLimit":
+    "IrBinary/Helper": {matched: 1, unobservable: 4}
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrConstant/Value": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 5}
+  "RecursionStackKernels.NearLimitKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
   "RecursionStackKernels.Odd":
     "IrBinary/Helper": {matched: 1}
     "IrBinary/Plain": {matched: 1}
@@ -16554,6 +16566,13 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
   "RecursionStackKernels.Padded":
+    "IrBinary/Helper": {matched: 1, unobservable: 2}
+    "IrBinary/Plain": {matched: 3}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 10}
+  "RecursionStackKernels.PaddedNearLimit":
     "IrBinary/Helper": {matched: 1, unobservable: 2}
     "IrBinary/Plain": {matched: 3}
     "IrConditional/Plain": {unobservable: 1}
