@@ -1470,12 +1470,7 @@ auto __curius_id_4_vals = __curius_id_0_inputs.__curius_mb_Values;
 auto __curius_id_5_mins = __curius_id_0_inputs.__curius_mb_Minimums;
 auto __curius_id_6_maxs = __curius_id_0_inputs.__curius_mb_Maximums;
 auto __curius_id_7_dst = __curius_id_1_results;
-__curius_array_at(__curius_id_7_dst, __curius_id_3_t, 495507925u)=([&]() {
-int __curius_seq_0 = __curius_array_at(__curius_id_4_vals, __curius_id_3_t, 1702498302u);
-int __curius_seq_1 = __curius_array_at(__curius_id_5_mins, __curius_id_3_t, 63071460u);
-int __curius_seq_2 = __curius_array_at(__curius_id_6_maxs, __curius_id_3_t, 2134776810u);
-return __curius_clamp(__curius_seq_0,__curius_seq_1,__curius_seq_2);
-}());
+__curius_array_at(__curius_id_7_dst, __curius_id_3_t, 495507925u)=__curius_clamp(__curius_array_at(__curius_id_4_vals, __curius_id_3_t, 1702498302u),__curius_array_at(__curius_id_5_mins, __curius_id_3_t, 63071460u),__curius_array_at(__curius_id_6_maxs, __curius_id_3_t, 2134776810u));
 __curius_state=-1;
 return;
 }
@@ -1834,12 +1829,7 @@ auto __curius_id_4_vals = __curius_id_0_inputs.__curius_mb_Values;
 auto __curius_id_5_mins = __curius_id_0_inputs.__curius_mb_Minimums;
 auto __curius_id_6_maxs = __curius_id_0_inputs.__curius_mb_Maximums;
 auto __curius_id_7_dst = __curius_id_1_results;
-__curius_array_at(__curius_id_7_dst, __curius_id_3_t, 1786803845u)=([&]() {
-float __curius_seq_0 = __curius_array_at(__curius_id_4_vals, __curius_id_3_t, 1135826398u);
-float __curius_seq_1 = __curius_array_at(__curius_id_5_mins, __curius_id_3_t, 1755649908u);
-float __curius_seq_2 = __curius_array_at(__curius_id_6_maxs, __curius_id_3_t, 1992742138u);
-return __curius_clamp(__curius_seq_0,__curius_seq_1,__curius_seq_2);
-}());
+__curius_array_at(__curius_id_7_dst, __curius_id_3_t, 1786803845u)=__curius_clamp(__curius_array_at(__curius_id_4_vals, __curius_id_3_t, 1135826398u),__curius_array_at(__curius_id_5_mins, __curius_id_3_t, 1755649908u),__curius_array_at(__curius_id_6_maxs, __curius_id_3_t, 1992742138u));
 __curius_state=-1;
 return;
 }
@@ -2198,12 +2188,7 @@ auto __curius_id_4_vals = __curius_id_0_inputs.__curius_mb_Values;
 auto __curius_id_5_mins = __curius_id_0_inputs.__curius_mb_Minimums;
 auto __curius_id_6_maxs = __curius_id_0_inputs.__curius_mb_Maximums;
 auto __curius_id_7_dst = __curius_id_1_results;
-__curius_array_at(__curius_id_7_dst, __curius_id_3_t, 1365273217u)=([&]() {
-double __curius_seq_0 = __curius_array_at(__curius_id_4_vals, __curius_id_3_t, 1159669728u);
-double __curius_seq_1 = __curius_array_at(__curius_id_5_mins, __curius_id_3_t, 218486390u);
-double __curius_seq_2 = __curius_array_at(__curius_id_6_maxs, __curius_id_3_t, 749577152u);
-return __curius_clamp(__curius_seq_0,__curius_seq_1,__curius_seq_2);
-}());
+__curius_array_at(__curius_id_7_dst, __curius_id_3_t, 1365273217u)=__curius_clamp(__curius_array_at(__curius_id_4_vals, __curius_id_3_t, 1159669728u),__curius_array_at(__curius_id_5_mins, __curius_id_3_t, 218486390u),__curius_array_at(__curius_id_6_maxs, __curius_id_3_t, 749577152u));
 __curius_state=-1;
 return;
 }
@@ -2544,12 +2529,7 @@ if(__curius_id_4_t>=__curius_id_3_rows)
 __curius_state = -1;return;
 }
 __curius_array_at(__curius_id_2_dst, __curius_id_4_t, 922922117u)=([&]() -> auto {
-auto&& __curius_fusion_src = ([&]() {
-auto __curius_seq_0 = __curius_id_0_backing.AsSpan();
-int __curius_seq_1 = __curius_mul_i32(__curius_id_4_t,4);
-int __curius_seq_2 = __curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 1822863975u);
-return __curius_seq_0.Slice(__curius_seq_1,__curius_seq_2, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(268,18)"");
-}());
+auto&& __curius_fusion_src = __curius_id_0_backing.AsSpan().Slice(__curius_mul_i32(__curius_id_4_t,4),__curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 1822863975u), ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(268,18)"");
 int __curius_fusion_res = {};
 bool __curius_fusion_res_found = false;
 int __curius_fusion_lo = 0;
@@ -2888,12 +2868,7 @@ if(__curius_id_4_t>=__curius_id_3_rows)
 __curius_state = -1;return;
 }
 __curius_array_at(__curius_id_2_dst, __curius_id_4_t, 36537365u)=([&]() -> auto {
-auto&& __curius_fusion_src = ([&]() {
-auto __curius_seq_0 = __curius_id_0_backing.AsSpan();
-int __curius_seq_1 = __curius_mul_i32(__curius_id_4_t,4);
-int __curius_seq_2 = __curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 1562888277u);
-return __curius_seq_0.Slice(__curius_seq_1,__curius_seq_2, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(281,18)"");
-}());
+auto&& __curius_fusion_src = __curius_id_0_backing.AsSpan().Slice(__curius_mul_i32(__curius_id_4_t,4),__curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 1562888277u), ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(281,18)"");
 int __curius_fusion_res = {};
 bool __curius_fusion_res_found = false;
 int __curius_fusion_lo = 0;
@@ -3231,12 +3206,7 @@ if(__curius_id_4_t>=__curius_id_3_rows)
 {
 __curius_state = -1;return;
 }
-__curius_array_at(__curius_id_2_dst, __curius_id_4_t, 210327385u)=Kassyi::ZeroAlloc::Linq::StackLinq::Single(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(([&]() {
-auto __curius_seq_0 = __curius_id_0_backing.AsSpan();
-int __curius_seq_1 = __curius_mul_i32(__curius_id_4_t,4);
-int __curius_seq_2 = __curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 949790965u);
-return __curius_seq_0.Slice(__curius_seq_1,__curius_seq_2, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(294,18)"");
-}())),1082620515u,331978708u);
+__curius_array_at(__curius_id_2_dst, __curius_id_4_t, 210327385u)=Kassyi::ZeroAlloc::Linq::StackLinq::Single(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_0_backing.AsSpan().Slice(__curius_mul_i32(__curius_id_4_t,4),__curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 949790965u), ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(294,18)"")),1082620515u,331978708u);
 __curius_state=-1;
 return;
 }
@@ -3562,12 +3532,7 @@ if(__curius_id_4_t>=__curius_id_3_rows)
 __curius_state = -1;return;
 }
 __curius_array_at(__curius_id_2_dst, __curius_id_4_t, 1344651029u)=([&]() -> auto {
-auto&& __curius_fusion_src = ([&]() {
-auto __curius_seq_0 = __curius_id_0_backing.AsSpan();
-int __curius_seq_1 = __curius_mul_i32(__curius_id_4_t,4);
-int __curius_seq_2 = __curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 1891337611u);
-return __curius_seq_0.Slice(__curius_seq_1,__curius_seq_2, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(307,18)"");
-}());
+auto&& __curius_fusion_src = __curius_id_0_backing.AsSpan().Slice(__curius_mul_i32(__curius_id_4_t,4),__curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 1891337611u), ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(307,18)"");
 int __curius_fusion_res = {};
 bool __curius_fusion_res_init = false;
 int __curius_fusion_lo = 0;
@@ -3911,12 +3876,7 @@ if(__curius_id_4_t>=__curius_id_3_rows)
 __curius_state = -1;return;
 }
 __curius_array_at(__curius_id_2_dst, __curius_id_4_t, 131884765u)=([&]() -> auto {
-auto&& __curius_fusion_src = ([&]() {
-auto __curius_seq_0 = __curius_id_0_backing.AsSpan();
-int __curius_seq_1 = __curius_mul_i32(__curius_id_4_t,4);
-int __curius_seq_2 = __curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 2098271665u);
-return __curius_seq_0.Slice(__curius_seq_1,__curius_seq_2, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(320,18)"");
-}());
+auto&& __curius_fusion_src = __curius_id_0_backing.AsSpan().Slice(__curius_mul_i32(__curius_id_4_t,4),__curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 2098271665u), ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(320,18)"");
 int __curius_fusion_res = {};
 bool __curius_fusion_res_init = false;
 int __curius_fusion_lo = 0;
@@ -4260,12 +4220,7 @@ if(__curius_id_4_t>=__curius_id_3_rows)
 __curius_state = -1;return;
 }
 __curius_array_at(__curius_id_2_dst, __curius_id_4_t, 767314557u)=__curius_to_i32(([&]() -> auto {
-auto&& __curius_fusion_src = ([&]() {
-auto __curius_seq_0 = __curius_id_0_backing.AsSpan();
-int __curius_seq_1 = __curius_mul_i32(__curius_id_4_t,4);
-int __curius_seq_2 = __curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 1838690998u);
-return __curius_seq_0.Slice(__curius_seq_1,__curius_seq_2, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(333,23)"");
-}());
+auto&& __curius_fusion_src = __curius_id_0_backing.AsSpan().Slice(__curius_mul_i32(__curius_id_4_t,4),__curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 1838690998u), ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(333,23)"");
 double __curius_fusion_res = 0;
 int __curius_fusion_res_count = 0;
 int __curius_fusion_lo = 0;
@@ -4607,12 +4562,7 @@ if(__curius_id_4_t>=__curius_id_3_rows)
 __curius_state = -1;return;
 }
 __curius_array_at(__curius_id_2_dst, __curius_id_4_t, 349570193u)=([&]() -> auto {
-auto&& __curius_fusion_src = ([&]() {
-auto __curius_seq_0 = __curius_id_0_backing.AsSpan();
-int __curius_seq_1 = __curius_mul_i32(__curius_id_4_t,4);
-int __curius_seq_2 = __curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 934690145u);
-return __curius_seq_0.Slice(__curius_seq_1,__curius_seq_2, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(346,18)"");
-}());
+auto&& __curius_fusion_src = __curius_id_0_backing.AsSpan().Slice(__curius_mul_i32(__curius_id_4_t,4),__curius_array_at(__curius_id_1_lengths, __curius_id_4_t, 934690145u), ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(346,18)"");
 int __curius_fusion_res = {};
 bool __curius_fusion_res_init = false;
 int __curius_fusion_lo = 0;
@@ -5652,12 +5602,7 @@ auto __curius_id_6_itemLens = __curius_id_0_buffers.__curius_mb_ItemLengths;
 auto __curius_id_7_dst = __curius_id_1_results;
 int __curius_id_8_sliceOffset = __curius_mul_i32(__curius_id_3_t,4);
 CuriusArray<int> __curius_id_9_keys = __curius_id_4_keysBacking.AsSpan().Slice(__curius_id_8_sliceOffset,4, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(416,26)"");
-CuriusArray<int> __curius_id_10_items = ([&]() {
-auto __curius_seq_0 = __curius_id_5_itemsBacking.AsSpan();
-int __curius_seq_1 = __curius_id_8_sliceOffset;
-int __curius_seq_2 = __curius_array_at(__curius_id_6_itemLens, __curius_id_3_t, 402739726u);
-return __curius_seq_0.Slice(__curius_seq_1,__curius_seq_2, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(417,27)"");
-}());
+CuriusArray<int> __curius_id_10_items = __curius_id_5_itemsBacking.AsSpan().Slice(__curius_id_8_sliceOffset,__curius_array_at(__curius_id_6_itemLens, __curius_id_3_t, 402739726u), ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(417,27)"");
 __curius_sort_pairs(__curius_id_9_keys,__curius_id_10_items);
 int __curius_id_11_baseIdx = __curius_mul_i32(__curius_id_3_t,4);
 if(__curius_id_9_keys.length>=4&&__curius_id_10_items.length>=4)

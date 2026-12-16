@@ -335,12 +335,7 @@ public const string ConditionalKernel_Source = @"extern ""C"" __global__ void __
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_tid = (int)threadIdx.x;
 int __curius_id_5_pair = __curius_id_4_tid/2;
-([&]() {
-bool __curius_seq_0 = __curius_id_4_tid%2==0;
-unsigned int __curius_seq_1 = __curius_array_at(__curius_id_0_us, __curius_id_5_pair, 2062867254u);
-int __curius_seq_2 = __curius_array_at(__curius_id_1_ns, __curius_id_5_pair, 1380940002u);
-return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__UIntNegationAndConditionalKernels__Choose(__curius_seq_0,__curius_seq_1,__curius_seq_2,__curius_id_2_longs,__curius_id_3_doubles,__curius_id_4_tid);
-}());
+__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__UIntNegationAndConditionalKernels__Choose(__curius_id_4_tid%2==0,__curius_array_at(__curius_id_0_us, __curius_id_5_pair, 2062867254u),__curius_array_at(__curius_id_1_ns, __curius_id_5_pair, 1380940002u),__curius_id_2_longs,__curius_id_3_doubles,__curius_id_4_tid);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

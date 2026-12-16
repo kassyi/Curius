@@ -178,16 +178,8 @@ public static partial class AotContexts
 public const string Rotate32Kernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__BitOperationsKernels__Rotate32Kernel(CuriusArray<unsigned int> __curius_id_0_val, CuriusArray<int> __curius_id_1_shift, CuriusArray<unsigned int> __curius_id_2_rotLeftRes, CuriusArray<unsigned int> __curius_id_3_rotRightRes, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_tid = (int)threadIdx.x;
-__curius_array_at(__curius_id_2_rotLeftRes, __curius_id_4_tid, 599637960u)=([&]() {
-unsigned int __curius_seq_0 = __curius_array_at(__curius_id_0_val, __curius_id_4_tid, 2139499190u);
-int __curius_seq_1 = __curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 1445413216u);
-return __curius_rotl32(__curius_seq_0,__curius_seq_1);
-}());
-__curius_array_at(__curius_id_3_rotRightRes, __curius_id_4_tid, 508865510u)=([&]() {
-unsigned int __curius_seq_2 = __curius_array_at(__curius_id_0_val, __curius_id_4_tid, 1902615050u);
-int __curius_seq_3 = __curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 1805120300u);
-return __curius_rotr32(__curius_seq_2,__curius_seq_3);
-}());
+__curius_array_at(__curius_id_2_rotLeftRes, __curius_id_4_tid, 599637960u)=__curius_rotl32(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 2139499190u),__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 1445413216u));
+__curius_array_at(__curius_id_3_rotRightRes, __curius_id_4_tid, 508865510u)=__curius_rotr32(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 1902615050u),__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 1805120300u));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -444,16 +436,8 @@ finally
 public const string Rotate64Kernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__BitOperationsKernels__Rotate64Kernel(CuriusArray<unsigned long long> __curius_id_0_val, CuriusArray<int> __curius_id_1_shift, CuriusArray<unsigned long long> __curius_id_2_rotLeftRes, CuriusArray<unsigned long long> __curius_id_3_rotRightRes, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_tid = (int)threadIdx.x;
-__curius_array_at(__curius_id_2_rotLeftRes, __curius_id_4_tid, 849620930u)=([&]() {
-unsigned long long __curius_seq_0 = __curius_array_at(__curius_id_0_val, __curius_id_4_tid, 389379550u);
-int __curius_seq_1 = __curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 840696308u);
-return __curius_rotl64(__curius_seq_0,__curius_seq_1);
-}());
-__curius_array_at(__curius_id_3_rotRightRes, __curius_id_4_tid, 76972968u)=([&]() {
-unsigned long long __curius_seq_2 = __curius_array_at(__curius_id_0_val, __curius_id_4_tid, 1285580878u);
-int __curius_seq_3 = __curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 575037324u);
-return __curius_rotr64(__curius_seq_2,__curius_seq_3);
-}());
+__curius_array_at(__curius_id_2_rotLeftRes, __curius_id_4_tid, 849620930u)=__curius_rotl64(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 389379550u),__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 840696308u));
+__curius_array_at(__curius_id_3_rotRightRes, __curius_id_4_tid, 76972968u)=__curius_rotr64(__curius_array_at(__curius_id_0_val, __curius_id_4_tid, 1285580878u),__curius_array_at(__curius_id_1_shift, __curius_id_4_tid, 575037324u));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

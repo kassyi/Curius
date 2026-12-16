@@ -190,11 +190,7 @@ public const string DivRemInt32Kernel_Source = @"extern ""C"" __global__ void __
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_i = (int)threadIdx.x;
 int __curius_id_5_r;
-__curius_array_at(__curius_id_2_quotient, __curius_id_4_i, 1593358432u)=([&]() {
-int __curius_seq_0 = __curius_array_at(__curius_id_0_a, __curius_id_4_i, 1697117734u);
-int __curius_seq_1 = __curius_array_at(__curius_id_1_b, __curius_id_4_i, 1810051826u);
-return __curius_divrem_out_i32(__curius_seq_0,__curius_seq_1,&__curius_id_5_r,1506388146u);
-}());
+__curius_array_at(__curius_id_2_quotient, __curius_id_4_i, 1593358432u)=__curius_divrem_out_i32(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 1697117734u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 1810051826u),&__curius_id_5_r,1506388146u);
 __curius_array_at(__curius_id_3_remainder, __curius_id_4_i, 465194551u)=__curius_id_5_r;
 }
 ";
@@ -453,11 +449,7 @@ public const string DivRemInt64Kernel_Source = @"extern ""C"" __global__ void __
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_4_i = (int)threadIdx.x;
 long long __curius_id_5_r;
-__curius_array_at(__curius_id_2_quotient, __curius_id_4_i, 754648898u)=([&]() {
-long long __curius_seq_0 = __curius_array_at(__curius_id_0_a, __curius_id_4_i, 108662146u);
-long long __curius_seq_1 = __curius_array_at(__curius_id_1_b, __curius_id_4_i, 310224386u);
-return __curius_divrem_out_i64(__curius_seq_0,__curius_seq_1,&__curius_id_5_r,656765545u);
-}());
+__curius_array_at(__curius_id_2_quotient, __curius_id_4_i, 754648898u)=__curius_divrem_out_i64(__curius_array_at(__curius_id_0_a, __curius_id_4_i, 108662146u),__curius_array_at(__curius_id_1_b, __curius_id_4_i, 310224386u),&__curius_id_5_r,656765545u);
 __curius_array_at(__curius_id_3_remainder, __curius_id_4_i, 1083331385u)=__curius_id_5_r;
 }
 ";
@@ -923,12 +915,7 @@ finally
 public const string DivRemIntoElementKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Runtime__MathDivRemKernels__DivRemIntoElementKernel(CuriusArray<int> __curius_id_0_a, CuriusArray<int> __curius_id_1_b, CuriusArray<int> __curius_id_2_quotient, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_i = (int)threadIdx.x;
-__curius_array_at(__curius_id_2_quotient, __curius_id_3_i, 1510925898u)=([&]() {
-int __curius_seq_0 = __curius_array_at(__curius_id_0_a, __curius_id_3_i, 1621832262u);
-int __curius_seq_1 = __curius_array_at(__curius_id_1_b, __curius_id_3_i, 1403628810u);
-auto&& __curius_seq_2 = __curius_array_at(__curius_id_0_a, __curius_id_3_i, 1672869658u);
-return __curius_divrem_out_i32(__curius_seq_0,__curius_seq_1,&__curius_seq_2,1719293067u);
-}());
+__curius_array_at(__curius_id_2_quotient, __curius_id_3_i, 1510925898u)=__curius_divrem_out_i32(__curius_array_at(__curius_id_0_a, __curius_id_3_i, 1621832262u),__curius_array_at(__curius_id_1_b, __curius_id_3_i, 1403628810u),&__curius_array_at(__curius_id_0_a, __curius_id_3_i, 1672869658u),1719293067u);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

@@ -4976,52 +4976,15 @@ auto __curius_id_5_min = __curius_id_0_inputs.__curius_mb_Minimums;
 auto __curius_id_6_max = __curius_id_0_inputs.__curius_mb_Maximums;
 auto __curius_id_7_r = __curius_id_1_results;
 int __curius_id_8_o = __curius_mul_i32(__curius_id_2_t,9);
-__curius_array_at(__curius_id_7_r, __curius_id_8_o, 1816506911u)=([&]() {
-float __curius_seq_0 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 910176414u);
-float __curius_seq_1 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 1599799112u);
-return __curius_max_f32(__curius_seq_0,__curius_seq_1);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,1), 210324243u)=([&]() {
-float __curius_seq_2 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 1706006771u);
-float __curius_seq_3 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 2021644398u);
-return __curius_min_f32(__curius_seq_2,__curius_seq_3);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,2), 1896605351u)=([&]() {
-float __curius_seq_4 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 1440101424u);
-float __curius_seq_5 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 973012756u);
-return __curius_max_f32(__curius_seq_4,__curius_seq_5);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,3), 1017852483u)=([&]() {
-float __curius_seq_6 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 917843256u);
-float __curius_seq_7 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 151592752u);
-return __curius_min_f32(__curius_seq_6,__curius_seq_7);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,4), 1025513591u)=([&]() {
-float __curius_seq_8 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 563002738u);
-float __curius_seq_9 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 67273242u);
-return __curius_max_f32(__curius_seq_8,__curius_seq_9);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,5), 1260984671u)=([&]() {
-float __curius_seq_10 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 2017276880u);
-float __curius_seq_11 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 523569896u);
-return __curius_min_f32(__curius_seq_10,__curius_seq_11);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,6), 1142494027u)=([&]() {
-float __curius_seq_12 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 2014252374u);
-float __curius_seq_13 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 1964694280u);
-return __curius_max_number_f32(__curius_seq_12,__curius_seq_13);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,7), 44180075u)=([&]() {
-float __curius_seq_14 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 40733680u);
-float __curius_seq_15 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 633392550u);
-return __curius_min_number_f32(__curius_seq_14,__curius_seq_15);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,8), 393580791u)=([&]() {
-float __curius_seq_16 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 129413106u);
-float __curius_seq_17 = __curius_array_at(__curius_id_5_min, __curius_id_2_t, 137717657u);
-float __curius_seq_18 = __curius_array_at(__curius_id_6_max, __curius_id_2_t, 1153447462u);
-return __curius_clamp(__curius_seq_16,__curius_seq_17,__curius_seq_18);
-}());
+__curius_array_at(__curius_id_7_r, __curius_id_8_o, 1816506911u)=__curius_max_f32(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 910176414u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 1599799112u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,1), 210324243u)=__curius_min_f32(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 1706006771u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 2021644398u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,2), 1896605351u)=__curius_max_f32(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 1440101424u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 973012756u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,3), 1017852483u)=__curius_min_f32(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 917843256u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 151592752u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,4), 1025513591u)=__curius_max_f32(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 563002738u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 67273242u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,5), 1260984671u)=__curius_min_f32(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 2017276880u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 523569896u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,6), 1142494027u)=__curius_max_number_f32(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 2014252374u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 1964694280u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,7), 44180075u)=__curius_min_number_f32(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 40733680u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 633392550u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,8), 393580791u)=__curius_clamp(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 129413106u),__curius_array_at(__curius_id_5_min, __curius_id_2_t, 137717657u),__curius_array_at(__curius_id_6_max, __curius_id_2_t, 1153447462u));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -5177,42 +5140,13 @@ auto __curius_id_5_min = __curius_id_0_inputs.__curius_mb_Minimums;
 auto __curius_id_6_max = __curius_id_0_inputs.__curius_mb_Maximums;
 auto __curius_id_7_r = __curius_id_1_results;
 int __curius_id_8_o = __curius_mul_i32(__curius_id_2_t,7);
-__curius_array_at(__curius_id_7_r, __curius_id_8_o, 15709487u)=([&]() {
-double __curius_seq_0 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 545567238u);
-double __curius_seq_1 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 892740808u);
-return __curius_max_f64(__curius_seq_0,__curius_seq_1);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,1), 295806583u)=([&]() {
-double __curius_seq_2 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 54749791u);
-double __curius_seq_3 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 1000351846u);
-return __curius_min_f64(__curius_seq_2,__curius_seq_3);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,2), 1003918443u)=([&]() {
-double __curius_seq_4 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 1819800824u);
-double __curius_seq_5 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 1204040752u);
-return __curius_max_f64(__curius_seq_4,__curius_seq_5);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,3), 26020963u)=([&]() {
-double __curius_seq_6 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 137971954u);
-double __curius_seq_7 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 1179776546u);
-return __curius_min_f64(__curius_seq_6,__curius_seq_7);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,4), 1944293775u)=([&]() {
-double __curius_seq_8 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 1403085416u);
-double __curius_seq_9 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 1693940114u);
-return __curius_max_number_f64(__curius_seq_8,__curius_seq_9);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,5), 684041863u)=([&]() {
-double __curius_seq_10 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 110342710u);
-double __curius_seq_11 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 1425782592u);
-return __curius_min_number_f64(__curius_seq_10,__curius_seq_11);
-}());
-__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,6), 392814395u)=([&]() {
-double __curius_seq_12 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 710633638u);
-double __curius_seq_13 = __curius_array_at(__curius_id_5_min, __curius_id_2_t, 721716537u);
-double __curius_seq_14 = __curius_array_at(__curius_id_6_max, __curius_id_2_t, 310937458u);
-return __curius_clamp(__curius_seq_12,__curius_seq_13,__curius_seq_14);
-}());
+__curius_array_at(__curius_id_7_r, __curius_id_8_o, 15709487u)=__curius_max_f64(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 545567238u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 892740808u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,1), 295806583u)=__curius_min_f64(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 54749791u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 1000351846u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,2), 1003918443u)=__curius_max_f64(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 1819800824u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 1204040752u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,3), 26020963u)=__curius_min_f64(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 137971954u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 1179776546u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,4), 1944293775u)=__curius_max_number_f64(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 1403085416u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 1693940114u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,5), 684041863u)=__curius_min_number_f64(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 110342710u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 1425782592u));
+__curius_array_at(__curius_id_7_r, __curius_add_i32(__curius_id_8_o,6), 392814395u)=__curius_clamp(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 710633638u),__curius_array_at(__curius_id_5_min, __curius_id_2_t, 721716537u),__curius_array_at(__curius_id_6_max, __curius_id_2_t, 310937458u));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -5366,67 +5300,19 @@ auto __curius_id_6_iv = __curius_id_0_inputs.__curius_mb_IntegerValues;
 auto __curius_id_7_rf = __curius_id_1_singleResults;
 auto __curius_id_8_rd = __curius_id_2_doubleResults;
 int __curius_id_9_of = __curius_mul_i32(__curius_id_3_t,4);
-__curius_array_at(__curius_id_7_rf, __curius_id_9_of, 2048949800u)=([&]() {
-float __curius_seq_0 = __curius_array_at(__curius_id_4_f, __curius_id_3_t, 1279444892u);
-float __curius_seq_1 = __curius_array_at(__curius_id_6_iv, __curius_id_3_t, 631762105u);
-return __curius_max_f32(__curius_seq_0,__curius_seq_1);
-}());
-__curius_array_at(__curius_id_7_rf, __curius_add_i32(__curius_id_9_of,1), 2065529136u)=([&]() {
-float __curius_seq_2 = __curius_array_at(__curius_id_4_f, __curius_id_3_t, 1580374014u);
-float __curius_seq_3 = __curius_array_at(__curius_id_6_iv, __curius_id_3_t, 31729393u);
-return __curius_min_f32(__curius_seq_2,__curius_seq_3);
-}());
-__curius_array_at(__curius_id_7_rf, __curius_add_i32(__curius_id_9_of,2), 1790033304u)=([&]() {
-float __curius_seq_4 = __curius_array_at(__curius_id_4_f, __curius_id_3_t, 1120719568u);
-float __curius_seq_5 = __curius_array_at(__curius_id_6_iv, __curius_id_3_t, 648837416u);
-return __curius_max_f32(__curius_seq_4,__curius_seq_5);
-}());
-__curius_array_at(__curius_id_7_rf, __curius_add_i32(__curius_id_9_of,3), 1303499072u)=([&]() {
-float __curius_seq_6 = __curius_array_at(__curius_id_4_f, __curius_id_3_t, 1156602926u);
-float __curius_seq_7 = __curius_array_at(__curius_id_6_iv, __curius_id_3_t, 313276618u);
-return __curius_min_f32(__curius_seq_6,__curius_seq_7);
-}());
+__curius_array_at(__curius_id_7_rf, __curius_id_9_of, 2048949800u)=__curius_max_f32(__curius_array_at(__curius_id_4_f, __curius_id_3_t, 1279444892u),(float)__curius_array_at(__curius_id_6_iv, __curius_id_3_t, 631762105u));
+__curius_array_at(__curius_id_7_rf, __curius_add_i32(__curius_id_9_of,1), 2065529136u)=__curius_min_f32(__curius_array_at(__curius_id_4_f, __curius_id_3_t, 1580374014u),(float)__curius_array_at(__curius_id_6_iv, __curius_id_3_t, 31729393u));
+__curius_array_at(__curius_id_7_rf, __curius_add_i32(__curius_id_9_of,2), 1790033304u)=__curius_max_f32(__curius_array_at(__curius_id_4_f, __curius_id_3_t, 1120719568u),(float)__curius_array_at(__curius_id_6_iv, __curius_id_3_t, 648837416u));
+__curius_array_at(__curius_id_7_rf, __curius_add_i32(__curius_id_9_of,3), 1303499072u)=__curius_min_f32(__curius_array_at(__curius_id_4_f, __curius_id_3_t, 1156602926u),(float)__curius_array_at(__curius_id_6_iv, __curius_id_3_t, 313276618u));
 int __curius_id_10_od = __curius_mul_i32(__curius_id_3_t,8);
-__curius_array_at(__curius_id_8_rd, __curius_id_10_od, 1488741168u)=([&]() {
-double __curius_seq_8 = __curius_array_at(__curius_id_4_f, __curius_id_3_t, 2068578058u);
-double __curius_seq_9 = __curius_array_at(__curius_id_5_d, __curius_id_3_t, 1968805608u);
-return __curius_max_f64(__curius_seq_8,__curius_seq_9);
-}());
-__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,1), 925598488u)=([&]() {
-double __curius_seq_10 = __curius_array_at(__curius_id_4_f, __curius_id_3_t, 1001428886u);
-double __curius_seq_11 = __curius_array_at(__curius_id_5_d, __curius_id_3_t, 768285546u);
-return __curius_min_f64(__curius_seq_10,__curius_seq_11);
-}());
-__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,2), 515090832u)=([&]() {
-double __curius_seq_12 = __curius_array_at(__curius_id_5_d, __curius_id_3_t, 893030424u);
-double __curius_seq_13 = __curius_array_at(__curius_id_4_f, __curius_id_3_t, 290364892u);
-return __curius_max_f64(__curius_seq_12,__curius_seq_13);
-}());
-__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,3), 1168563888u)=([&]() {
-double __curius_seq_14 = __curius_array_at(__curius_id_5_d, __curius_id_3_t, 287842750u);
-double __curius_seq_15 = __curius_array_at(__curius_id_4_f, __curius_id_3_t, 955678114u);
-return __curius_min_f64(__curius_seq_14,__curius_seq_15);
-}());
-__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,4), 1262357416u)=([&]() {
-double __curius_seq_16 = __curius_array_at(__curius_id_5_d, __curius_id_3_t, 895347668u);
-double __curius_seq_17 = __curius_array_at(__curius_id_6_iv, __curius_id_3_t, 644732759u);
-return __curius_max_f64(__curius_seq_16,__curius_seq_17);
-}());
-__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,5), 772058168u)=([&]() {
-double __curius_seq_18 = __curius_array_at(__curius_id_5_d, __curius_id_3_t, 455404482u);
-double __curius_seq_19 = __curius_array_at(__curius_id_6_iv, __curius_id_3_t, 1541954241u);
-return __curius_min_f64(__curius_seq_18,__curius_seq_19);
-}());
-__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,6), 1110205572u)=([&]() {
-double __curius_seq_20 = __curius_array_at(__curius_id_4_f, __curius_id_3_t, 611207961u);
-double __curius_seq_21 = __curius_array_at(__curius_id_5_d, __curius_id_3_t, 579386430u);
-return __curius_max_number_f64(__curius_seq_20,__curius_seq_21);
-}());
-__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,7), 1546546844u)=([&]() {
-double __curius_seq_22 = __curius_array_at(__curius_id_4_f, __curius_id_3_t, 902970139u);
-double __curius_seq_23 = __curius_array_at(__curius_id_5_d, __curius_id_3_t, 1636139964u);
-return __curius_min_number_f64(__curius_seq_22,__curius_seq_23);
-}());
+__curius_array_at(__curius_id_8_rd, __curius_id_10_od, 1488741168u)=__curius_max_f64((double)__curius_array_at(__curius_id_4_f, __curius_id_3_t, 2068578058u),__curius_array_at(__curius_id_5_d, __curius_id_3_t, 1968805608u));
+__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,1), 925598488u)=__curius_min_f64((double)__curius_array_at(__curius_id_4_f, __curius_id_3_t, 1001428886u),__curius_array_at(__curius_id_5_d, __curius_id_3_t, 768285546u));
+__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,2), 515090832u)=__curius_max_f64(__curius_array_at(__curius_id_5_d, __curius_id_3_t, 893030424u),(double)__curius_array_at(__curius_id_4_f, __curius_id_3_t, 290364892u));
+__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,3), 1168563888u)=__curius_min_f64(__curius_array_at(__curius_id_5_d, __curius_id_3_t, 287842750u),(double)__curius_array_at(__curius_id_4_f, __curius_id_3_t, 955678114u));
+__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,4), 1262357416u)=__curius_max_f64(__curius_array_at(__curius_id_5_d, __curius_id_3_t, 895347668u),(double)__curius_array_at(__curius_id_6_iv, __curius_id_3_t, 644732759u));
+__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,5), 772058168u)=__curius_min_f64(__curius_array_at(__curius_id_5_d, __curius_id_3_t, 455404482u),(double)__curius_array_at(__curius_id_6_iv, __curius_id_3_t, 1541954241u));
+__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,6), 1110205572u)=__curius_max_number_f64((double)__curius_array_at(__curius_id_4_f, __curius_id_3_t, 611207961u),__curius_array_at(__curius_id_5_d, __curius_id_3_t, 579386430u));
+__curius_array_at(__curius_id_8_rd, __curius_add_i32(__curius_id_10_od,7), 1546546844u)=__curius_min_number_f64((double)__curius_array_at(__curius_id_4_f, __curius_id_3_t, 902970139u),__curius_array_at(__curius_id_5_d, __curius_id_3_t, 1636139964u));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -5630,32 +5516,11 @@ int __curius_id_10_o = __curius_mul_i32(__curius_id_2_t,8);
 __curius_array_at(__curius_id_9_r, __curius_id_10_o, 1687920659u)=__curius_abs_i32(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 2026924522u),1165498779u);
 __curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,1), 1462311151u)=__curius_abs_i32((int)__curius_array_at(__curius_id_5_s, __curius_id_2_t, 1665665274u),1103159169u);
 __curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,2), 1650779335u)=__curius_abs_i32((int)__curius_array_at(__curius_id_6_sb, __curius_id_2_t, 830362237u),6727247u);
-__curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,3), 15373411u)=([&]() {
-int __curius_seq_0 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 1628000303u);
-int __curius_seq_1 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 1203512066u);
-return max(__curius_seq_0,__curius_seq_1);
-}());
-__curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,4), 798398515u)=([&]() {
-int __curius_seq_2 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 1171290789u);
-int __curius_seq_3 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 1404749688u);
-return min(__curius_seq_2,__curius_seq_3);
-}());
-__curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,5), 1852703383u)=([&]() {
-int __curius_seq_4 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 560319655u);
-int __curius_seq_5 = (int)__curius_array_at(__curius_id_5_s, __curius_id_2_t, 487041640u);
-return max(__curius_seq_4,__curius_seq_5);
-}());
-__curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,6), 2139577455u)=([&]() {
-int __curius_seq_6 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 2056774049u);
-int __curius_seq_7 = (int)__curius_array_at(__curius_id_5_s, __curius_id_2_t, 49766790u);
-return min(__curius_seq_6,__curius_seq_7);
-}());
-__curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,7), 87726127u)=([&]() {
-int __curius_seq_8 = __curius_array_at(__curius_id_3_a, __curius_id_2_t, 1214163364u);
-int __curius_seq_9 = __curius_array_at(__curius_id_7_min, __curius_id_2_t, 791190411u);
-int __curius_seq_10 = __curius_array_at(__curius_id_8_max, __curius_id_2_t, 63915244u);
-return __curius_clamp(__curius_seq_8,__curius_seq_9,__curius_seq_10);
-}());
+__curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,3), 15373411u)=max(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 1628000303u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 1203512066u));
+__curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,4), 798398515u)=min(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 1171290789u),__curius_array_at(__curius_id_4_b, __curius_id_2_t, 1404749688u));
+__curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,5), 1852703383u)=max(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 560319655u),(int)__curius_array_at(__curius_id_5_s, __curius_id_2_t, 487041640u));
+__curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,6), 2139577455u)=min(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 2056774049u),(int)__curius_array_at(__curius_id_5_s, __curius_id_2_t, 49766790u));
+__curius_array_at(__curius_id_9_r, __curius_add_i32(__curius_id_10_o,7), 87726127u)=__curius_clamp(__curius_array_at(__curius_id_3_a, __curius_id_2_t, 1214163364u),__curius_array_at(__curius_id_7_min, __curius_id_2_t, 791190411u),__curius_array_at(__curius_id_8_max, __curius_id_2_t, 63915244u));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -5791,16 +5656,8 @@ return;
 int __curius_id_5_o = __curius_mul_i32(__curius_id_4_t,4);
 __curius_array_at(__curius_id_3_rf, __curius_id_5_o, 128512952u)=fabsf((float)__curius_array_at(__curius_id_0_v, __curius_id_4_t, 95186812u));
 __curius_array_at(__curius_id_3_rf, __curius_add_i32(__curius_id_5_o,1), 1360855756u)=rintf((float)__curius_array_at(__curius_id_0_v, __curius_id_4_t, 1774606796u));
-__curius_array_at(__curius_id_3_rf, __curius_add_i32(__curius_id_5_o,2), 88215084u)=([&]() {
-float __curius_seq_0 = __curius_array_at(__curius_id_0_v, __curius_id_4_t, 1994959558u);
-float __curius_seq_1 = __curius_array_at(__curius_id_1_min, __curius_id_4_t, 29288629u);
-return __curius_max_f32(__curius_seq_0,__curius_seq_1);
-}());
-__curius_array_at(__curius_id_3_rf, __curius_add_i32(__curius_id_5_o,3), 309782744u)=([&]() {
-float __curius_seq_2 = __curius_array_at(__curius_id_0_v, __curius_id_4_t, 2041601924u);
-float __curius_seq_3 = __curius_array_at(__curius_id_2_max, __curius_id_4_t, 1321325463u);
-return __curius_min_f32(__curius_seq_2,__curius_seq_3);
-}());
+__curius_array_at(__curius_id_3_rf, __curius_add_i32(__curius_id_5_o,2), 88215084u)=__curius_max_f32((float)__curius_array_at(__curius_id_0_v, __curius_id_4_t, 1994959558u),(float)__curius_array_at(__curius_id_1_min, __curius_id_4_t, 29288629u));
+__curius_array_at(__curius_id_3_rf, __curius_add_i32(__curius_id_5_o,3), 309782744u)=__curius_min_f32((float)__curius_array_at(__curius_id_0_v, __curius_id_4_t, 2041601924u),(float)__curius_array_at(__curius_id_2_max, __curius_id_4_t, 1321325463u));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -6339,11 +6196,7 @@ __curius_array_at(__curius_id_13_rf, __curius_add_i32(__curius_id_15_of,1), 2029
 __curius_array_at(__curius_id_13_rf, __curius_add_i32(__curius_id_15_of,2), 618757976u)=tanf(__curius_array_at(__curius_id_5_fx, __curius_id_4_t, 787288457u));
 __curius_array_at(__curius_id_13_rf, __curius_add_i32(__curius_id_15_of,3), 2005108792u)=expf(__curius_array_at(__curius_id_5_fx, __curius_id_4_t, 1613942003u));
 __curius_array_at(__curius_id_13_rf, __curius_add_i32(__curius_id_15_of,4), 877274976u)=logf(__curius_array_at(__curius_id_6_logF, __curius_id_4_t, 412195223u));
-__curius_array_at(__curius_id_13_rf, __curius_add_i32(__curius_id_15_of,5), 816115252u)=([&]() {
-float __curius_seq_0 = __curius_array_at(__curius_id_7_powBaseF, __curius_id_4_t, 1255936830u);
-float __curius_seq_1 = __curius_array_at(__curius_id_8_powExpF, __curius_id_4_t, 951451823u);
-return powf(__curius_seq_0,__curius_seq_1);
-}());
+__curius_array_at(__curius_id_13_rf, __curius_add_i32(__curius_id_15_of,5), 816115252u)=powf(__curius_array_at(__curius_id_7_powBaseF, __curius_id_4_t, 1255936830u),__curius_array_at(__curius_id_8_powExpF, __curius_id_4_t, 951451823u));
 __curius_array_at(__curius_id_13_rf, __curius_add_i32(__curius_id_15_of,6), 1941454740u)=__curius_clamp(__curius_array_at(__curius_id_5_fx, __curius_id_4_t, 586088105u),(-1.0f),1.0f);
 int __curius_id_16_od = __curius_mul_i32(__curius_id_4_t,6);
 __curius_array_at(__curius_id_14_rd, __curius_id_16_od, 1569928796u)=sin(__curius_array_at(__curius_id_9_dx, __curius_id_4_t, 1677944521u));
@@ -6351,11 +6204,7 @@ __curius_array_at(__curius_id_14_rd, __curius_add_i32(__curius_id_16_od,1), 1137
 __curius_array_at(__curius_id_14_rd, __curius_add_i32(__curius_id_16_od,2), 1133600552u)=tan(__curius_array_at(__curius_id_9_dx, __curius_id_4_t, 552279143u));
 __curius_array_at(__curius_id_14_rd, __curius_add_i32(__curius_id_16_od,3), 1127678320u)=exp(__curius_array_at(__curius_id_9_dx, __curius_id_4_t, 1802978101u));
 __curius_array_at(__curius_id_14_rd, __curius_add_i32(__curius_id_16_od,4), 1736295876u)=log(__curius_array_at(__curius_id_10_logD, __curius_id_4_t, 418065577u));
-__curius_array_at(__curius_id_14_rd, __curius_add_i32(__curius_id_16_od,5), 1823329476u)=([&]() {
-double __curius_seq_2 = __curius_array_at(__curius_id_11_powBaseD, __curius_id_4_t, 639314499u);
-double __curius_seq_3 = __curius_array_at(__curius_id_12_powExpD, __curius_id_4_t, 90231601u);
-return pow(__curius_seq_2,__curius_seq_3);
-}());
+__curius_array_at(__curius_id_14_rd, __curius_add_i32(__curius_id_16_od,5), 1823329476u)=pow(__curius_array_at(__curius_id_11_powBaseD, __curius_id_4_t, 639314499u),__curius_array_at(__curius_id_12_powExpD, __curius_id_4_t, 90231601u));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -7232,11 +7081,7 @@ __curius_array_at(__curius_id_8_r, __curius_add_i32(__curius_id_9_o,1), 20150997
 __curius_array_at(__curius_id_8_r, __curius_add_i32(__curius_id_9_o,2), 1157664903u)=tanf(__curius_array_at(__curius_id_3_trigX, __curius_id_2_t, 1050288080u));
 __curius_array_at(__curius_id_8_r, __curius_add_i32(__curius_id_9_o,3), 1595289927u)=expf(__curius_array_at(__curius_id_4_expX, __curius_id_2_t, 1428335565u));
 __curius_array_at(__curius_id_8_r, __curius_add_i32(__curius_id_9_o,4), 2102670727u)=logf(__curius_array_at(__curius_id_5_logX, __curius_id_2_t, 643710819u));
-__curius_array_at(__curius_id_8_r, __curius_add_i32(__curius_id_9_o,5), 248874191u)=([&]() {
-float __curius_seq_0 = __curius_array_at(__curius_id_6_powBase, __curius_id_2_t, 61586712u);
-float __curius_seq_1 = __curius_array_at(__curius_id_7_powExp, __curius_id_2_t, 633432813u);
-return powf(__curius_seq_0,__curius_seq_1);
-}());
+__curius_array_at(__curius_id_8_r, __curius_add_i32(__curius_id_9_o,5), 248874191u)=powf(__curius_array_at(__curius_id_6_powBase, __curius_id_2_t, 61586712u),__curius_array_at(__curius_id_7_powExp, __curius_id_2_t, 633432813u));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -7415,21 +7260,13 @@ __curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,1), 189991
 __curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,2), 1966473691u)=tan(__curius_array_at(__curius_id_4_trigD, __curius_id_3_t, 1702462657u));
 __curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,3), 190917227u)=exp(__curius_array_at(__curius_id_5_expD, __curius_id_3_t, 1586506898u));
 __curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,4), 1238819503u)=log(__curius_array_at(__curius_id_6_logD, __curius_id_3_t, 2101123812u));
-__curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,5), 2123434191u)=([&]() {
-double __curius_seq_0 = __curius_array_at(__curius_id_7_powBaseD, __curius_id_3_t, 2027927846u);
-double __curius_seq_1 = __curius_array_at(__curius_id_8_powExpD, __curius_id_3_t, 1421496486u);
-return pow(__curius_seq_0,__curius_seq_1);
-}());
+__curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,5), 2123434191u)=pow(__curius_array_at(__curius_id_7_powBaseD, __curius_id_3_t, 2027927846u),__curius_array_at(__curius_id_8_powExpD, __curius_id_3_t, 1421496486u));
 __curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,6), 147086563u)=sin((double)__curius_array_at(__curius_id_9_fArg, __curius_id_3_t, 1271899120u));
 __curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,7), 1668747331u)=cos((double)__curius_array_at(__curius_id_9_fArg, __curius_id_3_t, 1277814050u));
 __curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,8), 1816870095u)=tan((double)__curius_array_at(__curius_id_9_fArg, __curius_id_3_t, 1453725676u));
 __curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,9), 1975417991u)=exp((double)__curius_array_at(__curius_id_9_fArg, __curius_id_3_t, 1334630628u));
 __curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,10), 1458376919u)=log((double)(fabsf(__curius_array_at(__curius_id_9_fArg, __curius_id_3_t, 817224431u))+0.25f));
-__curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,11), 1197941935u)=([&]() {
-double __curius_seq_2 = fabsf(__curius_array_at(__curius_id_9_fArg, __curius_id_3_t, 2029986093u))+0.25f;
-double __curius_seq_3 = __curius_array_at(__curius_id_10_fExp, __curius_id_3_t, 821357702u);
-return pow(__curius_seq_2,__curius_seq_3);
-}());
+__curius_array_at(__curius_id_11_r, __curius_add_i32(__curius_id_12_o,11), 1197941935u)=pow((double)(fabsf(__curius_array_at(__curius_id_9_fArg, __curius_id_3_t, 2029986093u))+0.25f),(double)__curius_array_at(__curius_id_10_fExp, __curius_id_3_t, 821357702u));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

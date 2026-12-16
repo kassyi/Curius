@@ -1449,11 +1449,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_3_tid = (int)threadIdx.x;
-__curius_array_at(__curius_id_2_result, __curius_id_3_tid, 779343035u)=([&]() {
-int __curius_seq_0 = __curius_array_at(__curius_id_0_a, __curius_id_3_tid, 8240549u);
-int __curius_seq_1 = __curius_array_at(__curius_id_1_d, __curius_id_3_tid, 543646469u);
-return __curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibMath__Quotient(__curius_seq_0,__curius_seq_1);
-}());
+__curius_array_at(__curius_id_2_result, __curius_id_3_tid, 779343035u)=__curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibMath__Quotient(__curius_array_at(__curius_id_0_a, __curius_id_3_tid, 8240549u),__curius_array_at(__curius_id_1_d, __curius_id_3_tid, 543646469u));
 __curius_state=-1;
 return;
 }

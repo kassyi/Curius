@@ -50,11 +50,7 @@ return 1;
 }
 
 inline void __curius_fn_Kassyi__Curius__Tests__Shared__Core__ThreadStopKernels__CopyThenWrite(CuriusArray<int> __curius_id_0_source, CuriusArray<int> __curius_id_1_scratch, CuriusArray<int> __curius_id_2_dst){
-([&]() {
-auto __curius_seq_0 = __curius_id_0_source.AsSpan();
-auto __curius_seq_1 = __curius_id_1_scratch.AsSpan(0,1, ""Curius: index was out of range at ThreadStopKernels.cs(81,32)"");
-return __curius_seq_0.CopyTo(__curius_seq_1);
-}());
+__curius_id_0_source.AsSpan().CopyTo(__curius_id_1_scratch.AsSpan(0,1, ""Curius: index was out of range at ThreadStopKernels.cs(81,32)""));
 __curius_array_at(__curius_id_2_dst, 2, ""Curius: a null array is read at ThreadStopKernels.cs(82,9)"")=3;
 }
 
@@ -1131,11 +1127,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_array_at(__curius_id_2_dst, 0, 1407622544u)=1;
-([&]() {
-auto __curius_seq_0 = __curius_id_0_source.AsSpan();
-auto __curius_seq_1 = __curius_id_1_scratch.AsSpan(0,1, ""Curius: index was out of range at ThreadStopKernels.cs(113,32)"");
-return __curius_seq_0.CopyTo(__curius_seq_1);
-}());
+__curius_id_0_source.AsSpan().CopyTo(__curius_id_1_scratch.AsSpan(0,1, ""Curius: index was out of range at ThreadStopKernels.cs(113,32)""));
 __curius_array_at(__curius_id_2_dst, 1, 623188760u)=2;
 __curius_state=-1;
 return;
@@ -4089,11 +4081,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ThreadSt
 #define __CURIUS_DISPOSE___curius_ty_Kassyi__Curius__Tests__Shared__Core__ThreadStopFailingRecorder__
 __device__ inline void __curius_ty_Kassyi__Curius__Tests__Shared__Core__ThreadStopFailingRecorder::__curius_dispose() {
 __curius_array_at(__curius_mb_Log, 2, 187401864u)=30;
-([&]() {
-auto __curius_seq_0 = __curius_mb_Source.AsSpan();
-auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at ThreadStopKernels.cs(29,32)"");
-return __curius_seq_0.CopyTo(__curius_seq_1);
-}());
+__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at ThreadStopKernels.cs(29,32)""));
 __curius_array_at(__curius_mb_Log, 3, 132759102u)=40;
 }
 #endif
@@ -4459,11 +4447,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ThreadSt
 #define __CURIUS_DISPOSE___curius_ty_Kassyi__Curius__Tests__Shared__Core__ThreadStopFailingRecorder__
 __device__ inline void __curius_ty_Kassyi__Curius__Tests__Shared__Core__ThreadStopFailingRecorder::__curius_dispose() {
 __curius_array_at(__curius_mb_Log, 2, 187401864u)=30;
-([&]() {
-auto __curius_seq_0 = __curius_mb_Source.AsSpan();
-auto __curius_seq_1 = __curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at ThreadStopKernels.cs(29,32)"");
-return __curius_seq_0.CopyTo(__curius_seq_1);
-}());
+__curius_mb_Source.AsSpan().CopyTo(__curius_mb_Log.AsSpan(0,1, ""Curius: index was out of range at ThreadStopKernels.cs(29,32)""));
 __curius_array_at(__curius_mb_Log, 3, 132759102u)=40;
 }
 #endif

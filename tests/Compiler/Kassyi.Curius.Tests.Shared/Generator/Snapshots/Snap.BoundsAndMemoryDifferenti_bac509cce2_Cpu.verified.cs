@@ -2464,12 +2464,7 @@ int __curius_id_7_sliceStart = __curius_id_0_inputs.__curius_mb_SliceStart;
 int __curius_id_8_sliceLen = __curius_id_0_inputs.__curius_mb_SliceLength;
 auto __curius_id_9_dst = __curius_id_1_results;
 CuriusArray<int> __curius_id_10_span = __curius_id_4_backing.AsSpan().Slice(__curius_id_7_sliceStart,__curius_id_8_sliceLen, ""Curius: index was out of range at BoundsAndMemoryDifferentialKernels.cs(214,26)"");
-CuriusArray<int> __curius_id_11_sub = ([&]() {
-auto __curius_seq_0 = __curius_id_10_span;
-int __curius_seq_1 = __curius_array_at(__curius_id_5_starts, __curius_id_3_t, 974139233u);
-int __curius_seq_2 = __curius_array_at(__curius_id_6_counts, __curius_id_3_t, 190446607u);
-return __curius_seq_0.Slice(__curius_seq_1,__curius_seq_2, ""Curius: index was out of range at BoundsAndMemoryDifferentialKernels.cs(215,25)"");
-}());
+CuriusArray<int> __curius_id_11_sub = __curius_id_10_span.Slice(__curius_array_at(__curius_id_5_starts, __curius_id_3_t, 974139233u),__curius_array_at(__curius_id_6_counts, __curius_id_3_t, 190446607u), ""Curius: index was out of range at BoundsAndMemoryDifferentialKernels.cs(215,25)"");
 __curius_array_at(__curius_id_9_dst, __curius_id_3_t, 358725282u)=__curius_id_11_sub.length;
 __curius_state=-1;
 return;

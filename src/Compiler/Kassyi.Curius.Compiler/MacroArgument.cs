@@ -45,7 +45,7 @@ internal readonly struct MacroArgument(
 
     /// <summary>
     /// Whether the operand is evaluated into a temporary before the call, to keep the C# order of evaluation
-    /// (<see cref="EvaluationOrder.LastSequencedOperand"/>).
+    /// (<see cref="EvaluationOrder.LastSpilledOperand"/>).
     /// </summary>
     public bool Spills { get; } = spills;
 }

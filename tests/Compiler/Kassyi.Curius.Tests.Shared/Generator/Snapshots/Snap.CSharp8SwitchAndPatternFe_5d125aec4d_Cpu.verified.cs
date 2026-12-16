@@ -1310,11 +1310,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_t = (int)threadIdx.x;
-__curius_array_at(__curius_id_1_o, __curius_id_2_t, 1809463728u)=([&]() {
-int __curius_seq_0 = __curius_array_at(__curius_id_0_i, __curius_id_2_t, 2041847893u);
-CuriusArray<int> __curius_seq_1 = __curius_id_0_i;
-return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__IsPatternBasicKernels__DevWith(__curius_seq_0,__curius_array_ref(__curius_seq_1, 1659131812u));
-}());
+__curius_array_at(__curius_id_1_o, __curius_id_2_t, 1809463728u)=__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__IsPatternBasicKernels__DevWith(__curius_array_at(__curius_id_0_i, __curius_id_2_t, 2041847893u),__curius_array_ref(__curius_id_0_i, 1659131812u));
 __curius_state=-1;
 return;
 }
@@ -1989,11 +1985,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_t = (int)threadIdx.x;
-__curius_array_at(__curius_id_1_o, __curius_id_2_t, 533498868u)=([&]() {
-int __curius_seq_0 = __curius_array_at(__curius_id_0_i, __curius_id_2_t, 1501516109u);
-CuriusArray<int> __curius_seq_1 = __curius_id_0_i;
-return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__IsPatternEmptyKernels__DevWith(__curius_seq_0,__curius_array_ref(__curius_seq_1, 1676567116u));
-}());
+__curius_array_at(__curius_id_1_o, __curius_id_2_t, 533498868u)=__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__IsPatternEmptyKernels__DevWith(__curius_array_at(__curius_id_0_i, __curius_id_2_t, 1501516109u),__curius_array_ref(__curius_id_0_i, 1676567116u));
 __curius_state=-1;
 return;
 }

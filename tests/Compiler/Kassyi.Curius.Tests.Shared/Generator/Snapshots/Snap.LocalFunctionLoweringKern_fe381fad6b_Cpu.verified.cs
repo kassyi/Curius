@@ -1347,11 +1347,7 @@ return __curius_id_8_maxVal;
 return __curius_id_9_sum;
 }
 ;
-__curius_array_at(__curius_id_2_result, __curius_id_3_tid, 1619274149u)=([&]() {
-int __curius_seq_0 = __curius_array_at(__curius_id_0_a, __curius_id_3_tid, 1672201061u);
-int __curius_seq_1 = __curius_array_at(__curius_id_1_b, __curius_id_3_tid, 1804973101u);
-return __curius_id_4_ClampAdd(__curius_seq_0,__curius_seq_1,0,100);
-}());
+__curius_array_at(__curius_id_2_result, __curius_id_3_tid, 1619274149u)=__curius_id_4_ClampAdd(__curius_array_at(__curius_id_0_a, __curius_id_3_tid, 1672201061u),__curius_array_at(__curius_id_1_b, __curius_id_3_tid, 1804973101u),0,100);
 __curius_state=-1;
 return;
 }
