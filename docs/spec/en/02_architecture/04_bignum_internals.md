@@ -183,7 +183,7 @@ The CPU fallback backend (`CSharpCpuBigIntProvider`) runs purely on the CPU. It 
 
 ### Precision-Doubling Inverse Square Root
 
-This section applies to the inverse square root of `SqrtFloor`: at full precision for a root of at most `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` words, at half precision for a wider root, where it is the input of the Karp–Markstein step below. The stages are the same; [Host levels and the full-grid launch](#host-levels-and-the-full-grid-launch) says where they run. The stages run Newton's method for $1 / \sqrt{A}$, whose correction is proportional to $Y\,(1 - A Y^2)$; each stage roughly doubles the correct bits, so each runs at about twice the precision of the one before.
+This section applies to a `SqrtFloor` root wider than `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`. It computes the half-precision inverse square root that the Karp–Markstein step below takes as input. A root of at most that many words uses the [full-precision ladder](#full-precision-ladder), which doubles the precision in the same way but has its own stages and roundings. The stages run Newton's method for $1 / \sqrt{A}$, whose correction is proportional to $Y\,(1 - A Y^2)$; each stage roughly doubles the correct bits, so each runs at about twice the precision of the one before.
 
 #### Inputs
 
@@ -215,7 +215,7 @@ The guarantees hold for $w \ge 2$ when the input $Y_0$ of the first stage satisf
 
 $$Y_0 \le Y^\ast(2), \qquad \frac{Y^\ast(2) - Y_0}{Y^\ast(2)} \le 5 \cdot 2^{-32}.$$
 
-The error is relative to $Y^st(2)$, and the bounds below are proved for this form only. The initial guess meets it: it is strictly below $Y^\ast(2)$, with a relative error below $5 \cdot 2^{-32} \approx 2^{-29.678}$ (`InitialGuessSquareRootFromLeadingBits`).
+The error is relative to $Y^\ast(2)$, and the bounds below are proved for this form only. The initial guess meets it: it is strictly below $Y^\ast(2)$, with a relative error below $5 \cdot 2^{-32} \approx 2^{-29.678}$ (`InitialGuessSquareRootFromLeadingBits`).
 
 **Residual.** In every stage
 
@@ -237,11 +237,25 @@ $y$ is never above the true inverse root and less than $\frac{13}{4} + 2^{-21}$ 
 
 #### Implementation
 
-- A root wider than the threshold runs the stages with ordinary launches driven from the host (`GpuBigIntDivRem.InverseSqrtDoubling.cs`). `ApproximateInverseSqrt` of an operand of two words or more runs them as one ladder (`InverseSqrtLadderMegaKernel`); an operand that is not normalized, or a provider without the ladder, takes the Newton-Raphson iterations of the cooperative mega-kernel.
+- The host runs the stages with ordinary launches (`GpuBigIntDivRem.InverseSqrtDoubling.cs`).
 - The first stage reads `InitialGuessSquareRootFromLeadingBits(A, 16w + 62)` directly into its top two words.
 - The device has only unsigned multiplication, shifts and modular addition. $D$ is therefore stored as $D + 2^{32 d_w - 1}$, which is non-negative by the residual bound, and the product is formed as $Y_t (D + 2^{32 d_w - 1}) - Y_t \cdot 2^{32 d_w - 1}$ modulo $2^{32(p + d_w + 1)}$. No synchronization is needed for the sign.
 - Debug builds check the residual bound on the device (`BigIntWideOps.CheckFitsBits`); release builds launch nothing for it.
 - The last stage feeds the square root step directly, without a full-width shift of $Y$.
+
+### Full-Precision Ladder
+
+This section applies to `ApproximateInverseSqrt` of an operand of two words or more, which `SqrtFloor` calls for a root of at most `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` words (`InverseSqrtLadderMegaKernel`). An operand that is not normalized, or a provider without the ladder, takes the Newton-Raphson iterations of the cooperative mega-kernel instead.
+
+#### Ladder stages
+
+For an operand of $h$ words and $m$ margin words, the stages have the precisions
+
+$$p_F = \max\left(3, \left\lfloor \frac{h}{2} \right\rfloor + m + 1\right), \qquad p_{k-1} = \left\lfloor \frac{p_k}{2} \right\rfloor + 1,$$
+
+down to a first stage of 2 words (`InverseSqrtLadderSchedule`). For a root of $n$ words, `SqrtFloor` passes $h = n + 1$ and $m = \lceil n / 2 \rceil$. A root of 4 words therefore has the stages 2, 3 and 5.
+
+The bounds of the previous section are proved for its own stages and do not apply here. A ladder stage multiplies by all words of the previous $Y$, not by its top $d_w$ words, and subtracts 1 from its result. This keeps the residual non-negative, so it is stored without an offset.
 
 #### Host levels and the full-grid launch
 
