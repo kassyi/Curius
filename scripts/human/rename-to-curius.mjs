@@ -28,8 +28,11 @@
 //   --artifact-ext rename|keep .gfatbin -> .cfatbin and .gsym.json -> .csym.json, also gfatbin/gsym inside names
 //   --allow-ignored            go on although gitignored files sit in folders that will be renamed (see below)
 //   Before anything is moved the script stops when: the working tree has changes;
-//   a new ID would exceed 9999 or two old IDs would get the same new ID; a new prefix is already used next to old IDs; or
+//   a new ID would exceed 9999 or two old IDs would get the same new ID; a new prefix is already used next to old IDs;
+//   two paths would get the same new name or a new path already exists; or
 //   gitignored files (build output, DocTest/Program.cs, StackLinqEmbedded) sit in folders that git mv would rename.
+//   New prefixes have 3-4 capital letters and must not contain GSH or HNT. Symlinks are never read, written or followed.
+//   Lines marked "curius-rename: keep" are left as they are.
 //   "[A-Z]{3}" in ID-shape regexes becomes "[A-Z]{3,4}" when a prefix has 4 letters. DiagnosticGenerator.IsValidId
 //   (7 characters fixed) is not rewritten: change it by hand (see the rename pull request, #2797).
 //   A dry run writes nothing, not even the log.
@@ -83,15 +86,16 @@ if (!['rename', 'keep'].includes(opt.emit)) die('--emit is rename or keep');
 if (!['rename', 'keep'].includes(opt.env)) die('--env is rename or keep');
 if (!['curius', 'keep'].includes(opt.henicos)) die('--henicos is curius or keep');
 if (!/^[A-Z][A-Za-z0-9]*$/.test(opt.demo)) die('--demo-app must be PascalCase, e.g. DemoApp');
-if (opt.diag !== 'keep' && !/^[A-Z]{2,4}$/.test(opt.diag)) die('--diag-prefix must be 2-4 capital letters, e.g. CURI');
-if (opt.hnt !== 'keep' && !/^[A-Z]{2,4}$/.test(opt.hnt)) die('--test-diag-prefix must be 2-4 capital letters, e.g. CDEV');
+// 3-4 letters: the repository's ID checks (DiagnosticParityTests, manage-diagnostics.js) accept no other length.
+if (opt.diag !== 'keep' && !/^[A-Z]{3,4}$/.test(opt.diag)) die('--diag-prefix must be 3-4 capital letters, e.g. CURI');
+if (opt.hnt !== 'keep' && !/^[A-Z]{3,4}$/.test(opt.hnt)) die('--test-diag-prefix must be 3-4 capital letters, e.g. CDEV');
 // One prefix for what ships and one for what does not; they must differ, and neither may reuse an old one.
 if (opt.diag !== 'keep' && opt.diag === opt.hnt) die('--diag-prefix and --test-diag-prefix must differ');
 // <P>+<N>: prefix and the number added to the old one.
 function parseShifted(name, val, fallback) {
     if (val === null) return fallback;
     if (val === 'keep') return 'keep';
-    const m = /^([A-Z]{2,4})\+(\d{1,4})$/.exec(val);
+    const m = /^([A-Z]{3,4})\+(\d{1,4})$/.exec(val);
     if (!m) die(`${name} is keep or <PREFIX>+<N>, e.g. CURI+5000`);
     return { p: m[1], base: Number(m[2]) };
 }
@@ -102,6 +106,9 @@ if (!['rename', 'keep'].includes(opt.artifacts)) die('--artifact-ext is rename o
 // Prefixes the repository (or Roslyn, NuGet, MSBuild, StyleCop) already uses for something else.
 const TAKEN = ['GS', 'GSH', 'GSHT', 'HNT', 'SLQ', 'GCNR', 'MSB', 'CS', 'CA', 'SA', 'RS', 'NU', 'ES', 'IDE', 'IL', 'AD', 'BC', 'NETSDK'];
 for (const p of [opt.diag, opt.hnt, opt.gs.p, opt.gsht.p, opt.gcnr.p]) if (p && TAKEN.includes(p)) die(`prefix ${p} is already used for other diagnostics`);
+// The GSH and HNT rules run after the rules that write the new IDs and would rewrite such a prefix a second time
+// (GSHX0001 -> CURIX0001, AGSH0012 -> ACURI0012).
+for (const p of [opt.diag, opt.hnt, opt.gs.p, opt.gsht.p, opt.gcnr.p]) if (p && /GSH|HNT/.test(p)) die(`prefix ${p} contains GSH or HNT, which the rename rewrites`);
 if (!opt.log) opt.log = path.join(path.dirname(opt.repo), 'curius-rename.log');   // written by --apply only
 
 function die(msg) { console.error(`rename-to-curius: ${msg}`); process.exit(2); }
@@ -184,14 +191,19 @@ const hntRules = opt.hnt === 'keep' ? [] : [
     [/(?<![A-Za-z0-9])hnt(?=\d{4})/g, opt.hnt.toLowerCase()],
 ];
 
-// Contents. Protected spans are swapped out first and put back unchanged.
+// Contents. Protected spans are swapped out first and put back unchanged. A line marked curius-rename: keep goes
+// first, so that the spans inside it are not swapped out twice. --check and the path check use the same spans.
 function protectRules() {
-    const p = [/G#35;/g];                                    // Mermaid entity: manual edit
-    if (opt.emit === 'keep') p.push(/__gsharp_[A-Za-z0-9_]*/g, /__GSHARP_[A-Za-z0-9_]*/g);
-    if (opt.env === 'keep') p.push(/(?<!__)\bGSHARP(?:_[A-Z0-9_]+)?\b/g);
+    const p = [{ rx: /^.*curius-rename: keep.*$/gm, why: 'kept on purpose (curius-rename: keep)' },
+        { rx: /G#35;/g, why: 'Mermaid G#35; (manual)' }];                    // Mermaid entity: manual edit
+    if (opt.emit === 'keep') p.push({ rx: /__(?:gsharp|GSHARP)_[A-Za-z0-9_]*/g, why: 'emitted name (kept by --emit keep)' });
+    if (opt.env === 'keep') p.push({ rx: /(?<!__)\bGSHARP(?:_[A-Z0-9_]+)?\b/g, why: 'env var / symbol (kept by --env keep)' });
+    // The broad GSH rule would turn a kept GSHT0001 into CURIT0001.
+    if (opt.gsht === 'keep') p.push({ rx: /GSHT\d{4}/g, why: 'snapshot generator ID (kept by --gsht keep)' });
     return p;
 }
 const PROTECT = protectRules();
+const stripProtected = s => PROTECT.reduce((t, { rx }) => t.replace(rx, '\u0000'), s);
 const REPLACE = [...henicosRules, ...productRules, ...artifactRules, ...idShapeRules, ...gshtRules, ...gsRules, ...gcnrRules,
     ...diagRules, ...hntRules];
 const OLD = new RegExp(['GSharp|Gsharp|gsharp|GSHARP|G#', "'gsh' \\+ 'arp'",
@@ -207,7 +219,7 @@ const OLD = new RegExp(['GSharp|Gsharp|gsharp|GSHARP|G#', "'gsh' \\+ 'arp'",
 function mapContent(text) {
     const saved = [];
     let t = text;
-    for (const rx of PROTECT) t = t.replace(rx, m => { saved.push(m); return `\u0000${saved.length - 1}\u0000`; });
+    for (const { rx } of PROTECT) t = t.replace(rx, m => { saved.push(m); return `\u0000${saved.length - 1}\u0000`; });
     for (const [rx, to] of REPLACE) t = t.replace(rx, to);
     return t.replace(/\u0000(\d+)\u0000/g, (_, i) => saved[Number(i)]);
 }
@@ -243,6 +255,20 @@ function readText(abs) {
     return text;
 }
 
+// A tracked path is read and written only when it is a regular file whose folder lies inside the checkout:
+// a symlink (or a folder reached through one) could point outside it.
+let realRepo = null;
+function insideRepo(abs) {
+    realRepo ??= fs.realpathSync(opt.repo);
+    const r = fs.realpathSync(abs);
+    return r === realRepo || r.startsWith(realRepo + path.sep);
+}
+function fileKind(abs) {
+    const st = fs.lstatSync(abs, { throwIfNoEntry: false });
+    if (!st) return 'missing';
+    return st.isFile() && insideRepo(path.dirname(abs)) ? 'file' : 'link';
+}
+
 // ---------- checks before anything moves ----------
 // Stops when two old IDs would get the same new ID, a new ID does not fit in four digits, or a new prefix is already
 // in use (one name with two meanings). Gitignored files in folders that git mv renames keep the old folder names
@@ -262,7 +288,7 @@ function preflight(files) {
     for (const f of files) {
         if (f === SELF || f.startsWith('assets/branding/')) continue;
         const abs = path.join(opt.repo, f);
-        if (!fs.existsSync(abs)) continue;
+        if (fileKind(abs) !== 'file') continue;
         const text = readText(abs);
         if (text === null) continue;
         fams.forEach((fam, k) => { for (const m of text.matchAll(fam.rx)) seen[k].add(m[1]); });
@@ -321,6 +347,19 @@ function run() {
     console.log(`  top-level renames (files inside are renamed afterwards as well): ${dirMoves.size}`);
     for (const m of [...dirMoves].sort().slice(0, 15)) console.log(`    ${m} -> ${mapName(m)}`);
     if (dirMoves.size > 15) console.log(`    ... ${dirMoves.size - 15} more`);
+    // Every git mv target before the first move: two paths may not get one name (docs/G#.md and docs/GSharp.md),
+    // and no target may exist already, or the moves would stop halfway.
+    const owner = new Map();
+    for (const f of files) {
+        const segs = f.split('/');
+        for (let i = 0; i < segs.length; i++) {
+            if (i < segs.length - 1 && mapName(segs[i]) === segs[i]) continue;
+            const src = segs.slice(0, i + 1).join('/'), to = mapName(src);
+            if (owner.has(to) && owner.get(to) !== src) die(`${owner.get(to)} and ${src} would both become ${to}`);
+            owner.set(to, src);
+            if (to !== src && fs.lstatSync(path.join(opt.repo, to), { throwIfNoEntry: false })) die(`cannot move ${src}: ${to} already exists`);
+        }
+    }
 
     if (opt.apply) {
         // Shallowest first; re-read after each pass so that a moved directory takes its children with it.
@@ -344,11 +383,13 @@ function run() {
 
     // 2. contents (after the moves when applying, so the new paths are read)
     const after = opt.apply ? trackedFiles() : files;
-    const perCat = {}, changed = [], skipped = [], manual = [];
+    const perCat = {}, changed = [], skipped = [], manual = [], links = [];
     for (const f of after) {
         if (skipContent(f)) continue;
         const abs = path.join(opt.repo, f);
-        if (!fs.existsSync(abs)) continue;
+        const kind = fileKind(abs);
+        if (kind === 'link') { links.push(f); continue; }
+        if (kind === 'missing') continue;
         const text = readText(abs);
         if (text === null) { if (OLD.test(f)) skipped.push(f); continue; }
         if (!OLD.test(text)) continue;
@@ -363,6 +404,7 @@ function run() {
     console.log(`files whose contents ${opt.apply ? 'were' : 'would be'} rewritten: ${changed.length}`);
     for (const [c, n] of Object.entries(perCat).sort((a, b) => b[1] - a[1])) console.log(`  ${c.padEnd(9)} ${n}`);
     if (skipped.length) console.log(`binary / non-UTF-8 files left as they are: ${skipped.join(', ')}`);
+    if (links.length) console.log(`symlinks (or paths through one) left as they are: ${links.join(', ')}`);
     if (manual.length) console.log(`manual edits:\n  ${manual.join('\n  ')}`);
     if (opt.apply) {
         fs.writeFileSync(opt.log, [`# applied ${new Date().toISOString()}`,
@@ -388,7 +430,7 @@ function checkLeftovers() {
     for (const f of trackedFiles()) {
         if (f === SELF || f.startsWith('assets/branding/')) continue;
         const abs = path.join(opt.repo, f);
-        if (!fs.existsSync(abs)) continue;
+        if (fileKind(abs) !== 'file') continue;
         const text = readText(abs);
         if (text === null) continue;
         const lines = text.split('\n');
@@ -398,16 +440,14 @@ function checkLeftovers() {
             if (TWICE.test(line)) add('name written twice ("Curius (Curius)"): edit by hand', l);
             OLD_G.lastIndex = 0;
             if (!OLD_G.test(line)) continue;
-            // An old name kept on purpose (a wire-format constant, the former env var that must stop a build).
-            if (/curius-rename: keep/.test(line)) { add('kept on purpose (curius-rename: keep)', l); continue; }
-            const why = /G#35;/.test(line) ? 'Mermaid G#35; (manual)'
-                : opt.emit === 'keep' && /__(gsharp|GSHARP)_/.test(line) ? 'emitted name (kept by --emit keep)'
-                : opt.env === 'keep' && /\bGSHARP/.test(line) ? 'env var / symbol (kept by --env keep)'
-                : `${category(f)}: unexpected`;
-            add(why, l);
+            // An old name kept on purpose (a wire-format constant, the former env var that must stop a build), or a
+            // span that the options keep. Only the spans are exempt: an old name beside one is still unexpected.
+            OLD_G.lastIndex = 0;
+            if (OLD_G.test(stripProtected(line))) { add(`${category(f)}: unexpected`, l); continue; }
+            add(PROTECT.find(({ rx }) => { rx.lastIndex = 0; return rx.test(line); }).why, l);
         }
     }
-    const paths = trackedFiles().filter(f => OLD.test(f) && !f.startsWith('assets/branding/'));
+    const paths = trackedFiles().filter(f => OLD.test(stripProtected(f)) && !f.startsWith('assets/branding/'));
     if (paths.length) groups['path still has the old name'] = paths;
     if (!Object.keys(groups).length) { console.log('no old names left (assets/branding not checked).'); return; }
     for (const [why, ls] of Object.entries(groups)) {
@@ -421,14 +461,17 @@ function checkLeftovers() {
 function acceptReceived() {
     // Verify writes <name>.received.<ext> next to <name>.verified.<ext> when a snapshot differs.
     const all = [];
+    // Symlinks are not followed (Dirent reports them as links), and tests/ itself must be a real folder in the checkout.
+    const root = path.join(opt.repo, 'tests');   // only tests/: tmp/worktree/* holds other branches' snapshots
+    if (!fs.lstatSync(root).isDirectory() || !insideRepo(root)) die('tests/ is a symlink or not a folder inside the checkout');
     (function walk(dir) {
         for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
             if (['.git', 'bin', 'obj', 'node_modules', 'tmp', 'TestResults'].includes(e.name)) continue;
             const p = path.join(dir, e.name);
             if (e.isDirectory()) walk(p);
-            else if (e.name.includes('.received.')) all.push(p);
+            else if (e.isFile() && e.name.includes('.received.')) all.push(p);
         }
-    })(path.join(opt.repo, 'tests'));   // only tests/: tmp/worktree/* holds other branches' snapshots
+    })(root);
     if (!all.length) { console.log('no *.received.* files under tests/.'); return; }
     for (const r of all) {
         const v = path.join(path.dirname(r), path.basename(r).replace('.received.', '.verified.'));
