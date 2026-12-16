@@ -54,6 +54,7 @@ internal abstract class FloatVectorBinaryVectorExpressionBase(
     // The window of the capacity; the elements are the first Count of them
     public VectorRequest OperandRequest(in VectorRequest request) => request.WindowOf(Capacity);
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public VectorResult Apply(GpuWorkspace workspace, scoped in VectorRequest request, VectorResult first,
         VectorResult second)
     {

@@ -31,6 +31,7 @@ internal class VectorLogicalExpression(
     public void Enter(in VectorRequest request) =>
         VectorShape.ThrowIfLengthsDiffer(Capacity, _rightCapacity, "Lengths must match");
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public VectorResult Apply(GpuWorkspace workspace, scoped in VectorRequest request, VectorResult first,
         VectorResult second) =>
         VectorResult.Of(Apply(workspace, first.Bool, second.Bool));

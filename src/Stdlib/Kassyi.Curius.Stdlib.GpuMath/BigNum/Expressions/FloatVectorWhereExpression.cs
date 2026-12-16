@@ -60,6 +60,7 @@ internal sealed class FloatVectorWhereExpression(
         }
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public VectorResult Apply(GpuWorkspace workspace, scoped in VectorRequest request, VectorResult first,
         VectorResult second)
     {
