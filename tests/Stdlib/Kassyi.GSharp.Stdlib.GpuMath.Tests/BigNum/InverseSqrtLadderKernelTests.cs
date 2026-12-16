@@ -59,11 +59,10 @@ public partial class InverseSqrtLadderKernelTests(ITestOutputHelper output)
 
     /// <summary>
     /// The splits of the levels between the host, the launch of one block and the launch of the grid that the checks
-    /// run
-    /// under, as the longest transform in points that the host and the block take: the two launches of the device alone
-    /// (nothing on the host, the block up to 1024 points, or up to 8 so that most levels run on the grid), the host's
-    /// first levels with a launch of the block after them or none, the default split, and a host that takes the levels
-    /// of the 1024-point launch as well.
+    /// run under, as the longest transform in points that the host and the block take: the two launches of the device
+    /// alone (nothing on the host, the block up to 1024 points, or up to 8 so that most levels run on the grid), the
+    /// host's first levels with a launch of the block after them or none, the default split, and a host that takes the
+    /// levels of the 1024-point launch as well.
     /// </summary>
     private static readonly (int HostMaxLength, int SingleBlockLength)[] SplitVariants =
     [
@@ -114,36 +113,6 @@ public partial class InverseSqrtLadderKernelTests(ITestOutputHelper output)
         }
 
         return operands.Where(o => o.Item2 >= low && o.Item2 < high).ToList();
-    }
-
-    /// <summary>Sets the overrides of the ladder for one test and puts them back afterwards.</summary>
-    private sealed class LadderOverrides : IDisposable
-    {
-        private readonly int? _minWords = CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride;
-        private readonly int? _singleBlockLength =
-            CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride;
-        private readonly int? _hostMaxLength = CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride;
-        private readonly bool? _check = CooperativeMegaKernelLauncher.InverseSqrtLadderCheckOverride;
-        private readonly GpuBigUInt? _trace = CooperativeMegaKernelLauncher.InverseSqrtLadderTraceOverride;
-
-        public LadderOverrides(int? minWords, int? singleBlockLength = null, bool? check = true,
-            GpuBigUInt? trace = null, int? hostMaxLength = null)
-        {
-            CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride = minWords;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride = hostMaxLength;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride = singleBlockLength;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderCheckOverride = check;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderTraceOverride = trace;
-        }
-
-        public void Dispose()
-        {
-            CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride = _minWords;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderHostMaxLengthOverride = _hostMaxLength;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderSingleBlockMaxLengthOverride = _singleBlockLength;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderCheckOverride = _check;
-            CooperativeMegaKernelLauncher.InverseSqrtLadderTraceOverride = _trace;
-        }
     }
 
     // The launches of the last ladder run: the levels of at most hostMaxLength points ran on the host; the launch of

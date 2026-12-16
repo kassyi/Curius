@@ -12,10 +12,8 @@ public partial class InverseSqrtLadderKernelTests
 {
     /// <summary>
     /// The operand words <c>h</c> of the split checks, with the margin <c>h / 2</c> of <c>SqrtFloor</c>: the sizes
-    /// around
-    /// the levels' break points (255 to 257 words, 511 to 513, 1022 to 1024) and the sizes of the design (1000, 3000
-    /// and
-    /// 5956 words).
+    /// around the levels' break points (255 to 257 words, 511 to 513, 1022 to 1024) and the sizes of the design (1000,
+    /// 3000 and 5956 words).
     /// </summary>
     public static TheoryData<int> SplitShapes()
     {
@@ -127,13 +125,13 @@ public partial class InverseSqrtLadderKernelTests
     // mutant: CooperativeMegaKernelLauncher.cs:PlanLadderLaunches
     //         `var firstFullLevel = FirstLevelAbove(schedule, singleBlockMaxLength, hostLevels);` with the single-block
     //         length 1024 instead of the default 512 (a level of 1024 points runs in one block)
-    // input: h = 2, 128, 250, 3000 and 5956 under the default overrides
+    // input: h = 2, 128, 255, 3000 and 5956 under the default overrides
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(2, -1, false, false)]
     [InlineData(128, -1, false, false)]
-    [InlineData(250, -1, false, false)]
+    [InlineData(255, -1, false, false)]
     [InlineData(3000, 9, false, true)]
     [InlineData(5956, 9, false, true)]
     public void InverseSqrtLadder_DefaultSplit_PlacesTheLevelsOnTheHostAndTheGrid(int operandWords,
@@ -183,7 +181,7 @@ public partial class InverseSqrtLadderKernelTests
     //         `(y >> plan.Schedule.OutShift).WriteLimbs(words);` -> `(y >> (plan.Schedule.OutShift +
     //         1)).WriteLimbs(words);`
     //         (the result halves)
-    // input: h = 2, 3, 4, 32, 200 and 250 with the margin h / 2 and 0, the all ones operand, the power of four, a
+    // input: h = 2, 3, 4, 32, 200 and 255 with the margin h / 2 and 0, the all ones operand, the power of four, a
     //        seeded random operand
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
@@ -193,7 +191,7 @@ public partial class InverseSqrtLadderKernelTests
     [InlineData(4)]
     [InlineData(32)]
     [InlineData(200)]
-    [InlineData(250)]
+    [InlineData(255)]
     public void InverseSqrtLadder_AllLevelsOnTheHost_WritesTheResultAndNothingAbove(int operandWords)
     {
         CudaCapability.EnsureGpuAvailable();
@@ -323,7 +321,7 @@ public partial class InverseSqrtLadderKernelTests
 
     // The final result of the public Sqrt with the ladder switched on: the exact floor of the square root of operands
     // that are normalized after the shift and operands that are not, at the root sizes where the split of the levels
-    // changes (a ladder of 250 words is the last that has no level above 512 points) and around them.
+    // changes (a ladder of 255 words is the last that has no level above 512 points) and around them.
     // mutant: CooperativeMegaKernelLauncher.cs:InverseSqrtLadderMega
     //         `var yBuffer = (hostLevels & 1) == 0 ? scratch.YEven : scratch.YOdd;` -> `? scratch.YOdd : scratch.YEven`
     //         (the sizes with a host's level before a device's one)
@@ -404,13 +402,14 @@ public partial class InverseSqrtLadderKernelTests
             Assert.True(root.ToBigInteger() == GpuBigIntSqrtTests.FloorSqrt(operand),
                 $"root words {rootWords} {name}: not the floor");
             Assert.True(
-                workspace.InverseSqrtLadderRuns - laddersBefore <= 1, $"root words {rootWords} {name}: ladders");
+                workspace.InverseSqrtLadderRuns - laddersBefore == 1, $"root words {rootWords} {name}: ladders");
         }
     }
 
     // The sweep: the public Sqrt is the exact floor at every root size of 1 .. 640 words, and at every 97th size above
     // them up to the threshold of the ladder, for the boundary and seeded random operands (the oracle makes the cost
-    // grow with the cube of the size, so a sweep of every size takes more than an hour).
+    // grow with the cube of the size, so a sweep of every size takes more than an hour). The sizes where the split of
+    // the levels changes are checked one by one in Sqrt_LadderOn_SwitchPointRoots_IsTheExactFloor.
     // input: every root of 1 .. 640 words; the roots 641 + 97k up to the threshold, and the threshold itself
     [SkippableFact]
     [Category(TestCategory.Stress)]
@@ -426,6 +425,71 @@ public partial class InverseSqrtLadderKernelTests
         foreach (var rootWords in sizes)
         {
             AssertSqrtFloorsMatch(rootWords);
+        }
+    }
+
+    /// <summary>
+    /// The root sizes above the 640 of the sweep at which the split of the levels changes, each with the size on either
+    /// side: the ladder of a root of <c>r</c> words has <c>h = r + 1</c> operand words and the margin <c>h / 2</c>.
+    /// </summary>
+    public static TheoryData<int> SwitchPointRoots()
+    {
+        var data = new TheoryData<int>();
+        foreach (var root in SwitchPointRootList())
+        {
+            data.Add(root);
+        }
+
+        return data;
+    }
+
+    // The default of GpuWorkspace.SqrtPrecisionDoublingThresholdWords, the largest root of the ladder; the theory data
+    // is built without a workspace, and the check of the sizes throws when a root is above the workspace's threshold
+    private const int DefaultThresholdWords = 11914;
+
+    private static SortedSet<int> SwitchPointRootList()
+    {
+        var roots = new SortedSet<int>();
+        foreach (var operandWords in InverseSqrtLadderHostLevelsTests.SplitChangeSizes(DefaultThresholdWords + 1))
+        {
+            for (var root = operandWords - 2; root <= operandWords; root++)
+            {
+                if (root is > 640 and <= DefaultThresholdWords)
+                {
+                    roots.Add(root);
+                }
+            }
+        }
+
+        return roots;
+    }
+
+    // The public Sqrt is the exact floor at the root sizes where the split of the levels between the host and the grid,
+    // or the grid's transform, changes above the 640 words of the sweep (1017, 1025, 2033, 2049, 4065, 4097, 8129 and
+    // 8193 among them) and on both sides of each. They are computed from the schedule, not listed.
+    // input: the roots of SwitchPointRoots, the boundary and seeded random operands of the sweep
+    [SkippableTheory]
+    [Category(TestCategory.Stress)]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(SwitchPointRoots))]
+    public void Sqrt_LadderOn_SwitchPointRoots_IsTheExactFloor(int rootWords)
+    {
+        AssertSqrtFloorsMatch(rootWords);
+    }
+
+    // The switch points that the test above covers include the ones the review named: a computed list that lost them
+    // would check nothing at the sizes above 640 words.
+    [Fact]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    public void SwitchPointRoots_DefaultThreshold_ContainTheSplitChangesAbove640()
+    {
+        var roots = SwitchPointRootList();
+
+        foreach (var root in new[] { 1016, 1017, 1018, 1024, 1025, 1026, 2032, 2033, 2034, 2048, 2049, 2050, 4064, 4065,
+                     4066, 4096, 4097, 4098, 8128, 8129, 8130, 8192, 8193, 8194 })
+        {
+            Assert.Contains(root, roots);
         }
     }
 

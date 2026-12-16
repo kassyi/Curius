@@ -7,8 +7,7 @@ namespace Kassyi.GSharp.Stdlib.GpuMath.Tests.BigNum;
 /// The levels of the inverse square root ladder that run on the host: every level and the trace equal the
 /// <see cref="BigInteger"/> reference model that the kernel is checked against word by word, the check of the residual
 /// reports what the check of the kernel does, and the top words of the operand give the leading bits and the seed of
-/// the
-/// operand.
+/// the operand.
 /// </summary>
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Stdlib)]
@@ -36,14 +35,13 @@ public class InverseSqrtLadderHostLevelsTests
 
     /// <summary>
     /// The operand words at which the split of the default ladder (<c>m = h / 2</c>, as <c>SqrtFloor</c> takes)
-    /// changes:
-    /// the host's levels, or the levels of the whole ladder, differ from those of the word below, and the word below
-    /// the
-    /// change; with 2, 3 and the sizes around 250, where the ladder has no level above 512 points left for the grid.
+    /// changes: the host's levels, the levels of the whole ladder or the transform of its last level differ from those
+    /// of the word below, and the word below the change; with 2, 3 and the sizes around 255, where the ladder has no
+    /// level above 512 points left for the grid.
     /// </summary>
     internal static IReadOnlyList<int> SplitChangeSizes(int largest)
     {
-        var sizes = new SortedSet<int> { 2, 3, 4, 249, 250, 251, 252, 253 };
+        var sizes = new SortedSet<int> { 2, 3, 4, 253, 254, 255, 256, 257 };
         var previous = HostSplit(2);
         for (var h = 3; h <= largest; h++)
         {
@@ -60,11 +58,13 @@ public class InverseSqrtLadderHostLevelsTests
         return sizes.ToList();
     }
 
-    // The host's levels and the level count of the ladder of h words
-    private static (int Host, int Levels) HostSplit(int operandWords)
+    // The host's levels, the level count and the transform length of the last level (the shape of the grid launch) of
+    // the ladder of h words
+    private static (int Host, int Levels, int LastLength) HostSplit(int operandWords)
     {
         var schedule = InverseSqrtLadderSchedule.Build(operandWords, operandWords / 2);
-        return (CooperativeMegaKernelLauncher.InverseSqrtLadderHostLevelCount(schedule), schedule.LevelCount);
+        return (CooperativeMegaKernelLauncher.InverseSqrtLadderHostLevelCount(schedule), schedule.LevelCount,
+            schedule.Levels[^1].Length);
     }
 
     /// <summary>The words of the top of <paramref name="operand"/> that a run to <paramref name="levelEnd"/>
@@ -366,16 +366,16 @@ public class InverseSqrtLadderHostLevelsTests
     }
 
     // The split of the default ladder: the levels of at most 512 points are the host's, in every ladder, and a ladder
-    // of at most about 250 words is all the host's. The length of exactly 512 points belongs to the host.
+    // of at most 255 words is all the host's. The length of exactly 512 points belongs to the host.
     // mutant: CooperativeMegaKernelLauncher.cs:CountLevelsUpTo
     //         `if (levels[i].Length > maxLength)` -> `if (levels[i].Length >= maxLength)` (the level of 512 points goes
     //         to the grid: the values are the same, only the count of the host's levels shows it)
-    // input: h = 3000 (a level of exactly 512 points), 5956, 128 and 250 (all host), 2 (all host)
+    // input: h = 3000 (a level of exactly 512 points), 5956, 128 and 255 (all host), 2 (all host)
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void InverseSqrtLadderHostLevelCount_DefaultSplit_TakesTheLevelsUpTo512Points()
     {
-        foreach (var words in new[] { 2, 3, 4, 8, 128, 250, 600, 1000, 3000, 5956, 20000 })
+        foreach (var words in new[] { 2, 3, 4, 8, 128, 254, 255, 256, 600, 1000, 3000, 5956, 20000 })
         {
             var schedule = InverseSqrtLadderSchedule.Build(words, words / 2);
             var expected = schedule.Levels.ToArray().TakeWhile(level => level.Length <= 512).Count();
