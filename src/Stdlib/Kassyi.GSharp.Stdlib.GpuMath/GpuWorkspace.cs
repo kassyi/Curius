@@ -121,23 +121,26 @@ public class GpuWorkspace : IGpuResourceScope
 
     /// <summary>
     /// Gets or sets the size of a square root, in 32-bit words, above which it takes a half-precision inverse square
-    /// root by host-driven precision doubling and one Karp-Markstein step instead of one cooperative mega-kernel.
+    /// root by host-driven precision doubling and one Karp-Markstein step instead of a full-precision one.
     /// Default is 11914 words.
     /// </summary>
     /// <remarks>
     /// <para>
     /// The size is the word count of the root: <c>r</c> words for an operand of <c>2r</c> words of
     /// <c>GpuBigIntDivRem.Sqrt</c>, and the significand words of a big-float square root. A root of at most this many
-    /// words runs every Newton iteration at full width in one cooperative kernel; a wider root runs a chain of ordinary
-    /// launches doubling from two words to half the root, then two products and two squarings at most as wide as it.
+    /// words takes a full-precision inverse square root: the precision-doubling ladder, whose short levels run on the
+    /// host and the others in one launch, or the Newton-Raphson iterations of one cooperative kernel when the ladder
+    /// does not apply. A wider root runs a chain of ordinary launches doubling from two words to half the root, then
+    /// two products and two squarings at most as wide as it.
     /// </para>
     /// <para>
     /// The result is exactly the same either way; only the time differs. The size at which the two take the same time
     /// depends on the GPU (its number of SMs and its launch latency), so measure it on yours and set it here. The
-    /// default, 11914 root words, is where the cooperative mega-kernel stops being the faster path: up to 11914 words
-    /// its transforms fit 65536 points, and from 11915 words they need 131072 points, where host-driven precision
-    /// doubling is faster. The value comes from the <c>arithmetic sqrt-path</c> benchmark on an idle machine. 0
-    /// sends every root to the precision doubling, <see cref="int.MaxValue"/> every root to the mega-kernel.</para>
+    /// default, 11914 root words, is the largest size whose transforms of the cooperative mega-kernel fit 65536
+    /// points; from 11915 words they need 131072 points. It was chosen when the Newton-Raphson iterations of that
+    /// kernel ran below it, and it has not been measured again against the ladder that runs there now, so it is not
+    /// known to be where the two paths take the same time. 0 sends every root to the host-driven precision doubling,
+    /// <see cref="int.MaxValue"/> every root to the full-precision inverse square root.</para>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
     public int SqrtPrecisionDoublingThresholdWords

@@ -156,7 +156,7 @@ Because floating-point operations ultimately delegate to integer significand ari
 | **Addition / Subtraction** | $\mathcal{O}(N)$ | Highly parallelized across CUDA blocks. |
 | **Multiplication** | $\mathcal{O}(N \log N)$ | Number Theoretic Transform (NTT) / Fast Fourier Transform (FFT). |
 | **Division** | $\mathcal{O}(N \log N)$ | Newton-Raphson Iteration (utilizing NTT Multiplication). |
-| **Square Root** | $\mathcal{O}(N \log N)$ | Newton-Raphson inverse square root (one cooperative mega-kernel up to `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` root words), one multiplication and an exact correction to the floor; above the threshold, a half-precision inverse square root by host-driven precision doubling, one Karp-Markstein step and the same correction. |
+| **Square Root** | $\mathcal{O}(N \log N)$ | Inverse square root by precision doubling (the short stages on the host, the rest in one launch on the full grid, up to `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` root words), one multiplication and an exact correction to the floor; above the threshold, a half-precision inverse square root by host-driven precision doubling with ordinary launches, one Karp-Markstein step and the same correction. |
 | **Power of 10** | $\mathcal{O}(N \log N)$ | Binary Exponentiation (dominated by NTT multiplication). |
 | **Bitwise Operations** | $\mathcal{O}(N)$ | Approaching $\mathcal{O}(1)$ step time due to massive parallelism. |
 | **GCD** | $\mathcal{O}(N^2)$ to $\mathcal{O}(N \log^2 N)$ | Lehmer's GCD algorithm optimized for GPU execution. |
@@ -183,7 +183,7 @@ The CPU fallback backend (`CSharpCpuBigIntProvider`) runs purely on the CPU. It 
 
 ### Precision-Doubling Inverse Square Root
 
-This section applies to a `SqrtFloor` root wider than `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`. It computes the inverse square root that the Karp–Markstein step below takes as input. The stages run Newton's method for $1 / \sqrt{A}$, whose correction is proportional to $Y\,(1 - A Y^2)$; each stage roughly doubles the correct bits, so each runs at about twice the precision of the one before.
+This section applies to the inverse square root of `SqrtFloor`: at full precision for a root of at most `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` words, at half precision for a wider root, where it is the input of the Karp–Markstein step below. The stages are the same; [Host levels and the full-grid launch](#host-levels-and-the-full-grid-launch) says where they run. The stages run Newton's method for $1 / \sqrt{A}$, whose correction is proportional to $Y\,(1 - A Y^2)$; each stage roughly doubles the correct bits, so each runs at about twice the precision of the one before.
 
 #### Inputs
 
@@ -237,11 +237,24 @@ $y$ is never above the true inverse root and less than $\frac{13}{4} + 2^{-21}$ 
 
 #### Implementation
 
-- The host runs the stages with ordinary launches (`GpuBigIntDivRem.InverseSqrtDoubling.cs`); `ApproximateInverseSqrt` always uses the cooperative mega-kernel.
+- A root wider than the threshold runs the stages with ordinary launches driven from the host (`GpuBigIntDivRem.InverseSqrtDoubling.cs`). `ApproximateInverseSqrt` of an operand of two words or more runs them as one ladder (`InverseSqrtLadderMegaKernel`); an operand that is not normalized, or a provider without the ladder, takes the Newton-Raphson iterations of the cooperative mega-kernel.
 - The first stage reads `InitialGuessSquareRootFromLeadingBits(A, 16w + 62)` directly into its top two words.
 - The device has only unsigned multiplication, shifts and modular addition. $D$ is therefore stored as $D + 2^{32 d_w - 1}$, which is non-negative by the residual bound, and the product is formed as $Y_t (D + 2^{32 d_w - 1}) - Y_t \cdot 2^{32 d_w - 1}$ modulo $2^{32(p + d_w + 1)}$. No synchronization is needed for the sign.
 - Debug builds check the residual bound on the device (`BigIntWideOps.CheckFitsBits`); release builds launch nothing for it.
 - The last stage feeds the square root step directly, without a full-width shift of $Y$.
+
+#### Host levels and the full-grid launch
+
+The ladder splits its stages by the length of their transform. A stage whose transform has at most 512 points (a stage of at most 255 words) is a host level: it runs on the calling thread in `System.Numerics.BigInteger`. The other stages run in one launch on the full grid.
+
+| Stage transform | Runs on | Needs |
+| :--- | :--- | :--- |
+| At most 512 points | The calling thread | The top words of $A$ that its $A_k$ cuts |
+| More than 512 points | One launch of the widest stage's grid | The $Y$ of the last host level, written to the scratch buffer the launch starts from |
+
+The host reads the top words of the operand once, at most 256 of them, with one copy and one wait of the stream. The same read tells whether the operand is normalized and gives the first stage its leading bits. A ladder of at most 255 words runs entirely on the host and launches nothing.
+
+When residual checks are on (Debug builds), a residual out of range on a host level is reported like the device check: the next read of the stream throws `InvalidOperationException`.
 
 ### Karp-Markstein Square Root
 
