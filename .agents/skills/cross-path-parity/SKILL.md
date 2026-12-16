@@ -65,7 +65,7 @@ Before editing, find which rows your change touches and open every cell of those
 - [ ] Kernel-semantics changes are asserted on CUDA, native and managed
 - [ ] Diagnostic changes are tested with analyzers on and in a generator snapshot
 - [ ] Mirror methods share one test table
-- [ ] A new check has the same outcome on every path, whatever mechanism stops the thread: the failure is recorded for the launcher, active guards are disposed, the failing thread stops (and the threads that wait for it at a barrier, so that none is stranded), and no other state it leaves affects later work (Failure stop row)
+- [ ] A new check has the same outcome on every path, whatever mechanism stops the thread: the failure is recorded for the launcher, active guards are disposed, the failing thread stops, no thread that waits for it at a barrier is stranded, and no other state it leaves affects later work (Failure stop row)
 - [ ] Merged copies kept, per test row, the behavior a boundary test proves right, not the loosest copy
 - [ ] Every new helper has all old callers rerouted (grep shows no direct call left)
 
