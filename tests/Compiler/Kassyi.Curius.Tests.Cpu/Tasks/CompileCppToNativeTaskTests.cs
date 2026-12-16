@@ -101,7 +101,7 @@ public class CompileCppToNativeTaskTests
         Assert.True(task.Execute());
         var compile = Assert.Single(ctx.Runner.Invocations,
             i => i.Arguments.StartsWith("-c ", StringComparison.Ordinal));
-        Assert.Equal(expected, compile.Arguments.Contains("--param=large-stack-frame-growth=50"));
+        Assert.Equal(expected, compile.Arguments.Contains("--param=large-stack-frame-growth=0"));
     }
 
     [Fact]

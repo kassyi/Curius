@@ -102,10 +102,11 @@ public sealed class GccClangToolchain : INativeToolchain
 
     // [WHY] GCC at -O2 inlines a recursive function into itself, three levels of a 60 KiB frame into one of 176 KiB: one
     // step of the recursion is then larger than the margin of __curius_ensure_stack (ErrorChannel.hpp), and the next call
-    // runs past the end of the stack before its check. 50 bounds the frame that inlining makes to one and a half times
-    // the frame of the function itself, within the margin for the documented 64 KiB. Frames under 256 bytes
-    // (large-stack-frame) are still inlined, so a small recursion keeps its speed, which noinline would take
-    private const string GccFrameGrowthFlag = " --param=large-stack-frame-growth=50";
+    // runs past the end of the stack before its check. 0 stops inlining that would make a large frame larger. A bound
+    // above 0 is not enough: GCC applies it to one inlining at a time, and with 50 a cycle of three functions still
+    // became a frame two and a half times the largest of them. Frames under 256 bytes (large-stack-frame) are still
+    // inlined, so a small recursion keeps its speed, which noinline would take
+    private const string GccFrameGrowthFlag = " --param=large-stack-frame-growth=0";
 
     // [WHY] -fno-strict-aliasing: C# reads one memory through views of different element types (MemoryMarshal.Cast,
     // an [In] Memory<short> and ArraySegment<int> of one array), and the generated code reaches it through pointers of
@@ -121,7 +122,8 @@ public sealed class GccClangToolchain : INativeToolchain
         bool runsOnNativeStacks = false)
     {
         var stackClashFlag = runsOnNativeStacks ? " -fstack-clash-protection" : "";
-        // Clang has no such parameter (it warns about it) and does not inline a function into itself
+        // Clang has no such parameter (it warns about it). It does not inline a function into itself, but it does inline
+        // the functions of a longer cycle into one frame, so the documented limit counts them together
         var frameGrowthFlag = ResolveCompilerAndVersion(CancellationToken.None).Version
             .IndexOf("clang", StringComparison.OrdinalIgnoreCase) >= 0
             ? ""
