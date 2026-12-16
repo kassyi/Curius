@@ -192,10 +192,10 @@
 ## Generator/DialectDiagnostics.cu.cs
 
 ## Generator/AotContextName_Namespaces.cs
-(4,30)-(4,34) CURI0058 analyzer: The structs 'global::N1.Pair' and 'global::N2.Pair' both map to 'AotContexts.Pair' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context' and namespaces, and writes the type arguments of a generic struct into its name.
+(4,30)-(4,34) CURI0058 analyzer: The structs 'global::N1.Pair' and 'global::N2.Pair' both map to 'AotContexts.Pair' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context' and namespaces, writes the type arguments of a generic struct into its name, and declares helper methods named after each struct (Marshal_, Unmarshal_ and others) next to the structs.
 
 ## Generator/AotContextName_ContextSuffix.cs
-(7,19)-(7,22) CURI0058 analyzer: The structs 'global::AotNameTest.FooContext' and 'global::AotNameTest.Foo' both map to 'AotContexts.Foo' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context' and namespaces, and writes the type arguments of a generic struct into its name.
+(7,19)-(7,22) CURI0058 analyzer: The structs 'global::AotNameTest.FooContext' and 'global::AotNameTest.Foo' both map to 'AotContexts.Foo' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context' and namespaces, writes the type arguments of a generic struct into its name, and declares helper methods named after each struct (Marshal_, Unmarshal_ and others) next to the structs.
 
 ## Generator/AotContextName_GenericConstructions.cs
 
