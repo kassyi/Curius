@@ -274,6 +274,25 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Syntax)]
     [Scenario(TestScenario.HappyPath)]
+    public void ReturnedLambda_CallsLocalFunctionAfterReachingItIndirectly_ReadsAfterTheOuterIsReplaced(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureKernels.ReturnedLambdaCallsLocalFunctionAfterIndirectCall);
+
+        Run(managed,
+            () => LambdaCaptureKernels.LaunchReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle: ((0 + 4) + 1) + (0 + 4) + -2
+        Assert.Equal(7, output[0]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
     public void RecursiveGroup_InKeptLambdaThatCopiesTheVariable_ReadsTheCopy(bool managed)
     {
         var output = new int[ThreadCount];

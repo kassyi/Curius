@@ -183,3 +183,60 @@ public static partial class CollectionExpressionAddAnalysisKernels
         Gpu.SyncThreads();
     }
 }
+
+// The item conversion of the element gives the thread index, which the Add stores; a spread converts each item of its
+// source with the same conversion
+public partial struct VariantItem
+{
+    public int Value;
+
+    public VariantItem(int value)
+    {
+        Value = value;
+    }
+
+    [GpuDeviceFunction]
+    public static implicit operator VariantItem(int value) => new VariantItem(ThreadIndex.X + value);
+}
+
+public partial struct ItemStoreBag : IEnumerable
+{
+    public int Last;
+
+    [GpuDeviceFunction]
+    public void Add(VariantItem item)
+    {
+        Last = item.Value;
+    }
+
+    public IEnumerator GetEnumerator() => throw new System.NotSupportedException();
+}
+
+public static partial class CollectionExpressionAddAnalysisKernels
+{
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void VariantItemElementKernel(int[] source)
+    {
+        ItemStoreBag bag = [source[0]];
+        if (bag.Last == 0)
+        {
+            Gpu.SyncThreads();
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void VariantItemSpreadKernel(int[] source)
+    {
+        ItemStoreBag bag = [..source];
+        if (bag.Last == 0)
+        {
+            Gpu.SyncThreads();
+        }
+
+        Gpu.SyncThreads();
+    }
+}

@@ -360,10 +360,16 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
                     AddCaptured(captured, new CapturedSymbol(symbol, viaLocalFunction));
                     break;
                 case IMethodSymbol { MethodKind: MethodKind.LocalFunction } called
-                    when IsDeclaredOutside(called, root) && seenFunctions.Add(called) &&
+                    when IsDeclaredOutside(called, root) &&
                          called.TryGetDeclaringSyntax<LocalFunctionStatementSyntax>(out var declaration):
+                    // The function is recorded for each way it is reached (a direct call after one through another
+                    // local function as well); its body is scanned once, always as captures of a local function
                     AddCaptured(captured, new CapturedSymbol(called, viaLocalFunction));
-                    ScanCaptures(declaration, viaLocalFunction: true, captured, seenFunctions);
+                    if (seenFunctions.Add(called))
+                    {
+                        ScanCaptures(declaration, viaLocalFunction: true, captured, seenFunctions);
+                    }
+
                     break;
             }
         }

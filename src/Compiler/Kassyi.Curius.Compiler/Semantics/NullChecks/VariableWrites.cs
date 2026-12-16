@@ -192,7 +192,7 @@ internal static class VariableWrites
         // A struct member that is not readonly may write the fields of its receiver
         InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax member } invocation =>
             model.GetSymbol(invocation) is IMethodSymbol { IsStatic: false, IsReadOnly: false, ContainingType.IsValueType: true } &&
-            TargetsVariable(member.Expression, variable, model, strict),
+            TargetsReceiver(member.Expression, variable, model, strict),
         _ => false
     };
 
@@ -208,14 +208,14 @@ internal static class VariableWrites
                     GetMethod.IsReadOnly: false } property &&
                        (property.ContainingType.IsValueType ||
                         model.GetTypeInfo(member.Expression).Type is ITypeParameterSymbol) &&
-                       TargetsVariable(member.Expression, variable, model, strictElements: true);
+                       TargetsReceiver(member.Expression, variable, model, strictElements: true);
             // A getter or a ref-returning indexer of a struct: v[i]
             case ElementAccessExpressionSyntax element:
                 return model.GetSymbol(element) is IPropertySymbol { IsStatic: false } indexer &&
                        (indexer.ContainingType.IsValueType ||
                         model.GetTypeInfo(element.Expression).Type is ITypeParameterSymbol) &&
                        (indexer.ReturnsByRef || indexer.GetMethod is { IsReadOnly: false }) &&
-                       TargetsVariable(element.Expression, variable, model, strictElements: true);
+                       TargetsReceiver(element.Expression, variable, model, strictElements: true);
             // An inline array that becomes a writable Span
             case IdentifierNameSyntax identifier:
                 return identifier.Identifier.ValueText == variable.Name &&
@@ -235,7 +235,7 @@ internal static class VariableWrites
                         (argument.RefKindKeyword.IsKind(SyntaxKind.None) &&
                          FindParameterOf(callee, call,
                              argument) is { RefKind: RefKind.In or RefKind.RefReadOnlyParameter })) &&
-                       TargetsVariable(argument.Expression, variable, model, strictElements: true);
+                       TargetsReceiver(argument.Expression, variable, model, strictElements: true);
             default:
                 return false;
         }
@@ -261,7 +261,7 @@ internal static class VariableWrites
                 method.ReducedFrom is { Parameters: [{ RefKind: RefKind.Ref }, ..] } ||
                 (!method.IsStatic && ExtensionBlocks.IsExtensionBlock(method.ContainingType) &&
                     receiverType is { IsValueType: true });
-            return changesReceiver && TargetsVariable(member.Expression, variable, model, strictElements);
+            return changesReceiver && TargetsReceiver(member.Expression, variable, model, strictElements);
         }
 
         return false;
@@ -331,7 +331,21 @@ internal static class VariableWrites
         return false;
     }
 
-    // Whether target is the variable or a chain of fields from it (a tuple names each of its elements)
+    // Whether the receiver of a member, or the value passed by reference, is the variable or a chain of fields from it:
+    // a property that returns by value gives a copy, which a member called on it cannot change
+    private static bool TargetsReceiver(ExpressionSyntax receiver, ISymbol variable, SemanticModel model,
+        bool strictElements = false) =>
+        !IsPropertyCopy(receiver.UnwrapParentheses(), model) &&
+        TargetsVariable(receiver, variable, model, strictElements);
+
+    // A property or indexer that returns by value: what it gives is a copy, not a part of its receiver
+    private static bool IsPropertyCopy(ExpressionSyntax expression, SemanticModel model) =>
+        expression is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax &&
+        model.GetSymbol(expression) is IPropertySymbol { ReturnsByRef: false, ReturnsByRefReadonly: false };
+
+    // Whether target is the variable or a chain of fields from it (a tuple names each of its elements). The chain stops at
+    // a property that returns by value, whose copy is not the variable; a field and a reference that a property returns
+    // are followed
     private static bool TargetsVariable(ExpressionSyntax target, ISymbol variable, SemanticModel model,
         bool strictElements = false)
     {
@@ -354,6 +368,10 @@ internal static class VariableWrites
             if (target is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access)
             {
                 target = access.Expression.UnwrapParentheses();
+                if (IsPropertyCopy(target, model))
+                {
+                    return false;
+                }
             }
             else if (strictElements && target is ElementAccessExpressionSyntax element &&
                      model.GetTypeInfo(element.Expression).Type is { IsValueType: true } elementOwner &&
@@ -362,6 +380,10 @@ internal static class VariableWrites
                 // An element of a struct (its indexer, an inline array) is part of the variable; an element of an
                 // array or a span is not
                 target = element.Expression.UnwrapParentheses();
+                if (IsPropertyCopy(target, model))
+                {
+                    return false;
+                }
             }
             else
             {

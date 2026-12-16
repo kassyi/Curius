@@ -391,6 +391,29 @@ namespace Kassyi.Curius.Tests.Cpu.LanguageFeatures
             o[t] = ReturnedLambdaCallsCopiedLocalFunction(t);
         }
 
+        // The returned lambda reaches F through G first and then calls F itself: it copies F as well as G
+        [GpuDeviceFunction]
+        public static int ReturnedLambdaCallsLocalFunctionAfterIndirectCall(int t)
+        {
+            LambdaCaptureThunkSource mk = () => () => -1;
+            {
+                int F() => t + 4;
+                int G() => F() + 1;
+                mk = () => () => G() + F();
+            }
+
+            LambdaCaptureThunk inner = mk();
+            mk = () => () => -2;
+            return inner() + mk()();
+        }
+
+        [GpuKernel]
+        public static void ReturnedLambdaCallsLocalFunctionAfterIndirectCallKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = ReturnedLambdaCallsLocalFunctionAfterIndirectCall(t);
+        }
+
         // Two local functions of a kept lambda call each other and read the variable that the lambda copies
         [GpuDeviceFunction]
         public static int RecursiveGroupInKeptLambda(int t)

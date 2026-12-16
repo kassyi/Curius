@@ -14,7 +14,8 @@ public class CollectionExpressionAddAnalysisDiagnosticsTests
 
     // Lines 45 and 72: the barrier whose condition reads what the Add wrote; line 58: an Add that writes no memory;
     // line 120: the Add stores the thread index in the collection, which the condition reads; lines 167 and 180: the
-    // declared constructor stores it, for [] and for [1]
+    // declared constructor stores it, for [] and for [1]; lines 224 and 237: the item conversion gives it, for an element
+    // and for a spread
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -26,7 +27,8 @@ public class CollectionExpressionAddAnalysisDiagnosticsTests
         Assert.Equal(
             [
                 (Analyzer, 45, 13, 45, 30), (Analyzer, 72, 13, 72, 30), (Analyzer, 120, 13, 120, 30),
-                (Analyzer, 167, 13, 167, 30), (Analyzer, 180, 13, 180, 30)
+                (Analyzer, 167, 13, 167, 30), (Analyzer, 180, 13, 180, 30), (Analyzer, 224, 13, 224, 30),
+                (Analyzer, 237, 13, 237, 30)
             ],
             diagnostics.Ranges(CuriusDiagnostics.LaunchDependentDivergentBarrier.Id));
     }

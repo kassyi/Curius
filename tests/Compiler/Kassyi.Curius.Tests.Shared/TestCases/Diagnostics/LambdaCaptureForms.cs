@@ -920,6 +920,43 @@ public static partial class LambdaCaptureReferenceKernels
 
         return k();
     }
+
+    // Not reported: the getter that is not readonly runs on the copy that a property returns, not on the variable
+    [GpuDeviceFunction]
+    public static int GetterOnPropertyCopyAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            CaptureGetterHolder holder = default;
+            holder.Inner.X = t;
+            k = () => holder.Inner.X;
+            int seen = holder.Copy.P;
+        }
+
+        return k();
+    }
+
+    // Reported: the same getter on a field of the variable writes the variable
+    [GpuDeviceFunction]
+    public static int GetterOnFieldAfterCapture(int t)
+    {
+        Func<int> k = () => 0;
+        {
+            CaptureGetterHolder holder = default;
+            holder.Inner.X = t;
+            k = () => holder.Inner.X;
+            int seen = holder.Inner.P;
+        }
+
+        return k();
+    }
+}
+
+public struct CaptureGetterHolder
+{
+    public CaptureGetter Inner;
+
+    public readonly CaptureGetter Copy => Inner;
 }
 
 public interface ICaptureBump

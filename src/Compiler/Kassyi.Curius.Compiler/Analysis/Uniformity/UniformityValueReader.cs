@@ -52,6 +52,7 @@ internal sealed class UniformityValueReader(UniformityState state)
                     GetArgumentMasks(creation.Arguments, graph, current)).This |
                 (creation.Initializer is { } initializer ? Evaluate(initializer, graph, current) : ThreadVariance.Uniform),
             ICollectionExpressionOperation collection => EvaluateCollection(collection, graph, current),
+            ISpreadOperation spread => EvaluateSpread(spread, graph, current),
             IBinaryOperation { OperatorMethod: { } binaryOperator } binary =>
                 EvaluateOperator(binary, binaryOperator, binary.LeftOperand, binary.RightOperand, graph, current),
             IUnaryOperation { OperatorMethod: { } unaryOperator } unary =>
@@ -334,6 +335,23 @@ internal sealed class UniformityValueReader(UniformityState state)
         }
 
         return variance;
+    }
+
+    // A spread is as variant as its source; an item conversion with a body also gives what its summary returns for an
+    // item as variant as the source, as the same conversion of an element that is not a spread does
+    private ThreadVariance EvaluateSpread(ISpreadOperation spread, ControlFlowGraph graph, ThreadVariance[] current)
+    {
+        var variance = EvaluateOperands(spread, graph, current);
+        if (spread.ElementConversion.MethodSymbol is not { } conversion ||
+            !TryGetSummarizedCallee(conversion, out var callee, out var declaration))
+        {
+            return variance;
+        }
+
+        ulong blockMask = 0;
+        ulong gridMask = 0;
+        AddOperandMask(variance, 0, ref blockMask, ref gridMask);
+        return variance | GetCalleeSummary(callee, declaration, new ArgumentMasks(blockMask, gridMask)).Return;
     }
 
     /// <summary>Which parameter of the <c>Add</c> of <paramref name="call"/> receives a value that varies.</summary>
