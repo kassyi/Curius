@@ -29,9 +29,11 @@
 //   --allow-ignored            go on although gitignored files sit in folders that will be renamed (see below)
 //   Before anything is moved the script stops when: the working tree has changes;
 //   a new ID would exceed 9999 or two old IDs would get the same new ID; a new prefix is already used next to old IDs;
-//   two paths would get the same new name or a new path already exists; or
+//   two paths would get the same new name (untracked files that a renamed folder carries along included) or a new
+//   path already exists; --log is a symlink; or
 //   gitignored files (build output, DocTest/Program.cs, StackLinqEmbedded) sit in folders that git mv would rename.
-//   New prefixes have 3-4 capital letters and must not contain GSH or HNT. Symlinks are never read, written or followed.
+//   New prefixes have 3-4 capital letters, must not contain GSH or HNT, and must not read as an old name (GSYM while
+//   artifacts are renamed, a prefix ending in GS). Symlinks are never read, written or followed.
 //   Lines marked "curius-rename: keep" are left as they are.
 //   "[A-Z]{3}" in ID-shape regexes becomes "[A-Z]{3,4}" when a prefix has 4 letters. DiagnosticGenerator.IsValidId
 //   (7 characters fixed) is not rewritten: change it by hand (see the rename pull request, #2797).
@@ -216,6 +218,16 @@ const OLD = new RegExp(['GSharp|Gsharp|gsharp|GSHARP|G#', "'gsh' \\+ 'arp'",
     ...(opt.gcnr === 'keep' ? [] : ['GCNR\\d{4}']),
     ...idShapeRules.map(([rx]) => rx.source)].join('|'));
 
+// --check reads the files in Node rather than with git grep: the patterns use lookbehind, which git grep -E lacks.
+// Wider than OLD: any spelling without word boundaries, as a safety net for forms the rules above miss.
+const OLD_G = new RegExp([OLD.source,
+    ...(opt.henicos === 'keep' ? [] : ['enicos|ENICOS']),
+    ...(opt.diag === 'keep' ? [] : ['GSH(?!ARP)|Gsh|gsh(?!arp)']),
+    ...(opt.hnt === 'keep' ? [] : ['HNT|Hnt|hnt']),
+    ...(opt.gs === 'keep' ? [] : ['GS\\d{4}|Gs\\d{4}']),
+    ...(opt.gcnr === 'keep' ? [] : ['GCNR|Gcnr']),
+    ...(opt.artifacts === 'keep' ? [] : ['gfatbin|Gfatbin|GFATBIN|gsym|Gsym|GSYM'])].join('|'), 'g');
+
 function mapContent(text) {
     const saved = [];
     let t = text;
@@ -226,6 +238,17 @@ function mapContent(text) {
 
 // Path segments: the same mapping, one segment at a time.
 const mapName = p => p.split('/').map(mapContent).join('/');
+
+// A new prefix that the rules (or --check) read as an old name would be renamed a second time: GSYM with artifact
+// renaming makes GSH0001.cs -> GSYM0001.cs in the plan, then CSYM0001.cs on the next git mv pass, and --check
+// lists every GSYM0001 left in the contents. ABGS0001 is listed by --check as GS0001.
+for (const p of new Set([opt.diag, opt.hnt, opt.gs.p, opt.gsht.p, opt.gcnr.p].filter(p => p && p !== 'keep'))) {
+    const c = cap(p), l = p.toLowerCase();
+    const sample = `"${p}" ${p}0001 a${p}0001 ${p}_01_ ${p}-01 ${c}0001 a${c}0001 ${l}0001 #${l}0001`;
+    OLD_G.lastIndex = 0;
+    if (mapContent(sample) !== sample || OLD_G.test(sample))
+        die(`prefix ${p} reads as an old name to the rename rules or --check${/GSYM/.test(p) ? ' (GSYM is the old .gsym.json name; it is allowed with --artifact-ext keep)' : ''}`);
+}
 
 // ---------- classification (for the report only) ----------
 function category(p) {
@@ -291,7 +314,10 @@ function preflight(files) {
         if (fileKind(abs) !== 'file') continue;
         const text = readText(abs);
         if (text === null) continue;
-        fams.forEach((fam, k) => { for (const m of text.matchAll(fam.rx)) seen[k].add(m[1]); });
+        // Old IDs from the text without its kept spans (a kept GS5000 is not renamed, so it cannot overflow or
+        // collide); new-prefix IDs from the whole text, kept lines included, since those stay next to the new IDs.
+        const scan = stripProtected(text);
+        fams.forEach((fam, k) => { for (const m of scan.matchAll(fam.rx)) seen[k].add(m[1]); });
         if (newRx) for (const m of text.matchAll(newRx)) if (inUse.length < 10) inUse.push(`${f}: ${m[0]}`);
     }
     if (inUse.length) die(`a new prefix is already in use before the rename (run --check instead if this checkout is already renamed):\n  ${inUse.join('\n  ')}`);
@@ -331,6 +357,7 @@ else run();
 function run() {
     const status = git('status', '--porcelain', '--untracked-files=no').trim();
     if (opt.apply && status) die('the working tree has changes; commit or stash them first (git status)');
+    if (opt.apply && fs.lstatSync(opt.log, { throwIfNoEntry: false })?.isSymbolicLink()) die(`--log ${opt.log} is a symlink; give another file`);
 
     const files = trackedFiles();
     console.log('checks before moving anything:');
@@ -347,17 +374,36 @@ function run() {
     console.log(`  top-level renames (files inside are renamed afterwards as well): ${dirMoves.size}`);
     for (const m of [...dirMoves].sort().slice(0, 15)) console.log(`    ${m} -> ${mapName(m)}`);
     if (dirMoves.size > 15) console.log(`    ... ${dirMoves.size - 15} more`);
-    // Every git mv target before the first move: two paths may not get one name (docs/G#.md and docs/GSharp.md),
-    // and no target may exist already, or the moves would stop halfway.
-    const owner = new Map();
+    // The final path of everything before the first move: two paths may not get one name (docs/G#.md and
+    // docs/GSharp.md, or GSharp/Curius and GSharp/GSharp, whose child name does not change), and no target may exist
+    // already, or the moves would stop halfway. A folder that git mv renames carries its untracked and ignored
+    // entries along under their own names (GSharp/Curius.txt -> Curius/Curius.txt), so they take part as well.
+    const movedDirs = new Set();
     for (const f of files) {
         const segs = f.split('/');
+        for (let i = 0; i < segs.length - 1; i++) if (mapName(segs[i]) !== segs[i]) movedDirs.add(segs.slice(0, i + 1).join('/'));
+    }
+    const owner = new Map();
+    const claim = (src, to, what) => {
+        if (owner.has(to) && owner.get(to).src !== src) die(`${owner.get(to).what} and ${what} would both become ${to}`);
+        owner.set(to, { src, what });
+    };
+    const segMap = new Map(), mapSeg = s => { if (!segMap.has(s)) segMap.set(s, mapContent(s)); return segMap.get(s); };
+    for (const f of files) {
+        const segs = f.split('/');
+        let src = '', to = '';
         for (let i = 0; i < segs.length; i++) {
-            if (i < segs.length - 1 && mapName(segs[i]) === segs[i]) continue;
-            const src = segs.slice(0, i + 1).join('/'), to = mapName(src);
-            if (owner.has(to) && owner.get(to) !== src) die(`${owner.get(to)} and ${src} would both become ${to}`);
-            owner.set(to, src);
+            src += (i ? '/' : '') + segs[i]; to += (i ? '/' : '') + mapSeg(segs[i]);
+            claim(src, to, src);
             if (to !== src && fs.lstatSync(path.join(opt.repo, to), { throwIfNoEntry: false })) die(`cannot move ${src}: ${to} already exists`);
+        }
+    }
+    const carried = git('ls-files', '--others', '--directory', '-z').split('\0').filter(Boolean).map(p => p.replace(/\/$/, ''));
+    for (const u of carried) {
+        const segs = u.split('/'), out = [];
+        for (let i = 0; i < segs.length; i++) {
+            out.push(i < segs.length - 1 && movedDirs.has(segs.slice(0, i + 1).join('/')) ? mapName(segs[i]) : segs[i]);
+            if (i === segs.length - 1 && out.join('/') !== u) claim(u, out.join('/'), `${u} (not tracked; git mv carries it along)`);
         }
     }
 
@@ -415,15 +461,6 @@ function run() {
 }
 
 function checkLeftovers() {
-    // Read the files in Node rather than with git grep: the patterns use lookbehind, which git grep -E lacks.
-    // Wider than OLD: any spelling without word boundaries, as a safety net for forms the rules above miss.
-    const OLD_G = new RegExp([OLD.source,
-        ...(opt.henicos === 'keep' ? [] : ['enicos|ENICOS']),
-        ...(opt.diag === 'keep' ? [] : ['GSH(?!ARP)|Gsh|gsh(?!arp)']),
-        ...(opt.hnt === 'keep' ? [] : ['HNT|Hnt|hnt']),
-        ...(opt.gs === 'keep' ? [] : ['GS\\d{4}|Gs\\d{4}']),
-        ...(opt.gcnr === 'keep' ? [] : ['GCNR|Gcnr']),
-        ...(opt.artifacts === 'keep' ? [] : ['gfatbin|Gfatbin|GFATBIN|gsym|Gsym|GSYM'])].join('|'), 'g');
     const TWICE = /\bCurius\b \(Curius\)|\bCurius ?\/ ?Curius\b/;   // "G# (Henicos)" and the like that slipped through
     const groups = {};
     const add = (why, l) => (groups[why] ||= []).push(l.length > 200 ? l.slice(0, 200) + '...' : l);
