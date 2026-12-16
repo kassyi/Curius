@@ -28,6 +28,10 @@ public class NativeCompilerTests
             .Any(static a => string.Equals(a.Key, "CuriusNativeCompiler", StringComparison.OrdinalIgnoreCase) &&
                              string.Equals(a.Value, "ClangCl", StringComparison.OrdinalIgnoreCase));
 
+    // The name stands in the import table as ASCII text
+    private static bool ImportsMsvcOpenMp(ReadOnlySpan<byte> module) =>
+        module.IndexOf("VCOMP140.DLL"u8) >= 0 || module.IndexOf("vcomp140.dll"u8) >= 0;
+
     private static bool IsLoaded(string moduleName) =>
         Process.GetCurrentProcess().Modules
             .Cast<ProcessModule>()
@@ -44,18 +48,21 @@ public class NativeCompilerTests
         var output = new int[4];
         NativeStackKernels.LaunchNeighbourKernel(buffer, output, blockDimX: 4);
 
-        var level = NativeModuleCpuLevel.ReadRequiredLevel(File.ReadAllBytes(s_dllPath));
+        var module = File.ReadAllBytes(s_dllPath);
+        var level = NativeModuleCpuLevel.ReadRequiredLevel(module);
         var libomp = Path.Combine(Path.GetDirectoryName(s_dllPath) ?? string.Empty, "libomp.dll");
         if (IsClangClBuild())
         {
             Assert.Equal("x86-64-v3", level);
             Assert.True(File.Exists(libomp), "libomp.dll is not next to the native module");
             Assert.True(IsLoaded("libomp.dll"));
-            Assert.False(IsLoaded("vcomp140.dll"));
+            // The import table of the module, not the process: another test may have loaded the MSVC runtime
+            Assert.False(ImportsMsvcOpenMp(module));
         }
         else
         {
             Assert.Null(level);
+            Assert.True(ImportsMsvcOpenMp(module));
             Assert.False(File.Exists(libomp), "an MSVC build must not copy libomp.dll");
         }
     }

@@ -1,5 +1,6 @@
 #nullable enable
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Kassyi.Curius.Compiler.Tasks;
 using Kassyi.Curius.Compiler.Tasks.Helpers;
@@ -23,8 +24,7 @@ namespace Kassyi.Curius.Tests.Shared.Tasks;
 public sealed class ClangClToolchainExecutionTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "curius-clang-cl-" + Path.GetRandomFileName());
-    private readonly MockBuildEngine _engine = new();
-    private readonly TaskLoggingHelper _log;
+    private readonly BuildLog _build;
     private readonly List<IntPtr> _handles = [];
 
     static ClangClToolchainExecutionTests()
@@ -35,7 +35,7 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
     public ClangClToolchainExecutionTests()
     {
         Directory.CreateDirectory(_directory);
-        _log = new TaskLoggingHelper(_engine, nameof(ClangClToolchainExecutionTests));
+        _build = new BuildLog();
     }
 
     public void Dispose()
@@ -56,15 +56,32 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
         }
     }
 
+    // [WHY] The runtime loads the MSBuild types that a method creates when it compiles the method, before the static
+    // constructor that registers MSBuild runs. The constructor of the test class must therefore not create them itself:
+    // it would fail whenever no other test class has registered MSBuild yet.
+    private sealed class BuildLog
+    {
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public BuildLog()
+        {
+            Engine = new MockBuildEngine();
+            Log = new TaskLoggingHelper(Engine, nameof(ClangClToolchainExecutionTests));
+        }
+
+        public MockBuildEngine Engine { get; }
+
+        public TaskLoggingHelper Log { get; }
+    }
+
     private ClangClToolchain RequireToolchain(NativeInstructionSet set)
     {
         Skip.IfNot(OperatingSystem.IsWindows(), "clang-cl builds the native module on Windows only.");
         Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.X64, "clang-cl builds x64 only.");
         var toolchain = new ClangClToolchain(ProcessRunner.Default, set);
-        var prepared = toolchain.PrepareEnvironment(["x64"], _log);
+        var prepared = toolchain.PrepareEnvironment(["x64"], _build.Log);
         if (prepared != ToolchainPreparationResult.Ready)
         {
-            var message = "clang-cl with Visual Studio is not available: " + string.Join(" ", _engine.LoggedErrors);
+            var message = "clang-cl with Visual Studio is not available: " + string.Join(" ", _build.Engine.LoggedErrors);
             Assert.False(Environment.GetEnvironmentVariable("CI") == "true", message);
             Skip.If(true, message);
         }
@@ -84,8 +101,8 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
         }
 
         Assert.True(
-            toolchain.TryCompileCppToSharedLibrary(source, library, "x64", _log),
-            string.Join(Environment.NewLine, _engine.LoggedErrors));
+            toolchain.TryCompileCppToSharedLibrary(source, library, "x64", _build.Log),
+            string.Join(Environment.NewLine, _build.Engine.LoggedErrors));
         return library;
     }
 
@@ -224,9 +241,9 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
         var source = Path.Combine(_directory, "goto.cpp");
         File.WriteAllText(source, RoslynTestUtility.ReadTestCase("Tasks/ClangClGotoOverInitialization.cpp"));
 
-        var compiled = toolchain.TryCompileToObject(source, Path.Combine(_directory, "goto.obj"), "x64", _log);
+        var compiled = toolchain.TryCompileToObject(source, Path.Combine(_directory, "goto.obj"), "x64", _build.Log);
 
         Assert.False(compiled);
-        Assert.Contains(_engine.LoggedErrors, static e => e.Contains("microsoft-goto", StringComparison.Ordinal));
+        Assert.Contains(_build.Engine.LoggedErrors, static e => e.Contains("microsoft-goto", StringComparison.Ordinal));
     }
 }
