@@ -1,12 +1,15 @@
 using System.Threading;
 using Kassyi.Curius.Runtime.Aot;
+using Kassyi.Curius.Tests.Shared.Differential;
 
 namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class CpuKernelLoaderShutdownTests
 {
-    private const int ThreadCount = 64;
+    // Several blocks, so that the launch starts worker threads of the OpenMP runtime in every build
+    private const int GridDimX = 64;
+    private const int BlockDimX = 4;
 
     // In a process of its own: Shutdown frees the modules that other tests launch, and a failure ends the process
     [SkippableFact]
@@ -20,11 +23,15 @@ public class CpuKernelLoaderShutdownTests
             return;
         }
 
+        // The managed path gives the same values and has no module to unload
+        DiffPaths.EnsureNativeLibrary(DiffPaths.NativeLibraryPath(typeof(CpuKernelLoaderShutdownTests).Assembly));
+
+        var input = Enumerable.Range(0, GridDimX * BlockDimX).ToArray();
         for (var round = 0; round < 3; round++)
         {
-            var data = new int[ThreadCount];
-            StaticInitializerLaunchKernels.LaunchCountKernel(data, gridDimX: 1, blockDimX: ThreadCount);
-            Assert.Equal(Enumerable.Range(1, ThreadCount), data);
+            var output = new int[input.Length];
+            SplitUnitCompanionKernels.LaunchHealthyCompanionKernel(input, output, gridDimX: GridDimX, blockDimX: BlockDimX);
+            Assert.Equal(input.Select(static x => x * 3 + 1), output);
 
             CpuKernelLoader.Shutdown();
 
