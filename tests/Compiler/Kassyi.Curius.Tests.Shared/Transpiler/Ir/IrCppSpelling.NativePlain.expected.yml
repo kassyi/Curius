@@ -1214,6 +1214,12 @@
     "IrConstant/Value": {matched: 2}
     "IrVariableReference/Local": {matched: 14}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryGenericStructKernels.DeconstructionWithAutoPropertyKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrConstant/Value": {matched: 2}
+    "IrVariableReference/Local": {matched: 14}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedMemoryGenericStructKernels.DeviceFunctionUseKernel":
     "IrBinary/Helper": {matched: 1, unobservable: 1}
     "IrConstant/Literal": {matched: 1}
