@@ -474,8 +474,8 @@
 
 - name: DuplicateAotContextName
   id: CURI0058
-  title: "Two structs share one AotContexts name"
-  messageFormat: "The structs '{0}' and '{1}' both map to '{2}' in '{3}'. Rename one of the structs; AotContexts drops a trailing 'Context', namespaces and type arguments."
+  title: "Structs of two assemblies share one AotContexts name"
+  messageFormat: "The structs '{0}' and '{1}' of two assemblies both map to '{2}' in '{3}'. Rename the namespace or the struct in one of them."
   category: CuriusCompiler
   defaultSeverity: Error
   isEnabledByDefault: true

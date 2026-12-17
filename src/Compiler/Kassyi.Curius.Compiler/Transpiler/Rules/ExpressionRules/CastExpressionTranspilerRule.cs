@@ -165,7 +165,8 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
             return;
         }
 
-        if (TryAppendNullableValueCast(node, sourceType, sourceUnderlying, targetType, ref context) ||
+        if (TryAppendTupleCast(node, sourceType, targetType, ref context) ||
+            TryAppendNullableValueCast(node, sourceType, sourceUnderlying, targetType, ref context) ||
             TryAppendNullArrayCast(node, targetType, model, ref context))
         {
             return;
@@ -188,6 +189,24 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
         }
 
         context.Visitor.Visit(node.Expression);
+    }
+
+    // A tuple, or a Nullable of one, cast to a tuple of other element types is converted element by element: C++ has no
+    // conversion between two System_ValueTuple specializations. The elements of a literal are converted where the
+    // literal is written
+    private static bool TryAppendTupleCast(CastExpressionSyntax node, ITypeSymbol? sourceType, ITypeSymbol? targetType,
+        ref TranspileContext context)
+    {
+        if (sourceType is null || targetType is null ||
+            node.Expression.UnwrapParentheses() is TupleExpressionSyntax ||
+            !TupleElementConversion.ConvertsElements(sourceType, targetType))
+        {
+            return false;
+        }
+
+        TupleConversions.Append(sourceType, targetType,
+            (ref TranspileContext ctx) => ctx.Visitor.Visit(node.Expression), ref context);
+        return true;
     }
 
     // A Nullable<S> converted to S or to another type reads its Value, then converts it as S converts (#1143):

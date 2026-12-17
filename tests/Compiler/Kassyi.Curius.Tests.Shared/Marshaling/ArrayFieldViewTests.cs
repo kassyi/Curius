@@ -24,7 +24,7 @@ public class ArrayFieldViewTests
     [InlineData("Immutable", "h.Immutable.AsSpan()", "h.Immutable.AsMemory()", true)]
     public void Create_Container_ReachesTheSpanOfTheView(string field, string span, string memory, bool readOnly)
     {
-        var view = ArrayFieldView.Create(FieldType(field), HostDialects.Cpu);
+        var view = ArrayFieldView.Create(FieldType(field), HostDialects.Cpu, AotShadowNames.Readable);
 
         Assert.Equal(span, view.SpanExpression("h." + field));
         Assert.Equal(memory, view.MemoryExpression("h." + field));
@@ -39,7 +39,8 @@ public class ArrayFieldViewTests
     [InlineData(false, false)]
     public void Create_ElementThatCudaLaysOutDifferently_IsConvertedOnCuda(bool cuda, bool converted)
     {
-        var view = ArrayFieldView.Create(FieldType("Spreads"), cuda ? HostDialects.Cuda : HostDialects.Cpu);
+        var view = ArrayFieldView.Create(FieldType("Spreads"), cuda ? HostDialects.Cuda : HostDialects.Cpu,
+            AotShadowNames.Readable);
 
         Assert.Equal(converted, view.IsConverted);
         Assert.Equal(converted ? "Marshal_Spread" : null, view.ElementMarshalMethodName);
@@ -51,7 +52,7 @@ public class ArrayFieldViewTests
     public void NullableShadowPlan_NullableMemory_HoldsTheValueAsAnArrayView()
     {
         var nullable = (INamedTypeSymbol)FieldType("Optional");
-        var plan = NullableShadowPlan.Create(nullable, HostDialects.Cpu);
+        var plan = NullableShadowPlan.Create(nullable, HostDialects.Cpu, AotShadowNames.Readable);
 
         Assert.Equal(NullableValueForm.ArrayView, plan.ValueForm);
         Assert.Equal("__curius_nullable_of_Memory_Int32", plan.ShadowName);

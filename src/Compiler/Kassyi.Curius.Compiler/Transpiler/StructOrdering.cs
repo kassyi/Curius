@@ -46,6 +46,20 @@ internal static class StructOrdering
             return;
         }
 
+        if (ConstructionLimit.IsReached(namedStruct, usedStructs))
+        {
+            if (usedStructs.Add(namedStruct))
+            {
+                reporter.Fail(
+                    CuriusDiagnostics.GenericInstantiationDoesNotTerminate,
+                    namedStruct.OriginalDefinition.Locations[0],
+                    (currentStructType ?? namedStruct).OriginalDefinition,
+                    namedStruct.OriginalDefinition);
+            }
+
+            return;
+        }
+
         if (GrowingGenericStructs.IsLargerConstruction(namedStruct, usedStructs) ||
             !usedStructs.Add(namedStruct))
         {
@@ -73,18 +87,52 @@ internal static class StructOrdering
                 RegisterUsedStructIfApplicable(bodyType, currentStructType, compilation, usedStructs, reporter);
             }
         }
+
+        // A struct that only a truth operator tested in a body of this struct names: the operator's definition is
+        // written after every struct definition (StructTruthOperatorEmitter.WriteTestedDefinitions)
+        foreach (var (bodyType, origin) in StructBodyDependencies.GetTestedTruthOperatorTypes(namedStruct, compilation))
+        {
+            if (!IsTestedExpansion(namedStruct, bodyType, currentStructType, compilation, usedStructs) &&
+                !ReportsLimit(namedStruct, bodyType, origin, currentStructType, compilation, usedStructs, reporter))
+            {
+                RegisterUsedStructIfApplicable(bodyType, currentStructType, compilation, usedStructs, reporter);
+            }
+        }
     }
 
     // Whether created is a larger construction of a struct in use (a construction that grows out of it) that a body of
-    // owner makes at every turn of a cycle of type parameters
+    // owner makes at every turn of a cycle of type parameters. GenericExpansion shares one node between all members of a
+    // type, so an operator false that no condition tests can close its cycle; the bodies that are written decide
     private static bool IsUnboundedExpansion(INamedTypeSymbol owner, INamedTypeSymbol created, Compilation compilation,
         HashSet<INamedTypeSymbol> usedStructs) =>
+        GrowsOutOfUsed(created, usedStructs) &&
+        GenericExpansion.IsExpandingCreation(owner, created, compilation,
+            method => StructBodyDependencies.IsEmittedBody(method, compilation)) &&
+        StructTruthOperatorEmitter.ReachesExpansiveCycleFromBodies(owner, compilation);
+
+    private static bool GrowsOutOfUsed(INamedTypeSymbol created, HashSet<INamedTypeSymbol> usedStructs) =>
         created.IsGenericType &&
         usedStructs
             .AsStackEnumerable()
-            .Any(created, static (used, later) => GrowingGenericStructs.GrowsOutOf(later, used)) &&
-        GenericExpansion.IsExpandingCreation(owner, created, compilation,
-            method => StructBodyDependencies.IsEmittedBody(method, compilation));
+            .Any(created, static (used, later) => GrowingGenericStructs.GrowsOutOf(later, used));
+
+    // [WHY] The same for a struct that only a truth operator tested in a body of owner names. The cycle then goes
+    // through the operator (the getter of Member<U> tests Owner<U>, whose operator true creates Member<Wrap<U>>), so no
+    // member of owner has the expansive edge itself, and the bodies that the members reach are searched. Nothing is
+    // reported here: the definitions of those bodies are written, and the condition among them that tests the larger
+    // construction reports CURI0126 (StructTruthOperatorEmitter.FindGrownFrom)
+    private static bool IsTestedExpansion(
+        INamedTypeSymbol owner,
+        ITypeSymbol bodyType,
+        INamedTypeSymbol? currentStructType,
+        Compilation compilation,
+        HashSet<INamedTypeSymbol> usedStructs)
+    {
+        var substituted = StructTypeSubstitution.SubstituteTypeParameters(bodyType, currentStructType, compilation);
+        return TryGetUserStruct(substituted, out var created) &&
+               GrowsOutOfUsed(created, usedStructs) &&
+               StructTruthOperatorEmitter.ReachesExpansiveCycleFromBodies(owner, compilation);
+    }
 
     // [WHY] A body that creates a larger construction of a definition in use, at every turn of a cycle of its type
     // parameters (Deep<T> creating Deep<Wrap<T>>), would register one more construction for ever, and Curius emits each
@@ -103,9 +151,35 @@ internal static class StructOrdering
         if (!TryGetUserStruct(substituted, out var created) ||
             !IsUnboundedExpansion(owner, created, compilation, usedStructs))
         {
+            return ReportsLimit(owner, bodyType, origin, currentStructType, compilation, usedStructs, reporter);
+        }
+
+        reporter.Fail(
+            CuriusDiagnostics.GenericInstantiationDoesNotTerminate,
+            origin,
+            owner.OriginalDefinition,
+            created.OriginalDefinition);
+        return true;
+    }
+
+    // [WHY] The expansions that the cycle checks do not see still end: the body that names a construction past the limit
+    // is reported, and the construction is kept in usedStructs, which stops the other branches of the expansion
+    private static bool ReportsLimit(
+        INamedTypeSymbol owner,
+        ITypeSymbol bodyType,
+        Location origin,
+        INamedTypeSymbol? currentStructType,
+        Compilation compilation,
+        HashSet<INamedTypeSymbol> usedStructs,
+        Reporter reporter)
+    {
+        var substituted = StructTypeSubstitution.SubstituteTypeParameters(bodyType, currentStructType, compilation);
+        if (!TryGetUserStruct(substituted, out var created) || !ConstructionLimit.IsReached(created, usedStructs))
+        {
             return false;
         }
 
+        usedStructs.Add(created);
         reporter.Fail(
             CuriusDiagnostics.GenericInstantiationDoesNotTerminate,
             origin,
@@ -186,8 +260,8 @@ internal static class StructOrdering
         IEnumerable<INamedTypeSymbol> usedStructs, Compilation compilation)
     {
         // [WHY] CUDA C++ requires full struct definitions in dependency order before value-type usage as fields.
-        var structSet = usedStructs as ISet<INamedTypeSymbol> ??
-                        new HashSet<INamedTypeSymbol>(usedStructs, SymbolEqualityComparer.Default);
+        var structSet = new HashSet<INamedTypeSymbol>(usedStructs, SymbolEqualityComparer.Default);
+        ConstructionLimit.RemoveReached(structSet);
         var tarjan = new ComponentSearch(structSet, compilation);
         foreach (var s in structSet)
         {

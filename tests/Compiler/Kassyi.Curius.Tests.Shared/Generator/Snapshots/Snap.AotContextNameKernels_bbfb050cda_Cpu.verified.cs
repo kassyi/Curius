@@ -77,19 +77,19 @@ public static unsafe void Unmarshal_Pair(ref global::Kassyi.Curius.Tests.Shared.
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.Pair, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Pair>(ref native);
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 4)]
-public unsafe partial struct Box
+public unsafe partial struct Box_Int32
 {
 public const string DebugName_Value = "global::System.Int32";
 [global::System.Runtime.InteropServices.FieldOffset(0)]
 public global::System.Int32 Value;
 }
-public static unsafe void Marshal_Box(ref global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32> host, ref AotContexts.Box native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+public static unsafe void Marshal_Box_Int32(ref global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32> host, ref AotContexts.Box_Int32 native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
 {
-native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32>, AotContexts.Box>(ref host);
+native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32>, AotContexts.Box_Int32>(ref host);
 }
-public static unsafe void Unmarshal_Box(ref global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32> host, ref AotContexts.Box native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_Box_Int32(ref global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32> host, ref AotContexts.Box_Int32 native, global::System.IntPtr hStream = default)
 {
-host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.Box, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32>>(ref native);
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.Box_Int32, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32>>(ref native);
 }
 #pragma warning restore CS8500
 }
@@ -1048,13 +1048,13 @@ global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_mo
 #pragma warning disable CS8500
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchThirdPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.AotContextNameKernels.AotContexts.Box box, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchThirdPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.AotContextNameKernels.AotContexts.Box_Int32 box, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "AotContextNameKernels.Third", 101376, "sm_86");
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AotContextNameKernels.Third", "LaunchThirdPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchThird");
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchThirdPtr", "LaunchThird");
-delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.AotContextNameKernels.AotContexts.Box*, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.AotContextNameKernels.AotContexts.Box*, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Generator__AotContextName__AotContextNameKernels__Third", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.AotContextNameKernels.__curius_host.__curius_sites.Table);
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.AotContextNameKernels.AotContexts.Box_Int32*, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.AotContextNameKernels.AotContexts.Box_Int32*, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Generator__AotContextName__AotContextNameKernels__Third", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.AotContextNameKernels.__curius_host.__curius_sites.Table);
 __curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = data.Data, Length = data.Length }, &box);
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }

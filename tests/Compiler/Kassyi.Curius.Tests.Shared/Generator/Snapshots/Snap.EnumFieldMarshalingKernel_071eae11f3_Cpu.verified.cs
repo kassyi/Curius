@@ -102,6 +102,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Data, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Data.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions)?.Record(host.Data, native.Data.Data);
 native.Data.Length = host.Data.Length;
 }
 native.Mode = host.Mode;
@@ -127,6 +128,21 @@ host.SByteMode = native.SByteMode;
 host.ULongMode = native.ULongMode;
 }
 public static unsafe void UnmarshalArrays_EnumFieldJob(in global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::System.IntPtr hStream = default)
+{
+}
+public static unsafe void Unmarshal_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+if (native.Data.Data == global::System.IntPtr.Zero) host.Data = default;
+else if (global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Data, native.Data)) host.Data = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Data, sizeof(global::System.Int32), host.Data, "EnumFieldJob.Data");
+host.Mode = native.Mode;
+host.ByteMode = native.ByteMode;
+host.LongMode = native.LongMode;
+host.Property = native.Property;
+Unmarshal_EnumFieldInner(ref host.Nested, ref native.Nested, launchArrays, hStream);
+host.SByteMode = native.SByteMode;
+host.ULongMode = native.ULongMode;
+}
+public static unsafe void UnmarshalArrays_EnumFieldJob(in global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
@@ -171,6 +187,10 @@ public static unsafe void Marshal_EnumFieldInner(ref global::Kassyi.Curius.Tests
 native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner, AotContexts.EnumFieldInner>(ref host);
 }
 public static unsafe void Unmarshal_EnumFieldInner(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner host, ref AotContexts.EnumFieldInner native, global::System.IntPtr hStream = default)
+{
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.EnumFieldInner, global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner>(ref native);
+}
+public static unsafe void Unmarshal_EnumFieldInner(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner host, ref AotContexts.EnumFieldInner native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.EnumFieldInner, global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner>(ref native);
 }
@@ -924,14 +944,15 @@ if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System
 __curius_layout_checked_WriteEnumFieldsKernel = true;
 }
 __curius_delegate_WriteEnumFieldsKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_WriteEnumFieldsKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Marshaling__EnumFieldMarshalingKernels__WriteEnumFieldsKernel", __curius_module.NativeLibraryPath);
+global::Kassyi.Curius.Runtime.Interop.HostArrayRegions __curius_host_arrays = new();
 global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.EnumFieldJob __curius_native_0 = default;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = __curius_host_arrays;
 global::System.Collections.Generic.List<global::System.IntPtr>? __curius_alias_handles = null;
 try
 {
 if (__curius_aliases != null)
 {
-__curius_alias_handles = new();
+__curius_alias_handles = __curius_host_arrays;
 fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref job))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[6];
@@ -961,10 +982,11 @@ if (!(__curius_aliases?.IsMember(0) == true))
 global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Marshal_EnumFieldJob(ref job, ref __curius_native_0, __curius_allocated_ptrs_0, hStream);
 }
 __curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, __curius_aliases?.IsMember(0) == true ? (global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.EnumFieldJob*)global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBufferPointer(__curius_aliases, 0) : &__curius_native_0);
-global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+try
+{
 if (!(__curius_aliases?.IsMember(0) == true))
 {
-global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref job, ref __curius_native_0, hStream);
+global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref job, ref __curius_native_0, __curius_host_arrays, hStream);
 }
 if (__curius_aliases != null)
 {
@@ -986,17 +1008,24 @@ if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
 {
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
-global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], hStream);
+global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMarshalingKernels.AotContexts.Unmarshal_EnumFieldJob(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_host_arrays, hStream);
 }
 }
 }
 }
 }
+}
+catch
+{
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+throw;
+}
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+__curius_host_arrays.ThrowIfUnresolved("EnumFieldMarshalingKernels.WriteEnumFieldsKernel");
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
-if (__curius_alias_handles != null) foreach (global::System.IntPtr __curius_handle in __curius_alias_handles) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
 }
 }
 #pragma warning restore CS8500

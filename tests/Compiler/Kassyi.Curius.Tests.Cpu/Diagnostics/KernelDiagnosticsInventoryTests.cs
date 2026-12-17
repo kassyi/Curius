@@ -70,7 +70,7 @@ public class KernelDiagnosticsInventoryTests
         "Analyzers/StructSizeDiagnostics.cs",
         // CURI0054
         "Generator/DialectDiagnostics.cu.cs",
-        // CURI0058
+        // Structs that AotContexts tells apart by their names: nothing is reported
         "Generator/AotContextName_Namespaces.cs",
         "Generator/AotContextName_ContextSuffix.cs",
         "Generator/AotContextName_GenericConstructions.cs",

@@ -19,6 +19,12 @@ public static partial class DelegateRepresentationAcceptedKernels
     [GpuDeviceFunction]
     private static int Twice(this int x) => x * 2;
 
+    [GpuDeviceFunction]
+    private static int SquareOf<T>(int x) => x * x;
+
+    [GpuDeviceFunction]
+    private static int NegateOf<T>(int x) => -x;
+
     // A variable whose first value is a choice of static methods takes another static method (all are function pointers),
     // also an extension method that is named through its class
     [GpuKernel]
@@ -31,6 +37,17 @@ public static partial class DelegateRepresentationAcceptedKernels
         Func<int, int> extension = DelegateRepresentationAcceptedKernels.Twice;
         extension = Square;
         dst[0] = picked(1) + extension(2);
+    }
+
+    // The same with generic static methods named without their class (F<int> is a GenericNameSyntax, U.F<int> a member
+    // access)
+    [GpuKernel]
+    public static void UnqualifiedGenericStaticMethodValuesKernel(int[] dst, int k)
+    {
+        Func<int, int> picked = k > 0 ? SquareOf<int> : NegateOf<int>;
+        picked = NegateOf<int>;
+        picked = k switch { 0 => SquareOf<int>, _ => NegateOf<int> };
+        dst[0] = picked(1);
     }
 
     [GpuKernel]
