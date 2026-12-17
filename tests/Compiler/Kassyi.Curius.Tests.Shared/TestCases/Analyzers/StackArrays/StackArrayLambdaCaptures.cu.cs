@@ -104,3 +104,58 @@ public partial struct StackArrayOperatorHolder
         return new StackArrayOperatorHolder { Seed = k() };
     }
 }
+
+// The lambda that a local function returns refers to the stack arrays of its callers
+public static partial class StackArrayReturnedLambdaKernels
+{
+    // Reported at the return of Make: the lambda that Inner returns reads the array of Make
+    [GpuDeviceFunction]
+    public static int ReturnedByInnerLocalFunction(int t)
+    {
+        Func<int> Make(int p)
+        {
+            int[] a = [p, 2, 3];
+            Func<int> Inner() => () => a[0];
+            return Inner();
+        }
+
+        return Make(t)();
+    }
+
+    // Not reported: the call that gets the lambda over the array is not the one that is returned
+    [GpuDeviceFunction]
+    public static int PassThroughOfOtherLambda(int t)
+    {
+        Func<int> Make(int p)
+        {
+            Func<int> Wrap(Func<int> f) => f;
+            int[] a = [p, 2, 3];
+            int q = Wrap(() => a[0])();
+            return Wrap(() => q);
+        }
+
+        return Make(t)();
+    }
+
+    // Reported at the return of Make: Swap gives back the lambda that its earlier call stored
+    [GpuDeviceFunction]
+    public static int ReturnedByALaterCall(int t)
+    {
+        Func<int> Make(int p)
+        {
+            int[] a = [p, 2, 3];
+            Func<int> saved = () => 0;
+            Func<int> Swap(Func<int> f)
+            {
+                Func<int> old = saved;
+                saved = f;
+                return old;
+            }
+
+            int first = Swap(() => a[0])();
+            return Swap(() => first);
+        }
+
+        return Make(t)();
+    }
+}

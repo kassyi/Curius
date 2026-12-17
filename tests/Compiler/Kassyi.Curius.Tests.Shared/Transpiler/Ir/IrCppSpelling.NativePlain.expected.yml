@@ -16084,6 +16084,20 @@
   "LambdaCaptureScopeKernels.ParameterWrittenBeforeReturnedLambdaKernel":
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureScopeKernels.PassThroughOfOtherLambda":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+  "LambdaCaptureScopeKernels.PassThroughOfOtherLambdaKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureScopeKernels.PassThroughOfStackArrayLambda":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+  "LambdaCaptureScopeKernels.PassThroughOfStackArrayLambdaKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "LambdaCaptureScopeKernels.WrittenAfterLambdaCalledInScope":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
@@ -28691,6 +28705,9 @@
     "IrConstant/Literal": {matched: 1}
   "CaptureExplicitDisposable.System.IDisposable.Dispose":
     "IrConstant/Literal": {matched: 1}
+  "CaptureSpanWriter.Fill":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "LambdaCaptureExplicitDisposeKernels.ExplicitDisposeAfterCapture":
     "IrVariableReference/Local": {matched: 1}
   "LambdaCaptureFormsKernels.AccumulatorFrozenInLoop":

@@ -89,7 +89,8 @@ internal static class VariableWrites
             }
             else if (node is ForEachStatementSyntax
                      {
-                         Type: RefTypeSyntax { ReadOnlyKeyword.RawKind: 0 }
+                         Type: RefTypeSyntax { ReadOnlyKeyword.RawKind: 0 } or
+                         ScopedTypeSyntax { Type: RefTypeSyntax { ReadOnlyKeyword.RawKind: 0 } }
                      } loop &&
                      IsInlineArray(loop.Expression, model))
             {
@@ -119,8 +120,11 @@ internal static class VariableWrites
 
     // Whether an expression makes a writable Span over the elements of an inline array: buffer[..], (Span<int>)buffer
     private static bool IsSpanOverInlineArray(ExpressionSyntax expression, ExpressionSyntax source, SemanticModel model) =>
-        model.GetTypeInfo(expression).Type is INamedTypeSymbol { Name: TypeConstants.SpanType } span &&
-        span.ContainingNamespace.IsSystemNamespace() && IsInlineArray(source, model);
+        SpanWriteClassifier.IsWritableSpan(model.GetTypeInfo(expression).Type) && IsInlineArray(source, model);
+
+    // Whether C# converts an inline array to a writable Span where it is used: Span<int> s = buffer, Fill(holder.Buffer)
+    private static bool IsInlineArrayConvertedToSpan(ExpressionSyntax expression, SemanticModel model) =>
+        SpanWriteClassifier.IsWritableSpan(model.GetTypeInfo(expression).ConvertedType) && IsInlineArray(expression, model);
 
     // The ref local that a declaration makes of one of the targets, when it is not one of them yet. An element of a
     // struct (an inline array) is part of the target, as in the strict question that follows the aliases
@@ -157,9 +161,10 @@ internal static class VariableWrites
             ReturnsReference(callee),
         InvocationExpressionSyntax invocation => model.GetSymbol(invocation) is not IMethodSymbol callee ||
             ReturnsReference(callee),
-        MemberAccessExpressionSyntax member => model.GetSymbol(member) is IPropertySymbol { ReturnsByRef: true },
+        MemberAccessExpressionSyntax member => model.GetSymbol(member) is IPropertySymbol { ReturnsByRef: true } ||
+            IsInlineArrayConvertedToSpan(member, model),
         ElementAccessExpressionSyntax element => model.GetSymbol(element) is IPropertySymbol { ReturnsByRef: true } ||
-            IsSpanOverInlineArray(element, element.Expression, model),
+            IsSpanOverInlineArray(element, element.Expression, model) || IsInlineArrayConvertedToSpan(element, model),
         CastExpressionSyntax cast => IsSpanOverInlineArray(cast, cast.Expression, model),
         IdentifierNameSyntax => true,
         _ => false
@@ -223,6 +228,14 @@ internal static class VariableWrites
     {
         switch (node)
         {
+            // An inline array that becomes a writable Span: the variable, a field of it (v.Buffer) or an element (v[0])
+            case IdentifierNameSyntax identifier:
+                return identifier.Identifier.ValueText == variable.Name &&
+                       IsInlineArrayConvertedToSpan(identifier, model) &&
+                       model.GetSymbol(identifier).IsEqualTo(variable);
+            case MemberAccessExpressionSyntax or ElementAccessExpressionSyntax
+                when IsInlineArrayConvertedToSpan((ExpressionSyntax)node, model):
+                return TargetsReceiver((ExpressionSyntax)node, variable, model, strictElements: true);
             // A getter of a struct that is not readonly may write the struct: v.P, also a member of an interface that a
             // type parameter stands for (a struct type argument runs its own getter on the variable)
             case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member:
@@ -242,14 +255,6 @@ internal static class VariableWrites
                         model.GetTypeInfo(element.Expression).Type is ITypeParameterSymbol) &&
                        (indexer.ReturnsByRef || indexer.GetMethod is { IsReadOnly: false }) &&
                        TargetsReceiver(element.Expression, variable, model, strictElements: true);
-            // An inline array that becomes a writable Span
-            case IdentifierNameSyntax identifier:
-                return identifier.Identifier.ValueText == variable.Name &&
-                       model.GetTypeInfo(identifier) is { Type: INamedTypeSymbol { IsValueType: true } source } info &&
-                       source.HasAttribute(KnownAttributes.InlineArray) &&
-                       info.ConvertedType is INamedTypeSymbol { Name: TypeConstants.SpanType } span &&
-                           span.ContainingNamespace.IsSystemNamespace() &&
-                       model.GetSymbol(identifier).IsEqualTo(variable);
             case InvocationExpressionSyntax invocation:
                 return InvocationChangesVariable(invocation, variable, model, strictElements: true);
             case ArgumentSyntax argument:

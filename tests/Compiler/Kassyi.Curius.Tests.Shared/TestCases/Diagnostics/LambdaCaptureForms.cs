@@ -1060,6 +1060,260 @@ public static partial class LambdaCaptureReferenceKernels
 
         return Make(t)();
     }
+
+    // Not reported: j changes, but the call that gets its lambda is not the one that is returned
+    [GpuDeviceFunction]
+    public static int PassThroughOfOtherLambdaWritten(int t)
+    {
+        Func<int> Make(int p)
+        {
+            Func<int> Wrap(Func<int> f) => f;
+            int j = p;
+            Func<int> b = () => j;
+            j += 10;
+            int q = Wrap(b)();
+            return Wrap(() => q);
+        }
+
+        return Make(t)();
+    }
+
+    // Not reported: the same through a local of the function that gives back its argument
+    [GpuDeviceFunction]
+    public static int PassThroughLocalOfOtherLambdaWritten(int t)
+    {
+        Func<int> Make(int p)
+        {
+            Func<int> Wrap(Func<int> f)
+            {
+                Func<int> g = f;
+                return g;
+            }
+            int j = p;
+            Func<int> b = () => j;
+            j += 10;
+            int q = Wrap(b)();
+            return Wrap(() => q);
+        }
+
+        return Make(t)();
+    }
+
+    // Not reported: the same through a local function that calls itself
+    [GpuDeviceFunction]
+    public static int RecursivePassThroughOfOtherLambdaWritten(int t)
+    {
+        Func<int> Make(int p)
+        {
+            Func<int> Wrap(Func<int> f, int n = 2) => n == 0 ? f : Wrap(f, n - 1);
+            int j = p;
+            Func<int> b = () => j;
+            j += 10;
+            int q = Wrap(b)();
+            return Wrap(() => q);
+        }
+
+        return Make(t)();
+    }
+
+    // Reported: the returned call gets the lambda itself
+    [GpuDeviceFunction]
+    public static int PassThroughOfReturnedLambdaWritten(int t)
+    {
+        Func<int> Make(int j)
+        {
+            Func<int> Wrap(Func<int> f) => f;
+            Func<int> k = Wrap(() => j);
+            j += 10;
+            return k;
+        }
+
+        return Make(t)();
+    }
+
+    // Reported: the same when the function puts its argument into another lambda
+    [GpuDeviceFunction]
+    public static int WrappedLambdaReturnedAndWritten(int t)
+    {
+        Func<int> Make(int j)
+        {
+            Func<int> Wrap(Func<int> f) => () => f();
+            Func<int> k = Wrap(() => j);
+            j += 10;
+            return k;
+        }
+
+        return Make(t)();
+    }
+
+    // Reported: the same through a local function that calls itself
+    [GpuDeviceFunction]
+    public static int RecursivePassThroughOfReturnedLambdaWritten(int t)
+    {
+        Func<int> Make(int j)
+        {
+            Func<int> Wrap(Func<int> f, int n = 2) => n == 0 ? f : Wrap(f, n - 1);
+            Func<int> k = Wrap(() => j);
+            j += 10;
+            return k;
+        }
+
+        return Make(t)();
+    }
+
+    // Reported: a scoped ref loop variable writes the elements like a ref one
+    [GpuDeviceFunction]
+    public static int ScopedForeachRefWritesInlineArrayAfterCapture(int t)
+    {
+        Func<int> Make(CaptureInline buffer)
+        {
+            Func<int> k = () => buffer[0];
+            foreach (scoped ref int e in buffer)
+            {
+                e += t;
+            }
+
+            return k;
+        }
+
+        return Make(default)();
+    }
+
+    // Reported: a field of the captured struct becomes a writable span
+    [GpuDeviceFunction]
+    public static int FieldSpanWritesInlineArrayAfterCapture(int t)
+    {
+        Func<int> Make(CaptureInlineHolder buffer)
+        {
+            Func<int> k = () => buffer.Buffer[0];
+            Span<int> view = buffer.Buffer;
+            view[0] = t;
+            return k;
+        }
+
+        return Make(default)();
+    }
+
+    // Reported: the same field passed to a call that takes a writable span
+    [GpuDeviceFunction]
+    public static int FieldPassedAsSpanWritesInlineArrayAfterCapture(int t)
+    {
+        Func<int> Make(CaptureInlineHolder buffer)
+        {
+            Func<int> k = () => buffer.Buffer[0];
+            CaptureSpanWriter.Fill(buffer.Buffer, t);
+            return k;
+        }
+
+        return Make(default)();
+    }
+
+    // Reported: an element of a nested inline array becomes a writable span
+    [GpuDeviceFunction]
+    public static int ElementSpanWritesInlineArrayAfterCapture(int t)
+    {
+        Func<int> Make(CaptureNestedInline buffer)
+        {
+            Func<int> k = () => buffer[0][0];
+            Span<int> view = buffer[0];
+            view[0] = t;
+            return k;
+        }
+
+        return Make(default)();
+    }
+
+    // Not reported: a read-only span over the field
+    [GpuDeviceFunction]
+    public static int FieldReadOnlySpanReadsInlineArrayAfterCapture(int t)
+    {
+        Func<int> Make(CaptureInlineHolder buffer)
+        {
+            Func<int> k = () => buffer.Buffer[0];
+            ReadOnlySpan<int> view = buffer.Buffer;
+            int seen = view[0];
+            return k;
+        }
+
+        return Make(default)();
+    }
+
+    // Reported: a span made before the lambda writes the elements after it
+    [GpuDeviceFunction]
+    public static int CastSpanMadeBeforeCaptureWritesAfterIt(int t)
+    {
+        Func<int> Make(CaptureInline buffer)
+        {
+            var view = (Span<int>)buffer;
+            Func<int> k = () => buffer[0];
+            view[0] = t;
+            return k;
+        }
+
+        return Make(default)();
+    }
+
+    // Reported: the same for a span made by a range
+    [GpuDeviceFunction]
+    public static int RangeSpanMadeBeforeCaptureWritesAfterIt(int t)
+    {
+        Func<int> Make(CaptureInline buffer)
+        {
+            Span<int> view = buffer[..];
+            Func<int> k = () => buffer[0];
+            view[0] = t;
+            return k;
+        }
+
+        return Make(default)();
+    }
+
+    // Reported: the same for a span over a field
+    [GpuDeviceFunction]
+    public static int FieldSpanMadeBeforeCaptureWritesAfterIt(int t)
+    {
+        Func<int> Make(CaptureInlineHolder buffer)
+        {
+            Span<int> view = buffer.Buffer;
+            Func<int> k = () => buffer.Buffer[0];
+            view[0] = t;
+            return k;
+        }
+
+        return Make(default)();
+    }
+
+    // Reported: the same for a span over an element
+    [GpuDeviceFunction]
+    public static int ElementSpanMadeBeforeCaptureWritesAfterIt(int t)
+    {
+        Func<int> Make(CaptureNestedInline buffer)
+        {
+            Span<int> view = buffer[0];
+            Func<int> k = () => buffer[0][0];
+            view[0] = t;
+            return k;
+        }
+
+        return Make(default)();
+    }
+}
+
+public struct CaptureInlineHolder
+{
+    public CaptureInline Buffer;
+}
+
+[InlineArray(2)]
+public struct CaptureNestedInline
+{
+    private CaptureInline _element;
+}
+
+public static class CaptureSpanWriter
+{
+    [GpuDeviceFunction]
+    public static void Fill(Span<int> view, int value) => view[0] = value;
 }
 
 public struct CaptureGetterHolder

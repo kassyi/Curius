@@ -5003,6 +5003,12 @@
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ParameterWrittenBeforeReturnedLambda", kind: "DeviceFunction", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ParameterWrittenBeforeReturnedLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ParameterWrittenBeforeReturnedLambdaKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.PassThroughOfOtherLambda", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.PassThroughOfOtherLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.PassThroughOfOtherLambdaKernel", kind: "Kernel", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.PassThroughOfStackArrayLambda", kind: "DeviceFunction", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.PassThroughOfStackArrayLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.PassThroughOfStackArrayLambdaKernel", kind: "Kernel", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.WrittenAfterLambdaCalledInScope", kind: "DeviceFunction", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.WrittenAfterLambdaCalledInScope", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.WrittenAfterLambdaCalledInScopeKernel", kind: "Kernel", count: 1}
@@ -9387,6 +9393,12 @@
 - {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.ReturnedFromTheLambdaOfTheArray", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.RoundTripKeptPastBlock", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.RoundTripKeptPastBlock", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayReturnedLambdaKernels.PassThroughOfOtherLambda", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayReturnedLambdaKernels.PassThroughOfOtherLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayReturnedLambdaKernels.ReturnedByALaterCall", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayReturnedLambdaKernels.ReturnedByALaterCall", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayReturnedLambdaKernels.ReturnedByInnerLocalFunction", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayReturnedLambdaKernels.ReturnedByInnerLocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayShapes.cu.cs", method: "StackArrayShapeKernels.ArgumentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayShapes.cu.cs", method: "StackArrayShapeKernels.DynamicArgumentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayShapes.cu.cs", method: "StackArrayShapeKernels.Length", kind: "DeviceFunction", count: 1}
@@ -10303,6 +10315,10 @@
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Set", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Set", unsupported: "NativePlain:IrVariableReference/This", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureGenericHolder.Set", unsupported: "NativePlain:IrVariableReference/Type:TypeParameter", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureSpanWriter.Fill", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureSpanWriter.Fill", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureSpanWriter.Fill", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "CaptureSpanWriter.Fill", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureExplicitDisposeKernels.ExplicitDisposeAfterCapture", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureExplicitDisposeKernels.ExplicitDisposeAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureFormsKernels.AccumulatorFrozenInLoop", kind: "DeviceFunction", count: 1}
@@ -10373,8 +10389,22 @@
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.MakeRef", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.RefLocalWrittenAfterCapture", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureLeavingKernels.RefLocalWrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.CastSpanMadeBeforeCaptureWritesAfterIt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.CastSpanMadeBeforeCaptureWritesAfterIt", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.CastSpanWritesInlineArrayAfterCapture", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.CastSpanWritesInlineArrayAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ElementSpanMadeBeforeCaptureWritesAfterIt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ElementSpanMadeBeforeCaptureWritesAfterIt", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ElementSpanWritesInlineArrayAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ElementSpanWritesInlineArrayAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.FieldPassedAsSpanWritesInlineArrayAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.FieldPassedAsSpanWritesInlineArrayAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.FieldReadOnlySpanReadsInlineArrayAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.FieldReadOnlySpanReadsInlineArrayAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.FieldSpanMadeBeforeCaptureWritesAfterIt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.FieldSpanMadeBeforeCaptureWritesAfterIt", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.FieldSpanWritesInlineArrayAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.FieldSpanWritesInlineArrayAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ForeachRefReadonlyReadsInlineArrayAfterCapture", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ForeachRefReadonlyReadsInlineArrayAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ForeachRefWritesInlineArrayAfterCapture", kind: "DeviceFunction", count: 1}
@@ -10403,8 +10433,20 @@
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ParameterWrittenBeforeReturnedLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ParameterWrittenByInnerFunctionAfterCapture", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ParameterWrittenByInnerFunctionAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.PassThroughLocalOfOtherLambdaWritten", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.PassThroughLocalOfOtherLambdaWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.PassThroughOfOtherLambdaWritten", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.PassThroughOfOtherLambdaWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.PassThroughOfReturnedLambdaWritten", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.PassThroughOfReturnedLambdaWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RangeSpanMadeBeforeCaptureWritesAfterIt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RangeSpanMadeBeforeCaptureWritesAfterIt", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RangeSpanWritesInlineArrayAfterCapture", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RangeSpanWritesInlineArrayAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RecursivePassThroughOfOtherLambdaWritten", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RecursivePassThroughOfOtherLambdaWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RecursivePassThroughOfReturnedLambdaWritten", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RecursivePassThroughOfReturnedLambdaWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefFieldTakenBeforeCapture", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefFieldTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefLocalTakenBeforeCapture", kind: "DeviceFunction", count: 1}
@@ -10415,7 +10457,11 @@
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefOfRefLocalTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefReturnedByCallTakenBeforeCapture", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefReturnedByCallTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ScopedForeachRefWritesInlineArrayAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ScopedForeachRefWritesInlineArrayAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.TypeParameterGetterAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.WrappedLambdaReturnedAndWritten", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.WrappedLambdaReturnedAndWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureStateMachine.cu.cs", method: "LambdaCaptureStateMachineKernels.BarrierAfterLoopKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureStateMachine.cu.cs", method: "LambdaCaptureStateMachineKernels.BarrierInLoopKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp10To12Forms.cs", method: "CSharp10To12Forms.AsyncTaskKernel", kind: "Kernel", count: 1}

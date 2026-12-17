@@ -229,7 +229,7 @@ internal sealed class StackArrayEscapeAnalysis
                 {
                     if (callee.FindParameter(arguments, i) is { RefKind: RefKind.None } parameter)
                     {
-                        changed |= AddHeld(parameter, _gatherer.StorageOf(arguments[i].Expression));
+                        changed |= AddHeld(parameter, _gatherer.StorageOf(arguments[i].Expression), argumentOf: callee);
                     }
                 }
             }
@@ -256,7 +256,8 @@ internal sealed class StackArrayEscapeAnalysis
 
     // Gives the local function around a returned value the closures' storages that its caller gets with the value. One
     // that lives inside the local function ends there and is reported at that return, and so is a stack array that is
-    // returned by its name
+    // returned by its name. What its own value parameters brought is left out: they hold the arguments of every call, and
+    // a call adds its own arguments (StorageGatherer.AddArguments)
     private bool AddReturned(ExpressionSyntax value)
     {
         if (FunctionAround(value) is not LocalFunctionStatementSyntax function ||
@@ -268,7 +269,9 @@ internal sealed class StackArrayEscapeAnalysis
         var returned = ImmutableArray.CreateBuilder<Storage>();
         _gatherer.StorageOf(value)
             .AsStackEnumerable()
-            .Where(function, static (s, f) => (s.IsCaptured || s.ViaClosure) && !f.Span.Contains(s.Scope.Span))
+            .Where((Function: function, Symbol: symbol), static (s, f) =>
+                (s.IsCaptured || s.ViaClosure) && !f.Function.Span.Contains(s.Scope.Span) &&
+                !SymbolEqualityComparer.Default.Equals(s.ArgumentOf, f.Symbol))
             .AddTo(returned);
         return AddHeld(symbol, returned.ToImmutable());
     }
@@ -279,8 +282,10 @@ internal sealed class StackArrayEscapeAnalysis
             .AsStackEnumerable()
             .FirstOrDefault(static a => a is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
 
-    // Adds the storages that local does not hold yet; returns whether a storage was added
-    private bool AddHeld(ISymbol local, ImmutableArray<Storage> storages)
+    // Adds the storages that local does not hold yet; returns whether a storage was added. The storages of an argument
+    // are marked with the function that receives it (argumentOf). A variable outside that function loses the mark: a
+    // later call can return what an earlier call stored there
+    private bool AddHeld(ISymbol local, ImmutableArray<Storage> storages, ISymbol? argumentOf = null)
     {
         if (storages.Length == 0)
         {
@@ -294,14 +299,14 @@ internal sealed class StackArrayEscapeAnalysis
         }
 
         var added = false;
-        foreach (var storage in storages)
+        foreach (var source in storages)
         {
+            var origin = argumentOf ?? source.ArgumentOf;
+            var storage = source with { ArgumentOf = IsDeclaredIn(local, origin) ? origin : null };
             if (!held
                     .AsStackEnumerable()
-                    .Any(storage, static (h, s) => s.IsCaptured
-                        ? h.IsCaptured && h.Function == s.Function && h.ViaLocalFunction == s.ViaLocalFunction &&
-                          SymbolEqualityComparer.Default.Equals(h.Variable, s.Variable)
-                        : !h.IsCaptured && h.Scope == s.Scope))
+                    .Any(storage, static (h, s) => IsSameStorage(h, s) &&
+                                                   SymbolEqualityComparer.Default.Equals(h.ArgumentOf, s.ArgumentOf)))
             {
                 held.Add(storage);
                 added = true;
@@ -309,6 +314,30 @@ internal sealed class StackArrayEscapeAnalysis
         }
 
         return added;
+    }
+
+    private static bool IsSameStorage(Storage x, Storage y) => x.IsCaptured
+        ? y.IsCaptured && x.Function == y.Function && x.ViaLocalFunction == y.ViaLocalFunction &&
+          SymbolEqualityComparer.Default.Equals(x.Variable, y.Variable)
+        : !y.IsCaptured && x.Scope == y.Scope;
+
+    // Whether function, or a function nested in it, declares symbol
+    private static bool IsDeclaredIn(ISymbol symbol, ISymbol? function)
+    {
+        if (function == null)
+        {
+            return false;
+        }
+
+        for (var container = symbol.ContainingSymbol; container != null; container = container.ContainingSymbol)
+        {
+            if (SymbolEqualityComparer.Default.Equals(container, function))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void CheckAssignment(AssignmentExpressionSyntax assignment, ImmutableArray<Finding>.Builder findings)

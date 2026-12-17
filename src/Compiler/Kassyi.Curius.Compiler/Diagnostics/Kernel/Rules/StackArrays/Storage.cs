@@ -24,13 +24,19 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// that is returned from inside such a function hands it on to the caller of that function, which uses it while the
 /// array lives when the array is declared outside the function.
 /// </param>
+/// <param name="ArgumentOf">
+/// The local function or lambda whose value parameter brought the storage, while only variables inside that function
+/// hold it. The parameter holds the arguments of every call, so a return of that function leaves them out: each call
+/// adds its own arguments.
+/// </param>
 internal readonly record struct Storage(
     SyntaxNode Scope,
     string Name,
     ISymbol? Variable = null,
     SyntaxNode? Function = null,
     bool ViaLocalFunction = false,
-    bool ViaClosure = false)
+    bool ViaClosure = false,
+    ISymbol? ArgumentOf = null)
 {
     /// <summary>Whether this is a variable captured by a closure.</summary>
     public bool IsCaptured => Variable != null;

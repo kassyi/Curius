@@ -209,5 +209,56 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures
             int t = ThreadIndex.X;
             o[t] = ParameterWrittenBeforeReturnedLambda(t);
         }
+        // Two calls of one local function: the variable that changes is captured by the lambda that is only called
+        [GpuDeviceFunction]
+        public static int PassThroughOfOtherLambda(int t)
+        {
+            Func<int> Outer(int p)
+            {
+                Func<int> Wrap(Func<int> f) => f;
+                int j = p;
+                Func<int> b = () => j;
+                j += 10;
+                int q = Wrap(b)();
+                return Wrap(() => q);
+            }
+
+            Func<int, Func<int>> make = Outer;
+            Func<int> first = make(t + 5);
+            Func<int> second = make(t + 70);
+            return first() * 1000 + second();
+        }
+
+        [GpuKernel]
+        public static void PassThroughOfOtherLambdaKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = PassThroughOfOtherLambda(t);
+        }
+
+        // The same when the lambda that is only called reads a stack array
+        [GpuDeviceFunction]
+        public static int PassThroughOfStackArrayLambda(int t)
+        {
+            Func<int> Outer(int p)
+            {
+                Func<int> Wrap(Func<int> f) => f;
+                int[] a = [p, 2, 3];
+                int q = Wrap(() => a[0])();
+                return Wrap(() => q);
+            }
+
+            Func<int, Func<int>> make = Outer;
+            Func<int> first = make(t + 5);
+            Func<int> second = make(t + 70);
+            return first() * 1000 + second();
+        }
+
+        [GpuKernel]
+        public static void PassThroughOfStackArrayLambdaKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = PassThroughOfStackArrayLambda(t);
+        }
     }
 }

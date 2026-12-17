@@ -199,6 +199,44 @@ public class LambdaCaptureScopeTests : SpanKernelPathTestBase
         Assert.Equal(6071, output[0]);
     }
 
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void LambdaArgument_OtherCallCapturesWrittenVariable_KeepsTheReturnedLambda(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureScopeKernels.PassThroughOfOtherLambda);
+
+        Run(managed,
+            () => LambdaCaptureScopeKernels.LaunchPassThroughOfOtherLambdaKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle
+        Assert.Equal(15080, output[0]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void LambdaArgument_OtherCallCapturesStackArray_KeepsTheReturnedLambda(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureScopeKernels.PassThroughOfStackArrayLambda);
+
+        Run(managed,
+            () => LambdaCaptureScopeKernels.LaunchPassThroughOfStackArrayLambdaKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle
+        Assert.Equal(5070, output[0]);
+    }
+
     private static int[] HostValues(Func<int, int> function)
     {
         var values = new int[ThreadCount];

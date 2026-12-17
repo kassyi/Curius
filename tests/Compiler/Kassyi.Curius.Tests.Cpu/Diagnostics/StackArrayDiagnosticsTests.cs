@@ -112,14 +112,17 @@ public class StackArrayDiagnosticsTests
 
         // The store of the kept lambda (19), the lambda that the lambda of the array returns (49), the lambda that a
         // lambda returns into a variable outside the block (62), and the same store in an accessor (82) and an operator
-        // (101). Nothing for the lambda that is returned from a lambda while the array lives, or passed to a call
+        // (101), the lambda that a local function returns to the function of the array (119), and one that an earlier call
+        // of a local function stored (156). Nothing for the lambda that is returned from a lambda while the array lives, or passed to a call
         (DiagnosticOrigin, int, int, int, int)[] expected =
             [
                 (Analyzer, 19, 13, 19, 29),
                 (Analyzer, 49, 20, 49, 32),
                 (Analyzer, 62, 13, 62, 23),
                 (Analyzer, 82, 17, 82, 33),
-                (Analyzer, 101, 13, 101, 29)
+                (Analyzer, 101, 13, 101, 29),
+                (Analyzer, 119, 20, 119, 27),
+                (Analyzer, 156, 20, 156, 37)
             ];
         var actual = diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id);
 
