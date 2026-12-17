@@ -81,7 +81,8 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     }
 
     // A user-defined conversion operator (implicit or explicit), or the operator true that a condition calls, of an
-    // imported struct comes with the struct's record
+    // imported struct comes with the struct's record. An implicit operator macro conversion of a ref struct has none: the
+    // consumer writes its first-field member itself, as ImportedStructMembers and the exporter leave it out
     public void Analyze(MethodDeclarationSyntax node, ref ValidationContext context)
     {
         if (context.SemanticModel.GetOperation(node) is not { } rootOperation)
@@ -94,6 +95,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             if (operation is IConversionOperation { Conversion.IsUserDefined: true } conversion &&
                 (conversion.Conversion.MethodSymbol ?? conversion.OperatorMethod) is
                     { MethodKind: MethodKind.Conversion, ContainingType: { } type } method &&
+                !IsFirstFieldMacroConversion(method, type) &&
                 IsImportedStruct(type, context.SemanticModel.Compilation))
             {
                 Check(method, method, conversion.Syntax.GetLocation(), ref context);
@@ -112,6 +114,14 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             }
         }
     }
+
+    // An implicit operator macro conversion of a ref struct: the consumer writes it itself as the member that reads or
+    // writes the first field (StructConversionEmitter.WriteRefStructConversionMember), so it needs no record. Any other
+    // operator macro conversion has no C++ member there and is checked as any imported conversion
+    private static bool IsFirstFieldMacroConversion(IMethodSymbol method, INamedTypeSymbol type) =>
+        type.IsRefLikeType &&
+        method.Name == WellKnownMemberNames.ImplicitConversionName &&
+        method.HasAttribute(KnownAttributes.GpuOperatorMacro);
 
     // A struct used as a type (a local, a parameter, a type argument, an array element, a field of the consumer's own
     // struct): its record is imported by its name (or, when it cannot be, the struct is defined from metadata), so

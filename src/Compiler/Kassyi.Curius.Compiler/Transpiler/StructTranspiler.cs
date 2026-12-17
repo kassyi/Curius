@@ -188,61 +188,63 @@ internal static class StructTranspiler
     /// Writes into <see cref="StructSourceCollector.Discovered"/> the definitions of the structs that
     /// <paramref name="context"/> registered and <paramref name="collector"/> has no definition of, until the
     /// definitions it writes name no further struct. Each keeps its own failures (<see cref="WriteDefinitionPart"/>).
+    /// The structs of a cycle of bodies are written in the stages of the cycle (<see cref="WriteCycleParts"/>), as in
+    /// front of a method: a definition written whole would name a struct of the cycle before its declaration.
     /// </summary>
     public static void WriteDiscoveredDefinitions(ref TranspileContext context, StructSourceCollector collector)
     {
         while (true)
         {
-            var written = false;
-            foreach (var group in StructOrdering.GetEmissionGroups(ref context))
+            var pending = ImmutableArray.CreateBuilder<StructEmissionGroup>();
+            StructOrdering.GetEmissionGroups(ref context)
+                .AsStackEnumerable()
+                .Where(collector, static (group, c) => group.Structs
+                    .AsStackEnumerable()
+                    .Any(c, static (type, defined) => !defined.HasDefinition(type))
+                ).AddTo(pending);
+            if (pending.Count == 0)
             {
-                if (group.DefersBodies)
+                return;
+            }
+
+            foreach (var group in pending)
+            {
+                if (!group.DefersBodies)
                 {
-                    // A cycle of bodies is written whole, in its three stages; a method that used the cycle has written it
-                    if (group.Structs
-                        .AsStackEnumerable()
-                        .Any(collector, static (type, c) => c.HasDefinition(type)))
+                    foreach (var type in group.Structs)
                     {
-                        continue;
+                        if (!collector.HasDefinition(type))
+                        {
+                            collector.Discovered.Add(WriteDefinitionPart(type, ref context, isolate: true));
+                        }
                     }
 
-                    collector.Discovered.AddRange(WriteDeferredGroupParts(group, ref context, isolate: true));
-                    written = true;
                     continue;
                 }
 
-                foreach (var type in group.Structs)
-                {
-                    if (!collector.HasDefinition(type))
-                    {
-                        collector.Discovered.Add(WriteDefinitionPart(type, ref context, isolate: true));
-                        written = true;
-                    }
-                }
-            }
-
-            if (!written)
-            {
-                return;
+                WriteCycleParts(group, ref context, isolate: true)
+                    .AsStackEnumerable()
+                    .Where(collector, static (part, c) => !c.HasDefinition(part.Type))
+                    .AddTo(collector.Discovered);
             }
         }
     }
 
     /// <summary>
-    /// Writes a cycle of bodies (<see cref="StructEmissionGroup.DefersBodies"/>): <c>struct &lt;name&gt;;</c> for each
-    /// struct of <paramref name="group"/>, each definition with its member functions only declared, then each
-    /// struct's bodies. Returns one part per struct, whose <see cref="StructSourcePart.Text"/> starts with the forward
-    /// declarations of the whole cycle and whose <see cref="StructSourcePart.DeferredText"/> holds its bodies.
+    /// The parts of the structs of a cycle of bodies (<see cref="StructEmissionGroup.DefersBodies"/>), in the order of
+    /// <paramref name="group"/>: each definition with its member functions only declared, after the forward declarations
+    /// of the whole cycle, and its bodies apart (<see cref="StructSourcePart.DeferredText"/>). The C++ of the cycle is
+    /// every <see cref="StructSourcePart.Text"/>, then every <see cref="StructSourcePart.DeferredText"/>.
     /// </summary>
-    /// <remarks>
-    /// [WHY] The forward declarations belong to the text of each struct, so that the parts add up to the text written in
-    /// front of the method (the function record cuts that prefix off), and so that the record of any one struct holds
-    /// the whole cycle, whichever of them a consumer pastes first (<see cref="StructSourcePart.CycleGroup"/>).
-    /// </remarks>
-    public static ImmutableArray<StructSourcePart> WriteDeferredGroupParts(in StructEmissionGroup group,
+    /// <param name="group">The cycle.</param>
+    /// <param name="context">The transpilation.</param>
+    /// <param name="isolate">As <see cref="WriteDefinitionPart"/> takes it.</param>
+    public static ImmutableArray<StructSourcePart> WriteCycleParts(in StructEmissionGroup group,
         ref TranspileContext context, bool isolate)
     {
-        var writer = context.Emitter.Writer;
+        // [WHY] The forward declarations belong to the text of each recorded struct, so that the parts add up to the text
+        // written in front of the method (the function record cuts that prefix off), and so that the record of any one struct
+        // holds the whole cycle, whichever of them a consumer pastes first (StructSourcePart.CycleGroup)
         using var forwards = new SourceWriter();
         var members = ImmutableArray.CreateBuilder<string>(group.Structs.Length);
         foreach (var structSym in group.Structs)
@@ -252,26 +254,24 @@ internal static class StructTranspiler
         }
 
         var cycle = members.MoveToImmutable().AsEquatableArray();
-        var definitions = ImmutableArray.CreateBuilder<StructSourcePart>(group.Structs.Length);
+
+        var parts = ImmutableArray.CreateBuilder<StructSourcePart>(group.Structs.Length);
         foreach (var structSym in group.Structs)
         {
             var part = WriteDefinitionPart(structSym, ref context, isolate, StructBodyPlacement.Declaration);
-            part = part with { Text = forwards.ToString() + part.Text, CycleGroup = cycle };
-            writer.Append(part.Text);
-            definitions.Add(part);
+            parts.Add(part with { Text = forwards.ToString() + part.Text, CycleGroup = cycle });
         }
 
-        var parts = ImmutableArray.CreateBuilder<StructSourcePart>(definitions.Count);
-        foreach (var part in definitions)
+        for (var i = 0; i < parts.Count; i++)
         {
+            var part = parts[i];
             var bodies = WriteDefinitionPart(part.Type, ref context, isolate, StructBodyPlacement.Definition);
-            writer.Append(bodies.Text);
-            parts.Add(part with
+            parts[i] = part with
             {
                 DeferredText = bodies.Text,
                 Failed = part.Failed || bodies.Failed,
                 InternalError = part.InternalError.Length > 0 ? part.InternalError : bodies.InternalError
-            });
+            };
         }
 
         return parts.MoveToImmutable();

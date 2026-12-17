@@ -178,7 +178,7 @@ internal static class StructIndexerEmitter
 
             if (!hasArgument)
             {
-                OmittedArgument.Plan(parameters[i], access, context.Query.SemanticModel, visitsDefaultSyntax: true)
+                OmittedArgument.Plan(parameters[i], access, context.Query.SemanticModel, isMethodCall: false)
                     .Append(parameters[i], ref context);
             }
 

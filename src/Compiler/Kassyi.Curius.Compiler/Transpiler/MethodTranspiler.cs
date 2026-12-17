@@ -64,13 +64,17 @@ public static class MethodTranspiler
     /// The table for the <c>throw</c> statements of a device function, which has no <paramref name="errorSites"/>, or
     /// null.
     /// </param>
+    /// <param name="checksImportsForCuda">
+    /// Whether the records of other assemblies are checked for the CUDA dialect (<see cref="Emitter.ChecksImportsForCuda"/>);
+    /// null: for <paramref name="dialect"/>.
+    /// </param>
     internal static string GenerateCudaSource(in MethodEmissionPlan plan, Action<TranspileFailure>? reportFailure,
         ITranspilerDialect dialect, out HashSet<string> requiredIncludes, StructSourceCollector? structSources = null,
-        ErrorSiteTable? errorSites = null, ErrorSiteTable? throwSites = null)
+        ErrorSiteTable? errorSites = null, ErrorSiteTable? throwSites = null, bool? checksImportsForCuda = null)
     {
         if (plan.Kind == MethodEmissionKind.Iterator)
         {
-            ReportStandaloneIterator(in plan, reportFailure, dialect);
+            ReportStandaloneIterator(in plan, reportFailure, dialect, checksImportsForCuda);
             requiredIncludes = [];
             return "";
         }
@@ -85,6 +89,7 @@ public static class MethodTranspiler
         ref var context = ref session.Context;
         context.Emitter.ErrorSites = errorSites;
         context.Emitter.ThrowSites = throwSites;
+        context.Emitter.ChecksImportsForCuda = checksImportsForCuda ?? dialect.IsCuda;
         context.Emitter.CurrentMemberName = plan.Symbol?.Name;
         requiredIncludes = context.Emitter.RequiredIncludes;
         context.Emitter.IsSuspendingDeviceFunction = plan.IsSuspendingOn(dialect);
@@ -144,7 +149,7 @@ public static class MethodTranspiler
     // An iterator is inlined into its consumer and emits nothing itself. It is still transpiled once into a discarded
     // writer, so that what it cannot emit is reported; its consumer passes the table of dynamic shared memory regions on.
     private static void ReportStandaloneIterator(in MethodEmissionPlan plan, Action<TranspileFailure>? reportFailure,
-        ITranspilerDialect dialect)
+        ITranspilerDialect dialect, bool? checksImportsForCuda)
     {
         if (reportFailure == null || plan.Declaration.Body == null || plan.Symbol == null)
         {
@@ -159,6 +164,7 @@ public static class MethodTranspiler
 
         using var dummyWriter = new SourceWriter();
         ref var iteratorContext = ref iteratorSession.Context;
+        iteratorContext.Emitter.ChecksImportsForCuda = checksImportsForCuda ?? dialect.IsCuda;
         iteratorContext.Emitter.Writer = dummyWriter;
         DynamicSharedMemoryEmitter.BeginMethod(in plan, ref iteratorContext);
         var expanded = IteratorInliner.ExpandStandalone(
@@ -286,8 +292,15 @@ public static class MethodTranspiler
             return;
         }
 
-        foreach (var part in StructTranspiler.WriteDeferredGroupParts(group, ref context, isolate: false))
+        var parts = StructTranspiler.WriteCycleParts(group, ref context, isolate: false);
+        foreach (var part in parts)
         {
+            writer.Append(part.Text);
+        }
+
+        foreach (var part in parts)
+        {
+            writer.Append(part.DeferredText);
             structSources.Definitions.Add(part);
         }
     }
@@ -489,10 +502,12 @@ public static class MethodTranspiler
     }
 
     // <type> <name>;
+    // A SharedMemory<T> slot is the pointer to its memory, as a local and a parameter are, so that the address of the
+    // slot is a T** that an in or ref parameter takes (#2406)
     private static void WriteMember(ITypeSymbol type, string name, ref TranspileContext context)
     {
         StructOrdering.RegisterUsedStructIfApplicable(type, ref context);
-        context.Emitter.Dialect.AppendType(ref context, type);
+        SharedMemoryStorageType.Append(ref context, type);
         context.Emitter.Writer.Append(' ').Append(name).AppendLine(";");
     }
 
@@ -554,6 +569,7 @@ public static class MethodTranspiler
 
                 DynamicSharedMemoryEmitter.WriteKernelPrologue(in plan, ref context);
                 StackWarpEmitter.WriteKernelPrologue(in plan, ref context);
+                RecursionStackCheck.WritePrologue(in plan, ref context);
 
                 if (plan.HasAutoResult)
                 {
@@ -584,8 +600,8 @@ public static class MethodTranspiler
                         {
                             var iterationPlan = ActiveMaskIterationPlanner.Plan(
                                 plan.Declaration,
+                                plan.Declaration.Body,
                                 context.Query.SemanticModel,
-                                plan.Symbol,
                                 isDeviceFunction: plan.Kind != MethodEmissionKind.Kernel,
                                 context.Emitter.Dialect);
                             context.Emitter.ActiveMaskIterations = iterationPlan;

@@ -38,38 +38,47 @@ internal static class ImportedStructMembers
         DeviceExportTable.IsOutside(conversion, compilation);
 
     /// <summary>
-    /// Whether an assembly that <paramref name="compilation"/> references (other than the framework's and
-    /// Kassyi.Curius.Core) declares a <c>ref struct</c> with a user-defined conversion, whether or not it exported device
-    /// code for it. Read once per assembly.
+    /// Whether a Curius assembly that <paramref name="compilation"/> references (one that references Kassyi.Curius.Core)
+    /// declares a <c>ref struct</c> with a user-defined conversion, whether or not it exported device code for it. Read
+    /// once per assembly.
     /// </summary>
     /// <remarks>
-    /// [WHY] A library that exported nothing (<c>CuriusExportDeviceCode=false</c>, a version before the records, or a
-    /// library built without Curius) leaves no record to find, and the use still has to fail with CURI0088 instead of a
-    /// C++ build error.
+    /// [WHY] A library that exported nothing (<c>CuriusExportDeviceCode=false</c>, or a version before the records)
+    /// leaves no record to find, and the use still has to fail with CURI0088 instead of a C++ build error. A library
+    /// built without Curius is not scanned (every build would pay for the framework assemblies); a use of its conversion is
+    /// failed by <see cref="ImportedDeviceCodeRule"/> in a kernel or device function and by
+    /// <see cref="FailUnusableBodyConversions"/> in a struct's emitted body.
     /// </remarks>
     public static bool HasImportedRefStructConversions(Compilation compilation) =>
-        AnyReferenceDeclares(compilation, s_hasConversionsByAssembly, static type =>
-            type.IsRefLikeType &&
-            (type.GetMembers(WellKnownMemberNames.ImplicitConversionName).Length > 0 ||
-             type.GetMembers(WellKnownMemberNames.ExplicitConversionName).Length > 0));
+        AnyReferenceDeclares(compilation, s_hasConversionsByAssembly, static assembly => ReferencesCore(assembly) &&
+            ContainsType(assembly.GlobalNamespace, static type =>
+                type.IsRefLikeType &&
+                (type.GetMembers(WellKnownMemberNames.ImplicitConversionName).Length > 0 ||
+                 type.GetMembers(WellKnownMemberNames.ExplicitConversionName).Length > 0)));
 
     /// <summary>
-    /// Whether an assembly that <paramref name="compilation"/> references declares a type with a user-defined
-    /// <c>operator true</c> or <c>operator false</c>, whether or not it exported device code for it. Read once per
-    /// assembly; the reason is that of <see cref="HasImportedRefStructConversions"/>.
+    /// Whether an assembly that <paramref name="compilation"/> references (other than the framework's and
+    /// Kassyi.Curius.Core) declares a type with a user-defined <c>operator true</c> or <c>operator false</c>, whether or
+    /// not it exported device code for it. Read once per assembly.
     /// </summary>
+    /// <remarks>
+    /// [WHY] A library built without Curius is scanned as well, unlike <see cref="HasImportedRefStructConversions"/>:
+    /// no walk of the struct bodies finds a truth test of such a library's struct apart from this check.
+    /// </remarks>
     public static bool HasImportedTruthOperators(Compilation compilation) =>
-        AnyReferenceDeclares(compilation, s_hasTruthOperatorsByAssembly, static type =>
-            type.GetMembers(WellKnownMemberNames.TrueOperatorName).Length > 0 ||
-            type.GetMembers(WellKnownMemberNames.FalseOperatorName).Length > 0);
+        AnyReferenceDeclares(compilation, s_hasTruthOperatorsByAssembly, static assembly =>
+            !IsFrameworkOrCore(assembly.Identity.Name) &&
+            ContainsType(assembly.GlobalNamespace, static type =>
+                type.GetMembers(WellKnownMemberNames.TrueOperatorName).Length > 0 ||
+                type.GetMembers(WellKnownMemberNames.FalseOperatorName).Length > 0));
 
     private static bool AnyReferenceDeclares(Compilation compilation,
-        ConditionalWeakTable<IAssemblySymbol, StrongBox<bool>> cache, Func<INamedTypeSymbol, bool> isMatch)
+        ConditionalWeakTable<IAssemblySymbol, StrongBox<bool>> cache, Func<IAssemblySymbol, bool> declares)
     {
         foreach (var reference in compilation.References)
         {
             if (compilation.GetAssemblyOrModuleSymbol(reference) is IAssemblySymbol assembly &&
-                cache.GetValue(assembly, a => new StrongBox<bool>(DeclaresType(a, isMatch))).Value)
+                cache.GetValue(assembly, a => new StrongBox<bool>(declares(a))).Value)
             {
                 return true;
             }
@@ -78,11 +87,22 @@ internal static class ImportedStructMembers
         return false;
     }
 
-    // [WHY] A library built without Curius (no reference to Kassyi.Curius.Core) can declare such a struct as well, and
-    // the consumer's device code can name it (IsImportedRefStructConversion and the truth test take any user struct);
-    // only the framework's assemblies and Core itself, whose structs are no user structs, are left out
-    private static bool DeclaresType(IAssemblySymbol assembly, Func<INamedTypeSymbol, bool> isMatch) =>
-        !IsFrameworkOrCore(assembly.Identity.Name) && ContainsType(assembly.GlobalNamespace, isMatch);
+    private static bool ReferencesCore(IAssemblySymbol assembly)
+    {
+        // A module's referenced assemblies are an ImmutableArray; the modules themselves are a lazy sequence, which
+        // StackLinq does not start from
+        foreach (var module in assembly.Modules)
+        {
+            if (module.ReferencedAssemblies
+                .AsStackEnumerable()
+                .Any(static identity => string.Equals(identity.Name, TypeConstants.CoreNamespace, StringComparison.Ordinal)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static bool IsFrameworkOrCore(string name) =>
         string.Equals(name, TypeConstants.CoreNamespace, StringComparison.Ordinal) ||
@@ -143,19 +163,74 @@ internal static class ImportedStructMembers
         ref TranspileContext context)
     {
         var failed = false;
-        foreach (var problem in ImportedDeviceCodeRule.FindProblems(member, member,
-                     context.Query.SemanticModel.Compilation, context.Emitter.Dialect.IsCuda))
+        foreach (var (descriptor, problemArguments) in FindProblems(member, ref context))
         {
-            if (problem.Descriptor == null)
-            {
-                continue;
-            }
-
-            object[] arguments = viaMacroArgument ? [.. problem.Arguments, ViaMacroArgument] : problem.Arguments;
-            context.Reporter.Fail(problem.Descriptor, node, arguments);
+            object[] arguments = viaMacroArgument ? [.. problemArguments, ViaMacroArgument] : problemArguments;
+            context.Reporter.Fail(descriptor, node, arguments);
             failed = true;
         }
 
         return failed;
+    }
+
+    /// <summary>
+    /// Fails the transpilation at each implicit <see cref="IsImportedRefStructConversion">imported ref struct
+    /// conversion</see> with no usable record in the bodies that the device definition of <paramref name="structSym"/>
+    /// emits, when the transpilation does not look for a conversion at each expression
+    /// (<see cref="StructConversionEmitter.HasEmittedStructConversions"/>).
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The analyzer's <see cref="ImportedDeviceCodeRule"/> walks the conversions of a kernel or device function,
+    /// not these bodies, and a library that does not reference Kassyi.Curius.Core leaves the expression check closed
+    /// (<see cref="HasImportedRefStructConversions"/>). The conversions come from the walk that
+    /// <see cref="StructBodyDependencies"/> makes of the same bodies anyway, so a compilation pays for them in proportion
+    /// to the bodies it writes, not to the assemblies it references.
+    /// </remarks>
+    /// <param name="structSym">The struct whose bodies are written.</param>
+    /// <param name="context">The transpilation.</param>
+    public static void FailUnusableBodyConversions(INamedTypeSymbol structSym, ref TranspileContext context)
+    {
+        var compilation = context.Query.SemanticModel.Compilation;
+        if (StructConversionEmitter.HasEmittedStructConversions(compilation))
+        {
+            return;
+        }
+
+        foreach (var (conversion, use) in StructBodyDependencies.GetImportedRefStructConversions(structSym, compilation))
+        {
+            foreach (var (descriptor, arguments) in FindUnusable(conversion, ref context))
+            {
+                context.Reporter.Fail(descriptor, use, arguments);
+            }
+        }
+    }
+
+    // The problems of the record of an imported ref struct conversion; empty for another conversion or a usable record
+    private static ImmutableArray<(DiagnosticDescriptor Descriptor, object[] Arguments)> FindUnusable(
+        IMethodSymbol? conversion, ref TranspileContext context)
+    {
+        var compilation = context.Query.SemanticModel.Compilation;
+        return conversion == null || !IsImportedRefStructConversion(conversion, compilation)
+            ? []
+            : FindProblems(conversion, ref context);
+    }
+
+    // The problems of the record of an imported member
+    private static ImmutableArray<(DiagnosticDescriptor Descriptor, object[] Arguments)> FindProblems(
+        IMethodSymbol member, ref TranspileContext context)
+    {
+        var compilation = context.Query.SemanticModel.Compilation;
+        var problems = ImmutableArray.CreateBuilder<(DiagnosticDescriptor Descriptor, object[] Arguments)>();
+        // For the project's dialect: the analyzer transpiles for CUDA on behalf of a C++ project as well
+        foreach (var problem in ImportedDeviceCodeRule.FindProblems(member, member, compilation,
+                     context.Emitter.ChecksImportsForCuda))
+        {
+            if (problem.Descriptor is { } descriptor)
+            {
+                problems.Add((descriptor, problem.Arguments));
+            }
+        }
+
+        return problems.ToImmutable();
     }
 }

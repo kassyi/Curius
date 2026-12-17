@@ -93,10 +93,15 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(880881163u, "StructCycleKe
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1896515910u, "StructCycleKernels.cs", 152, 9, "GetterCycleKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1683616318u, "StructCycleKernels.cs", 159, 9, "ConstructorCycleKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1207418947u, "StructCycleKernels.cs", 159, 35, "ConstructorCycleKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1666396324u, "StructCycleKernels.cs", 30, 12, "ConstructorCycleKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1001450499u, "StructCycleKernels.cs", 44, 12, "ConstructorCycleKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1851447409u, "StructCycleKernels.cs", 166, 41, "ConversionCycleKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1525593670u, "StructCycleKernels.cs", 168, 9, "ConversionCycleKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1617768578u, "StructCycleKernels.cs", 175, 9, "ThreeWayConstructorCycleKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1262895507u, "StructCycleKernels.cs", 175, 31, "ThreeWayConstructorCycleKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(146043511u, "StructCycleKernels.cs", 74, 12, "ThreeWayConstructorCycleKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1753963875u, "StructCycleKernels.cs", 88, 12, "ThreeWayConstructorCycleKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1466535253u, "StructCycleKernels.cs", 102, 12, "ThreeWayConstructorCycleKernel", "Insufficient stack to continue executing the program."),
 };
 }
 internal static partial class __curius_functions
@@ -104,8 +109,10 @@ internal static partial class __curius_functions
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_InlineArrayCycleKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__StructCycleKernels__InlineArrayCycleKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_GetterCycleKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__StructCycleKernels__GetterCycleKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ConstructorCycleKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__StructCycleKernels__ConstructorCycleKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_ConstructorCycleKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("StructCycleKernels.ConstructorCycleKernel", "CtorFirst at StructCycleKernels.cs(30,12); CtorSecond at StructCycleKernels.cs(44,12)");
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ConversionCycleKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__StructCycleKernels__ConversionCycleKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ThreeWayConstructorCycleKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__StructCycleKernels__ThreeWayConstructorCycleKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_ThreeWayConstructorCycleKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("StructCycleKernels.ThreeWayConstructorCycleKernel", "RingA at StructCycleKernels.cs(74,12); RingB at StructCycleKernels.cs(88,12); RingC at StructCycleKernels.cs(102,12)");
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
@@ -506,6 +513,7 @@ __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__CtorSecond 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__CtorFirst_BODIES__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__CtorFirst_BODIES__
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__CtorFirst __curius_ctor_Kassyi__Curius__Tests__Shared__Layout__CtorFirst(int __curius_id_0_n) {
+__curius_ensure_stack(1666396324u);
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__CtorFirst __curius_self{};
 __curius_self.__curius_mb_V=__curius_id_0_n;
 if(__curius_id_0_n>0)
@@ -523,6 +531,7 @@ return __curius_self;
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__CtorSecond_BODIES__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__CtorSecond_BODIES__
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__CtorSecond __curius_ctor_Kassyi__Curius__Tests__Shared__Layout__CtorSecond(int __curius_id_0_n) {
+__curius_ensure_stack(1001450499u);
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__CtorSecond __curius_self{};
 __curius_self.__curius_mb_V=__curius_mul_i32(__curius_id_0_n,10);
 if(__curius_id_0_n>0)
@@ -594,6 +603,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Layout.StructCycleKernels.__curius_host.__curius_functions.__curius_recursion_ConstructorCycleKernel);
 // Copy back array: data
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -646,6 +656,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Layout.StructCycleKernels.__curius_host.__curius_functions.__curius_recursion_ConstructorCycleKernel);
 }
 finally
 {
@@ -865,6 +876,7 @@ __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingC __cur
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingA_BODIES__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingA_BODIES__
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingA __curius_ctor_Kassyi__Curius__Tests__Shared__Layout__RingA(int __curius_id_0_n) {
+__curius_ensure_stack(146043511u);
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingA __curius_self{};
 __curius_self.__curius_mb_V=__curius_id_0_n;
 if(__curius_id_0_n>0)
@@ -882,6 +894,7 @@ return __curius_self;
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingB_BODIES__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingB_BODIES__
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingB __curius_ctor_Kassyi__Curius__Tests__Shared__Layout__RingB(int __curius_id_0_n) {
+__curius_ensure_stack(1753963875u);
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingB __curius_self{};
 __curius_self.__curius_mb_V=__curius_add_i32(__curius_id_0_n,100);
 if(__curius_id_0_n>0)
@@ -899,6 +912,7 @@ return __curius_self;
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingC_BODIES__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingC_BODIES__
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingC __curius_ctor_Kassyi__Curius__Tests__Shared__Layout__RingC(int __curius_id_0_n) {
+__curius_ensure_stack(1466535253u);
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__RingC __curius_self{};
 __curius_self.__curius_mb_V=__curius_add_i32(__curius_id_0_n,1000);
 if(__curius_id_0_n>0)
@@ -970,6 +984,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Layout.StructCycleKernels.__curius_host.__curius_functions.__curius_recursion_ThreeWayConstructorCycleKernel);
 // Copy back array: data
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -1022,6 +1037,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Layout.StructCycleKernels.__curius_host.__curius_functions.__curius_recursion_ThreeWayConstructorCycleKernel);
 }
 finally
 {
