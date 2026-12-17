@@ -5238,6 +5238,7 @@
 - {file: "Marshaling/EnumFieldPrivateKernels.cu.cs", method: "EnumFieldPrivateKernels.WritePrivateEnumFieldsKernel", kind: "Kernel", count: 1}
 - {file: "Marshaling/ProtectedNestedLaunchKernels.cu.cs", method: "Kernels.ScaleKernel", kind: "Kernel", count: 1}
 - {file: "Marshaling/ProtectedNestedLaunchKernels.cu.cs", method: "ProtectedNestedLaunchBase.DirectScaleKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/ShadowNameCollisionKernels.Other.cu.cs", method: "ShadowNameCollisionKernels.FillMarksKernel", kind: "Kernel", count: 2}
 - {file: "Marshaling/ShadowNameCollisionKernels.Other.cu.cs", method: "ShadowNameCollisionKernels.NullablesKernel", kind: "Kernel", count: 1}
 - {file: "Marshaling/ShadowNameCollisionKernels.Other.cu.cs", method: "ShadowNameCollisionKernels.OtherTuplesKernel", kind: "Kernel", count: 1}
 - {file: "Marshaling/ShadowNameCollisionKernels.Other.cu.cs", method: "ShadowNameCollisionKernels.SecondAloneKernel", kind: "Kernel", count: 1}

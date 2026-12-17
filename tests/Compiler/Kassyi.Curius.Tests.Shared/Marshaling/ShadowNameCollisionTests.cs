@@ -7,7 +7,8 @@ using Second = Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond;
 namespace Kassyi.Curius.Tests.Shared.Marshaling;
 
 /// <summary>
-/// Structs whose shadows would share a readable name in <c>AotContexts</c> are marshaled each through a shadow of its own.
+/// Structs whose shadows would share a readable name in <c>AotContexts</c> are marshaled each through a shadow
+/// of its own.
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.GpuExecution)]

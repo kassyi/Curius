@@ -72,7 +72,8 @@ public class KernelClassAnalyzer : DiagnosticAnalyzer
         }
 
         // [WHY] The names tell the structs of the class apart (AotShadowNames), so two that share one have the same
-        // namespace and name in two referenced assemblies, which generated C# cannot name either
+        // namespace and name in two assemblies, which generated C# cannot name either, or hold a function pointer, which
+        // has no C++ name
         var duplicates = ImmutableArray.CreateBuilder<(INamedTypeSymbol Kept, INamedTypeSymbol Duplicate, string Name)>();
         StructMarshalingEmitter.CollectUniqueStructs(kernels, AotShadowNames.Of(type), duplicates);
         foreach (var (kept, duplicate, name) in duplicates)

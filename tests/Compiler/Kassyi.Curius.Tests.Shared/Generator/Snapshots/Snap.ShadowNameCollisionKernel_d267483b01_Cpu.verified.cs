@@ -55,8 +55,10 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(938137597u, "ShadowNameCol
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2096485733u, "ShadowNameCollisionKernels.Other.cs", 27, 13, "NullablesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(219882445u, "ShadowNameCollisionKernels.Other.cs", 36, 13, "TuplesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1108717449u, "ShadowNameCollisionKernels.Other.cs", 37, 13, "TuplesKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1402126289u, "ShadowNameCollisionKernels.Other.cs", 47, 13, "OtherTuplesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(982149865u, "ShadowNameCollisionKernels.Other.cs", 48, 13, "OtherTuplesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(177288197u, "ShadowNameCollisionKernels.Other.cs", 49, 13, "OtherTuplesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2145583640u, "ShadowNameCollisionKernels.Other.cs", 55, 64, "FillMarksKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2048086776u, "ShadowNameCollisionKernels.Other.cs", 58, 82, "FillMarksKernel", "Curius: a null array is read"),
 };
 }
 }
@@ -476,6 +478,36 @@ return;
 (global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Item Item, global::System.Int32 N) value = host.GetValueOrDefault();
 Unmarshal___curius_ty_System__ValueTuple_g2_bKassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Item_bSystem__Int32_e(ref value, ref native.Value, hStream);
 host = value;
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 8)]
+public unsafe partial struct __curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark
+{
+public const string DebugName_B = "global::System.Int64";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public global::System.Int64 B;
+}
+public static unsafe void Marshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark(ref global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark host, ref AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+{
+native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark, AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark>(ref host);
+}
+public static unsafe void Unmarshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark(ref global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark host, ref AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark native, global::System.IntPtr hStream = default)
+{
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark>(ref native);
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 4)]
+public unsafe partial struct __curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark
+{
+public const string DebugName_A = "global::System.Int32";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public global::System.Int32 A;
+}
+public static unsafe void Marshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark(ref global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark host, ref AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark native, global::System.Collections.Generic.List<global::System.IntPtr>? allocatedPtrs, global::System.IntPtr hStream = default)
+{
+native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark, AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark>(ref host);
+}
+public static unsafe void Unmarshal___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark(ref global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark host, ref AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark native, global::System.IntPtr hStream = default)
+{
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark>(ref native);
 }
 #pragma warning restore CS8500
 }
@@ -1650,8 +1682,8 @@ __curius_switch_1_state_0:
 {
 if((int)threadIdx.x==0)
 {
-__curius_array_at(__curius_id_0_results, 0, 1402126289u)=__curius_add_i32(__curius_add_i32(__curius_add_i32((int)__curius_id_1_first.Item1.__curius_mb_B,__curius_id_1_first.Item1.__curius_mb_C),__curius_to_i32(__curius_id_1_first.Item1.__curius_mb_F.__curius_mb_W)),__curius_id_1_first.Item2);
-__curius_array_at(__curius_id_0_results, 1, 982149865u)=(__curius_id_2_second.HasValue?__curius_add_i32(__curius_id_2_second.Value.Item1.__curius_mb_A,__curius_id_2_second.Value.Item2):(-1));
+__curius_array_at(__curius_id_0_results, 0, 982149865u)=__curius_add_i32(__curius_add_i32(__curius_add_i32((int)__curius_id_1_first.Item1.__curius_mb_B,__curius_id_1_first.Item1.__curius_mb_C),__curius_to_i32(__curius_id_1_first.Item1.__curius_mb_F.__curius_mb_W)),__curius_id_1_first.Item2);
+__curius_array_at(__curius_id_0_results, 1, 177288197u)=(__curius_id_2_second.HasValue?__curius_add_i32(__curius_id_2_second.Value.Item1.__curius_mb_A,__curius_id_2_second.Value.Item2):(-1));
 }
 __curius_state=-1;
 return;
@@ -1779,8 +1811,8 @@ return;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__OtherTuplesKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("ShadowNameCollisionKernels.Other.cs", 47, 13, "OtherTuplesKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 new global::Kassyi.Curius.Core.ManagedRaceSite("ShadowNameCollisionKernels.Other.cs", 48, 13, "OtherTuplesKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("ShadowNameCollisionKernels.Other.cs", 49, 13, "OtherTuplesKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__OtherTuplesKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__OtherTuplesKernel);
 
@@ -1979,5 +2011,671 @@ __curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sh
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
+public const string FillMarksKernel__o0_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark
+{
+long long __curius_mb_B;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark)==8,""Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark)==8,""Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark,__curius_mb_B)==0,""Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark.B: offset"");
+#endif
+struct __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0 {
+int __curius_state = 0;
+__curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
+};
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark> __curius_id_0_marks, __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
+{
+case 0:
+__curius_switch_1_state_0:
+{
+__curius_array_at(__curius_id_0_marks, (int)threadIdx.x, 2145583640u).__curius_mb_B=7;
+__curius_state=-1;
+return;
+}
+}
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
+}
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark> __curius_id_0_marks)
+{
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
+#pragma omp parallel
+{
+__curius_block_frames<__curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0> __curius_contexts;
+#pragma omp for schedule(dynamic)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+{
+try
+{
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
+}
+bool __curius_any_active = true;
+while (__curius_any_active)
+{
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
+{
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
+{
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
+{
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
+{
+try
+{
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0(__curius_id_0_marks, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
+{
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in ShadowNameCollisionKernels.FillMarksKernel, which is not [GpuKernel(Cooperative = true)]"");
+}
+}
+catch (const __curius_step_abort&)
+{
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
+}
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
+{
+__curius_any_active = true;
+}
+}
+}
+}
+}
+if (!__curius_any_active)
+{
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+{
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
+{
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
+}
+}
+}
+}
+}
+catch (const __curius_step_abort&) {}
+catch (const std::bad_alloc&)
+{
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
+}
+}
+}
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
+}
+}
+";
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public class __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0 {
+public int __curius_state;
+public uint __curius_warp_path;
+public uint __curius_number_warp_paths(uint next) {
+__curius_warp_path = next++;
+return next;
+}
+}
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark[] marks, __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0 __curius_ctx) {
+{
+switch (__curius_ctx.__curius_state)
+{
+case 0:
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref marks[global::Kassyi.Curius.Core.ThreadIndex.X].B, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0) = 7;
+__curius_ctx.__curius_state = -1;
+return;
+}
+}
+}
+}
+private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0 = new global::Kassyi.Curius.Core.ManagedRaceSite[]
+{
+new global::Kassyi.Curius.Core.ManagedRaceSite("ShadowNameCollisionKernels.Other.cs", 55, 64, "FillMarksKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0);
+
+private static bool __curius_layout_checked_FillMarksKernel__o0;
+[global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
+private unsafe delegate void __curius_delegate_FillMarksKernel__o0(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy marks);
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchFillMarksKernel(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark[] marks, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ShadowNameCollisionKernels.FillMarksKernel", 101376, "sm_86");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark[] __curius_csharp_arg_0 = marks;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.FillMarksKernel(__curius_csharp_arg_0));
+return;
+}
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
+{
+int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "ShadowNameCollisionKernels.FillMarksKernel");
+int __curius_total_blocks = (int)__curius_launch_block_count;
+int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
+__curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0[__curius_context_count];
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
+{
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0();
+}
+bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
+fixed (global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark* __curius_race_pin_0 = marks)
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
+[
+new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(marks?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark), sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark), "marks")
+];
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
+bool __curius_any_grid_active = true;
+try
+{
+while (__curius_any_grid_active)
+{
+__curius_any_grid_active = false;
+for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+{
+int __curius_bx = __curius_block_index % (int)gridDimX;
+int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
+int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
+try
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxX = __curius_bx;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxY = __curius_by;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxZ = __curius_bz;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
+global::Kassyi.Curius.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();
+bool __curius_any_block_active = true;
+while (__curius_any_block_active)
+{
+__curius_any_block_active = false;
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+{
+int __curius_tx = __curius_thread_index % (int)blockDimX;
+int __curius_ty = (__curius_thread_index / (int)blockDimX) % (int)blockDimY;
+int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
+int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
+if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+{
+__curius_any_grid_active = true;
+try
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
+__curius_statemachine_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0(marks, __curius_contexts[__curius_linear_tid]);
+if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
+{
+throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("ShadowNameCollisionKernels.FillMarksKernel");
+}
+if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
+{
+__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+}
+}
+catch (global::System.Exception __curius_failure)
+{
+__curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
+global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
+__curius_contexts[__curius_linear_tid].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+}
+if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+{
+__curius_any_block_active = true;
+}
+}
+}
+if (!__curius_any_block_active)
+{
+for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+{
+if (__curius_thread_at_block_barrier[__curius_linear_tid])
+{
+__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_any_block_active = true;
+}
+}
+if (__curius_any_block_active)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
+}
+}
+}
+}
+finally
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
+}
+}
+}
+}
+catch (global::System.Exception) when (__curius_first_failure is not null)
+{
+__curius_first_failure.Throw();
+}
+finally
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.EndGrid();
+}
+__curius_first_failure?.Throw();
+}
+return;
+}
+if (!__curius_layout_checked_FillMarksKernel__o0)
+{
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark>() != 8) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark", 8, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark>());
+{
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark __curius_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int64, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.B))) != 0) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark", "B", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int64, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.B))));
+}
+__curius_layout_checked_FillMarksKernel__o0 = true;
+}
+__curius_delegate_FillMarksKernel__o0 __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_FillMarksKernel__o0>("__curius_launch_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.__curius_host.__curius_sites.Table);
+fixed (global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(marks))
+{
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (marks?.Length ?? 0) });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+private static unsafe void LaunchFillMarksKernel__o0Ptr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy marks, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(marks, "marks");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ShadowNameCollisionKernels.FillMarksKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ShadowNameCollisionKernels.FillMarksKernel", "LaunchFillMarksKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFillMarksKernel");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchFillMarksKernelPtr", "LaunchFillMarksKernel");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o0", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = marks.Data, Length = marks.Length });
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+}
+#pragma warning restore CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchFillMarksKernelPtr(global::Kassyi.Curius.Runtime.GpuBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark> marks, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+=> global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.LaunchFillMarksKernel__o0Ptr(marks.ToProxy(), gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, hStream, macros);
+public const string FillMarksKernel__o1_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark
+{
+long long __curius_mb_B;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark)==8,""Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark)==8,""Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark,__curius_mb_B)==0,""Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark.B: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark
+{
+int __curius_mb_A;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark)==4,""Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark)==4,""Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark,__curius_mb_A)==0,""Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark.A: offset"");
+#endif
+struct __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1 {
+int __curius_state = 0;
+__curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1* __curius_all_contexts = nullptr;
+bool __curius_yielded_for_grid_sync = false;
+bool __curius_yielded_for_block_barrier = false;
+};
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark> __curius_id_0_marks, __curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark __curius_id_1_value, __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1* __curius_ctx){
+#define __curius_state __curius_ctx->__curius_state
+#define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
+#define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
+auto* __curius_root = __curius_ctx;
+switch(__curius_state)
+{
+case 0:
+__curius_switch_1_state_0:
+{
+__curius_array_at(__curius_id_0_marks, (int)threadIdx.x, 2048086776u).__curius_mb_B=__curius_id_1_value.__curius_mb_A;
+__curius_state=-1;
+return;
+}
+}
+#undef __curius_state
+#undef __curius_yielded_for_grid_sync
+#undef __curius_yielded_for_block_barrier
+}
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark> __curius_id_0_marks, const __curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark* __curius_arg_1)
+{
+__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark __curius_id_1_value = *__curius_arg_1;
+__curius_host_last_error.Reset();
+CuriusErrorSlot __curius_launch_error;
+#pragma omp parallel
+{
+__curius_block_frames<__curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1> __curius_contexts;
+#pragma omp for schedule(dynamic)
+for (int64_t __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+{
+try
+{
+int32_t __curius_bx = (int32_t)(__curius_block_index % __curius_grid_dim_x);
+int32_t __curius_by = (int32_t)((__curius_block_index / __curius_grid_dim_x) % __curius_grid_dim_y);
+int32_t __curius_bz = (int32_t)(__curius_block_index / ((int64_t)__curius_grid_dim_x * __curius_grid_dim_y));
+__curius_reset_smem(__curius_shared_mem_bytes);
+__curius_set_block_idx(__curius_bx, __curius_by, __curius_bz, __curius_block_dim_x, __curius_block_dim_y, __curius_block_dim_z, __curius_grid_dim_x, __curius_grid_dim_y, __curius_grid_dim_z);
+__curius_active_error_slot = &__curius_launch_error;
+__curius_contexts.reset(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+for (auto& __curius_launch_ctx : __curius_contexts) {
+__curius_launch_ctx.__curius_state = 0;
+__curius_launch_ctx.__curius_all_contexts = __curius_contexts.data();
+}
+bool __curius_any_active = true;
+while (__curius_any_active)
+{
+__curius_any_active = false;
+int32_t __curius_threads_per_block = (int32_t)(__curius_block_dim_x * __curius_block_dim_y * __curius_block_dim_z);
+uint32_t __curius_ctx_tid = 0;
+for (int32_t __curius_tz = 0; __curius_tz < (int32_t)__curius_block_dim_z; __curius_tz++)
+{
+for (int32_t __curius_ty = 0; __curius_ty < (int32_t)__curius_block_dim_y; __curius_ty++)
+{
+for (int32_t __curius_tx = 0; __curius_tx < (int32_t)__curius_block_dim_x; __curius_tx++, __curius_ctx_tid++)
+{
+auto& __curius_thread_ctx = __curius_contexts[__curius_ctx_tid];
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
+{
+try
+{
+__curius_set_thread_only_idx(__curius_tx, __curius_ty, __curius_tz);
+__curius_k_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1(__curius_id_0_marks, __curius_id_1_value, &__curius_thread_ctx);
+if (__curius_thread_ctx.__curius_yielded_for_grid_sync)
+{
+__curius_trap(CuriusErrorCode::InvalidOperation, ""Curius: Gpu.SyncGrid reached in ShadowNameCollisionKernels.FillMarksKernel, which is not [GpuKernel(Cooperative = true)]"");
+}
+}
+catch (const __curius_step_abort&)
+{
+__curius_thread_ctx.__curius_state = -1;
+__curius_thread_ctx.__curius_yielded_for_block_barrier = false;
+__curius_thread_ctx.__curius_yielded_for_grid_sync = false;
+}
+if (__curius_thread_ctx.__curius_state != -1 && !__curius_thread_ctx.__curius_yielded_for_block_barrier && !__curius_thread_ctx.__curius_yielded_for_grid_sync)
+{
+__curius_any_active = true;
+}
+}
+}
+}
+}
+if (!__curius_any_active)
+{
+for (int32_t __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+{
+if (__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier)
+{
+__curius_contexts[__curius_thread_index].__curius_yielded_for_block_barrier = false;
+__curius_any_active = true;
+}
+}
+}
+}
+}
+catch (const __curius_step_abort&) {}
+catch (const std::bad_alloc&)
+{
+__curius_launch_error.Report(CuriusErrorCode::InvalidOperation, ""Curius: the native CPU path could not allocate memory for a kernel step"");
+}
+}
+}
+if (__curius_launch_error.HasError()) {
+__curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_error.code.load(std::memory_order_acquire)), __curius_launch_error.message);
+}
+}
+";
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public class __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1 {
+public int __curius_state;
+public uint __curius_warp_path;
+public uint __curius_number_warp_paths(uint next) {
+__curius_warp_path = next++;
+return next;
+}
+}
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark[] marks, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark value, __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1 __curius_ctx) {
+{
+switch (__curius_ctx.__curius_state)
+{
+case 0:
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref marks[global::Kassyi.Curius.Core.ThreadIndex.X].B, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1) = value.A;
+__curius_ctx.__curius_state = -1;
+return;
+}
+}
+}
+}
+private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1 = new global::Kassyi.Curius.Core.ManagedRaceSite[]
+{
+new global::Kassyi.Curius.Core.ManagedRaceSite("ShadowNameCollisionKernels.Other.cs", 58, 82, "FillMarksKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+};
+private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1);
+
+private static bool __curius_layout_checked_FillMarksKernel__o1;
+[global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
+private unsafe delegate void __curius_delegate_FillMarksKernel__o1(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy marks, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark* value);
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchFillMarksKernel(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark[] marks, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark value, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ShadowNameCollisionKernels.FillMarksKernel", 101376, "sm_86");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark[] __curius_csharp_arg_0 = marks;
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark __curius_csharp_arg_1 = value;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.FillMarksKernel(__curius_csharp_arg_0, __curius_csharp_arg_1));
+return;
+}
+if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
+{
+int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "ShadowNameCollisionKernels.FillMarksKernel");
+int __curius_total_blocks = (int)__curius_launch_block_count;
+int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
+__curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1[__curius_context_count];
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
+{
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1();
+}
+bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
+fixed (global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark* __curius_race_pin_0 = marks)
+{
+global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
+[
+new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(marks?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark), sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark), "marks")
+];
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
+bool __curius_any_grid_active = true;
+try
+{
+while (__curius_any_grid_active)
+{
+__curius_any_grid_active = false;
+for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+{
+int __curius_bx = __curius_block_index % (int)gridDimX;
+int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
+int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
+try
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxX = __curius_bx;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxY = __curius_by;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxZ = __curius_bz;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
+global::Kassyi.Curius.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
+global::Kassyi.Curius.Core.ManagedGpuContext.ResetWarpExchange();
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();
+bool __curius_any_block_active = true;
+while (__curius_any_block_active)
+{
+__curius_any_block_active = false;
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
+{
+int __curius_tx = __curius_thread_index % (int)blockDimX;
+int __curius_ty = (__curius_thread_index / (int)blockDimX) % (int)blockDimY;
+int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
+global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
+int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
+if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+{
+__curius_any_grid_active = true;
+try
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
+global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
+__curius_statemachine_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1(marks, value, __curius_contexts[__curius_linear_tid]);
+if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
+{
+throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("ShadowNameCollisionKernels.FillMarksKernel");
+}
+if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
+{
+__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+}
+}
+catch (global::System.Exception __curius_failure)
+{
+__curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
+global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
+__curius_contexts[__curius_linear_tid].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+}
+if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+{
+__curius_any_block_active = true;
+}
+}
+}
+if (!__curius_any_block_active)
+{
+for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+{
+if (__curius_thread_at_block_barrier[__curius_linear_tid])
+{
+__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_any_block_active = true;
+}
+}
+if (__curius_any_block_active)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
+}
+}
+}
+}
+finally
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
+}
+}
+}
+}
+catch (global::System.Exception) when (__curius_first_failure is not null)
+{
+__curius_first_failure.Throw();
+}
+finally
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.EndGrid();
+}
+__curius_first_failure?.Throw();
+}
+return;
+}
+if (!__curius_layout_checked_FillMarksKernel__o1)
+{
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark>() != 8) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark", 8, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark>());
+{
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark __curius_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int64, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.B))) != 0) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark", "B", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int64, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.B))));
+}
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark>() != 4) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark", 4, global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark>());
+{
+global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark __curius_layout_probe = default;
+if (global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.A))) != 0) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark", "A", 0, (long)global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst.Mark, byte>(ref __curius_layout_probe), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_layout_probe.A))));
+}
+__curius_layout_checked_FillMarksKernel__o1 = true;
+}
+__curius_delegate_FillMarksKernel__o1 __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_FillMarksKernel__o1>("__curius_launch_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.__curius_host.__curius_sites.Table);
+fixed (global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond.Mark* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(marks))
+{
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_0, Length = (marks?.Length ?? 0) }, &value);
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+private static unsafe void LaunchFillMarksKernel__o1Ptr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy marks, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark value, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(marks, "marks");
+long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ShadowNameCollisionKernels.FillMarksKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ShadowNameCollisionKernels.FillMarksKernel", "LaunchFillMarksKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchFillMarksKernel");
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchFillMarksKernelPtr", "LaunchFillMarksKernel");
+delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark*, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark*, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__FillMarksKernel_o1", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.__curius_host.__curius_sites.Table);
+__curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = marks.Data, Length = marks.Length }, &value);
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+}
+#pragma warning restore CS8500
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchFillMarksKernelPtr(global::Kassyi.Curius.Runtime.GpuBuffer<global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Mark> marks, global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.AotContexts.__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Mark value, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+=> global::Kassyi.Curius.Tests.Shared.Marshaling.ShadowNameCollisionKernels.LaunchFillMarksKernel__o1Ptr(marks.ToProxy(), value, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, hStream, macros);
 }
 }

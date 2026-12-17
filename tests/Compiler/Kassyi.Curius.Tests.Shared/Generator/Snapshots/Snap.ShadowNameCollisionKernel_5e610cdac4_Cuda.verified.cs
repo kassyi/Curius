@@ -89,23 +89,23 @@ internal static class __curius_sites
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(871102138u, "ShadowNameCollisionKernels.cs", 110, 17, "NamespacesKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(824263041u, "ShadowNameCollisionKernels.cs", 111, 17, "NamespacesKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(644802676u, "ShadowNameCollisionKernels.cs", 123, 17, "NestedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1939159061u, "ShadowNameCollisionKernels.cs", 124, 17, "NestedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1930225488u, "ShadowNameCollisionKernels.cs", 135, 17, "PartsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(342566299u, "ShadowNameCollisionKernels.cs", 136, 17, "PartsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1437584660u, "ShadowNameCollisionKernels.cs", 143, 13, "ElementsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1903480082u, "ShadowNameCollisionKernels.cs", 143, 44, "ElementsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1546557669u, "ShadowNameCollisionKernels.cs", 144, 13, "ElementsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1729239733u, "ShadowNameCollisionKernels.cs", 144, 40, "ElementsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(676000985u, "ShadowNameCollisionKernels.cs", 144, 71, "ElementsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1961901230u, "ShadowNameCollisionKernels.cs", 153, 17, "GenericNamesKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(793257226u, "ShadowNameCollisionKernels.cs", 154, 17, "GenericNamesKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(413275327u, "ShadowNameCollisionKernels.cs", 155, 17, "GenericNamesKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(249781547u, "ShadowNameCollisionKernels.cs", 156, 17, "GenericNamesKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1518260724u, "ShadowNameCollisionKernels.cs", 165, 17, "ContextSuffixKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2008667772u, "ShadowNameCollisionKernels.cs", 166, 17, "ContextSuffixKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1008265838u, "ShadowNameCollisionKernels.cs", 121, 17, "NamespacesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1017992293u, "ShadowNameCollisionKernels.cs", 122, 17, "NamespacesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(657935960u, "ShadowNameCollisionKernels.cs", 134, 17, "NestedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(45234861u, "ShadowNameCollisionKernels.cs", 135, 17, "NestedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(194762472u, "ShadowNameCollisionKernels.cs", 146, 17, "PartsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2030962055u, "ShadowNameCollisionKernels.cs", 147, 17, "PartsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(71820356u, "ShadowNameCollisionKernels.cs", 154, 13, "ElementsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1518778994u, "ShadowNameCollisionKernels.cs", 154, 44, "ElementsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(103137689u, "ShadowNameCollisionKernels.cs", 155, 13, "ElementsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(707826941u, "ShadowNameCollisionKernels.cs", 155, 40, "ElementsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2100442381u, "ShadowNameCollisionKernels.cs", 155, 71, "ElementsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1102145470u, "ShadowNameCollisionKernels.cs", 164, 17, "GenericNamesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(799264038u, "ShadowNameCollisionKernels.cs", 165, 17, "GenericNamesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1915985571u, "ShadowNameCollisionKernels.cs", 166, 17, "GenericNamesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1330468379u, "ShadowNameCollisionKernels.cs", 167, 17, "GenericNamesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(49458996u, "ShadowNameCollisionKernels.cs", 176, 17, "ContextSuffixKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(875097240u, "ShadowNameCollisionKernels.cs", 177, 17, "ContextSuffixKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
@@ -1342,8 +1342,8 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Marshalin
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-__curius_array_at((*__curius_id_0_first).__curius_mb_Data, 0, 871102138u)=(*__curius_id_0_first).__curius_mb_A;
-__curius_array_at((*__curius_id_1_second).__curius_mb_Data, 0, 824263041u)=__curius_add_i32((int)(*__curius_id_1_second).__curius_mb_B,(*__curius_id_1_second).__curius_mb_C);
+__curius_array_at((*__curius_id_0_first).__curius_mb_Data, 0, 1008265838u)=(*__curius_id_0_first).__curius_mb_A;
+__curius_array_at((*__curius_id_1_second).__curius_mb_Data, 0, 1017992293u)=__curius_add_i32((int)(*__curius_id_1_second).__curius_mb_B,(*__curius_id_1_second).__curius_mb_C);
 (*__curius_id_0_first).__curius_mb_A=7;
 (*__curius_id_1_second).__curius_mb_B=8;
 (*__curius_id_1_second).__curius_mb_C=9;
@@ -1653,8 +1653,8 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Marshalin
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-__curius_array_at((*__curius_id_0_first).__curius_mb_Held.__curius_mb_Data, 0, 644802676u)=(*__curius_id_0_first).__curius_mb_Held.__curius_mb_A;
-__curius_array_at((*__curius_id_1_second).__curius_mb_Held.__curius_mb_Data, 0, 1939159061u)=__curius_add_i32((int)(__curius_add_i64((*__curius_id_1_second).__curius_mb_Before,(*__curius_id_1_second).__curius_mb_Held.__curius_mb_B)),(*__curius_id_1_second).__curius_mb_Held.__curius_mb_C);
+__curius_array_at((*__curius_id_0_first).__curius_mb_Held.__curius_mb_Data, 0, 657935960u)=(*__curius_id_0_first).__curius_mb_Held.__curius_mb_A;
+__curius_array_at((*__curius_id_1_second).__curius_mb_Held.__curius_mb_Data, 0, 45234861u)=__curius_add_i32((int)(__curius_add_i64((*__curius_id_1_second).__curius_mb_Before,(*__curius_id_1_second).__curius_mb_Held.__curius_mb_B)),(*__curius_id_1_second).__curius_mb_Held.__curius_mb_C);
 (*__curius_id_0_first).__curius_mb_Held.__curius_mb_A=17;
 (*__curius_id_1_second).__curius_mb_Held.__curius_mb_C=19;
 }
@@ -1937,8 +1937,8 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Marshalin
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-__curius_array_at(__curius_id_0_first.__curius_mb_Data, 0, 1930225488u)=__curius_id_0_first.__curius_mb_P;
-__curius_array_at(__curius_id_1_second.__curius_mb_Data, 0, 342566299u)=(int)__curius_id_1_second.__curius_mb_P;
+__curius_array_at(__curius_id_0_first.__curius_mb_Data, 0, 194762472u)=__curius_id_0_first.__curius_mb_P;
+__curius_array_at(__curius_id_1_second.__curius_mb_Data, 0, 2030962055u)=(int)__curius_id_1_second.__curius_mb_P;
 }
 }
 ";
@@ -2082,15 +2082,15 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__Sh
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNameCollisionKernels__ElementsKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesFirst__Item> __curius_id_0_first, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Marshaling__ShadowNamesSecond__Item> __curius_id_1_second, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_first, (int)threadIdx.x, 1437584660u).__curius_mb_A;
-auto __curius_seq_1 = __curius_to_i32(__curius_array_at(__curius_id_0_first, (int)threadIdx.x, 1903480082u).__curius_mb_F.w);
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_first, (int)threadIdx.x, 71820356u).__curius_mb_A;
+auto __curius_seq_1 = __curius_to_i32(__curius_array_at(__curius_id_0_first, (int)threadIdx.x, 1518778994u).__curius_mb_F.w);
 return __curius_seq_0 = (int)__curius_add_i32(__curius_seq_0,__curius_seq_1);
 }());
 ([&]() {
-auto&& __curius_seq_2 = __curius_array_at(__curius_id_1_second, (int)threadIdx.x, 1546557669u).__curius_mb_B;
+auto&& __curius_seq_2 = __curius_array_at(__curius_id_1_second, (int)threadIdx.x, 103137689u).__curius_mb_B;
 auto __curius_seq_3 = ([&]() {
-auto __curius_seq_4 = __curius_array_at(__curius_id_1_second, (int)threadIdx.x, 1729239733u).__curius_mb_C;
-auto __curius_seq_5 = __curius_to_i32(__curius_array_at(__curius_id_1_second, (int)threadIdx.x, 676000985u).__curius_mb_F.w);
+auto __curius_seq_4 = __curius_array_at(__curius_id_1_second, (int)threadIdx.x, 707826941u).__curius_mb_C;
+auto __curius_seq_5 = __curius_to_i32(__curius_array_at(__curius_id_1_second, (int)threadIdx.x, 2100442381u).__curius_mb_F.w);
 return __curius_add_i32(__curius_seq_4,__curius_seq_5);
 }());
 return __curius_seq_2 = (long long)__curius_add_i64(__curius_seq_2,__curius_seq_3);
@@ -2336,10 +2336,10 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Marshalin
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-__curius_array_at(__curius_id_0_box.__curius_mb_Data, 0, 1961901230u)=__curius_id_0_box.__curius_mb_Value;
-__curius_array_at(__curius_id_1_named.__curius_mb_Data, 0, 793257226u)=(int)__curius_id_1_named.__curius_mb_Value;
-__curius_array_at(__curius_id_2_wide.__curius_mb_Data, 0, 413275327u)=(int)__curius_id_2_wide.__curius_mb_Value;
-__curius_array_at(__curius_id_3_helper.__curius_mb_Data, 0, 249781547u)=(int)__curius_id_3_helper.__curius_mb_Value;
+__curius_array_at(__curius_id_0_box.__curius_mb_Data, 0, 1102145470u)=__curius_id_0_box.__curius_mb_Value;
+__curius_array_at(__curius_id_1_named.__curius_mb_Data, 0, 799264038u)=(int)__curius_id_1_named.__curius_mb_Value;
+__curius_array_at(__curius_id_2_wide.__curius_mb_Data, 0, 1915985571u)=(int)__curius_id_2_wide.__curius_mb_Value;
+__curius_array_at(__curius_id_3_helper.__curius_mb_Data, 0, 1330468379u)=(int)__curius_id_3_helper.__curius_mb_Value;
 }
 }
 ";
@@ -2481,8 +2481,8 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Marshalin
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-__curius_array_at(__curius_id_0_context.__curius_mb_Data, 0, 1518260724u)=__curius_id_0_context.__curius_mb_X;
-__curius_array_at(__curius_id_1_state.__curius_mb_Data, 0, 2008667772u)=(int)__curius_id_1_state.__curius_mb_Y;
+__curius_array_at(__curius_id_0_context.__curius_mb_Data, 0, 49458996u)=__curius_id_0_context.__curius_mb_X;
+__curius_array_at(__curius_id_1_state.__curius_mb_Data, 0, 875097240u)=(int)__curius_id_1_state.__curius_mb_Y;
 }
 }
 ";

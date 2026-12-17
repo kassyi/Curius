@@ -40,7 +40,8 @@ public static partial class ShadowNameCollisionKernels
 
     // The tuple of the other struct in a kernel of its own: the two share one C++ module
     [GpuKernel]
-    public static void OtherTuplesKernel(int[] results, (Second.Item Item, int N) first, (First.Item Item, int N)? second)
+    public static void OtherTuplesKernel(int[] results, (Second.Item Item, int N) first,
+        (First.Item Item, int N)? second)
     {
         if (ThreadIndex.X == 0)
         {
@@ -48,4 +49,11 @@ public static partial class ShadowNameCollisionKernels
             results[1] = second.HasValue ? second.Value.Item.A + second.Value.N : -1;
         }
     }
+
+    // The typed pointer launcher of an overloaded kernel takes a GpuBuffer of the shadow of each element
+    [GpuKernel]
+    public static void FillMarksKernel(Second.Mark[] marks) => marks[ThreadIndex.X].B = 7;
+
+    [GpuKernel]
+    public static void FillMarksKernel(Second.Mark[] marks, First.Mark value) => marks[ThreadIndex.X].B = value.A;
 }

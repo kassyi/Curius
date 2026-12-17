@@ -41,7 +41,9 @@ internal sealed class AotShadowNames
     /// </summary>
     public bool TryGetDistinguished(ISymbol symbol, [NotNullWhen(true)] out string? name)
     {
-        name = _distinguished.Count > 0 && symbol is INamedTypeSymbol type ? GlobalCppNames.GetTypeName(type) : null;
+        name = _distinguished.Count > 0 && symbol is INamedTypeSymbol type && GlobalCppNames.HasTypeName(type)
+            ? GlobalCppNames.GetTypeName(type)
+            : null;
         if (name is not null && _distinguished.Contains(name))
         {
             return true;
@@ -99,8 +101,8 @@ internal sealed class AotShadowNames
         {
             if (member is IMethodSymbol kernel && kernel.HasAttribute(KnownAttributes.GpuKernel))
             {
-                StructMarshalingEmitter.CollectStructs(kernel, structs);
-                StructMarshalingEmitter.CollectCpuStructs(kernel, onCpu);
+                structs.UnionWith(StructMarshalingEmitter.CollectStructs(kernel));
+                onCpu.UnionWith(StructMarshalingEmitter.CollectCpuStructs(kernel));
             }
         }
 
@@ -121,16 +123,13 @@ internal sealed class AotShadowNames
             }
         }
 
-        // [WHY] Until nothing changes: a distinguished struct also changes the names of its helpers, and the paths of
-        // the structs inside it. Each turn distinguishes at least one more struct, so it ends
-        while (names.DistinguishCollisions(declared, structs, onCpu))
-        {
-        }
-
+        // [WHY] Once is enough: a distinguished name, the names of its helpers and the paths of the structs inside it
+        // hold the whole C# path of a struct, so no other struct or helper has one of them
+        names.DistinguishCollisions(declared, structs, onCpu);
         return names;
     }
 
-    private bool DistinguishCollisions(HashSet<INamedTypeSymbol> declared, HashSet<INamedTypeSymbol> onCuda,
+    private void DistinguishCollisions(HashSet<INamedTypeSymbol> declared, HashSet<INamedTypeSymbol> onCuda,
         HashSet<INamedTypeSymbol> onCpu)
     {
         var helpers = new HashSet<string>(StringComparer.Ordinal);
@@ -142,7 +141,7 @@ internal sealed class AotShadowNames
         foreach (var type in declared)
         {
             var path = AotHostNames.GetAotStructPath(type, this);
-            if (helpers.Contains(path))
+            if (helpers.Contains(path) || IsUnusableName(type))
             {
                 colliding.Add(type);
             }
@@ -159,14 +158,19 @@ internal sealed class AotShadowNames
         }
 
         // Added after the walk, which reads the names
-        var changed = false;
         foreach (var type in colliding)
         {
-            changed |= _distinguished.Add(GlobalCppNames.GetTypeName(type));
+            // A struct without a C++ name has no device code either, which its kernel reports: it keeps its name
+            if (GlobalCppNames.HasTypeName(type))
+            {
+                _distinguished.Add(GlobalCppNames.GetTypeName(type));
+            }
         }
-
-        return changed;
     }
+
+    // A struct named Context, whose readable name is empty, and one with the name of the class around the shadows
+    private static bool IsUnusableName(INamedTypeSymbol type) =>
+        AotHostNames.GetNativeStructName(type, Readable) is "" or AotHostNames.AotContextsClassName;
 
     // [WHY] Both dialects together, though a shadow may meet a helper in one of them only: the name of a shadow is
     // public, and code that uses it compiles in both

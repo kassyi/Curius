@@ -589,7 +589,7 @@ internal readonly record struct KernelParameterShape
 
     // The GpuBuffer element that GetBufferElementTypeName spells as an AotContexts path: a user struct, and a
     // Nullable<T> whose CUDA layout differs from the host's (a GpuBuffer<int?> keeps its element type)
-    private static bool IsShadowStructElement(ITypeSymbol element) =>
+    internal static bool IsShadowStructElement(ITypeSymbol element) =>
         element.IsUnmanagedType &&
         (TypeLayoutCalculator.IsUserStruct(element) || HostShadowStructs.IsConverted(element, HostDialects.Cuda));
 

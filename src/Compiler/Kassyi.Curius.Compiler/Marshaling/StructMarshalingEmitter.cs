@@ -46,8 +46,7 @@ internal static class StructMarshalingEmitter
     {
         var names = AotShadowNames.Of(kernel.ContainingType);
         var structTypes = CollectUniqueStructs([kernel], names, null);
-        var declaredOnCpu = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
-        CollectCpuStructs(kernel, declaredOnCpu);
+        var declaredOnCpu = CollectCpuStructs(kernel);
 
         var sources = ImmutableArray.CreateBuilder<StructHostSource>(structTypes.Length);
         var launcherAssembly = kernel.ContainingAssembly;
@@ -137,7 +136,7 @@ internal static class StructMarshalingEmitter
         var structTypes = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
         foreach (var kernel in kernels)
         {
-            CollectStructs(kernel, structTypes);
+            structTypes.UnionWith(CollectStructs(kernel));
         }
 
         var byName = new Dictionary<string, INamedTypeSymbol>(StringComparer.Ordinal);
@@ -160,29 +159,71 @@ internal static class StructMarshalingEmitter
     }
 
     /// <summary>
-    /// Adds the structs whose shadows a launcher of <paramref name="kernel"/> declares, in either dialect, to
-    /// <paramref name="structs"/>.
+    /// Collects the structs whose shadows a launcher of <paramref name="kernel"/> declares, in either dialect.
     /// </summary>
-    internal static void CollectStructs(IMethodSymbol kernel, HashSet<INamedTypeSymbol> structs)
+    /// <remarks>
+    /// [WHY] A set of its own for each kernel: the walk takes a construction that grows out of one it has met
+    /// (<c>V&lt;V&lt;int&gt;&gt;</c> after <c>V&lt;int&gt;</c>) for an endless one, and another kernel may have met it.
+    /// </remarks>
+    internal static HashSet<INamedTypeSymbol> CollectStructs(IMethodSymbol kernel)
     {
+        var structs = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
         kernel.Parameters
             .AsStackEnumerable()
             .Do(structs, static (parameter, collected) => CollectParameterStructs(parameter.Type, collected));
         CollectReturnStruct(kernel.ReturnType, HostDialects.Cuda, structs);
         CollectReturnStruct(kernel.ReturnType, HostDialects.Cpu, structs);
+        CollectBufferStructs(kernel, structs);
+        return structs;
     }
 
     /// <summary>
-    /// Adds the structs whose shadows the CPU launcher of <paramref name="kernel"/> declares to
-    /// <paramref name="structs"/>.
+    /// Collects the structs whose shadows the CPU launcher of <paramref name="kernel"/> declares.
     /// </summary>
-    internal static void CollectCpuStructs(IMethodSymbol kernel, HashSet<INamedTypeSymbol> structs)
+    internal static HashSet<INamedTypeSymbol> CollectCpuStructs(IMethodSymbol kernel)
     {
+        var structs = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
         kernel.Parameters
             .AsStackEnumerable()
             .Do(structs, static (parameter, collected) =>
                 CollectParameterStructs(parameter.Type, HostDialects.Cpu, collected));
         CollectReturnStruct(kernel.ReturnType, HostDialects.Cpu, structs);
+        CollectBufferStructs(kernel, structs);
+        return structs;
+    }
+
+    // The typed Launch{Name}Ptr of an overloaded kernel takes a GpuBuffer of the shadow of each element,
+    // converted or not
+    private static void CollectBufferStructs(IMethodSymbol kernel, HashSet<INamedTypeSymbol> structs)
+    {
+        if (!IsOverloaded(kernel))
+        {
+            return;
+        }
+
+        foreach (var parameter in kernel.Parameters)
+        {
+            var type = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
+            if (type.TryGetArrayLikeElementType(out var element) &&
+                KernelParameterShape.IsShadowStructElement(element))
+            {
+                HostShadowStructs.Collect(element, structs);
+            }
+        }
+    }
+
+    private static bool IsOverloaded(IMethodSymbol kernel)
+    {
+        foreach (var member in kernel.ContainingType.GetMembers(kernel.Name))
+        {
+            if (member is IMethodSymbol other && !SymbolEqualityComparer.Default.Equals(other, kernel) &&
+                other.HasAttribute(KnownAttributes.GpuKernel))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // An array-like parameter whose element a launcher (CUDA or CPU) converts goes through the element's shadow

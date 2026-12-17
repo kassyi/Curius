@@ -11,8 +11,8 @@ namespace Kassyi.Curius.Tests.Shared.Generator;
 [Category(TestCategory.Compiler)]
 public class AotContextNameTests
 {
-    // Both structs of a collision take the name of their C++ type, which spells the whole C# path, so that neither of them
-    // is AotContexts.Pair; the demangler and the C++ output use the same name
+    // Both structs of a collision take the name of their C++ type, which spells the whole C# path, so that neither
+    // of them is AotContexts.Pair; the demangler and the C++ output use the same name
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("AotContextName_Namespaces.cs", "Pair", "__curius_ty_N1__Pair", "__curius_ty_N2__Pair")]
@@ -323,6 +323,196 @@ public class AotContextNameTests
         var generated = string.Concat(output.SyntaxTrees.Select(static tree => tree.ToString()));
         Assert.Contains("partial struct Marshal_Box_Int32\n", generated.Replace("\r\n", "\n"));
         Assert.DoesNotContain("Marshal_Box_Int32_", generated);
+    }
+
+    // The typed Launch{Name}Ptr of an overloaded kernel names the shadow of each element as GpuBuffer<AotContexts.P>,
+    // also when every launcher copies the array as it is
+    // mutant: CollectBufferStructs collects nothing -> CS0426
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu", "N1.P[] b, int c", "P")]
+    [InlineData("Cuda", "N1.P[] b, int c", "P")]
+    [InlineData("Cpu", "N2.P[] b", "__curius_ty_N1__P", "__curius_ty_N2__P")]
+    [InlineData("Cuda", "N2.P[] b", "__curius_ty_N1__P", "__curius_ty_N2__P")]
+    public void AotContext_ArrayOfAnOverloadedKernel_DeclaresTheShadowOfTheElement(string dialect, string parameters,
+        params string[] shadows)
+    {
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            namespace N1 { public struct P { public int A; } }
+            namespace N2 { public struct P { public long A; } }
+
+            public static partial class OverloadKernels
+            {
+                [GpuKernel]
+                public static void FillKernel(N1.P[] a) => a[0].A = 1;
+
+                [GpuKernel]
+                public static void FillKernel(N1.P[] a, {{parameters}})
+                {
+                    a[0].A = 1;
+                    b[0].A = 2;
+                }
+            }
+            """;
+
+        Assert.Equal(shadows, GetShadowNames(source, dialect, "OverloadKernels").Order(StringComparer.Ordinal));
+    }
+
+    // V<V<int>> grows out of V<int>, which the first kernel has and the second one has not
+    // mutant: the kernels of a class are collected into one set -> N1.V<N1.V<int>> is skipped and both structs of the
+    // second kernel are AotContexts.V_V1_Int32
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task AotContext_LargerConstructionInAnotherKernel_IsToldApartToo(string dialect)
+    {
+        const string Source = """
+            using Kassyi.Curius.Core;
+
+            namespace N1
+            {
+                public struct V<T> where T : unmanaged { public T X; public Float4 F; public V<T> Self => default; }
+            }
+
+            namespace N2
+            {
+                public struct V<T> where T : unmanaged
+                {
+                    public long Q;
+                    public T X;
+                    public Float4 F;
+                    public V<T> Self => default;
+                }
+            }
+
+            public static partial class LargerConstructionKernels
+            {
+                [GpuKernel]
+                public static void SmallKernel(int[] data, N1.V<int> a) => data[0] = a.X;
+
+                [GpuKernel]
+                public static void LargeKernel(int[] data, N1.V<N1.V<int>> a, N2.V<N1.V<int>> b) =>
+                    data[0] = a.X.X + b.X.X;
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(Source, dialect);
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
+
+        var names = GetShadowNames(Source, dialect, "LargerConstructionKernels");
+        Assert.Contains("V_Int32", names);
+        Assert.Equal(2, names.Count(static name => name.StartsWith("__curius_ty_", StringComparison.Ordinal)));
+    }
+
+    // The shadow of Part is declared inside a shadow of HoldsArray_A, which no kernel takes; the CPU helper
+    // HoldsArray_A of the struct A has that name
+    // mutant: AotShadowNames.Create without the structs around a collected one -> CS0102
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void AotContext_StructAroundAParameterHasTheNameOfAHelper_GetsANameOfItsOwn(string dialect)
+    {
+        const string Source = """
+            using Kassyi.Curius.Core;
+
+            public struct A { public int X; public int[] Data; }
+
+            public struct HoldsArray_A
+            {
+                public int Unused;
+
+                public struct Part { public int P; public int[] Data; }
+            }
+
+            public static partial class EnclosingNameKernels
+            {
+                [GpuKernel]
+                public static void ReadKernel(int[] data, A a, HoldsArray_A.Part part) => data[0] = a.X + part.P;
+            }
+            """;
+
+        var names = GetShadowNames(Source, dialect, "EnclosingNameKernels");
+        Assert.Equal(["A", "__curius_ty_HoldsArray_uA"], names.Order(StringComparer.Ordinal));
+    }
+
+    // CUDA converts the elements of the array and meets Box<(int A, int B)> first; the CPU copies that array as it is
+    // and reaches the struct through the other parameter only, under other element names
+    // mutant: RenderStructs compares the structs of the CPU by symbol -> the CPU has no Marshal_ method (CS0117)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void AotContext_CpuReachesTheStructUnderOtherTupleNames_DeclaresTheShadowOnTheCpuToo(string dialect)
+    {
+        const string Source = """
+            using Kassyi.Curius.Core;
+
+            public struct Box<T> where T : unmanaged { public T V; public Float4 F; }
+
+            public static partial class CpuTupleNameKernels
+            {
+                [GpuKernel]
+                public static void ReadKernel(int[] data, Box<(int A, int B)>[] boxes, Box<(int, int)> box) =>
+                    data[0] = boxes[0].V.A + box.V.Item1;
+            }
+            """;
+
+        var names = GetShadowNames(Source, dialect, "CpuTupleNameKernels");
+        Assert.Single(names, static name => name.StartsWith("Box_", StringComparison.Ordinal));
+    }
+
+    // Context without its suffix is no name at all, and a struct AotContexts inside the class AotContexts is CS0542
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu", "Context")]
+    [InlineData("Cuda", "Context")]
+    [InlineData("Cpu", "AotContexts")]
+    [InlineData("Cuda", "AotContexts")]
+    public void AotContext_ReadableNameThatCannotBeDeclared_TakesTheNameOfTheCppType(string dialect, string name)
+    {
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            public struct {{name}} { public int A; public int[] Data; }
+
+            public static partial class UnusableNameKernels
+            {
+                [GpuKernel]
+                public static void ReadKernel(int[] data, global::{{name}} value) => data[0] = value.A;
+            }
+            """;
+
+        Assert.Equal([$"__curius_ty_{name}"], GetShadowNames(source, dialect, "UnusableNameKernels"));
+    }
+
+    // A function pointer has no form in a C++ name, so a collision in the same class must not ask for the name of Tag
+    // mutant: GlobalCppNames.HasTypeName is always true -> the analyzer throws (AD0001) and CURI0058 is not reported
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task AotContext_CollisionOfStructsWithoutACppName_ReportsDuplicateAotContextName(string dialect)
+    {
+        const string Source = """
+            using Kassyi.Curius.Core;
+
+            namespace N1 { public struct Tag<T> { public int X; public int[] Data; } }
+            namespace N2 { public struct Tag<T> { public long X; public int[] Data; } }
+
+            public static partial class FunctionPointerNameKernels
+            {
+                [GpuKernel]
+                public static unsafe void ReadKernel(int[] data, N1.Tag<delegate*<int, int>[]> first,
+                    N2.Tag<delegate*<int, int>[]> second) => data[0] = first.X;
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(Source, dialect);
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
     }
 
     // A pattern that ends with * gives the start of the name

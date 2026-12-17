@@ -20,6 +20,12 @@ namespace Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesFirst
         public Float4 F;
     }
 
+    // Lays out alike on the host and on the device, so that no launcher converts the elements of an array
+    public struct Mark
+    {
+        public int A;
+    }
+
     public struct Outer
     {
         public Job Held;
@@ -46,6 +52,11 @@ namespace Kassyi.Curius.Tests.Shared.Marshaling.ShadowNamesSecond
         public long B;
         public byte C;
         public Float4 F;
+    }
+
+    public struct Mark
+    {
+        public long B;
     }
 
     public struct Outer
