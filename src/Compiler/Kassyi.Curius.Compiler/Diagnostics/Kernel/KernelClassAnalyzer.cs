@@ -71,9 +71,11 @@ public class KernelClassAnalyzer : DiagnosticAnalyzer
             }
         }
 
-        // [WHY] AotContexts drops a trailing "Context", namespaces and type arguments, so different structs can share one name
+        // [WHY] The names tell the structs of the class apart (AotShadowNames), so two that share one have the same
+        // namespace and name in two assemblies, which generated C# cannot name either, or hold a function pointer, which
+        // has no C++ name
         var duplicates = ImmutableArray.CreateBuilder<(INamedTypeSymbol Kept, INamedTypeSymbol Duplicate, string Name)>();
-        StructMarshalingEmitter.CollectUniqueStructs(kernels, duplicates);
+        StructMarshalingEmitter.CollectUniqueStructs(kernels, AotShadowNames.Of(type), duplicates);
         foreach (var (kept, duplicate, name) in duplicates)
         {
             context.ReportDiagnostic(

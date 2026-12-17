@@ -12,10 +12,12 @@ internal static class CpuNativeCallEmitter
     private const string GridBlockCount = CuriusInternalNames.Launcher.GridBlockCount;
 
     // __curius_hfunc(<launch dimensions>, __curius_launch_block_count, <arguments>[, p___curius_auto_result]);
-    // CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+    // CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);     (unless the caller writes it, WriteErrorCheck)
+    // A launcher with slots takes the error instead and throws it after it gave the caller what the kernel assigned:
+    // Exception? __curius_launch_failure = CpuKernelLoader.TakeNativeError(__curius_module.NativeLibraryPath); (ArrayReferenceWriteBack)
     // The call of the delegate of Launch{Kernel} and of the function pointer of Launch{Kernel}Ptr
     internal static void WriteCall(SourceWriter writer, in KernelHostModel kernel,
-        in CpuNativeArgumentPlan arguments)
+        in CpuNativeArgumentPlan arguments, bool takesError, bool checkError = true)
     {
         writer.Append(FunctionHandle);
         using (writer.Parentheses())
@@ -43,8 +45,22 @@ internal static class CpuNativeCallEmitter
         }
 
         writer.AppendLine(";");
-        writer.AppendLine($"{HostTypeNames.CpuKernelLoader}.ThrowIfNativeError({ModulePath});");
+        if (takesError)
+        {
+            ArrayReferenceWriteBack.WriteCpuFailure(writer, ModulePath);
+            return;
+        }
+
+        if (checkError)
+        {
+            WriteErrorCheck(writer);
+        }
     }
+
+    // CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+    /// <summary>Throws the error the native kernel recorded, after <see cref="WriteCall"/>.</summary>
+    internal static void WriteErrorCheck(SourceWriter writer) =>
+        writer.AppendLine($"{HostTypeNames.CpuKernelLoader}.ThrowIfNativeError({ModulePath});");
 
     // The argument in the form that CpuNativeArgumentPlan chose
     // [WHY] A switch statement, not a switch expression: each form is written straight into the writer, so no argument

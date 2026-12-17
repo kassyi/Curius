@@ -440,7 +440,7 @@ handle.Free();
 }
 else
 {
-native.SingleDividends.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.SingleDividends.Data = deviceArrays?.ShareEmptyArray(host.SingleDividends, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.SingleDividends.Length = host.SingleDividends.Length;
 }
@@ -470,7 +470,7 @@ handle.Free();
 }
 else
 {
-native.SingleDivisors.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.SingleDivisors.Data = deviceArrays?.ShareEmptyArray(host.SingleDivisors, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.SingleDivisors.Length = host.SingleDivisors.Length;
 }
@@ -500,7 +500,7 @@ handle.Free();
 }
 else
 {
-native.DoubleDividends.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.DoubleDividends.Data = deviceArrays?.ShareEmptyArray(host.DoubleDividends, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.DoubleDividends.Length = host.DoubleDividends.Length;
 }
@@ -530,7 +530,7 @@ handle.Free();
 }
 else
 {
-native.DoubleDivisors.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.DoubleDivisors.Data = deviceArrays?.ShareEmptyArray(host.DoubleDivisors, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.DoubleDivisors.Length = host.DoubleDivisors.Length;
 }
@@ -743,7 +743,7 @@ handle.Free();
 }
 else
 {
-native.SingleRemainders.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.SingleRemainders.Data = deviceArrays?.ShareEmptyArray(host.SingleRemainders, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.SingleRemainders.Length = host.SingleRemainders.Length;
 }
@@ -773,7 +773,7 @@ handle.Free();
 }
 else
 {
-native.DoubleRemainders.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.DoubleRemainders.Data = deviceArrays?.ShareEmptyArray(host.DoubleRemainders, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.DoubleRemainders.Length = host.DoubleRemainders.Length;
 }
@@ -909,7 +909,7 @@ handle.Free();
 }
 else
 {
-native.FirstInt32Values.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.FirstInt32Values.Data = deviceArrays?.ShareEmptyArray(host.FirstInt32Values, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.FirstInt32Values.Length = host.FirstInt32Values.Length;
 }
@@ -939,7 +939,7 @@ handle.Free();
 }
 else
 {
-native.SecondInt32Values.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.SecondInt32Values.Data = deviceArrays?.ShareEmptyArray(host.SecondInt32Values, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.SecondInt32Values.Length = host.SecondInt32Values.Length;
 }
@@ -969,7 +969,7 @@ handle.Free();
 }
 else
 {
-native.SingleValues.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.SingleValues.Data = deviceArrays?.ShareEmptyArray(host.SingleValues, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.SingleValues.Length = host.SingleValues.Length;
 }
@@ -1142,7 +1142,7 @@ handle.Free();
 }
 else
 {
-native.Int32Results.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Int32Results.Data = deviceArrays?.ShareEmptyArray(host.Int32Results, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Int32Results.Length = host.Int32Results.Length;
 }
@@ -1172,7 +1172,7 @@ handle.Free();
 }
 else
 {
-native.SingleResults.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.SingleResults.Data = deviceArrays?.ShareEmptyArray(host.SingleResults, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.SingleResults.Length = host.SingleResults.Length;
 }

@@ -133,28 +133,36 @@ internal static class GenericExpansion
         Reached = 2,
     }
 
-    // One edge of the graph: the type parameter From occurs in the argument for To in a call that the walk takes as a
-    // call of Callee (a constructor that a callee runs through new Q() counts as part of the call of that callee)
-    private readonly record struct TypeParameterEdge(
+    /// <summary>
+    /// One edge of the graph: the type parameter <paramref name="From"/> occurs in the argument for
+    /// <paramref name="To"/> in a call that the walk takes as a call of <paramref name="Callee"/>.
+    /// <paramref name="Target"/> is the definition that has <paramref name="To"/>: the callee, or with
+    /// <paramref name="ThroughArgument"/> the constructor of a type argument, which the callee runs through
+    /// <c>new Q()</c> or whose type it reaches an interface member of.
+    /// </summary>
+    internal readonly record struct TypeParameterEdge(
         ITypeParameterSymbol From,
         ITypeParameterSymbol To,
         bool Expansive,
-        IMethodSymbol Callee);
+        IMethodSymbol Callee,
+        IMethodSymbol Target,
+        bool ThroughArgument);
 
-    // The edges of the calls written in definition's bodies, with the parameterless constructor calls that a callee's
-    // new Q() makes of the arguments passed for Q
-    private static ImmutableArray<TypeParameterEdge> GetEdges(IMethodSymbol definition, Compilation compilation) =>
+    /// <summary>
+    /// The edges of the calls written in the bodies of <paramref name="definition"/>, with the parameterless constructor
+    /// calls that a callee's <c>new Q()</c> makes of the arguments passed for <c>Q</c>.
+    /// </summary>
+    internal static ImmutableArray<TypeParameterEdge> GetEdges(IMethodSymbol definition, Compilation compilation) =>
         s_edges.For(compilation).GetOrAdd(GetCanonicalDefinition(definition), d =>
         {
             var edges = ImmutableArray.CreateBuilder<TypeParameterEdge>();
-            var pending = new Stack<(IMethodSymbol Call, IMethodSymbol Callee)>();
+            var pending = new Stack<(IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument)>();
             DirectCallees.GetWrittenCallees(d, compilation)
                 .AsStackEnumerable()
-                .Do(pending, static (call, stack) => stack.Push((call, GetCanonicalDefinition(call))));
+                .Do(pending, static (call, stack) => stack.Push((call, GetCanonicalDefinition(call), false)));
             while (pending.Count > 0)
             {
-                var (call, callee) = pending.Pop();
-                AddCallEdges(call, callee, compilation, edges, pending);
+                AddCallEdges(pending.Pop(), compilation, edges, pending);
             }
 
             return edges.ToImmutable();
@@ -162,11 +170,14 @@ internal static class GenericExpansion
 
     // The edges of one call, taken as a call of callee; a constructor that the call runs through new Q() is pushed as
     // part of the same call (its type arguments are parts of this call's, so the pushing ends)
-    private static void AddCallEdges(IMethodSymbol call, IMethodSymbol callee, Compilation compilation,
-        ImmutableArray<TypeParameterEdge>.Builder edges, Stack<(IMethodSymbol Call, IMethodSymbol Callee)> pending)
+    private static void AddCallEdges((IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument) site,
+        Compilation compilation, ImmutableArray<TypeParameterEdge>.Builder edges,
+        Stack<(IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument)> pending)
     {
+        var (call, callee, throughArgument) = site;
         var arguments = GetTypeArguments(call);
-        var parameters = GetTypeParameters(GetCanonicalDefinition(call));
+        var target = GetCanonicalDefinition(call);
+        var parameters = GetTypeParameters(target);
         var occurring = new HashSet<ITypeParameterSymbol>(SymbolEqualityComparer.Default);
         for (var i = 0; i < arguments.Count && i < parameters.Count; i++)
         {
@@ -176,7 +187,7 @@ internal static class GenericExpansion
             {
                 var isExpansive = !(arguments[i] is ITypeParameterSymbol argumentParameter &&
                                     GetCanonicalTypeParameter(argumentParameter).IsEqualTo(from));
-                edges.Add(new TypeParameterEdge(from, parameters[i], isExpansive, callee));
+                edges.Add(new TypeParameterEdge(from, parameters[i], isExpansive, callee, target, throughArgument));
             }
 
             if (arguments[i] is INamedTypeSymbol { TypeKind: TypeKind.Struct } argument &&
@@ -185,7 +196,7 @@ internal static class GenericExpansion
                 ((use & TypeParameterUse.Reached) != 0 || !constructor.IsImplicitlyDeclared))
             {
                 // A member of the argument runs: its type arguments flow as in a call of any member of it
-                pending.Push((constructor, callee));
+                pending.Push((constructor, callee, true));
             }
         }
     }
@@ -318,8 +329,11 @@ internal static class GenericExpansion
                 : ImmutableArray<IMethodSymbol>.Empty;
     }
 
-    // The methods of a type and of the types in it
-    private static ImmutableArray<IMethodSymbol> GetMethods(INamedTypeSymbol type, Compilation compilation) =>
+    /// <summary>
+    /// The methods of <paramref name="type"/> and of the types in it, without the ordinary methods of a struct that only
+    /// host code runs.
+    /// </summary>
+    internal static ImmutableArray<IMethodSymbol> GetMethods(INamedTypeSymbol type, Compilation compilation) =>
         s_methods.For(compilation).GetOrAdd(type.OriginalDefinition, static t =>
         {
             var methods = ImmutableArray.CreateBuilder<IMethodSymbol>();

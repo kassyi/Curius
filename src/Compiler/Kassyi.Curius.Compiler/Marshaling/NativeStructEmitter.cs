@@ -4,31 +4,31 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 internal static class NativeStructEmitter
 {
     /// <summary>Emits the explicit struct declaration with computed field offsets for <paramref name="dialect"/>.</summary>
-    internal static void WriteNativeStructDeclaration(SourceWriter writer, INamedTypeSymbol s,
+    internal static void WriteNativeStructDeclaration(SourceWriter writer, AotShadowNames names, INamedTypeSymbol s,
         ITranspilerDialect dialect, IAssemblySymbol launcherAssembly) =>
-        WriteNativeStructDeclaration(writer, s, TypeLayoutCalculator.GetStructLayout(s, dialect), dialect,
+        WriteNativeStructDeclaration(writer, names, s, TypeLayoutCalculator.GetStructLayout(s, dialect), dialect,
             launcherAssembly);
 
     /// <summary>Emits the explicit struct declaration with computed field offsets from <paramref name="structLayout"/>.</summary>
-    internal static void WriteNativeStructDeclaration(SourceWriter writer, INamedTypeSymbol s,
+    internal static void WriteNativeStructDeclaration(SourceWriter writer, AotShadowNames names, INamedTypeSymbol s,
         StructLayoutInfo structLayout, ITranspilerDialect dialect, IAssemblySymbol launcherAssembly)
     {
         var parents = AotHostNames.GetEnclosingCustomStructs(s);
 
         foreach (var p in parents)
         {
-            writer.AppendLine($"public unsafe partial struct {AotHostNames.GetNativeStructName(p)}");
+            writer.AppendLine($"public unsafe partial struct {AotHostNames.GetNativeStructName(p, names)}");
             writer.AppendLine("{");
         }
 
         writer.AppendLine(
             $"[{HostTypeNames.StructLayout}({HostTypeNames.LayoutKind}.Explicit, Size = {structLayout.Device.Size})]");
-        writer.Append($"public unsafe partial struct {AotHostNames.GetNativeStructName(s)}");
+        writer.Append($"public unsafe partial struct {AotHostNames.GetNativeStructName(s, names)}");
         writer.AppendLine();
 
         using (writer.Scope())
         {
-            WriteShadowFields(writer, structLayout, dialect, launcherAssembly);
+            WriteShadowFields(writer, names, structLayout, dialect, launcherAssembly);
 
             if (NeedsHostMirror(s, structLayout, launcherAssembly))
             {
@@ -45,7 +45,7 @@ internal static class NativeStructEmitter
     }
 
     // The debug name, the offset and the declaration of each field of the shadow struct
-    private static void WriteShadowFields(SourceWriter writer, StructLayoutInfo structLayout,
+    private static void WriteShadowFields(SourceWriter writer, AotShadowNames names, StructLayoutInfo structLayout,
         ITranspilerDialect dialect, IAssemblySymbol launcherAssembly)
     {
         foreach (var (field, offset, fieldLayout) in structLayout.DeviceFields)
@@ -57,12 +57,12 @@ internal static class NativeStructEmitter
                 continue;
             }
 
-            writer.Append($"public const string DebugName_{field.Name} = \"");
+            writer.Append($"public const string {AotHostNames.DebugNamePrefix}{field.Name} = \"");
             writer.AppendFullyQualifiedCsharpName(field.Type);
             writer.AppendLine("\";");
             writer.AppendLine($"[{HostTypeNames.FieldOffset}({offset})]");
 
-            MapToNativeField(writer, field, fieldLayout.Size, dialect, launcherAssembly);
+            MapToNativeField(writer, names, field, fieldLayout.Size, dialect, launcherAssembly);
         }
     }
 
@@ -283,8 +283,8 @@ internal static class NativeStructEmitter
             : NativeFieldKind.FixedBytesFallback;
     }
 
-    private static void MapToNativeField(SourceWriter writer, StructAbiMember field, int fieldSize,
-        ITranspilerDialect dialect, IAssemblySymbol launcherAssembly)
+    private static void MapToNativeField(SourceWriter writer, AotShadowNames names, StructAbiMember field,
+        int fieldSize, ITranspilerDialect dialect, IAssemblySymbol launcherAssembly)
     {
         var name = field.Name.ToCSharpIdentifier();
         switch (ClassifyField(field, dialect))
@@ -294,7 +294,7 @@ internal static class NativeStructEmitter
                 break;
             case NativeFieldKind.UserStruct:
                 writer.Append("public ");
-                writer.AppendAotStructPath(field.Type);
+                writer.AppendAotStructPath(field.Type, names);
                 writer.AppendLine($" {name};");
                 break;
             case NativeFieldKind.DirectValue:

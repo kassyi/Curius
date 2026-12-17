@@ -10,8 +10,8 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </summary>
 /// <remarks>
 /// <c>offsetof</c> is a macro, which cannot take a template argument list with a comma, so each tuple is named once
-/// through an alias (<c>__curius_tuple_layout_&lt;marshal key&gt;</c>); an alias declared again for the same type, by
-/// another kernel of the module, is valid C++.
+/// through an alias (<c>__curius_tuple_layout_&lt;encoded path&gt;</c>); an alias declared again for the same type,
+/// by another kernel of the module, is valid C++, and the path keeps <c>(N1.S, int)</c> and <c>(N2.S, int)</c> apart.
 /// </remarks>
 internal static class TupleLayoutAssertEmitter
 {
@@ -37,7 +37,7 @@ internal static class TupleLayoutAssertEmitter
     }
 
     /// <summary>Writes the asserts of <see cref="Plan"/>.</summary>
-    // using __curius_tuple_layout_<key> = System_ValueTuple<...>;
+    // using __curius_tuple_layout_<path> = System_ValueTuple<...>;
     // static_assert(sizeof(<alias>)==<size>,"<tuple>: size");
     // static_assert(alignof(<alias>)==<alignment>,"<tuple>: alignment");
     // static_assert(offsetof(<alias>,Item1)==<offset>,"<tuple>.Item1: offset"); ...
@@ -90,13 +90,10 @@ internal static class TupleLayoutAssertEmitter
             Add(member.Type, dialect, seen, asserts);
         }
 
-        using var key = new SourceWriter();
-        key.AppendMarshalTypeKey(tuple);
-        var keyText = key.ToString();
-        if (seen.Add(keyText))
+        var alias = GlobalCppNames.GetTypeDerivedName(CuriusInternalNames.Launcher.TupleLayoutPrefix, tuple);
+        if (seen.Add(alias))
         {
-            asserts.Add(new TupleAssert(tuple, CuriusInternalNames.Launcher.TupleLayoutPrefix + keyText,
-                TypeLayoutCalculator.GetStructLayout(tuple, dialect)));
+            asserts.Add(new TupleAssert(tuple, alias, TypeLayoutCalculator.GetStructLayout(tuple, dialect)));
         }
     }
 }

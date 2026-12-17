@@ -110,7 +110,7 @@ public class LanguageFeaturesPendingBugsTests
         Assert.Contains("__device__ inline int __curius_mb_StepState()", code, StringComparison.Ordinal);
     }
 
-    [Fact(Skip = "Pending #1145: Nested struct inside generic outer class leaves outer type parameter unsubstituted")]
+    [Fact]
     public void NestedStructInsideGenericOuterType_OuterTypeParameters_SubstitutesOuterTypeParameters()
     {
         string source = RoslynTestUtility.ReadTestCase("Transpiler/LanguageFeaturesPending/NestedStructInsideGenericOuterCase.cs");
@@ -121,7 +121,7 @@ public class LanguageFeaturesPendingBugsTests
         Assert.DoesNotContain("unsubstituted type parameter", code, StringComparison.Ordinal);
     }
 
-    [Fact(Skip = "Pending #1075: MemoryExtensions.Sort with generic method group reports CURI0003")]
+    [Fact]
     public void SpanSort_GenericMethodGroupComparison_CompilesWithoutCURI0003()
     {
         string source = RoslynTestUtility.ReadTestCase("Transpiler/LanguageFeaturesPending/GenericSortMethodGroupCase.cs");

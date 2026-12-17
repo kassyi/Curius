@@ -117,6 +117,30 @@ If `Dispose` fails while guards unwind on CUDA, its failure replaces the first o
 
 A `using` can make a kernel larger. Kernels without a `using` are generated as before. A kernel with a `using` and a failing check grows in code size, because each guard's `Dispose` is copied into every failing check, and it may use more registers.
 
+### Members of Unaligned Structs
+
+A member called on a struct that lies at an offset its alignment does not divide (a struct field of a `[StructLayout(Pack = n)]` struct) runs on an aligned copy when nothing else can tell the copy from the struct. All of these must hold:
+
+- The member does not return by reference, does not return a pointer or a ref-like value, and does not pass one out through an `out` or `ref` parameter.
+- The member takes no address: `&`, `fixed`, `Unsafe`, `Gpu.CopyAsync*`, `Gpu.ConvertToSharedMemory`, `Gpu.LoadCachedGlobal`, `Gpu.StoreCachedGlobal`, or the `Gpu.MBarrier*` operations.
+- The member calls no delegate, no function pointer, no device function of another assembly and no computed accessor, constructor, operator or method of a struct of another assembly (whose bodies are not seen here; an auto-property of such a struct counts as its field).
+- The struct has no volatile field.
+- If the member writes memory, no argument or field of the struct may reach the struct's memory.
+- If the member writes memory and the struct lies in memory other threads can see (anything but a local of the calling thread), the member does not exchange data with other threads through it: an atomic (`Gpu.ReductionAdd` included), a fence, a barrier, a warp operation, `Volatile` or `Thread.MemoryBarrier`.
+
+A call that C# itself makes on a copy (a member that is not `readonly` called on a readonly variable) needs only the first four. The operations of the last condition count as writes themselves. For a property, the address condition looks only at the accessors the access calls: the getter of an assignment counts only in a compound assignment or a `++` / `--`. The exchange condition looks at both accessors in every access.
+
+A call that fails these conditions is made on the struct itself, which faults on CUDA. On native C++ it runs on the misaligned struct too, which C++ leaves undefined. An indexer of such a struct is not called on a copy: its use is [CURI0003](../03_bcl_api/diagnostics/CURI0003.md).
+
+These uses are not covered yet. They access the misaligned memory directly, which faults on CUDA, and no diagnostic is reported:
+
+- A member called on an element of an inline array in a packed struct (`p.Items[1].Bump()`), or on the `.Value` of a nullable field of one (`p.Maybe!.Value.Twice`). `p.Maybe?.Twice` is covered, as is `q?.Inner.Twice` on a nullable packed struct `q`.
+- The copy that C# makes when a field of an `in` parameter is passed by value or read through a property (`Use(p.Inner)`, `p.Prop.Bump()` with `in p`).
+
+Remove the `Pack`, or order the fields so that the struct is aligned.
+
+The bytes the member changed are stored back when it returns, except on a copy that C# makes itself (a member that is not `readonly` called on a readonly variable), whose changes C# discards as well. When a check fails inside the member, the native CPU build and the managed path keep the changes it made before the check, as C# does, while the CUDA build does not store them back yet, as with the `Dispose` of a `using` around such a call.
+
 ## 6.4 The cost of following C#
 
 Some C# definitions cost time on the GPU: bounds checks and division-by-zero checks add a test to each access or division. By default, Curius follows C# and emits the check. The compiler removes the check where it can prove the access is in range, as the .NET JIT does for loop indices.
@@ -129,13 +153,13 @@ An integer `/` or `%` (and `/=`, `%=`) whose divisor may be `0` throws `DivideBy
 
 CUDA and the native CPU build test for `-1` before dividing. When the compiler cannot prove that the dividend is not `MinValue` or that the divisor is not `-1`, this `b == -1` branch adds one comparison before the division on the GPU. The branch sets the `MinValue / -1` result (`MinValue` and `0`). It is not an error check, and not a fourth check in §6.3.
 
-The managed path rewrites divisions that may reach that case to call a Curius helper, where the C# operator would throw `OverflowException`. It does this in kernels and device functions alike. A type that holds device functions must therefore be `partial` (`class` or `struct`, [`CURI0036`](../03_bcl_api/diagnostics/CURI0036.md)), because the rewritten copy is emitted into a partial declaration of its enclosing types.
+The managed path rewrites divisions that may reach that case (the lifted `/` and `%` of `int?`, `long?`, and `nint?` included) to call a Curius helper, where the C# operator would throw `OverflowException`. It does this in kernels and device functions alike. A type that holds device functions must therefore be `partial` (`class` or `struct`, [`CURI0036`](../03_bcl_api/diagnostics/CURI0036.md)), because the rewritten copy is emitted into a partial declaration of its enclosing types.
 
 Plain C# (`KernelExecution.CSharp`) runs the user's C# as-is and throws `OverflowException`.
 
 Two compound-assignment forms keep the C# operator, so the managed path still throws `OverflowException` there. The first is a compound assignment (`/=`, `%=`) of an indexer whose receiver or argument writes, may throw, or reads what the right side writes (`g[k++] /= -1`); rewriting it would make the getter and setter evaluate that part twice. The second is a compound assignment of a value-type property whose receiver is not a variable, or of a property of a type parameter. A call that returns the value type by value (`MakeCell().P /= d`) is not a variable; a call that returns a `ref` is a variable and is rewritten.
 
-All other compound assignments are rewritten, including when the right side writes the target variable or property receiver: the target is located once and read before the right side.
+All other compound assignments are rewritten, lifted ones of `int?`, `long?`, and `nint?` included, also when the right side writes the target variable or property receiver: the target is located once and read before the right side.
 
 ```csharp
 int a = data[0];             // int.MinValue at run time

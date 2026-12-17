@@ -474,8 +474,8 @@
 
 - name: DuplicateAotContextName
   id: CURI0058
-  title: "Two structs share one AotContexts name"
-  messageFormat: "The structs '{0}' and '{1}' both map to '{2}' in '{3}'. Rename one of the structs; AotContexts drops a trailing 'Context', namespaces and type arguments."
+  title: "Structs of two assemblies share one AotContexts name"
+  messageFormat: "The structs '{0}' and '{1}' of two assemblies both map to '{2}' in '{3}'. Rename the namespace or the struct in one of them."
   category: CuriusCompiler
   defaultSeverity: Error
   isEnabledByDefault: true
@@ -895,6 +895,14 @@
   messageFormat: "'{0}' creates a larger construction of '{1}' each time it runs; Curius emits each construction of a generic type as a C++ type of its own and cannot emit an unbounded set of them"
   category: CuriusTranspiler
   defaultSeverity: Error
+  isEnabledByDefault: true
+
+- name: TypeKeyedSharedMemoryUseOutsideScope
+  id: CURI0128
+  title: "A member of a generic struct that declares SharedMemory<T> gets another closed type's buffer in managed execution"
+  messageFormat: "This {0} runs outside the scope of '{1}' in managed execution: {2}. The SharedMemory<T> declarations that it reaches get the buffer of another closed type there, while the GPU and the native CPU path give them the buffer of '{1}'."
+  category: CuriusTranspiler
+  defaultSeverity: Warning
   isEnabledByDefault: true
 
 - name: StackLinqChainTooDeep

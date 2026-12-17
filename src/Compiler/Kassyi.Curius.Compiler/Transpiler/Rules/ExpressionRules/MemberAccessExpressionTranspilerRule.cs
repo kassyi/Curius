@@ -114,12 +114,8 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
         }
 
         // A device function carries its containing type in its own global name; other static members drop it.
-        if (symbol is IMethodSymbol method && CppNameResolver.IsEmittedDeviceFunction(method, context.Emitter.Dialect))
+        if (CallTargetEmitter.TryAppendDeviceFunctionGroup(node, symbol, ref context))
         {
-            DynamicSharedMemoryEmitter.FailIfReferencedWithoutCall(node, method, ref context);
-            NonNullProofEmitter.FailIfReferencedWithoutCall(node, method, ref context);
-            SuspendingCallReference.FailIfReferencedWithoutCall(node, method, ref context);
-            context.Emitter.Writer.AppendCppName(CppNameResolver.Resolve(method, method.Name, context.Emitter.Dialect));
             return true;
         }
 
@@ -352,6 +348,18 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
     {
         var member = PlanMemberName(node, memberSymbol, context.Query.SemanticModel, context.Emitter.Dialect,
             context.Emitter.CurrentStructType);
+        if (TryPlanUnalignedGetter(node, in member, ref context, out var unaligned))
+        {
+            // The getter on an aligned copy of a receiver at an unaligned offset of a packed struct: the receiver
+            // writes the copy
+            var call = UnalignedReceiverEmitter.BeginGetter(ref context, in unaligned, out var lambda);
+            AppendMemberReceiver(node, memberSymbol, ref context);
+            context.Emitter.Writer.Append(".");
+            WriteMemberName(node, member, ref context);
+            UnalignedReceiverEmitter.EndGetter(ref context, in unaligned, in call, lambda);
+            return;
+        }
+
         if (member.CopyType is { } copyType)
         {
             // <struct type>(<receiver>): the copy of a readonly receiver that C# calls the getter on (#610); a ref
@@ -372,6 +380,20 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
 
         context.Emitter.Writer.Append(node.IsKind(SyntaxKind.PointerMemberAccessExpression) ? "->" : ".");
         WriteMemberName(node, member, ref context);
+    }
+
+    // A read through the getter of a property with accessor functions whose receiver lies at an unaligned offset of a
+    // packed struct (the defensive copy of a readonly receiver included, which T(<receiver>) would read misaligned)
+    private static bool TryPlanUnalignedGetter(MemberAccessExpressionSyntax node, in MemberNamePlan member,
+        ref TranspileContext context, out UnalignedReceiver plan)
+    {
+        plan = default;
+        return member is { Shape: MemberNameShape.Resolved, Symbol: IPropertySymbol property } &&
+               !node.IsKind(SyntaxKind.PointerMemberAccessExpression) &&
+               !PropertyAccessorCall.IsAssignmentTarget(node) &&
+               PropertyAccessorCall.IsGetter(property, context.Emitter.Dialect) &&
+               UnalignedReceiverEmitter.TryPlanGetter(node.Expression, property, member.CopyType is not null,
+                   ref context, out plan);
     }
 
     // A member of System.Array (Length, Rank, ...) throws NullReferenceException on a null array in C# (#706). A stack
