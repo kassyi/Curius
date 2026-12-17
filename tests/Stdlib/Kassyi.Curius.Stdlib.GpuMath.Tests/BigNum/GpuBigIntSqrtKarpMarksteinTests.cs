@@ -64,7 +64,8 @@ public class GpuBigIntSqrtKarpMarksteinTests(ITestOutputHelper output)
         [1000, 1001, 4096, 4097, 5957, 11915, 23831]);
 
     // K-P1..K-P5 for wide roots (1000..23831 words), Stress category. 5957, 11915 and 23831 words are the first
-    // widths after a doubling of the Newton-Raphson mega-kernel's transform length; the test calls the Karp-Markstein path directly, whatever the threshold.
+    // widths after a doubling of the Newton-Raphson mega-kernel's transform length; the test calls the Karp-Markstein
+    // path directly, whatever the threshold.
     // mutant: GpuBigIntDivRem.SqrtKarpMarkstein.cs:ComputeHalfPrecisionInverse `16 * w.OperandWords + 62` -> `16 * w.OperandWords + 61`
     [SkippableTheory]
     [Category(TestCategory.Stress)]
