@@ -163,7 +163,8 @@ internal static class StructMarshalingEmitter
     // shadow directly in AotContexts can take the name of one (Marshal_Box<int> next to the Marshal_Box_Int32 of
     // Box<int>: CS0102). The shadow keeps its public name and is dropped, so the helper wins whatever order the set
     // iterates in; a helper name that several structs have goes to the first by its full name. Only the helpers that a
-    // struct gets in the dialect count. A helper name has no '.', so a nested shadow never matches
+    // struct gets in the dialect count. Only the path of the struct itself is compared: the shadow declared around a
+    // nested struct is not checked
     private static Dictionary<string, INamedTypeSymbol> CollectHelperOwners(HashSet<INamedTypeSymbol> structTypes,
         ITranspilerDialect dialect)
     {

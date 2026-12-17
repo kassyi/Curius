@@ -230,6 +230,37 @@ public class AotContextNameTests
         Assert.DoesNotContain(errors, d => !isReported || d.Id == "CS0102");
     }
 
+    // Only CUDA converts the elements of E[] (Float4 has another layout there), so only CUDA writes Marshal_E; on the CPU
+    // a struct of that name compiles
+    // mutant: CollectUniqueStructs takes the helper owners from the structs of both dialects
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu", 0)]
+    [InlineData("Cuda", 1)]
+    public async Task AotContext_HelperOfAnElementOnlyCudaConverts_IsReportedOnlyOnCuda(string dialect, int reports)
+    {
+        const string Source = """
+            using Kassyi.Curius.Core;
+
+            public struct E { public float X; public Float4 F; }
+
+            public struct Marshal_E { public int V; }
+
+            public static partial class ConvertedElementHelperKernels
+            {
+                [GpuKernel]
+                public static void ReadKernel(int[] data, E[] a, Marshal_E b)
+                {
+                    data[0] = (int)a[0].X + b.V;
+                }
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(Source, dialect);
+
+        Assert.Equal(reports, diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id).Count());
+    }
+
     // A name that starts like a helper is not changed: with no Box<int> in the kernel class there is no helper
     // Marshal_Box_Int32, so Marshal_Box<int> keeps its public name and nothing is reported
     [Theory]
