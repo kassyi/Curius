@@ -12,6 +12,10 @@ public class GenericInstantiationExpansionTests
 {
     private const string Direct = "Diagnostics/GenericInstantiationExpansion.cu.cs";
     private const string ThroughNew = "Diagnostics/GenericInstantiationExpansionThroughNew.cu.cs";
+    private const string TruthOperator = "Diagnostics/GenericTruthOperatorExpansion.cu.cs";
+    private const string Limit = "Diagnostics/GenericExpansionLimit.cu.cs";
+    private const string LimitInDefinitions = "Diagnostics/GenericExpansionLimitInDefinitions.cu.cs";
+    private const string ManyOperators = "Diagnostics/GenericManyTruthOperators.cu.cs";
 
     // new Deep<Wrap<T>>(n - 1) on line 19
     [Theory]
@@ -79,6 +83,99 @@ public class GenericInstantiationExpansionTests
             dialect);
 
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
+    // An operator true whose body tests a larger construction of its struct (line 15: Next(g) of TruthGrow<T>), or of a
+    // struct whose operator tests it back (line 36: TruthLeft<U> in TruthRight<U>, which TruthLeft<T> tests as
+    // TruthRight<TruthLayer<T>>), is reported at the condition, and the walk of the tested operators ends; two
+    // constructions that a kernel tests with constant type arguments (FlatKernel) are both emitted, also when an
+    // operator false that no condition tests calls a member of a larger construction (UntestedFalseKernel, line 100) or
+    // names the tested struct again (FiniteChainKernel); a getter that nothing calls counts, since the definition of its
+    // struct writes it (UnusedGetterKernel)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_TruthOperatorTestingALargerConstruction_ReportsCURI0126AtTheCondition(string dialect)
+    {
+        // mutant: FindGrownFrom does not ask for an expansive cycle (FlatKernel reported)
+        // mutant: the tested operators are not checked for growth (the walk never ends)
+        // mutant: FindGrownFrom looks at every truth operator of the struct (UntestedFalseKernel reported)
+        // mutant: ReachedExpansion takes every member of a struct as written with it (FiniteChainKernel reported)
+        // mutant: ReachedExpansion takes only the called members (UnusedGetterKernel not reported, or no end)
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TruthOperator, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 15, 69, 15, 76), (Analyzer, 36, 70, 36, 102), (Analyzer, 154, 26, 154, 53)],
+            diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
+    // Expansions that the cycle checks do not see (a field read of default(...), arguments that trade places as they
+    // grow, with one branch and with two) end at the limit of ConstructionLimit and are reported at the body that names
+    // the larger construction; a finite chain that only an untested operator false would close is not reported
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_ExpansionThatNoCycleCheckSees_ReportsCURI0126AtTheLimit(string dialect)
+    {
+        // mutant: ConstructionLimit.IsReached returns false (the run does not end)
+        // mutant: IsUnboundedExpansion does not ask ReachesExpansiveCycleFromBodies (LimitFinite reported)
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Limit, dialect);
+
+        Assert.Equal(
+            [
+                (Analyzer, 20, 58, 20, 93), (Analyzer, 20, 98, 20, 99), (Analyzer, 39, 21, 39, 80),
+                (Analyzer, 50, 10, 50, 65), (Analyzer, 51, 10, 51, 65), (Analyzer, 66, 18, 66, 70),
+                (Analyzer, 163, 17, 163, 58), (Analyzer, 178, 17, 178, 59), (Analyzer, 189, 21, 189, 71)
+            ],
+            diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
+    // The definitions and the Dispose bodies that the compiler writes name the next constructions
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_ExpansionInWrittenBodies_ReportsCURI0126(string dialect)
+    {
+        // mutant: no limit in UsingTranspiler.TryUseDispose (the run overflows the stack)
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(LimitInDefinitions, dialect);
+
+        Assert.Equal(
+            [
+                (Analyzer, 25, 17, 25, 67), (Analyzer, 26, 17, 26, 68), (Analyzer, 33, 15, 33, 29),
+                (Analyzer, 39, 15, 39, 18), (Analyzer, 50, 15, 50, 18), (Analyzer, 51, 15, 51, 18),
+                (Analyzer, 86, 29, 86, 67), (Analyzer, 97, 33, 97, 72), (Analyzer, 97, 74, 97, 113),
+                (Analyzer, 104, 33, 104, 66), (Analyzer, 104, 68, 104, 101), (Analyzer, 138, 26, 138, 52)
+            ],
+            diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
+    // More constructions than the limit counts inside a struct, all of them written in the kernel, and one twice
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task Analyze_ManyTruthOperatorsOfFiniteTypes_ReportsNothing(string dialect)
+    {
+        // mutant: the interceptor passes isInStruct: true and the limit is 64
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(ManyOperators, dialect);
+
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
+    // The generator alone writes every definition that the kernels discover, also after the limit has been reported
+    [Theory]
+    [InlineData(Limit)]
+    [InlineData(LimitInDefinitions)]
+    [Scenario(TestScenario.SadPath)]
+    public void RunGenerator_ExpansionPastTheLimit_Returns(string testCase)
+    {
+        // mutant: ConstructionLimit.RemoveReached removes only the structs past the limit (the run does not end)
+        var (driver, _, _) = GeneratorTestRunner.RunGenerator(RoslynTestUtility.ReadTestCase(testCase));
+
+        Assert.All(driver.GetRunResult().Results, static result => Assert.Null(result.Exception));
     }
 
     // The generator alone, without the analyzers, also returns
