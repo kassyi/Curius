@@ -234,12 +234,13 @@ internal static class EvaluationOrder
 
     /// <summary>
     /// Whether <see cref="BeginCall"/> would leave the arguments of an instance call on <paramref name="receiver"/> in the
-    /// order C++ picks: two arguments interfere, and an argument that would be moved into a temporary interferes with
-    /// the receiver, which C++ evaluates first. With <paramref name="copiesReceiver"/> the call is made on a copy of the
-    /// receiver, which C# takes before the arguments, so an argument that writes the receiver interferes as well.
+    /// order C++ picks: two arguments interfere, and an argument, moved into a temporary or not, interferes with the
+    /// receiver, which the call evaluates after the temporaries and nvcc not always before the rest. A call on a copy of
+    /// its receiver has no such limit: the copy is the first temporary (<see cref="BeginReceiverCall"/> with
+    /// <see cref="ReceiverForm.Copy"/>).
     /// </summary>
     public static bool LeavesArgumentsUnsequenced(ExpressionSyntax receiver,
-        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model, bool copiesReceiver)
+        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model)
     {
         if (arguments.Count < 2)
         {
@@ -252,7 +253,7 @@ internal static class EvaluationOrder
             var effectsSpan = effects.AsSpan(0, arguments.Count);
             CollectCallEffects(default, arguments, callee, model, effectsSpan);
             var last = LastSpilledOperand(effectsSpan);
-            return last >= 0 && InterferesWithReceiver(receiver, effectsSpan, last, model, copiesReceiver);
+            return last >= 0 && InterferesWithReceiver(receiver, effectsSpan, arguments.Count - 1, model);
         }
         finally
         {
@@ -595,12 +596,12 @@ internal static class EvaluationOrder
         return current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax;
     }
 
-    // Whether an argument up to last interferes with the receiver, which the lambda would evaluate after it: its
-    // location, and its value as well when the call is made on a copy of it
+    // Whether an argument up to last interferes with the location of the receiver, which the lambda would evaluate
+    // after it
     private static bool InterferesWithReceiver(ExpressionSyntax receiver, ReadOnlySpan<ExpressionEffects> effects, int last,
-        SemanticModel model, bool copiesReceiver = false)
+        SemanticModel model)
     {
-        var receiverEffects = ExpressionEffects.OfLocation(receiver, model, readsValue: copiesReceiver);
+        var receiverEffects = ExpressionEffects.OfLocation(receiver, model);
         for (var i = 0; i <= last && i < effects.Length; i++)
         {
             if (!effects[i].IsEmpty && receiverEffects.InterferesWith(effects[i]))
@@ -790,6 +791,22 @@ internal static class EvaluationOrder
                 ReadOnlyCallee: !byReference,
                 IsExtensionReceiver: true);
             AppendReceiver(in plan, ref context);
+        }
+
+        /// <summary>
+        /// Writes the temporary of the receiver as the object of a C++ member call
+        /// (<c>__curius_seq_0.get_Item(...)</c>); <see langword="false"/>, with nothing written, when the receiver is
+        /// evaluated in place.
+        /// </summary>
+        public bool TryAppendReceiverObject()
+        {
+            if (_temps == null || _receiverTemp < 0)
+            {
+                return false;
+            }
+
+            AppendTempName(_writer, _receiverTemp);
+            return true;
         }
 
         /// <summary>

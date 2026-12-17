@@ -340,6 +340,38 @@ public partial class StructIndexerTests
             Assert.Equal(expected, output);
         });
 
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void IndexCopiedReceiverOrderKernel_ArgumentsWriteTheReceiver_GetterReadsTheCopyTakenFirst() =>
+        OnEveryPathAgainstCSharp(static () =>
+        {
+            // mutant: the copy of the receiver is written in the call instead of a temporary in front of the arguments
+            // (the third value on CUDA)
+            var data = new int[Count];
+            var cells = new IndexScaledCell[Count];
+            for (int t = 0; t < Count; t++)
+            {
+                cells[t].A = t + 3;
+            }
+
+            var output = new int[5 * Count];
+
+            StructIndexerKernels.LaunchIndexCopiedReceiverOrderKernel(data, cells, output, blockDimX: Count);
+
+            // Per thread t: the first three read A = t + 2 as it was before the argument reset it (to 9, 8 and 9)
+            var expected = new int[5 * Count];
+            for (int t = 0; t < Count; t++)
+            {
+                expected[5 * t] = (t + 2) * 100 + 19;
+                expected[5 * t + 1] = (t + 2) * 100 + 18;
+                expected[5 * t + 2] = (t + 2) * 1000 + 121;
+                expected[5 * t + 3] = (t % 2 == 0 ? 100 : 200) + 30 + t + 5;
+                expected[5 * t + 4] = (t + 3) * 100 + 10 * (t + 1);
+            }
+
+            Assert.Equal(expected, output);
+        });
+
     // The native build of the dialect, the managed path and the kernel's own C# method (the value C# gives) on the CPU
     private static void OnEveryPathAgainstCSharp(Action check)
     {

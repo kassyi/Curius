@@ -34,19 +34,26 @@ internal static class StructIndexerEmitter
         }
 
         // [WHY] The arguments would be evaluated into temporaries before the receiver, which C# evaluates first, so
-        // BeginCall leaves them in the order C++ picks
+        // BeginCall leaves them in the order C++ picks. A copy of the receiver is a temporary in front of them instead:
+        // an argument may write the variable it is taken from, and nvcc takes it after the arguments
         var arguments = node.ArgumentList.Arguments;
         var copyType = PlanCopyType(node, indexer, ref context);
-        if (EvaluationOrder.LeavesArgumentsUnsequenced(node.Expression, arguments, getter, context.Query.SemanticModel,
-                copiesReceiver: copyType is not null))
+        if (copyType is null &&
+            EvaluationOrder.LeavesArgumentsUnsequenced(node.Expression, arguments, getter, context.Query.SemanticModel))
         {
             DeconstructionAssignment.Fail(node, GpuCodeConstraints.StructIndexerReceiverInterference, ref context);
             return true;
         }
 
-        using var sequence = EvaluationOrder.BeginCall(ref context, arguments, getter, node.Expression,
-            spillAll: false);
-        AppendReceiver(node, copyType, ref context);
+        var receiver = new ReceiverPlan(ReceiverForm.Copy, node.Expression, default, copyType, ReadOnlyCallee: false);
+        using var sequence = copyType is null
+            ? EvaluationOrder.BeginCall(ref context, arguments, getter, node.Expression, spillAll: false)
+            : EvaluationOrder.BeginReceiverCall(ref context, in receiver, arguments, getter);
+        if (!sequence.TryAppendReceiverObject())
+        {
+            AppendReceiver(node, copyType, ref context);
+        }
+
         context.Emitter.Writer.Append('.').AppendCppName(CppName.Member(IndexerAccessorCall.GetAccessorName(getter)));
         using (context.Emitter.Writer.Parentheses())
         {

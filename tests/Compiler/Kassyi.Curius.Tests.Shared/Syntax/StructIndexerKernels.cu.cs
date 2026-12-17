@@ -512,6 +512,75 @@ public static partial class StructIndexerKernels
         output[3 * t + 1] = plain.A;
         output[3 * t + 2] = ReadReadonlyWhileAliasResets(in marked, ref marked);
     }
+
+    [GpuDeviceFunction]
+    public static int ResetScaled(ref IndexScaledCell cell)
+    {
+        cell.A = 9;
+        return 1;
+    }
+
+    [GpuDeviceFunction]
+    public static int ResetScaledHolder(ref IndexScaledHolder holder)
+    {
+        holder.Auto = new IndexScaledCell { A = 8 };
+        return 1;
+    }
+
+    [GpuDeviceFunction]
+    public static int AddFive(int[] values, int i)
+    {
+        values[i] += 5;
+        return 3;
+    }
+
+    [GpuDeviceFunction]
+    public static int ReadTwoWhileAliasResets(in IndexScaledCell cell, ref IndexScaledCell alias) =>
+        cell[ResetScaled(ref alias), alias.A];
+
+    // The write of the receiver is the last argument, after two that interfere with each other
+    [GpuDeviceFunction]
+    public static int ReadThreeWhileAliasResets(in IndexScaledCell cell, ref IndexScaledCell alias, int i) =>
+        cell[i++, i, ResetScaled(ref alias)];
+
+    [GpuKernel]
+    public static void IndexCopiedReceiverOrderKernel(int[] data, IndexScaledCell[] cells, int[] output)
+    {
+        int t = ThreadIndex.X;
+        // C# takes the copy of the receiver before the arguments, which write the variable it comes from and interfere
+        // with each other
+        var first = new IndexScaledCell { A = t + 2 };
+        output[5 * t] = ReadTwoWhileAliasResets(in first, ref first);
+        var holder = new IndexScaledHolder { Auto = new IndexScaledCell { A = t + 2 } };
+        output[5 * t + 1] = holder.Auto[ResetScaledHolder(ref holder), holder.Auto.A];
+        var second = new IndexScaledCell { A = t + 2 };
+        output[5 * t + 2] = ReadThreeWhileAliasResets(in second, ref second, 1);
+        // The arguments write and read data, which the receiver does not
+        var a = new IndexScaledCell { A = 1 };
+        var b = new IndexScaledCell { A = 2 };
+        data[t] = t;
+        output[5 * t + 3] = (t % 2 == 0 ? a : b)[AddFive(data, t), data[t]];
+        // The receiver is an element, chosen before the argument reads j
+        int j = t;
+        output[5 * t + 4] = cells[j++][j, 0];
+    }
+}
+
+// Getters that write nothing and are not declared readonly, with two and three parameters
+public struct IndexScaledCell
+{
+    public int A;
+
+    public int this[int x, int y] => A * 100 + 10 * x + y;
+
+    public int this[int x, int y, int z] => A * 1000 + 100 * x + 10 * y + z;
+}
+
+public struct IndexScaledHolder
+{
+    public int Tag;
+
+    public IndexScaledCell Auto { get; set; }
 }
 
 // A getter that writes nothing but is not declared readonly: C# calls it on a copy of an in receiver, taken before the
