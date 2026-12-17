@@ -9210,6 +9210,19 @@
   "SequencedArgumentDifferentialKernels.DelegateKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.DelegateWithInParameterKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.DelegateWithInParameterTakesValueKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.DelegateWithRefReadonlyParameterKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.Digits":
     "IrBinary/Helper": {matched: 4}
     "IrConstant/Literal": {matched: 2}

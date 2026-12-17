@@ -162,6 +162,24 @@ public class SequencedArgumentDifferentialTests
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
     // C#: next(5) = 6, then i++ gives 5
+    internal static readonly DifferentialCase s_delegateInParameter = Create(
+        nameof(K.DelegateWithInParameterKernel),
+        values: [(5, 6576), (2, 3243)],
+        launch: static (b, s) => K.LaunchDelegateWithInParameterKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    internal static readonly DifferentialCase s_delegateInValue = Create(
+        nameof(K.DelegateWithInParameterTakesValueKernel),
+        values: [(5, 6375), (0, 1370)],
+        launch: static (b, s) => K.LaunchDelegateWithInParameterTakesValueKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    internal static readonly DifferentialCase s_delegateRefReadonly = Create(
+        nameof(K.DelegateWithRefReadonlyParameterKernel),
+        values: [(5, 65), (0, 10)],
+        launch: static (b, s) => K.LaunchDelegateWithRefReadonlyParameterKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
     internal static readonly DifferentialCase s_delegateArgument = Create(
         nameof(K.DelegateArgumentKernel),
         values: [(5, 65), (0, 10)],
@@ -290,6 +308,18 @@ public class SequencedArgumentDifferentialTests
     [SkippableFact]
     public void Call_DelegatePassedByValue_PassesTheDelegate() =>
         DifferentialRunner.Run(s_delegateArgument);
+
+    [SkippableFact]
+    public void Call_DelegateWithInParameterAndIncrement_EvaluatesAsWritten() =>
+        DifferentialRunner.Run(s_delegateInParameter);
+
+    [SkippableFact]
+    public void Call_DelegateWithInParameterOfValue_PassesTheValue() =>
+        DifferentialRunner.Run(s_delegateInValue);
+
+    [SkippableFact]
+    public void Call_DelegateWithRefReadonlyParameter_PassesTheVariable() =>
+        DifferentialRunner.Run(s_delegateRefReadonly);
 
     [SkippableFact]
     public void Call_ConditionalPassedByIn_PassesTheOldValue() =>

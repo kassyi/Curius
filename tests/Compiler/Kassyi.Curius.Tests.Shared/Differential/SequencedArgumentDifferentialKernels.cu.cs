@@ -304,6 +304,32 @@ public static unsafe partial class SequencedArgumentDifferentialKernels
         o[0] = Apply(next, i, i++);
     }
 
+    // The sum moves into the list as the address of a temporary, and i as its own address, which sees i++
+    [GpuKernel]
+    public static void DelegateWithInParameterKernel(int[] o, int x)
+    {
+        int i = x;
+        SequencedArgumentInDelegate digits = static (in int a, int b) => a * 10 + b;
+        o[0] = digits(i + 1, i++) * 100 + digits(i, i++);
+    }
+
+    // The same temporaries without a sequence
+    [GpuKernel]
+    public static void DelegateWithInParameterTakesValueKernel(int[] o, int x)
+    {
+        int i = x;
+        SequencedArgumentInDelegate digits = static (in int a, int b) => a * 10 + b;
+        o[0] = digits(i + 1, 3) * 100 + digits(7, i);
+    }
+
+    [GpuKernel]
+    public static void DelegateWithRefReadonlyParameterKernel(int[] o, int x)
+    {
+        int i = x;
+        SequencedArgumentRefReadonlyDelegate digits = static (ref readonly int a, int b) => a * 10 + b;
+        o[0] = digits(in i, i++);
+    }
+
     [GpuKernel]
     public static void ConditionalKernel(int[] o, int x)
     {
@@ -353,6 +379,10 @@ public static unsafe partial class SequencedArgumentDifferentialKernels
         o[0] = DigitsOfBytes((byte)(i + 256), (SequencedArgumentMode)(i - 1), i++);
     }
 }
+
+public delegate int SequencedArgumentInDelegate(in int a, int b);
+
+public delegate int SequencedArgumentRefReadonlyDelegate(ref readonly int a, int b);
 
 public struct SequencedArgumentPair
 {

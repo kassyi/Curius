@@ -2626,6 +2626,9 @@
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.ConvertedWrittenByCalleeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.DelegateArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.DelegateKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.DelegateWithInParameterKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.DelegateWithInParameterTakesValueKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.DelegateWithRefReadonlyParameterKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.Digits", kind: "DeviceFunction", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.Digits", reason: "None", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.DigitsAt", kind: "DeviceFunction", count: 1}
