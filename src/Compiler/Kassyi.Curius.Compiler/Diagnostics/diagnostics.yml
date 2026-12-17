@@ -897,6 +897,14 @@
   defaultSeverity: Error
   isEnabledByDefault: true
 
+- name: TypeKeyedSharedMemoryUseOutsideScope
+  id: CURI0128
+  title: "A member of a generic struct that declares SharedMemory<T> gets another closed type's buffer in managed execution"
+  messageFormat: "This {0} runs outside the scope of '{1}' in managed execution: {2}. The SharedMemory<T> declarations that it reaches get the buffer of another closed type there, while the GPU and the native CPU path give them the buffer of '{1}'."
+  category: CuriusTranspiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
 - name: StackLinqChainTooDeep
   id: SLQ0001
   title: "StackLinq method chain is too deep"
