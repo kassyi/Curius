@@ -359,12 +359,21 @@ __device__ inline char16_t __gsharp_string_char(const char16_t (&text)[N], int i
     return text[index];
 }
 
+// The element type without const. The elements of a [GpuReadOnly] array are const on the device, and the slot that holds
+// one may hold a writable array (r = o; r[0] = 1u;), whose write GSH0118 does not report
+template <typename T> struct GSharpMutableElement { typedef T type; };
+template <typename T> struct GSharpMutableElement<const T> { typedef T type; };
+
 // A C# array or span: data is nullptr for a null array (and the default span), and never nullptr for an array that
 // exists, also an empty one (#706). flags is the reserved padding after length (16 bytes), always 0
 template <typename T>
 struct GSharpArray {
     // Not __restrict__: in C# two arrays (arguments, struct fields, a ref into one of them) may be one object, and the
     // launcher then gives them one device region (#552, #707)
+    // An element as a location has no const: a write through a slot that holds a writable array builds. [GpuReadOnly]
+    // promises that no thread writes the array that was passed, through any alias, and G# reports the writes it can see
+    // (GSH0118); the elements are device memory, never a const object
+    typedef typename GSharpMutableElement<T>::type Mutable;
     T* data;
     int length;
     int flags;
@@ -440,15 +449,16 @@ struct GSharpArray {
 #endif
         return GSharpArray<T>(data + start, count);
     }
-    __device__ inline void Fill(const T& value) const { for (int i = 0; i < length; i++) { data[i] = value; } }
-    __device__ inline void Clear() const { for (int i = 0; i < length; i++) { data[i] = T{}; } }
+    __device__ inline void Fill(const T& value) const { Mutable* elements = const_cast<Mutable*>(data); for (int i = 0; i < length; i++) { elements[i] = value; } }
+    __device__ inline void Clear() const { Mutable* elements = const_cast<Mutable*>(data); for (int i = 0; i < length; i++) { elements[i] = Mutable{}; } }
     // Ported from dotnet/runtime src/libraries/System.Private.CoreLib/src/System/MemoryExtensions.cs
     // (MIT License, commit e750854de9ad6a2ced72feb9b8008e506f04608f): in-place two-pointer swap for Span<T>.Reverse.
     __device__ inline void Reverse() const {
+        Mutable* elements = const_cast<Mutable*>(data);
         for (int i = 0, j = length - 1; i < j; i++, j--) {
-            T tmp = data[i];
-            data[i] = data[j];
-            data[j] = tmp;
+            Mutable tmp = elements[i];
+            elements[i] = elements[j];
+            elements[j] = tmp;
         }
     }
     // Ported from dotnet/runtime src/libraries/System.Private.CoreLib/src/System/Span.Fast.cs and Buffer.cs
@@ -551,26 +561,26 @@ struct GSharpArray {
     __device__ inline GSharpArray(const GSharpArray<U>& other)
         : data(const_cast<T*>(other.data)), length(other.length), flags(other.flags) {}
 
-    __device__ inline T* begin() { return data; }
-    __device__ inline T* end() { return data + length; }
-    __device__ inline T* begin() const { return data; }
-    __device__ inline T* end() const { return data + length; }
+    __device__ inline Mutable* begin() { return const_cast<Mutable*>(data); }
+    __device__ inline Mutable* end() { return const_cast<Mutable*>(data) + length; }
+    __device__ inline Mutable* begin() const { return const_cast<Mutable*>(data); }
+    __device__ inline Mutable* end() const { return const_cast<Mutable*>(data) + length; }
     __device__ inline int size() const { return length; }
-    __device__ inline T& operator[](int index) { return data[index]; }
-    __device__ inline T& operator[](int index) const { return data[index]; }
+    __device__ inline Mutable& operator[](int index) { return const_cast<Mutable&>(data[index]); }
+    __device__ inline Mutable& operator[](int index) const { return const_cast<Mutable&>(data[index]); }
     // An element at a C# index of type uint, long or ulong. The index is compared with the length at its own width:
     // narrowing it to int first would wrap 2^32 to element 0. An exact match also wins over the built-in pointer subscript
     // reached through operator T*(), which made a long long index ambiguous (MSVC C2666, nvcc)
-    __device__ inline T& operator[](unsigned int index) { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-    __device__ inline T& operator[](unsigned int index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-    __device__ inline T& operator[](long index) { return data[ElementIndex(static_cast<long long>(index))]; }
-    __device__ inline T& operator[](long index) const { return data[ElementIndex(static_cast<long long>(index))]; }
-    __device__ inline T& operator[](unsigned long index) { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-    __device__ inline T& operator[](unsigned long index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-    __device__ inline T& operator[](long long index) { return data[ElementIndex(index)]; }
-    __device__ inline T& operator[](long long index) const { return data[ElementIndex(index)]; }
-    __device__ inline T& operator[](unsigned long long index) { return data[ElementIndex(index)]; }
-    __device__ inline T& operator[](unsigned long long index) const { return data[ElementIndex(index)]; }
+    __device__ inline Mutable& operator[](unsigned int index) { return const_cast<Mutable&>(data[ElementIndex(static_cast<unsigned long long>(index))]); }
+    __device__ inline Mutable& operator[](unsigned int index) const { return const_cast<Mutable&>(data[ElementIndex(static_cast<unsigned long long>(index))]); }
+    __device__ inline Mutable& operator[](long index) { return const_cast<Mutable&>(data[ElementIndex(static_cast<long long>(index))]); }
+    __device__ inline Mutable& operator[](long index) const { return const_cast<Mutable&>(data[ElementIndex(static_cast<long long>(index))]); }
+    __device__ inline Mutable& operator[](unsigned long index) { return const_cast<Mutable&>(data[ElementIndex(static_cast<unsigned long long>(index))]); }
+    __device__ inline Mutable& operator[](unsigned long index) const { return const_cast<Mutable&>(data[ElementIndex(static_cast<unsigned long long>(index))]); }
+    __device__ inline Mutable& operator[](long long index) { return const_cast<Mutable&>(data[ElementIndex(index)]); }
+    __device__ inline Mutable& operator[](long long index) const { return const_cast<Mutable&>(data[ElementIndex(index)]); }
+    __device__ inline Mutable& operator[](unsigned long long index) { return const_cast<Mutable&>(data[ElementIndex(index)]); }
+    __device__ inline Mutable& operator[](unsigned long long index) const { return const_cast<Mutable&>(data[ElementIndex(index)]); }
     // IndexOutOfRangeException outside the array, as C# throws it at ldelem / stelem; a negative index is a large unsigned one.
     // Only the checked build checks, as for an int index (semantics charter: a release CUDA build keeps three checks)
     __device__ inline int ElementIndex(long long index) const {

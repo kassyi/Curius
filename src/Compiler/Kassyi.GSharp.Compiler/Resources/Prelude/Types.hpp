@@ -65,10 +65,19 @@ inline char16_t __gsharp_string_char(const char16_t (&text)[N], int index) {
     return text[index];
 }
 
+// The element type without const. The elements of a [GpuReadOnly] array are const on the device, and the slot that holds
+// one may hold a writable array (r = o; r[0] = 1u;), whose write GSH0118 does not report
+template <typename T> struct GSharpMutableElement { typedef T type; };
+template <typename T> struct GSharpMutableElement<const T> { typedef T type; };
+
 // A C# array or span: data is nullptr for a null array (and the default span), and never nullptr for an array that
 // exists, also an empty one (#706). flags is the reserved padding after length (16 bytes), always 0
 template <typename T>
 struct GSharpArray {
+    // An element as a location has no const: a write through a slot that holds a writable array builds. [GpuReadOnly]
+    // promises that no thread writes the array that was passed, through any alias, and G# reports the writes it can see
+    // (GSH0118); the elements are device memory, never a const object
+    typedef typename GSharpMutableElement<T>::type Mutable;
     T* data;
     int length;
     int flags;
@@ -133,15 +142,16 @@ struct GSharpArray {
         }
         return GSharpArray<T>(data + start, count);
     }
-    inline void Fill(const T& value) const { for (int i = 0; i < length; i++) { data[i] = value; } }
-    inline void Clear() const { for (int i = 0; i < length; i++) { data[i] = T{}; } }
+    inline void Fill(const T& value) const { Mutable* elements = const_cast<Mutable*>(data); for (int i = 0; i < length; i++) { elements[i] = value; } }
+    inline void Clear() const { Mutable* elements = const_cast<Mutable*>(data); for (int i = 0; i < length; i++) { elements[i] = Mutable{}; } }
     // Ported from dotnet/runtime src/libraries/System.Private.CoreLib/src/System/MemoryExtensions.cs
     // (MIT License, commit e750854de9ad6a2ced72feb9b8008e506f04608f): in-place two-pointer swap for Span<T>.Reverse.
     inline void Reverse() const {
+        Mutable* elements = const_cast<Mutable*>(data);
         for (int i = 0, j = length - 1; i < j; i++, j--) {
-            T tmp = data[i];
-            data[i] = data[j];
-            data[j] = tmp;
+            Mutable tmp = elements[i];
+            elements[i] = elements[j];
+            elements[j] = tmp;
         }
     }
     // Ported from dotnet/runtime src/libraries/System.Private.CoreLib/src/System/Span.Fast.cs and Buffer.cs
@@ -243,26 +253,26 @@ struct GSharpArray {
     template <typename U>
     inline GSharpArray(const GSharpArray<U>& other)
         : data(const_cast<T*>(other.data)), length(other.length), flags(other.flags) {}
-    inline T* begin() { return data; }
-    inline T* end() { return data + length; }
-    inline T* begin() const { return data; }
-    inline T* end() const { return data + length; }
+    inline Mutable* begin() { return const_cast<Mutable*>(data); }
+    inline Mutable* end() { return const_cast<Mutable*>(data) + length; }
+    inline Mutable* begin() const { return const_cast<Mutable*>(data); }
+    inline Mutable* end() const { return const_cast<Mutable*>(data) + length; }
     inline int size() const { return length; }
-    inline T& operator[](int index) { return data[index]; }
-    inline T& operator[](int index) const { return data[index]; }
+    inline Mutable& operator[](int index) { return const_cast<Mutable&>(data[index]); }
+    inline Mutable& operator[](int index) const { return const_cast<Mutable&>(data[index]); }
     // An element at a C# index of type uint, long or ulong. The index is compared with the length at its own width:
     // narrowing it to int first would wrap 2^32 to element 0. An exact match also wins over the built-in pointer subscript
     // reached through operator T*(), which made a long long index ambiguous (MSVC C2666, nvcc)
-    inline T& operator[](unsigned int index) { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-    inline T& operator[](unsigned int index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-    inline T& operator[](long index) { return data[ElementIndex(static_cast<long long>(index))]; }
-    inline T& operator[](long index) const { return data[ElementIndex(static_cast<long long>(index))]; }
-    inline T& operator[](unsigned long index) { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-    inline T& operator[](unsigned long index) const { return data[ElementIndex(static_cast<unsigned long long>(index))]; }
-    inline T& operator[](long long index) { return data[ElementIndex(index)]; }
-    inline T& operator[](long long index) const { return data[ElementIndex(index)]; }
-    inline T& operator[](unsigned long long index) { return data[ElementIndex(index)]; }
-    inline T& operator[](unsigned long long index) const { return data[ElementIndex(index)]; }
+    inline Mutable& operator[](unsigned int index) { return const_cast<Mutable&>(data[ElementIndex(static_cast<unsigned long long>(index))]); }
+    inline Mutable& operator[](unsigned int index) const { return const_cast<Mutable&>(data[ElementIndex(static_cast<unsigned long long>(index))]); }
+    inline Mutable& operator[](long index) { return const_cast<Mutable&>(data[ElementIndex(static_cast<long long>(index))]); }
+    inline Mutable& operator[](long index) const { return const_cast<Mutable&>(data[ElementIndex(static_cast<long long>(index))]); }
+    inline Mutable& operator[](unsigned long index) { return const_cast<Mutable&>(data[ElementIndex(static_cast<unsigned long long>(index))]); }
+    inline Mutable& operator[](unsigned long index) const { return const_cast<Mutable&>(data[ElementIndex(static_cast<unsigned long long>(index))]); }
+    inline Mutable& operator[](long long index) { return const_cast<Mutable&>(data[ElementIndex(index)]); }
+    inline Mutable& operator[](long long index) const { return const_cast<Mutable&>(data[ElementIndex(index)]); }
+    inline Mutable& operator[](unsigned long long index) { return const_cast<Mutable&>(data[ElementIndex(index)]); }
+    inline Mutable& operator[](unsigned long long index) const { return const_cast<Mutable&>(data[ElementIndex(index)]); }
     // IndexOutOfRangeException outside the array, as C# throws it at ldelem / stelem; a negative index is a large unsigned one
     inline int ElementIndex(long long index) const {
         if (static_cast<unsigned long long>(index) >= static_cast<unsigned long long>(static_cast<unsigned int>(length))) {
