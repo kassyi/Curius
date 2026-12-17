@@ -104,8 +104,8 @@ dist-ssr/
 /.claude/commands/write-bcl-xml-comment.ja.prompt.md
 /.claude/rules/agent-scripts.md
 /.claude/rules/coding-style.md
-/.claude/rules/generator-invariants.md
 /.claude/rules/curius-naming-conventions.md
+/.claude/rules/generator-invariants.md
 /.claude/rules/job-queue.md
 /.claude/rules/semantics-charter.md
 /.claude/rules/spec-writing.md
@@ -121,6 +121,7 @@ dist-ssr/
 /.claude/skills/commit.ja/
 /.claude/skills/cross-path-parity/
 /.claude/skills/csharp-cpp-divergence/
+/.claude/skills/curius-transpiler-guidelines/
 /.claude/skills/design-and-review-gates/
 /.claude/skills/design-pattern-cva/
 /.claude/skills/design-pattern-plan/
@@ -129,7 +130,6 @@ dist-ssr/
 /.claude/skills/form-coverage-matrix/
 /.claude/skills/gpu-code-review/
 /.claude/skills/grill-you.ja/
-/.claude/skills/curius-transpiler-guidelines/
 /.claude/skills/kickoff/
 /.claude/skills/make-pr/
 /.claude/skills/phased-session-manager/

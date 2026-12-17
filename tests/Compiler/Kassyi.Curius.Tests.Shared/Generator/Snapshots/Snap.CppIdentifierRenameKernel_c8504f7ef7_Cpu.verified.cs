@@ -1886,7 +1886,7 @@ int __curius_id_2_tx;
 int __curius_id_3_ctx;
 int __curius_id_4_anyActive;
 int __curius_id_5_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_6_template;
+int* __curius_id_6_template;
 int __curius_id_7_register;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__CppIdentifierRenameKernels__BarrierHoistedNamesKernel(const CuriusArray<int>& __curius_in___curius_id_0_data, int __curius_in___curius_id_1_bx, int __curius_in___curius_id_2_tx, int __curius_in___curius_id_3_ctx, int __curius_in___curius_id_4_anyActive, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__CppIdentifierRenameKernels__BarrierHoistedNamesKernel* __curius_ctx){
