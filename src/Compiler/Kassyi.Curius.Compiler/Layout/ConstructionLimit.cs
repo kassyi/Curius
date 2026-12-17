@@ -13,31 +13,40 @@ namespace Kassyi.Curius.Compiler.Layout;
 /// (the structs they name or dispose, the truth operators they test) grows level by level instead: one that branches
 /// has too many entries long before the first is nested that deep, so its entries are counted. Once either limit is
 /// met, no definition of a grown construction is written (<see cref="RemoveReached"/>), because it would name the next
-/// ones. Both are far above what a program writes or an expression of generic structs builds.
+/// ones.
 /// </remarks>
 internal static class ConstructionLimit
 {
-    /// <summary>The type arguments inside each other that a construction may have.</summary>
-    private const int MaxNesting = 64;
+    /// <summary>
+    /// The type arguments inside each other that a construction may have. [WHY] As many as nvcc 13.4 allows a C++
+    /// template by default. Curius writes no templates, but the time to generate the code grows with more than the
+    /// fourth power of the nesting: about a minute and a half at 190, more than six minutes at 256.
+    /// </summary>
+    private const int MaxNesting = 200;
 
     /// <summary>
-    /// The types that a construction may name in all (<c>Pair&lt;T, T&gt;</c> doubles them at each turn).
+    /// The types that a construction may name in all. [WHY] <c>Pair&lt;T, T&gt;</c> doubles them at each turn, so a
+    /// type far below <see cref="MaxNesting"/> already names more of them than a walk can visit: this ends it after 16
+    /// turns. The toolchain sets no such limit, since a long C++ name is shortened
+    /// (<see cref="GlobalCppNames.GetTypeName"/>).
     /// </summary>
-    private const int MaxParts = 1024;
+    private const int MaxParts = 65_536;
 
     /// <summary>The nesting from which a construction counts as one that grew.</summary>
     private const int GrownNesting = 4;
 
     /// <summary>
-    /// The grown constructions of one struct whose truth operator, or whose <c>Dispose</c>, one walk follows.
+    /// The grown constructions of one struct whose truth operator, or whose <c>Dispose</c>, one walk follows. [WHY]
+    /// Four times as many would make the analysis of an endless expansion five times as long (11 s to 53 s).
     /// </summary>
     private const int MaxGrownMembers = 256;
 
     /// <summary>
     /// The grown constructions of one struct that a kernel may use. [WHY] More than <see cref="MaxGrownMembers"/>: an
-    /// expression of generic structs makes one for each of its nodes.
+    /// expression of generic structs makes one for each of its nodes. A kernel with 2048 of them takes about three
+    /// minutes to generate, and twice as many take more than four times as long.
     /// </summary>
-    private const int MaxGrownConstructions = 1024;
+    private const int MaxGrownConstructions = 4096;
 
     /// <summary>
     /// Whether a walk that has met <paramref name="met"/> ends at <paramref name="type"/>: the type is past the limit,

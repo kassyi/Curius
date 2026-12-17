@@ -129,3 +129,24 @@ public static partial class GenericExpansionLimitInSignaturesKernels
         d[1] = default(WrittenPrimary<int>).N;
     }
 }
+
+// Each turn doubles the types that the construction names
+public struct WrittenDouble<T>
+{
+    public int N;
+
+    public WrittenDouble(WrittenDouble<(T, T)> next)
+    {
+        N = 1;
+    }
+}
+
+public static partial class GenericExpansionLimitByDoublingKernels
+{
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void DoublingKernel(int[] d)
+    {
+        d[1] = default(WrittenDouble<int>).N;
+    }
+}
