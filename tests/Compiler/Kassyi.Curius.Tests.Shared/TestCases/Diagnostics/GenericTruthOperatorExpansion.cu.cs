@@ -100,3 +100,67 @@ public static partial class GenericTruthExpansionKernels
         d[1] = (a ? 1 : 0) + (b ? 1 : 0);
     }
 }
+
+// TruthChain<T> tests TruthChainEnd<TruthLayer<T>>, whose operator true is finite; only the operator false of
+// TruthChainEnd<U>, which no condition tests, names TruthChain<U> again
+public struct TruthChain<T>
+{
+    public int N;
+
+    public static bool operator true(TruthChain<T> c) => new TruthChainEnd<TruthLayer<T>> { N = c.N } ? true : false;
+
+    public static bool operator false(TruthChain<T> c) => c.N <= 0;
+
+    public static bool HostFalse() => false;
+}
+
+public struct TruthChainEnd<U>
+{
+    public int N;
+
+    public static bool operator true(TruthChainEnd<U> e) => e.N > 0;
+
+    public static bool operator false(TruthChainEnd<U> e) => TruthChain<U>.HostFalse();
+}
+
+public static partial class GenericTruthExpansionKernels
+{
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void FiniteChainKernel(int[] d)
+    {
+        var a = new TruthChain<int> { N = d[0] };
+        var b = new TruthChain<TruthLayer<int>> { N = d[0] };
+        d[1] = (a ? 1 : 0) + (b ? 1 : 0);
+    }
+}
+
+// The getter of TruthMember<U> closes the cycle: nothing calls it, but the definition of the struct writes it
+public struct TruthOwner<T>
+{
+    public int N;
+
+    public static bool operator true(TruthOwner<T> o) => new TruthMember<TruthLayer<T>>(o.N).N > 0;
+
+    public static bool operator false(TruthOwner<T> o) => o.N <= 0;
+}
+
+public struct TruthMember<U>
+{
+    public int N;
+
+    public TruthMember(int n) => N = n;
+
+    public int Unused => new TruthOwner<U> { N = N } ? 1 : 0;
+}
+
+public static partial class GenericTruthExpansionKernels
+{
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void UnusedGetterKernel(int[] d)
+    {
+        var o = new TruthOwner<int> { N = d[0] };
+        d[1] = o ? 1 : 0;
+    }
+}

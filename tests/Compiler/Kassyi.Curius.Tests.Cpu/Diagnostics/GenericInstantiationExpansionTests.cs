@@ -86,7 +86,9 @@ public class GenericInstantiationExpansionTests
     // struct whose operator tests it back (line 36: TruthLeft<U> in TruthRight<U>, which TruthLeft<T> tests as
     // TruthRight<TruthLayer<T>>), is reported at the condition, and the walk of the tested operators ends; two
     // constructions that a kernel tests with constant type arguments (FlatKernel) are both emitted, also when an
-    // operator false that no condition tests calls a member of a larger construction (UntestedFalseKernel, line 100)
+    // operator false that no condition tests calls a member of a larger construction (UntestedFalseKernel, line 100) or
+    // names the tested struct again (FiniteChainKernel); a getter that nothing calls counts, since the definition of its
+    // struct writes it (UnusedGetterKernel)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -96,10 +98,12 @@ public class GenericInstantiationExpansionTests
         // mutant: FindGrownFrom does not ask for an expansive cycle (FlatKernel reported)
         // mutant: the tested operators are not checked for growth (the walk never ends)
         // mutant: FindGrownFrom looks at every truth operator of the struct (UntestedFalseKernel reported)
+        // mutant: ReachedExpansion takes every member of a struct as written with it (FiniteChainKernel reported)
+        // mutant: ReachedExpansion takes only the called members (UnusedGetterKernel not reported, or no end)
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TruthOperator, dialect);
 
         Assert.Equal(
-            [(Analyzer, 15, 69, 15, 76), (Analyzer, 36, 70, 36, 102)],
+            [(Analyzer, 15, 69, 15, 76), (Analyzer, 36, 70, 36, 102), (Analyzer, 154, 26, 154, 53)],
             diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 

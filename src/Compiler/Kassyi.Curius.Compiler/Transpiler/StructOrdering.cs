@@ -78,7 +78,10 @@ internal static class StructOrdering
         // written after every struct definition (StructTruthOperatorEmitter.WriteTestedDefinitions)
         foreach (var (bodyType, _) in StructBodyDependencies.GetTestedTruthOperatorTypes(namedStruct, compilation))
         {
-            RegisterUsedStructIfApplicable(bodyType, currentStructType, compilation, usedStructs, reporter);
+            if (!IsTestedExpansion(namedStruct, bodyType, currentStructType, compilation, usedStructs))
+            {
+                RegisterUsedStructIfApplicable(bodyType, currentStructType, compilation, usedStructs, reporter);
+            }
         }
     }
 
@@ -86,12 +89,33 @@ internal static class StructOrdering
     // owner makes at every turn of a cycle of type parameters
     private static bool IsUnboundedExpansion(INamedTypeSymbol owner, INamedTypeSymbol created, Compilation compilation,
         HashSet<INamedTypeSymbol> usedStructs) =>
+        GrowsOutOfUsed(created, usedStructs) &&
+        GenericExpansion.IsExpandingCreation(owner, created, compilation,
+            method => StructBodyDependencies.IsEmittedBody(method, compilation));
+
+    private static bool GrowsOutOfUsed(INamedTypeSymbol created, HashSet<INamedTypeSymbol> usedStructs) =>
         created.IsGenericType &&
         usedStructs
             .AsStackEnumerable()
-            .Any(created, static (used, later) => GrowingGenericStructs.GrowsOutOf(later, used)) &&
-        GenericExpansion.IsExpandingCreation(owner, created, compilation,
-            method => StructBodyDependencies.IsEmittedBody(method, compilation));
+            .Any(created, static (used, later) => GrowingGenericStructs.GrowsOutOf(later, used));
+
+    // [WHY] The same for a struct that only a truth operator tested in a body of owner names. The cycle then goes
+    // through the operator (the getter of Member<U> tests Owner<U>, whose operator true creates Member<Wrap<U>>), so no
+    // member of owner has the expansive edge itself, and the bodies that the members reach are searched. Nothing is
+    // reported here: the definitions of those bodies are written, and the condition among them that tests the larger
+    // construction reports CURI0126 (StructTruthOperatorEmitter.FindGrownFrom)
+    private static bool IsTestedExpansion(
+        INamedTypeSymbol owner,
+        ITypeSymbol bodyType,
+        INamedTypeSymbol? currentStructType,
+        Compilation compilation,
+        HashSet<INamedTypeSymbol> usedStructs)
+    {
+        var substituted = StructTypeSubstitution.SubstituteTypeParameters(bodyType, currentStructType, compilation);
+        return TryGetUserStruct(substituted, out var created) &&
+               GrowsOutOfUsed(created, usedStructs) &&
+               StructTruthOperatorEmitter.ReachesExpansiveCycleFromBodies(owner, compilation);
+    }
 
     // [WHY] A body that creates a larger construction of a definition in use, at every turn of a cycle of its type
     // parameters (Deep<T> creating Deep<Wrap<T>>), would register one more construction for ever, and Curius emits each

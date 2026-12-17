@@ -131,35 +131,29 @@ internal static class StructTruthOperatorEmitter
         return null;
     }
 
-    // Whether the operator, or a function that its body calls directly or through other functions (a helper, a truth
-    // operator that it tests), calls a member through an expansive edge on a cycle of type parameters
-    private static bool ReachesExpansiveCycle(IMethodSymbol truthOperator, Compilation compilation) =>
-        s_reachesExpansiveCycle.For(compilation).GetOrAdd(GenericExpansion.GetCanonicalDefinition(truthOperator), d =>
+    /// <summary>
+    /// Whether a body that the definition of <paramref name="owner"/> writes makes, itself or through a truth operator
+    /// it tests or a function it calls, a larger construction at every turn of a cycle of type parameters.
+    /// </summary>
+    public static bool ReachesExpansiveCycleFromBodies(INamedTypeSymbol owner, Compilation compilation)
+    {
+        foreach (var method in GenericExpansion.GetMethods(owner, compilation))
         {
-            var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
-            var pending = new Stack<IMethodSymbol>();
-            pending.Push(d);
-            while (pending.Count > 0)
+            if (StructBodyDependencies.IsEmittedBody(method, compilation) && ReachesExpansiveCycle(method, compilation))
             {
-                var method = pending.Pop();
-                if (!visited.Add(method))
-                {
-                    continue;
-                }
-
-                if (!GenericExpansion.GetExpandingCallees(method, compilation).IsEmpty)
-                {
-                    return true;
-                }
-
-                foreach (var callee in DirectCallees.GetWrittenCallees(method, compilation))
-                {
-                    pending.Push(GenericExpansion.GetCanonicalDefinition(callee));
-                }
+                return true;
             }
+        }
 
-            return false;
-        });
+        return false;
+    }
+
+    // Whether the bodies that calling the method writes make a larger construction at every turn of a cycle. An
+    // operator true or false that the struct definition does not hold is written only where a condition tests it
+    private static bool ReachesExpansiveCycle(IMethodSymbol method, Compilation compilation) =>
+        s_reachesExpansiveCycle.For(compilation).GetOrAdd(GenericExpansion.GetCanonicalDefinition(method),
+            d => ReachedExpansion.ReachesExpansiveCycle(d, compilation,
+                member => !IsTruthOperator(member) || IsEmittedTruthOperator(member, compilation)));
 
     /// <summary>
     /// Records that a condition of the method calls <paramref name="truthOperator"/>, whose definition the method then
