@@ -39,7 +39,6 @@
 
 ## Diagnostics/ComputedPropertyGetterFailure.cu.cs
 (11,25)-(11,39) CURI0003 analyzer: The syntax 'CheckedExpression' is not supported in Curius GPU kernels
-(42,17)-(42,33) CURI0003 analyzer: The syntax 'unsubstituted type parameter' is not supported in Curius GPU kernels
 
 ## Diagnostics/DynamicSharedMemoryWithoutTable.cu.cs
 (12,27)-(12,80) CURI0003 analyzer: The syntax 'dynamic SharedMemory<T> reached outside a kernel or a static device function' is not supported in Curius GPU kernels
@@ -197,13 +196,10 @@
 (18,13)-(18,34) CURI0054 analyzer: 'Gpu.InlinePtx' is not implemented by the 'StandardCppDialect' dialect; the call is replaced with a runtime failure
 
 ## Generator/AotContextName_Namespaces.cs
-(4,30)-(4,34) CURI0058 analyzer: The structs 'global::N1.Pair' and 'global::N2.Pair' both map to 'AotContexts.Pair' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context', namespaces and type arguments.
 
 ## Generator/AotContextName_ContextSuffix.cs
-(7,19)-(7,22) CURI0058 analyzer: The structs 'global::AotNameTest.FooContext' and 'global::AotNameTest.Foo' both map to 'AotContexts.Foo' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context', namespaces and type arguments.
 
 ## Generator/AotContextName_GenericConstructions.cs
-(5,19)-(5,22) CURI0058 analyzer: The structs 'global::AotNameTest.Box<global::System.Int32>' and 'global::AotNameTest.Box<global::System.Int64>' both map to 'AotContexts.Box' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context', namespaces and type arguments.
 
 ## Generator/KernelOverload_Indistinguishable.cu.cs
 (12,28)-(12,31) CURI0059 analyzer: The [GpuKernel] method 'Run(ref global::System.Int32)' declares or makes Curius generate the member 'LaunchRunPtr(global::Kassyi.Curius.Runtime.GpuBuffer<global::System.Int32>)', which the [GpuKernel] method 'Run(global::System.Int32[])' also declares or makes Curius generate. Rename the kernel.

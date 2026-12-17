@@ -72,6 +72,43 @@ public sealed class RefArrayArgumentDifferentialTests
         }
     }
 
+    // mutant: ArrayReferenceParameters reads the defining part, which has no body -> the caller keeps its own array
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Reassign_PartialKernelWithTheAttributeOnTheDefinition_CallerGetsTheOtherArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] a = [1, 2, 3];
+            int[] other = [5, 6, 7, 8];
+            var o = new int[1];
+            path.Run(() =>
+                RefArrayArgumentDifferentialKernels.LaunchReassignPartialKernel(ref a, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, a), $"{path.Name}: a is [{string.Join(", ", a)}], not the other array");
+            Assert.Equal(4, o[0]);
+        }
+    }
+
+    // mutant: BodyWritesInto reads the defining part -> the native CPU path gives 1, the value before the assignment
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignField_PartialKernelWithTheAttributeOnTheDefinition_IsSeenThroughTheOtherParameter()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new RefArrayHolder { Items = [1] };
+            int[] other = [2];
+            var o = new int[1];
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignFieldPartialKernel(
+                ref holder, ref holder.Items, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, holder.Items),
+                $"{path.Name}: the field is [{string.Join(", ", holder.Items)}], not the other array");
+            Assert.True(o[0] == 2, $"{path.Name}: expected 2, got {o[0]}");
+        }
+    }
+
     // An in parameter that the kernel may take by address joins the launch beside the slot of the assigned array
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]

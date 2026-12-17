@@ -10,6 +10,7 @@ internal sealed class UninvokedSpanMethodInterceptor : IExpressionInterceptor
 {
     /// <inheritdoc />
     public bool TryAppend(ExpressionSyntax expression, ref TranspileContext context) =>
-        expression is IdentifierNameSyntax or MemberAccessExpressionSyntax &&
+        // SimpleNameSyntax: also a generic method named without its class (Fill<int> after using static System.Array)
+        expression is SimpleNameSyntax or MemberAccessExpressionSyntax &&
         SpanWriteClassifier.TryFailUninvoked(expression, ref context);
 }

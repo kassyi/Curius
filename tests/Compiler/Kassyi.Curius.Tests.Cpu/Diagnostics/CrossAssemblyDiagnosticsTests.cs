@@ -133,6 +133,22 @@ public class CrossAssemblyDiagnosticsTests
         Assert.Equal([(Analyzer, 11, 13, 11, 31)], diagnostics.Ranges(CuriusDiagnostics.DeviceExportNameCollision.Id));
     }
 
+    // AotContexts gives structs that share a name the name of their whole C# path, which is the same one here
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ParametersWithPathOfTwoLibraries_PathCollision_ReportsCuri0058(string dialect)
+    {
+        var first = DeviceLibraryBuilder.Build("LibA", null, s_library).WithAliases(["LibA"]);
+        var second = DeviceLibraryBuilder.Build("LibB", null, s_library).WithAliases(["LibB"]);
+
+        var diagnostics = await RunAsync(dialect,
+            RoslynTestUtility.ReadTestCase(Folder + "ParameterPathConsumer.cs"), first, second);
+
+        Assert.Equal([(Analyzer, 7, 33, 7, 53)], diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
+    }
+
     // Minor 4 (3rd review): a generic struct of two libraries, and a field of the consumer's own struct
     [Theory]
     [InlineData("Cpu")]

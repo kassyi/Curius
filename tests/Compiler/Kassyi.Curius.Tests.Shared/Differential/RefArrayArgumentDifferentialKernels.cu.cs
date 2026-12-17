@@ -267,6 +267,31 @@ public static partial class RefArrayArgumentDifferentialKernels
     {
         (a!, o[0]) = (other, 1);
     }
+
+    /// <summary><see cref="ReassignKernel"/> with the attribute on the part that has no body.</summary>
+    [GpuKernel]
+    public static partial void ReassignPartialKernel(ref int[] a, int[] other, int[] o);
+
+    public static partial void ReassignPartialKernel(ref int[] a, int[] other, int[] o)
+    {
+        a = other;
+        if (ThreadIndex.X == 0)
+        {
+            o[0] = a.Length;
+        }
+    }
+
+    /// <summary>
+    /// Assigns the field that the caller also passes as <paramref name="a"/>, and reads it there (one thread).
+    /// </summary>
+    [GpuKernel]
+    public static partial void AssignFieldPartialKernel(ref RefArrayHolder holder, ref int[] a, int[] other, int[] o);
+
+    public static partial void AssignFieldPartialKernel(ref RefArrayHolder holder, ref int[] a, int[] other, int[] o)
+    {
+        holder.Items = other;
+        o[0] = a[0];
+    }
 }
 
 /// <summary>Holds an <c>Item</c> whose short name <see cref="SecondScope"/> shares.</summary>

@@ -458,6 +458,24 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     public override void VisitIdentifierName(IdentifierNameSyntax node)
         => IdentifierNameTranspiler.Transpile(node, ref Context);
 
+    /// <summary>
+    /// A generic name is written only where it names a method without calling it (<c>Sort(F&lt;int&gt;)</c>), as the
+    /// type-qualified form is. A call with type arguments and a type name are not.
+    /// </summary>
+    public override void VisitGenericName(GenericNameSyntax node)
+    {
+        var symbol = Context.Query.SemanticModel.GetSymbol(node);
+        if (symbol is IMethodSymbol &&
+            MethodGroupReference.Is(node, Context.Query.SemanticModel) &&
+            (CallTargetEmitter.TryFailMethodGroup(node, symbol, ref Context) ||
+             CallTargetEmitter.TryAppendDeviceFunctionGroup(node, symbol, ref Context)))
+        {
+            return;
+        }
+
+        DefaultVisit(node);
+    }
+
     public override void VisitLiteralExpression(LiteralExpressionSyntax node)
     {
         if (node.IsKind(SyntaxKind.DefaultLiteralExpression))
@@ -489,77 +507,12 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         => CppNameResolver.AppendDeclaredName(node, node.Identifier, ref Context);
 
     public override void VisitCollectionExpression(CollectionExpressionSyntax node)
-    {
-        var target = CollectionExpressionTargets.Classify(node, Context.Query.SemanticModel);
-        switch (target.Kind)
-        {
-            // No 'new' is written, but C# creates a class or an interface value (List<T>, a read-only list, the class
-            // that a builder returns), which device code cannot represent
-            case CollectionExpressionTargetKind.HeapObject:
-                Context.Reporter.Fail(
-                    CuriusDiagnostics.ObjectCreationNotSupported, node,
-                    GpuCodeConstraints.FormatCollectionExpressionTarget(target.Type));
-                AppendUnsupportedPlaceholder(node);
-                return;
-            // A braced list would not call Add: it is a wrong value or a build error
-            case CollectionExpressionTargetKind.AddCalls:
-                Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, StructWithAddNotSupportedYet);
-                AppendUnsupportedPlaceholder(node);
-                return;
-            case CollectionExpressionTargetKind.TypeParameter:
-                throw new InvalidOperationException(
-                    $"A collection expression has the target type parameter '{target.Type}', which no closed copy leaves.");
-            // A collection expression converted to a span or an array outside a stack array declaration fills its storage
-            case CollectionExpressionTargetKind.Storage or CollectionExpressionTargetKind.Builder
-                when StackAllocEmitter.TryEmit(node, ref Context):
-                return;
-            default:
-                VisitBracedSeparatedList(node.Elements);
-                return;
-        }
-    }
-
-    private const string StructWithAddNotSupportedYet =
-        "a collection expression whose target is a struct with Add (not supported yet)";
+        => CollectionExpressionTranspiler.Transpile(node, ref Context);
 
     public override void VisitExpressionElement(ExpressionElementSyntax node) => Visit(node.Expression);
 
-    public override void VisitInitializerExpression(InitializerExpressionSyntax node) =>
-        VisitBracedSeparatedList(node.Expressions);
-
-    private void VisitBracedSeparatedList<TNode>(SeparatedSyntaxList<TNode> elements) where TNode : SyntaxNode
-    {
-        using (Context.Emitter.Writer.Braces())
-        {
-            Context.Emitter.Writer.Append(' ');
-            for (var i = 0; i < elements.Count; i++)
-            {
-                // An element that C# converts to the element type is written converted: a braced list rejects a
-                // narrowing conversion (#897)
-                switch (elements[i])
-                {
-                    case ExpressionElementSyntax element:
-                        ArithmeticConversionsEmitter.AppendElement(element.Expression, ref Context);
-                        break;
-                    case ExpressionSyntax expression:
-                        ArithmeticConversionsEmitter.AppendElement(expression, ref Context);
-                        break;
-                    default:
-                        Visit(elements[i]);
-                        break;
-                }
-
-                if (i >= elements.Count - 1)
-                {
-                    continue;
-                }
-
-                Context.Emitter.Writer.Append(", ");
-            }
-
-            Context.Emitter.Writer.Append(' ');
-        }
-    }
+    public override void VisitInitializerExpression(InitializerExpressionSyntax node)
+        => CollectionExpressionTranspiler.AppendBracedList(node.Expressions, ref Context);
 
     // A declaration writes its array creation as a stack array (VariableDeclarationTranspilerRule); anywhere else the
     // array would live on the heap, which device code does not have (CURI0001), or has more than one dimension (CURI0003)

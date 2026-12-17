@@ -21,7 +21,8 @@ public class NullableShadowPlanTests
     [InlineData(false, 12, 4)]
     public void Create_Vector2_PlacesTheValueAtItsDeviceAlignment(bool cuda, int size, int offset)
     {
-        var plan = NullableShadowPlan.Create(MakeNullable("System.Numerics.Vector2"), Dialect(cuda));
+        var plan = NullableShadowPlan.Create(MakeNullable("System.Numerics.Vector2"), Dialect(cuda),
+            AotShadowNames.Readable);
 
         Assert.Equal(size, plan.DeviceSize);
         Assert.Equal(offset, plan.ValueOffset);
@@ -40,7 +41,7 @@ public class NullableShadowPlanTests
     [InlineData(false)]
     public void Create_StructHoldingAnArray_CallsTheValueShadow(bool cuda)
     {
-        var plan = NullableShadowPlan.Create(MakeNullable("Native.Holder"), Dialect(cuda));
+        var plan = NullableShadowPlan.Create(MakeNullable("Native.Holder"), Dialect(cuda), AotShadowNames.Readable);
 
         Assert.Equal(NullableValueForm.Shadow, plan.ValueForm);
         Assert.Equal("AotContexts.Holder", plan.ValueShadowPath);
@@ -58,7 +59,7 @@ public class NullableShadowPlanTests
         var plan = NullableShadowPlan.Create(
             s_compilation.GetSpecialType(SpecialType.System_Nullable_T)
                 .Construct(s_compilation.GetSpecialType(SpecialType.System_Int32)),
-            HostDialects.Cuda);
+            HostDialects.Cuda, AotShadowNames.Readable);
 
         Assert.Equal(NullableValueForm.Named, plan.ValueForm);
         Assert.Equal(8, plan.DeviceSize);
@@ -78,9 +79,12 @@ public class NullableShadowPlanTests
         var intArray = s_compilation.CreateArrayTypeSymbol(intType);
         var nullableMemInt = nullableType.Construct(memInt);
 
-        var memOfMemPlan = NullableShadowPlan.Create(nullableType.Construct(memoryDef.Construct(memInt)), HostDialects.Cuda);
-        var memOfArrPlan = NullableShadowPlan.Create(nullableType.Construct(memoryDef.Construct(intArray)), HostDialects.Cuda);
-        var memOfOptPlan = NullableShadowPlan.Create(nullableType.Construct(memoryDef.Construct(nullableMemInt)), HostDialects.Cuda);
+        var memOfMemPlan = NullableShadowPlan.Create(nullableType.Construct(memoryDef.Construct(memInt)), HostDialects.Cuda,
+            AotShadowNames.Readable);
+        var memOfArrPlan = NullableShadowPlan.Create(nullableType.Construct(memoryDef.Construct(intArray)), HostDialects.Cuda,
+            AotShadowNames.Readable);
+        var memOfOptPlan = NullableShadowPlan.Create(nullableType.Construct(memoryDef.Construct(nullableMemInt)), HostDialects.Cuda,
+            AotShadowNames.Readable);
 
         var outerMemOfMem = Assert.IsType<NullableHeldView>(memOfMemPlan.HeldArrays?.Value);
         Assert.IsType<NullableHeldView>(outerMemOfMem.Element);
@@ -89,7 +93,7 @@ public class NullableShadowPlanTests
         var longType = s_compilation.GetSpecialType(SpecialType.System_Int64);
         var memOfMemLongPlan = NullableShadowPlan.Create(
             nullableType.Construct(memoryDef.Construct(memoryDef.Construct(longType))),
-            HostDialects.Cuda);
+            HostDialects.Cuda, AotShadowNames.Readable);
         Assert.Equal("__curius_nullable_of_Memory_Memory_Int64", memOfMemLongPlan.ShadowName);
 
         var outerMemOfArr = Assert.IsType<NullableHeldView>(memOfArrPlan.HeldArrays?.Value);
@@ -100,7 +104,7 @@ public class NullableShadowPlanTests
 
         var deepOptPlan = NullableShadowPlan.Create(
             nullableType.Construct(memoryDef.Construct(memoryDef.Construct(nullableMemInt))),
-            HostDialects.Cuda);
+            HostDialects.Cuda, AotShadowNames.Readable);
         var outerDeepOpt = Assert.IsType<NullableHeldView>(deepOptPlan.HeldArrays?.Value);
         var midDeepOpt = Assert.IsType<NullableHeldView>(outerDeepOpt.Element);
         var leafDeepOpt = Assert.IsType<NullableHeldMethod>(midDeepOpt.Element);
@@ -110,7 +114,7 @@ public class NullableShadowPlanTests
         Assert.NotNull(holder);
         var deepHolderPlan = NullableShadowPlan.Create(
             nullableType.Construct(memoryDef.Construct(memoryDef.Construct(holder))),
-            HostDialects.Cuda);
+            HostDialects.Cuda, AotShadowNames.Readable);
         var outerDeepHolder = Assert.IsType<NullableHeldView>(deepHolderPlan.HeldArrays?.Value);
         var midDeepHolder = Assert.IsType<NullableHeldView>(outerDeepHolder.Element);
         var leafDeepHolder = Assert.IsType<NullableHeldMethod>(midDeepHolder.Element);

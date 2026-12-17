@@ -112,9 +112,17 @@ internal static class ArrayReferenceParameters
                 SymbolEqualityComparer.Default.Equals(other.Type, p.Type) &&
                 (other.RefKind == RefKind.Out || BodyWrites(other)));
 
+    // [WHY] The syntax of a partial method's defining part has no body, and callers hold either part: the attribute may
+    // be on both, and the members of a type are the defining parts
+    private static IParameterSymbol InBody(IParameterSymbol parameter) =>
+        parameter.ContainingSymbol is IMethodSymbol { PartialImplementationPart: { } implementation }
+            ? implementation.Parameters[parameter.Ordinal]
+            : parameter;
+
     // A kernel without syntax (from metadata) is never transpiled; it counts as written, the form that is always correct
     private static bool BodyWrites(IParameterSymbol parameter)
     {
+        parameter = InBody(parameter);
         if (parameter.ContainingSymbol is not IMethodSymbol { DeclaringSyntaxReferences.Length: > 0 } method)
         {
             return true;
@@ -146,6 +154,7 @@ internal static class ArrayReferenceParameters
     // field (ArrayFieldPaths): a write to another field (s.Count++) leaves the array field as it was
     private static bool BodyWritesInto(IParameterSymbol structParameter, FieldPath path)
     {
+        structParameter = InBody(structParameter);
         if (structParameter.ContainingSymbol is not IMethodSymbol { DeclaringSyntaxReferences.Length: > 0 } method)
         {
             return true;

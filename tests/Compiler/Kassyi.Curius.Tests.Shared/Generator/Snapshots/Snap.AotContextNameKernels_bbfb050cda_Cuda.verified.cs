@@ -119,19 +119,19 @@ public static unsafe void Unmarshal_Pair(ref global::Kassyi.Curius.Tests.Shared.
 host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.Pair, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Pair>(ref native);
 }
 [global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 4)]
-public unsafe partial struct Box
+public unsafe partial struct Box_Int32
 {
 public const string DebugName_Value = "global::System.Int32";
 [global::System.Runtime.InteropServices.FieldOffset(0)]
 public global::System.Int32 Value;
 }
-public static unsafe void Marshal_Box(ref global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32> host, ref AotContexts.Box native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+public static unsafe void Marshal_Box_Int32(ref global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32> host, ref AotContexts.Box_Int32 native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
 {
-native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32>, AotContexts.Box>(ref host);
+native = global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32>, AotContexts.Box_Int32>(ref host);
 }
-public static unsafe void Unmarshal_Box(ref global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32> host, ref AotContexts.Box native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_Box_Int32(ref global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32> host, ref AotContexts.Box_Int32 native, global::System.IntPtr hStream = default)
 {
-host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.Box, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32>>(ref native);
+host = global::System.Runtime.CompilerServices.Unsafe.As<AotContexts.Box_Int32, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.Box<global::System.Int32>>(ref native);
 }
 #pragma warning restore CS8500
 }
@@ -520,7 +520,7 @@ if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.In
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-public static unsafe void LaunchThirdPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.AotContextNameKernels.AotContexts.Box box, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+public static unsafe void LaunchThirdPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data, global::Kassyi.Curius.Tests.Shared.Generator.AotContextName.AotContextNameKernels.AotContexts.Box_Int32 box, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
 global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "AotContextNameKernels.Third");
