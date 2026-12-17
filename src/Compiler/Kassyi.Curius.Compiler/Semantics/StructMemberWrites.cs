@@ -6,8 +6,9 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// </summary>
 /// <remarks>
 /// Only a member that certainly assigns no array field of the struct is told apart: a field, an auto-property (its
-/// accessors touch their own backing field) and the read of a <c>readonly</c> getter. Every other member counts as a
-/// write, which costs the kernel a slot for the array parameter and never a wrong value.
+/// accessors touch their own backing field) and the read of a getter that is <c>readonly</c> or whose body only reads
+/// (<see cref="GetterBodyWrites"/>). Every other member counts as a write, which costs the kernel a slot for
+/// the array parameter and never a wrong value.
 /// </remarks>
 internal static class StructMemberWrites
 {
@@ -51,7 +52,8 @@ internal static class StructMemberWrites
     public static bool MayAssignOnRead(ISymbol? member) => member switch
     {
         IMethodSymbol => false,
-        IPropertySymbol property => property.GetMethod is { IsReadOnly: false } && !IsAuto(property),
+        IPropertySymbol property => property.GetMethod is { IsReadOnly: false } getter && !IsAuto(property) &&
+            GetterBodyWrites.MayAssign(getter),
         _ => true
     };
 

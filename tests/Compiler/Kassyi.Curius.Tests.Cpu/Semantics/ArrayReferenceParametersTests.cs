@@ -83,6 +83,7 @@ public class ArrayReferenceParametersTests
     [InlineData("SixteenthTupleOtherElementWritten")]
     [InlineData("AutoPropertyOfHolderSet")]
     [InlineData("ReadOnlyGetterOfHolderRead")]
+    [InlineData("PlainGettersOfHolderRead")]
     [InlineData("PropertyOfSiblingSet")]
     [InlineData("ArrayOfHolderRead")]
     public void IsPassedByValue_WriteToAnotherFieldOfARefStruct_IsTrue(string kernel)
@@ -108,6 +109,10 @@ public class ArrayReferenceParametersTests
     [InlineData("WritingGetterOfHolderRead", "Items")]
     [InlineData("ExtensionPropertyOfHolderSet", "Items")]
     [InlineData("HolderDeconstructed", "Items")]
+    [InlineData("HolderEnumerated", "Items")]
+    [InlineData("HolderEnumeratedIntoTuple", "Items")]
+    [InlineData("PointerToHolderTaken", "Items")]
+    [InlineData("GetterOfWritingGetterRead", "Items")]
     [InlineData("TupleFieldWritten", "Item1")]
     [InlineData("NestedTupleFieldWrittenMixed", "Item1.Item1")]
     [InlineData("NestedTupleFieldWrittenMixedOther", "Item1.Item1")]

@@ -213,6 +213,55 @@ public static class Kernels
         output[0] = data[0] + first + second;
     }
 
+    // The GetEnumerator of a foreach runs code of the struct, and a pointer to the struct or to its field writes it out
+    // of sight of the syntax
+    [GpuKernel]
+    public static void HolderEnumerated(ref WrappedItems holder, ref int[] data, int[] output)
+    {
+        foreach (var item in holder)
+        {
+            output[1] += item;
+        }
+
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void HolderEnumeratedIntoTuple(ref PairedItems holder, ref int[] data, int[] output)
+    {
+        foreach (var (first, second) in holder)
+        {
+            output[1] += first + second;
+        }
+
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static unsafe void PointerToHolderTaken(ref WrappedItems holder, ref int[] data, int[] source, int[] output)
+    {
+        fixed (WrappedItems* pointer = &holder)
+        {
+            pointer->Items = source;
+        }
+
+        output[0] = data[0];
+    }
+
+    // A getter that reads a writing getter writes as that one does
+    [GpuKernel]
+    public static void GetterOfWritingGetterRead(ref WrappedItems holder, ref int[] data, int[] output)
+    {
+        output[0] = data[0] + holder.TakenThroughGetter + holder.First;
+    }
+
+    // A getter without readonly whose body only reads is a read
+    [GpuKernel]
+    public static void PlainGettersOfHolderRead(ref WrappedItems holder, ref int[] data, int[] output)
+    {
+        output[0] = data[0] + holder.Count + holder.CountOrZero + holder.Last + holder.CountThroughGetter;
+    }
+
     // An auto-property assigns its own backing field, a readonly getter nothing, and the members of a struct beside the
     // path, or of the array itself, not the field: data stays a value
     [GpuKernel]
@@ -400,6 +449,36 @@ public struct WrappedItems
     [UnscopedRef]
     public ref int[] ByReference => ref Items;
 
+    public int Count => Items.Length;
+
+    public int CountOrZero
+    {
+        get
+        {
+            if (Items == null)
+            {
+                return 0;
+            }
+
+            return this.Items is null ? -1 : (Items).Length;
+        }
+    }
+
+    public int Last => Items[Items.Length - 1];
+
+    public int CountThroughGetter => -this.Count + Auto;
+
+    public int TakenThroughGetter => Count + (this).Taken;
+
+    public Enumerator GetEnumerator() => new Enumerator();
+
+    public struct Enumerator
+    {
+        public int Current => 0;
+
+        public bool MoveNext() => false;
+    }
+
     public int Taken
     {
         get
@@ -419,6 +498,20 @@ public struct WrappedItems
     {
         first = second = 1;
         Items = null!;
+    }
+}
+
+public struct PairedItems
+{
+    public int[] Items;
+
+    public Enumerator GetEnumerator() => new Enumerator();
+
+    public struct Enumerator
+    {
+        public (int, int) Current => (0, 0);
+
+        public bool MoveNext() => false;
     }
 }
 

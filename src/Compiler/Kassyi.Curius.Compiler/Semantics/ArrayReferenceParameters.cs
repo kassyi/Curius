@@ -295,6 +295,9 @@ internal static class ArrayReferenceParameters
         ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword } argument =>
             TargetsName(argument.Expression, name, path),
         RefExpressionSyntax refExpression => TargetsName(refExpression.Expression, name, path),
+        // A pointer to the variable writes it out of sight of the syntax (fixed (S* p = &s) p->Items = other)
+        PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression } address =>
+            TargetsName(address.Operand, name, path),
         // An indexer and the GetEnumerator of a foreach run code of the struct as a method does
         ElementAccessExpressionSyntax element when !path.IsDefault => IsHolder(element.Expression, name, path),
         // So does a getter, read through a chain that is no target (TargetsName sees a target)
