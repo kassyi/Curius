@@ -32,6 +32,22 @@ public ref struct ReadOnlySharedHolder
 }
 
 /// <summary>
+/// A ref struct whose field is the memory of a user struct, which is defined after it here and only named in the type
+/// argument: the device text has to define the item first (#2163).
+/// </summary>
+public ref struct SharedItemHolder
+{
+    public SharedMemory<SharedZItem> Items;
+}
+
+/// <summary>The element of <see cref="SharedItemHolder.Items"/>.</summary>
+public struct SharedZItem
+{
+    public int V;
+    public int W;
+}
+
+/// <summary>
 /// A <c>SharedMemory&lt;T&gt;</c> field of a ref struct is a pointer on the device, as a local is. Each thread writes
 /// and reads its own element and the holder is not live across a barrier, so no barrier splits the kernels.
 /// </summary>
@@ -99,6 +115,17 @@ public static partial class SharedMemoryFieldKernels
         h.Tile = c;
         h.Tile[t] = 50 + t;
         data[t] = c[t];
+    }
+
+    [GpuKernel]
+    public static void UserStructFieldKernel(int[] data)
+    {
+        int t = ThreadIndex.X;
+        SharedItemHolder h = default;
+        h.Items = new SharedMemory<SharedZItem>(8);
+        h.Items[t].V = 60 + t;
+        h.Items[t].W = 2;
+        data[t] = h.Items[t].V * h.Items[t].W;
     }
 
     // An element write through a [GpuReadOnly] field compiles (T* const, not const T*). No write to such a field

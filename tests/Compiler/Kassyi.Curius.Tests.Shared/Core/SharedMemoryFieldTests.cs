@@ -113,6 +113,21 @@ public class SharedMemoryFieldTests : TranspilerTestBase
         Assert.Equal([90, 91, 92, 93, 94, 95, 96, 97], data);
     }
 
+    // mutant: StructOrdering does not look into SharedMemory<T> (the C++ names the item before its definition)
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RefStructField_MemoryOfAUserStruct_HoldsItsFields(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var data = new int[8];
+
+        Run(forceManaged, () => SharedMemoryFieldKernels.LaunchUserStructFieldKernel(data, blockDimX: 8));
+
+        Assert.Equal([120, 122, 124, 126, 128, 130, 132, 134], data);
+    }
+
     private void Run(bool forceManaged, Action launch)
     {
         Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");
