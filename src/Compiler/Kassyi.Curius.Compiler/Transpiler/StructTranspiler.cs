@@ -191,7 +191,23 @@ internal static class StructTranspiler
     /// The structs of a cycle of bodies are written in the stages of the cycle (<see cref="WriteCycleParts"/>), as in
     /// front of a method: a definition written whole would name a struct of the cycle before its declaration.
     /// </summary>
+    /// <remarks>
+    /// [WHY] A limit that only these definitions reach is reported for the whole transpilation as well: the failure of
+    /// a part would leave the method's text naming a struct that has no definition, without a diagnostic.
+    /// </remarks>
     public static void WriteDiscoveredDefinitions(ref TranspileContext context, StructSourceCollector collector)
+    {
+        var usedStructs = context.Query.UsedStructs;
+        var wasReached = ConstructionLimit.FindReached(usedStructs) is not null;
+        WriteDiscovered(ref context, collector);
+        if (!wasReached && ConstructionLimit.FindReached(usedStructs) is { OriginalDefinition: var definition })
+        {
+            context.Reporter.Fail(CuriusDiagnostics.GenericInstantiationDoesNotTerminate, definition.Locations[0],
+                definition, definition);
+        }
+    }
+
+    private static void WriteDiscovered(ref TranspileContext context, StructSourceCollector collector)
     {
         while (true)
         {

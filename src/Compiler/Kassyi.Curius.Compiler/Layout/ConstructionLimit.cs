@@ -9,11 +9,11 @@ namespace Kassyi.Curius.Compiler.Layout;
 /// <see cref="GrowingGenericStructs"/>) report an endless expansion at its first turn, but they follow calls, and each
 /// form they do not model (a field read of <c>default(H&lt;L&lt;T&gt;&gt;)</c>, arguments that trade places as they
 /// grow) would overflow the stack or never return. Every endless expansion nests its type arguments without bound, so
-/// this limit ends all of them, on two conditions. Once a construction past the limit has been met, no definition of a
-/// grown one is written (<see cref="RemoveReached"/>), because its body would name the next ones. And a list that the
-/// bodies themselves extend (the truth operators they test, the structs they dispose) counts its entries, because it
-/// grows level by level: one that branches has too many entries long before the first is past the limit. Both are far
-/// above what a program writes or an expression of generic structs builds.
+/// a limit on the nesting ends a walk that goes to the next construction first. A list that written definitions extend
+/// (the structs they name or dispose, the truth operators they test) grows level by level instead: one that branches
+/// has too many entries long before the first is nested that deep, so its entries are counted. Once either limit is
+/// met, no definition of a grown construction is written (<see cref="RemoveReached"/>), because it would name the next
+/// ones. Both are far above what a program writes or an expression of generic structs builds.
 /// </remarks>
 internal static class ConstructionLimit
 {
@@ -34,20 +34,42 @@ internal static class ConstructionLimit
     private const int MaxGrownMembers = 256;
 
     /// <summary>
+    /// The grown constructions of one struct that a kernel may use. [WHY] More than <see cref="MaxGrownMembers"/>: an
+    /// expression of generic structs makes one for each of its nodes.
+    /// </summary>
+    private const int MaxGrownConstructions = 1024;
+
+    /// <summary>
     /// Whether a walk that has met <paramref name="met"/> ends at <paramref name="type"/>: the type is past the limit,
-    /// or it has grown and the walk has met one past the limit, which the caller adds to <paramref name="met"/>.
+    /// or it has grown and the walk has met one past the limit, which the caller adds to <paramref name="met"/>, or too
+    /// many grown constructions of the same struct.
     /// </summary>
     /// <remarks>
     /// [WHY] The second case keeps a depth-first walk of an expansion that branches
     /// (<c>G&lt;L&lt;A&gt;, M&lt;A&gt;&gt;</c> and <c>G&lt;M&lt;A&gt;, L&lt;A&gt;&gt;</c>) from trying every
     /// combination once one of them has reached the limit.
     /// </remarks>
-    public static bool IsReached(INamedTypeSymbol type, HashSet<INamedTypeSymbol> met) =>
-        Exceeds(type, GrownNesting) &&
-        (IsPast(type) ||
-         met
-             .AsStackEnumerable()
-             .Any(IsPast));
+    public static bool IsReached(INamedTypeSymbol type, HashSet<INamedTypeSymbol> met)
+    {
+        if (!Exceeds(type, GrownNesting))
+        {
+            return false;
+        }
+
+        if (IsPast(type) ||
+            met
+                .AsStackEnumerable()
+                .Any(IsPast))
+        {
+            return true;
+        }
+
+        return !met.Contains(type) &&
+               met
+                   .AsStackEnumerable()
+                   .Count(type.OriginalDefinition, static (earlier, definition) =>
+                       IsGrownConstructionOf(earlier, definition)) >= MaxGrownConstructions;
+    }
 
     /// <summary>
     /// Whether a walk that follows <paramref name="met"/>, truth operators or disposed structs, ends at
@@ -97,8 +119,8 @@ internal static class ConstructionLimit
     }
 
     /// <summary>
-    /// Removes the structs whose definitions are not written from <paramref name="structs"/>: the grown ones, when one
-    /// of the set is past the limit. That one has been reported, so the program fails without them.
+    /// Removes the structs whose definitions are not written from <paramref name="structs"/>: the grown ones, when the
+    /// set has met a limit (<see cref="FindReached"/>). That has been reported, so the program fails without them.
     /// </summary>
     /// <remarks>
     /// [WHY] Removing only the ones past the limit is not enough when the expansion branches: the first branch is
@@ -107,13 +129,39 @@ internal static class ConstructionLimit
     /// </remarks>
     public static void RemoveReached(HashSet<INamedTypeSymbol> structs)
     {
-        if (structs
-            .AsStackEnumerable()
-            .Any(IsPast))
+        if (FindReached(structs) is not null)
         {
             structs.RemoveWhere(static type => Exceeds(type, GrownNesting));
         }
     }
+
+    /// <summary>
+    /// The construction at which the walk that has met <paramref name="structs"/> ended, or <see langword="null"/> when
+    /// it met no limit.
+    /// </summary>
+    public static INamedTypeSymbol? FindReached(HashSet<INamedTypeSymbol> structs)
+    {
+        var counts = new Dictionary<INamedTypeSymbol, int>(SymbolEqualityComparer.Default);
+        foreach (var type in structs)
+        {
+            if (!Exceeds(type, GrownNesting))
+            {
+                continue;
+            }
+
+            counts.TryGetValue(type.OriginalDefinition, out var count);
+            counts[type.OriginalDefinition] = ++count;
+            if (count > MaxGrownConstructions || IsPast(type))
+            {
+                return type;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsGrownConstructionOf(INamedTypeSymbol type, INamedTypeSymbol definition) =>
+        SymbolEqualityComparer.Default.Equals(type.OriginalDefinition, definition) && Exceeds(type, GrownNesting);
 
     private static INamedTypeSymbol GetStruct(ISymbol symbol) => symbol as INamedTypeSymbol ?? symbol.ContainingType;
 

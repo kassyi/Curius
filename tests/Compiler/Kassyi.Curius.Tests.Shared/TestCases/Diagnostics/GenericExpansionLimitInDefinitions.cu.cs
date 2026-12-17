@@ -77,3 +77,55 @@ public static partial class GenericExpansionLimitInDefinitionsKernels
         d[1] = resource.N;
     }
 }
+
+// The constructor takes a larger construction
+public struct WrittenParameter<T>
+{
+    public int N;
+
+    public WrittenParameter(WrittenParameter<WrittenLayer<T>> next)
+    {
+        N = 1;
+    }
+}
+
+// The constructor takes two larger constructions
+public struct WrittenParameterFork<T>
+{
+    public int N;
+
+    public WrittenParameterFork(WrittenParameterFork<WrittenLayer<T>> a, WrittenParameterFork<WrittenOther<T>> b)
+    {
+        N = 1;
+    }
+}
+
+// The primary constructor does
+public struct WrittenPrimary<T>(WrittenPrimary<WrittenLayer<T>> a, WrittenPrimary<WrittenOther<T>> b)
+{
+    public int N = 1;
+}
+
+public static partial class GenericExpansionLimitInSignaturesKernels
+{
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void ParameterKernel(int[] d)
+    {
+        d[1] = default(WrittenParameter<int>).N;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void ParameterForkKernel(int[] d)
+    {
+        d[1] = default(WrittenParameterFork<int>).N;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void PrimaryKernel(int[] d)
+    {
+        d[1] = default(WrittenPrimary<int>).N;
+    }
+}

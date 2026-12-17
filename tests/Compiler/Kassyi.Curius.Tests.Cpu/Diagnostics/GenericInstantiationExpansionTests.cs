@@ -145,7 +145,9 @@ public class GenericInstantiationExpansionTests
         Assert.Equal(
             [
                 (Analyzer, 25, 17, 25, 67), (Analyzer, 26, 17, 26, 68), (Analyzer, 33, 15, 33, 29),
-                (Analyzer, 39, 15, 39, 18), (Analyzer, 50, 15, 50, 18), (Analyzer, 51, 15, 51, 18)
+                (Analyzer, 39, 15, 39, 18), (Analyzer, 50, 15, 50, 18), (Analyzer, 51, 15, 51, 18),
+                (Analyzer, 86, 29, 86, 67), (Analyzer, 97, 33, 97, 72), (Analyzer, 97, 74, 97, 113),
+                (Analyzer, 104, 33, 104, 66), (Analyzer, 104, 68, 104, 101)
             ],
             diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }

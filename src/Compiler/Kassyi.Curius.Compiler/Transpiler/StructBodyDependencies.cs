@@ -96,6 +96,7 @@ internal static class StructBodyDependencies
             }
 
             var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
+            AddParameterTypes(declaration.ParameterList, model, walk);
             foreach (var member in declaration.Members)
             {
                 AddMemberTypes(member, model, walk);
@@ -176,14 +177,7 @@ internal static class StructBodyDependencies
                                                        IndexerAccessorCall.HasAccessorFunctions(indexerSymbol):
                 // [WHY] The accessors' signatures name the parameter and result types even when no body uses them
                 AddIfStructLike(indexerSymbol.Type, indexer.Type.GetLocation(), walk.Types);
-                foreach (var parameter in indexer.ParameterList.Parameters)
-                {
-                    if (model.GetDeclaredSymbol(parameter) is { } parameterSymbol)
-                    {
-                        AddIfStructLike(parameterSymbol.Type, parameter.GetLocation(), walk.Types);
-                    }
-                }
-
+                AddParameterTypes(indexer.ParameterList, model, walk);
                 AddTypes(indexer.ExpressionBody, model, walk);
                 foreach (var accessor in indexer.AccessorList?.Accessors ?? default)
                 {
@@ -195,6 +189,7 @@ internal static class StructBodyDependencies
             case ConstructorDeclarationSyntax constructor
                 when model.GetDeclaredSymbol(constructor) is { } constructorSymbol &&
                      StructConstructorEmitter.IsEmittedStructConstructor(constructorSymbol, compilation):
+                AddParameterTypes(constructor.ParameterList, model, walk);
                 AddTypes(constructor.Initializer, model, walk);
                 AddTypes(constructor.Body, model, walk);
                 AddTypes(constructor.ExpressionBody, model, walk);
@@ -212,6 +207,18 @@ internal static class StructBodyDependencies
                 AddTypes(truthOperator.Body, model, walk);
                 AddTypes(truthOperator.ExpressionBody, model, walk);
                 break;
+        }
+    }
+
+    // The types that the signature of an emitted function names, also when its body does not use them
+    private static void AddParameterTypes(BaseParameterListSyntax? parameters, SemanticModel model, BodyWalk walk)
+    {
+        foreach (var parameter in parameters?.Parameters ?? default)
+        {
+            if (model.GetDeclaredSymbol(parameter) is { } symbol)
+            {
+                AddIfStructLike(symbol.Type, parameter.GetLocation(), walk.Types);
+            }
         }
     }
 
