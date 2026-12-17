@@ -9347,6 +9347,10 @@
 - {file: "TestCases/Analyzers/StackArrays/CollectionSpanSpreadWithBarrier.cu.cs", method: "CollectionSpanSpreadWithBarrierKernels.SpreadSpanBeforeBarrierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/RefArrayParameterStackArray.cu.cs", method: "RefArrayParameterStackArrayKernels.OutKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/RefArrayParameterStackArray.cu.cs", method: "RefArrayParameterStackArrayKernels.RefKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.AddressOfValueFromCallWithStackArrayKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Advance", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Advance", reason: "UnsupportedForm", detail: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Advance", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.AliasKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.ArgumentStorageLocalFunctionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.ArgumentStorageRefKernel", kind: "Kernel", count: 1}
@@ -9373,6 +9377,7 @@
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.OwnArray", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.OwnArray", unsupported: "NativePlain:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.OwnArray", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.PointerFromOutVariableKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.PointerFromRefKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.PointerStackAllocKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.ReassignKernel", kind: "Kernel", count: 1}
@@ -9400,9 +9405,19 @@
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Shift", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Shift", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SpanReassignKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartOf", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartOf", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartOf", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartOf", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 2}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StoreKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SumTo", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SumTo", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SumTo", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SumTo", unsupported: "NativePlain:IrElementReference/NullChecked", count: 2}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SwitchSectionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.TupleAndStructKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.ValueFromCallWithStackArray", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.ValueFromCallWithStackArray", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.VariableByReferenceKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.WithExpressionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs", method: "StackArrayLambdaCaptureKernels.KeptPastBlock", kind: "DeviceFunction", count: 1}
@@ -10492,6 +10507,8 @@
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ScopedForeachRefWritesInlineArrayAfterCapture", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ScopedForeachRefWritesInlineArrayAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.TypeParameterGetterAfterCapture", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ValueFromCallWithDelegatePassedByReference", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ValueFromCallWithDelegatePassedByReference", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.WrappedLambdaReturnedAndWritten", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.WrappedLambdaReturnedAndWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureStateMachine.cu.cs", method: "LambdaCaptureStateMachineKernels.BarrierAfterLoopKernel", kind: "Kernel", count: 1}

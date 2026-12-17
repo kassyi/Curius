@@ -60,7 +60,9 @@ public class StackArrayDiagnosticsTests
                 (Analyzer, 342, 13, 342, 39),
                 (Analyzer, 363, 17, 363, 42),
                 (Analyzer, 372, 13, 372, 22),
-                (Analyzer, 384, 16, 384, 21)
+                (Analyzer, 384, 16, 384, 21),
+                (Analyzer, 432, 17, 432, 30),
+                (Analyzer, 434, 17, 434, 29)
             ],
             diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id));
     }

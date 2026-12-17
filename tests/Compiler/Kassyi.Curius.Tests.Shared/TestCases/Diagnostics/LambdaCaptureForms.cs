@@ -1381,6 +1381,29 @@ public static partial class LambdaCaptureReferenceKernels
 
         return Make(t)();
     }
+
+    // Not reported: an int that a call with a delegate changes holds no reference to what the delegate captures
+    [GpuDeviceFunction]
+    public static int ValueFromCallWithDelegatePassedByReference(int t)
+    {
+        Func<int> Make(int p)
+        {
+            void Add(ref int total, Func<int> f) => total += f();
+            Func<int> Read(in int value)
+            {
+                int copy = value;
+                return () => copy;
+            }
+
+            int total = 1;
+            Func<int> b = () => p;
+            Add(ref total, b);
+            p++;
+            return Read(in total);
+        }
+
+        return Make(t)();
+    }
 }
 
 public struct CaptureInlineHolder

@@ -244,7 +244,9 @@ internal sealed class StackArrayEscapeAnalysis
                 var passed = StoragesOfArguments(arguments, except: null);
                 foreach (var argument in arguments.Arguments)
                 {
-                    if (IsWritableReference(argument) && RootLocal(argument.Expression) is { } local)
+                    // A variable of another type (the int of an out argument) cannot hold what the callee stores
+                    if (IsWritableReference(argument) && _gatherer.IsCarrier(_gatherer.TypeOf(argument.Expression)) &&
+                        RootLocal(argument.Expression) is { } local)
                     {
                         changed |= AddHeld(local, passed);
                     }

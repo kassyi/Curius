@@ -383,6 +383,60 @@ public static unsafe partial class StackArrayEscapeKernels
         ref int r = ref a[0];
         return ref r;
     }
+
+    [GpuDeviceFunction]
+    public static void SumTo(int[] values, out int sum) => sum = values[0] + values[1];
+
+    [GpuDeviceFunction]
+    public static int* Advance(int* start, in int count) => start + count;
+
+    // X23: not reported: an int that a call with a stack array writes holds no reference to the array
+    [GpuDeviceFunction]
+    public static int* ValueFromCallWithStackArray(int* start)
+    {
+        int[] a = [1, 2];
+        SumTo(a, out int sum);
+        int* next = Advance(start, in sum);
+        return next;
+    }
+
+    // X24: not reported: the same for the address of the int
+    [GpuKernel]
+    public static void AddressOfValueFromCallWithStackArrayKernel(int[] output)
+    {
+        int sum;
+        int* kept = null;
+        {
+            int[] a = [1, 2];
+            SumTo(a, out sum);
+            kept = &sum;
+        }
+
+        output[0] = *kept;
+    }
+
+    [GpuDeviceFunction]
+    public static void StartOf(int* values, out int* start) => start = values;
+
+    // X25: a pointer into a stack array that a call hands back through an out variable
+    [GpuKernel]
+    public static void PointerFromOutVariableKernel(int[] output)
+    {
+        int* outer = null;
+        int* other = null;
+        {
+            int[] a = new int[4];
+            fixed (int* p = a)
+            {
+                StartOf(p, out int* start);
+                outer = start;
+                StartOf(p, out var next);
+                other = next;
+            }
+        }
+
+        output[0] = *outer + *other;
+    }
 }
 
 public ref struct EscapeSpanHolder
