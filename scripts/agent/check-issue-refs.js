@@ -338,7 +338,8 @@ function closeReasonProblem(command, dialect) {
     if (direct !== null) return direct;
     if (unexplained.length === 0) return null;
     return `Closing needs a reason: ${unexplained.join(', ')} has no --comment. `
-        + 'Add --comment "<why it is closed>": what replaces it (number and title) and why, or why it is not needed. --reason alone is not enough. If an earlier comment '
+        + 'Add --comment "<why it is closed>": what replaces it (number and title) and why, or why it is not needed. '
+        + '--reason alone is not enough. If an earlier comment '
         + 'already says why, point to it in one line.';
 }
 
