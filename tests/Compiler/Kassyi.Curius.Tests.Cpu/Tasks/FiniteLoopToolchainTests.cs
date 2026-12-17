@@ -58,8 +58,10 @@ public sealed class FiniteLoopToolchainTests
                 new ProcessStartInfo(compiler, $"\"{objectFile}\" -o \"{executable}\""));
             Assert.True(link.ExitCode == 0, link.StandardError);
 
-            // The program ends itself one second after it starts
-            var run = ProcessRunner.Default.Run(new ProcessStartInfo(executable));
+            // The program ends itself one second after it starts; the timeout ends it when its alarm does not arrive, and
+            // Run then throws OperationCanceledException
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            var run = ProcessRunner.Default.Run(new ProcessStartInfo(executable), timeout.Token);
             Assert.Equal(StillRunningExitCode, run.ExitCode);
         }
         finally

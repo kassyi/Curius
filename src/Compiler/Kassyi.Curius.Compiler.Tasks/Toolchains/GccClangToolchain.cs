@@ -111,8 +111,9 @@ public sealed class GccClangToolchain : INativeToolchain
     // [WHY] -fno-finite-loops: C++ lets the compiler assume that a loop without I/O, volatile or atomic accesses ends,
     // even when it writes memory. C# defines an endless loop and a kernel may contain one, so C# wins (semantics
     // charter). At -O2 both g++ and clang++ delete such a loop, or everything that leads to it. The option is
-    // documented from GCC 10 and Clang 12; an older compiler stops the build on an unknown option, so it is left out there
-    // (AcceptsNoFiniteLoops)
+    // documented from GCC 10 and Clang 12; an older compiler stops the build on an unknown option, so it is left out
+    // there (AcceptsNoFiniteLoops). The cost: clang no longer vectorizes a loop whose wrapping counter may never pass its
+    // limit (i <= n, i += 2)
     private const string NoFiniteLoopsFlag = " -fno-finite-loops";
 
     // [WHY] -fno-strict-aliasing: C# reads one memory through views of different element types (MemoryMarshal.Cast,

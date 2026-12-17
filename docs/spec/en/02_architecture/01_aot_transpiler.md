@@ -479,11 +479,13 @@ The stacks outlive the launch. When a launch ends, each OS thread keeps the stac
 C# defines a loop that never ends, and a kernel may contain one. C++ lets the compiler assume that a loop without I/O, volatile or atomic accesses ends, even when it writes memory. At `-O2` g++ and clang++ delete such a loop or everything that leads to it. `GccClangToolchain` therefore passes `-fno-finite-loops`, so the native build keeps the loop as C# defines it.
 
 ```csharp
-// ✅ Kept in the native build (the thread never leaves the loop)
-while (x != 1u) { x = (x & 1u) != 0 ? x * 3u + 1u : x >> 1; }
+uint x = seed[0] | 1u; // x stays odd
+while (x != 0u) { x = (x * 5u) | 1u; } // ✅ Kept in the native build: the thread never leaves the loop
 ```
 
-The option is documented from GCC 10 and Clang 12, and an older compiler stops the build on an unknown option. The toolchain reads the version line of `--version` and leaves the option out for GCC before 10 and Clang before 12. A line without a readable version is taken as a new compiler.
+The option is documented from GCC 10 and Clang 12, and an older compiler stops the build on an unknown option. The toolchain reads the version line of `--version` and leaves the option out for GCC before 10 and Clang before 12, so such a compiler may still delete an endless loop. A line without a readable version is taken as a new compiler.
+
+With the option, Clang no longer vectorizes a loop whose counter may wrap past its limit and never end, such as `i <= n; i++` with `n` equal to `int.MaxValue`, or `i < n; i += 2`. The common form `i < n; i++` keeps its speed.
 
 ## 1.6 Expression Lowering (IIFE)
 
