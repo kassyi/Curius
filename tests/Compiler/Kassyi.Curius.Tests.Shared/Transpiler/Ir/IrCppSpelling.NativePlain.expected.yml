@@ -10413,6 +10413,10 @@
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 3}
+  "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
   "StructHeldArrayDifferentialKernels.AssignThroughPointerKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
@@ -34167,6 +34171,12 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 2}
+  "Kernels.ExtensionThroughGetterOfHolderRead":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
   "Kernels.GetterOfWritingGetterRead":
     "IrBinary/Helper": {unobservable: 2}
     "IrConstant/Literal": {matched: 2}
@@ -34211,16 +34221,22 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "Kernels.PartialGetterOfGenericHolderRead":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
   "Kernels.PathFieldWritten":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 2}
   "Kernels.PlainGettersOfHolderRead":
-    "IrBinary/Helper": {unobservable: 4}
+    "IrBinary/Helper": {unobservable: 5}
     "IrConstant/Literal": {matched: 2}
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
-    "IrVariableReference/RefParameter": {matched: 5}
+    "IrVariableReference/RefParameter": {matched: 6}
   "Kernels.PointerToHolderTaken":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}

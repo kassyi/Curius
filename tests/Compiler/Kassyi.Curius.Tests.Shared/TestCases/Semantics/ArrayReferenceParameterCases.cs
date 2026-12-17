@@ -255,11 +255,26 @@ public static class Kernels
         output[0] = data[0] + holder.TakenThroughGetter + holder.First;
     }
 
+    // The body of a partial getter is in the other part, which the symbol of a constructed type does not name
+    [GpuKernel]
+    public static void PartialGetterOfGenericHolderRead(ref PartialItems<int> holder, ref int[] data, int[] output)
+    {
+        output[0] = data[0] + holder.Taken;
+    }
+
+    // A member that an extension adds may write its receiver
+    [GpuKernel]
+    public static void ExtensionThroughGetterOfHolderRead(ref WrappedItems holder, ref int[] data, int[] output)
+    {
+        output[0] = data[0] + holder.ExtendedThroughGetter;
+    }
+
     // A getter without readonly whose body only reads is a read
     [GpuKernel]
     public static void PlainGettersOfHolderRead(ref WrappedItems holder, ref int[] data, int[] output)
     {
-        output[0] = data[0] + holder.Count + holder.CountOrZero + holder.Last + holder.CountThroughGetter;
+        output[0] = data[0] + holder.Count + holder.CountOrZero + holder.Last + holder.CountThroughGetter +
+            holder.AutoThroughGetter;
     }
 
     // An auto-property assigns its own backing field, a readonly getter nothing, and the members of a struct beside the
@@ -451,6 +466,10 @@ public struct WrappedItems
 
     public int Count => Items.Length;
 
+    public int AutoThroughGetter => Auto;
+
+    public int ExtendedThroughGetter => this.Extended.Length;
+
     public int CountOrZero
     {
         get
@@ -498,6 +517,27 @@ public struct WrappedItems
     {
         first = second = 1;
         Items = null!;
+    }
+}
+
+public partial struct PartialItems<T>
+{
+    public int[] Items;
+    public int[] Other;
+    public T Tag;
+
+    public partial int Taken { get; }
+}
+
+public partial struct PartialItems<T>
+{
+    public partial int Taken
+    {
+        get
+        {
+            Items = Other;
+            return 1;
+        }
     }
 }
 

@@ -113,6 +113,8 @@ public class ArrayReferenceParametersTests
     [InlineData("HolderEnumeratedIntoTuple", "Items")]
     [InlineData("PointerToHolderTaken", "Items")]
     [InlineData("GetterOfWritingGetterRead", "Items")]
+    [InlineData("PartialGetterOfGenericHolderRead", "Items")]
+    [InlineData("ExtensionThroughGetterOfHolderRead", "Items")]
     [InlineData("TupleFieldWritten", "Item1")]
     [InlineData("NestedTupleFieldWrittenMixed", "Item1.Item1")]
     [InlineData("NestedTupleFieldWrittenMixedOther", "Item1.Item1")]

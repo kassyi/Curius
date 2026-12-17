@@ -554,6 +554,7 @@
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "TestKernels.MacroKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 3}
 - {file: "TestCases/Runtime/ErrorSiteLineEndingCases.cs", method: "ErrorSiteLineEndingKernels.SitesOnSeveralLinesKernel", reason: "known, a by-value extension receiver is not written", count: 3}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "WrappedItems.get_CountThroughGetter", reason: "known, the location of this reads nothing", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "WrappedItems.get_ExtendedThroughGetter", reason: "known, the location of this reads nothing", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "WrappedItems.get_TakenThroughGetter", reason: "known, the location of this reads nothing", count: 1}
 - {file: "TestCases/StackLinqFusionTestCases.cu.cs", method: "StackLinqFusionTestCases.HellPattern", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/StackLinqFusionTestCases.cu.cs", method: "StackLinqFusionTestCases.MultipleSelect", reason: "known, a by-value extension receiver is not written", count: 1}

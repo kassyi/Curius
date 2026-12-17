@@ -3,6 +3,7 @@ using System;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Xunit;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
@@ -699,6 +700,24 @@ public sealed class StructHeldArrayDifferentialTests
             Assert.True(ReferenceEquals(a, r.Array), $"{path.Name}: the segment is not over a");
             Assert.Equal((2, 2), (r.Offset, r.Count));
             Assert.Equal([4, 5, 6, 7, 8], a);
+        }
+    }
+
+    // An ImmutableArray is copied only because it overlaps an [In] argument
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignOverlappingImmutable_OverTheInArray_CallerGetsThatArray()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            int[] a = [4, 5];
+            var b = ImmutableCollectionsMarshal.AsImmutableArray(a);
+            ImmutableArray<int> r = [1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignOverlappingImmutableKernel(a, b, ref r,
+                blockDimX: 1));
+            Assert.True(r == b, $"{path.Name}: r is not b");
+            Assert.Equal([4, 5], a);
         }
     }
 

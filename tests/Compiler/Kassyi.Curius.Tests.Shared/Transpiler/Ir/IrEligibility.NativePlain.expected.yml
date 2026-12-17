@@ -3009,6 +3009,7 @@
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignNullableFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignNullableHeldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignOneOfTwoHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignThroughPointerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignThroughSecondTwinKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignThroughSetterKernel", kind: "Kernel", count: 1}
@@ -12564,6 +12565,7 @@
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.EighthTupleOtherFieldWritten", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.EighthTupleRestWritten", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.ExtensionPropertyOfHolderSet", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.ExtensionThroughGetterOfHolderRead", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.GetterOfWritingGetterRead", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.HolderDeconstructed", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.HolderEnumerated", kind: "Kernel", count: 1}
@@ -12574,6 +12576,7 @@
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.NestedTupleFieldWrittenMixed", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.NestedTupleFieldWrittenMixedOther", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.OtherFieldWritten", kind: "Kernel", count: 1}
+- {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.PartialGetterOfGenericHolderRead", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.PathFieldWritten", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.PlainGettersOfHolderRead", kind: "Kernel", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "Kernels.PointerToHolderTaken", kind: "Kernel", count: 1}

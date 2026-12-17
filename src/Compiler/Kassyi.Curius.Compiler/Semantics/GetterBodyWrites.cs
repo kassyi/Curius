@@ -18,7 +18,8 @@ internal static class GetterBodyWrites
 
     private static bool MayAssign(IMethodSymbol getter, int depth)
     {
-        var references = (getter.PartialImplementationPart ?? getter).DeclaringSyntaxReferences;
+        // [WHY] Roslyn gives the getter of a constructed type (G<int>) no PartialImplementationPart, only its definition
+        var references = (getter.OriginalDefinition.PartialImplementationPart ?? getter).DeclaringSyntaxReferences;
         return depth == MaxDepth || references.Length == 0 ||
             references
                 .AsStackEnumerable()
@@ -28,6 +29,8 @@ internal static class GetterBodyWrites
 
     private static bool MayAssign(SyntaxNode node, INamedTypeSymbol type, int depth) => node switch
     {
+        // Its code is somewhere else
+        AccessorDeclarationSyntax { Body: null, ExpressionBody: null } => true,
         MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } or
             IdentifierNameSyntax => NamesWriter((ExpressionSyntax)node, type, depth),
         // An element of an array field; the indexer of any other type runs code
@@ -83,10 +86,21 @@ internal static class GetterBodyWrites
         {
             IPropertySymbol { ReturnsByRef: true } => true,
             IPropertySymbol { GetMethod: { } getter } => !getter.IsReadOnly && MayAssign(getter, depth + 1),
-            // A constant or a static member of another type (int.MaxValue) has no way to the struct
-            null => fields > 0,
+            // A constant or a static member of another type (int.MaxValue) has no way to the struct; what the struct does
+            // not declare after this is a member of an extension
+            null => fields > 0 || StartsWithThis(expression),
             _ => true
         };
+    }
+
+    private static bool StartsWithThis(ExpressionSyntax expression)
+    {
+        while (expression.UnwrapParentheses() is MemberAccessExpressionSyntax access)
+        {
+            expression = access.Expression;
+        }
+
+        return expression.UnwrapParentheses() is ThisExpressionSyntax;
     }
 
     private static bool IsArrayField(ExpressionSyntax expression, INamedTypeSymbol type) =>

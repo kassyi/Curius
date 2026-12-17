@@ -73,6 +73,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKerne
 global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.WarmupFunctionPointerAssignInElementHeldBesideArgumentKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.WarmupFunctionPointerAssignInArgumentKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.WarmupFunctionPointerAssignInSegmentSliceKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.WarmupFunctionPointerAssignOverlappingImmutableKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.WarmupFunctionPointerAssignThroughPointerKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.WarmupFunctionPointerAssignThroughSetterKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.WarmupFunctionPointerOutAndRefOfOneFieldKernel();
@@ -177,7 +178,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref Items, 
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__HeldMethodPair__Replace = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("StructHeldArrayDifferentialKernels.cs", 849, 9, "Replace", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("StructHeldArrayDifferentialKernels.cs", 857, 9, "Replace", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__HeldMethodPair__Replace = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__HeldMethodPair__Replace);
 
@@ -204,7 +205,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref target,
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__Store = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("StructHeldArrayDifferentialKernels.cs", 743, 9, "Store", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("StructHeldArrayDifferentialKernels.cs", 751, 9, "Store", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__Store = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__Store);
 
@@ -273,91 +274,92 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1640823386u, "StructHeldAr
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1458597741u, "StructHeldArrayDifferentialKernels.cs", 254, 13, "AssignInElementHeldBesideArgumentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1476522210u, "StructHeldArrayDifferentialKernels.cs", 261, 9, "AssignInArgumentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(495984498u, "StructHeldArrayDifferentialKernels.cs", 269, 9, "AssignInSegmentSliceKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1466485446u, "StructHeldArrayDifferentialKernels.cs", 283, 9, "AssignThroughPointerKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1483116907u, "StructHeldArrayDifferentialKernels.cs", 283, 16, "AssignThroughPointerKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1137334854u, "StructHeldArrayDifferentialKernels.cs", 292, 9, "AssignThroughSetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1195662083u, "StructHeldArrayDifferentialKernels.cs", 292, 16, "AssignThroughSetterKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(359961058u, "StructHeldArrayDifferentialKernels.cs", 304, 9, "OutAndRefOfOneFieldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2086094531u, "StructHeldArrayDifferentialKernels.cs", 304, 16, "OutAndRefOfOneFieldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(901369450u, "StructHeldArrayDifferentialKernels.cs", 316, 9, "OutOverALaunchArrayKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1201754298u, "StructHeldArrayDifferentialKernels.cs", 317, 9, "OutOverALaunchArrayKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(376603246u, "StructHeldArrayDifferentialKernels.cs", 318, 9, "OutOverALaunchArrayKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(847793661u, "StructHeldArrayDifferentialKernels.cs", 318, 16, "OutOverALaunchArrayKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1518917312u, "StructHeldArrayDifferentialKernels.cs", 342, 13, "AssignFieldThenStopKernel", "assigned, then stopped"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1194583878u, "StructHeldArrayDifferentialKernels.cs", 352, 9, "OutOnlyOfFieldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1415228413u, "StructHeldArrayDifferentialKernels.cs", 352, 16, "OutOnlyOfFieldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(118966477u, "StructHeldArrayDifferentialKernels.cs", 374, 9, "AssignInLeavesThroughTwinKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1511966461u, "StructHeldArrayDifferentialKernels.cs", 375, 9, "AssignInLeavesThroughTwinKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1628898321u, "StructHeldArrayDifferentialKernels.cs", 375, 9, "AssignInLeavesThroughTwinKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(50692233u, "StructHeldArrayDifferentialKernels.cs", 386, 9, "AssignInLeavesThroughArgumentAndFieldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1838359862u, "StructHeldArrayDifferentialKernels.cs", 387, 9, "AssignInLeavesThroughArgumentAndFieldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1079298557u, "StructHeldArrayDifferentialKernels.cs", 387, 9, "AssignInLeavesThroughArgumentAndFieldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(619937110u, "StructHeldArrayDifferentialKernels.cs", 399, 9, "ReadAndWriteOfOneFieldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1913207839u, "StructHeldArrayDifferentialKernels.cs", 399, 16, "ReadAndWriteOfOneFieldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(412165558u, "StructHeldArrayDifferentialKernels.cs", 406, 24, "AssignFieldByMethodKernel", "Curius: a null array is passed to the non-nullable parameter 'replacement' of Replace. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1601238450u, "StructHeldArrayDifferentialKernels.cs", 407, 9, "AssignFieldByMethodKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1107089395u, "StructHeldArrayDifferentialKernels.cs", 407, 16, "AssignFieldByMethodKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1986505838u, "StructHeldArrayDifferentialKernels.cs", 414, 34, "AssignFieldBySuppressedRefKernel", "Curius: a null array is passed to the non-nullable parameter 'value' of Store. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1013673870u, "StructHeldArrayDifferentialKernels.cs", 415, 9, "AssignFieldBySuppressedRefKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1858865925u, "StructHeldArrayDifferentialKernels.cs", 415, 16, "AssignFieldBySuppressedRefKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(16947225u, "StructHeldArrayDifferentialKernels.cs", 426, 9, "AssignByValueFieldBesideRefKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(253654426u, "StructHeldArrayDifferentialKernels.cs", 427, 9, "AssignByValueFieldBesideRefKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1359196425u, "StructHeldArrayDifferentialKernels.cs", 427, 16, "AssignByValueFieldBesideRefKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(413883890u, "StructHeldArrayDifferentialKernels.cs", 438, 9, "ReplaceBagItemsByValueKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(674403942u, "StructHeldArrayDifferentialKernels.cs", 439, 9, "ReplaceBagItemsByValueKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(497454546u, "StructHeldArrayDifferentialKernels.cs", 439, 16, "ReplaceBagItemsByValueKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1074445510u, "StructHeldArrayDifferentialKernels.cs", 450, 9, "ReplaceConvertedItemsByValueKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(221684558u, "StructHeldArrayDifferentialKernels.cs", 451, 9, "ReplaceConvertedItemsByValueKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2120970042u, "StructHeldArrayDifferentialKernels.cs", 451, 16, "ReplaceConvertedItemsByValueKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1426792053u, "StructHeldArrayDifferentialKernels.cs", 462, 9, "AssignBagItemsThroughAliasKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(292174606u, "StructHeldArrayDifferentialKernels.cs", 472, 9, "WriteItemsThenAssignFieldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(661027613u, "StructHeldArrayDifferentialKernels.cs", 474, 9, "WriteItemsThenAssignFieldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1678213265u, "StructHeldArrayDifferentialKernels.cs", 481, 9, "WriteArgumentTagKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1012700698u, "StructHeldArrayDifferentialKernels.cs", 488, 9, "WriteFieldTagKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1053393447u, "StructHeldArrayDifferentialKernels.cs", 495, 9, "ClearNullablePairKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(592748408u, "StructHeldArrayDifferentialKernels.cs", 503, 9, "ClearNullableBagKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(508220911u, "StructHeldArrayDifferentialKernels.cs", 511, 9, "ReplaceNullablePairKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(642684232u, "StructHeldArrayDifferentialKernels.cs", 519, 9, "ReplaceNullableBagKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1206689245u, "StructHeldArrayDifferentialKernels.cs", 527, 9, "GiveNullablePairKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1586037453u, "StructHeldArrayDifferentialKernels.cs", 535, 9, "GiveNullableBagKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(72456529u, "StructHeldArrayDifferentialKernels.cs", 543, 9, "WriteArgumentTagBesideBagsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(678593387u, "StructHeldArrayDifferentialKernels.cs", 550, 9, "WriteBagsTagKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1458796991u, "StructHeldArrayDifferentialKernels.cs", 550, 9, "WriteBagsTagKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(77958657u, "StructHeldArrayDifferentialKernels.cs", 557, 9, "WriteArgumentTagBesideNullableKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(983432008u, "StructHeldArrayDifferentialKernels.cs", 564, 9, "WriteNullableTagKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1889401242u, "StructHeldArrayDifferentialKernels.cs", 577, 13, "WriteTagBesideNullableAndTwoArraysKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1790821127u, "StructHeldArrayDifferentialKernels.cs", 581, 13, "WriteTagBesideNullableAndTwoArraysKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1910361336u, "StructHeldArrayDifferentialKernels.cs", 585, 13, "WriteTagBesideNullableAndTwoArraysKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1465114027u, "StructHeldArrayDifferentialKernels.cs", 600, 9, "WriteBagsTagBesideOptionalKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(911195135u, "StructHeldArrayDifferentialKernels.cs", 600, 9, "WriteBagsTagBesideOptionalKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1193302794u, "StructHeldArrayDifferentialKernels.cs", 613, 13, "WriteTagThroughSpanOrArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1119354312u, "StructHeldArrayDifferentialKernels.cs", 617, 13, "WriteTagThroughSpanOrArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(506902000u, "StructHeldArrayDifferentialKernels.cs", 631, 13, "WriteTagThroughTwinOrArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1168696508u, "StructHeldArrayDifferentialKernels.cs", 635, 13, "WriteTagThroughTwinOrArgumentKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1260112305u, "StructHeldArrayDifferentialKernels.cs", 643, 9, "WriteOutConvertedTagKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(726891921u, "StructHeldArrayDifferentialKernels.cs", 650, 9, "WriteOutConvertedTagFirstKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(832511554u, "StructHeldArrayDifferentialKernels.cs", 657, 17, "ReverseItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(585294910u, "StructHeldArrayDifferentialKernels.cs", 660, 27, "ReverseItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2029628589u, "StructHeldArrayDifferentialKernels.cs", 661, 13, "ReverseItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1586066689u, "StructHeldArrayDifferentialKernels.cs", 661, 30, "ReverseItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(552066783u, "StructHeldArrayDifferentialKernels.cs", 662, 13, "ReverseItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1436606703u, "StructHeldArrayDifferentialKernels.cs", 667, 13, "ReverseItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1845351853u, "StructHeldArrayDifferentialKernels.cs", 667, 13, "ReverseItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(451311223u, "StructHeldArrayDifferentialKernels.cs", 677, 17, "ReverseBagItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2049435576u, "StructHeldArrayDifferentialKernels.cs", 680, 32, "ReverseBagItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1869014148u, "StructHeldArrayDifferentialKernels.cs", 681, 13, "ReverseBagItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(539032289u, "StructHeldArrayDifferentialKernels.cs", 681, 29, "ReverseBagItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1199614954u, "StructHeldArrayDifferentialKernels.cs", 682, 13, "ReverseBagItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(702448311u, "StructHeldArrayDifferentialKernels.cs", 687, 17, "ReverseBagItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(598093917u, "StructHeldArrayDifferentialKernels.cs", 687, 17, "ReverseBagItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(940643863u, "StructHeldArrayDifferentialKernels.cs", 689, 17, "ReverseBagItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1205932477u, "StructHeldArrayDifferentialKernels.cs", 689, 17, "ReverseBagItemsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(618880915u, "StructHeldArrayDifferentialKernels.cs", 710, 13, "AssignInternalHeldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1391163053u, "StructHeldArrayDifferentialKernels.cs", 717, 13, "AssignInternalHeldFirstKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(296512625u, "StructHeldArrayDifferentialKernels.cs", 726, 13, "AssignFirstElementHeldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(581552060u, "StructHeldArrayDifferentialKernels.cs", 726, 29, "AssignFirstElementHeldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1046242335u, "StructHeldArrayDifferentialKernels.cs", 736, 13, "AssignFirstOfTwoElementsHeldKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(397652786u, "StructHeldArrayDifferentialKernels.cs", 736, 29, "AssignFirstOfTwoElementsHeldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(955378806u, "StructHeldArrayDifferentialKernels.cs", 277, 9, "AssignOverlappingImmutableKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(840550070u, "StructHeldArrayDifferentialKernels.cs", 291, 9, "AssignThroughPointerKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(421741141u, "StructHeldArrayDifferentialKernels.cs", 291, 16, "AssignThroughPointerKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1294316178u, "StructHeldArrayDifferentialKernels.cs", 300, 9, "AssignThroughSetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1484278291u, "StructHeldArrayDifferentialKernels.cs", 300, 16, "AssignThroughSetterKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1564313918u, "StructHeldArrayDifferentialKernels.cs", 312, 9, "OutAndRefOfOneFieldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(630737525u, "StructHeldArrayDifferentialKernels.cs", 312, 16, "OutAndRefOfOneFieldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(872550622u, "StructHeldArrayDifferentialKernels.cs", 324, 9, "OutOverALaunchArrayKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(871903710u, "StructHeldArrayDifferentialKernels.cs", 325, 9, "OutOverALaunchArrayKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1159460062u, "StructHeldArrayDifferentialKernels.cs", 326, 9, "OutOverALaunchArrayKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(267553911u, "StructHeldArrayDifferentialKernels.cs", 326, 16, "OutOverALaunchArrayKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(484402198u, "StructHeldArrayDifferentialKernels.cs", 350, 13, "AssignFieldThenStopKernel", "assigned, then stopped"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1287102346u, "StructHeldArrayDifferentialKernels.cs", 360, 9, "OutOnlyOfFieldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(767038367u, "StructHeldArrayDifferentialKernels.cs", 360, 16, "OutOnlyOfFieldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(286850109u, "StructHeldArrayDifferentialKernels.cs", 382, 9, "AssignInLeavesThroughTwinKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(141335157u, "StructHeldArrayDifferentialKernels.cs", 383, 9, "AssignInLeavesThroughTwinKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1060572233u, "StructHeldArrayDifferentialKernels.cs", 383, 9, "AssignInLeavesThroughTwinKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1768820529u, "StructHeldArrayDifferentialKernels.cs", 394, 9, "AssignInLeavesThroughArgumentAndFieldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(44284194u, "StructHeldArrayDifferentialKernels.cs", 395, 9, "AssignInLeavesThroughArgumentAndFieldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(354306857u, "StructHeldArrayDifferentialKernels.cs", 395, 9, "AssignInLeavesThroughArgumentAndFieldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1601238450u, "StructHeldArrayDifferentialKernels.cs", 407, 9, "ReadAndWriteOfOneFieldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1107089395u, "StructHeldArrayDifferentialKernels.cs", 407, 16, "ReadAndWriteOfOneFieldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1160099136u, "StructHeldArrayDifferentialKernels.cs", 414, 24, "AssignFieldByMethodKernel", "Curius: a null array is passed to the non-nullable parameter 'replacement' of Replace. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1013673870u, "StructHeldArrayDifferentialKernels.cs", 415, 9, "AssignFieldByMethodKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1858865925u, "StructHeldArrayDifferentialKernels.cs", 415, 16, "AssignFieldByMethodKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1693935860u, "StructHeldArrayDifferentialKernels.cs", 422, 34, "AssignFieldBySuppressedRefKernel", "Curius: a null array is passed to the non-nullable parameter 'value' of Store. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(726347362u, "StructHeldArrayDifferentialKernels.cs", 423, 9, "AssignFieldBySuppressedRefKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1998006287u, "StructHeldArrayDifferentialKernels.cs", 423, 16, "AssignFieldBySuppressedRefKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2129924209u, "StructHeldArrayDifferentialKernels.cs", 434, 9, "AssignByValueFieldBesideRefKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1988385742u, "StructHeldArrayDifferentialKernels.cs", 435, 9, "AssignByValueFieldBesideRefKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(10877531u, "StructHeldArrayDifferentialKernels.cs", 435, 16, "AssignByValueFieldBesideRefKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(801220846u, "StructHeldArrayDifferentialKernels.cs", 446, 9, "ReplaceBagItemsByValueKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(727449666u, "StructHeldArrayDifferentialKernels.cs", 447, 9, "ReplaceBagItemsByValueKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(747281128u, "StructHeldArrayDifferentialKernels.cs", 447, 16, "ReplaceBagItemsByValueKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1478440406u, "StructHeldArrayDifferentialKernels.cs", 458, 9, "ReplaceConvertedItemsByValueKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1401010558u, "StructHeldArrayDifferentialKernels.cs", 459, 9, "ReplaceConvertedItemsByValueKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(113023386u, "StructHeldArrayDifferentialKernels.cs", 459, 16, "ReplaceConvertedItemsByValueKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1184720893u, "StructHeldArrayDifferentialKernels.cs", 470, 9, "AssignBagItemsThroughAliasKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(297742302u, "StructHeldArrayDifferentialKernels.cs", 480, 9, "WriteItemsThenAssignFieldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(22856233u, "StructHeldArrayDifferentialKernels.cs", 482, 9, "WriteItemsThenAssignFieldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(740317041u, "StructHeldArrayDifferentialKernels.cs", 489, 9, "WriteArgumentTagKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1704796030u, "StructHeldArrayDifferentialKernels.cs", 496, 9, "WriteFieldTagKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(387262991u, "StructHeldArrayDifferentialKernels.cs", 503, 9, "ClearNullablePairKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(553312088u, "StructHeldArrayDifferentialKernels.cs", 511, 9, "ClearNullableBagKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(819329631u, "StructHeldArrayDifferentialKernels.cs", 519, 9, "ReplaceNullablePairKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(256752148u, "StructHeldArrayDifferentialKernels.cs", 527, 9, "ReplaceNullableBagKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1586037453u, "StructHeldArrayDifferentialKernels.cs", 535, 9, "GiveNullablePairKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(72456529u, "StructHeldArrayDifferentialKernels.cs", 543, 9, "GiveNullableBagKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1466472145u, "StructHeldArrayDifferentialKernels.cs", 551, 9, "WriteArgumentTagBesideBagsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1189633563u, "StructHeldArrayDifferentialKernels.cs", 558, 9, "WriteBagsTagKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1694382063u, "StructHeldArrayDifferentialKernels.cs", 558, 9, "WriteBagsTagKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1165803561u, "StructHeldArrayDifferentialKernels.cs", 565, 9, "WriteArgumentTagBesideNullableKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1614214304u, "StructHeldArrayDifferentialKernels.cs", 572, 9, "WriteNullableTagKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1199065084u, "StructHeldArrayDifferentialKernels.cs", 585, 13, "WriteTagBesideNullableAndTwoArraysKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(140420055u, "StructHeldArrayDifferentialKernels.cs", 589, 13, "WriteTagBesideNullableAndTwoArraysKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1933600198u, "StructHeldArrayDifferentialKernels.cs", 593, 13, "WriteTagBesideNullableAndTwoArraysKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(335974043u, "StructHeldArrayDifferentialKernels.cs", 608, 9, "WriteBagsTagBesideOptionalKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(840722543u, "StructHeldArrayDifferentialKernels.cs", 608, 9, "WriteBagsTagBesideOptionalKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1821387648u, "StructHeldArrayDifferentialKernels.cs", 621, 13, "WriteTagThroughSpanOrArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1713765134u, "StructHeldArrayDifferentialKernels.cs", 625, 13, "WriteTagThroughSpanOrArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1743528400u, "StructHeldArrayDifferentialKernels.cs", 639, 13, "WriteTagThroughTwinOrArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(990386846u, "StructHeldArrayDifferentialKernels.cs", 643, 13, "WriteTagThroughTwinOrArgumentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(883480561u, "StructHeldArrayDifferentialKernels.cs", 651, 9, "WriteOutConvertedTagKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1429097121u, "StructHeldArrayDifferentialKernels.cs", 658, 9, "WriteOutConvertedTagFirstKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(791784448u, "StructHeldArrayDifferentialKernels.cs", 665, 17, "ReverseItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(927889422u, "StructHeldArrayDifferentialKernels.cs", 668, 27, "ReverseItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1815380253u, "StructHeldArrayDifferentialKernels.cs", 669, 13, "ReverseItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1750818865u, "StructHeldArrayDifferentialKernels.cs", 669, 30, "ReverseItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1521131401u, "StructHeldArrayDifferentialKernels.cs", 670, 13, "ReverseItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1941304629u, "StructHeldArrayDifferentialKernels.cs", 675, 13, "ReverseItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1109762947u, "StructHeldArrayDifferentialKernels.cs", 675, 13, "ReverseItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(313263117u, "StructHeldArrayDifferentialKernels.cs", 685, 17, "ReverseBagItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(242389688u, "StructHeldArrayDifferentialKernels.cs", 688, 32, "ReverseBagItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(718636100u, "StructHeldArrayDifferentialKernels.cs", 689, 13, "ReverseBagItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(748962337u, "StructHeldArrayDifferentialKernels.cs", 689, 29, "ReverseBagItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1076836836u, "StructHeldArrayDifferentialKernels.cs", 690, 13, "ReverseBagItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2022849997u, "StructHeldArrayDifferentialKernels.cs", 695, 17, "ReverseBagItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1959730083u, "StructHeldArrayDifferentialKernels.cs", 695, 17, "ReverseBagItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1394528837u, "StructHeldArrayDifferentialKernels.cs", 697, 17, "ReverseBagItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(917863419u, "StructHeldArrayDifferentialKernels.cs", 697, 17, "ReverseBagItemsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1853023107u, "StructHeldArrayDifferentialKernels.cs", 718, 13, "AssignInternalHeldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1427842535u, "StructHeldArrayDifferentialKernels.cs", 725, 13, "AssignInternalHeldFirstKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(250936919u, "StructHeldArrayDifferentialKernels.cs", 734, 13, "AssignFirstElementHeldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2135634558u, "StructHeldArrayDifferentialKernels.cs", 734, 29, "AssignFirstElementHeldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(981030337u, "StructHeldArrayDifferentialKernels.cs", 744, 13, "AssignFirstOfTwoElementsHeldKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(718242440u, "StructHeldArrayDifferentialKernels.cs", 744, 29, "AssignFirstOfTwoElementsHeldKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
@@ -392,6 +394,7 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_AssignInElementHeldBesideArgumentKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignInElementHeldBesideArgumentKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_AssignInArgumentKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignInArgumentKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_AssignInSegmentSliceKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignInSegmentSliceKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_AssignOverlappingImmutableKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignOverlappingImmutableKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_AssignThroughPointerKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignThroughPointerKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_AssignThroughSetterKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignThroughSetterKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_OutAndRefOfOneFieldKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__OutAndRefOfOneFieldKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
@@ -11106,6 +11109,288 @@ if (__curius_slot_2 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime
 }
 }
 #pragma warning restore CS8500
+public const string AssignOverlappingImmutableKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignOverlappingImmutableKernel(CuriusArray<int> __curius_id_0_a, CuriusArray<int> __curius_id_1_b, CuriusArray<int>* __curius_id_2_r, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+__curius_array_at(__curius_id_0_a, 0, 955378806u)=99;
+(*__curius_id_2_r)=__curius_id_1_b;
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerAssignOverlappingImmutableKernel() => global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_AssignOverlappingImmutableKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchAssignOverlappingImmutableKernel(global::System.Int32[] a, global::System.Collections.Immutable.ImmutableArray<global::System.Int32> b, ref global::System.Collections.Immutable.ImmutableArray<global::System.Int32> r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel");
+global::System.Int32[] __curius_csharp_arg_0 = a;
+global::System.Collections.Immutable.ImmutableArray<global::System.Int32> __curius_csharp_arg_1 = b;
+fixed (global::System.Collections.Immutable.ImmutableArray<global::System.Int32>* __curius_csharp_pin_2 = &r)
+{
+global::System.Collections.Immutable.ImmutableArray<global::System.Int32>* __curius_csharp_arg_2 = __curius_csharp_pin_2;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel(__curius_csharp_arg_0, __curius_csharp_arg_1, ref *__curius_csharp_arg_2));
+}
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::Kassyi.Curius.Runtime.Interop.ArrayReferenceMatch.ThrowIfCapturing(hStream, "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel", "r");
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_AssignOverlappingImmutableKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel");
+global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_2 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_slot_2 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, __curius_hfunc);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Find the arguments that overlap and give each group one device region
+fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(a), __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(b.AsSpan()), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(r.AsSpan()))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[18];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_0;
+__curius_alias_ranges[1] = (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32);
+__curius_alias_ranges[2] = sizeof(global::System.Int32);
+__curius_alias_ranges[3] = sizeof(global::System.Int32);
+__curius_alias_ranges[4] = 4;
+__curius_alias_ranges[5] = 0;
+__curius_alias_ranges[6] = (global::System.IntPtr)__curius_alias_pin_1;
+__curius_alias_ranges[7] = (global::System.IntPtr)b.AsSpan().Length * sizeof(global::System.Int32);
+__curius_alias_ranges[8] = sizeof(global::System.Int32);
+__curius_alias_ranges[9] = sizeof(global::System.Int32);
+__curius_alias_ranges[10] = 4;
+__curius_alias_ranges[11] = 0;
+__curius_alias_ranges[12] = (global::System.IntPtr)__curius_alias_pin_2;
+__curius_alias_ranges[13] = (global::System.IntPtr)r.AsSpan().Length * sizeof(global::System.Int32);
+__curius_alias_ranges[14] = sizeof(global::System.Int32);
+__curius_alias_ranges[15] = sizeof(global::System.Int32);
+__curius_alias_ranges[16] = 4;
+__curius_alias_ranges[17] = 0;
+__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18), new byte[] {9, 1, 1}, "a,b,r");
+if (__curius_aliases != null)
+{
+__curius_aliases.CopyToDevice(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18), hStream);
+}
+}
+// Marshal array: a
+int __curius_size_0 = checked((a?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(a) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
+((int*)(__curius_proxy_0 + 1))[0] = (a?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+if (__curius_aliases?.IsMember(0) == true)
+{
+__curius_d_0 = __curius_aliases.GetDevicePointer(0);
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = a)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal array: b
+int __curius_size_1 = checked(b.AsSpan().Length * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(b.AsSpan()) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 2;
+((int*)(__curius_proxy_1 + 1))[0] = b.AsSpan().Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (__curius_aliases?.IsMember(1) == true)
+{
+__curius_d_1 = __curius_aliases.GetDevicePointer(1);
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+fixed (global::System.Int32* __curius_p_1 = b.AsSpan())
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal array: r
+int __curius_size_2 = checked(r.AsSpan().Length * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
+__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(r.AsSpan()) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
+((int*)(__curius_proxy_2 + 1))[0] = r.AsSpan().Length;
+((int*)(__curius_proxy_2 + 1))[1] = 0;
+if (__curius_size_2 > 0)
+{
+if (__curius_aliases?.IsMember(2) == true)
+{
+__curius_d_2 = __curius_aliases.GetDevicePointer(2);
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_2, (global::System.IntPtr)__curius_size_2, hStream));
+fixed (global::System.Int32* __curius_p_2 = r.AsSpan())
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_2, (global::System.IntPtr)__curius_p_2, (global::System.IntPtr)__curius_size_2, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_2[0] = __curius_d_2;
+}
+// Pass ref/out array through a device slot: r
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_slot_2, (global::System.IntPtr)16, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_slot_2, (global::System.IntPtr)__curius_proxy_2, (global::System.IntPtr)16, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+__curius_kernel_params[2] = &__curius_slot_2;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+if (__curius_aliases != null)
+{
+fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(a), __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(b.AsSpan()), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(r.AsSpan()))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[18];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_0;
+__curius_alias_ranges[1] = (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32);
+__curius_alias_ranges[2] = sizeof(global::System.Int32);
+__curius_alias_ranges[3] = sizeof(global::System.Int32);
+__curius_alias_ranges[4] = 4;
+__curius_alias_ranges[5] = 0;
+__curius_alias_ranges[6] = (global::System.IntPtr)__curius_alias_pin_1;
+__curius_alias_ranges[7] = (global::System.IntPtr)b.AsSpan().Length * sizeof(global::System.Int32);
+__curius_alias_ranges[8] = sizeof(global::System.Int32);
+__curius_alias_ranges[9] = sizeof(global::System.Int32);
+__curius_alias_ranges[10] = 4;
+__curius_alias_ranges[11] = 0;
+__curius_alias_ranges[12] = (global::System.IntPtr)__curius_alias_pin_2;
+__curius_alias_ranges[13] = (global::System.IntPtr)r.AsSpan().Length * sizeof(global::System.Int32);
+__curius_alias_ranges[14] = sizeof(global::System.Int32);
+__curius_alias_ranges[15] = sizeof(global::System.Int32);
+__curius_alias_ranges[16] = 4;
+__curius_alias_ranges[17] = 0;
+__curius_aliases.CopyToHost(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18), hStream);
+}
+}
+// Skip DtoH copy for [In] array: a
+// Skip DtoH copy for [In] array: b
+// Skip DtoH copy for [In] array: r
+// Read back ref/out array: r
+global::System.IntPtr* __curius_back_2 = stackalloc global::System.IntPtr[2];
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_back_2, __curius_slot_2, (global::System.IntPtr)16, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::System.Exception? __curius_launch_failure = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.TakeLaunchError(__curius_epoch, hStream, __curius_hfunc, "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel");
+// Write back ref/out array: r
+global::System.Collections.Immutable.ImmutableArray<global::System.Int32> __curius_assigned_2 = default;
+if ((*(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy*)__curius_back_2).Data == global::System.IntPtr.Zero) __curius_assigned_2 = default(global::System.Collections.Immutable.ImmutableArray<global::System.Int32>);
+else if ((*(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy*)__curius_back_2).Data == __curius_proxy_2[0] && (*(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy*)__curius_back_2).Length == ((int*)(__curius_proxy_2 + 1))[0]) __curius_assigned_2 = r;
+else
+{
+int __curius_offset;
+if ((__curius_offset = global::Kassyi.Curius.Runtime.Interop.ArrayReferenceMatch.OffsetIn((*(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy*)__curius_back_2), __curius_proxy_2[0], ((int*)(__curius_proxy_2 + 1))[0], sizeof(global::System.Int32))) >= 0 && __curius_offset == 0 && (*(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy*)__curius_back_2).Length == ((int*)(__curius_proxy_2 + 1))[0]) __curius_assigned_2 = r;
+else if ((__curius_offset = global::Kassyi.Curius.Runtime.Interop.ArrayReferenceMatch.OffsetIn((*(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy*)__curius_back_2), __curius_proxy_1[0], ((int*)(__curius_proxy_1 + 1))[0], sizeof(global::System.Int32))) >= 0 && __curius_offset == 0 && (*(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy*)__curius_back_2).Length == ((int*)(__curius_proxy_1 + 1))[0]) __curius_assigned_2 = b;
+else __curius_assigned_2 = __curius_launch_failure is null ? throw global::Kassyi.Curius.Runtime.Interop.ArrayReferenceMatch.NotAnArgument("StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel", "r") : r;
+}
+r = __curius_assigned_2;
+if (__curius_launch_failure is not null) throw __curius_launch_failure;
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(0) == true)) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+if (__curius_d_1 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(1) == true)) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+if (__curius_d_2 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(2) == true)) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_2, hStream);
+if (__curius_slot_2 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_slot_2, hStream);
+__curius_aliases?.FreeDevice(hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchAssignOverlappingImmutableKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy a, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy b, ref global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy r, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(b, "b");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(r, "r");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel", "LaunchAssignOverlappingImmutableKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchAssignOverlappingImmutableKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::Kassyi.Curius.Runtime.Interop.ArrayReferenceMatch.ThrowIfCapturing(hStream, "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel", "r");
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__curius_host.__curius_functions.__curius_hfunc_AssignOverlappingImmutableKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel");
+global::System.IntPtr __curius_slot_2 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, __curius_hfunc);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device array: a
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = a.Data;
+((int*)(__curius_proxy_0 + 1))[0] = a.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal device array: b
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = b.Data;
+((int*)(__curius_proxy_1 + 1))[0] = b.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal device array: r
+global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
+__curius_proxy_2[0] = r.Data;
+((int*)(__curius_proxy_2 + 1))[0] = r.Length;
+((int*)(__curius_proxy_2 + 1))[1] = 0;
+// Pass ref/out array through a device slot: r
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_slot_2, (global::System.IntPtr)16, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_slot_2, (global::System.IntPtr)__curius_proxy_2, (global::System.IntPtr)16, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+__curius_kernel_params[2] = &__curius_slot_2;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+// Read back ref/out array: r
+global::System.IntPtr* __curius_back_2 = stackalloc global::System.IntPtr[2];
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_back_2, __curius_slot_2, (global::System.IntPtr)16, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::System.Exception? __curius_launch_failure = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.TakeLaunchError(__curius_epoch, hStream, __curius_hfunc, "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel");
+r = (*(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy*)__curius_back_2);
+if (__curius_launch_failure is not null) throw __curius_launch_failure;
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_slot_2 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_slot_2, hStream);
+}
+}
+}
+#pragma warning restore CS8500
 public const string AssignThroughPointerKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair
@@ -11125,7 +11410,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair* __curius
 {
 __curius_id_4_pointer->__curius_mb_Items=__curius_id_2_other;
 }
-__curius_array_at(__curius_id_3_o, 0, 1466485446u)=__curius_array_at((*__curius_id_1_read), 0, 1483116907u);
+__curius_array_at(__curius_id_3_o, 0, 840550070u)=__curius_array_at((*__curius_id_1_read), 0, 421741141u);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -11573,7 +11858,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignThroughSetterKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldPropertyOuter* __curius_id_0_outer, CuriusArray<int>* __curius_id_1_read, CuriusArray<int> __curius_id_2_other, CuriusArray<int> __curius_id_3_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 (*__curius_id_0_outer).__curius_mb_Inner.__curius_mb_Wrapped(__curius_id_2_other);
-__curius_array_at(__curius_id_3_o, 0, 1137334854u)=__curius_array_at((*__curius_id_1_read), 0, 1195662083u);
+__curius_array_at(__curius_id_3_o, 0, 1294316178u)=__curius_array_at((*__curius_id_1_read), 0, 1484278291u);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -12004,7 +12289,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__OutAndRefOfOneFieldKernel(CuriusArray<int>* __curius_id_0_write, CuriusArray<int>* __curius_id_1_read, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair* __curius_id_2_holder, CuriusArray<int> __curius_id_3_other, CuriusArray<int> __curius_id_4_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 (*__curius_id_0_write)=__curius_id_3_other;
-__curius_array_at(__curius_id_4_o, 0, 359961058u)=__curius_array_at((*__curius_id_1_read), 0, 2086094531u);
+__curius_array_at(__curius_id_4_o, 0, 1564313918u)=__curius_array_at((*__curius_id_1_read), 0, 630737525u);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -12553,9 +12838,9 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__OutOverALaunchArrayKernel(CuriusArray<int>* __curius_id_0_write, CuriusArray<int>* __curius_id_1_read, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair* __curius_id_2_holder, CuriusArray<int> __curius_id_3_other, CuriusArray<int> __curius_id_4_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 (*__curius_id_0_write)=__curius_id_3_other;
-__curius_array_at(__curius_id_3_other, 0, 901369450u)=5;
-__curius_array_at((*__curius_id_2_holder).__curius_mb_Other, 0, 1201754298u)=6;
-__curius_array_at(__curius_id_4_o, 0, 376603246u)=__curius_array_at((*__curius_id_1_read), 0, 847793661u);
+__curius_array_at(__curius_id_3_other, 0, 872550622u)=5;
+__curius_array_at((*__curius_id_2_holder).__curius_mb_Other, 0, 871903710u)=6;
+__curius_array_at(__curius_id_4_o, 0, 1159460062u)=__curius_array_at((*__curius_id_1_read), 0, 267553911u);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -13668,7 +13953,7 @@ __curius_launch_epoch = __curius_epoch;
 (*__curius_id_0_pair).__curius_mb_Items=__curius_id_1_other;
 if(__curius_id_2_fail!=0)
 {
-__curius_trap_abort(CuriusErrorCode::InvalidOperation, 1518917312u);
+__curius_trap_abort(CuriusErrorCode::InvalidOperation, 484402198u);
 }
 }
 ";
@@ -13928,7 +14213,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__OutOnlyOfFieldKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair* __curius_id_0_holder, CuriusArray<int>* __curius_id_1_write, CuriusArray<int> __curius_id_2_other, CuriusArray<int> __curius_id_3_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_3_o, 0, 1194583878u)=__curius_array_at((*__curius_id_0_holder).__curius_mb_Items, 0, 1415228413u);
+__curius_array_at(__curius_id_3_o, 0, 1287102346u)=__curius_array_at((*__curius_id_0_holder).__curius_mb_Items, 0, 767038367u);
 (*__curius_id_1_write)=__curius_id_2_other;
 }
 ";
@@ -14808,8 +15093,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignInLeavesThroughTwinKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBagTwins* __curius_id_0_twins, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_1_source, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at((*__curius_id_0_twins).__curius_mb_Left, 0, 118966477u).__curius_mb_Items=__curius_id_1_source;
-__curius_array_at(__curius_array_at((*__curius_id_0_twins).__curius_mb_Left, 0, 1628898321u).__curius_mb_Items, 0, 1511966461u).__curius_mb_Tag=7;
+__curius_array_at((*__curius_id_0_twins).__curius_mb_Left, 0, 286850109u).__curius_mb_Items=__curius_id_1_source;
+__curius_array_at(__curius_array_at((*__curius_id_0_twins).__curius_mb_Left, 0, 1060572233u).__curius_mb_Items, 0, 141335157u).__curius_mb_Tag=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -15121,8 +15406,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignInLeavesThroughArgumentAndFieldKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBagHolder* __curius_id_0_holder, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag> __curius_id_1_bags, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_2_source, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at((*__curius_id_0_holder).__curius_mb_Bags, 0, 50692233u).__curius_mb_Items=__curius_id_2_source;
-__curius_array_at(__curius_array_at((*__curius_id_0_holder).__curius_mb_Bags, 0, 1079298557u).__curius_mb_Items, 0, 1838359862u).__curius_mb_Tag=7;
+__curius_array_at((*__curius_id_0_holder).__curius_mb_Bags, 0, 1768820529u).__curius_mb_Items=__curius_id_2_source;
+__curius_array_at(__curius_array_at((*__curius_id_0_holder).__curius_mb_Bags, 0, 354306857u).__curius_mb_Items, 0, 44284194u).__curius_mb_Tag=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -15527,7 +15812,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ReadAndWriteOfOneFieldKernel(CuriusArray<int>* __curius_id_0_read, CuriusArray<int>* __curius_id_1_write, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair* __curius_id_2_holder, CuriusArray<int> __curius_id_3_replacement, CuriusArray<int> __curius_id_4_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 (*__curius_id_1_write)=__curius_id_3_replacement;
-__curius_array_at(__curius_id_4_o, 0, 619937110u)=__curius_array_at((*__curius_id_0_read), 0, 1913207839u);
+__curius_array_at(__curius_id_4_o, 0, 1601238450u)=__curius_array_at((*__curius_id_0_read), 0, 1107089395u);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -16058,8 +16343,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignFieldByMethodKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldMethodPair* __curius_id_0_holder, CuriusArray<int>* __curius_id_1_read, CuriusArray<int> __curius_id_2_other, CuriusArray<int> __curius_id_3_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_fn_Kassyi__Curius__Tests__Shared__Differential__HeldMethodPair__Replace(&(*__curius_id_0_holder),__curius_array_ref(__curius_id_2_other, 412165558u));
-__curius_array_at(__curius_id_3_o, 0, 1601238450u)=__curius_array_at((*__curius_id_1_read), 0, 1107089395u);
+__curius_fn_Kassyi__Curius__Tests__Shared__Differential__HeldMethodPair__Replace(&(*__curius_id_0_holder),__curius_array_ref(__curius_id_2_other, 1160099136u));
+__curius_array_at(__curius_id_3_o, 0, 1013673870u)=__curius_array_at((*__curius_id_1_read), 0, 1858865925u);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -16489,8 +16774,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignFieldBySuppressedRefKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair* __curius_id_0_holder, CuriusArray<int>* __curius_id_1_read, CuriusArray<int> __curius_id_2_other, CuriusArray<int> __curius_id_3_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_fn_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__Store(&(*__curius_id_0_holder).__curius_mb_Items,__curius_array_ref(__curius_id_2_other, 1986505838u));
-__curius_array_at(__curius_id_3_o, 0, 1013673870u)=__curius_array_at((*__curius_id_1_read), 0, 1858865925u);
+__curius_fn_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__Store(&(*__curius_id_0_holder).__curius_mb_Items,__curius_array_ref(__curius_id_2_other, 1693935860u));
+__curius_array_at(__curius_id_3_o, 0, 726347362u)=__curius_array_at((*__curius_id_1_read), 0, 1998006287u);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -16921,8 +17206,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignByValueFieldBesideRefKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair __curius_id_0_pair, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair* __curius_id_1_other, CuriusArray<int> __curius_id_2_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_id_0_pair.__curius_mb_Items=(*__curius_id_1_other).__curius_mb_Other;
-__curius_array_at(__curius_id_0_pair.__curius_mb_Items, 0, 16947225u)=7;
-__curius_array_at(__curius_id_2_o, 0, 253654426u)=__curius_array_ref(__curius_id_0_pair.__curius_mb_Items, 1359196425u).length;
+__curius_array_at(__curius_id_0_pair.__curius_mb_Items, 0, 2129924209u)=7;
+__curius_array_at(__curius_id_2_o, 0, 1988385742u)=__curius_array_ref(__curius_id_0_pair.__curius_mb_Items, 10877531u).length;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -17199,8 +17484,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ReplaceBagItemsByValueKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag __curius_id_0_bag, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_1_other, CuriusArray<int> __curius_id_2_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_id_0_bag.__curius_mb_Items=__curius_id_1_other;
-__curius_array_at(__curius_id_0_bag.__curius_mb_Items, 0, 413883890u).__curius_mb_Tag=5;
-__curius_array_at(__curius_id_2_o, 0, 674403942u)=__curius_array_ref(__curius_id_0_bag.__curius_mb_Items, 497454546u).length;
+__curius_array_at(__curius_id_0_bag.__curius_mb_Items, 0, 801220846u).__curius_mb_Tag=5;
+__curius_array_at(__curius_id_2_o, 0, 727449666u)=__curius_array_ref(__curius_id_0_bag.__curius_mb_Items, 747281128u).length;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -17414,8 +17699,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ReplaceConvertedItemsByValueKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConvertedBag __curius_id_0_bag, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConvertedLeaf> __curius_id_1_other, CuriusArray<int> __curius_id_2_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_id_0_bag.__curius_mb_Items=__curius_id_1_other;
-__curius_array_at(__curius_id_0_bag.__curius_mb_Items, 0, 1074445510u).__curius_mb_Tag=5;
-__curius_array_at(__curius_id_2_o, 0, 221684558u)=__curius_array_ref(__curius_id_0_bag.__curius_mb_Items, 2120970042u).length;
+__curius_array_at(__curius_id_0_bag.__curius_mb_Items, 0, 1478440406u).__curius_mb_Tag=5;
+__curius_array_at(__curius_id_2_o, 0, 1401010558u)=__curius_array_ref(__curius_id_0_bag.__curius_mb_Items, 113023386u).length;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -17628,7 +17913,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignBagItemsThroughAliasKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag* __curius_id_0_holder, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf>* __curius_id_1_items, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_2_source, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 (*__curius_id_0_holder).__curius_mb_Items=__curius_id_2_source;
-__curius_array_at(__curius_id_2_source, 0, 1426792053u).__curius_mb_Tag=9;
+__curius_array_at(__curius_id_2_source, 0, 1184720893u).__curius_mb_Tag=9;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -18076,9 +18361,9 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__WriteItemsThenAssignFieldKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair* __curius_id_0_holder, CuriusArray<int>* __curius_id_1_items, CuriusArray<int> __curius_id_2_source, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at((*__curius_id_1_items), 0, 292174606u)=9;
+__curius_array_at((*__curius_id_1_items), 0, 297742302u)=9;
 (*__curius_id_0_holder).__curius_mb_Items=__curius_id_2_source;
-__curius_array_at(__curius_id_2_source, 0, 661027613u)=7;
+__curius_array_at(__curius_id_2_source, 0, 22856233u)=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -18458,7 +18743,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__WriteArgumentTagKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag __curius_id_0_bag, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_1_leaves, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_leaves, 0, 1678213265u).__curius_mb_Tag=7;
+__curius_array_at(__curius_id_1_leaves, 0, 740317041u).__curius_mb_Tag=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -18631,7 +18916,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__WriteFieldTagKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag __curius_id_0_bag, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_1_leaves, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_bag.__curius_mb_Items, 0, 1012700698u).__curius_mb_Tag=7;
+__curius_array_at(__curius_id_0_bag.__curius_mb_Items, 0, 1704796030u).__curius_mb_Tag=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -18795,7 +19080,7 @@ static_assert(sizeof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__
 static_assert(offsetof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair>,Value)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldArrayPair?: value offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ClearNullablePairKernel(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair>* __curius_id_0_pair, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(((*__curius_id_0_pair).HasValue?(*__curius_id_0_pair).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair>()).__curius_mb_Items, 0, 1053393447u)=5;
+__curius_array_at(((*__curius_id_0_pair).HasValue?(*__curius_id_0_pair).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair>()).__curius_mb_Items, 0, 387262991u)=5;
 (*__curius_id_0_pair)=nullptr;
 }
 ";
@@ -19003,7 +19288,7 @@ static_assert(sizeof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__
 static_assert(offsetof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>,Value)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldBag?: value offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ClearNullableBagKernel(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>* __curius_id_0_bag, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(((*__curius_id_0_bag).HasValue?(*__curius_id_0_bag).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>()).__curius_mb_Items, 0, 592748408u).__curius_mb_Tag=5;
+__curius_array_at(((*__curius_id_0_bag).HasValue?(*__curius_id_0_bag).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>()).__curius_mb_Items, 0, 553312088u).__curius_mb_Tag=5;
 (*__curius_id_0_bag)=nullptr;
 }
 ";
@@ -19200,7 +19485,7 @@ static_assert(sizeof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__
 static_assert(offsetof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair>,Value)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldArrayPair?: value offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ReplaceNullablePairKernel(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair>* __curius_id_0_pair, CuriusArray<int> __curius_id_1_source, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(((*__curius_id_0_pair).HasValue?(*__curius_id_0_pair).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair>()).__curius_mb_Items, 0, 508220911u)=5;
+__curius_array_at(((*__curius_id_0_pair).HasValue?(*__curius_id_0_pair).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair>()).__curius_mb_Items, 0, 819329631u)=5;
 (*__curius_id_0_pair)=([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair __curius_tmp{}; __curius_tmp.__curius_mb_Items = __curius_id_1_source; __curius_tmp.__curius_mb_Other = __curius_id_1_source; return __curius_tmp; }
 ());
@@ -19470,7 +19755,7 @@ static_assert(sizeof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__
 static_assert(offsetof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>,Value)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldBag?: value offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ReplaceNullableBagKernel(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>* __curius_id_0_bag, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_1_source, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(((*__curius_id_0_bag).HasValue?(*__curius_id_0_bag).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>()).__curius_mb_Items, 0, 642684232u).__curius_mb_Tag=5;
+__curius_array_at(((*__curius_id_0_bag).HasValue?(*__curius_id_0_bag).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>()).__curius_mb_Items, 0, 256752148u).__curius_mb_Tag=5;
 (*__curius_id_0_bag)=([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag __curius_tmp{}; __curius_tmp.__curius_mb_Items = __curius_id_1_source; return __curius_tmp; }
 ());
@@ -19783,7 +20068,7 @@ static_assert(sizeof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__
 static_assert(offsetof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair>,Value)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldArrayPair?: value offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__GiveNullablePairKernel(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair>* __curius_id_0_pair, CuriusArray<int> __curius_id_1_source, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_source, 0, 1206689245u)=4;
+__curius_array_at(__curius_id_1_source, 0, 1586037453u)=4;
 (*__curius_id_0_pair)=([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair __curius_tmp{}; __curius_tmp.__curius_mb_Items = __curius_id_1_source; __curius_tmp.__curius_mb_Other = __curius_id_1_source; return __curius_tmp; }
 ());
@@ -20053,7 +20338,7 @@ static_assert(sizeof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__
 static_assert(offsetof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>,Value)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldBag?: value offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__GiveNullableBagKernel(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>* __curius_id_0_bag, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_1_source, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_source, 0, 1586037453u).__curius_mb_Tag=4;
+__curius_array_at(__curius_id_1_source, 0, 72456529u).__curius_mb_Tag=4;
 (*__curius_id_0_bag)=([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag __curius_tmp{}; __curius_tmp.__curius_mb_Items = __curius_id_1_source; return __curius_tmp; }
 ());
@@ -20375,7 +20660,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__WriteArgumentTagBesideBagsKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag> __curius_id_0_bags, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_1_leaves, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_leaves, 0, 72456529u).__curius_mb_Tag=7;
+__curius_array_at(__curius_id_1_leaves, 0, 1466472145u).__curius_mb_Tag=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -20599,7 +20884,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__WriteBagsTagKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag> __curius_id_0_bags, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_1_leaves, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_array_at(__curius_id_0_bags, 0, 1458796991u).__curius_mb_Items, 0, 678593387u).__curius_mb_Tag=7;
+__curius_array_at(__curius_array_at(__curius_id_0_bags, 0, 1694382063u).__curius_mb_Items, 0, 1189633563u).__curius_mb_Tag=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -20825,7 +21110,7 @@ static_assert(sizeof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__
 static_assert(offsetof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>,Value)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldBag?: value offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__WriteArgumentTagBesideNullableKernel(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>* __curius_id_0_bag, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_1_leaves, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_leaves, 0, 77958657u).__curius_mb_Tag=7;
+__curius_array_at(__curius_id_1_leaves, 0, 1165803561u).__curius_mb_Tag=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -21144,7 +21429,7 @@ static_assert(sizeof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__
 static_assert(offsetof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>,Value)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldBag?: value offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__WriteNullableTagKernel(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>* __curius_id_0_bag, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_1_leaves, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(((*__curius_id_0_bag).HasValue?(*__curius_id_0_bag).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>()).__curius_mb_Items, 0, 983432008u).__curius_mb_Tag=7;
+__curius_array_at(((*__curius_id_0_bag).HasValue?(*__curius_id_0_bag).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>()).__curius_mb_Items, 0, 1614214304u).__curius_mb_Tag=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -21467,17 +21752,17 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Different
 __curius_launch_epoch = __curius_epoch;
 if(__curius_id_3_which==0)
 {
-__curius_array_at(((*__curius_id_0_bag).HasValue?(*__curius_id_0_bag).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>()).__curius_mb_Items, 0, 1889401242u).__curius_mb_Tag=7;
+__curius_array_at(((*__curius_id_0_bag).HasValue?(*__curius_id_0_bag).Value:__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag>()).__curius_mb_Items, 0, 1199065084u).__curius_mb_Tag=7;
 }
 else
 {
 if(__curius_id_3_which==1)
 {
-__curius_array_at(__curius_id_1_first, 0, 1790821127u).__curius_mb_Tag=7;
+__curius_array_at(__curius_id_1_first, 0, 140420055u).__curius_mb_Tag=7;
 }
 else
 {
-__curius_array_at(__curius_id_2_second, 0, 1910361336u).__curius_mb_Tag=7;
+__curius_array_at(__curius_id_2_second, 0, 1933600198u).__curius_mb_Tag=7;
 }
 }
 }
@@ -22117,7 +22402,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__WriteBagsTagBesideOptionalKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag> __curius_id_0_bags, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_1_spare, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_array_at(__curius_id_0_bags, 0, 911195135u).__curius_mb_Items, 0, 1465114027u).__curius_mb_Tag=7;
+__curius_array_at(__curius_array_at(__curius_id_0_bags, 0, 840722543u).__curius_mb_Items, 0, 335974043u).__curius_mb_Tag=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -22343,11 +22628,11 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Different
 __curius_launch_epoch = __curius_epoch;
 if(__curius_id_3_which==0)
 {
-__curius_array_at(__curius_id_1_view[0].__curius_mb_Items, 0, 1193302794u).__curius_mb_Tag=7;
+__curius_array_at(__curius_id_1_view[0].__curius_mb_Items, 0, 1821387648u).__curius_mb_Tag=7;
 }
 else
 {
-__curius_array_at(__curius_id_2_leaves, 0, 1119354312u).__curius_mb_Tag=7;
+__curius_array_at(__curius_id_2_leaves, 0, 1713765134u).__curius_mb_Tag=7;
 }
 }
 ";
@@ -22791,11 +23076,11 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Different
 __curius_launch_epoch = __curius_epoch;
 if(__curius_id_3_which==0)
 {
-__curius_array_at((*__curius_id_0_first).__curius_mb_Items, 0, 506902000u).__curius_mb_Tag=7;
+__curius_array_at((*__curius_id_0_first).__curius_mb_Items, 0, 1743528400u).__curius_mb_Tag=7;
 }
 else
 {
-__curius_array_at(__curius_id_2_leaves, 0, 1168696508u).__curius_mb_Tag=7;
+__curius_array_at(__curius_id_2_leaves, 0, 990386846u).__curius_mb_Tag=7;
 }
 }
 ";
@@ -23161,7 +23446,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__WriteOutConvertedTagKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConvertedBag* __curius_id_0_bag, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConvertedLeaf> __curius_id_1_leaves, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_1_leaves, 0, 1260112305u).__curius_mb_Tag=7;
+__curius_array_at(__curius_id_1_leaves, 0, 883480561u).__curius_mb_Tag=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -23463,7 +23748,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__WriteOutConvertedTagFirstKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConvertedLeaf> __curius_id_0_leaves, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ConvertedBag* __curius_id_1_bag, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_leaves, 0, 726891921u).__curius_mb_Tag=7;
+__curius_array_at(__curius_id_0_leaves, 0, 1429097121u).__curius_mb_Tag=7;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -23754,20 +24039,20 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ReverseItemsKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair> __curius_id_0_pairs, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-int __curius_id_1_n = __curius_array_ref(__curius_id_0_pairs, 832511554u).length;
+int __curius_id_1_n = __curius_array_ref(__curius_id_0_pairs, 791784448u).length;
 for(int __curius_id_2_i = 0;__curius_id_2_i<__curius_id_1_n/2;__curius_id_2_i++)
 {
-CuriusArray<int> __curius_id_3_items = __curius_array_at(__curius_id_0_pairs, __curius_id_2_i, 585294910u).__curius_mb_Items;
+CuriusArray<int> __curius_id_3_items = __curius_array_at(__curius_id_0_pairs, __curius_id_2_i, 927889422u).__curius_mb_Items;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_pairs, __curius_id_2_i, 2029628589u).__curius_mb_Items;
-CuriusArray<int> __curius_seq_1 = __curius_array_at(__curius_id_0_pairs, __curius_sub_i32(__curius_sub_i32(__curius_id_1_n,1),__curius_id_2_i), 1586066689u).__curius_mb_Items;
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_pairs, __curius_id_2_i, 1815380253u).__curius_mb_Items;
+CuriusArray<int> __curius_seq_1 = __curius_array_at(__curius_id_0_pairs, __curius_sub_i32(__curius_sub_i32(__curius_id_1_n,1),__curius_id_2_i), 1750818865u).__curius_mb_Items;
 return __curius_seq_0 = __curius_seq_1;
 }());
-__curius_array_at(__curius_id_0_pairs, __curius_sub_i32(__curius_sub_i32(__curius_id_1_n,1),__curius_id_2_i), 552066783u).__curius_mb_Items=__curius_id_3_items;
+__curius_array_at(__curius_id_0_pairs, __curius_sub_i32(__curius_sub_i32(__curius_id_1_n,1),__curius_id_2_i), 1521131401u).__curius_mb_Items=__curius_id_3_items;
 }
 for(int __curius_id_4_i = 0;__curius_id_4_i<__curius_id_1_n;__curius_id_4_i++)
 {
-__curius_array_at(__curius_array_at(__curius_id_0_pairs, __curius_id_4_i, 1845351853u).__curius_mb_Items, 0, 1436606703u)=__curius_add_i32(__curius_array_at(__curius_array_at(__curius_id_0_pairs, __curius_id_4_i, 1845351853u).__curius_mb_Items, 0, 1436606703u),__curius_id_4_i);
+__curius_array_at(__curius_array_at(__curius_id_0_pairs, __curius_id_4_i, 1109762947u).__curius_mb_Items, 0, 1941304629u)=__curius_add_i32(__curius_array_at(__curius_array_at(__curius_id_0_pairs, __curius_id_4_i, 1109762947u).__curius_mb_Items, 0, 1941304629u),__curius_id_4_i);
 }
 }
 ";
@@ -23933,22 +24218,22 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__ReverseBagItemsKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldBag> __curius_id_0_bags, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-int __curius_id_1_n = __curius_array_ref(__curius_id_0_bags, 451311223u).length;
+int __curius_id_1_n = __curius_array_ref(__curius_id_0_bags, 313263117u).length;
 for(int __curius_id_2_i = 0;__curius_id_2_i<__curius_id_1_n/2;__curius_id_2_i++)
 {
-CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_3_items = __curius_array_at(__curius_id_0_bags, __curius_id_2_i, 2049435576u).__curius_mb_Items;
+CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_id_3_items = __curius_array_at(__curius_id_0_bags, __curius_id_2_i, 242389688u).__curius_mb_Items;
 ([&]() {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_bags, __curius_id_2_i, 1869014148u).__curius_mb_Items;
-CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_seq_1 = __curius_array_at(__curius_id_0_bags, __curius_sub_i32(__curius_sub_i32(__curius_id_1_n,1),__curius_id_2_i), 539032289u).__curius_mb_Items;
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_bags, __curius_id_2_i, 718636100u).__curius_mb_Items;
+CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldLeaf> __curius_seq_1 = __curius_array_at(__curius_id_0_bags, __curius_sub_i32(__curius_sub_i32(__curius_id_1_n,1),__curius_id_2_i), 748962337u).__curius_mb_Items;
 return __curius_seq_0 = __curius_seq_1;
 }());
-__curius_array_at(__curius_id_0_bags, __curius_sub_i32(__curius_sub_i32(__curius_id_1_n,1),__curius_id_2_i), 1199614954u).__curius_mb_Items=__curius_id_3_items;
+__curius_array_at(__curius_id_0_bags, __curius_sub_i32(__curius_sub_i32(__curius_id_1_n,1),__curius_id_2_i), 1076836836u).__curius_mb_Items=__curius_id_3_items;
 }
 for(int __curius_id_4_i = 0;__curius_id_4_i<__curius_id_1_n;__curius_id_4_i++)
 {
-if(__curius_array_ref(__curius_array_at(__curius_id_0_bags, __curius_id_4_i, 598093917u).__curius_mb_Items, 702448311u).length>0)
+if(__curius_array_ref(__curius_array_at(__curius_id_0_bags, __curius_id_4_i, 1959730083u).__curius_mb_Items, 2022849997u).length>0)
 {
-__curius_array_at(__curius_array_at(__curius_id_0_bags, __curius_id_4_i, 1205932477u).__curius_mb_Items, 0, 940643863u).__curius_mb_Tag=__curius_add_i32(100,__curius_id_4_i);
+__curius_array_at(__curius_array_at(__curius_id_0_bags, __curius_id_4_i, 917863419u).__curius_mb_Items, 0, 1394528837u).__curius_mb_Tag=__curius_add_i32(100,__curius_id_4_i);
 }
 }
 }
@@ -24353,7 +24638,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignInternalHeldKernel(CuriusArray<int>* __curius_id_0_r, CuriusArray<int> __curius_id_1_a, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayInternal __curius_id_2_holder, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-(*__curius_id_0_r)=(__curius_array_ref(__curius_id_1_a, 618880915u).length==0?__curius_id_2_holder.__curius_mb_Items:__curius_id_1_a);
+(*__curius_id_0_r)=(__curius_array_ref(__curius_id_1_a, 1853023107u).length==0?__curius_id_2_holder.__curius_mb_Items:__curius_id_1_a);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -24576,7 +24861,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignInternalHeldFirstKernel(CuriusArray<int>* __curius_id_0_r, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayInternal __curius_id_1_holder, CuriusArray<int> __curius_id_2_a, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-(*__curius_id_0_r)=(__curius_array_ref(__curius_id_2_a, 1391163053u).length==0?__curius_id_1_holder.__curius_mb_Items:__curius_id_2_a);
+(*__curius_id_0_r)=(__curius_array_ref(__curius_id_2_a, 1427842535u).length==0?__curius_id_1_holder.__curius_mb_Items:__curius_id_2_a);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -24801,7 +25086,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignFirstElementHeldKernel(CuriusArray<int>* __curius_id_0_r, CuriusArray<int> __curius_id_1_a, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair> __curius_id_2_pairs, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-(*__curius_id_0_r)=(__curius_array_ref(__curius_id_1_a, 296512625u).length==0?__curius_array_at(__curius_id_2_pairs, 0, 581552060u).__curius_mb_Items:__curius_id_1_a);
+(*__curius_id_0_r)=(__curius_array_ref(__curius_id_1_a, 250936919u).length==0?__curius_array_at(__curius_id_2_pairs, 0, 2135634558u).__curius_mb_Items:__curius_id_1_a);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -25077,7 +25362,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StructHeldArrayDifferentialKernels__AssignFirstOfTwoElementsHeldKernel(CuriusArray<int>* __curius_id_0_r, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldArrayPair> __curius_id_1_pairs, CuriusArray<int> __curius_id_2_a, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-(*__curius_id_0_r)=(__curius_array_ref(__curius_id_2_a, 1046242335u).length==0?__curius_array_at(__curius_id_1_pairs, 0, 397652786u).__curius_mb_Items:__curius_id_2_a);
+(*__curius_id_0_r)=(__curius_array_ref(__curius_id_2_a, 981030337u).length==0?__curius_array_at(__curius_id_1_pairs, 0, 718242440u).__curius_mb_Items:__curius_id_2_a);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

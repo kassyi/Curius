@@ -270,6 +270,14 @@ public static partial class StructHeldArrayDifferentialKernels
         r = b.Slice(1, 2);
     }
 
+    /// <summary>Assigns a read-only argument that the caller makes hold the array <paramref name="a"/>.</summary>
+    [GpuKernel]
+    public static void AssignOverlappingImmutableKernel([In] int[] a, ImmutableArray<int> b, ref ImmutableArray<int> r)
+    {
+        a[0] = 99;
+        r = b;
+    }
+
 #pragma warning disable CS8500 // The pointer stays inside the fixed statement
     /// <summary>Assigns the field that the caller also passes for <paramref name="read"/> through a pointer.</summary>
     [GpuKernel]
