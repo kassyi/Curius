@@ -334,7 +334,7 @@ handle.Free();
 }
 else
 {
-native.Item2.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Item2.Data = deviceArrays?.ShareEmptyArray(host.Item2, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Item2.Length = host.Item2.Length;
 }
