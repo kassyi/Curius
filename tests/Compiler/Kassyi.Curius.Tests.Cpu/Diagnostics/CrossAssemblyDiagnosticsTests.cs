@@ -712,13 +712,13 @@ public class CrossAssemblyDiagnosticsTests
     [Theory]
     [InlineData("Cpu", "CppFailed", "RefStructConversionKernelConsumer.cs", 2)]
     [InlineData("Cpu", "CppFailed", "RefStructConversionMemberConsumer.cs", 2)]
-    [InlineData("Cpu", "CppFailed", "RefStructConversionMacroConsumer.cs", 2)]
+    [InlineData("Cpu", "CppFailed", "RefStructConversionMacroConsumer.cs", 6)]
     [InlineData("Cpu", "CudaFailed", "RefStructConversionKernelConsumer.cs", 0)]
     [InlineData("Cpu", "CudaFailed", "RefStructConversionMemberConsumer.cs", 0)]
     [InlineData("Cpu", "CudaFailed", "RefStructConversionMacroConsumer.cs", 0)]
     [InlineData("Cuda", "CudaFailed", "RefStructConversionKernelConsumer.cs", 2)]
     [InlineData("Cuda", "CudaFailed", "RefStructConversionMemberConsumer.cs", 2)]
-    [InlineData("Cuda", "CudaFailed", "RefStructConversionMacroConsumer.cs", 2)]
+    [InlineData("Cuda", "CudaFailed", "RefStructConversionMacroConsumer.cs", 6)]
     [InlineData("Cuda", "CppFailed", "RefStructConversionKernelConsumer.cs", 0)]
     [InlineData("Cuda", "CppFailed", "RefStructConversionMemberConsumer.cs", 0)]
     [InlineData("Cuda", "CppFailed", "RefStructConversionMacroConsumer.cs", 0)]
@@ -769,13 +769,13 @@ public class CrossAssemblyDiagnosticsTests
             d.Message.Contains("'PlainRef.op_Implicit' is declared in 'PlainLib'", StringComparison.Ordinal));
     }
 
-    // Two ref structs whose conversions create each other: the record cannot carry the bodies of such a cycle yet, so
-    // the consumer reports each conversion (line 12: a, line 13: b) instead of failing in the C++ build
+    // Two ref structs whose conversions create each other: the records carry the definitions of the whole cycle, so the
+    // consumer reports nothing (the values are checked by the struct cycle case of CrossAssemblyDifferentialTests)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task RefStructsConvertingToEachOther_CycleOfBodies_ReportsCuri0089AtEachConversion(string dialect)
+    [Scenario(TestScenario.Boundary)]
+    public async Task RefStructsConvertingToEachOther_CycleOfBodies_ReportsNothing(string dialect)
     {
         var library = DeviceLibraryBuilder.Build("XasmLib", null,
             RoslynTestUtility.ReadTestCase(Folder + "RefStructCycleLibrary.cs"));
@@ -783,9 +783,7 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "RefStructCycleConsumer.cs"),
             library);
 
-        Assert.Equal([(Analyzer, 12, 24, 12, 25), (Analyzer, 13, 27, 13, 28)],
-            diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "cycle of structs"));
-        Assert.Empty(diagnostics.Where(static d => d.Id is "CURI0088" or "CURI0090"));
+        Assert.Empty(diagnostics.Where(static d => d.Id.StartsWith("CURI", StringComparison.Ordinal)));
     }
 
     [Theory]

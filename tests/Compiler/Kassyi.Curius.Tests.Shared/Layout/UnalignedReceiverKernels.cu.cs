@@ -59,6 +59,13 @@ public partial struct UnalignedInner
         X += 1;
     }
 
+    // Not readonly: C# calls it on a copy of an in receiver
+    [GpuDeviceFunction]
+    public void AddXTo(ref int sum, int k)
+    {
+        sum += X + k;
+    }
+
     [GpuDeviceFunction]
     public int Plus(int k) => X + k;
 
@@ -585,5 +592,32 @@ public static partial class UnalignedReceiverKernels
         (second ? ref d[1] : ref d[0]).Inner.Bump();
         r[1] = d[1].Inner.X;
         (second ? ref d[1] : ref d[0]).Inner.Scaled = 30;
+    }
+
+    // Every argument is found before the call on the copy of o.Inner, the ref conditional one as the variable it selects
+    [GpuDeviceFunction]
+    public static void AddXToSelected(in UnalignedOuter o, ref int a, ref int b, bool second)
+    {
+        o.Inner.AddXTo(ref (second ? ref a : ref b), 5);
+    }
+
+    [GpuKernel]
+    public static void RefConditionalArgumentKernel(UnalignedOuter[] d, int[] r)
+    {
+        AddXToSelected(in d[0], ref r[0], ref r[1], r[2] == 1);
+    }
+
+    [GpuDeviceFunction]
+    public static void AddTwo(ref int sum, int p, int q)
+    {
+        sum += p * 10 + q;
+    }
+
+    // The same argument of a static call whose other arguments have an order
+    [GpuKernel]
+    public static void RefConditionalSequencedArgumentKernel(int[] r)
+    {
+        int i = 1;
+        AddTwo(ref (r[2] == 1 ? ref r[0] : ref r[1]), i++, i);
     }
 }

@@ -207,8 +207,8 @@ public class CrossAssemblyDifferentialTests
         });
 
     // Library structs whose getters create each other: one that a library function uses, one that none uses (the form of
-    // the issue), one with a field of another recorded struct, a cycle of three, one with a private nested member, and one
-    // whose half alone holds a struct that has no record
+    // the issue), one with a field of another recorded struct, a cycle of three, one with a private nested member, one
+    // whose half alone holds a struct that has no record, and two ref structs whose conversions create each other
     internal static readonly DifferentialCase s_structCycle = DiffCases.Create(
         CrossAssemblyDifferentialKernels.LaunchCrossAssemblyStructCycleKernel,
         inputs: static (rng, rows) =>
@@ -232,13 +232,14 @@ public class CrossAssemblyDifferentialTests
             {
                 int x = xs[tid] & 0x3FF;
                 int y = ys[tid] & 0x3FF;
-                int o = tid * 6;
+                int o = tid * 7;
                 r[o + 0] = x + 2;
                 r[o + 1] = (x * 2) + 3;
                 r[o + 2] = x + (y * 2);
                 r[o + 3] = x + 7;
                 r[o + 4] = (x * 2) + 2;
                 r[o + 5] = (x + 4) * 3;
+                r[o + 6] = (x * 2) + 1;
             }
         });
 

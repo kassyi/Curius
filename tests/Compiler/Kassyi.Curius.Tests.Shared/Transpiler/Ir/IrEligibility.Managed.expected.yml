@@ -2238,6 +2238,13 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.AddFirst", unsupported: "Managed:IrFieldReference/-", count: 2}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.AddFirst", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.AddFirst", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.AddXTo", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.AddXTo", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.AddXTo", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.AddXTo", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.AddXTo", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.AddXTo", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.AddXTo", unsupported: "Managed:IrVariableReference/-", count: 3}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.Bump", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.Bump", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
@@ -2303,6 +2310,21 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPadded.SetB", unsupported: "Managed:IrExpressionStatement/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPadded.SetB", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPadded.SetB", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddXToSelected", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddXToSelected", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddXToSelected", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddXToSelected", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddXToSelected", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddXToSelected", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddXToSelected", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddXToSelected", unsupported: "Managed:IrVariableReference/-", count: 4}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.BumpThroughIn", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.BumpThroughIn", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.BumpThroughIn", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
@@ -4505,6 +4527,32 @@
 - {file: "TestCases/Analyzers/StackArrays/StackArrayShapes.cu.cs", method: "StackArrayShapeKernels.Sum", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayShapes.cu.cs", method: "StackArrayShapeKernels.Sum", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayShapes.cu.cs", method: "StackArrayShapeKernels.Sum", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.IndexCopied", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.IndexCopied", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.IndexCopied", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.IndexCopied", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.IndexCopied", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.IndexCopied", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.IndexCopied", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.Reset", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.Reset", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.Reset", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.Reset", unsupported: "Managed:IrConstant/-", count: 2}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.Reset", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.Reset", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.Reset", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.Reset", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Managed:IrConstant/-", count: 2}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Managed:IrVariableReference/-", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillMake", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillMake", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillMake", unsupported: "Managed:IrBinary/-", count: 1}

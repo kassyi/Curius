@@ -130,3 +130,19 @@ public struct LibOddN
 
     public LibOddM Back => new LibOddM { X = X * 3 };
 }
+
+/// <summary>A ref struct in a cycle of conversions: C++ needs both structs declared before either conversion's body.</summary>
+public ref struct LibRefCycleA
+{
+    public int V;
+
+    public static implicit operator LibRefCycleA(LibRefCycleB b) => new LibRefCycleA { V = b.W + 1 };
+}
+
+/// <summary>The other half of the cycle of conversions.</summary>
+public ref struct LibRefCycleB
+{
+    public int W;
+
+    public static implicit operator LibRefCycleB(LibRefCycleA a) => new LibRefCycleB { W = a.V * 2 };
+}

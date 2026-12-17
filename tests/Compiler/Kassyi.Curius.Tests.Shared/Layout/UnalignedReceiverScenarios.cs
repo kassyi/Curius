@@ -46,6 +46,8 @@ internal static class UnalignedReceiverScenarios
         nameof(DiscardOut),
         nameof(ReturnedBufferGetter),
         nameof(RefConditionalReceiver),
+        nameof(RefConditionalArgument),
+        nameof(RefConditionalSequencedArgument),
     ];
 
     /// <summary>Runs the scenario <paramref name="name"/>, launching its kernel with <paramref name="run"/>.</summary>
@@ -142,6 +144,12 @@ internal static class UnalignedReceiverScenarios
                 break;
             case nameof(RefConditionalReceiver):
                 RefConditionalReceiver(run);
+                break;
+            case nameof(RefConditionalArgument):
+                RefConditionalArgument(run);
+                break;
+            case nameof(RefConditionalSequencedArgument):
+                RefConditionalSequencedArgument(run);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(name), name, "No such scenario.");
@@ -483,5 +491,22 @@ internal static class UnalignedReceiverScenarios
         run(() => UnalignedReceiverKernels.LaunchRefConditionalReceiverKernel(d, r, blockDimX: 1));
         Assert.Equal(22, r[1]);
         Assert.Equal((21, 10), (d[0].Inner.X, d[1].Inner.X));
+    }
+
+    // X (21) + 5 is added to r[0], which the condition selects
+    // mutant: NeedsTemporaryValueCopy takes a ref conditional as a value (r[0] stays 100)
+    private static void RefConditionalArgument(Action<Action> run)
+    {
+        var r = new[] { 100, 200, 1 };
+        run(() => UnalignedReceiverKernels.LaunchRefConditionalArgumentKernel(NewOuters(), r, blockDimX: 1));
+        Assert.Equal([126, 200, 1], r);
+    }
+
+    // i++ gives 1 and the i after it 2
+    private static void RefConditionalSequencedArgument(Action<Action> run)
+    {
+        var r = new[] { 100, 200, 1 };
+        run(() => UnalignedReceiverKernels.LaunchRefConditionalSequencedArgumentKernel(r, blockDimX: 1));
+        Assert.Equal([112, 200, 1], r);
     }
 }
