@@ -320,7 +320,9 @@ internal static class AotHostNames
             return;
         }
 
-        if (symbol.ContainingType is { } parentType)
+        // [WHY] The containing type of a type parameter is the type that declares it, whose own key holds the parameter
+        // again. A kernel class inside a generic type, which CURI0111 rejects, has such a key
+        if (symbol is not ITypeParameterSymbol && symbol.ContainingType is { } parentType)
         {
             AppendKey(writer, parentType, asArgument);
             writer.Append('_');

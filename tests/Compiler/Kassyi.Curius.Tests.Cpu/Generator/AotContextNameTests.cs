@@ -400,13 +400,31 @@ public class AotContextNameTests
 
     // No launcher takes a GpuBuffer for an array that the kernel assigns, so N1.P has no shadow to tell apart
     // mutant: CollectBufferStructs without IsWritten -> N2.P is AotContexts.__curius_ty_N2__P
+    // mutant: ArrayReferenceParameters reads the defining part of a partial kernel -> the same for the partial ones
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Cpu")]
-    [InlineData("Cuda")]
-    public void AotContext_AssignedArrayOfAnOverloadedKernel_LeavesTheNameToTheOtherStruct(string dialect)
+    [InlineData("Cpu", "[GpuKernel] public static void SwapKernel(ref N1.P[] a, ref N1.P[] b)")]
+    [InlineData("Cuda", "[GpuKernel] public static void SwapKernel(ref N1.P[] a, ref N1.P[] b)")]
+    [InlineData("Cpu", """
+        public static partial void SwapKernel(ref N1.P[] a, ref N1.P[] b);
+        [GpuKernel] public static partial void SwapKernel(ref N1.P[] a, ref N1.P[] b)
+        """)]
+    [InlineData("Cuda", """
+        public static partial void SwapKernel(ref N1.P[] a, ref N1.P[] b);
+        [GpuKernel] public static partial void SwapKernel(ref N1.P[] a, ref N1.P[] b)
+        """)]
+    [InlineData("Cpu", """
+        [GpuKernel] public static partial void SwapKernel(ref N1.P[] a, ref N1.P[] b);
+        public static partial void SwapKernel(ref N1.P[] a, ref N1.P[] b)
+        """)]
+    [InlineData("Cuda", """
+        [GpuKernel] public static partial void SwapKernel(ref N1.P[] a, ref N1.P[] b);
+        public static partial void SwapKernel(ref N1.P[] a, ref N1.P[] b)
+        """)]
+    public void AotContext_AssignedArrayOfAnOverloadedKernel_LeavesTheNameToTheOtherStruct(string dialect,
+        string declaration)
     {
-        const string Source = """
+        var source = $$"""
             using Kassyi.Curius.Core;
 
             namespace N1 { public struct P { public int A; } }
@@ -414,15 +432,45 @@ public class AotContextNameTests
 
             public static partial class AssignedArrayKernels
             {
-                [GpuKernel]
-                public static void SwapKernel(ref N1.P[] a, ref N1.P[] b) => a = b;
+                {{declaration}} => a = b;
 
                 [GpuKernel]
                 public static void SwapKernel(int[] data, N2.P value) => data[0] = (int)value.A;
             }
             """;
 
-        Assert.Equal(["P"], GetShadowNames(Source, dialect, "AssignedArrayKernels"));
+        Assert.Equal(["P"], GetShadowNames(source, dialect, "AssignedArrayKernels"));
+    }
+
+    // The analyzer names the structs of a kernel class inside a generic type before CURI0111 rejects the kernel
+    // mutant: AppendKey follows the containing type of a type parameter -> the compiler ends with a stack overflow
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu", "K<T> where T : unmanaged", "Args")]
+    [InlineData("Cuda", "K<T> where T : unmanaged", "Args")]
+    [InlineData("Cpu", "K<T> where T : unmanaged", "Box<T>")]
+    [InlineData("Cuda", "K<T> where T : unmanaged", "Box<T>[]")]
+    [InlineData("Cpu", "Outer<T> where T : unmanaged { public static partial class K", "Box<T>[]", " }")]
+    [InlineData("Cuda", "Outer<T> where T : unmanaged { public static partial class K", "Box<T>", " }")]
+    public async Task AotContext_KernelInAGenericType_ReportsOnlyTheDeclaration(string dialect, string declaration,
+        string parameter, string end = "")
+    {
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            public struct Box<T> where T : unmanaged { public T V; public Float4 F; }
+
+            public static partial class {{declaration}}
+            {
+                public struct Args { public int V; }
+
+                [GpuKernel]
+                public static void ReadKernel(int[] data, {{parameter}} value) => data[0] = 1;
+            }{{end}}
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.KernelDeclarationNotSupported.Id));
     }
 
     // V<V<int>> grows out of V<int>, which the first kernel has and the second one has not

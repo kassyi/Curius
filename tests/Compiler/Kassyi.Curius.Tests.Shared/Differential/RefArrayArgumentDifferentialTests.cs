@@ -72,6 +72,24 @@ public sealed class RefArrayArgumentDifferentialTests
         }
     }
 
+    // mutant: ArrayReferenceParameters reads the defining part, which has no body -> the caller keeps its own array
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Reassign_PartialKernelWithTheAttributeOnTheDefinition_CallerGetsTheOtherArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] a = [1, 2, 3];
+            int[] other = [5, 6, 7, 8];
+            var o = new int[1];
+            path.Run(() =>
+                RefArrayArgumentDifferentialKernels.LaunchReassignPartialKernel(ref a, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, a), $"{path.Name}: a is [{string.Join(", ", a)}], not the other array");
+            Assert.Equal(4, o[0]);
+        }
+    }
+
     // An in parameter that the kernel may take by address joins the launch beside the slot of the assigned array
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
