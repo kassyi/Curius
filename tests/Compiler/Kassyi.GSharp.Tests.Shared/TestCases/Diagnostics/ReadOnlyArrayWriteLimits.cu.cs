@@ -75,7 +75,7 @@ public static partial class ReadOnlyArrayWriteLimitKernels
         w.Inner.Data[0] = 1u;
     }
 
-    // A write through a ref local is not followed back to the variable it aliases
+    // A write through a ref local that is bound once is a write through the variable it is bound to (reported)
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void RefLocalStructAliasWriteKernel([GpuReadOnly] uint[] r)

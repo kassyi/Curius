@@ -41,7 +41,7 @@ internal static class AliasDeconstructionSources
                 Give(sources, AliasKey.ForVariable(local), value);
                 return;
             case ExpressionSyntax expression when !sources.Model.IsDiscard(expression) &&
-                AliasKey.Of(expression, sources.Model) is { } key:
+                sources.KeyOf(expression) is { } key:
                 Give(sources, key, value);
                 return;
         }

@@ -60,6 +60,24 @@ internal readonly record struct AliasKey(ISymbol Variable, EquatableArray<IField
                 ? ImmutableArray.Create(field)
                 : Path.AsImmutableArray().Add(field)).AsEquatableArray());
 
+    /// <summary>This key with the fields of <paramref name="suffix"/> appended to the path.</summary>
+    public AliasKey Concat(EquatableArray<IFieldSymbol> suffix) =>
+        suffix.IsDefaultOrEmpty
+            ? this
+            : new AliasKey(
+                Variable,
+                (Path.IsDefaultOrEmpty
+                    ? suffix.AsImmutableArray()
+                    : Path.AsImmutableArray().AddRange(suffix.AsImmutableArray())).AsEquatableArray());
+
+    /// <summary>The key of the first <paramref name="length"/> fields of the path: the struct that holds this key.</summary>
+    public AliasKey Prefix(int length) =>
+        length >= Path.Length
+            ? this
+            : length <= 0
+                ? ForVariable(Variable)
+                : new AliasKey(Variable, Path.AsImmutableArray().RemoveRange(length, Path.Length - length).AsEquatableArray());
+
     /// <summary>
     /// Whether this key names a strict prefix of <paramref name="other"/>'s path on the same variable.
     /// </summary>

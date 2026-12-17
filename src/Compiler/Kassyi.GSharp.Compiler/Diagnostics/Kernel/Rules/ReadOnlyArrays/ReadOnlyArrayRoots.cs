@@ -5,8 +5,17 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
 /// attribute, or the parameter of a callee that is being checked), and what is computed from it without leaving the
 /// array: a conversion, <c>Gpu.NotNull</c>, a slice or <c>AsSpan()</c>, a <c>new Span&lt;T&gt;(array)</c>, a
 /// conditional of such values, and a variable (a local, a parameter or a field of a struct local) that is given nothing
-/// else.
+/// else. <see langword="null"/> holds no array, so a variable given <see langword="null"/> and read-only arrays holds
+/// only read-only arrays.
 /// </summary>
+/// <remarks>
+/// Every expression is read once into its leaves: a read-only array, <see langword="null"/>, something else, or a
+/// variable. The variables form a graph (a variable depends on the variables its sources are made of), and
+/// <see cref="Solve"/> walks it once: a variable that depends on something else, directly or through other variables,
+/// holds something else, and each of the other variables is read-only when a read-only array reaches it. The work is
+/// linear in the number of sources and edges, so a long chain of conditionals between variables costs no more than a
+/// chain of copies.
+/// </remarks>
 /// <param name="model">The semantic model of the body.</param>
 /// <param name="checkedParameter">
 /// The parameter of the callee that is being checked, taken as a read-only array whatever its attributes are, or
@@ -23,45 +32,173 @@ internal sealed class ReadOnlyArrayRoots(
     bool followsAttributes,
     AliasSources sources)
 {
-    // The variables whose every source is a read-only array, as far as the fixed point has got
-    private readonly HashSet<AliasKey> _readOnlyVariables = new();
+    // A syntax tree deeper than this is not followed; what is below counts as something else (never a report)
+    private const int MaxSyntaxDepth = 512;
+
+    private enum LeafKind
+    {
+        // A read-only array
+        ReadOnly,
+
+        // No array: null, default
+        Null,
+
+        // Anything else, or what cannot be told
+        Other,
+
+        // Whatever a variable holds
+        Variable
+    }
+
+    private readonly record struct Leaf(LeafKind Kind, ISymbol? Symbol, AliasKey Key);
+
+    private readonly Dictionary<AliasKey, int> _nodeOf = new();
+    private readonly List<AliasKey> _keys = new();
+    private readonly List<List<Leaf>> _leaves = new();
+    private bool[] _holdsOther = [];
+    private ISymbol?[] _root = [];
 
     /// <summary>
-    /// Solves which variables hold only read-only arrays; call once before <see cref="RootOf(ExpressionSyntax)"/>.
+    /// Solves what each variable holds; call once before <see cref="RootOf(ExpressionSyntax)"/>.
     /// </summary>
     public void Solve()
     {
-        foreach (var key in sources.Entries.Keys)
+        // Nodes are the variables with sources, and the variables the sources are made of
+        foreach (var key in sources.OrderedKeys)
         {
-            // A parameter (or a field of one), or a slot given a value that is not read, also holds what its
-            // declaration says; unless that is a read-only array, the body assignments are not its only values.
-            if (!HoldsUnreadValue(key) || RootOfSymbol(key.Last) != null)
+            NodeOf(key);
+        }
+
+        // NodeOf adds a node, and the loop reads the sources of each node once, in the order the nodes were added
+        for (var node = 0; node < _keys.Count; node++)
+        {
+            FillLeaves(node);
+        }
+
+        var count = _keys.Count;
+        var dependents = new List<int>[count];
+        _holdsOther = new bool[count];
+        _root = new ISymbol?[count];
+        var pending = new Queue<int>();
+        for (var node = 0; node < count; node++)
+        {
+            foreach (var leaf in _leaves[node])
             {
-                _readOnlyVariables.Add(key);
+                if (leaf.Kind == LeafKind.Other)
+                {
+                    if (!_holdsOther[node])
+                    {
+                        _holdsOther[node] = true;
+                        pending.Enqueue(node);
+                    }
+                }
+                else if (leaf.Kind == LeafKind.Variable)
+                {
+                    (dependents[_nodeOf[leaf.Key]] ??= new List<int>()).Add(node);
+                }
             }
         }
 
-        bool changed;
-        do
+        // The variables that something else reaches: each is marked once and its dependents are looked at once
+        while (pending.Count > 0)
         {
-            changed = false;
-            foreach (var pair in sources.Entries)
+            var node = pending.Dequeue();
+            if (dependents[node] is not { } list)
             {
-                if (_readOnlyVariables.Contains(pair.Key) &&
-                    !pair.Value.AsStackEnumerable().All(this, static (source, self) => self.RootOf(source, 0) != null))
+                continue;
+            }
+
+            foreach (var dependent in list)
+            {
+                if (!_holdsOther[dependent])
                 {
-                    _readOnlyVariables.Remove(pair.Key);
-                    changed = true;
+                    _holdsOther[dependent] = true;
+                    pending.Enqueue(dependent);
                 }
             }
-        } while (changed);
+        }
+
+        // The array that a variable that holds no other array stands for: its own read-only leaf first, then the one
+        // of a variable it depends on
+        for (var node = 0; node < count; node++)
+        {
+            if (_holdsOther[node])
+            {
+                continue;
+            }
+
+            foreach (var leaf in _leaves[node])
+            {
+                if (leaf.Kind == LeafKind.ReadOnly)
+                {
+                    _root[node] = leaf.Symbol;
+                    pending.Enqueue(node);
+                    break;
+                }
+            }
+        }
+
+        while (pending.Count > 0)
+        {
+            var node = pending.Dequeue();
+            if (dependents[node] is not { } list)
+            {
+                continue;
+            }
+
+            foreach (var dependent in list)
+            {
+                if (!_holdsOther[dependent] && _root[dependent] is null)
+                {
+                    _root[dependent] = _root[node];
+                    pending.Enqueue(dependent);
+                }
+            }
+        }
     }
 
     /// <summary>
     /// The read-only array that <paramref name="expression"/> holds, or <see langword="null"/> when it holds anything
-    /// else or when that cannot be told.
+    /// else, no array at all, or when that cannot be told.
     /// </summary>
-    public ISymbol? RootOf(ExpressionSyntax expression) => RootOf(expression, 0);
+    public ISymbol? RootOf(ExpressionSyntax expression)
+    {
+        var leaves = new List<Leaf>();
+        Flatten(expression, leaves, 0);
+        ISymbol? root = null;
+        foreach (var leaf in leaves)
+        {
+            switch (leaf.Kind)
+            {
+                case LeafKind.Other:
+                    return null;
+                case LeafKind.ReadOnly:
+                    root ??= leaf.Symbol;
+                    break;
+                case LeafKind.Variable when _nodeOf.TryGetValue(leaf.Key, out var node):
+                    if (_holdsOther[node])
+                    {
+                        return null;
+                    }
+
+                    root ??= _root[node];
+                    break;
+                case LeafKind.Variable:
+                    // A variable without sources: its declaration when it holds an unread value; else it is given
+                    // its value where nothing is read (a foreach or pattern variable, a field of one), which is
+                    // something else
+                    if (!HoldsUnreadValue(leaf.Key) || RootOfSymbol(leaf.Key.Last) is not { } declared)
+                    {
+                        return null;
+                    }
+
+                    root ??= declared;
+                    break;
+            }
+        }
+
+        return root;
+    }
 
     /// <summary>
     /// The receiver of a call written <c>x.M(...)</c> when <paramref name="method"/> is an instance or extension
@@ -76,75 +213,170 @@ internal sealed class ReadOnlyArrayRoots(
                 ? invocation.ArgumentList.Arguments[0].Expression
                 : null;
 
-    private ISymbol? RootOf(ExpressionSyntax expression, int depth)
+    private int NodeOf(AliasKey key)
     {
-        // Variables that hold each other in a cycle make the walk end here
-        if (depth > 64)
+        if (_nodeOf.TryGetValue(key, out var node))
         {
-            return null;
+            return node;
+        }
+
+        node = _keys.Count;
+        _nodeOf[key] = node;
+        _keys.Add(key);
+        _leaves.Add(new List<Leaf>());
+        return node;
+    }
+
+    // What a variable is given: the declaration when it holds an unread value, then the sources in source order
+    private void FillLeaves(int node)
+    {
+        var key = _keys[node];
+        var leaves = _leaves[node];
+        var hasSources = sources.Entries.TryGetValue(key, out var given);
+        if (HoldsUnreadValue(key))
+        {
+            leaves.Add(
+                RootOfSymbol(key.Last) is { } declared
+                    ? new Leaf(LeafKind.ReadOnly, declared, default)
+                    : new Leaf(LeafKind.Other, null, default));
+        }
+        else if (!hasSources)
+        {
+            // Given its value where nothing is read (a foreach or pattern variable, a field of one)
+            leaves.Add(new Leaf(LeafKind.Other, null, default));
+        }
+
+        if (!hasSources)
+        {
+            return;
+        }
+
+        foreach (var source in given)
+        {
+            if (source.Expression is { } expression)
+            {
+                var start = leaves.Count;
+                Flatten(expression, leaves, 0);
+                for (var i = start; i < leaves.Count; i++)
+                {
+                    if (leaves[i].Kind == LeafKind.Variable)
+                    {
+                        NodeOf(leaves[i].Key);
+                    }
+                }
+            }
+            else if (source.Key is { } copied)
+            {
+                NodeOf(copied);
+                leaves.Add(new Leaf(LeafKind.Variable, null, copied));
+            }
+        }
+    }
+
+    // The leaves of an expression that holds an array: the values it can be, and the variables it can be read from
+    private void Flatten(ExpressionSyntax expression, List<Leaf> leaves, int depth)
+    {
+        if (depth > MaxSyntaxDepth)
+        {
+            leaves.Add(new Leaf(LeafKind.Other, null, default));
+            return;
         }
 
         switch (expression)
         {
             case ParenthesizedExpressionSyntax parenthesized:
-                return RootOf(parenthesized.Expression, depth + 1);
+                Flatten(parenthesized.Expression, leaves, depth + 1);
+                break;
             case CastExpressionSyntax cast:
-                return RootOf(cast.Expression, depth + 1);
+                Flatten(cast.Expression, leaves, depth + 1);
+                break;
             case PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } bang:
-                return RootOf(bang.Operand, depth + 1);
+                Flatten(bang.Operand, leaves, depth + 1);
+                break;
             case RefExpressionSyntax reference:
-                return RootOf(reference.Expression, depth + 1);
+                Flatten(reference.Expression, leaves, depth + 1);
+                break;
             case ConditionalExpressionSyntax conditional:
-                return RootOf(conditional.WhenTrue, depth + 1) is { } root &&
-                       RootOf(conditional.WhenFalse, depth + 1) != null
-                    ? root
-                    : null;
+                Flatten(conditional.WhenTrue, leaves, depth + 1);
+                Flatten(conditional.WhenFalse, leaves, depth + 1);
+                break;
+            case LiteralExpressionSyntax { RawKind: (int)SyntaxKind.NullLiteralExpression or (int)SyntaxKind.DefaultLiteralExpression }:
+            case DefaultExpressionSyntax:
+                leaves.Add(new Leaf(LeafKind.Null, null, default));
+                break;
             case IdentifierNameSyntax or MemberAccessExpressionSyntax:
-                return RootOfVariable(expression, depth);
+                FlattenVariable(expression, leaves, depth);
+                break;
             case InvocationExpressionSyntax invocation:
-                return RootOfCall(invocation, depth);
+                FlattenCall(invocation, leaves, depth);
+                break;
             case ObjectCreationExpressionSyntax { ArgumentList.Arguments: [{ } only] } creation when
                 model.GetTypeInfo(creation).Type.TryGetArrayLikeElementType(out _):
-                return RootOf(only.Expression, depth + 1);
+                Flatten(only.Expression, leaves, depth + 1);
+                break;
             default:
-                return null;
+                leaves.Add(new Leaf(LeafKind.Other, null, default));
+                break;
         }
     }
 
-    private ISymbol? RootOf(AliasSource source, int depth) =>
-        source.Expression is { } expression
-            ? RootOf(expression, depth)
-            : source.Key is { } key
-                ? RootOfKey(key, depth)
-                : null;
-
-    // A variable that is given values is read-only when all of them are; a parameter (or a field of one) or a slot
-    // given an unread value falls back to its declaration attribute.
-    private ISymbol? RootOfVariable(ExpressionSyntax expression, int depth) =>
-        AliasKey.Of(expression, model) is { } key
-            ? RootOfKey(key, depth)
-            : RootOfSymbol(model.GetSymbol(expression));
-
-    private ISymbol? RootOfKey(AliasKey key, int depth)
+    // A variable is read as itself; a parameter, a field or a property that is not a variable (a field of a call
+    // result, this.Field) is what its declaration says
+    private void FlattenVariable(ExpressionSyntax expression, List<Leaf> leaves, int depth)
     {
-        if (depth > 64)
+        if (sources.KeyOf(expression) is { } key)
         {
-            return null;
+            leaves.Add(new Leaf(LeafKind.Variable, null, key));
+            return;
         }
 
-        // The walk ends at the depth limit when the sources form a cycle (a swap, var t = a; a = t;) or a chain longer
-        // than the limit; the fixed point of Solve has already proved every source read-only, so the slot stands in
-        if (sources.Entries.TryGetValue(key, out var given))
+        // (h with { Fixed = o }).Fixed has the value the with expression gives the field, and the receiver's otherwise
+        if (expression is MemberAccessExpressionSyntax { Expression: var receiver } access &&
+            model.GetSymbol(access) is IFieldSymbol { IsStatic: false } field &&
+            FlattenWithMember(receiver, field, leaves, depth))
         {
-            return !_readOnlyVariables.Contains(key)
-                ? null
-                : given.Length > 0
-                    ? RootOf(given[0], depth + 1) ?? key.Last
-                    : RootOfSymbol(key.Last);
+            return;
         }
 
-        // A local that is given nothing holds null (no array); a slot given an unread value holds what it declares
-        return HoldsUnreadValue(key) ? RootOfSymbol(key.Last) : null;
+        leaves.Add(
+            RootOfSymbol(model.GetSymbol(expression)) is { } declared
+                ? new Leaf(LeafKind.ReadOnly, declared, default)
+                : new Leaf(LeafKind.Other, null, default));
+    }
+
+    private bool FlattenWithMember(ExpressionSyntax receiver, IFieldSymbol field, List<Leaf> leaves, int depth)
+    {
+        if (depth > MaxSyntaxDepth || receiver.UnwrapParentheses() is not WithExpressionSyntax with)
+        {
+            return false;
+        }
+
+        if (with.Initializer is { } initializer)
+        {
+            foreach (var member in initializer.Expressions)
+            {
+                if (member is AssignmentExpressionSyntax { Left: IdentifierNameSyntax name } assigned &&
+                    SymbolEqualityComparer.Default.Equals(model.GetSymbol(name), field))
+                {
+                    Flatten(assigned.Right, leaves, depth + 1);
+                    return true;
+                }
+            }
+        }
+
+        // An unnamed field is the receiver's: a variable of the same struct, or the declaration of the field
+        if (FlattenWithMember(with.Expression, field, leaves, depth + 1))
+        {
+            return true;
+        }
+
+        if (sources.KeyOf(with.Expression) is { } receiverKey)
+        {
+            leaves.Add(new Leaf(LeafKind.Variable, null, receiverKey.Append(field)));
+            return true;
+        }
+
+        return false;
     }
 
     private bool HoldsUnreadValue(AliasKey key) =>
@@ -170,27 +402,29 @@ internal sealed class ReadOnlyArrayRoots(
     private bool IsReadOnlyArray(ISymbol symbol, ITypeSymbol type) =>
         followsAttributes && symbol.HasAttribute(KnownAttributes.GpuReadOnly) && type.TryGetArrayLikeElementType(out _);
 
-    private ISymbol? RootOfCall(InvocationExpressionSyntax invocation, int depth)
+    private void FlattenCall(InvocationExpressionSyntax invocation, List<Leaf> leaves, int depth)
     {
         if (model.GetSymbol(invocation) is not IMethodSymbol method)
         {
-            return null;
+            leaves.Add(new Leaf(LeafKind.Other, null, default));
+            return;
         }
 
         // Gpu.NotNull(array) returns its argument
         if (GpuMacroClassifier.Classify(method).Kind == GpuMacroKind.NotNull &&
             invocation.ArgumentList.Arguments.Count == 1)
         {
-            return RootOf(invocation.ArgumentList.Arguments[0].Expression, depth + 1);
+            Flatten(invocation.ArgumentList.Arguments[0].Expression, leaves, depth + 1);
+            return;
         }
 
         // A slice or AsSpan() views the same elements
-        if (!SpanWriteClassifier.IsPureViewMethod(method))
+        if (SpanWriteClassifier.IsPureViewMethod(method) && ReceiverOrFirstArgument(invocation, method) is { } operand)
         {
-            return null;
+            Flatten(operand, leaves, depth + 1);
+            return;
         }
 
-        var operand = ReceiverOrFirstArgument(invocation, method);
-        return operand == null ? null : RootOf(operand, depth + 1);
+        leaves.Add(new Leaf(LeafKind.Other, null, default));
     }
 }

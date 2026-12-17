@@ -6,7 +6,8 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
 /// <remarks>
 /// <c>[GpuReadOnly]</c> promises that no thread writes the array while the kernel runs, through any alias. The writes
 /// the compiler can see are: an element assignment, <c>++</c> and compound assignment, a <c>ref</c> or <c>out</c>
-/// element argument, a <c>ref</c> foreach variable over the array, a span or array method that writes its operand
+/// element argument (not to a <c>ref readonly</c> parameter), a write through a <c>ref</c> local bound to an element
+/// (<see cref="ElementRefLocals"/>), a <c>ref</c> foreach variable over the array, a span or array method that writes its operand
 /// (<c>Fill</c>, <c>Clear</c>, <c>Reverse</c>, <c>Sort</c>, <c>CopyTo</c> into it, <c>Array.Copy</c> into it), and
 /// passing the array to a method of this compilation that writes that parameter. The array can be reached through a
 /// conversion, a slice, <c>AsSpan()</c> or a variable that holds only such values (<see cref="ReadOnlyArrayRoots"/>).
@@ -18,6 +19,7 @@ internal sealed class ReadOnlyArrayWriteAnalysis(Compilation compilation)
     public const string ElementWrite = "an element is assigned";
     public const string ElementUpdate = "an element is incremented or decremented";
     public const string ByReference = "an element is passed by ref or out";
+    public const string ElementReference = "a ref local bound to an element is written";
     public const string RefVariable = "a ref foreach variable can write its elements";
     public const string WritingMethod = "a method that writes its operand is called on it";
     public const string PassedToWriter = "it is passed to a method that writes that parameter";
@@ -57,6 +59,11 @@ internal sealed class ReadOnlyArrayWriteAnalysis(Compilation compilation)
                 yield return write;
             }
         }
+
+        foreach (var write in ElementRefLocals.Writes(body, model, roots))
+        {
+            yield return write;
+        }
     }
 
     private IEnumerable<ReadOnlyArrayWrite> WritesOf(SyntaxNode node, SemanticModel model, ReadOnlyArrayRoots roots)
@@ -65,6 +72,8 @@ internal sealed class ReadOnlyArrayWriteAnalysis(Compilation compilation)
         {
             case AssignmentExpressionSyntax { Left: ElementAccessExpressionSyntax target }:
                 return Report(roots, target.Expression, target, ElementWrite);
+            case AssignmentExpressionSyntax { Left: TupleExpressionSyntax tuple }:
+                return ReportTupleTargets(roots, tuple);
             case PrefixUnaryExpressionSyntax
             {
                 Operand: ElementAccessExpressionSyntax prefixed,
@@ -81,7 +90,7 @@ internal sealed class ReadOnlyArrayWriteAnalysis(Compilation compilation)
             {
                 Expression: ElementAccessExpressionSyntax element,
                 RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword
-            }:
+            } argument when !RefForms.IsReadOnlyArgument(argument, model):
                 return Report(roots, element.Expression, element, ByReference);
             case ForEachStatementSyntax { Type: RefTypeSyntax { ReadOnlyKeyword.RawKind: 0 } variable } loop:
                 return Report(roots, loop.Expression, variable, RefVariable);
@@ -89,6 +98,30 @@ internal sealed class ReadOnlyArrayWriteAnalysis(Compilation compilation)
                 return WritesOfCall(invocation, model, roots);
             default:
                 return ImmutableArray<ReadOnlyArrayWrite>.Empty;
+        }
+    }
+
+    // (r[0], r[1]) = (1u, 2u); and (r[0], (x, r[1])) = ...: each element of the left side is assigned
+    private static IEnumerable<ReadOnlyArrayWrite> ReportTupleTargets(ReadOnlyArrayRoots roots,
+        TupleExpressionSyntax tuple)
+    {
+        foreach (var argument in tuple.Arguments)
+        {
+            var target = argument.Expression.UnwrapParentheses();
+            if (target is ElementAccessExpressionSyntax element)
+            {
+                foreach (var write in Report(roots, element.Expression, element, ElementWrite))
+                {
+                    yield return write;
+                }
+            }
+            else if (target is TupleExpressionSyntax nested)
+            {
+                foreach (var write in ReportTupleTargets(roots, nested))
+                {
+                    yield return write;
+                }
+            }
         }
     }
 

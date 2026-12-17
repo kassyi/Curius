@@ -5,9 +5,13 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
 /// </summary>
 internal static class AliasStructCopySources
 {
-    public static bool TryAdd(AliasSources sources, AliasKey destination, ExpressionSyntax value)
+    public static bool TryAdd(
+        AliasSources sources,
+        AliasKey destination,
+        ExpressionSyntax value,
+        HashSet<IFieldSymbol>? excluded = null)
     {
-        if (AliasKey.Of(value, sources.Model) is not { } sourceKey ||
+        if (sources.KeyOf(value) is not { } sourceKey ||
             TypeOf(destination.Last) is not
                 INamedTypeSymbol { TypeKind: TypeKind.Struct, SpecialType: SpecialType.None } targetType ||
             targetType.TryGetArrayLikeElementType(out _) ||
@@ -18,7 +22,7 @@ internal static class AliasStructCopySources
 
         if (!destination.Equals(sourceKey))
         {
-            AddStructCopy(sources, destination, sourceKey, targetType, path: null);
+            AddStructCopy(sources, destination, sourceKey, targetType, path: null, excluded);
         }
 
         return true;
@@ -39,7 +43,8 @@ internal static class AliasStructCopySources
         AliasKey destination,
         AliasKey source,
         INamedTypeSymbol type,
-        StructPath? path)
+        StructPath? path,
+        HashSet<IFieldSymbol>? excluded = null)
     {
         using var step = StructPath.Enter(path, type);
         if (step.IsCycle)
@@ -49,7 +54,8 @@ internal static class AliasStructCopySources
 
         foreach (var member in type.GetMembers())
         {
-            if (member is not IFieldSymbol { IsStatic: false, IsImplicitlyDeclared: false } field)
+            if (member is not IFieldSymbol { IsStatic: false, IsImplicitlyDeclared: false } field ||
+                (excluded is not null && excluded.Contains(field)))
             {
                 continue;
             }

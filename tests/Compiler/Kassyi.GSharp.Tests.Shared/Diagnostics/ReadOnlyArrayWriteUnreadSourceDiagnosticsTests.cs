@@ -251,18 +251,13 @@ public class ReadOnlyArrayWriteUnreadSourceDiagnosticsTests
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task RefLocal_StructWithReadOnlyFieldGivenWritable_WriteIsReported(string dialect)
+    [Scenario(TestScenario.HappyPath)]
+    public async Task RefLocal_StructWithReadOnlyFieldGivenWritable_WriteIsNotReported(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        // h.Fixed[0] writes o here, but the analysis does not pair a ref local with the variable it aliases: h, given
-        // an unread value through ref, holds what its [GpuReadOnly] field declares, so the write is reported to stay
-        // safe. Pairing a ref local with its target, for #2177 (GSH0118 is not reported for a write through a ref
-        // local that aliases a [GpuReadOnly] array or a struct field holding one), turns this into a write that is
-        // not reported.
-        Assert.Equal(
-            [(Analyzer, 4, 9, 4, 19)],
+        // h.Fixed[0] writes o: i stands for h, so i.Fixed = o gives h.Fixed the writable array o
+        Assert.Empty(
             InKernel(
                 diagnostics,
                 "RefLocalStructWithReadOnlyFieldReassignedViaAliasKernel",
@@ -405,7 +400,7 @@ public class ReadOnlyArrayWriteUnreadSourceDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
-        Assert.Equal(20, diagnostics.Ranges(GSharpDiagnostics.ReadOnlyArrayWritten.Id).Count);
+        Assert.Equal(19, diagnostics.Ranges(GSharpDiagnostics.ReadOnlyArrayWritten.Id).Count);
     }
 
     private static IReadOnlyList<(DiagnosticOrigin Origin, int StartLine, int StartColumn, int EndLine, int EndColumn)>

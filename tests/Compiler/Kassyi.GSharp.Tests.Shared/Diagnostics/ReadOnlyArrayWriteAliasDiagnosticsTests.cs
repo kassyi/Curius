@@ -534,14 +534,27 @@ public class ReadOnlyArrayWriteAliasDiagnosticsTests
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.Boundary)]
-    public async Task RefLocal_WriteThroughAlias_IsNotReported(string dialect)
+    [Scenario(TestScenario.SadPath)]
+    public async Task RefLocal_WriteThroughAlias_IsReported(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(LimitsTestCase, dialect);
 
-        // A limit: the write through i or d is not followed back to w.Inner or a, which hold r
-        Assert.Empty(InKernel(diagnostics, "RefLocalStructAliasWriteKernel", testCase: LimitsTestCase));
-        Assert.Empty(InKernel(diagnostics, "RefLocalArrayAliasWriteKernel", testCase: LimitsTestCase));
+        // i stands for w.Inner and d for a, which hold r: ref var i = ref w.Inner; i.Data[0] = 1u; and
+        // ref var d = ref a; d[0] = 1u;
+        Assert.Equal(
+            [(Analyzer, 5, 9, 5, 18)],
+            InKernel(
+                diagnostics,
+                "RefLocalStructAliasWriteKernel",
+                ReadOnlyArrayWriteAnalysis.ElementWrite,
+                LimitsTestCase));
+        Assert.Equal(
+            [(Analyzer, 4, 9, 4, 13)],
+            InKernel(
+                diagnostics,
+                "RefLocalArrayAliasWriteKernel",
+                ReadOnlyArrayWriteAnalysis.ElementWrite,
+                LimitsTestCase));
     }
 
     [Theory]
