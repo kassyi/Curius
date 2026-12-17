@@ -314,10 +314,10 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     the processes a holder names in `budgetedProcessNames` (the dotnet plugin: `testhost`), sampled with the servers and
     tied once to the job whose client or command is their nearest ancestor. Each counts with the smaller of its private
     memory and its working set, as it is now and not at its peak (a host that gave memory back may take it again). A
-    host tied to no job, a test process of another name, a platform without the sampler, and a last sample older than
-    `BudgetedSampleMaxAgeMs` (15 s) take nothing off: the whole budget stays outstanding. A remote job charges nothing
-    (its worker's memory is not this machine's). A GPU turn is charged its compile memory when its command compiles
-    (`just test --gpu`
+    host tied to no job or made before its job's grant, a test process of another name, a platform without the sampler,
+    and a last sample older than `BudgetedSampleMaxAgeMs` (15 s) take nothing off: the whole budget stays outstanding. A
+    remote job charges nothing (its worker's memory is not this machine's). A GPU turn is charged its compile memory
+    when its command compiles (`just test --gpu`
     is not split into a build and its tests, as the dotnet commands are, so the compile starts inside the turn), and
     nothing otherwise; it is granted at the head of its resource only when it fits, and waits for `headroom` otherwise.
     Once the command of a running turn has registered as a GPU holder, the holder owes the compile memory and the turn

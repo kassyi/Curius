@@ -292,7 +292,11 @@ export class MemoryTracker {
     if (known !== undefined) {
       known.heldMb = heldMb;
     } else if (table !== undefined) {
-      this.budgeted.set(id, { jobId: ownerJob(item.pid, table, measured(running))?.id ?? null, heldMb });
+      const owner = ownerJob(item.pid, table, measured(running));
+      // A process older than the grant is not the job's, and one with no known start (-1) cannot be told from a later
+      // process with its pid
+      const started = owner !== undefined && item.startMs >= owner.grantedAt;
+      this.budgeted.set(id, { jobId: started ? owner.id : null, heldMb });
     }
   }
 

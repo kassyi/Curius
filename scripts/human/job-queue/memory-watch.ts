@@ -1,7 +1,7 @@
 // The scheduler's watch on the memory that build servers hold outside the job budgets: loads what the plugins say about
-// their holders (plugins/<name>/memory-holder.ts), runs the sampler (Windows only) and keeps the tracker up to date. It only
-// observes; the memory headroom of the scheduler reads the tracker (server.ts). Every failure is logged and ends the watch,
-// never the scheduler.
+// their holders (plugins/<name>/memory-holder.ts), runs the sampler (Windows only) and keeps the tracker up to date. It
+// only observes; the memory headroom of the scheduler reads the tracker (server.ts). Every failure is logged and ends
+// the watch, never the scheduler.
 
 import * as fs from "node:fs";
 import * as path from "node:path";

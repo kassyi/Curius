@@ -732,7 +732,10 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
   }
 }
 
-/** What the processes that a test budget counts hold now, per job: it follows them down, and an old sample tells nothing. */
+/**
+ * What the processes that a test budget counts hold now, per job: it follows them down, and an old sample tells
+ * nothing.
+ */
 export function checkBudgetTaken(assert: AssertModule): void {
   const host = (pid: number, privateMb: number, workingSetMb: number, startMs = 5000): SampledProcess => ({
     ...proc(pid, startMs, privateMb, "Host"),
@@ -771,6 +774,14 @@ export function checkBudgetTaken(assert: AssertModule): void {
     assert.strictEqual(t.budgetTakenMb(1, at), 300);
     t.ingest(reading([host(500, 1000, 1000, 9000)], {}, undefined, at), jobs);
     assert.strictEqual(t.budgetTakenMb(1, at), 0, "the same pid made later is another process");
+  }
+  {
+    // The client's next job does not take over a host of the one before, and an unknown start names no process
+    const t = made();
+    t.ingest(reading([host(500, 100, 100)], {}, chain(), at), [job({ id: 3, grantedAt: 5001 })]);
+    assert.strictEqual(t.budgetTakenMb(3, at), 0, "made before the grant");
+    t.ingest(reading([host(500, 100, 100, -1)], {}, chain(), at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "no known start");
   }
 }
 
