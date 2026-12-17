@@ -16,7 +16,7 @@ namespace Kassyi.GSharp.Compiler;
 internal static class OperatorMacroResolver
 {
     /// <summary>
-    /// The <c>[GpuOperatorMacro]</c> operator that the right side of <paramref name="assignment"/> calls, and the
+    /// The <c>[GpuOperatorMacro]</c> operator that the value of <paramref name="site"/> calls, and the
     /// overload of its target that the call maps to. The analyzer reports a target that cannot be resolved (GSH0003)
     /// from the same answer, and so are the forms an operator macro does not expand: a compound assignment whose
     /// operator or right side is an operator macro, an increment or decrement, and a lifted (nullable) operator.
@@ -41,13 +41,19 @@ internal static class OperatorMacroResolver
     /// change the function an operator calls. Two overloads that differ only by the context are ambiguous.
     /// </para>
     /// </remarks>
-    public static bool TryResolve(AssignmentExpressionSyntax assignment, SemanticModel semanticModel,
-        out OperatorMacro macro)
+    public static bool TryResolve(OperatorMacroSite site, SemanticModel semanticModel, out OperatorMacro macro)
     {
         macro = default;
-        var operatorCall = UnwrapExpression(assignment.Right, semanticModel);
+        if (site.Target is not { } target)
+        {
+            // Only an assignment has a target expression to check the result against
+            return false;
+        }
+
+        var operatorCall = UnwrapExpression(site.Value, semanticModel);
         var (operatorMethod, isLifted, isIncrementOrDecrement, test) = GetOperator(operatorCall, semanticModel);
-        if (!assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
+        if (site.Node is AssignmentExpressionSyntax assignment &&
+            !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
         {
             // c += a + b would become Add(c, a, b), which computes c = a + b; c += a has no call to become
             var compound = semanticModel.GetSafeOperation(assignment) as ICompoundAssignmentOperation;
@@ -68,7 +74,7 @@ internal static class OperatorMacroResolver
         macro = ResolveCall(operatorCall, operatorMethod, macroAttr, isLifted, isIncrementOrDecrement, test,
             semanticModel);
         if (macro.TargetMethod is { } method &&
-            GetTargetFailure(assignment, macro, method, semanticModel) is { } failure)
+            GetTargetFailure(target, macro, method, semanticModel) is { } failure)
         {
             macro = Failed(operatorCall, failure);
         }
@@ -76,20 +82,21 @@ internal static class OperatorMacroResolver
         return true;
     }
 
-    // Why the target of <assignment> cannot receive the result of <macro> (whose target is <method>), or null: it does
-    // not pass to the result parameter, or it is a property that a by-reference result would never reach
-    private static string? GetTargetFailure(AssignmentExpressionSyntax assignment, OperatorMacro macro,
+    // Why <target> (the left side of the assignment) cannot receive the result of <macro> (whose target is <method>),
+    // or null: it does not pass to the result parameter, or it is a property that a by-reference result would never
+    // reach
+    private static string? GetTargetFailure(ExpressionSyntax target, OperatorMacro macro,
         IMethodSymbol method, SemanticModel semanticModel)
     {
         var resultParameter = method.Parameters[macro.HasContext ? 1 : 0];
-        if (!AcceptsTarget(assignment.Left, resultParameter, semanticModel))
+        if (!AcceptsTarget(target, resultParameter, semanticModel))
         {
-            var name = semanticModel.GetSymbol(assignment.Left) is { } symbol ? $"'{symbol.Name}' " : string.Empty;
+            var name = semanticModel.GetSymbol(target) is { } symbol ? $"'{symbol.Name}' " : string.Empty;
             return OperatorMacroMessages.TargetDoesNotConvert(name, macro.TargetName, resultParameter);
         }
 
-        return IsPropertyWithoutStorage(assignment.Left, resultParameter, semanticModel)
-            ? OperatorMacroMessages.PropertyWithoutStorage(assignment.Left, macro.TargetName, resultParameter)
+        return IsPropertyWithoutStorage(target, resultParameter, semanticModel)
+            ? OperatorMacroMessages.PropertyWithoutStorage(target, macro.TargetName, resultParameter)
             : null;
     }
 

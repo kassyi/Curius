@@ -50,7 +50,7 @@ public class OperatorMacroConditionalPlanTests
     {
         var (assignment, model) = FindAssignments("NestedKernel").Last();
 
-        Assert.True(OperatorMacroResolver.TryResolve(assignment, model, out var macro));
+        Assert.True(OperatorMacroResolver.TryResolve(SiteOf(assignment), model, out var macro));
         Assert.Null(macro.Test);
         var nested = Assert.Single(macro.Nested);
         Assert.Equal("op_False", nested.Inner.Test?.Name);
@@ -59,7 +59,7 @@ public class OperatorMacroConditionalPlanTests
     private static MacroConditionalPlan PlanFirstAssignment(string kernel)
     {
         var (assignment, model) = FindAssignments(kernel).First();
-        Assert.True(OperatorMacroResolver.TryResolve(assignment, model, out var macro));
+        Assert.True(OperatorMacroResolver.TryResolve(SiteOf(assignment), model, out var macro));
         Assert.True(
             OperatorMacroCallPlanner.TryPrepareCall(assignment.Left, macro, assignment, model, out var call, out _)
         );
@@ -86,4 +86,8 @@ public class OperatorMacroConditionalPlanTests
             .Select(a => (a, model))
             .ToArray();
     }
+
+    private static OperatorMacroSite SiteOf(AssignmentExpressionSyntax assignment) =>
+        OperatorMacroSite.FromAssignment(assignment) ??
+        throw new InvalidOperationException("The assignment is no statement of its own.");
 }

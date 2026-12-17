@@ -112,7 +112,7 @@ public class ManagedRewriteConsistencyTests
 
         if (node is AssignmentExpressionSyntax assignment)
         {
-            Assert.True(ManagedRewriteClassifier.TryGetOperatorMacro(assignment, model, out var macro));
+            Assert.True(ManagedRewriteClassifier.TryGetOperatorMacro(assignment, model, out _, out var macro));
             Assert.NotNull(macro.TargetMethod);
             return "macro";
         }

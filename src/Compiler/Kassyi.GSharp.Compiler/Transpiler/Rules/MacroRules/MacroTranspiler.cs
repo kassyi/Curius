@@ -17,7 +17,8 @@ internal static class MacroTranspiler
         return node.Expression switch
         {
             InvocationExpressionSyntax invocation => TryTranspileInvocation(invocation, node, ref context),
-            AssignmentExpressionSyntax assignment => GpuOperatorMacroTranspiler.TryTranspile(assignment, ref context),
+            AssignmentExpressionSyntax assignment when OperatorMacroSite.FromAssignment(assignment) is { } site =>
+                GpuOperatorMacroTranspiler.TryTranspile(site, ref context),
             _ => false
         };
     }

@@ -87,7 +87,7 @@ public class OperatorMacroCallPlanTests
     public void Prepare_Shift_NamesTheOperandsByRole()
     {
         var (assignment, model) = FindAssignment("ShiftKernel");
-        Assert.True(OperatorMacroResolver.TryResolve(assignment, model, out var macro));
+        Assert.True(OperatorMacroResolver.TryResolve(SiteOf(assignment), model, out var macro));
         Assert.True(TryPrepareCall(assignment.Left, macro, assignment, model, out var call, out _));
 
         Assert.Equal(new[] { "result", "value", "count" },
@@ -116,7 +116,7 @@ public class OperatorMacroCallPlanTests
     public void Plan_InnerOperatorMacro_PassesTheResultTemporary()
     {
         var (assignment, model) = FindAssignment("NestedKernel");
-        Assert.True(OperatorMacroResolver.TryResolve(assignment, model, out var macro));
+        Assert.True(OperatorMacroResolver.TryResolve(SiteOf(assignment), model, out var macro));
         var inner = Assert.Single(macro.Nested).Inner;
         Assert.True(TryPrepareCall(null, inner, assignment, model, out var call, out _));
 
@@ -141,7 +141,7 @@ public class OperatorMacroCallPlanTests
     private static ImmutableArray<MacroArgument> Plan(string kernel)
     {
         var (assignment, model) = FindAssignment(kernel);
-        Assert.True(OperatorMacroResolver.TryResolve(assignment, model, out var macro));
+        Assert.True(OperatorMacroResolver.TryResolve(SiteOf(assignment), model, out var macro));
         Assert.Null(macro.Failure);
         Assert.True(TryPrepareCall(assignment.Left, macro, assignment, model, out var call, out _));
         var effects = GetOperandEffects(call, macro, assignment, model);
@@ -159,4 +159,8 @@ public class OperatorMacroCallPlanTests
         var assignment = method.DescendantNodes().OfType<AssignmentExpressionSyntax>().Last();
         return (assignment, s_compilation.GetSemanticModel(tree));
     }
+
+    private static OperatorMacroSite SiteOf(AssignmentExpressionSyntax assignment) =>
+        OperatorMacroSite.FromAssignment(assignment) ??
+        throw new InvalidOperationException("The assignment is no statement of its own.");
 }

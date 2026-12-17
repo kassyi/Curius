@@ -158,8 +158,8 @@ internal static class CSharpExecutionAnalysis
             "a float or double StackLinq Sum, which only the generated code sums in order",
         InvocationExpressionSyntax invocation when ManagedRewriteClassifier.IsInlinePtx(invocation, model) =>
             "Gpu.InlinePtx, which has no C# implementation",
-        AssignmentExpressionSyntax assignment
-            when ManagedRewriteClassifier.TryGetOperatorMacro(assignment, model, out _) =>
+        AssignmentExpressionSyntax
+            when ManagedRewriteClassifier.TryGetOperatorMacro(node, model, out _, out _) =>
             "an operator macro ([GpuOperatorMacro]), which only the generated code expands",
         _ => null
     };

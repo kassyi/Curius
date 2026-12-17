@@ -35,30 +35,30 @@ namespace Kassyi.GSharp.Compiler.Transpiler;
 internal static class ManagedOperatorMacroExpander
 {
     /// <summary>
-    /// The statement that <paramref name="assignment"/> (an operator macro of
+    /// The statement that <paramref name="site"/> (an operator macro of
     /// <see cref="ManagedRewriteClassifier.TryGetOperatorMacro"/>) becomes, or <see langword="null"/> when its context
     /// variable cannot be found (GSH0003), and the statement stays as written.
     /// </summary>
-    /// <param name="assignment">The assignment, a node of the tree that <paramref name="visitor"/> rewrites.</param>
-    /// <param name="macro">The operator macro on its right side.</param>
+    /// <param name="site">The site, nodes of the tree that <paramref name="visitor"/> rewrites.</param>
+    /// <param name="macro">The operator macro in its value.</param>
     /// <param name="semanticModel">The model of the user's tree.</param>
     /// <param name="visitor">The rewriter of the body, which rewrites the operands and the context reference.</param>
     /// <param name="spellCallee">Writes the callee of a call of a device function on the managed path.</param>
     /// <param name="accessors">The stubs of the body, which reach the backing field of an auto-property.</param>
-    public static StatementSyntax? Expand(AssignmentExpressionSyntax assignment, OperatorMacro macro,
+    public static StatementSyntax? Expand(OperatorMacroSite site, OperatorMacro macro,
         SemanticModel semanticModel, CSharpSyntaxVisitor<SyntaxNode?> visitor,
         Func<IMethodSymbol, ExpressionSyntax> spellCallee, ManagedAccessorSet accessors)
     {
-        var expansion = new Expansion(assignment, semanticModel, visitor, spellCallee, accessors);
+        var expansion = new Expansion(site.Node, semanticModel, visitor, spellCallee, accessors);
         if (macro.Test != null)
         {
             // { <left operand> if (<test>) { ... } else { ... } }
-            return expansion.AddConditional(assignment.Left, null, macro)
+            return expansion.AddConditional(site.Target, null, macro)
                 ? SyntaxFactory.Block(expansion.Statements.ToImmutable())
                 : null;
         }
 
-        if (expansion.CreateCall(assignment.Left, null, macro) is not { } call)
+        if (expansion.CreateCall(site.Target, null, macro) is not { } call)
         {
             return null;
         }

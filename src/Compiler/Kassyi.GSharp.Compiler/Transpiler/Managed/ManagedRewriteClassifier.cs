@@ -45,7 +45,7 @@ internal static class ManagedRewriteClassifier
     /// </summary>
     public static string? Describe(SyntaxNode node, SemanticModel semanticModel) => node switch
     {
-        AssignmentExpressionSyntax assignment when TryGetOperatorMacro(assignment, semanticModel, out _) =>
+        AssignmentExpressionSyntax when TryGetOperatorMacro(node, semanticModel, out _, out _) =>
             "an operator macro",
         InvocationExpressionSyntax invocation when IsSequentialSum(invocation, semanticModel) =>
             "a float or double StackLinq Sum",
@@ -56,18 +56,26 @@ internal static class ManagedRewriteClassifier
     };
 
     /// <summary>
-    /// The operator macro that the managed path expands at <paramref name="assignment"/>: a simple assignment statement
-    /// whose right side is an operator macro with a target (<see cref="OperatorMacroResolver.TryResolve"/>). A macro
-    /// that cannot be expanded (GSH0003) is left as written.
+    /// The operator macro that the managed path expands at <paramref name="node"/>: a simple assignment statement
+    /// whose right side is an operator macro with a target (<see cref="OperatorMacroResolver.TryResolve"/>), as
+    /// <paramref name="site"/>. A macro that cannot be expanded (GSH0003) is left as written.
     /// </summary>
-    public static bool TryGetOperatorMacro(AssignmentExpressionSyntax assignment, SemanticModel semanticModel,
+    public static bool TryGetOperatorMacro(SyntaxNode node, SemanticModel semanticModel, out OperatorMacroSite site,
         out OperatorMacroResolver.OperatorMacro macro)
     {
+        site = default;
         macro = default;
-        return assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) &&
-               assignment.Parent is ExpressionStatementSyntax &&
-               OperatorMacroResolver.TryResolve(assignment, semanticModel, out macro) &&
-               macro.TargetMethod != null;
+        if (node is not AssignmentExpressionSyntax assignment ||
+            !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) ||
+            OperatorMacroSite.Of(node, semanticModel) is not { } found ||
+            !OperatorMacroResolver.TryResolve(found, semanticModel, out macro) ||
+            macro.TargetMethod == null)
+        {
+            return false;
+        }
+
+        site = found;
+        return true;
     }
 
     /// <summary>

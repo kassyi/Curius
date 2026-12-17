@@ -10,11 +10,12 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.MacroRules;
 internal static class GpuOperatorMacroTranspiler
 {
     /// <summary>
-    /// Attempts to intercept and transpile an assignment expression decorated with a GPU operator macro.
+    /// Attempts to intercept and transpile the operator macro at <paramref name="site"/>, the assignment statement
+    /// whose right side is decorated with a GPU operator macro.
     /// </summary>
-    public static bool TryTranspile(AssignmentExpressionSyntax assignment, ref TranspileContext context)
+    public static bool TryTranspile(OperatorMacroSite site, ref TranspileContext context)
     {
-        if (!TryResolve(assignment, context.Query.SemanticModel, out var macro))
+        if (!TryResolve(site, context.Query.SemanticModel, out var macro))
         {
             return false;
         }
@@ -23,7 +24,7 @@ internal static class GpuOperatorMacroTranspiler
         {
             if (macro.Failure is { } targetFailure)
             {
-                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, assignment, targetFailure);
+                context.Reporter.Fail(GSharpDiagnostics.UnsupportedSyntax, site.Node, targetFailure);
             }
 
             return false;
@@ -35,11 +36,11 @@ internal static class GpuOperatorMacroTranspiler
             // operand first: a block of statements
             using (context.Emitter.Writer.Scope())
             {
-                return AppendExpansion(assignment.Left, MacroResultSlot.None, macro, assignment, ref context);
+                return AppendExpansion(site.Target, MacroResultSlot.None, macro, site.Node, ref context);
             }
         }
 
-        if (!TryPrepareCall(assignment.Left, macro, assignment, ref context, out var call))
+        if (!TryPrepareCall(site.Target, macro, site.Node, ref context, out var call))
         {
             return false;
         }
@@ -50,7 +51,7 @@ internal static class GpuOperatorMacroTranspiler
         }
 
         var model = context.Query.SemanticModel;
-        var effects = GetOperandEffects(call, macro, assignment, model);
+        var effects = GetOperandEffects(call, macro, site.Node, model);
         var last = EvaluationOrder.LastSpilledOperand(effects);
         var arguments = PlanArguments(call, macro, effects, last, model);
 
@@ -62,11 +63,11 @@ internal static class GpuOperatorMacroTranspiler
             if (last >= 0)
             {
                 // Without an operator macro among the operands, declaring cannot fail
-                _ = DeclareOperandTemps(arguments, MacroCall.OperandRoles.Length, assignment, ref context, out temps);
+                _ = DeclareOperandTemps(arguments, MacroCall.OperandRoles.Length, site.Node, ref context, out temps);
                 sequence.Return();
             }
 
-            AppendCall(call, arguments, temps, MacroResultSlot.None, assignment, ref context);
+            AppendCall(call, arguments, temps, MacroResultSlot.None, site.Node, ref context);
         }
 
         context.Emitter.Writer.AppendLine(";");

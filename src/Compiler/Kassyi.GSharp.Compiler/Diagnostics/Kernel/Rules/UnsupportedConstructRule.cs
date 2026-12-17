@@ -180,15 +180,15 @@ internal sealed class UnsupportedConstructRule :
             return;
         }
 
-        if (node.Parent is not ExpressionStatementSyntax ||
-            !OperatorMacroResolver.TryResolve(node, context.SemanticModel, out var macro))
+        if (OperatorMacroSite.FromAssignment(node) is not { } site ||
+            !OperatorMacroResolver.TryResolve(site, context.SemanticModel, out var macro))
         {
             return;
         }
 
         var failure = macro.Failure ??
-                      OperatorMacroAssignment.GetUnassignedTargetFailure(node, macro, context.SemanticModel) ??
-                      OperatorMacroAssignment.GetUnassignedContextFailure(node, macro, context.SemanticModel) ??
+                      OperatorMacroAssignment.GetUnassignedTargetFailure(site, macro, context.SemanticModel) ??
+                      OperatorMacroAssignment.GetUnassignedContextFailure(site, macro, context.SemanticModel) ??
                       (context.NeedsManagedStateMachines && context.MethodSymbol.ContainingType is { } within
                           ? GetUnreachableTargetFailure(macro, within, context.SemanticModel.Compilation)
                           : null);
