@@ -20994,6 +20994,11 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
+  "StructConstructorKernels.ConstructorsTakingEachOtherKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
 "Syntax/StructHostOnlyMemberKernels.cu.cs":
   "StructHostOnlyMemberKernels.HostOnlyMembersKernel":
     "IrBinary/Helper": {unobservable: 1}

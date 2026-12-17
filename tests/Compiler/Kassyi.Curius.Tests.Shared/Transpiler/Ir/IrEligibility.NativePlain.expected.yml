@@ -6681,6 +6681,7 @@
 - {file: "Syntax/StructConstructorKernels.cu.cs", method: "StructConstructorKernels.ConstructorFieldInitializersDefaultKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/StructConstructorKernels.cu.cs", method: "StructConstructorKernels.ConstructorFieldInitializersKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/StructConstructorKernels.cu.cs", method: "StructConstructorKernels.ConstructorNamedArgumentKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/StructConstructorKernels.cu.cs", method: "StructConstructorKernels.ConstructorsTakingEachOtherKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/StructHostOnlyMemberKernels.cu.cs", method: "StructHostOnlyMemberKernels.HostOnlyMembersKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/StructHostOnlyMemberKernels.cu.cs", method: "StructHostOnlyMemberKernels.TaggedRotate", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.AddFive", kind: "DeviceFunction", count: 1}
