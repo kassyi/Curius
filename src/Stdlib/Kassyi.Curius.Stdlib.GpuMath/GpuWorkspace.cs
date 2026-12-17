@@ -122,7 +122,7 @@ public class GpuWorkspace : IGpuResourceScope
     /// <summary>
     /// Gets or sets the size of a square root, in 32-bit words, above which it takes a half-precision inverse square
     /// root by host-driven precision doubling and one Karp-Markstein step instead of a full-precision one.
-    /// Default is 11914 words.
+    /// Default is 262142 words.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -136,11 +136,15 @@ public class GpuWorkspace : IGpuResourceScope
     /// <para>
     /// The result is exactly the same either way; only the time differs. The size at which the two take the same time
     /// depends on the GPU (its number of SMs and its launch latency), so measure it on yours and set it here. The
-    /// default, 11914 root words, is the largest size whose transforms of the cooperative mega-kernel fit 65536
-    /// points; from 11915 words they need 131072 points. It was chosen when the Newton-Raphson iterations of that
-    /// kernel ran below it, and it has not been measured again against the ladder that runs there now, so it is not
-    /// known to be where the two paths take the same time. 0 sends every root to the host-driven precision doubling,
-    /// <see cref="int.MaxValue"/> every root to the full-precision inverse square root.</para>
+    /// default, 262142 root words, is the largest size whose ladder transforms fit 524288 points; from 262143 words
+    /// they need 1048576 points. Measured on an RTX 3070 Ti, the ladder is faster below it, the two take about the same
+    /// time at it, and the precision doubling is faster just above it. 0 sends every root to the host-driven precision
+    /// doubling, <see cref="int.MaxValue"/> every root to the full-precision inverse square root.
+    /// </para>
+    /// <para>
+    /// The ladder takes more device memory, which the workspace keeps for its next call: 108 MB against 48 MB for a root
+    /// of 262142 words. Lower the value when device memory matters more than the time of a wide root.
+    /// </para>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
     public int SqrtPrecisionDoublingThresholdWords
@@ -151,7 +155,7 @@ public class GpuWorkspace : IGpuResourceScope
             ArgumentOutOfRangeException.ThrowIfNegative(value);
             field = value;
         }
-    } = 11914;
+    } = 262142;
 
     /// <summary>
     /// Gets the tuning parameters of the big-float transcendental functions (<c>Exp</c>, <c>Log</c>, <c>Pow</c>) run on
