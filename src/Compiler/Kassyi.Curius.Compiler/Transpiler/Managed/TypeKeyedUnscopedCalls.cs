@@ -1,3 +1,6 @@
+using Kassyi.Curius.Compiler.Analysis;
+using Microsoft.CodeAnalysis.Operations;
+
 namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
@@ -7,9 +10,14 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </summary>
 internal static class TypeKeyedUnscopedCalls
 {
-    // Ends the walk of a generic function that calls itself with a larger type argument at every turn; the functions
-    // without type arguments are finite, so they do not count
-    private const int MaxGenericFunctions = 256;
+    // A generic function that calls itself with a larger type argument at every turn nests them without end: the walk
+    // does not follow a function whose type arguments nest deeper than this or name more types than MaxParts
+    private const int MaxNesting = 16;
+    private const int MaxParts = 1024;
+
+    // Ends a walk that branches at every turn. Only the generic functions met after this many functions are left out:
+    // the others are finite
+    private const int MaxFunctions = 4096;
 
     /// <summary>
     /// The closed struct whose member <paramref name="function"/>, or a device function that it calls, uses outside the
@@ -27,7 +35,8 @@ internal static class TypeKeyedUnscopedCalls
         // [WHY] Roslyn gives a partial method of a constructed type (G<short>) no PartialImplementationPart, so the
         // definition is asked for the part that has the body
         var withBody = function.OriginalDefinition.PartialImplementationPart ?? function;
-        if (!visited.Add(function) || (IsConstructed(function) && CountConstructed(visited) > MaxGenericFunctions) ||
+        if (!visited.Add(function) ||
+            (IsConstructed(function) && (visited.Count > MaxFunctions || NestsTooDeep(function))) ||
             !DeviceFunctionBodies.TryGet(withBody, compilation, out var bodies))
         {
             return null;
@@ -53,15 +62,47 @@ internal static class TypeKeyedUnscopedCalls
     private static bool IsConstructed(IMethodSymbol function) =>
         !SymbolEqualityComparer.Default.Equals(function, function.OriginalDefinition);
 
-    private static int CountConstructed(HashSet<IMethodSymbol> functions)
+    private static bool NestsTooDeep(IMethodSymbol function)
     {
-        var count = 0;
-        foreach (var function in functions)
+        var parts = MaxParts;
+        foreach (var argument in function.TypeArguments)
         {
-            count += IsConstructed(function) ? 1 : 0;
+            if (NestsTooDeep(argument, MaxNesting, ref parts))
+            {
+                return true;
+            }
         }
 
-        return count;
+        return function.ContainingType is { } type && NestsTooDeep(type, MaxNesting + 1, ref parts);
+    }
+
+    private static bool NestsTooDeep(ITypeSymbol type, int nesting, ref int parts)
+    {
+        if (nesting < 0 || --parts < 0)
+        {
+            return true;
+        }
+
+        switch (type)
+        {
+            case IArrayTypeSymbol array:
+                return NestsTooDeep(array.ElementType, nesting - 1, ref parts);
+            case IPointerTypeSymbol pointer:
+                return NestsTooDeep(pointer.PointedAtType, nesting - 1, ref parts);
+        }
+
+        for (var named = type as INamedTypeSymbol; named is not null; named = named.ContainingType)
+        {
+            foreach (var argument in named.TypeArguments)
+            {
+                if (NestsTooDeep(argument, nesting - 1, ref parts))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // A struct member that the function uses is not followed: its own uses are reported where they are written
@@ -76,8 +117,24 @@ internal static class TypeKeyedUnscopedCalls
         }
 
         return expression is SimpleNameSyntax name && model.GetSymbol(name) is IMethodSymbol called &&
-               called.HasDeviceFunctionAttribute() && !NameofOperator.Encloses(name, model)
-            ? FindStruct(typeArguments.Substitute(called), openScope, model.Compilation, visited)
+               FindCallee(name, called, model, typeArguments) is { } callee &&
+               callee.HasDeviceFunctionAttribute() && !NameofOperator.Encloses(name, model)
+            ? FindStruct(callee, openScope, model.Compilation, visited)
             : null;
     }
+
+    // The function that runs: for a member of an interface called through a type parameter (R.Read()), the
+    // implementation of the type argument
+    private static IMethodSymbol? FindCallee(SimpleNameSyntax name, IMethodSymbol called, SemanticModel model,
+        TypeArgumentMap typeArguments) =>
+        called.ContainingType is { TypeKind: TypeKind.Interface } &&
+        name.Parent is MemberAccessExpressionSyntax { Parent: InvocationExpressionSyntax call } access &&
+        access.Name == name &&
+        model.GetOperation(call) is IInvocationOperation invocation &&
+        DirectCallees.GetConstrainedReceiver(invocation) is { } receiver
+            ? DirectCallees.FindImplementation(
+                typeArguments.Substitute(called),
+                typeArguments.Substitute(receiver),
+                model.Compilation)
+            : typeArguments.Substitute(called);
 }

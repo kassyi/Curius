@@ -1217,6 +1217,11 @@
     "IrVariableReference/Parameter": {matched: 2}
   "SharedGenericFormsCreation.CreateOfShort":
     "IrVariableReference/Parameter": {matched: 2}
+  "SharedMemoryGenericStructKernels.ConditionalInForHeadKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 2}
   "SharedMemoryGenericStructKernels.ConstructorSetterFormKernel":
     "IrBinary/Helper": {matched: 3, unobservable: 2}
     "IrConstant/Literal": {matched: 3}
@@ -26480,6 +26485,8 @@
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs":
+  "OutsideScopeByteReader.ReadLane":
+    "IrVariableReference/Parameter": {matched: 1}
   "OutsideScopeFunctions.ReadByte":
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
@@ -26487,6 +26494,36 @@
     "IrVariableReference/Parameter": {matched: 1}
   "OutsideScopeGeneric.ReadPartial":
     "IrVariableReference/Parameter": {matched: 1}
+  "OutsideScopeManyFunctions.Fork1":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OutsideScopeManyFunctions.Fork2":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OutsideScopeManyFunctions.Fork3":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OutsideScopeManyFunctions.Fork4":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OutsideScopeManyFunctions.Fork5":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OutsideScopeManyFunctions.Fork6":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OutsideScopeManyFunctions.Fork7":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OutsideScopeManyFunctions.Fork8":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OutsideScopeManyFunctions.Fork9":
+    "IrVariableReference/Parameter": {matched: 1}
+  "OutsideScopeManyFunctions.ReadLast":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "TypeKeyedUseOutsideScopeKernels.MixedDeconstructionKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrSequence/Plain": {unobservable: 1}

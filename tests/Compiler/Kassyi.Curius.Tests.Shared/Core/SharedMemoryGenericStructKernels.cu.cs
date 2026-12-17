@@ -767,6 +767,26 @@ public static partial class SharedMemoryGenericStructKernels
         }
     }
 
+    // Assignments behind ?. in the head of a for
+    [GpuKernel]
+    public static void ConditionalInForHeadKernel(SharedGenericPartialForms<byte>[] cells, int[] output)
+    {
+        int lane = ThreadIndex.X;
+        int i = 0;
+        for (cells?[lane].Stored = 50 + lane; i < 1; i++, cells?[lane].Stored = 100 + lane)
+        {
+        }
+
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericPartialForms<short>);
+        second.Lane = lane;
+        second.Stored = 200 + lane;
+        Gpu.SyncThreads();
+
+        output[lane] = cells[lane].Stored;
+    }
+
     [GpuDeviceFunction]
     public static unsafe void SetSource(SharedGenericPartialForms<byte> cell, int* source) => cell.Source = source;
 

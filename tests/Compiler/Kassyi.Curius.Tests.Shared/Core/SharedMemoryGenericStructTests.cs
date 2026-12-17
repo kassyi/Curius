@@ -362,6 +362,26 @@ public class SharedMemoryGenericStructTests : TranspilerTestBase
         Assert.Equal(Lanes(100), output);
     }
 
+    // mutant: ManagedConditionalAccessWriter writes no discard (the managed copy does not compile, CS0201)
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructAssignedBehindConditionalAccessInForHead_TwoClosedTypes_KeepSeparateMemory(
+        bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var cells = Enumerable.Range(0, 32)
+            .Select(static lane => new SharedGenericPartialForms<byte> { Lane = lane })
+            .ToArray();
+        var output = new int[32];
+
+        Run(forceManaged,
+            () => SharedMemoryGenericStructKernels.LaunchConditionalInForHeadKernel(cells, output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
     private void Run(bool forceManaged, Action launch)
     {
         Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");

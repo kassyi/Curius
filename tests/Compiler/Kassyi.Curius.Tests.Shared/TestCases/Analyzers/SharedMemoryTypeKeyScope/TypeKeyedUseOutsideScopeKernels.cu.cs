@@ -140,3 +140,79 @@ public static partial class TypeKeyedUseOutsideScopeKernels
         output[ThreadIndex.X] = first.Value + second.Value;
     }
 }
+
+public struct OutsideScopeLeft<T> where T : unmanaged
+{
+    public T Item;
+}
+
+public struct OutsideScopeRight<T> where T : unmanaged
+{
+    public T Item;
+}
+
+public interface IOutsideScopeReader
+{
+    static abstract int ReadLane(int lane);
+}
+
+public struct OutsideScopeByteReader : IOutsideScopeReader
+{
+    [GpuDeviceFunction]
+    public static int ReadLane(int lane) => OutsideScopeFunctions.ReadByte(lane);
+}
+
+// CURI0128 at each call
+public struct OutsideScopeIndirectCaller
+{
+    public int Lane;
+
+    public int AfterManyFunctions => OutsideScopeManyFunctions.ReadLast(Lane);
+
+    public int ThroughTypeParameter => OutsideScopeManyFunctions.ReadBy<OutsideScopeByteReader>(Lane);
+}
+
+public static partial class OutsideScopeManyFunctions
+{
+    [GpuDeviceFunction]
+    public static int ReadBy<TReader>(int lane) where TReader : struct, IOutsideScopeReader => TReader.ReadLane(lane);
+
+    // Calls 511 constructed functions before the one that uses OutsideScopeCell<byte>
+    [GpuDeviceFunction]
+    public static int ReadLast(int lane) => Fork1<int>(lane) + OutsideScopeFunctions.ReadAny<byte>(lane);
+
+    [GpuDeviceFunction]
+    public static int Fork1<T>(int lane) where T : unmanaged =>
+        Fork2<OutsideScopeLeft<T>>(lane) + Fork2<OutsideScopeRight<T>>(lane);
+
+    [GpuDeviceFunction]
+    public static int Fork2<T>(int lane) where T : unmanaged =>
+        Fork3<OutsideScopeLeft<T>>(lane) + Fork3<OutsideScopeRight<T>>(lane);
+
+    [GpuDeviceFunction]
+    public static int Fork3<T>(int lane) where T : unmanaged =>
+        Fork4<OutsideScopeLeft<T>>(lane) + Fork4<OutsideScopeRight<T>>(lane);
+
+    [GpuDeviceFunction]
+    public static int Fork4<T>(int lane) where T : unmanaged =>
+        Fork5<OutsideScopeLeft<T>>(lane) + Fork5<OutsideScopeRight<T>>(lane);
+
+    [GpuDeviceFunction]
+    public static int Fork5<T>(int lane) where T : unmanaged =>
+        Fork6<OutsideScopeLeft<T>>(lane) + Fork6<OutsideScopeRight<T>>(lane);
+
+    [GpuDeviceFunction]
+    public static int Fork6<T>(int lane) where T : unmanaged =>
+        Fork7<OutsideScopeLeft<T>>(lane) + Fork7<OutsideScopeRight<T>>(lane);
+
+    [GpuDeviceFunction]
+    public static int Fork7<T>(int lane) where T : unmanaged =>
+        Fork8<OutsideScopeLeft<T>>(lane) + Fork8<OutsideScopeRight<T>>(lane);
+
+    [GpuDeviceFunction]
+    public static int Fork8<T>(int lane) where T : unmanaged =>
+        Fork9<OutsideScopeLeft<T>>(lane) + Fork9<OutsideScopeRight<T>>(lane);
+
+    [GpuDeviceFunction]
+    public static int Fork9<T>(int lane) where T : unmanaged => lane;
+}
