@@ -2598,6 +2598,8 @@
 - {file: "LanguageFeatures/ForeachVariableKernels.cu.cs", method: "UsingCounter.Dispose", reason: "None", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ForeachVariableCalledInIteration", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.HeldLambdaOfInnerLocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.InArgumentHandedOn", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.InArgumentInClosure", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaOfInnerLocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaReturningLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.LambdaReturningLambdaWrittenLater", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
@@ -2607,6 +2609,8 @@
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.ParameterWrittenBeforeReturnedLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.PassThroughOfOtherLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.PassThroughOfStackArrayLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.RefLocalDelegate", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.RefReadonlyLocalDelegate", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "LanguageFeatures/LambdaCaptureScopeKernels.cu.cs", method: "LambdaCaptureScopeKernels.WrittenAfterLambdaCalledInScope", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.DelegateArgument", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "LanguageFeatures/LambdaParameterTypeKernels.cu.cs", method: "LambdaParameterTypeKernels.DoubleFromInt", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
@@ -4836,11 +4840,18 @@
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.OwnArray", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.OwnArray", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.OwnArray", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.RefLocalToElement", reason: "UnsupportedForm", detail: "Cuda:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.RefLocalToElement", unsupported: "Cuda:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.RefLocalToElement", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.RefLocalToElement", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.RefLocalToElement", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.RefToElement", reason: "UnsupportedForm", detail: "Cuda:IrArrayCreation/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.RefToElement", unsupported: "Cuda:IrArrayCreation/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.RefToElement", unsupported: "Cuda:IrElementReference/None", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.ReturnStackArray", reason: "UnsupportedForm", detail: "Cuda:IrArrayCreation/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.ReturnStackArray", unsupported: "Cuda:IrArrayCreation/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SamePointer", reason: "UnsupportedForm", detail: "Cuda:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SamePointer", unsupported: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Shift", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Shift", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Shift", unsupported: "Cuda:IrCall/TargetNull", count: 1}
@@ -5350,6 +5361,9 @@
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCalledBeforeStore", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderCapturedByAnotherLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.HolderStoredInShortCircuit", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.InArgumentCalledInScope", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.InArgumentInClosureWrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.InArgumentReturnedWrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.InlineArrayElementAliasWrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.LambdaOfInnerLocalFunctionReturnedAndWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.LocalFunctionCalledBeforeDeclaration", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
@@ -5364,9 +5378,11 @@
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RecursivePassThroughOfOtherLambdaWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RecursivePassThroughOfReturnedLambdaWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefFieldTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefLocalDelegateWrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefLocalTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefLocalWrittenInLoopAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefOfRefLocalTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefReadonlyLocalDelegateWrittenAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.RefReturnedByCallTakenBeforeCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.ScopedForeachRefWritesInlineArrayAfterCapture", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Diagnostics/LambdaCaptureForms.cs", method: "LambdaCaptureReferenceKernels.WrappedLambdaReturnedAndWritten", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}

@@ -1297,6 +1297,90 @@ public static partial class LambdaCaptureReferenceKernels
 
         return Make(default)();
     }
+
+    // Reported: the call hands on the lambda of a delegate that is passed by reference
+    [GpuDeviceFunction]
+    public static int InArgumentReturnedWrittenAfterCapture(int t)
+    {
+        Func<int> Make(int p)
+        {
+            Func<int> Wrap(in Func<int> f) => f;
+            Func<int> b = () => p;
+            Func<int> k = Wrap(in b);
+            p++;
+            return k;
+        }
+
+        return Make(t)();
+    }
+
+    // Reported: a lambda that the callee makes calls the delegate that is passed by reference
+    [GpuDeviceFunction]
+    public static int InArgumentInClosureWrittenAfterCapture(int t)
+    {
+        Func<int> Make(int p)
+        {
+            Func<int> Wrap(in Func<int> f)
+            {
+                Func<int> g = f;
+                return () => g() + 1;
+            }
+
+            Func<int> b = () => p;
+            Func<int> k = Wrap(in b);
+            p++;
+            return k;
+        }
+
+        return Make(t)();
+    }
+
+    // Reported: a ref local stands for the delegate
+    [GpuDeviceFunction]
+    public static int RefLocalDelegateWrittenAfterCapture(int t)
+    {
+        Func<int> Make(int p)
+        {
+            Func<int> b = () => p;
+            ref Func<int> r = ref b;
+            p++;
+            return r;
+        }
+
+        return Make(t)();
+    }
+
+    // Reported: the same for a ref readonly local of a ref local
+    [GpuDeviceFunction]
+    public static int RefReadonlyLocalDelegateWrittenAfterCapture(int t)
+    {
+        Func<int> Make(int p)
+        {
+            Func<int> b = () => p;
+            ref Func<int> r = ref b;
+            ref readonly Func<int> q = ref r;
+            p++;
+            return q;
+        }
+
+        return Make(t)();
+    }
+
+    // Not reported: the delegate that is passed by reference is called while the variable lives
+    [GpuDeviceFunction]
+    public static int InArgumentCalledInScope(int t)
+    {
+        Func<int> Make(int p)
+        {
+            int Call(in Func<int> f) => f();
+            Func<int> b = () => p;
+            p++;
+            int q = Call(in b);
+            return () => q;
+        }
+
+        return Make(t)();
+    }
 }
 
 public struct CaptureInlineHolder

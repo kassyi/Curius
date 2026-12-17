@@ -16039,6 +16039,20 @@
   "LambdaCaptureScopeKernels.HeldLambdaOfInnerLocalFunctionKernel":
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureScopeKernels.InArgumentHandedOn":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+  "LambdaCaptureScopeKernels.InArgumentHandedOnKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureScopeKernels.InArgumentInClosure":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+  "LambdaCaptureScopeKernels.InArgumentInClosureKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "LambdaCaptureScopeKernels.LambdaOfInnerLocalFunction":
     "IrBinary/Helper": {unobservable: 2}
     "IrConstant/Literal": {matched: 1}
@@ -16096,6 +16110,20 @@
     "IrConstant/Literal": {matched: 1}
     "IrSequence/Plain": {unobservable: 1}
   "LambdaCaptureScopeKernels.PassThroughOfStackArrayLambdaKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureScopeKernels.RefLocalDelegate":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+  "LambdaCaptureScopeKernels.RefLocalDelegateKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "LambdaCaptureScopeKernels.RefReadonlyLocalDelegate":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+  "LambdaCaptureScopeKernels.RefReadonlyLocalDelegateKernel":
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
   "LambdaCaptureScopeKernels.WrittenAfterLambdaCalledInScope":
@@ -26891,6 +26919,9 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 3}
+  "StackArrayEscapeKernels.RefLocalToElement":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
   "StackArrayEscapeKernels.RefToElement":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
@@ -26930,6 +26961,12 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayEscapeKernels.VariableByReferenceKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 4}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "StackArrayEscapeKernels.WithExpressionKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 4}

@@ -237,6 +237,82 @@ public class LambdaCaptureScopeTests : SpanKernelPathTestBase
         Assert.Equal(5070, output[0]);
     }
 
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void DelegateByReference_ReturnedByTheCallee_KeepsTheValue(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureScopeKernels.InArgumentHandedOn);
+
+        Run(managed,
+            () => LambdaCaptureScopeKernels.LaunchInArgumentHandedOnKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle
+        Assert.Equal(5070, output[0]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void DelegateByReference_CalledByLambdaOfTheCallee_KeepsTheValue(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureScopeKernels.InArgumentInClosure);
+
+        Run(managed,
+            () => LambdaCaptureScopeKernels.LaunchInArgumentInClosureKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle
+        Assert.Equal(6071, output[0]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void DelegateByReference_ReturnedFromRefLocal_KeepsTheValue(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureScopeKernels.RefLocalDelegate);
+
+        Run(managed,
+            () => LambdaCaptureScopeKernels.LaunchRefLocalDelegateKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle
+        Assert.Equal(5070, output[0]);
+    }
+
+    [SkippableTheory]
+    [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Syntax)]
+    [Scenario(TestScenario.HappyPath)]
+    public void DelegateByReference_ReturnedFromRefReadonlyLocal_KeepsTheValue(bool managed)
+    {
+        var output = new int[ThreadCount];
+        var expected = HostValues(LambdaCaptureScopeKernels.RefReadonlyLocalDelegate);
+
+        Run(managed,
+            () => LambdaCaptureScopeKernels.LaunchRefReadonlyLocalDelegateKernel(
+                output, blockDimX: ThreadCount));
+
+        Assert.Equal(expected, output);
+        // Thread 0, so that the host values are not the only oracle
+        Assert.Equal(5070, output[0]);
+    }
+
     private static int[] HostValues(Func<int, int> function)
     {
         var values = new int[ThreadCount];

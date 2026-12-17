@@ -260,5 +260,106 @@ namespace Kassyi.Curius.Tests.Shared.LanguageFeatures
             int t = ThreadIndex.X;
             o[t] = PassThroughOfStackArrayLambda(t);
         }
+
+        // A delegate passed by reference: the callee returns it
+        [GpuDeviceFunction]
+        public static int InArgumentHandedOn(int t)
+        {
+            Func<int> Outer(int p)
+            {
+                Func<int> Wrap(in Func<int> f) => f;
+                Func<int> b = () => p;
+                return Wrap(in b);
+            }
+
+            Func<int, Func<int>> make = Outer;
+            Func<int> first = make(t + 5);
+            Func<int> second = make(t + 70);
+            return first() * 1000 + second();
+        }
+
+        [GpuKernel]
+        public static void InArgumentHandedOnKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = InArgumentHandedOn(t);
+        }
+
+        // A delegate passed by reference: a lambda that the callee makes calls it
+        [GpuDeviceFunction]
+        public static int InArgumentInClosure(int t)
+        {
+            Func<int> Outer(int p)
+            {
+                Func<int> Wrap(in Func<int> f)
+                {
+                    Func<int> g = f;
+                    return () => g() + 1;
+                }
+
+                Func<int> b = () => p;
+                return Wrap(in b);
+            }
+
+            Func<int, Func<int>> make = Outer;
+            Func<int> first = make(t + 5);
+            Func<int> second = make(t + 70);
+            return first() * 1000 + second();
+        }
+
+        [GpuKernel]
+        public static void InArgumentInClosureKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = InArgumentInClosure(t);
+        }
+
+        // A ref local that stands for the delegate
+        [GpuDeviceFunction]
+        public static int RefLocalDelegate(int t)
+        {
+            Func<int> Outer(int p)
+            {
+                Func<int> b = () => p;
+                ref Func<int> r = ref b;
+                return r;
+            }
+
+            Func<int, Func<int>> make = Outer;
+            Func<int> first = make(t + 5);
+            Func<int> second = make(t + 70);
+            return first() * 1000 + second();
+        }
+
+        [GpuKernel]
+        public static void RefLocalDelegateKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = RefLocalDelegate(t);
+        }
+
+        // A ref readonly local that stands for the delegate
+        [GpuDeviceFunction]
+        public static int RefReadonlyLocalDelegate(int t)
+        {
+            Func<int> Outer(int p)
+            {
+                Func<int> b = () => p;
+                ref readonly Func<int> r = ref b;
+                return r;
+            }
+
+            Func<int, Func<int>> make = Outer;
+            Func<int> first = make(t + 5);
+            Func<int> second = make(t + 70);
+            return first() * 1000 + second();
+        }
+
+        [GpuKernel]
+        public static void RefReadonlyLocalDelegateKernel(int[] o)
+        {
+            int t = ThreadIndex.X;
+            o[t] = RefReadonlyLocalDelegate(t);
+        }
     }
 }

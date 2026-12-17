@@ -57,7 +57,10 @@ public class StackArrayDiagnosticsTests
                 (Analyzer, 313, 13, 313, 46),
                 (Analyzer, 315, 13, 315, 53),
                 (Analyzer, 341, 13, 341, 38),
-                (Analyzer, 342, 13, 342, 39)
+                (Analyzer, 342, 13, 342, 39),
+                (Analyzer, 363, 17, 363, 42),
+                (Analyzer, 372, 13, 372, 22),
+                (Analyzer, 384, 16, 384, 21)
             ],
             diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id));
     }
@@ -90,6 +93,9 @@ public class StackArrayDiagnosticsTests
     [InlineData("'s' cannot be assigned to a variable declared outside its scope", 315)]
     [InlineData("'a' cannot be assigned to a variable declared outside its scope", 341)]
     [InlineData("'a' cannot be assigned to a variable declared outside its scope", 342)]
+    [InlineData("'a' cannot be assigned to a variable declared outside its scope", 363)]
+    [InlineData("'a' cannot be assigned to a variable declared outside its scope", 372)]
+    [InlineData("'a' cannot be returned", 384)]
     [Scenario(TestScenario.SadPath)]
     public async Task StackArrayEscape_DiagnosticMessage_NamesStorageAndUse(string messagePart, int line)
     {

@@ -344,6 +344,45 @@ public static unsafe partial class StackArrayEscapeKernels
 
         output[0] = *outer + *other;
     }
+
+    [GpuDeviceFunction]
+    public static int* SamePointer(in int* x) => x;
+
+    // X21: a stack array that is kept through a reference to the pointer or to the span that points into it
+    [GpuKernel]
+    public static void VariableByReferenceKernel(int[] output)
+    {
+        int* outer = null;
+        Span<int> other = default;
+        int kept = 0;
+        {
+            int[] a = new int[4];
+            fixed (int* start = a)
+            {
+                int* p = start;
+                outer = SamePointer(in p);
+                // Not reported: an element is a value, and a pointer kept in the block of the array lives as long as it
+                kept = *SamePointer(in p);
+                int* inner = SamePointer(in p);
+                kept += inner[1];
+            }
+
+            Span<int> s = a;
+            ref Span<int> r = ref s;
+            other = r;
+        }
+
+        output[0] = outer[0] + other[0] + kept;
+    }
+
+    // X22: a reference to an element of a stack array that is returned through a ref local
+    [GpuDeviceFunction]
+    public static ref int RefLocalToElement()
+    {
+        int[] a = new int[4];
+        ref int r = ref a[0];
+        return ref r;
+    }
 }
 
 public ref struct EscapeSpanHolder

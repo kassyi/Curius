@@ -84,7 +84,11 @@ public class LambdaCaptureDiagnosticsTests
                 (Analyzer, 1250, 20, 1250, 21),
                 (Analyzer, 1265, 20, 1265, 21),
                 (Analyzer, 1280, 20, 1280, 21),
-                (Analyzer, 1295, 20, 1295, 21)
+                (Analyzer, 1295, 20, 1295, 21),
+                (Analyzer, 1311, 20, 1311, 21),
+                (Analyzer, 1332, 20, 1332, 21),
+                (Analyzer, 1347, 20, 1347, 21),
+                (Analyzer, 1363, 20, 1363, 21)
             ];
         var actual = diagnostics.Ranges(CuriusDiagnostics.CapturedVariableOutlivesScope.Id);
 

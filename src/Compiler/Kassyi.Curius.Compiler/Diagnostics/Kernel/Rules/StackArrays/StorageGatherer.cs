@@ -42,7 +42,7 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
             return;
         }
 
-        if (TryAddSource(value, storages, address))
+        if (TryAddSource(value, storages))
         {
             return;
         }
@@ -71,12 +71,12 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
     }
 
     // The sources: a node that is or holds a storage itself
-    private bool TryAddSource(ExpressionSyntax value, ImmutableArray<Storage>.Builder storages, bool address)
+    private bool TryAddSource(ExpressionSyntax value, ImmutableArray<Storage>.Builder storages)
     {
         switch (value)
         {
             case IdentifierNameSyntax identifier:
-                GatherLocal(identifier, storages, address);
+                GatherLocal(identifier, storages);
                 return true;
             case StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax:
                 storages.Add(new Storage(CppScopes.GetScope(value), StackArrayEscapeRule.StackAllocName));
@@ -233,7 +233,7 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         }
     }
 
-    private void GatherLocal(IdentifierNameSyntax identifier, ImmutableArray<Storage>.Builder storages, bool address)
+    private void GatherLocal(IdentifierNameSyntax identifier, ImmutableArray<Storage>.Builder storages)
     {
         var symbol = model.GetSymbol(identifier);
         // A local function that is converted to a delegate refers to what it captures
@@ -250,8 +250,8 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
             storages.Add(new Storage(CppScopes.GetScope(declarator), local.Name));
         }
 
-        // The address of a local that only holds a reference points at the local, not into a storage
-        if (!address && symbol is ILocalSymbol or IParameterSymbol { RefKind: RefKind.None } &&
+        // A variable that is used by reference (in x, ref x, &x) gives access to what it holds, like its value does
+        if (symbol is ILocalSymbol or IParameterSymbol { RefKind: RefKind.None } &&
             held.TryGetValue(symbol, out var storagesOfSymbol))
         {
             storages.AddRange(storagesOfSymbol);
