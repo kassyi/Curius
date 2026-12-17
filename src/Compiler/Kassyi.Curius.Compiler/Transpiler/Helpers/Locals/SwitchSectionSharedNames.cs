@@ -19,7 +19,11 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 /// </remarks>
 internal static class SwitchSectionSharedNames
 {
-    private static readonly ConditionalWeakTable<SwitchStatementSyntax, SharedNames> s_plans = new();
+    // [WHY] Per compilation, not per switch: Roslyn reuses the tree of an unchanged file in the next compilation, so a
+    // table keyed by the switch alone would keep the compilation of the symbols alive as long as the file does not
+    // change, and answer with the types of that compilation
+    private static readonly ConditionalWeakTable<Compilation, ConcurrentDictionary<SwitchStatementSyntax, SharedNames>>
+        s_plans = new();
 
     /// <summary>What the block around a switch declares for its sections.</summary>
     /// <param name="Variables">The expression variables that another section uses, in the order of the source.</param>
@@ -105,10 +109,14 @@ internal static class SwitchSectionSharedNames
     public static HashSet<LocalFunctionStatementSyntax> GetSharedFunctions(SwitchStatementSyntax switchStatement,
         SemanticModel model) => Find(switchStatement, model).Functions;
 
-    // What the switch shares: found once per switch and kept with its syntax node
+    // What the switch shares: found once per switch and compilation
     private static SharedNames Find(SwitchStatementSyntax switchStatement, SemanticModel model)
     {
-        return s_plans.GetValue(switchStatement, node => Build(node, model));
+        var plans = s_plans.GetValue(model.Compilation,
+            static _ => new ConcurrentDictionary<SwitchStatementSyntax, SharedNames>());
+        return plans.TryGetValue(switchStatement, out var found)
+            ? found
+            : plans.GetOrAdd(switchStatement, Build(switchStatement, model));
     }
 
     private static SharedNames Build(SwitchStatementSyntax switchStatement, SemanticModel model)

@@ -2118,6 +2118,7 @@
 - {file: "TestCases/Generators/SharedMemberErrorSiteCases.cs", method: "DisposeThrowKernels.FirstKernel", node: "statement", reason: "UnsupportedOperation", operation: "Using", syntax: "UsingStatement", count: 1}
 - {file: "TestCases/Generators/SharedMemberErrorSiteCases.cs", method: "DisposeThrowKernels.SecondKernel", node: "statement", reason: "UnsupportedOperation", operation: "Using", syntax: "UsingStatement", count: 1}
 - {file: "TestCases/Generators/StackBodyScopedCases.cs", method: "ScopedKernels.ScopedSpanKernel", node: "expression", reason: "UnsupportedOperation", operation: "None", syntax: "StackAllocArrayCreationExpression", count: 1}
+- {file: "TestCases/Generators/SwitchSharedOutVariableKernel.cs", method: "Kernels.SharedOutVariableKernel", node: "statement", reason: "UnsupportedOperation", operation: "Switch", syntax: "SwitchStatement", count: 1}
 - {file: "TestCases/Generators/ThreeAssemblies_App.cs", method: "AppKernels.LenKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 2}
 - {file: "TestCases/Generators/ThreeAssemblies_B.cs", method: "LibB.Borrow", node: "expression", reason: "Invalid", operation: "Binary", syntax: "AddExpression", count: 1}
 - {file: "TestCases/Generators/ThreeAssemblies_B.cs", method: "LibB.Borrow", node: "statement", reason: "UnsupportedOperation", operation: "UsingDeclaration", syntax: "LocalDeclarationStatement", count: 1}

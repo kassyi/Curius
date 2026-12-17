@@ -5985,6 +5985,8 @@
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "Open.WaitClosed", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "Open.WaitClosed", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Generators/StateMachineVisibility.cs", method: "Open.WaitClosed", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Generators/SwitchSharedOutVariableReader.cs", method: "Reader.Read", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Generators/SwitchSharedOutVariableReader.cs", method: "Reader.Read", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/ThreeAssemblies_B.cs", method: "LibB.Borrow", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "TestCases/Generators/ThreeAssemblies_B.cs", method: "LibB.Len", reason: "OpaqueNode", detail: "Invalid/ObjectCreationExpression", count: 1}
 - {file: "TestCases/Generators/UnscopedRefInReceiver.cs", method: "UnscopedRefInReceiverCases.ViaIn", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}

@@ -32320,6 +32320,10 @@
   "Open.WaitClosed":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 4}
+"TestCases/Generators/SwitchSharedOutVariableReader.cs":
+  "Reader.Read":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
 "TestCases/Generators/ThreeAssemblies_App.cs":
   "AppKernels.LenKernel":
     "IrVariableReference/Parameter": {matched: 2}
