@@ -9195,6 +9195,9 @@
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeGeneric.ReadPartial", unsupported: "NativePlain:IrPropertyReference/Getter", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeGeneric.ReadPartial", unsupported: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeGeneric.ReadPartial", unsupported: "NativePlain:IrVariableReference/Type:TypeParameter", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Fork", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Fork", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Fork", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Fork1", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Fork1", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Fork1", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
@@ -9221,6 +9224,15 @@
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Fork8", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Fork9", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Fork9", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Nest", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Nest", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Nest", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.ReadAfterForks", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.ReadAfterForks", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.ReadAfterForks", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.ReadAfterNesting", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.ReadAfterNesting", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.ReadAfterNesting", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.ReadBy", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.ReadLast", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.ReadLast", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}

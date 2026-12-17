@@ -1218,9 +1218,10 @@
   "SharedGenericFormsCreation.CreateOfShort":
     "IrVariableReference/Parameter": {matched: 2}
   "SharedMemoryGenericStructKernels.ConditionalInForHeadKernel":
-    "IrBinary/Helper": {matched: 1}
-    "IrConstant/Literal": {matched: 2}
-    "IrVariableReference/Local": {matched: 6}
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 3, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 2}
   "SharedMemoryGenericStructKernels.ConstructorSetterFormKernel":
     "IrBinary/Helper": {matched: 3, unobservable: 2}
@@ -26502,6 +26503,13 @@
     "IrVariableReference/Parameter": {matched: 1}
   "OutsideScopeGeneric.ReadPartial":
     "IrVariableReference/Parameter": {matched: 1}
+  "OutsideScopeManyFunctions.Fork":
+    "IrBinary/Helper": {matched: 2, unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
   "OutsideScopeManyFunctions.Fork1":
     "IrBinary/Helper": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
@@ -26528,6 +26536,20 @@
     "IrVariableReference/Parameter": {matched: 2}
   "OutsideScopeManyFunctions.Fork9":
     "IrVariableReference/Parameter": {matched: 1}
+  "OutsideScopeManyFunctions.Nest":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OutsideScopeManyFunctions.ReadAfterForks":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OutsideScopeManyFunctions.ReadAfterNesting":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "OutsideScopeManyFunctions.ReadLast":
     "IrBinary/Helper": {unobservable: 1}
     "IrSequence/Plain": {unobservable: 1}

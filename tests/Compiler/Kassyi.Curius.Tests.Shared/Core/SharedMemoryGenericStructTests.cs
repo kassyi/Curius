@@ -379,7 +379,7 @@ public class SharedMemoryGenericStructTests : TranspilerTestBase
         Run(forceManaged,
             () => SharedMemoryGenericStructKernels.LaunchConditionalInForHeadKernel(cells, output, blockDimX: 32));
 
-        Assert.Equal(Lanes(100), output);
+        Assert.Equal(Lanes(1100), output);
     }
 
     private void Run(bool forceManaged, Action launch)

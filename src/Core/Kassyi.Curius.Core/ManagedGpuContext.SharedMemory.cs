@@ -203,6 +203,27 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
+    /// Drops a value where C# takes only a call or an assignment: the head of a <c>for</c>. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <param name="value">The value.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void Discard<T>(T value)
+        where T : allows ref struct
+    {
+    }
+
+    /// <summary>
+    /// <see cref="Discard{T}"/> for a pointer or a function pointer, which C# does not take as a type argument. For
+    /// generated code only.
+    /// </summary>
+    /// <param name="value">The pointer.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static unsafe void Discard(void* value)
+    {
+    }
+
+    /// <summary>
     /// Leaves every generic struct constructor scope of the thread (#543): a failed thread whose exception left a
     /// constructor between <see cref="BeginTypeKeyScope{TKey}"/> and <see cref="EndTypeKeyScope{T}"/> must not pass its
     /// salt on to the next thread of the launch. For generated code only.

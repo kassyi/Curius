@@ -15,9 +15,9 @@ internal static class TypeKeyedUnscopedCalls
     private const int MaxNesting = 16;
     private const int MaxParts = 1024;
 
-    // Ends a walk that branches at every turn. Only the generic functions met after this many functions are left out:
-    // the others are finite
-    private const int MaxFunctions = 4096;
+    // Ends a walk that branches at every turn: the generic functions met after this many are left out. The others are
+    // finite
+    private const int MaxConstructedFunctions = 4096;
 
     /// <summary>
     /// The closed struct whose member <paramref name="function"/>, or a device function that it calls, uses outside the
@@ -26,17 +26,16 @@ internal static class TypeKeyedUnscopedCalls
     /// </summary>
     public static INamedTypeSymbol? FindStruct(IMethodSymbol function, INamedTypeSymbol? openScope,
         Compilation compilation) =>
-        FindStruct(function, openScope, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
+        FindStruct(function, openScope, compilation, new VisitedFunctions());
 
     private static INamedTypeSymbol? FindStruct(IMethodSymbol called, INamedTypeSymbol? openScope,
-        Compilation compilation, HashSet<IMethodSymbol> visited)
+        Compilation compilation, VisitedFunctions visited)
     {
         var function = called.GetConstructedReducedFrom() ?? called;
         // [WHY] Roslyn gives a partial method of a constructed type (G<short>) no PartialImplementationPart, so the
         // definition is asked for the part that has the body
         var withBody = function.OriginalDefinition.PartialImplementationPart ?? function;
-        if (!visited.Add(function) ||
-            (IsConstructed(function) && (visited.Count > MaxFunctions || NestsTooDeep(function))) ||
+        if (!visited.TryAdd(function) ||
             !DeviceFunctionBodies.TryGet(withBody, compilation, out var bodies))
         {
             return null;
@@ -107,7 +106,7 @@ internal static class TypeKeyedUnscopedCalls
 
     // A struct member that the function uses is not followed: its own uses are reported where they are written
     private static INamedTypeSymbol? FindStruct(ExpressionSyntax expression, SemanticModel model,
-        TypeArgumentMap typeArguments, INamedTypeSymbol? openScope, HashSet<IMethodSymbol> visited)
+        TypeArgumentMap typeArguments, INamedTypeSymbol? openScope, VisitedFunctions visited)
     {
         if (ManagedTypeKeyedMembers.FindScopeStruct(expression, model) is { } used &&
             typeArguments.Substitute(used) is INamedTypeSymbol closedStruct &&
@@ -137,4 +136,17 @@ internal static class TypeKeyedUnscopedCalls
                 typeArguments.Substitute(receiver),
                 model.Compilation)
             : typeArguments.Substitute(called);
+
+    // The functions that a walk has met, within the limits that end it
+    private sealed class VisitedFunctions
+    {
+        private readonly HashSet<IMethodSymbol> _functions = new(SymbolEqualityComparer.Default);
+        private int _constructedCount;
+
+        // False for a function met before and for a generic one past the limits
+        public bool TryAdd(IMethodSymbol function) =>
+            _functions.Add(function) &&
+            (!IsConstructed(function) ||
+             (++_constructedCount <= MaxConstructedFunctions && !NestsTooDeep(function)));
+    }
 }

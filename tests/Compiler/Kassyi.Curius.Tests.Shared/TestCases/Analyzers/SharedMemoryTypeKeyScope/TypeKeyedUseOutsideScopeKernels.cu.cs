@@ -170,6 +170,10 @@ public struct OutsideScopeIndirectCaller
     public int AfterManyFunctions => OutsideScopeManyFunctions.ReadLast(Lane);
 
     public int ThroughTypeParameter => OutsideScopeManyFunctions.ReadBy<OutsideScopeByteReader>(Lane);
+
+    public int AfterEndlessNesting => OutsideScopeManyFunctions.ReadAfterNesting(Lane);
+
+    public int AfterEndlessForks => OutsideScopeManyFunctions.ReadAfterForks(Lane);
 }
 
 public static partial class OutsideScopeManyFunctions
@@ -215,4 +219,19 @@ public static partial class OutsideScopeManyFunctions
 
     [GpuDeviceFunction]
     public static int Fork9<T>(int lane) where T : unmanaged => lane;
+
+    [GpuDeviceFunction]
+    public static int ReadAfterNesting(int lane) => Nest<int>(lane) + OutsideScopeFunctions.ReadAny<byte>(lane);
+
+    // Calls itself with a larger type at every turn
+    [GpuDeviceFunction]
+    public static int Nest<T>(int lane) where T : unmanaged => lane == 0 ? 0 : Nest<OutsideScopeLeft<T>>(lane - 1);
+
+    [GpuDeviceFunction]
+    public static int ReadAfterForks(int lane) => Fork<int>(lane) + OutsideScopeFunctions.ReadByte(lane);
+
+    // Two larger types at every turn
+    [GpuDeviceFunction]
+    public static int Fork<T>(int lane) where T : unmanaged =>
+        lane == 0 ? 0 : Fork<OutsideScopeLeft<T>>(lane - 1) + Fork<OutsideScopeRight<T>>(lane - 1);
 }

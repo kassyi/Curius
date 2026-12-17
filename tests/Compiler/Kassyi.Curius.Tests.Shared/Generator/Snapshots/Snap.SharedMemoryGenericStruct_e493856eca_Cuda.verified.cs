@@ -380,7 +380,7 @@ public static unsafe void __curius_managed_Kassyi__Curius__Tests__Shared__Core__
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryGenericStructKernels__SetSlot(ref int slot, int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref slot, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryGenericStructKernels__SetSlot) = value;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryGenericStructKernels__SetSlot = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("SharedMemoryGenericStructKernels.cs", 794, 60, "SetSlot", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("SharedMemoryGenericStructKernels.cs", 796, 60, "SetSlot", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryGenericStructKernels__SetSlot = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Core__SharedMemoryGenericStructKernels__SetSlot);
 
@@ -435,11 +435,11 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(995708033u, "SharedMemoryG
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1582702617u, "SharedMemoryGenericStructKernels.cs", 715, 9, "ReadFormsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(365551101u, "SharedMemoryGenericStructKernels.cs", 735, 9, "PartialMembersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(851903521u, "SharedMemoryGenericStructKernels.cs", 758, 9, "PointerStatementBodyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(633641480u, "SharedMemoryGenericStructKernels.cs", 776, 20, "ConditionalInForHeadKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(37185921u, "SharedMemoryGenericStructKernels.cs", 776, 65, "ConditionalInForHeadKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1910903613u, "SharedMemoryGenericStructKernels.cs", 787, 9, "ConditionalInForHeadKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(119510621u, "SharedMemoryGenericStructKernels.cs", 787, 24, "ConditionalInForHeadKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(691810225u, "SharedMemoryGenericStructKernels.cs", 810, 9, "NonGenericKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(76695164u, "SharedMemoryGenericStructKernels.cs", 778, 20, "ConditionalInForHeadKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1463971509u, "SharedMemoryGenericStructKernels.cs", 778, 65, "ConditionalInForHeadKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1517362377u, "SharedMemoryGenericStructKernels.cs", 789, 9, "ConditionalInForHeadKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(77020053u, "SharedMemoryGenericStructKernels.cs", 789, 24, "ConditionalInForHeadKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1460360889u, "SharedMemoryGenericStructKernels.cs", 812, 9, "NonGenericKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
@@ -4952,9 +4952,9 @@ return __curius_id_0_start+__curius_mb_Lane;
 }
 __device__ inline void __curius_mb_Source(int* __curius_id_value) {
 ([&]() {
-auto&& __curius_seq_6 = __curius_mb_Buffer()[__curius_mb_Lane];
-int __curius_seq_7 = *__curius_id_value;
-return __curius_seq_6 = __curius_seq_7;
+auto&& __curius_seq_8 = __curius_mb_Buffer()[__curius_mb_Lane];
+int __curius_seq_9 = *__curius_id_value;
+return __curius_seq_8 = __curius_seq_9;
 }());
 }
 __device__ inline int* __curius_mb_Buffer() {
@@ -4986,9 +4986,9 @@ return __curius_id_0_start+__curius_mb_Lane;
 }
 __device__ inline void __curius_mb_Source(int* __curius_id_value) {
 ([&]() {
-auto&& __curius_seq_8 = __curius_mb_Buffer()[__curius_mb_Lane];
-int __curius_seq_9 = *__curius_id_value;
-return __curius_seq_8 = __curius_seq_9;
+auto&& __curius_seq_10 = __curius_mb_Buffer()[__curius_mb_Lane];
+int __curius_seq_11 = *__curius_id_value;
+return __curius_seq_10 = __curius_seq_11;
 }());
 }
 __device__ inline int* __curius_mb_Buffer() {
@@ -5005,10 +5005,11 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__Sha
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_lane = (int)threadIdx.x;
 int __curius_id_3_i = 0;
+System_Nullable<int> __curius_id_4__ = 1000;
 for(([&]() {
 auto __curius_seq_0 = __curius_id_0_cells;
 return (__curius_seq_0.data != nullptr) ? System_Nullable<int>(([&]() {
-auto&& __curius_seq_1 = __curius_array_at(__curius_seq_0, __curius_id_2_lane, 633641480u);
+auto&& __curius_seq_1 = __curius_array_at(__curius_seq_0, __curius_id_2_lane, 76695164u);
 int __curius_seq_2 = __curius_add_i32(50,__curius_id_2_lane);
 __curius_seq_1.__curius_mb_Stored(__curius_seq_2);
 return __curius_seq_2;
@@ -5016,7 +5017,7 @@ return __curius_seq_2;
 }());__curius_id_3_i<1;__curius_id_3_i++,([&]() {
 auto __curius_seq_3 = __curius_id_0_cells;
 return (__curius_seq_3.data != nullptr) ? System_Nullable<int>(([&]() {
-auto&& __curius_seq_4 = __curius_array_at(__curius_seq_3, __curius_id_2_lane, 37185921u);
+auto&& __curius_seq_4 = __curius_array_at(__curius_seq_3, __curius_id_2_lane, 1463971509u);
 int __curius_seq_5 = __curius_add_i32(100,__curius_id_2_lane);
 __curius_seq_4.__curius_mb_Stored(__curius_seq_5);
 return __curius_seq_5;
@@ -5025,11 +5026,18 @@ return __curius_seq_5;
 {
 }
 __syncthreads();
-auto __curius_id_4_second = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericPartialForms_g1_bSystem__Int16_e>();
-__curius_id_4_second.__curius_mb_Lane=__curius_id_2_lane;
-__curius_id_4_second.__curius_mb_Stored(__curius_add_i32(200,__curius_id_2_lane));
+auto __curius_id_5_second = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericPartialForms_g1_bSystem__Int16_e>();
+__curius_id_5_second.__curius_mb_Lane=__curius_id_2_lane;
+__curius_id_5_second.__curius_mb_Stored(__curius_add_i32(200,__curius_id_2_lane));
 __syncthreads();
-__curius_array_at(__curius_id_1_output, __curius_id_2_lane, 1910903613u)=__curius_array_at(__curius_id_0_cells, __curius_id_2_lane, 119510621u).__curius_mb_Stored();
+__curius_array_at(__curius_id_1_output, __curius_id_2_lane, 1517362377u)=([&]() {
+auto __curius_seq_6 = __curius_array_at(__curius_id_0_cells, __curius_id_2_lane, 77020053u).__curius_mb_Stored();
+auto __curius_seq_7 = (([&]() {
+auto __curius_coalesce_tmp = __curius_id_4__;
+return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : 0;
+}()));
+return __curius_add_i32(__curius_seq_6,__curius_seq_7);
+}());
 }
 ";
 private static bool __curius_layout_checked_ConditionalInForHeadKernel;
@@ -5223,7 +5231,7 @@ int __curius_id_3_bad = __curius_id_2_write.__curius_mb_Cell();
 __syncthreads();
 auto __curius_id_4_read = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedPlainCell>();
 __curius_id_4_read.__curius_mb_Lane=__curius_id_1_lane;
-__curius_array_at(__curius_id_0_output, __curius_id_1_lane, 691810225u)=__curius_add_i32(__curius_id_4_read.__curius_mb_Cell(),__curius_id_3_bad);
+__curius_array_at(__curius_id_0_output, __curius_id_1_lane, 1460360889u)=__curius_add_i32(__curius_id_4_read.__curius_mb_Cell(),__curius_id_3_bad);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

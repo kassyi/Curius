@@ -773,6 +773,8 @@ public static partial class SharedMemoryGenericStructKernels
     {
         int lane = ThreadIndex.X;
         int i = 0;
+        // Not a discard: the generated head must not assign to it
+        int? _ = 1000;
         for (cells?[lane].Stored = 50 + lane; i < 1; i++, cells?[lane].Stored = 100 + lane)
         {
         }
@@ -784,7 +786,7 @@ public static partial class SharedMemoryGenericStructKernels
         second.Stored = 200 + lane;
         Gpu.SyncThreads();
 
-        output[lane] = cells[lane].Stored;
+        output[lane] = cells[lane].Stored + (_ ?? 0);
     }
 
     [GpuDeviceFunction]
