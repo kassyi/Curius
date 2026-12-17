@@ -10725,6 +10725,10 @@
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 3}
+  "StructHeldArrayDifferentialKernels.AssignOverlappingImmutableKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
   "StructHeldArrayDifferentialKernels.AssignThroughIndexerKernel":
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
