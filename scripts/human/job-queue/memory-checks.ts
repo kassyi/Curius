@@ -11,7 +11,12 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { parseArgs } from "./cli.ts";
 import { SchedulerLauncher } from "./client-connect.ts";
-import { MemoryHeadroomVariable, MemoryWatchVariable, StateDirectoryVariable } from "./constants.ts";
+import {
+  BudgetedSampleMaxAgeMs,
+  MemoryHeadroomVariable,
+  MemoryWatchVariable,
+  StateDirectoryVariable,
+} from "./constants.ts";
 import type { KeyContext } from "./estimate-key.ts";
 import { learnCompileMb, RunHistory } from "./history.ts";
 import { MemorySampler, parseSampleLine, samplerScript, spawnPowerShell, type SpawnSampler } from "./memory-sampler.ts";
@@ -727,8 +732,54 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
   }
 }
 
+/** What the processes that a test budget counts hold now, per job: it follows them down, and an old sample tells nothing. */
+export function checkBudgetTaken(assert: AssertModule): void {
+  const host = (pid: number, privateMb: number, workingSetMb: number, startMs = 5000): SampledProcess => ({
+    ...proc(pid, startMs, privateMb, "Host"),
+    workingSetMb,
+  });
+  const made = (): MemoryTracker => {
+    const { tracker: t } = tracker();
+    t.setHolders([{ ...Stand, budgetedProcessNames: ["host"] }]);
+    return t;
+  };
+  const jobs = [job(), job({ id: 2, pid: 110, commandPid: 210 })];
+  const at = 10000;
+  {
+    const t = made();
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "no sample yet");
+    t.ingest(reading([host(500, 900, 700)], {}, undefined, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "no process table yet: nobody's");
+    t.ingest(reading([host(500, 900, 700)], {}, chain(), at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 700, "found in a later sample; the smaller of private and resident");
+    assert.strictEqual(t.budgetTakenMb(2, at), 0, "the other job has none");
+    assert.strictEqual(t.growthMb(1), null, "and it is no growth of a build server");
+    t.ingest(reading([host(500, 300, 700)], {}, undefined, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 300, "what it gave back it may take again: not the peak");
+    assert.strictEqual(t.budgetTakenMb(1, at + BudgetedSampleMaxAgeMs), 300, "recent enough");
+    assert.strictEqual(t.budgetTakenMb(1, at + BudgetedSampleMaxAgeMs + 1), 0, "too old: the sampler has stopped");
+    t.ingest(reading([], {}, undefined, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "the process is gone");
+  }
+  {
+    // Two hosts of one job add up; one that no job started, and a reused pid, are credited to nobody
+    const t = made();
+    const table = chain();
+    table.set(501, { ppid: 400, created: 5000 });
+    table.set(502, { ppid: 1, created: 5000 });
+    t.ingest(reading([host(500, 100, 100), host(501, 200, 200), host(502, 400, 400)], {}, table, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 300);
+    t.ingest(reading([host(500, 1000, 1000, 9000)], {}, undefined, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "the same pid made later is another process");
+  }
+}
+
 /** What a plugin must give to be a holder. */
 export function checkHolderValidation(assert: AssertModule): void {
+  assert.strictEqual(typeof validateHolder({ ...Stand, budgetedProcessNames: "Host" }), "string", "a list");
+  assert.strictEqual(typeof validateHolder({ ...Stand, budgetedProcessNames: ["a'b"] }), "string", "plain names");
+  assert.strictEqual(typeof validateHolder({ ...Stand, budgetedProcessNames: ["srv"] }), "string", "not a holder's");
+  assert.notStrictEqual(typeof validateHolder({ ...Stand, budgetedProcessNames: ["Host"] }), "string");
   assert.strictEqual(typeof validateHolder(null), "string");
   assert.strictEqual(typeof validateHolder({ ...Stand, name: "" }), "string");
   assert.strictEqual(typeof validateHolder({ ...Stand, name: "a b" }), "string");
@@ -1230,6 +1281,7 @@ export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promi
   checkOwnerWalk,
   checkMemoryTracker,
   checkMemoryWorktreeMapping,
+  checkBudgetTaken,
   checkHolderValidation,
   checkSampleLines,
   checkMemorySamplerChild,

@@ -1,6 +1,7 @@
 // The scheduler's watch on the memory that build servers hold outside the job budgets: loads what the plugins say about
 // their holders (plugins/<name>/memory-holder.ts), runs the sampler (Windows only) and keeps the tracker up to date. It only
-// observes: no grant, order or backfill decision reads it. Every failure is logged and ends the watch, never the scheduler.
+// observes; the memory headroom of the scheduler reads the tracker (server.ts). Every failure is logged and ends the watch,
+// never the scheduler.
 
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -37,6 +38,17 @@ export function validateHolder(value: unknown): ExternalMemoryHolder | string {
     !processNames.every((item) => typeof item === "string" && isSafeProcessName(item))
   ) {
     return "processNames must be a list of plain process names";
+  }
+  const own = new Set(processNames.map((item: string) => item.toLowerCase()));
+  const budgeted = value["budgetedProcessNames"];
+  if (
+    budgeted !== undefined &&
+    !(
+      Array.isArray(budgeted) &&
+      budgeted.every((item) => typeof item === "string" && isSafeProcessName(item) && !own.has(item.toLowerCase()))
+    )
+  ) {
+    return "budgetedProcessNames must be a list of plain process names that processNames does not have";
   }
   if (typeof identify !== "function") {
     return "identify must be a function";
@@ -126,7 +138,9 @@ export class MemoryWatch {
         return;
       }
       this.tracker.setHolders(holders);
-      const names = [...new Set(holders.flatMap((holder) => holder.processNames))];
+      const names = [
+        ...new Set(holders.flatMap((holder) => [...holder.processNames, ...(holder.budgetedProcessNames ?? [])])),
+      ];
       this.sampler = new MemorySampler({
         names,
         log: options.log,

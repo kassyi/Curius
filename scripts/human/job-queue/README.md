@@ -306,13 +306,18 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     known), so a job held for it may start later than the forecast says.
     The charge of a local job is its test budget (`memoryMb`) plus, when it compiles, its learned compile memory
     (`RunHistory.compileMemory`: its own value, a similar command's, else the largest learned, else
-    `compilerMemory.unknownMb`); what a running job still owes (`outstanding`) is the test budget plus the compile
-    memory less how far the compiler servers of its worktree have grown (`MemoryTracker.creditedGrowthMb`; null, as for
-    too few samples, counts as 0, so the whole learned value stays). Builds of one worktree share one compiler
-    server, so its growth is credited once: to the earliest granted of the jobs of the worktree that have a growth to
-    tell, and the others get 0. The test run's own processes
-    are not measured: the test budget stays outstanding for the whole run. A remote job charges nothing (its worker's
-    memory is not this machine's). A GPU turn is charged its compile memory when its command compiles (`just test --gpu`
+    `compilerMemory.unknownMb`); what a running job still owes (`outstanding`) is the test budget less what the test
+    hosts of the job hold now (`MemoryTracker.budgetTakenMb`), plus the compile memory less how far the compiler servers
+    of its worktree have grown (`MemoryTracker.creditedGrowthMb`; null, as for too few samples, counts as 0, so the
+    whole learned value stays). Builds of one worktree share one compiler server, so its growth is credited once: to the
+    earliest granted of the jobs of the worktree that have a growth to tell, and the others get 0. The test hosts are
+    the processes a holder names in `budgetedProcessNames` (the dotnet plugin: `testhost`), sampled with the servers and
+    tied once to the job whose client or command is their nearest ancestor. Each counts with the smaller of its private
+    memory and its working set, as it is now and not at its peak (a host that gave memory back may take it again). A
+    host tied to no job, a test process of another name, a platform without the sampler, and a last sample older than
+    `BudgetedSampleMaxAgeMs` (15 s) take nothing off: the whole budget stays outstanding. A remote job charges nothing
+    (its worker's memory is not this machine's). A GPU turn is charged its compile memory when its command compiles
+    (`just test --gpu`
     is not split into a build and its tests, as the dotnet commands are, so the compile starts inside the turn), and
     nothing otherwise; it is granted at the head of its resource only when it fits, and waits for `headroom` otherwise.
     Once the command of a running turn has registered as a GPU holder, the holder owes the compile memory and the turn

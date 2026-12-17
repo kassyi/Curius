@@ -413,7 +413,9 @@ export class JobServer {
         }
         // The growth of one physical server is credited to one job of its worktree, not to each of them
         const growth = this.memory.tracker.creditedGrowthMb(job.id) ?? 0;
-        return (job.memoryMb ?? 0) + Math.max(0, this.compileChargeMb(job) - growth);
+        // What its test hosts hold is gone from the free memory already
+        const test = Math.max(0, (job.memoryMb ?? 0) - this.memory.tracker.budgetTakenMb(job.id));
+        return test + Math.max(0, this.compileChargeMb(job) - growth);
       },
       reserveMb: compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
     };
