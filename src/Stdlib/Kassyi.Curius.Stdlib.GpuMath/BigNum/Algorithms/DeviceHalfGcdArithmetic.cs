@@ -44,6 +44,10 @@ internal readonly struct DeviceHalfGcdArithmetic(GpuWorkspace workspace, long ba
     /// <summary>The host value of <paramref name="x"/>.</summary>
     public static BigInteger ToBigInteger(DeviceHalfGcdNumber x) => x.Buffer.ToBigInteger();
 
+    // One workspace and one stream: the products queue behind each other
+    /// <inheritdoc/>
+    public long ParallelProductBits => long.MaxValue;
+
     /// <inheritdoc/>
     public long BitLength(DeviceHalfGcdNumber x) => x.Bits;
 
@@ -91,8 +95,31 @@ internal readonly struct DeviceHalfGcdArithmetic(GpuWorkspace workspace, long ba
             return FromSmall(0);
         }
 
+        if (Math.Min(x.Bits, y.Bits) <= 32 && Math.Max(x.Bits, y.Bits) > 32)
+        {
+            return x.Bits <= 32 ? MultiplyByWord(x, y) : MultiplyByWord(y, x);
+        }
+
         var result = Rent(x.Words + y.Words);
         return Finish(result, static (x, y, r) => GpuBigIntMath.Mul(x.View, y.View, r), x, y);
+    }
+
+    // The product of a value of at most 32 bits (not zero) and a longer one, as one pass over the longer one instead
+    // of the general product
+    private DeviceHalfGcdNumber MultiplyByWord(DeviceHalfGcdNumber word, DeviceHalfGcdNumber big)
+    {
+        var scalar = word.View.ToHostArray()[0];
+        var result = Rent(big.Words + 1);
+        try
+        {
+            GpuBigIntMath.Mul(big.View, scalar, result);
+            return new DeviceHalfGcdNumber(result, result.GetBitLength());
+        }
+        catch
+        {
+            result.Dispose();
+            throw;
+        }
     }
 
     /// <inheritdoc/>
@@ -163,6 +190,12 @@ internal readonly struct DeviceHalfGcdArithmetic(GpuWorkspace workspace, long ba
             throw new DivideByZeroException("A half-gcd division by zero: an internal invariant is broken.");
         }
 
+        if (x.Bits >= y.Bits && x.Bits - y.Bits <= MaxSmallQuotientBits && y.Bits > 64 &&
+            TrySmallQuotientDivRem(x, y) is { } small)
+        {
+            return small;
+        }
+
         var quotient = Rent((int)Math.Max(1, (x.Bits - y.Bits + 1 + 31) / 32));
         GpuBigUInt remainder;
         try
@@ -187,6 +220,102 @@ internal readonly struct DeviceHalfGcdArithmetic(GpuWorkspace workspace, long ba
             remainder.Dispose();
             throw;
         }
+    }
+
+    // When the bit lengths of x and y differ by at most this much, the quotient fits a word (below 2^32) and the
+    // general division is not needed
+    private const int MaxSmallQuotientBits = 31;
+
+    // x / y for 0 <= #x - #y <= 31 and #y > 64 without the general division. With k = #y - 64, xt = floor(x / 2^k) and
+    // yt = floor(y / 2^k), q0 = floor(xt / (yt + 1)) is at most the quotient (yt + 1 > y / 2^k) and, as yt has 64
+    // bits, at most one below it. So x - q0 y is the remainder or the remainder plus y. A result that is still not
+    // below y (not reachable by the argument) returns null: the caller then divides in general.
+    private (DeviceHalfGcdNumber Quotient, DeviceHalfGcdNumber Remainder)? TrySmallQuotientDivRem(DeviceHalfGcdNumber x,
+        DeviceHalfGcdNumber y)
+    {
+        var k = y.Bits - 64;
+        var yt = TopBits(y, k);
+        var xt = TopBits(x, k);
+        var q = (ulong)(xt / (yt + 1));
+        if (q > uint.MaxValue)
+        {
+            return null;
+        }
+
+        var product = Rent(y.Words + 1);
+        GpuBigUInt remainderBuffer;
+        try
+        {
+            GpuBigIntMath.Mul(y.View, (uint)q, product);
+            remainderBuffer = Rent(x.Words);
+        }
+        catch
+        {
+            product.Dispose();
+            throw;
+        }
+
+        try
+        {
+            // q0 y <= x, so the product has at most the words of x
+            var productView = ((GpuBigUIntView)product).Slice(0, Math.Min(y.Words + 1, x.Words));
+            GpuBigIntMath.Sub(x.View, productView, remainderBuffer);
+        }
+        catch
+        {
+            product.Dispose();
+            remainderBuffer.Dispose();
+            throw;
+        }
+
+        product.Dispose();
+        var remainder = new DeviceHalfGcdNumber(remainderBuffer, remainderBuffer.GetBitLength());
+        if (Compare(remainder, y) >= 0)
+        {
+            DeviceHalfGcdNumber corrected;
+            try
+            {
+                corrected = Subtract(remainder, y);
+            }
+            catch
+            {
+                Release(remainder);
+                throw;
+            }
+
+            Release(remainder);
+            remainder = corrected;
+            q++;
+            if (Compare(remainder, y) >= 0)
+            {
+                Release(remainder);
+                return null;
+            }
+        }
+
+        try
+        {
+            return (FromBigInteger(q), remainder);
+        }
+        catch
+        {
+            Release(remainder);
+            throw;
+        }
+    }
+
+    // floor(v / 2^k) for a v of at most k + 96 bits, from the few top words only
+    private static UInt128 TopBits(DeviceHalfGcdNumber v, long k)
+    {
+        var firstWord = (int)(k / 32);
+        var words = v.View.Slice(firstWord, v.Words - firstWord).ToHostArray();
+        var value = BigInteger.Zero;
+        for (var i = words.Length - 1; i >= 0; i--)
+        {
+            value = (value << 32) | words[i];
+        }
+
+        return (UInt128)(value >> (int)(k % 32));
     }
 
     /// <inheritdoc/>

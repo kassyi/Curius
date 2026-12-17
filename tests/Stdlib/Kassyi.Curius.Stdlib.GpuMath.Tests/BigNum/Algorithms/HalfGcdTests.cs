@@ -172,6 +172,131 @@ public class HalfGcdTests
         });
     }
 
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    public void Hgcd_HostProductsAboveTheParallelSize_EqualsTheDefinition()
+    {
+        // 20,000 bits: the products of the top nodes have operands of 4096 bits and more, so ApplyInverse and
+        // MultiplyMatrices take the parallel path; the exact output (the matrix included) is the definition's.
+        var random = new Random(20000);
+        for (var i = 0; i < 3; i++)
+        {
+            var a = RandomBits(random, 20000 - i);
+            var b = RandomBits(random, 19990 - 3 * i);
+            if (a < b)
+            {
+                (a, b) = (b, a);
+            }
+
+            var s = Math.Max(a.GetBitLength(), b.GetBitLength()) / 2 + 1;
+
+            // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfGcd.cs:ApplyInverse `[lowA, lowB, lowB, lowA]` -> `[lowA, lowB, lowA, lowB]`
+            // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfGcd.cs:MultiplyMatrices `[right.M00, right.M10, right.M01, right.M11, right.M00, right.M10, right.M01, right.M11]` -> swap the first two
+            var got = HalfGcd.Hgcd<BigInteger, HostHalfGcdArithmetic>(new HostHalfGcdArithmetic(127), a, b, null);
+
+            Assert.True(SlowHalfGcd(a, b, s) == got, $"hgcd-d of {a.GetBitLength()} and {b.GetBitLength()} bits");
+        }
+    }
+
+    [SkippableTheory]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(Modes))]
+    public void Multiply_OneOperandOfAtMostThirtyTwoBits_EqualsBigInteger(bool cpuFallback)
+    {
+        RunIn(cpuFallback, () =>
+        {
+            using var workspace = new GpuWorkspace(1 << 12);
+            var device = new DeviceHalfGcdArithmetic(workspace, 128, new HostHalfGcdArithmetic(40), poolLimitWords: 0);
+            var random = new Random(32);
+            var words = new BigInteger[]
+            {
+                1, 2, 3, uint.MaxValue, 1UL << 31, (1UL << 32) - 2, 1UL << 32, (1UL << 32) + 1
+            };
+            var bigs = new BigInteger[]
+            {
+                1, uint.MaxValue, 1UL << 32, (BigInteger.One << 64) - 1, BigInteger.One << 64,
+                (BigInteger.One << 96) - 1,
+                RandomBits(random, 33), RandomBits(random, 257), RandomBits(random, 2048),
+            };
+            foreach (var word in words)
+            {
+                foreach (var big in bigs)
+                {
+                    foreach (var (x, y) in new[] { (word, big), (big, word) })
+                    {
+                        var dx = device.FromBigInteger(x);
+                        var dy = device.FromBigInteger(y);
+
+                        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DeviceHalfGcdArithmetic.cs:Multiply `Math.Min(x.Bits, y.Bits) <= 32` -> `Math.Min(x.Bits, y.Bits) <= 33`
+                        var product = device.Multiply(dx, dy);
+
+                        Assert.True(x * y == DeviceHalfGcdArithmetic.ToBigInteger(product), $"{x} * {y}");
+                        Assert.Equal((x * y).GetBitLength(), product.Bits);
+                        foreach (var number in new[] { dx, dy, product })
+                        {
+                            device.Release(number);
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    [SkippableTheory]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(Modes))]
+    public void DivRem_QuotientBelowTwoToTheThirtyTwo_EqualsBigInteger(bool cpuFallback)
+    {
+        RunIn(cpuFallback, () =>
+        {
+            using var workspace = new GpuWorkspace(1 << 12);
+            var device = new DeviceHalfGcdArithmetic(workspace, 128, new HostHalfGcdArithmetic(40), poolLimitWords: 0);
+            var random = new Random(31);
+            var divisors = new List<BigInteger>
+            {
+                BigInteger.One << 64, (BigInteger.One << 65) - 1, BigInteger.One << 65, (BigInteger.One << 96) + 1,
+                (BigInteger.One << 200) - 1, BigInteger.One << 200, RandomBits(random, 65), RandomBits(random, 129),
+                RandomBits(random, 1000),
+            };
+            var quotients = new BigInteger[] { 0, 1, 2, 3, (1UL << 31) - 1, 1UL << 31, uint.MaxValue };
+            foreach (var y in divisors)
+            {
+                foreach (var q in quotients)
+                {
+                    foreach (var r in new[] { BigInteger.Zero, BigInteger.One, y / 2, y - 1 })
+                    {
+                        var x = q * y + r;
+                        if (x.IsZero || x.GetBitLength() - y.GetBitLength() > 31)
+                        {
+                            continue;
+                        }
+
+                        var dx = device.FromBigInteger(x);
+                        var dy = device.FromBigInteger(y);
+
+                        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DeviceHalfGcdArithmetic.cs:TrySmallQuotientDivRem `q++;` -> `q += 2;`
+                        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DeviceHalfGcdArithmetic.cs:TrySmallQuotientDivRem `if (Compare(remainder, y) >= 0) { DeviceHalfGcdNumber corrected;` -> `if (false) { DeviceHalfGcdNumber corrected;`
+                        var (quotient, remainder) = device.DivRem(dx, dy);
+
+                        var expected = BigInteger.DivRem(x, y);
+                        Assert.True(expected.Quotient == DeviceHalfGcdArithmetic.ToBigInteger(quotient), $"{x} / {y}");
+                        Assert.True(expected.Remainder == DeviceHalfGcdArithmetic.ToBigInteger(remainder),
+                            $"{x} % {y}");
+                        Assert.Equal(expected.Quotient.GetBitLength(), quotient.Bits);
+                        Assert.Equal(expected.Remainder.GetBitLength(), remainder.Bits);
+                        foreach (var number in new[] { dx, dy, quotient, remainder })
+                        {
+                            device.Release(number);
+                        }
+                    }
+                }
+            }
+        });
+    }
+
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Scenario(TestScenario.HappyPath)]
@@ -389,7 +514,7 @@ public class HalfGcdTests
             new HalfGcdOptions(FinishBits: 32, DeviceBaseBits: 64, HostBaseBits: 16));
 
         // P-verifier, forged side: the divisor N / 3 is found by the device numbers (N has 129 or 2001 bits).
-        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfGcd.cs:ApplyInverse `var d = Combine(arithmetic, half.Beta, p, half.M00, lowB, half.M10, lowA);` -> `var d = Combine(arithmetic, half.Beta, p, half.M00, lowA, half.M10, lowB);`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfGcd.cs:ApplyInverse `d = Combine(arithmetic, half.Beta, p, half.M00, lowB, half.M10, lowA);` -> `d = Combine(arithmetic, half.Beta, p, half.M00, lowA, half.M10, lowB);`
         Assert.False(verification.IsValid);
         Assert.NotNull(verification.FailureReason);
         Assert.Contains($"share a divisor of {third.GetBitLength()} bits", verification.FailureReason,
@@ -506,6 +631,8 @@ public class HalfGcdTests
     private readonly struct FaultyRecursionArithmetic(HostHalfGcdArithmetic inner) : IHalfGcdArithmetic<BigInteger>
     {
         public long BaseBits => inner.BaseBits;
+
+        public long ParallelProductBits => inner.ParallelProductBits;
 
         public long BitLength(BigInteger x) => inner.BitLength(x);
 

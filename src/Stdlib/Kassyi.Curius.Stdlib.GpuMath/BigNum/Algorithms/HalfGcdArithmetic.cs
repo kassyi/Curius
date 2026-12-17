@@ -11,6 +11,13 @@ internal interface IHalfGcdArithmetic<TNumber>
     /// <summary>Numbers of at most this many bits go to <see cref="BaseHgcd"/>.</summary>
     long BaseBits { get; }
 
+    /// <summary>
+    /// The products of one node (4 of applying a half-gcd, 8 of multiplying two matrices) are independent: when an
+    /// operand has at least this many bits, <see cref="HalfGcd"/> runs them in parallel. <see cref="long.MaxValue"/>
+    /// runs them one after the other.
+    /// </summary>
+    long ParallelProductBits { get; }
+
     /// <summary>The bit length of <paramref name="x"/> (0 for zero).</summary>
     long BitLength(TNumber x);
 
@@ -94,6 +101,14 @@ internal readonly struct HostHalfGcdArithmetic(long baseBits) : IHalfGcdArithmet
         ? baseBits
         : throw new ArgumentOutOfRangeException(nameof(baseBits), baseBits,
             $"The base size is 2 to {MaxBaseBits} bits.");
+
+    /// <summary>
+    /// The size from which the products of a node run in parallel: below it a product costs less than the tasks.
+    /// </summary>
+    public const long HostParallelProductBits = 4096;
+
+    /// <inheritdoc/>
+    public long ParallelProductBits => HostParallelProductBits;
 
     /// <inheritdoc/>
     public long BitLength(BigInteger x) => x.GetBitLength();

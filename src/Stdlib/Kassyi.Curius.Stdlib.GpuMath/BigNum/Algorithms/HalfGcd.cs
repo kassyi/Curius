@@ -370,14 +370,52 @@ internal static class HalfGcd
         HalfGcdResult<TNumber> half, TNumber lowA, TNumber lowB)
         where TArithmetic : struct, IHalfGcdArithmetic<TNumber>
     {
-        var c = Combine(arithmetic, half.Alpha, p, half.M11, lowA, half.M01, lowB);
-        var d = Combine(arithmetic, half.Beta, p, half.M00, lowB, half.M10, lowA);
+        TNumber c;
+        TNumber d;
+        if (Math.Max(arithmetic.BitLength(lowA), arithmetic.BitLength(half.M00)) >= arithmetic.ParallelProductBits)
+        {
+            var products = MultiplyInParallel(arithmetic, [half.M11, half.M01, half.M00, half.M10],
+                [lowA, lowB, lowB, lowA]);
+            c = CombineProducts(arithmetic, half.Alpha, p, products[0], products[1]);
+            d = CombineProducts(arithmetic, half.Beta, p, products[2], products[3]);
+        }
+        else
+        {
+            c = Combine(arithmetic, half.Alpha, p, half.M11, lowA, half.M01, lowB);
+            d = Combine(arithmetic, half.Beta, p, half.M00, lowB, half.M10, lowA);
+        }
+
         if (arithmetic.BitLength(c) == 0 || arithmetic.BitLength(d) == 0)
         {
             throw new InvalidOperationException("hgcd-d: an applied value is zero, which Lemma 6 excludes.");
         }
 
         return (c, d);
+    }
+
+    // The products xs[i] ys[i], run in parallel
+    private static TNumber[] MultiplyInParallel<TNumber, TArithmetic>(TArithmetic arithmetic, TNumber[] xs,
+        TNumber[] ys)
+        where TArithmetic : struct, IHalfGcdArithmetic<TNumber>
+    {
+        var products = new TNumber[xs.Length];
+        Parallel.For(0, xs.Length, i => products[i] = arithmetic.Multiply(xs[i], ys[i]));
+        return products;
+    }
+
+    // (2^p top + plus) - minus, consuming plus and minus
+    private static TNumber CombineProducts<TNumber, TArithmetic>(TArithmetic arithmetic, TNumber top, long p,
+        TNumber plus, TNumber minus)
+        where TArithmetic : struct, IHalfGcdArithmetic<TNumber>
+    {
+        var shifted = arithmetic.ShiftLeft(top, p);
+        var sum = arithmetic.Add(shifted, plus);
+        arithmetic.Release(shifted);
+        arithmetic.Release(plus);
+        var result = arithmetic.Subtract(sum, minus);
+        arithmetic.Release(sum);
+        arithmetic.Release(minus);
+        return result;
     }
 
     // (2^p top + plusFactor plusValue) - minusFactor minusValue
@@ -471,6 +509,22 @@ internal static class HalfGcd
         HalfGcdResult<TNumber> left, HalfGcdResult<TNumber> right)
         where TArithmetic : struct, IHalfGcdArithmetic<TNumber>
     {
+        if (Math.Max(arithmetic.BitLength(left.M00), arithmetic.BitLength(right.M00)) >= arithmetic.ParallelProductBits)
+        {
+            var products = MultiplyInParallel(arithmetic,
+                [left.M00, left.M01, left.M00, left.M01, left.M10, left.M11, left.M10, left.M11],
+                [right.M00, right.M10, right.M01, right.M11, right.M00, right.M10, right.M01, right.M11]);
+            var sums = new TNumber[4];
+            for (var i = 0; i < 4; i++)
+            {
+                sums[i] = arithmetic.Add(products[2 * i], products[2 * i + 1]);
+                arithmetic.Release(products[2 * i]);
+                arithmetic.Release(products[2 * i + 1]);
+            }
+
+            return new HalfGcdResult<TNumber>(right.Alpha, right.Beta, sums[0], sums[1], sums[2], sums[3]);
+        }
+
         var m00 = DotProduct(arithmetic, left.M00, right.M00, left.M01, right.M10);
         var m01 = DotProduct(arithmetic, left.M00, right.M01, left.M01, right.M11);
         var m10 = DotProduct(arithmetic, left.M10, right.M00, left.M11, right.M10);
