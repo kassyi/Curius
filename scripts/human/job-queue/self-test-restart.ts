@@ -178,8 +178,17 @@ async function checkStateFileFormats(fixture: QueueFixture, port: number): Promi
   // A stop writes the file once more: the memory samples since the last event are in none
   const file = path.join(fixture.dir, `jobs-${port + 1}.json`);
   fs.rmSync(file);
-  await request(port + 1, { type: "stop" });
+  await stopAndWait(port + 1);
   assert.ok(fs.existsSync(file), "the state file is written at the stop");
+
+  // Not in the startup grace: the next scheduler would take a file without the running jobs for complete and grant
+  fs.rmSync(file);
+  const startedAt = Date.now();
+  await fixture.startScheduler(port + 1, 2);
+  await request(port + 1, { type: "stop" });
+  if (Date.now() - startedAt < StartupGraceMs) {
+    assert.ok(!fs.existsSync(file), "a stop in the startup grace writes no state file");
+  }
 }
 
 export async function checkRestarts(fixture: QueueFixture, port: number): Promise<void> {

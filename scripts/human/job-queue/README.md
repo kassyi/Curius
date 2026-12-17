@@ -262,8 +262,8 @@ sequenceDiagram
     names the worktree's server in MB. The state file keeps the worktree of each live server and the growth per running
     job (`memory`, `MemoryTracker.snapshot`), written once more when the scheduler is told to stop: the next scheduler
     cannot walk from a server to its job again once the process that started it is gone, and would count the whole
-    learned memory as still to come. Growth between a crash and the last event before it is lost, which counts too much
-    as outstanding, never too little.
+    learned memory as still to come. After a crash the file is as old as the last event or the last grant pass (5 s at
+    most), so growth or an ambiguity seen since then may be missing. A stop in the startup grace writes nothing.
     The pipe is decided by the `Directory.Build.targets` that defines `_CuriusCompilerServerKey` above the built project,
     not by the directory of the job that started the server, so the tracker asks the holder first: `buildRoot(command,
 cwd)` (optional on `ExternalMemoryHolder`) of the dotnet plugin reads the queued command (`cd` before a step, the
@@ -276,11 +276,13 @@ cwd)` (optional on `ExternalMemoryHolder`) of the dotnet plugin reads the queued
     answer is read once, at its grant, and is the worktree its growth, its `shared` flag (two jobs building the same
     worktree are shared) and the `grant` line's server size are counted for. A key is tied to the build root read from a
     command when there is one, else to the job's worktree, and the first outranks the second whatever the order. When one
-    key is claimed for two different worktrees by claims of the same kind, it is marked ambiguous for the life of the
-    scheduler: no job's growth and no worktree's held MB counts it, and one line says so (`was started from <A> and <B>;
+    key is claimed for two different worktrees by claims of the same kind, it is marked ambiguous, also for the next
+    scheduler while a server of the key lives: no job's growth and no worktree's held MB counts it, and one line says
+    so (`was started from <A> and <B>;
 not attributed`; later claims say `is ambiguous`). A build root read from a command settles an ambiguity made of
-    job claims. A server that was alive when the scheduler started stays unmapped until it
-    exits (the scheduler never saw its parents' jobs), so a busy worktree may go long without learning.
+    job claims. A server that was alive when the scheduler started and is not in the state file
+    stays unmapped until it exits (the scheduler never saw its parents' jobs), so a busy worktree may go long without
+    learning.
 -   **Memory headroom** (`MemoryHeadroom` in `scheduler.ts`, built by the server): a job that takes CPU slots is also
     granted only while the machine has the memory it will take. Per grant the scheduler reads `availableMb()` once
     (`process.availableMemory()`) and takes `budget = available - sum(outstanding of the running local jobs) - reserve`;

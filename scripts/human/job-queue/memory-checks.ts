@@ -813,8 +813,8 @@ export function checkBudgetTaken(assert: AssertModule): void {
  */
 export function checkMemoryRestore(assert: AssertModule): void {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-memory-restore-"));
-  const made = (): JobServer => {
-    const server = new JobServer({
+  const made = (): JobServer =>
+    new JobServer({
       slots: 4,
       memoryMb: 1e9,
       policy: "fifo",
@@ -823,8 +823,6 @@ export function checkMemoryRestore(assert: AssertModule): void {
       availableMb: () => 100000,
       log: () => {},
     });
-    return server;
-  };
   const add = (server: JobServer, id: number, worktree: string, pid: number): void => {
     const saved = { command: "node a.js", cwd: worktree, worktree, pid, compiles: true, grantedAt: 1000 * id };
     const record = server.createJob(saved, id, "running");
@@ -858,6 +856,13 @@ export function checkMemoryRestore(assert: AssertModule): void {
     server.store.persist();
     server.stopping = true;
 
+    // One that is stopped again before its first sample hands on all it read, also for a server of no running job
+    const between = made();
+    assert.strictEqual(between.store.restore(), "current");
+    [1, 2].forEach((id) => between.finish(between.find(id) as ServerJob, "succeeded", "done"));
+    assert.deepStrictEqual(between.memory.tracker.snapshot().worktrees, server.memory.tracker.snapshot().worktrees);
+    between.stopping = true;
+
     const next = made();
     assert.strictEqual(next.store.restore(), "current");
     next.memory.tracker.setHolders([Stand]);
@@ -888,6 +893,30 @@ export function checkMemoryRestore(assert: AssertModule): void {
     assert.deepStrictEqual(keys(), []);
     next.stopping = true;
 
+    // Jobs that build another worktree than their own: the saved worktree counts, a build root still outranks a job's
+    // claim, and the growth of a server that ended during the job is kept
+    const elsewhere = { ...Stand, buildRoot: (text: string) => (text === "node a.js" ? "built" : undefined) };
+    const first = made();
+    first.memory.tracker.setHolders([elsewhere]);
+    add(first, 1, "wa", 110);
+    first.memory.tracker.ingest(reading([proc(500, 5000, 100)], { 500: "srv:ka" }, table), first.scheduler.running);
+    first.memory.tracker.ingest(reading([proc(500, 5000, 400)]), first.scheduler.running);
+    first.memory.tracker.ingest(reading([]), first.scheduler.running);
+    first.store.persist();
+    first.stopping = true;
+    const second = made();
+    assert.strictEqual(second.store.restore(), "current");
+    assert.strictEqual(second.memory.tracker.growthMb(1), 300, "the server ended, the job runs on");
+    second.memory.tracker.setHolders([Stand]);
+    add(second, 2, "wb", 210);
+    second.memory.tracker.ingest(reading([proc(600, 6000, 10)], { 600: "srv:ka" }, table), second.scheduler.running);
+    assert.deepStrictEqual(
+      second.memory.tracker.snapshot().worktrees,
+      [["srv:ka", "built", "build-root", false]],
+      "a job's claim does not move it",
+    );
+    second.stopping = true;
+
     // A damaged part is left out, and the rest of the file still counts
     const saved = JSON.parse(fs.readFileSync(server.store.path, "utf8")) as Record<string, unknown>;
     const good = { worktree: "wa", shared: false, holders: [["1:1", { key: "srv:x", start: 1, peak: 2, samples: 2 }]] };
@@ -903,6 +932,7 @@ export function checkMemoryRestore(assert: AssertModule): void {
       ...[
         { start: -5, peak: 2, samples: 2 },
         { start: 3, peak: 2, samples: 2 },
+        { start: 1, peak: 1e12, samples: 2 },
         { start: 1, peak: 2, samples: 2.5 },
         { start: "1", peak: 2, samples: 2 },
       ].map((growth) => ({

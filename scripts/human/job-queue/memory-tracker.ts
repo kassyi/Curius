@@ -5,7 +5,7 @@
 
 import { createRequire } from "node:module";
 import { BudgetedSampleMaxAgeMs } from "./constants.ts";
-import { errorMessage, isObject } from "./history.ts";
+import { errorMessage, isObject, LargestCompileMb } from "./history.ts";
 import { formatJobId } from "./job-id.ts";
 import type { ExternalMemoryHolder, ExternalMemoryIdentity } from "./plugin-api.ts";
 import type { ProcessLivenessModule } from "./lib/types.ts";
@@ -132,7 +132,7 @@ function readGrowth(value: unknown): Growth | undefined {
   if (typeof start !== "number" || typeof peak !== "number" || typeof samples !== "number") {
     return undefined;
   }
-  const possible = start >= 0 && peak >= start && Number.isFinite(peak) && Number.isInteger(samples) && samples >= 1;
+  const possible = start >= 0 && peak >= start && peak <= LargestCompileMb && Number.isInteger(samples) && samples >= 1;
   return possible ? { key, start, peak, samples } : undefined;
 }
 
@@ -199,7 +199,8 @@ export class MemoryTracker {
   /** The processes of the sampled names that no holder claims, by `pid:startMs` (not asked again). */
   private readonly unclaimed = new Set<string>();
   /**
-   * The worktree each attributable holder key belongs to, remembered while the scheduler runs. The key (the pipe)
+   * The worktree each attributable holder key belongs to, remembered while the scheduler runs and, for a live holder,
+   * by the next one (snapshot). The key (the pipe)
    * follows where the project's Directory.Build.targets is, so the worktree is the one the command builds for when the
    * holder can read it from the command (`buildRoot`), else the one of the job that started the holder. A worktree read
    * from a command outranks one taken from the job.
@@ -565,7 +566,8 @@ export class MemoryTracker {
 
   /**
    * What a restarted scheduler cannot find out again: the worktree of each holder alive (the process that started it may
-   * be gone) and how far the holders grew during the running jobs. Keys without a live holder or a job are left out.
+   * be gone) and how far the holders grew during the running jobs. Keys without a live holder or a job are left out,
+   * but not before the first sample: which of the restored ones live is not known until then.
    */
   snapshot(): MemorySnapshot {
     const keys = new Set([...this.live.values()].filter((held) => held.attributable).map((held) => held.key));
@@ -576,7 +578,7 @@ export class MemoryTracker {
     }
     return {
       worktrees: [...this.worktreeOf]
-        .filter(([key]) => keys.has(key))
+        .filter(([key]) => !this.sampled || keys.has(key))
         .map(([key, { worktree, source }]) => [key, worktree, source, this.ambiguous.has(key)]),
       jobs: [...this.tracks].map(([id, { worktree, shared, holders }]) => ({
         id,
@@ -587,7 +589,7 @@ export class MemoryTracker {
     };
   }
 
-  /** Takes over the snapshot of the scheduler before, for the jobs still running; what does not read well is left out. */
+  /** Takes over the snapshot of the scheduler before for the jobs still running, without what does not read well. */
   restore(saved: unknown, running: readonly TrackedJob[]): void {
     if (!isObject(saved)) {
       return;
