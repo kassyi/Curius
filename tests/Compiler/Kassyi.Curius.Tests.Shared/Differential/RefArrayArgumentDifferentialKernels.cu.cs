@@ -280,6 +280,18 @@ public static partial class RefArrayArgumentDifferentialKernels
             o[0] = a.Length;
         }
     }
+
+    /// <summary>
+    /// Assigns the field that the caller also passes as <paramref name="a"/>, and reads it there (one thread).
+    /// </summary>
+    [GpuKernel]
+    public static partial void AssignFieldPartialKernel(ref RefArrayHolder holder, ref int[] a, int[] other, int[] o);
+
+    public static partial void AssignFieldPartialKernel(ref RefArrayHolder holder, ref int[] a, int[] other, int[] o)
+    {
+        holder.Items = other;
+        o[0] = a[0];
+    }
 }
 
 /// <summary>Holds an <c>Item</c> whose short name <see cref="SecondScope"/> shares.</summary>

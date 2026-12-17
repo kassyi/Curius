@@ -90,6 +90,25 @@ public sealed class RefArrayArgumentDifferentialTests
         }
     }
 
+    // mutant: BodyWritesInto reads the defining part -> the native CPU path gives 1, the value before the assignment
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignField_PartialKernelWithTheAttributeOnTheDefinition_IsSeenThroughTheOtherParameter()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new RefArrayHolder { Items = [1] };
+            int[] other = [2];
+            var o = new int[1];
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignFieldPartialKernel(
+                ref holder, ref holder.Items, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, holder.Items),
+                $"{path.Name}: the field is [{string.Join(", ", holder.Items)}], not the other array");
+            Assert.True(o[0] == 2, $"{path.Name}: expected 2, got {o[0]}");
+        }
+    }
+
     // An in parameter that the kernel may take by address joins the launch beside the slot of the assigned array
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
