@@ -13,6 +13,7 @@ public class GenericInstantiationExpansionTests
     private const string Direct = "Diagnostics/GenericInstantiationExpansion.cu.cs";
     private const string ThroughNew = "Diagnostics/GenericInstantiationExpansionThroughNew.cu.cs";
     private const string TruthOperator = "Diagnostics/GenericTruthOperatorExpansion.cu.cs";
+    private const string Limit = "Diagnostics/GenericExpansionLimit.cu.cs";
 
     // new Deep<Wrap<T>>(n - 1) on line 19
     [Theory]
@@ -104,6 +105,28 @@ public class GenericInstantiationExpansionTests
 
         Assert.Equal(
             [(Analyzer, 15, 69, 15, 76), (Analyzer, 36, 70, 36, 102), (Analyzer, 154, 26, 154, 53)],
+            diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
+    // Expansions that the cycle checks do not see (a field read of default(...), arguments that trade places as they
+    // grow, with one branch and with two) end at the limit of ConstructionLimit and are reported at the body that names
+    // the larger construction; a finite chain that only an untested operator false would close is not reported
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_ExpansionThatNoCycleCheckSees_ReportsCURI0126AtTheLimit(string dialect)
+    {
+        // mutant: ConstructionLimit.IsReached returns false (the run does not end)
+        // mutant: IsUnboundedExpansion does not ask ReachesExpansiveCycleFromBodies (LimitFinite reported)
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(Limit, dialect);
+
+        Assert.Equal(
+            [
+                (Analyzer, 16, 15, 16, 25), (Analyzer, 20, 58, 20, 93), (Analyzer, 20, 98, 20, 99),
+                (Analyzer, 29, 26, 29, 53), (Analyzer, 39, 21, 39, 80), (Analyzer, 50, 10, 50, 65),
+                (Analyzer, 51, 10, 51, 65), (Analyzer, 66, 18, 66, 70)
+            ],
             diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 

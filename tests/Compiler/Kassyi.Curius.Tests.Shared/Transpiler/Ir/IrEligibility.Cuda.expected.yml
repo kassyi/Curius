@@ -3201,6 +3201,9 @@
 - {file: "Syntax/SmallConstantVarKernels.cu.cs", method: "SmallConstantVarKernels.TakeShort", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Syntax/SpanSortKernels.cu.cs", method: "SpanSortKernels.CompareLowNibble", reason: "None", count: 1}
 - {file: "Syntax/StructHostOnlyMemberKernels.cu.cs", method: "StructHostOnlyMemberKernels.TaggedRotate", reason: "SharedMemoryLocal", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.AddFive", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.AddFive", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.AddFive", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.CombineReads", reason: "None", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadFirst", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadFirst", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
@@ -3210,14 +3213,31 @@
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadReadonlyWhileAliasResets", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadReadonlyWhileAliasResets", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadReadonlyWhileAliasResets", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadThreeWhileAliasResets", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadThreeWhileAliasResets", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadThreeWhileAliasResets", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadThreeWhileAliasResets", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadThroughIn", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadThroughIn", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadTwoWhileAliasResets", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadTwoWhileAliasResets", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadTwoWhileAliasResets", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ReadTwoWhileAliasResets", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetCell", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetCell", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetCell", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetPlainCell", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetPlainCell", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetPlainCell", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetScaled", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetScaled", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetScaled", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetScaledHolder", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetScaledHolder", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetScaledHolder", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetScaledHolder", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetScaledHolder", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.ResetScaledHolder", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.WriteThroughIn", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.WriteThroughIn", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/StructIndexerKernels.cu.cs", method: "StructIndexerKernels.WriteThroughIn", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
@@ -4794,19 +4814,6 @@
 - {file: "TestCases/Analyzers/StackArrays/StackArrayShapes.cu.cs", method: "StackArrayShapeKernels.Sum", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Analyzers/StaticMemberAccess_SadPath.cs", method: "K.DeviceFuncWithStaticAccess", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Analyzers/StaticMemberAccess_SadPath.cs", method: "K.DeviceFuncWithStaticAccess", unsupported: "Cuda:IrFieldReference/-", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.IndexCopied", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.IndexCopied", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.IndexCopied", unsupported: "Cuda:IrFieldReference/-", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.IndexCopied", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.Reset", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.Reset", unsupported: "Cuda:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.Reset", unsupported: "Cuda:IrFieldReference/-", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Cuda:IrAssignment/-", count: 2}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Cuda:IrFieldReference/-", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Cuda:IrInitializedObject/-", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
-- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ResetHolder", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Analyzers/StructSizeDiagnostics.cs", method: "StructSizeDiagnosticKernels.ReadBlock", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Analyzers/StructSizeDiagnostics.cs", method: "StructSizeDiagnosticKernels.ReadBlock", unsupported: "Cuda:IrFieldReference/-", count: 3}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "FileLocalHolder.HoldsFileLocal", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}

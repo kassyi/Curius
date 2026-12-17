@@ -20997,6 +20997,9 @@
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 1}
 "Syntax/StructIndexerKernels.cu.cs":
+  "StructIndexerKernels.AddFive":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "StructIndexerKernels.CombineReads":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 1}
@@ -21005,6 +21008,13 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 1}
+  "StructIndexerKernels.IndexCopiedReceiverOrderKernel":
+    "IrBinary/Helper": {matched: 12}
+    "IrBinary/Plain": {matched: 2}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 18}
+    "IrVariableReference/Local": {matched: 25}
+    "IrVariableReference/Parameter": {matched: 9}
   "StructIndexerKernels.IndexFieldOfValueReceiverKernel":
     "IrBinary/Helper": {matched: 18, unobservable: 2}
     "IrBinary/Plain": {matched: 2}
@@ -21119,13 +21129,24 @@
     "IrVariableReference/RefParameter": {matched: 2}
   "StructIndexerKernels.ReadReadonlyWhileAliasResets":
     "IrVariableReference/RefParameter": {matched: 2}
+  "StructIndexerKernels.ReadThreeWhileAliasResets":
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
   "StructIndexerKernels.ReadThroughIn":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+  "StructIndexerKernels.ReadTwoWhileAliasResets":
+    "IrVariableReference/RefParameter": {matched: 3}
   "StructIndexerKernels.ResetCell":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
   "StructIndexerKernels.ResetPlainCell":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "StructIndexerKernels.ResetScaled":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "StructIndexerKernels.ResetScaledHolder":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
   "StructIndexerKernels.WriteThroughIn":
@@ -26919,16 +26940,10 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/StructIndexerUnsupported.cu.cs":
-  "StructIndexerUnsupported.CopiedReceiverInterferenceKernel":
-    "IrConstant/Literal": {matched: 5}
-    "IrVariableReference/Local": {matched: 9}
-    "IrVariableReference/Parameter": {matched: 3}
   "StructIndexerUnsupported.DeviceLessIndexerKernel":
     "IrConstant/Literal": {matched: 3}
     "IrConversion/Cast": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 4}
-  "StructIndexerUnsupported.IndexCopied":
-    "IrVariableReference/RefParameter": {matched: 3}
   "StructIndexerUnsupported.IndexerKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 9}
@@ -26945,12 +26960,6 @@
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 5}
     "IrVariableReference/Parameter": {matched: 4}
-  "StructIndexerUnsupported.Reset":
-    "IrConstant/Literal": {matched: 2}
-    "IrVariableReference/RefParameter": {matched: 1}
-  "StructIndexerUnsupported.ResetHolder":
-    "IrConstant/Literal": {matched: 2}
-    "IrVariableReference/RefParameter": {matched: 1}
   "StructIndexerUnsupported.UnalignedIndexerKernel":
     "IrConstant/Literal": {matched: 6}
     "IrVariableReference/Parameter": {matched: 3}
@@ -28187,6 +28196,28 @@
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
+"TestCases/Diagnostics/GenericExpansionLimit.cu.cs":
+  "GenericExpansionLimitKernels.CreateKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "GenericExpansionLimitKernels.FiniteKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "GenericExpansionLimitKernels.ForkKernel":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "GenericExpansionLimitKernels.OwnerKernel":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "GenericExpansionLimitKernels.PairKernel":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Diagnostics/GenericForwarderChain.cu.cs":
   "GenericCycles.CycleKernel":
     "IrBinary/Helper": {unobservable: 1}

@@ -322,12 +322,15 @@ internal static class StructBodyDependencies
 
         // A truth operator that the definition of its struct holds is walked with that struct. One that an operator body
         // tests is first expressed in the type arguments of that operator's struct, so that the types of its own body
-        // come out in those of the struct the walk started from (G<int> tests H<T>, which tests J<T>: H<int>, J<int>)
+        // come out in those of the struct the walk started from (G<int> tests H<T>, which tests J<T>: H<int>, J<int>).
+        // An operator left out because its struct grows without end is reported at the condition that tests it, when the
+        // definitions are written (TruthOperatorInterceptor)
         public void AddTestedOperator(IMethodSymbol truthOperator)
         {
             truthOperator = StructTruthOperatorEmitter.Resolve(truthOperator, _context, Compilation);
             if (!StructTruthOperatorEmitter.IsEmittedTruthOperator(truthOperator, Compilation) &&
                 StructTruthOperatorEmitter.FindGrownFrom(truthOperator, _testedOperators, Compilation) is null &&
+                !ConstructionLimit.IsReached(truthOperator, _testedOperators) &&
                 _testedOperators.Add(truthOperator))
             {
                 _pending.Add(truthOperator);

@@ -39,6 +39,14 @@ internal sealed class TruthOperatorInterceptor : IExpressionInterceptor
             return false;
         }
 
+        if (ConstructionLimit.IsReached(truthOperator, context.Emitter.TestedTruthOperators))
+        {
+            context.Reporter.Fail(CuriusDiagnostics.GenericInstantiationDoesNotTerminate, expression,
+                (context.Emitter.CurrentStructType ?? truthOperator.ContainingType).OriginalDefinition,
+                truthOperator.ContainingType.OriginalDefinition);
+            return false;
+        }
+
         // The function of a struct of another assembly comes with its record, and a struct without a usable record is a
         // failure that the analyzer reports for the same operation (ImportedDeviceCodeRule)
         if (DeviceExportTable.IsOutside(truthOperator, model.Compilation))
