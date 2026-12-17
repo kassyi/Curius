@@ -310,8 +310,9 @@ function firstIssueCreateProblem(command, dialect, check, cwd) {
     }, cwd);
 }
 
-// The body of a bash heredoc with a quoted delimiter (<<'EOF'): text, also inside "$(cat <<'EOF' ... )"
-const quotedHeredoc = /(<<-?[ \t]*(['"])([\w-]+)\2[^\n]*\n)[\s\S]*?(^[ \t]*\3(?![\w-]))/gm;
+// The body of a bash heredoc with a quoted delimiter (<<'EOF', <<\EOF), up to the line that is the delimiter alone:
+// text, also inside "$(cat <<'EOF' ... )"
+const quotedHeredoc = /(<<-?[ \t]*(?:(['"])([\w-]+)\2|\\([\w-]+))[^\n]*\n)[\s\S]*?(^\t*(?:\3\4)\r?$)/gm;
 // Programs that print or search their arguments, so a gh command among them does not run
 const textPrograms = /^(?:echo|printf|grep|rg|select-string|write-output|write-host)$/;
 // Programs that run the rest of their words as one command line
@@ -341,7 +342,7 @@ function closeReasonProblem(command, dialect) {
         }
         return null;
     };
-    const source = dialect === 'bash' ? command.replace(quotedHeredoc, '$1$4') : command;
+    const source = dialect === 'bash' ? command.replace(quotedHeredoc, '$1$5') : command;
     const direct = firstCommandProblem(source, dialect, visit(shellReader.createReader(dialect)));
     if (direct !== null) return direct;
     if (unexplained.length === 0) return null;
@@ -355,14 +356,16 @@ function closeReasonProblem(command, dialect) {
 // found there. A quoted text is one word, so a gh command inside it is not found.
 function commandsIn(list, reader) {
     const found = [];
-    if (list.length === 0 || textPrograms.test(shellReader.programName(list[0]))) return found;
     for (let i = 0; i < list.length; i++) {
         const words = [list[i].replace(/^[({]+/, ''), ...list.slice(i + 1)];
         const name = shellReader.programName(words[0]);
-        if (name === 'gh') {
+        if (textPrograms.test(name) && !words.slice(1).some(w => w.startsWith('('))) {
+            break; // PowerShell runs what stands in parentheses: echo (gh pr close 1)
+        } else if (name === 'gh') {
             found.push({ words });
         } else if (evalPrograms.test(name)) {
             found.push({ text: words.slice(1).join(' '), textDialect: reader.dialect });
+            break;
         } else if (i > 0 && /^(?:bash|sh|zsh|pwsh|powershell)$/.test(name)) {
             // At i = 0 firstCommandProblem has read the command string already
             const at = reader.shellCommandIndex(name, words);
@@ -923,6 +926,14 @@ function selfTest() {
             assert.ok(!closeDenied(`gh pr comment 1 --body ${quoted}`));
             assert.ok(!closeDenied(`gh pr close 1 --comment ${quoted}`));
             assert.ok(closeDenied(`gh pr comment 1 --body ${quoted} && gh pr close 1`));
+            assert.ok(closeDenied(`gh pr comment 1 --body ${quoted}\ngh pr close 1\ngh pr comment 1 --body ${quoted}`));
+            for (const [open, body] of [["<<'EOF'", '  EOF\nEOF marker: x'], ['<<\\EOF', 'x'], ['<<"EOF"', 'x']]) {
+                const text = `"$(cat ${open}\n${body}\n\`gh pr close 1\`\nEOF\n)"`;
+                assert.ok(!closeDenied(`gh pr comment 1 --body ${text}`), open);
+            }
+            assert.ok(!closeDenied('echo 1 | xargs -I {} echo gh pr close {}'));
+            assert.ok(closeDenied('echo (gh pr close 1)', 'PowerShell'));
+            assert.ok(closeDenied('eval "gh api -X PATCH repos/o/n/issues/1 -f state=closed"'));
         });
         let failed = 0;
         for (const { name, body } of cases) {
