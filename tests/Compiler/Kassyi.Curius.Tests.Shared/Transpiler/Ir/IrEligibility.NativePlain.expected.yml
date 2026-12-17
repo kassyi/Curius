@@ -4920,6 +4920,8 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPadded.SetB", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPadded.SetB", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPadded.SetB", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPick.AddToPicked", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPick.AddToPicked", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", kind: "DeviceFunction", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -4944,6 +4946,8 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ChangeSeenAfterCallKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.CompoundPropertyKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.CompoundReadOnlyGetterKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ConditionalPickKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ConditionalReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ConstMemberKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.DeconstructionSetterKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.DiscardOutKernel", kind: "Kernel", count: 1}
@@ -9981,8 +9985,11 @@
 - {file: "TestCases/Diagnostics/GenericExpansionLimit.cu.cs", method: "GenericExpansionLimitKernels.CreateKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericExpansionLimit.cu.cs", method: "GenericExpansionLimitKernels.FiniteKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericExpansionLimit.cu.cs", method: "GenericExpansionLimitKernels.ForkKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/GenericExpansionLimit.cu.cs", method: "GenericExpansionLimitKernels.LocalKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericExpansionLimit.cu.cs", method: "GenericExpansionLimitKernels.OwnerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericExpansionLimit.cu.cs", method: "GenericExpansionLimitKernels.PairKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/GenericExpansionLimit.cu.cs", method: "GenericExpansionLimitKernels.SignatureKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/GenericExpansionLimit.cu.cs", method: "GenericExpansionLimitKernels.TupleKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.A", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.B", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.CycleKernel", kind: "Kernel", count: 1}
@@ -10158,6 +10165,7 @@
 - {file: "TestCases/Diagnostics/GenericInstantiationExpansionThroughNew.cu.cs", method: "GenericExpansionThroughNewKernels.ThroughNewKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericInstantiationFiniteWithHostRecursion.cu.cs", method: "GenericFiniteWithHostRecursionKernels.FiniteDeviceKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericInstantiationHostClosedCycle.cu.cs", method: "GenericHostClosedCycleKernels.HostClosedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/GenericManyTruthOperators.cu.cs", method: "ManyTruthOperatorKernels.ManyConditionsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericTruthOperatorExpansion.cu.cs", method: "GenericTruthExpansionKernels.FiniteChainKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericTruthOperatorExpansion.cu.cs", method: "GenericTruthExpansionKernels.FlatKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericTruthOperatorExpansion.cu.cs", method: "GenericTruthExpansionKernels.GrowKernel", kind: "Kernel", count: 1}

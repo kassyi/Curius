@@ -134,7 +134,7 @@ A call that fails these conditions is made on the struct itself, which faults on
 
 These uses are not covered yet. They access the misaligned memory directly, which faults on CUDA, and no diagnostic is reported:
 
-- A member called on an element of an inline array in a packed struct (`p.Items[1].Bump()`), or on the `.Value` of a nullable field of one (`p.Maybe!.Value.Twice`). `p.Maybe?.Twice` is covered.
+- A member called on an element of an inline array in a packed struct (`p.Items[1].Bump()`), or on the `.Value` of a nullable field of one (`p.Maybe!.Value.Twice`). `p.Maybe?.Twice` is covered, as is `q?.Inner.Twice` on a nullable packed struct `q`.
 - The copy that C# makes when a field of an `in` parameter is passed by value or read through a property (`Use(p.Inner)`, `p.Prop.Bump()` with `in p`).
 
 Remove the `Pack`, or order the fields so that the struct is aligned.

@@ -2534,6 +2534,7 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPadded.SetB", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPadded.SetB", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPadded.SetB", unsupported: "Cuda:IrVariableReference/This", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedPick.AddToPicked", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddTwo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.AddXToSelected", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}

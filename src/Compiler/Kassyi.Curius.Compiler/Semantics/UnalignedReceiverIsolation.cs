@@ -145,9 +145,12 @@ internal static class UnalignedReceiverIsolation
 
     // The storage of the aligned struct around the receiver: this when the path has no base
     private static Storage RootOf(in UnalignedMemberPath path, SemanticModel model) =>
-        path.Base is { } holder
-            ? RootOf(model.GetSafeOperation(holder))
-            : new Storage(StorageKind.OutsideTheMethod, null);
+        path.Base switch
+        {
+            null => new Storage(StorageKind.OutsideTheMethod, null),
+            { } holder when ConditionalReceiverValue.Is(holder) => new Storage(StorageKind.Temporary, null),
+            { } holder => RootOf(model.GetSafeOperation(holder))
+        };
 
     // The storage that a variable (or value) of a chain of struct fields lives in
     private static Storage RootOf(IOperation? operation)

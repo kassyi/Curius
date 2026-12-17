@@ -15789,6 +15789,8 @@
     "IrVariableReference/RefParameter": {matched: 1}
   "UnalignedPadded.SetB":
     "IrVariableReference/Parameter": {matched: 1}
+  "UnalignedPick.AddToPicked":
+    "IrVariableReference/Parameter": {matched: 1}
   "UnalignedReceiverKernels.AddTwo":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 1}
@@ -15828,6 +15830,18 @@
   "UnalignedReceiverKernels.CompoundReadOnlyGetterKernel":
     "IrConstant/Literal": {matched: 11}
     "IrVariableReference/Parameter": {matched: 9}
+  "UnalignedReceiverKernels.ConditionalPickKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrUnary/Folded": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 5}
+  "UnalignedReceiverKernels.ConditionalReceiverKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 13}
+    "IrUnary/Folded": {matched: 5}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 7}
   "UnalignedReceiverKernels.ConstMemberKernel":
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
@@ -28210,6 +28224,9 @@
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
+  "GenericExpansionLimitKernels.LocalKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "GenericExpansionLimitKernels.OwnerKernel":
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 4}
@@ -28217,6 +28234,12 @@
   "GenericExpansionLimitKernels.PairKernel":
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "GenericExpansionLimitKernels.SignatureKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "GenericExpansionLimitKernels.TupleKernel":
+    "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Diagnostics/GenericForwarderChain.cu.cs":
   "GenericCycles.CycleKernel":
@@ -28462,6 +28485,10 @@
   "GenericHostClosedCycleKernels.HostClosedKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Diagnostics/GenericManyTruthOperators.cu.cs":
+  "ManyTruthOperatorKernels.ManyConditionsKernel":
+    "IrConstant/Literal": {matched: 71}
+    "IrVariableReference/Parameter": {matched: 71}
 "TestCases/Diagnostics/GenericTruthOperatorExpansion.cu.cs":
   "GenericTruthExpansionKernels.FiniteChainKernel":
     "IrBinary/Helper": {unobservable: 1}

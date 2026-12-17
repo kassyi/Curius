@@ -37,7 +37,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         {
             if (current is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
                 model.GetSymbol(access) is { } field && IsInstanceMember(field) &&
-                model.GetTypeSymbol(access.Expression) is INamedTypeSymbol { TypeKind: TypeKind.Struct } owner)
+                GetHolderType(access, field, model) is INamedTypeSymbol { TypeKind: TypeKind.Struct } owner)
             {
                 chain.Add((access.Expression, field, IsUnaligned(owner, field, dialect)));
                 current = access.Expression.UnwrapParentheses();
@@ -96,7 +96,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         while (current is MemberAccessExpressionSyntax access && model.GetSymbol(access) is { } field &&
                IsInstanceMember(field))
         {
-            var holderType = model.GetTypeSymbol(access.Expression);
+            var holderType = GetHolderType(access, field, model);
             var owner = access.IsKind(SyntaxKind.PointerMemberAccessExpression)
                 ? (holderType as IPointerTypeSymbol)?.PointedAtType
                 : holderType;
@@ -115,6 +115,14 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
 
         return false;
     }
+
+    // [WHY] The value of a null-conditional access (q?.Inner.Twice on a Nullable) has no type in the model: the field
+    // tells its struct
+    private static ITypeSymbol? GetHolderType(MemberAccessExpressionSyntax access, ISymbol field,
+        SemanticModel model) =>
+        ConditionalReceiverValue.Is(access.Expression)
+            ? field.ContainingType
+            : model.GetTypeSymbol(access.Expression);
 
     // The effective alignment in the owner's layout (lowered by Pack, kept for a CUDA vector) against the natural
     // alignment of the field's type

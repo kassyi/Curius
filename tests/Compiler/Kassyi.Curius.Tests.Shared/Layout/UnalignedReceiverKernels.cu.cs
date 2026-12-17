@@ -152,6 +152,35 @@ public partial struct UnalignedOuter
     public int OwnTwice => Inner.Twice;
 }
 
+[System.Runtime.CompilerServices.InlineArray(8)]
+public struct UnalignedPickBuffer
+{
+    private int _element;
+}
+
+// The index is known at run time only, so a copy of the struct stays in memory
+public partial struct UnalignedPick
+{
+    public UnalignedPickBuffer Values;
+    public int Index;
+
+    public int Picked => Values[Index];
+
+    [GpuDeviceFunction]
+    public int AddToPicked(int k)
+    {
+        Values[Index] += k;
+        return Values[Index];
+    }
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct UnalignedPickOuter
+{
+    public byte A;
+    public UnalignedPick Inner;
+}
+
 // A struct with a const member on the device ([GpuReadOnly]): it has no default constructor in C++
 public partial struct UnalignedConstInner
 {
@@ -611,6 +640,37 @@ public static partial class UnalignedReceiverKernels
     public static void AddTwo(ref int sum, int p, int q)
     {
         sum += p * 10 + q;
+    }
+
+    // The unaligned member of the copy that ?. makes of a Nullable; a call changes that copy only
+    [GpuKernel]
+    public static void ConditionalReceiverKernel(UnalignedOuter[] d, int[] r)
+    {
+        UnalignedOuter? q = null;
+        if (r[0] == 1)
+        {
+            q = d[0];
+        }
+
+        r[0] = q?.Inner.Twice ?? -1;
+        r[1] = q?.Inner.Counted ?? -1;
+        r[2] = q?.Inner.BumpGet() ?? -1;
+        r[3] = q?.Inner.Plus(r[0]) ?? -1;
+        r[4] = q?.Inner.X ?? -1;
+    }
+
+    [GpuKernel]
+    public static void ConditionalPickKernel(UnalignedPickOuter[] d, int[] r)
+    {
+        UnalignedPickOuter? q = null;
+        if (r[0] == 1)
+        {
+            q = d[0];
+        }
+
+        r[0] = q?.Inner.Picked ?? -1;
+        r[1] = q?.Inner.AddToPicked(5) ?? -1;
+        r[2] = q?.Inner.Picked ?? -1;
     }
 
     // The same argument of a static call whose other arguments have an order

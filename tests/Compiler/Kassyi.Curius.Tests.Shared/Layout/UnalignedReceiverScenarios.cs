@@ -48,6 +48,8 @@ internal static class UnalignedReceiverScenarios
         nameof(RefConditionalReceiver),
         nameof(RefConditionalArgument),
         nameof(RefConditionalSequencedArgument),
+        nameof(ConditionalReceiver),
+        nameof(ConditionalPick),
     ];
 
     /// <summary>Runs the scenario <paramref name="name"/>, launching its kernel with <paramref name="run"/>.</summary>
@@ -150,6 +152,12 @@ internal static class UnalignedReceiverScenarios
                 break;
             case nameof(RefConditionalSequencedArgument):
                 RefConditionalSequencedArgument(run);
+                break;
+            case nameof(ConditionalReceiver):
+                ConditionalReceiver(run);
+                break;
+            case nameof(ConditionalPick):
+                ConditionalPick(run);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(name), name, "No such scenario.");
@@ -500,6 +508,28 @@ internal static class UnalignedReceiverScenarios
         var r = new[] { 100, 200, 1 };
         run(() => UnalignedReceiverKernels.LaunchRefConditionalArgumentKernel(NewOuters(), r, blockDimX: 1));
         Assert.Equal([126, 200, 1], r);
+    }
+
+    // Counted and BumpGet change a copy each, so q keeps X = 21
+    private static void ConditionalReceiver(Action<Action> run)
+    {
+        var d = NewOuters();
+        var r = new[] { 1, 0, 0, 0, 0 };
+        run(() => UnalignedReceiverKernels.LaunchConditionalReceiverKernel(d, r, blockDimX: 1));
+        Assert.Equal([42, 21, 22, 63, 21], r);
+        Assert.Equal((0xA0, 21, 7), (d[0].A, d[0].Inner.X, d[0].Inner.Y));
+    }
+
+    // mutant: UnalignedMemberPath asks the model for the type of the ?. value (CUDA error 716)
+    private static void ConditionalPick(Action<Action> run)
+    {
+        var d = new UnalignedPickOuter[1];
+        d[0].Inner.Index = 3;
+        d[0].Inner.Values[3] = 30;
+        var r = new[] { 1, 0, 0 };
+        run(() => UnalignedReceiverKernels.LaunchConditionalPickKernel(d, r, blockDimX: 1));
+        Assert.Equal([30, 35, 30], r);
+        Assert.Equal(30, d[0].Inner.Values[3]);
     }
 
     // i++ gives 1 and the i after it 2
