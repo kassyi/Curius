@@ -19,10 +19,11 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 /// </remarks>
 internal static class SwitchSectionSharedNames
 {
-    // [WHY] Per compilation, not per switch: Roslyn reuses the tree of an unchanged file in the next compilation, so a
-    // table keyed by the switch alone would keep the compilation of the symbols alive as long as the file does not
-    // change, and answer with the types of that compilation
-    private static readonly ConditionalWeakTable<Compilation, ConcurrentDictionary<SwitchStatementSyntax, SharedNames>>
+    // [WHY] Per compilation, not per switch: Roslyn reuses the tree of an unchanged file in the next compilation, where
+    // the switch may share other names. The switches are weak keys, since most of them are in trees that the lowering
+    // passes make and drop. The values hold nodes and no symbol: a symbol would keep the compilation, and with it this
+    // table, alive as long as the switch
+    private static readonly ConditionalWeakTable<Compilation, ConditionalWeakTable<SwitchStatementSyntax, SharedNames>>
         s_plans = new();
 
     /// <summary>What the block around a switch declares for its sections.</summary>
@@ -32,7 +33,7 @@ internal static class SwitchSectionSharedNames
     /// </param>
     /// <param name="Functions">The local functions that another section calls, or that a shared one calls.</param>
     internal sealed record SharedNames(
-        List<(SingleVariableDesignationSyntax Designation, ILocalSymbol Local)> Variables,
+        List<SingleVariableDesignationSyntax> Variables,
         List<SingleVariableDesignationSyntax> Unsupported,
         HashSet<LocalFunctionStatementSyntax> Functions);
 
@@ -44,7 +45,7 @@ internal static class SwitchSectionSharedNames
         section.Parent is SwitchStatementSyntax switchStatement &&
         Find(switchStatement, model).Variables
             .AsStackEnumerable()
-            .Any(designation, static (variable, d) => variable.Designation == d);
+            .Any(designation, static (variable, d) => variable == d);
 
     /// <summary>
     /// Whether the block around the switch declares the local function <paramref name="function"/>.
@@ -82,8 +83,13 @@ internal static class SwitchSectionSharedNames
     public static void WriteDeclarations(SwitchStatementSyntax switchStatement, ref TranspileContext context)
     {
         var shared = Find(switchStatement, context.Query.SemanticModel);
-        foreach (var (designation, local) in shared.Variables)
+        foreach (var designation in shared.Variables)
         {
+            if (context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(designation) is not { } local)
+            {
+                throw new InvalidOperationException($"No local for the shared variable '{designation}'.");
+            }
+
             // <type> <name>;
             context.Emitter.Dialect.AppendType(ref context, local.Type);
             context.Emitter.Writer.Append(' ');
@@ -113,16 +119,14 @@ internal static class SwitchSectionSharedNames
     private static SharedNames Find(SwitchStatementSyntax switchStatement, SemanticModel model)
     {
         var plans = s_plans.GetValue(model.Compilation,
-            static _ => new ConcurrentDictionary<SwitchStatementSyntax, SharedNames>());
-        return plans.TryGetValue(switchStatement, out var found)
-            ? found
-            : plans.GetOrAdd(switchStatement, Build(switchStatement, model));
+            static _ => new ConditionalWeakTable<SwitchStatementSyntax, SharedNames>());
+        return plans.GetValue(switchStatement, node => Build(node, model));
     }
 
     private static SharedNames Build(SwitchStatementSyntax switchStatement, SemanticModel model)
     {
         var functions = FindFunctions(switchStatement, model);
-        List<(SingleVariableDesignationSyntax, ILocalSymbol)> variables = [];
+        List<SingleVariableDesignationSyntax> variables = [];
         List<SingleVariableDesignationSyntax> unsupported = [];
         foreach (var (section, designation) in ExpressionVariables(switchStatement))
         {
@@ -136,7 +140,7 @@ internal static class SwitchSectionSharedNames
             if (model.GetDeclaredSymbol<ILocalSymbol>(designation) is { } local &&
                 SwitchSectionLocals.CanDeclareLocal(local, initializer: null))
             {
-                variables.Add((designation, local));
+                variables.Add(designation);
             }
             else
             {
