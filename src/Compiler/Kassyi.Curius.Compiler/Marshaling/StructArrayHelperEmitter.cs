@@ -218,11 +218,6 @@ internal static class StructArrayHelperEmitter
     internal static void WriteHoldsArrayMethods(SourceWriter writer, INamedTypeSymbol s, StructLayoutInfo structLayout,
         IAssemblySymbol launcherAssembly)
     {
-        if (!TransferClassifier.TryFindArrayField(s, out _))
-        {
-            return;
-        }
-
         WriteStructMethod(writer, s, structLayout, launcherAssembly, new HoldsArrayAction());
         WriteHoldsArrayItemsMethod(writer, s);
     }
@@ -329,11 +324,6 @@ internal static class StructArrayHelperEmitter
         StructLayoutInfo structLayout, IAssemblySymbol launcherAssembly, TAction action)
         where TAction : struct, IMemberAction
     {
-        if (!TransferClassifier.TryFindArrayField(s, out _))
-        {
-            return;
-        }
-
         var hasMirror = NativeStructEmitter.NeedsHostMirror(s, structLayout, launcherAssembly);
         writer.Append($"public static {action.ReturnType} ");
         action.WriteName(writer, s);

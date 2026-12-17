@@ -73,7 +73,9 @@ public class KernelClassAnalyzer : DiagnosticAnalyzer
 
         // [WHY] AotContexts drops a trailing "Context" and namespaces, so different structs can share one name
         var duplicates = ImmutableArray.CreateBuilder<(INamedTypeSymbol Kept, INamedTypeSymbol Duplicate, string Name)>();
-        StructMarshalingEmitter.CollectUniqueStructs(kernels, duplicates);
+        var dialect = TranspilerDialects.Create(
+            TranspilerDialects.GetName(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions));
+        StructMarshalingEmitter.CollectUniqueStructs(kernels, dialect, duplicates);
         foreach (var (kept, duplicate, name) in duplicates)
         {
             context.ReportDiagnostic(

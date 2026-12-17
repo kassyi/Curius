@@ -39,7 +39,9 @@ internal static class AotHostNames
     /// </summary>
     public const string AliasHeldArraysMethodPrefix = "AliasHeldArrays_";
 
-    /// <summary>The prefix of the constant that a shadow struct declares for each field, holding the field's type name.</summary>
+    /// <summary>
+    /// The prefix of the constant that a shadow struct declares for each field, holding the field's type name.
+    /// </summary>
     public const string DebugNamePrefix = "DebugName_";
 
     private const string ContextSuffix = "Context";
@@ -133,8 +135,8 @@ internal static class AotHostNames
     // [WHY] The name is made up (a trailing Context dropped, the keys of the type arguments appended), so it can be the
     // name of a member that the shadow declares (Box<T> with a field Box_Int32: CS0542; DebugName_Value<T> with a field
     // Value_Int32, whose shadow declares the constant DebugName_Value_Int32: CS0542), of the shadow around it
-    // (Box<int>.Box_Int32: CS0542) or of a member of that shadow (CS0102), none of which C# lets the struct itself have.
-    // An underscore is appended until it is none of them; the declaration and every reference take the name from here.
+    // (Box<int>.Box_Int32: CS0542) or of a member of that shadow (CS0102), none of which C# lets the struct itself
+    // have. An underscore is appended until it is none of them; the declaration and every reference take the name from here.
     // The helpers next to a shadow directly in AotContexts belong to the other structs of the kernel class, which this
     // function does not see, so a shadow that takes the name of one (Marshal_Box<int> next to the Marshal_Box_Int32 of
     // Box<int>) is not renamed: CollectUniqueStructs drops it and CURI0058 reports it
@@ -210,8 +212,8 @@ internal static class AotHostNames
 
     // [WHY] A type argument that is itself constructed names its arity (Pair<Q<int>> is Pair_Q1_Int32, Pair<Q, int> is
     // Pair_Q_Int32), which keeps most constructions of different arities apart. The separator of a nested type is not
-    // in the name, so a few shapes still share one: Pair<Holder<int>.Inner, Q> and Pair<Holder<int>, Inner, Q>. CURI0058
-    // reports those
+    // in the name, so a few shapes still share one: Pair<Holder<int>.Inner, Q> and Pair<Holder<int>, Inner, Q>.
+    // CURI0058 reports those
     private static void AppendTypeArgumentKeys(SourceWriter writer, INamedTypeSymbol type)
     {
         for (var i = 0; i < type.TypeArguments.Length; i++)
@@ -249,7 +251,8 @@ internal static class AotHostNames
         return ref writer;
     }
 
-    // asArgument: the key is that of a type argument or of something inside one, where a constructed type names its arity
+    // asArgument: the key is that of a type argument or of something inside one, where a constructed type names its
+    // arity
     private static void AppendKey(SourceWriter writer, ISymbol symbol, bool asArgument)
     {
         if (symbol is ITypeSymbol type && HostShadowStructs.TryGetNullableValue(type, out var value))
@@ -360,17 +363,6 @@ internal static class AotHostNames
 
     /// <summary>Gets <c>HoldsArray_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>
     public static string GetHoldsArrayMethodName(ISymbol symbol) => GetName(symbol, HoldsArrayMethodPrefix);
-
-    /// <summary>
-    /// The names of the helper methods that <c>AotContexts</c> can declare for <paramref name="symbol"/>, on either
-    /// dialect: <c>Marshal_{key}</c>, <c>Unmarshal_{key}</c>, <c>UnmarshalArrays_{key}</c>, <c>CopyArrays_{key}</c>,
-    /// <c>HoldsArray_{key}</c> and <c>AliasHeldArrays_{key}</c>.
-    /// </summary>
-    public static string[] GetHelperMethodNames(ISymbol symbol) =>
-    [
-        GetMarshalMethodName(symbol), GetUnmarshalMethodName(symbol), GetUnmarshalArraysMethodName(symbol),
-        GetCopyArraysMethodName(symbol), GetHoldsArrayMethodName(symbol), GetAliasHeldArraysMethodName(symbol),
-    ];
 
     private static string GetName(ISymbol symbol, string prefix)
     {

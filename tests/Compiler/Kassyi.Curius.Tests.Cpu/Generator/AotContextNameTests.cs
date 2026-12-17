@@ -190,6 +190,46 @@ public class AotContextNameTests
         Assert.Contains("void Marshal_Box_Int32(", generated);
     }
 
+    // Box is a struct without arrays, so no dialect writes CopyArrays_Box for it, and CUDA writes it for no struct; a
+    // struct of that name compiles. With an array in Box the CPU writes the helper, and the shadow is reported there
+    // mutant: StructHelperMethods.Of counts the array helpers of every struct, or those of the CPU on CUDA
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu", "", "CopyArrays_Box", false)]
+    [InlineData("Cuda", "", "CopyArrays_Box", false)]
+    [InlineData("Cpu", "public float[] Data;", "CopyArrays_Box", true)]
+    [InlineData("Cuda", "public float[] Data;", "CopyArrays_Box", false)]
+    [InlineData("Cpu", "", "UnmarshalArrays_Box", false)]
+    [InlineData("Cuda", "public float[] Data;", "UnmarshalArrays_Box", true)]
+    [InlineData("Cuda", "", "Marshal_Box", true)]
+    public async Task AotContext_ShadowWithTheNameOfAHelperThatMayNotExist_IsReportedOnlyWhereItExists(string dialect,
+        string arrayField, string shadow, bool isReported)
+    {
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            public struct Box { public int V; {{arrayField}} }
+
+            public struct {{shadow}} { public int V; }
+
+            public static partial class UnwrittenHelperNameKernels
+            {
+                [GpuKernel]
+                public static void ReadKernel(int[] data, Box a, {{shadow}} b)
+                {
+                    data[0] = a.V + b.V;
+                }
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+        Assert.Equal(isReported ? 1 : 0, diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id).Count());
+
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
+        var errors = output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error);
+        Assert.DoesNotContain(errors, d => !isReported || d.Id == "CS0102");
+    }
+
     // A name that starts like a helper is not changed: with no Box<int> in the kernel class there is no helper
     // Marshal_Box_Int32, so Marshal_Box<int> keeps its public name and nothing is reported
     [Theory]

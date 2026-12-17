@@ -197,10 +197,10 @@
 (18,13)-(18,34) CURI0054 analyzer: 'Gpu.InlinePtx' is not implemented by the 'StandardCppDialect' dialect; the call is replaced with a runtime failure
 
 ## Generator/AotContextName_Namespaces.cs
-(4,30)-(4,34) CURI0058 analyzer: The structs 'global::N1.Pair' and 'global::N2.Pair' both map to 'AotContexts.Pair' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context' and namespaces, writes the type arguments of a generic struct into its name, and declares helper methods named after each struct (Marshal_, Unmarshal_ and others) next to the structs.
+(4,30)-(4,34) CURI0058 analyzer: The structs 'global::N1.Pair' and 'global::N2.Pair' both map to 'AotContexts.Pair' in 'K'. Rename one of them (a helper method of a struct, such as Marshal_<name>, takes a name too).
 
 ## Generator/AotContextName_ContextSuffix.cs
-(7,19)-(7,22) CURI0058 analyzer: The structs 'global::AotNameTest.FooContext' and 'global::AotNameTest.Foo' both map to 'AotContexts.Foo' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context' and namespaces, writes the type arguments of a generic struct into its name, and declares helper methods named after each struct (Marshal_, Unmarshal_ and others) next to the structs.
+(7,19)-(7,22) CURI0058 analyzer: The structs 'global::AotNameTest.FooContext' and 'global::AotNameTest.Foo' both map to 'AotContexts.Foo' in 'K'. Rename one of them (a helper method of a struct, such as Marshal_<name>, takes a name too).
 
 ## Generator/AotContextName_GenericConstructions.cs
 

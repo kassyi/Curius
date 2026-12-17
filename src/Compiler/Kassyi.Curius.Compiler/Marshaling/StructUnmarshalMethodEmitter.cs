@@ -53,11 +53,6 @@ internal static class StructUnmarshalMethodEmitter
     internal static void WriteUnmarshalArraysMethod(SourceWriter writer, INamedTypeSymbol s,
         StructLayoutInfo structLayout, ITranspilerDialect dialect, IAssemblySymbol launcherAssembly)
     {
-        if (!HostShadowStructs.HoldsArrayFields(s))
-        {
-            return;
-        }
-
         var hasMirror = NativeStructEmitter.NeedsHostMirror(s, structLayout, launcherAssembly);
         writer.Append("public static unsafe void ");
         writer.AppendUnmarshalArraysMethodName(s);

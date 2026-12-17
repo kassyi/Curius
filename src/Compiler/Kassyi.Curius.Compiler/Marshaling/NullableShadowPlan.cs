@@ -112,7 +112,8 @@ internal sealed record NullableShadowPlan(
             _ => NullableValueForm.Bytes,
         };
         var isShadow = form == NullableValueForm.Shadow;
-        var heldArrays = PlanHeldArrays(nullableType, value, dialect);
+        var helpers = StructHelperMethods.Of(nullableType, dialect);
+        var heldArrays = helpers.Has(StructHelpers.HeldArrays) ? PlanHeldArrays(nullableType, value, dialect) : null;
         return new NullableShadowPlan(
             nullableType.GetFullyQualifiedCsharpName(),
             value.GetFullyQualifiedCsharpName(),
@@ -132,7 +133,7 @@ internal sealed record NullableShadowPlan(
             StructArrayHelperEmitter.ArraysParameter(dialect),
             dialect.IsCuda ? $"{StructMarshalingEmitter.DeviceArrayRegionsType}?" : $"{HostTypeNames.PointerList}?",
             isArray ? ArrayFieldView.Create(value, dialect) : null,
-            PlanArrayHelpers(nullableType, value, isArray, dialect),
+            helpers.Has(StructHelpers.CopyArrays) ? PlanArrayHelpers(nullableType, value, helpers) : null,
             heldArrays);
     }
 
@@ -183,19 +184,15 @@ internal sealed record NullableShadowPlan(
 
     // CopyArrays_ for a value that holds arrays or is one (the [In] copy of the view), HoldsArray_ for a value whose
     // arrays are compared by identity (a struct with array fields); the CPU only
-    private static NullableArrayHelpers? PlanArrayHelpers(INamedTypeSymbol nullableType, ITypeSymbol value,
-        bool isArray, ITranspilerDialect dialect)
+    private static NullableArrayHelpers PlanArrayHelpers(INamedTypeSymbol nullableType, ITypeSymbol value,
+        StructHelpers helpers)
     {
-        if (dialect.IsCuda || !(isArray || HostShadowStructs.HoldsArrayFields(value)))
-        {
-            return null;
-        }
-
+        var comparesArrays = helpers.Has(StructHelpers.HoldsArray);
         return new NullableArrayHelpers(
             AotHostNames.GetCopyArraysMethodName(nullableType),
-            isArray ? null : AotHostNames.GetHoldsArrayMethodName(nullableType),
-            isArray ? null : AotHostNames.GetCopyArraysMethodName(value),
-            isArray ? null : AotHostNames.GetHoldsArrayMethodName(value));
+            comparesArrays ? AotHostNames.GetHoldsArrayMethodName(nullableType) : null,
+            comparesArrays ? AotHostNames.GetCopyArraysMethodName(value) : null,
+            comparesArrays ? AotHostNames.GetHoldsArrayMethodName(value) : null);
     }
 }
 

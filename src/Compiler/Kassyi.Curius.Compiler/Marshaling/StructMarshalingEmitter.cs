@@ -35,29 +35,43 @@ internal static class StructMarshalingEmitter
     /// </remarks>
     internal static EquatableArray<StructHostSource> RenderStructs(IMethodSymbol kernel)
     {
-        var structTypes = CollectUniqueStructs([kernel], null);
-        var cpuStructs = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
-        kernel.Parameters
-            .AsStackEnumerable()
-            .Do(
-                cpuStructs,
-                static (parameter, structs) => CollectParameterStructs(parameter.Type, HostDialects.Cpu, structs)
-            );
-        CollectReturnStruct(kernel.ReturnType, HostDialects.Cpu, cpuStructs);
+        var cudaStructs = CollectUniqueStructs([kernel], HostDialects.Cuda, null);
+        var cpuStructs = CollectUniqueStructs([kernel], HostDialects.Cpu, null);
+        var declaredOnCpu = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+        CollectCpuStructs(kernel, declaredOnCpu);
 
-        var sources = ImmutableArray.CreateBuilder<StructHostSource>(structTypes.Length);
+        // A shadow can have the name of a helper in one dialect only, where it has no text
+        var structTypes = new List<INamedTypeSymbol>(cudaStructs);
+        foreach (var s in cpuStructs)
+        {
+            if (!structTypes.Exists(known =>
+                    string.Equals(AotHostNames.GetAotStructPath(known), AotHostNames.GetAotStructPath(s),
+                        StringComparison.Ordinal)))
+            {
+                structTypes.Add(s);
+            }
+        }
+
+        var sources = ImmutableArray.CreateBuilder<StructHostSource>(structTypes.Count);
         var launcherAssembly = kernel.ContainingAssembly;
         foreach (var s in structTypes)
         {
             sources.Add(new StructHostSource(
                 AotHostNames.GetAotStructPath(s),
-                RenderStructForDialect(s, HostDialects.Cuda, launcherAssembly),
-                cpuStructs.Contains(s) ? RenderStructForDialect(s, HostDialects.Cpu, launcherAssembly) : string.Empty,
+                Contains(cudaStructs, s)
+                    ? RenderStructForDialect(s, HostDialects.Cuda, launcherAssembly)
+                    : string.Empty,
+                Contains(cpuStructs, s) && declaredOnCpu.Contains(s)
+                    ? RenderStructForDialect(s, HostDialects.Cpu, launcherAssembly)
+                    : string.Empty,
                 GeneratedMemberAccessibility.OfShadowed(s).ChooseIn(kernel.ContainingType)));
         }
 
         return sources.MoveToImmutable().AsEquatableArray();
     }
+
+    private static bool Contains(ImmutableArray<INamedTypeSymbol> structs, INamedTypeSymbol structType) =>
+        structs.Contains(structType, SymbolEqualityComparer.Default);
 
     private static string RenderStructForDialect(INamedTypeSymbol s, ITranspilerDialect dialect,
         IAssemblySymbol launcherAssembly)
@@ -67,16 +81,25 @@ internal static class StructMarshalingEmitter
             return NullableShadowEmitter.Render(NullableShadowPlan.Create(s, dialect), dialect);
         }
 
+        var helpers = StructHelperMethods.Of(s, dialect);
         var structLayout = TypeLayoutCalculator.GetStructLayout(s, dialect);
         using var writer = new SourceWriter();
         NativeStructEmitter.WriteNativeStructDeclaration(writer, s, structLayout, dialect, launcherAssembly);
         StructMarshalMethodEmitter.WriteMarshalMethod(writer, s, structLayout, dialect, launcherAssembly);
         StructUnmarshalMethodEmitter.WriteUnmarshalMethod(writer, s, structLayout, dialect, launcherAssembly);
-        StructUnmarshalMethodEmitter.WriteUnmarshalArraysMethod(writer, s, structLayout, dialect, launcherAssembly);
-        StructArrayHelperEmitter.WriteAliasHeldArraysMethod(writer, s, structLayout, dialect, launcherAssembly);
-        if (!dialect.IsCuda)
+        if (helpers.Has(StructHelpers.HeldArrays))
+        {
+            StructUnmarshalMethodEmitter.WriteUnmarshalArraysMethod(writer, s, structLayout, dialect, launcherAssembly);
+            StructArrayHelperEmitter.WriteAliasHeldArraysMethod(writer, s, structLayout, dialect, launcherAssembly);
+        }
+
+        if (helpers.Has(StructHelpers.CopyArrays))
         {
             StructArrayHelperEmitter.WriteCopyArraysMethod(writer, s, structLayout, launcherAssembly);
+        }
+
+        if (helpers.Has(StructHelpers.HoldsArray))
+        {
             StructArrayHelperEmitter.WriteHoldsArrayMethods(writer, s, structLayout, launcherAssembly);
         }
 
@@ -85,9 +108,9 @@ internal static class StructMarshalingEmitter
 
     /// <summary>
     /// Collects the custom structs of the kernel signatures, one per <c>AotContexts</c> name. A struct that maps to a
-    /// name that another struct already has, or whose shadow directly in <c>AotContexts</c> has the name of a helper of
-    /// another struct (<see cref="AotHostNames.GetHelperMethodNames"/>), is skipped and, when
-    /// <paramref name="duplicates"/> is given, recorded.
+    /// name that another struct already has, or whose shadow directly in <c>AotContexts</c> has the name of a helper
+    /// that another struct gets in <paramref name="dialect"/> (<see cref="StructHelperMethods.GetNames"/>), is skipped and,
+    /// when <paramref name="duplicates"/> is given, recorded.
     /// </summary>
     /// <remarks>
     /// Two constructions of one generic struct (<c>Box&lt;int&gt;</c>, <c>Box&lt;long&gt;</c>) are not duplicates: the
@@ -95,9 +118,11 @@ internal static class StructMarshalingEmitter
     /// arguments (<c>Box_Int32</c>, <c>Box_Int64</c>).
     /// </remarks>
     internal static ImmutableArray<INamedTypeSymbol> CollectUniqueStructs(IEnumerable<IMethodSymbol> kernels,
+        ITranspilerDialect dialect,
         ImmutableArray<(INamedTypeSymbol Kept, INamedTypeSymbol Duplicate, string Name)>.Builder? duplicates)
     {
         var structTypes = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+        var declaredOnCpu = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
         foreach (var kernel in kernels)
         {
             kernel.Parameters
@@ -105,15 +130,18 @@ internal static class StructMarshalingEmitter
                 .Do(structTypes, static (parameter, structs) => CollectParameterStructs(parameter.Type, structs));
             CollectReturnStruct(kernel.ReturnType, HostDialects.Cuda, structTypes);
             CollectReturnStruct(kernel.ReturnType, HostDialects.Cpu, structTypes);
+            CollectCpuStructs(kernel, declaredOnCpu);
         }
 
-        var helperOwners = CollectHelperOwners(structTypes);
+        var declared = dialect.IsCuda ? structTypes : declaredOnCpu;
+        var helperOwners = CollectHelperOwners(declared, dialect);
         var byName = new Dictionary<string, INamedTypeSymbol>(StringComparer.Ordinal);
         var unique = ImmutableArray.CreateBuilder<INamedTypeSymbol>(structTypes.Count);
         foreach (var s in structTypes)
         {
             var name = AotHostNames.GetAotStructPath(s);
-            if (helperOwners.TryGetValue(name, out var owner) && !SymbolEqualityComparer.Default.Equals(owner, s))
+            if (declared.Contains(s) &&
+                helperOwners.TryGetValue(name, out var owner) && !SymbolEqualityComparer.Default.Equals(owner, s))
             {
                 duplicates?.Add((owner, s, name));
             }
@@ -134,15 +162,15 @@ internal static class StructMarshalingEmitter
     // [WHY] AotContexts declares the helpers of a struct (Marshal_{key} and the others) next to the shadows, and a
     // shadow directly in AotContexts can take the name of one (Marshal_Box<int> next to the Marshal_Box_Int32 of
     // Box<int>: CS0102). The shadow keeps its public name and is dropped, so the helper wins whatever order the set
-    // iterates in; a helper name that several structs can have goes to the first by its full name. Every helper that a
-    // struct can get on either dialect counts, whether or not it needs it. A helper name has no '.', so a nested shadow
-    // never matches
-    private static Dictionary<string, INamedTypeSymbol> CollectHelperOwners(HashSet<INamedTypeSymbol> structTypes)
+    // iterates in; a helper name that several structs have goes to the first by its full name. Only the helpers that a
+    // struct gets in the dialect count. A helper name has no '.', so a nested shadow never matches
+    private static Dictionary<string, INamedTypeSymbol> CollectHelperOwners(HashSet<INamedTypeSymbol> structTypes,
+        ITranspilerDialect dialect)
     {
         var owners = new Dictionary<string, INamedTypeSymbol>(StringComparer.Ordinal);
         foreach (var s in structTypes)
         {
-            foreach (var helper in AotHostNames.GetHelperMethodNames(s))
+            foreach (var helper in StructHelperMethods.GetNames(s, dialect))
             {
                 var path = $"{AotHostNames.AotContextsClassName}.{helper}";
                 if (!owners.TryGetValue(path, out var owner) ||
@@ -154,6 +182,16 @@ internal static class StructMarshalingEmitter
         }
 
         return owners;
+    }
+
+    // The structs whose shadows the CPU launcher of the kernel declares
+    private static void CollectCpuStructs(IMethodSymbol kernel, HashSet<INamedTypeSymbol> structs)
+    {
+        kernel.Parameters
+            .AsStackEnumerable()
+            .Do(structs, static (parameter, collected) =>
+                CollectParameterStructs(parameter.Type, HostDialects.Cpu, collected));
+        CollectReturnStruct(kernel.ReturnType, HostDialects.Cpu, structs);
     }
 
     // An array-like parameter whose element a launcher (CUDA or CPU) converts goes through the element's shadow
