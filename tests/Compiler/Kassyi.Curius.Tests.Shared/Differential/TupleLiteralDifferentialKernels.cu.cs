@@ -384,3 +384,56 @@ public static partial class TupleLiteralDifferentialKernels
         dst[col + 3] = count * 10 + declaredCount;
     }
 }
+
+public static partial class TupleLiteralDifferentialKernels
+{
+    public static readonly string[] CastFormColumns =
+    [
+        "equal_of_cast_tuple",
+        "deconstructed_cast_nullable",
+        "plain_cast_nullable",
+        "cast_to_nullable",
+        "cast_of_absent",
+        "cast_of_tuple",
+        "cast_to_narrower",
+        "cast_to_wrapped_nullable",
+    ];
+
+    // A cast of a tuple, or of a Nullable one, to other element types converts each element, as an operand of ==, as
+    // the value of a deconstruction and on its own
+    [GpuKernel]
+    public static void TupleCastForms(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t] >> 4;
+        (int, int)? p = (1, x);
+        (int, int)? none = null;
+        var pair = (x, 2);
+        (double, int)? real = (x * 1e7, 5);
+
+        // Roslyn itself fails to compile ((long, long))p == ... (an internal error), so the cast of the tuple is compared
+        bool equal = ((long, long))pair == (4L, 2L);
+        var (first, second) = ((long, long))p;
+        var plain = ((long, long))p;
+        var lifted = ((long, long)?)p;
+        var absent = ((long, long)?)none;
+        var tuple = ((long, long))pair;
+        var narrowed = ((int, short))real;
+        var wrapped = ((long, long)?)pair;
+
+        int col = t * 8;
+        dst[col + 0] = equal ? 1 : 0;
+        dst[col + 1] = (int)(first * 10 + second);
+        dst[col + 2] = (int)(plain.Item1 + plain.Item2 * 3);
+        dst[col + 3] = lifted.HasValue ? (int)lifted.Value.Item2 : -1;
+        dst[col + 4] = absent.HasValue ? 1 : 0;
+        dst[col + 5] = (int)(tuple.Item1 - tuple.Item2);
+        dst[col + 6] = narrowed.Item1 + narrowed.Item2;
+        dst[col + 7] = wrapped.HasValue ? (int)wrapped.Value.Item1 : -1;
+    }
+}

@@ -96,6 +96,14 @@ public class TupleLiteralDifferentialTests
         shapes: LaunchShapes.OneDimensionalMatrix(Rows),
         launchExpression: "TupleLiteralDifferentialKernels.LaunchConditionalCommonTypeForms");
 
+    internal static readonly DifferentialCase s_castForms = DiffCases.Create(
+        TupleLiteralDifferentialKernels.LaunchTupleCastForms,
+        inputs: static (rng, rows) => new DiffBuffers()
+            .In("a", DiffValues.Int32(rng, rows))
+            .Out<int>("dst", rows, TupleLiteralDifferentialKernels.CastFormColumns, OutputPolicy.Exact),
+        shapes: LaunchShapes.OneDimensionalMatrix(Rows),
+        launchExpression: "TupleLiteralDifferentialKernels.LaunchTupleCastForms");
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -138,4 +146,12 @@ public class TupleLiteralDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void TupleConversions_ConditionalBranchThroughItsCommonType_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_commonTypeForms);
+
+    // mutant: CastExpressionTranspilerRule casts the tuple in one piece (the C++ does not compile)
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void TupleCasts_ToOtherElementTypes_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_castForms);
 }
