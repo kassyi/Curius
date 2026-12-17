@@ -360,6 +360,71 @@ public class AotContextNameTests
         Assert.Equal(shadows, GetShadowNames(source, dialect, "OverloadKernels").Order(StringComparer.Ordinal));
     }
 
+    // A partial kernel is no overload of itself: its array has no shadow, and AotContexts.P stays the one of N1.P
+    // mutant: IsOverloaded compares the members with the kernel symbol -> AotContexts.P is the shadow of N2.P
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu", "", "[GpuKernel]")]
+    [InlineData("Cuda", "", "[GpuKernel]")]
+    [InlineData("Cpu", "[GpuKernel]", "")]
+    [InlineData("Cuda", "[GpuKernel]", "")]
+    public void AotContext_ArrayOfAPartialKernel_LeavesTheNameToTheOtherStruct(string dialect, string onDefinition,
+        string onImplementation)
+    {
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            namespace N1 { public struct P { public int First; } }
+            namespace N2 { public struct P { public long Second; } }
+
+            public static partial class PartialKernels
+            {
+                {{onDefinition}}
+                public static partial void FillKernel(N2.P[] data);
+
+                {{onImplementation}}
+                public static partial void FillKernel(N2.P[] data) => data[0].Second = 7;
+
+                [GpuKernel]
+                public static void ReadKernel(int[] data, N1.P value) => data[0] = value.First;
+            }
+            """;
+
+        var (_, output, diagnostics) = GeneratorTestRunner.RunGenerator(source, dialect);
+        Assert.DoesNotContain(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
+        Assert.Equal(["P"], GetShadowNames(output, "PartialKernels"));
+        var shadow = output.GetTypeByMetadataName("PartialKernels+AotContexts+P");
+        Assert.NotNull(shadow);
+        Assert.NotEmpty(shadow.GetMembers("First"));
+    }
+
+    // No launcher takes a GpuBuffer for an array that the kernel assigns, so N1.P has no shadow to tell apart
+    // mutant: CollectBufferStructs without IsWritten -> N2.P is AotContexts.__curius_ty_N2__P
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void AotContext_AssignedArrayOfAnOverloadedKernel_LeavesTheNameToTheOtherStruct(string dialect)
+    {
+        const string Source = """
+            using Kassyi.Curius.Core;
+
+            namespace N1 { public struct P { public int A; } }
+            namespace N2 { public struct P { public long A; } }
+
+            public static partial class AssignedArrayKernels
+            {
+                [GpuKernel]
+                public static void SwapKernel(ref N1.P[] a, ref N1.P[] b) => a = b;
+
+                [GpuKernel]
+                public static void SwapKernel(int[] data, N2.P value) => data[0] = (int)value.A;
+            }
+            """;
+
+        Assert.Equal(["P"], GetShadowNames(Source, dialect, "AssignedArrayKernels"));
+    }
+
     // V<V<int>> grows out of V<int>, which the first kernel has and the second one has not
     // mutant: the kernels of a class are collected into one set -> N1.V<N1.V<int>> is skipped and both structs of the
     // second kernel are AotContexts.V_V1_Int32

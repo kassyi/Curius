@@ -193,7 +193,7 @@ internal static class StructMarshalingEmitter
     }
 
     // The typed Launch{Name}Ptr of an overloaded kernel takes a GpuBuffer of the shadow of each element,
-    // converted or not
+    // converted or not. An array that the kernel assigns has no buffer (KernelParameterShape.BufferElementTypeName)
     private static void CollectBufferStructs(IMethodSymbol kernel, HashSet<INamedTypeSymbol> structs)
     {
         if (!IsOverloaded(kernel))
@@ -204,7 +204,8 @@ internal static class StructMarshalingEmitter
         foreach (var parameter in kernel.Parameters)
         {
             var type = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
-            if (type.TryGetArrayLikeElementType(out var element) &&
+            if (!ArrayReferenceParameters.IsWritten(parameter) &&
+                type.TryGetArrayLikeElementType(out var element) &&
                 KernelParameterShape.IsShadowStructElement(element))
             {
                 HostShadowStructs.Collect(element, structs);
@@ -212,18 +213,20 @@ internal static class StructMarshalingEmitter
         }
     }
 
+    // The rule of KernelClassModel.IsOverloaded. [WHY] The kernels are counted and not compared with this one: the
+    // members of a type hold the defining part of a partial method, and kernel can be the implementing part
     private static bool IsOverloaded(IMethodSymbol kernel)
     {
+        var count = 0;
         foreach (var member in kernel.ContainingType.GetMembers(kernel.Name))
         {
-            if (member is IMethodSymbol other && !SymbolEqualityComparer.Default.Equals(other, kernel) &&
-                other.HasAttribute(KnownAttributes.GpuKernel))
+            if (member is IMethodSymbol method && method.HasAttribute(KnownAttributes.GpuKernel))
             {
-                return true;
+                count++;
             }
         }
 
-        return false;
+        return count > 1;
     }
 
     // An array-like parameter whose element a launcher (CUDA or CPU) converts goes through the element's shadow
