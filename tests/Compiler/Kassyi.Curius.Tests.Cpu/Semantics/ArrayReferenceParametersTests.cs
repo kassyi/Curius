@@ -81,6 +81,10 @@ public class ArrayReferenceParametersTests
     [InlineData("DeepNamedTupleOtherFieldWritten")]
     [InlineData("EighthTupleOtherFieldWritten")]
     [InlineData("SixteenthTupleOtherElementWritten")]
+    [InlineData("AutoPropertyOfHolderSet")]
+    [InlineData("ReadOnlyGetterOfHolderRead")]
+    [InlineData("PropertyOfSiblingSet")]
+    [InlineData("ArrayOfHolderRead")]
     public void IsPassedByValue_WriteToAnotherFieldOfARefStruct_IsTrue(string kernel)
     {
         var data = Parameter(kernel, "data");
@@ -96,6 +100,14 @@ public class ArrayReferenceParametersTests
     [InlineData("HolderOnPathWritten", "Second.Items")]
     [InlineData("WholeStructWritten", "Items")]
     [InlineData("MethodOfHolderCalled", "Items")]
+    [InlineData("PropertyOfHolderSet", "Items")]
+    [InlineData("PropertyOfNestedHolderSet", "Inner.Items")]
+    [InlineData("PropertyOfHolderDeconstructed", "Items")]
+    [InlineData("RefPropertyOfHolderSet", "Items")]
+    [InlineData("IndexerOfHolderSet", "Items")]
+    [InlineData("WritingGetterOfHolderRead", "Items")]
+    [InlineData("ExtensionPropertyOfHolderSet", "Items")]
+    [InlineData("HolderDeconstructed", "Items")]
     [InlineData("TupleFieldWritten", "Item1")]
     [InlineData("NestedTupleFieldWrittenMixed", "Item1.Item1")]
     [InlineData("NestedTupleFieldWrittenMixedOther", "Item1.Item1")]

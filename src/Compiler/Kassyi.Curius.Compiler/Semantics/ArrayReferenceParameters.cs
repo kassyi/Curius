@@ -22,6 +22,12 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// </remarks>
 internal static class ArrayReferenceParameters
 {
+    // The path of an array field in a struct of type Root, each step under the spellings FieldSpellings gives it
+    private readonly record struct FieldPath(ITypeSymbol Root, FieldSteps Steps)
+    {
+        public bool IsDefault => Steps.IsDefault;
+    }
+
     /// <summary>
     /// Whether <paramref name="parameter"/> is an array-like <c>ref</c> or <c>out</c> parameter of a kernel that goes
     /// through a slot: an <c>out</c> parameter; a <c>ref</c> one that the kernel's body writes (an assignment, also in a
@@ -122,7 +128,7 @@ internal static class ArrayReferenceParameters
     // Whether a node below node writes the name, outside the lambdas and local functions whose own parameter hides it;
     // with a field path, a write to a member of it on that path (name.Inner or name.Inner.Items for Inner.Items) counts
     // as well
-    private static bool ContainsWrite(SyntaxNode node, string name, FieldSteps path = default)
+    private static bool ContainsWrite(SyntaxNode node, string name, FieldPath path = default)
     {
         foreach (var child in node.ChildNodes())
         {
@@ -138,7 +144,7 @@ internal static class ArrayReferenceParameters
 
     // Whether the kernel's body writes struct parameter structParameter, or one of its fields on the path of the array
     // field (ArrayFieldPaths): a write to another field (s.Count++) leaves the array field as it was
-    private static bool BodyWritesInto(IParameterSymbol structParameter, FieldSteps path)
+    private static bool BodyWritesInto(IParameterSymbol structParameter, FieldPath path)
     {
         if (structParameter.ContainingSymbol is not IMethodSymbol { DeclaringSyntaxReferences.Length: > 0 } method)
         {
@@ -171,7 +177,8 @@ internal static class ArrayReferenceParameters
 
     // Whether the body writes into the field at path under any of its spellings (FieldSpellings)
     private static bool BodyWritesIntoAnySpelling(IParameterSymbol structParameter, string path) =>
-        BodyWritesInto(structParameter, FieldSpellings(structParameter.Type, path));
+        BodyWritesInto(structParameter,
+            new FieldPath(structParameter.Type, FieldSpellings(structParameter.Type, path)));
 
     // The member chains that each step of the field at path (ArrayFieldPaths, which spells a tuple element by its
     // ValueTuple field, Item1) may take in source: a tuple element may also be named by the name its tuple type gives
@@ -270,9 +277,12 @@ internal static class ArrayReferenceParameters
             .AsStackEnumerable()
             .Any(name, static (parameter, n) => parameter.Identifier.ValueText == n);
 
-    private static bool WritesName(SyntaxNode node, string name, FieldSteps path = default) => node switch
+    private static bool WritesName(SyntaxNode node, string name, FieldPath path = default) => node switch
     {
-        AssignmentExpressionSyntax assignment => TargetsName(assignment.Left, name, path),
+        // (a, b) = name may call a Deconstruct method of the struct
+        AssignmentExpressionSyntax assignment => TargetsName(assignment.Left, name, path) ||
+            (!path.IsDefault && assignment.Left is TupleExpressionSyntax or DeclarationExpressionSyntax &&
+                IsHolder(assignment.Right, name, path)),
         // A method of the struct or of a struct on the field's path may assign its fields; the syntax cannot tell, so
         // it counts
         InvocationExpressionSyntax
@@ -285,7 +295,17 @@ internal static class ArrayReferenceParameters
         ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword } argument =>
             TargetsName(argument.Expression, name, path),
         RefExpressionSyntax refExpression => TargetsName(refExpression.Expression, name, path),
-        ForEachVariableStatementSyntax forEach => TargetsName(forEach.Variable, name, path),
+        // An indexer and the GetEnumerator of a foreach run code of the struct as a method does
+        ElementAccessExpressionSyntax element when !path.IsDefault => IsHolder(element.Expression, name, path),
+        // So does a getter, read through a chain that is no target (TargetsName sees a target)
+        MemberAccessExpressionSyntax
+        {
+            RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
+        } member when !path.IsDefault => IsName(UnwrapMembers(member, members: true, out var chain), name) &&
+            NamesMember(chain, path, written: false),
+        ForEachVariableStatementSyntax forEach => TargetsName(forEach.Variable, name, path) ||
+            (!path.IsDefault && IsHolder(forEach.Expression, name, path)),
+        ForEachStatementSyntax forEach when !path.IsDefault => IsHolder(forEach.Expression, name, path),
         PrefixUnaryExpressionSyntax
         {
             RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression
@@ -299,15 +319,35 @@ internal static class ArrayReferenceParameters
 
     // Whether target is the name, or a tuple that names it (a deconstruction assigns each of its elements); the
     // null-forgiving operator leaves a variable, which C# takes in a deconstruction, a ref / out argument and a ref.
-    // With a field path, a member access chain on the name counts when it is the path or a struct field that holds it
-    private static bool TargetsName(ExpressionSyntax target, string name, FieldSteps path = default)
+    // With a field path, a member access chain on the name counts when it is the path or a struct field that holds it,
+    // and when it names a property of the struct or of a struct on the path, whose setter may assign the field
+    private static bool TargetsName(ExpressionSyntax target, string name, FieldPath path = default)
+    {
+        target = UnwrapMembers(target, !path.IsDefault, out var chain);
+        if (target is TupleExpressionSyntax tuple)
+        {
+            return tuple.Arguments
+                .AsStackEnumerable()
+                .Any((name, path), static (argument, state) =>
+                    TargetsName(argument.Expression, state.name, state.path));
+        }
+
+        return IsName(target, name) &&
+            (path.IsDefault || IsOnPath(chain, path.Steps) || NamesMember(chain, path, written: true));
+    }
+
+    private static bool IsName(ExpressionSyntax expression, string name) =>
+        expression is IdentifierNameSyntax identifier && identifier.Identifier.ValueText == name;
+
+    // The expression below the member accesses of name.Field, name.Inner.Field (through parentheses and ! at any link)
+    // and their names, outermost last; without members, only the parentheses and ! are removed
+    private static ExpressionSyntax UnwrapMembers(ExpressionSyntax target, bool members, out string chain)
     {
         target = target.UnwrapParentheses();
-        // name.Field, name.Inner.Field: the member access chain down to the name, through ! at any link
-        var chain = "";
+        chain = "";
         while (true)
         {
-            if (!path.IsDefault && target is MemberAccessExpressionSyntax
+            if (members && target is MemberAccessExpressionSyntax
                 {
                     RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
                 } member)
@@ -325,20 +365,44 @@ internal static class ArrayReferenceParameters
             }
             else
             {
-                break;
+                return target;
             }
         }
+    }
 
-        if (target is TupleExpressionSyntax tuple)
+    // Whether the member chain names a member that is no field, of the struct or of a struct on the path, and that may
+    // assign a field of it (StructMemberWrites)
+    private static bool NamesMember(string chain, FieldPath path, bool written)
+    {
+        if (chain.Length == 0)
         {
-            return tuple.Arguments
-                .AsStackEnumerable()
-                .Any((name, path), static (argument, state) =>
-                    TargetsName(argument.Expression, state.name, state.path));
+            return false;
         }
 
-        return target is IdentifierNameSyntax identifier && identifier.Identifier.ValueText == name &&
-            (path.IsDefault || IsOnPath(chain, path));
+        var segments = chain.Split('.');
+        var fields = StructMemberWrites.LeadingFields(path.Root, segments, out var holder, out var member);
+        return fields < segments.Length && holder.TypeKind != TypeKind.Array &&
+            (fields == 0 || IsOnPath(segments.AsSpan(0, fields).ToArray(), 0, path.Steps, 0)) &&
+            (written ? StructMemberWrites.MayAssignOnWrite(member) : StructMemberWrites.MayAssignOnRead(member));
+    }
+
+    // Whether expression is the struct or a struct on the path, not the array at its end: an operation that runs a
+    // member of it without naming one (an indexer, Deconstruct, GetEnumerator) may assign its fields
+    private static bool IsHolder(ExpressionSyntax expression, string name, FieldPath path)
+    {
+        if (!IsName(UnwrapMembers(expression, members: true, out var chain), name))
+        {
+            return false;
+        }
+
+        if (chain.Length == 0)
+        {
+            return true;
+        }
+
+        var segments = chain.Split('.');
+        return StructMemberWrites.LeadingFields(path.Root, segments, out var holder, out _) == segments.Length &&
+            holder.TypeKind != TypeKind.Array && IsOnPath(segments, 0, path.Steps, 0);
     }
 
     // Whether the member chain (Inner) is empty, the field path (Inner.Items) or a struct field that holds it, each of its

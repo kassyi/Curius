@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Kassyi.Curius.Core;
 
 namespace ArrayReferences;
@@ -154,6 +155,93 @@ public static class Kernels
         output[0] = data[0];
     }
 
+    // A setter, an indexer, a getter that is not readonly, an extension property and a Deconstruct method of the struct
+    // run its code, which may assign Items, as a method does
+    [GpuKernel]
+    public static void PropertyOfHolderSet(ref WrappedItems holder, ref int[] data, int[] source, int[] output)
+    {
+        holder.Wrapped = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void PropertyOfNestedHolderSet(ref OuterWrapped holder, ref int[] data, int[] source, int[] output)
+    {
+        (holder.Inner).Wrapped = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void PropertyOfHolderDeconstructed(ref WrappedItems holder, ref int[] data, int[] source, int[] output)
+    {
+        (holder.Wrapped, output[1]) = (source, 1);
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void RefPropertyOfHolderSet(ref WrappedItems holder, ref int[] data, int[] source, int[] output)
+    {
+        holder.ByReference = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void IndexerOfHolderSet(ref WrappedItems holder, ref int[] data, int[] source, int[] output)
+    {
+        holder[0] = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void WritingGetterOfHolderRead(ref WrappedItems holder, ref int[] data, int[] output)
+    {
+        output[1] = holder.Taken;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void ExtensionPropertyOfHolderSet(ref WrappedItems holder, ref int[] data, int[] source, int[] output)
+    {
+        holder.Extended = source;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void HolderDeconstructed(ref WrappedItems holder, ref int[] data, int[] output)
+    {
+        var (first, second) = holder;
+        output[0] = data[0] + first + second;
+    }
+
+    // An auto-property assigns its own backing field, a readonly getter nothing, and the members of a struct beside the
+    // path, or of the array itself, not the field: data stays a value
+    [GpuKernel]
+    public static void AutoPropertyOfHolderSet(ref WrappedItems holder, ref int[] data, int[] output)
+    {
+        holder.Auto = 1;
+        output[0] = data[0] + holder.Auto;
+    }
+
+    [GpuKernel]
+    public static void ReadOnlyGetterOfHolderRead(ref WrappedItems holder, ref int[] data, int[] output)
+    {
+        output[0] = data[0] + holder.Wrapped[0] + holder.First;
+    }
+
+    [GpuKernel]
+    public static void PropertyOfSiblingSet(ref OuterWrapped holder, ref int[] data, int[] output)
+    {
+        holder.Beside.Doubled = 1;
+        output[0] = data[0];
+    }
+
+    [GpuKernel]
+    public static void ArrayOfHolderRead(ref WrappedItems holder, ref int[] data, int[] output)
+    {
+        holder.Items[0] = holder.Items.Length;
+        output[0] = data[0];
+    }
+
     // A named tuple element is one field under two names: a write through the name the tuple gives it (Items) reaches
     // the field that ArrayFieldPaths spells by its ValueTuple field (Item1); a write to another element does not
     [GpuKernel]
@@ -293,6 +381,74 @@ public partial struct CountedItems
     {
         Count = 0;
     }
+}
+
+public struct WrappedItems
+{
+    public int[] Items;
+
+    public int Auto { get; set; }
+
+    public int[] Wrapped
+    {
+        readonly get => Items;
+        set => Items = value;
+    }
+
+    public readonly int First => Items[0];
+
+    [UnscopedRef]
+    public ref int[] ByReference => ref Items;
+
+    public int Taken
+    {
+        get
+        {
+            Items = null!;
+            return 1;
+        }
+    }
+
+    public int[] this[int index]
+    {
+        readonly get => Items;
+        set => Items = value;
+    }
+
+    public void Deconstruct(out int first, out int second)
+    {
+        first = second = 1;
+        Items = null!;
+    }
+}
+
+public static class WrappedItemsExtensions
+{
+    extension(ref WrappedItems holder)
+    {
+        public int[] Extended
+        {
+            get => holder.Items;
+            set => holder.Items = value;
+        }
+    }
+}
+
+public struct Doubling
+{
+    public int Value;
+
+    public int Doubled
+    {
+        readonly get => Value;
+        set => Value = value * 2;
+    }
+}
+
+public struct OuterWrapped
+{
+    public WrappedItems Inner;
+    public Doubling Beside;
 }
 
 public struct TwoCounted
