@@ -9222,6 +9222,13 @@
     "IrConstant/Literal": {matched: 5}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 3}
+  "NullableSwitchDifferentialKernels.ConvertedSubjectAcrossABarrierKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {matched: 2, unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
   "NullableSwitchDifferentialKernels.ConvertedSubjectKernel":
     "IrBinary/Helper": {matched: 4, unobservable: 2}
     "IrBinary/Plain": {matched: 6}
@@ -30935,6 +30942,9 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "StateMachineBarrierFormsKernels.SwitchConvertedToNullableAcrossBarrier":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "StateMachineBarrierFormsKernels.TupleArrayAcrossBarrier":
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 4}

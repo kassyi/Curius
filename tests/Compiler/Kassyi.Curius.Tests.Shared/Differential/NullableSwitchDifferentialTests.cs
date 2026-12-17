@@ -15,6 +15,7 @@ public class NullableSwitchDifferentialTests
     private static DifferentialCase Case(
         Int32RowsLaunch launch,
         string[] columns,
+        Action<DiffBuffers, LaunchShape>? reference = null,
         [CallerArgumentExpression(nameof(launch))] string launchExpression = "") =>
         DiffCases.Create(
             launch,
@@ -22,6 +23,7 @@ public class NullableSwitchDifferentialTests
                 .In("a", DiffValues.Int32(rng, rows))
                 .Out<int>("dst", rows, columns, OutputPolicy.Exact),
             shapes: LaunchShapes.OneDimensionalMatrix(Rows),
+            reference: reference,
             launchExpression: launchExpression);
 
     internal static readonly DifferentialCase s_casesAndDefault = Case(
@@ -44,6 +46,20 @@ public class NullableSwitchDifferentialTests
 
     internal static readonly DifferentialCase s_convertedSubject = Case(
         NullableSwitchDifferentialKernels.LaunchConvertedSubjectKernel, ["to_int", "to_nullable_int"]);
+
+    // The C# execution cannot run a barrier, so the reference spells the sections that k = 0 to 4 take
+    internal static readonly DifferentialCase s_convertedSubjectAcrossABarrier = Case(
+        NullableSwitchDifferentialKernels.LaunchConvertedSubjectAcrossABarrierKernel,
+        ["result"],
+        reference: static (b, _) =>
+        {
+            var a = b.Get<int>("a");
+            var dst = b.Get<int>("dst");
+            for (var i = 0; i < dst.Length; i++)
+            {
+                dst[i] = ((((a[i] & 0xFF) * 5 + 1) * 5 + 4) * 5 + 2) * 25 + 3 * 5 + 4;
+            }
+        });
 
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
@@ -94,4 +110,12 @@ public class NullableSwitchDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void NullableSwitch_SubjectConvertedByAUserDefinedOperator_SwitchesOnTheGoverningType() =>
         DifferentialRunner.Run(s_convertedSubject);
+
+    // mutant: BranchRewriter judges the type of the expression, not the governing type -> CURI0003 on the native path
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableSwitch_SubjectConvertedToIntWithABarrierInASection_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_convertedSubjectAcrossABarrier);
 }

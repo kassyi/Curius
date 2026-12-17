@@ -95,4 +95,29 @@ public static partial class StateMachineBarrierFormsKernels
 
         Gpu.SyncThreads();
     }
+
+    // The operator converts the struct to an int?, which is what the switch dispatches on
+    [GpuKernel]
+    public static void SwitchConvertedToNullableAcrossBarrier(int[] a, int[] o)
+    {
+        int tid = ThreadIndex.X;
+        var value = new ConvertsToNullableInt { Value = a[tid] };
+        switch (value)
+        {
+            case 1:
+                Gpu.SyncThreads();
+                o[tid] = 10;
+                break;
+            case null:
+                o[tid] = -1;
+                break;
+        }
+    }
+}
+
+public struct ConvertsToNullableInt
+{
+    public int Value;
+
+    public static implicit operator int?(ConvertsToNullableInt source) => source.Value > 0 ? source.Value : null;
 }

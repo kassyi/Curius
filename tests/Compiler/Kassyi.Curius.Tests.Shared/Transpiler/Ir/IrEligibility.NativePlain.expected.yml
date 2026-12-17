@@ -2642,6 +2642,7 @@
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.Step", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.CaseNullKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.CasesAndDefaultKernel", kind: "Kernel", count: 1}
+- {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.ConvertedSubjectAcrossABarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.ConvertedSubjectKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.GotoCaseNullKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.MakeCell", kind: "DeviceFunction", count: 1}
@@ -11165,6 +11166,7 @@
 - {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.IntSwitchAcrossBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.NullableSwitchAcrossBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.NullableSwitchWithoutBarrier", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.SwitchConvertedToNullableAcrossBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.TupleArrayAcrossBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StaticMemberAccessTwice.cu.cs", method: "StaticMemberAccessTwiceKernels.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StringTypeUsages.cu.cs", method: "StringTypeUsageKernels.StringTypeInBodyKernel", kind: "Kernel", count: 1}

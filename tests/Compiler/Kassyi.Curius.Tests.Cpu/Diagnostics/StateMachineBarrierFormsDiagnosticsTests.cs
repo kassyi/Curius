@@ -49,7 +49,10 @@ public class StateMachineBarrierFormsDiagnosticsTests
         // with ==, and nothing is stated here
         // The switch that holds a barrier is stated; the same switch without a barrier (line 86), and a switch on an
         // int with a barrier (line 68), are translated
+        // mutant: the type of the expression instead of the governing type -> nothing is stated for the struct that an
+        // operator converts to an int? (line 105)
         Assert.Contains("(48,17): CURI0003", stated);
+        Assert.Contains("(105,17): CURI0003", stated);
         Assert.DoesNotContain(stated, static place => place.StartsWith("(68,", StringComparison.Ordinal));
         Assert.DoesNotContain(stated, static place => place.StartsWith("(86,", StringComparison.Ordinal));
     }

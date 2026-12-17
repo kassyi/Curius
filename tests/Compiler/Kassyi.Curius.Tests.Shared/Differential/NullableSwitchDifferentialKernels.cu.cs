@@ -296,6 +296,41 @@ namespace Kassyi.Curius.Tests.Shared.Differential
             dst[t * 2] = first;
             dst[t * 2 + 1] = second;
         }
+
+        // The loop variable selects the section, so that every thread of a block reaches the same barrier
+        [GpuKernel]
+        public static void ConvertedSubjectAcrossABarrierKernel(int[] a, int[] dst, int n)
+        {
+            int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+            int result = t < n ? a[t] & 0xFF : 0;
+            for (int k = 0; k < 5; k++)
+            {
+                SwitchToInt? subject = k == 0 ? null : new SwitchToInt { Value = k };
+                switch (subject)
+                {
+                    case -1:
+                        Gpu.SyncThreads();
+                        result = result * 5 + 1;
+                        break;
+                    case 2:
+                        result = result * 5 + 2;
+                        Gpu.SyncThreads();
+                        break;
+                    case 3:
+                        result = result * 5 + 3;
+                        break;
+                    default:
+                        Gpu.SyncThreads();
+                        result = result * 5 + 4;
+                        break;
+                }
+            }
+
+            if (t < n)
+            {
+                dst[t] = result;
+            }
+        }
     }
 
     /// <summary>A struct that a switch converts to its int governing type with a user-defined operator.</summary>

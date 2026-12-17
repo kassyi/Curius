@@ -49,7 +49,7 @@ internal static class SwitchStatementTranspilers
         var switchId = ++context.Emitter.SwitchIdCounter;
         context.Emitter.ActiveSwitchIds.Push(switchId);
 
-        if (IsNullable(node, context.Query.SemanticModel))
+        if (SwitchGoverningType.IsNullable(node, context.Query.SemanticModel))
         {
             TranspileNullableSwitch(node, switchId, ref context);
             context.Emitter.ActiveSwitchIds.Pop();
@@ -79,18 +79,7 @@ internal static class SwitchStatementTranspilers
     public static bool IsNullOfNullableSwitch(ExpressionSyntax value, SemanticModel model) =>
         value.UnwrapParentheses().IsKind(SyntaxKind.NullLiteralExpression) &&
         value.FirstAncestorOrSelf<SwitchStatementSyntax>() is { } statement &&
-        IsNullable(statement, model);
-
-    private static bool IsNullable(SwitchStatementSyntax statement, SemanticModel model) =>
-        GetGoverningType(statement, model) is { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T };
-
-    // The type the switch dispatches on: the type of its expression, or the type that a user-defined implicit
-    // conversion converts it to (C# spec §13.8.3: S? with an operator to int switches on an int, with one to int? on an
-    // int?). The expression is written with that conversion (ImplicitConversionInterceptor)
-    private static ITypeSymbol? GetGoverningType(SwitchStatementSyntax statement, SemanticModel model) =>
-        model.GetSafeOperation(statement) is ISwitchOperation { Value.Type: { } governingType }
-            ? governingType
-            : model.GetTypeSymbol(statement.Expression);
+        SwitchGoverningType.IsNullable(statement, model);
 
     // C# tests HasValue once and switches on the value (Roslyn's decision DAG), and a null goes to case null, else to
     // default, else past the switch:
@@ -121,7 +110,7 @@ internal static class SwitchStatementTranspilers
             writer.Append("switch");
             using (writer.Parentheses())
             {
-                if (IsSwitchableValue(GetGoverningType(node, context.Query.SemanticModel)))
+                if (IsSwitchableValue(SwitchGoverningType.Get(node, context.Query.SemanticModel)))
                 {
                     EvaluationOrder.AppendTempName(writer, temp);
                     writer.Append(".Value");
