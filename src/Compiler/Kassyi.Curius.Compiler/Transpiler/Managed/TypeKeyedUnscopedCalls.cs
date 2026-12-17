@@ -7,8 +7,9 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </summary>
 internal static class TypeKeyedUnscopedCalls
 {
-    // Ends the walk of a generic function that calls itself with a larger type argument at every turn
-    private const int MaxFunctions = 256;
+    // Ends the walk of a generic function that calls itself with a larger type argument at every turn; the functions
+    // without type arguments are finite, so they do not count
+    private const int MaxGenericFunctions = 256;
 
     /// <summary>
     /// The closed struct whose member <paramref name="function"/>, or a device function that it calls, uses outside the
@@ -23,8 +24,11 @@ internal static class TypeKeyedUnscopedCalls
         Compilation compilation, HashSet<IMethodSymbol> visited)
     {
         var function = called.GetConstructedReducedFrom() ?? called;
-        if (visited.Count >= MaxFunctions || !visited.Add(function) ||
-            !DeviceFunctionBodies.TryGet(function, compilation, out var bodies))
+        // [WHY] Roslyn gives a partial method of a constructed type (G<short>) no PartialImplementationPart, so the
+        // definition is asked for the part that has the body
+        var withBody = function.OriginalDefinition.PartialImplementationPart ?? function;
+        if (!visited.Add(function) || (IsConstructed(function) && CountConstructed(visited) > MaxGenericFunctions) ||
+            !DeviceFunctionBodies.TryGet(withBody, compilation, out var bodies))
         {
             return null;
         }
@@ -44,6 +48,20 @@ internal static class TypeKeyedUnscopedCalls
         }
 
         return null;
+    }
+
+    private static bool IsConstructed(IMethodSymbol function) =>
+        !SymbolEqualityComparer.Default.Equals(function, function.OriginalDefinition);
+
+    private static int CountConstructed(HashSet<IMethodSymbol> functions)
+    {
+        var count = 0;
+        foreach (var function in functions)
+        {
+            count += IsConstructed(function) ? 1 : 0;
+        }
+
+        return count;
     }
 
     // A struct member that the function uses is not followed: its own uses are reported where they are written

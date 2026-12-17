@@ -67,6 +67,26 @@ public struct OutsideScopeCaller
     public int ThroughAnother() => OutsideScopeFunctions.ReadThrough(Lane);
 
     public int OfTypeArgument => OutsideScopeFunctions.ReadAny<short>(Lane);
+
+    public int ThroughGeneric => OutsideScopeFunctions.ReadAnyThrough<short>(Lane);
+
+    public int OfPartial => OutsideScopeGeneric<short>.ReadPartial(Lane);
+}
+
+// The body is in the part that the symbol of OutsideScopeGeneric<short>.ReadPartial does not name
+public static partial class OutsideScopeGeneric<T> where T : unmanaged
+{
+    [GpuDeviceFunction]
+    public static partial int ReadPartial(int lane);
+}
+
+public static partial class OutsideScopeGeneric<T>
+{
+    public static partial int ReadPartial(int lane)
+    {
+        var cell = new OutsideScopeCell<T> { Lane = lane };
+        return cell.Value;
+    }
 }
 
 public static partial class OutsideScopeFunctions
@@ -80,6 +100,9 @@ public static partial class OutsideScopeFunctions
 
     [GpuDeviceFunction]
     public static int ReadThrough(int lane) => ReadByte(lane);
+
+    [GpuDeviceFunction]
+    public static int ReadAnyThrough<T>(int lane) where T : unmanaged => ReadAny<T>(lane);
 
     [GpuDeviceFunction]
     public static int ReadAny<T>(int lane) where T : unmanaged

@@ -41,12 +41,12 @@ internal sealed partial class ManagedExecutionRewriter
     }
 
     // (<pointer type>)<context>.EndPointerTypeKeyScope(<begin>, <use>): C# takes no pointer as a type argument
-    // (CS0306). A use that is a statement is the call alone
+    // (CS0306). A use whose value is dropped is the call alone
     private ExpressionSyntax EndPointerTypeKeyScope(ExpressionSyntax use, ITypeSymbol pointer,
         INamedTypeSymbol closedStruct, ArgumentSyntax value)
     {
         var call = EndTypeKeyScope("EndPointerTypeKeyScope", closedStruct, value);
-        return ManagedConditionalAccess.IsStatement(use, semanticModel)
+        return ManagedConditionalAccess.IsValueDropped(use, semanticModel)
             ? call
             : SyntaxFactory.ParenthesizedExpression(SyntaxFactory.CastExpression(pointer.ToCsharpTypeSyntax(), call));
     }

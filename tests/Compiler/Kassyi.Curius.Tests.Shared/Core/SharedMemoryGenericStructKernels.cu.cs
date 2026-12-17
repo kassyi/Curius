@@ -744,7 +744,12 @@ public static partial class SharedMemoryGenericStructKernels
         int other = 200 + lane;
         var first = default(SharedGenericPartialForms<byte>);
         first.Lane = lane;
-        SetSource(first, &value);
+        // An incrementor takes a call but no cast
+        for (var i = 0; i < 1; i++, first.Source = &value)
+        {
+        }
+
+        SetSource(first, first.Source);
         Gpu.SyncThreads();
 
         SetOther(lane, &other);

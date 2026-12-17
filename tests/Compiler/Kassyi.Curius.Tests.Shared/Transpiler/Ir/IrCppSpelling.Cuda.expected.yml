@@ -26485,6 +26485,8 @@
     "IrVariableReference/Parameter": {matched: 1}
   "OutsideScopeFunctions.ReadThrough":
     "IrVariableReference/Parameter": {matched: 1}
+  "OutsideScopeGeneric.ReadPartial":
+    "IrVariableReference/Parameter": {matched: 1}
   "TypeKeyedUseOutsideScopeKernels.MixedDeconstructionKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrSequence/Plain": {unobservable: 1}
