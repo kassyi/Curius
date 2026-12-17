@@ -143,7 +143,7 @@ export class JobServer {
   readonly environments = new Map<string, { id: number; keys: Record<string, string> }>();
   /** Measures what a second shared turn needs (server-probe.ts); stopped with the scheduler. */
   readonly probes = new ProbeRunner();
-  /** Watches the memory of the build servers (memory-watch.ts): observation only, started and stopped with the scheduler. */
+  /** Watches the build servers and test hosts (memory-watch.ts) for the headroom; runs as long as the scheduler. */
   readonly memory: MemoryWatch;
 
   constructor(options: ServeOptions) {

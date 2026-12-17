@@ -741,9 +741,13 @@ export function checkBudgetTaken(assert: AssertModule): void {
     ...proc(pid, startMs, privateMb, "Host"),
     workingSetMb,
   });
+  const gone = new Set<number>();
   const made = (): MemoryTracker => {
-    const { tracker: t } = tracker();
-    t.setHolders([{ ...Stand, budgetedProcessNames: ["host"] }]);
+    const t = new MemoryTracker(
+      () => {},
+      (pid) => gone.has(pid),
+    );
+    t.setHolders([{ ...Stand, budgetedProcessNames: ["hOST"] }]);
     return t;
   };
   const jobs = [job(), job({ id: 2, pid: 110, commandPid: 210 })];
@@ -761,6 +765,11 @@ export function checkBudgetTaken(assert: AssertModule): void {
     assert.strictEqual(t.budgetTakenMb(1, at), 300, "what it gave back it may take again: not the peak");
     assert.strictEqual(t.budgetTakenMb(1, at + BudgetedSampleMaxAgeMs), 300, "recent enough");
     assert.strictEqual(t.budgetTakenMb(1, at + BudgetedSampleMaxAgeMs + 1), 0, "too old: the sampler has stopped");
+    assert.strictEqual(t.budgetTakenMb(1, at + 60000), 0, "a minute is too old whatever the limit is");
+    gone.add(500);
+    assert.strictEqual(t.budgetTakenMb(1, at), 0, "ended since the sample: its memory is free again");
+    gone.clear();
+    assert.strictEqual(t.budgetTakenMb(1, at), 300);
     t.ingest(reading([], {}, undefined, at), jobs);
     assert.strictEqual(t.budgetTakenMb(1, at), 0, "the process is gone");
   }
@@ -776,10 +785,22 @@ export function checkBudgetTaken(assert: AssertModule): void {
     assert.strictEqual(t.budgetTakenMb(1, at), 0, "the same pid made later is another process");
   }
   {
+    // A host that a test of host 500 started, through a runner: the budget is the peak of one host
+    const t = made();
+    const table = chain();
+    table.set(600, { ppid: 500, created: 6000 });
+    table.set(601, { ppid: 600, created: 6100 });
+    t.ingest(reading([host(500, 1500, 1500), host(601, 350, 350, 6100)], {}, table, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 1500, "only the outer host");
+  }
+  {
     // The client's next job does not take over a host of the one before, and an unknown start names no process
     const t = made();
     t.ingest(reading([host(500, 100, 100)], {}, chain(), at), [job({ id: 3, grantedAt: 5001 })]);
     assert.strictEqual(t.budgetTakenMb(3, at), 0, "made before the grant");
+    const same = made();
+    same.ingest(reading([host(500, 100, 100)], {}, chain(), at), [job({ id: 3, grantedAt: 5000 })]);
+    assert.strictEqual(same.budgetTakenMb(3, at), 100, "made at the grant");
     t.ingest(reading([host(500, 100, 100, -1)], {}, chain(), at), jobs);
     assert.strictEqual(t.budgetTakenMb(1, at), 0, "no known start");
   }

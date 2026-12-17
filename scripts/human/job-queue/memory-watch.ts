@@ -59,6 +59,11 @@ export function validateHolder(value: unknown): ExternalMemoryHolder | string {
   return value as unknown as ExternalMemoryHolder;
 }
 
+/** The process names the sampler reads for the holders: their own and those that a test budget counts. */
+export function sampledNames(holders: readonly ExternalMemoryHolder[]): string[] {
+  return [...new Set(holders.flatMap((holder) => [...holder.processNames, ...(holder.budgetedProcessNames ?? [])]))];
+}
+
 /** The holders the plugins of the configuration offer; a plugin whose file fails is logged and left out. */
 export async function loadHolders(
   config: QueueConfig,
@@ -138,9 +143,7 @@ export class MemoryWatch {
         return;
       }
       this.tracker.setHolders(holders);
-      const names = [
-        ...new Set(holders.flatMap((holder) => [...holder.processNames, ...(holder.budgetedProcessNames ?? [])])),
-      ];
+      const names = sampledNames(holders);
       this.sampler = new MemorySampler({
         names,
         log: options.log,
