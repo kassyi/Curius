@@ -75,22 +75,23 @@ internal static class ManagedConditionalAccess
         ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) != null;
 
     /// <summary>
-    /// Whether <paramref name="node"/> is a statement: it is used as one, it is the <c>WhenNotNull</c> of an access
-    /// that is (the inner access of <c>h?.Data?.M();</c>), or it is the expression body of a void method, local
-    /// function or lambda, or of a <c>Gpu.ForUnroll</c> or <c>Gpu.SyncGrid</c> lambda, which is inlined as a
-    /// statement. Decided on the node of the user's tree that <paramref name="node"/> stands for: the inner access of
-    /// a chain is planned on a tree of its own.
+    /// Whether <paramref name="node"/> is a statement: it is used as one (also in the head of a <c>for</c>), it is the
+    /// <c>WhenNotNull</c> of an access that is (the inner access of <c>h?.Data?.M();</c>), or it is the expression body
+    /// of a void method, local function or lambda, or of a <c>Gpu.ForUnroll</c> or <c>Gpu.SyncGrid</c> lambda, which is
+    /// inlined as a statement. Decided on the node of the user's tree that <paramref name="node"/> stands for: the
+    /// inner access of a chain is planned on a tree of its own.
     /// </summary>
-    public static bool IsStatement(ConditionalAccessExpressionSyntax node, SemanticModel semanticModel)
+    public static bool IsStatement(ExpressionSyntax node, SemanticModel semanticModel)
     {
-        var original = semanticModel.GetOriginalNode(node) as ConditionalAccessExpressionSyntax ?? node;
+        var original = semanticModel.GetOriginalNode(node) as ExpressionSyntax ?? node;
         return IsInStatementPosition(original, semanticModel.Compilation);
     }
 
-    private static bool IsInStatementPosition(ConditionalAccessExpressionSyntax node, Compilation compilation) =>
+    private static bool IsInStatementPosition(ExpressionSyntax node, Compilation compilation) =>
         node.Parent switch
         {
             ExpressionStatementSyntax => true,
+            ForStatementSyntax loop => loop.Condition != node,
             ConditionalAccessExpressionSyntax outer when outer.WhenNotNull == node =>
                 IsInStatementPosition(outer, compilation),
             AnonymousFunctionExpressionSyntax lambda when lambda.ExpressionBody == node =>

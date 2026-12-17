@@ -30,7 +30,17 @@ internal static class SharedMemoryReach
             FindInDeclarations(symbol, compilation) ||
             FindInFieldInitializers(symbol.ContainingType, compilation));
 
-    private static bool FindInDeclarations(ISymbol symbol, Compilation compilation)
+    // The symbol of a partial property or indexer is its defining declaration, which has no code: the implementing one
+    // has it
+    private static bool FindInDeclarations(ISymbol symbol, Compilation compilation) =>
+        FindInDeclarationsOfPart(symbol, compilation) ||
+        (GetImplementationPart(symbol) is { } implementation &&
+         FindInDeclarationsOfPart(implementation, compilation));
+
+    private static IPropertySymbol? GetImplementationPart(ISymbol symbol) =>
+        (symbol as IPropertySymbol)?.PartialImplementationPart;
+
+    private static bool FindInDeclarationsOfPart(ISymbol symbol, Compilation compilation)
     {
         foreach (var reference in symbol.DeclaringSyntaxReferences)
         {
@@ -79,18 +89,30 @@ internal static class SharedMemoryReach
                 continue;
             }
 
-            foreach (var reference in member.DeclaringSyntaxReferences)
+            if (RunsMoreInInitializer(member, compilation) ||
+                (GetImplementationPart(member) is { } implementation &&
+                 RunsMoreInInitializer(implementation, compilation)))
             {
-                var initializer = reference.GetSyntax() switch
-                {
-                    VariableDeclaratorSyntax field => field.Initializer,
-                    PropertyDeclarationSyntax property => property.Initializer,
-                    _ => null
-                };
-                if (initializer is not null && RunsMoreThanPlainCode(initializer, compilation))
-                {
-                    return true;
-                }
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool RunsMoreInInitializer(ISymbol member, Compilation compilation)
+    {
+        foreach (var reference in member.DeclaringSyntaxReferences)
+        {
+            var initializer = reference.GetSyntax() switch
+            {
+                VariableDeclaratorSyntax field => field.Initializer,
+                PropertyDeclarationSyntax property => property.Initializer,
+                _ => null
+            };
+            if (initializer is not null && RunsMoreThanPlainCode(initializer, compilation))
+            {
+                return true;
             }
         }
 

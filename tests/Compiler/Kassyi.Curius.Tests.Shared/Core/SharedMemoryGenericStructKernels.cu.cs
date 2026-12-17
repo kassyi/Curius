@@ -182,6 +182,40 @@ public static partial class SharedGenericFormsCreation
 }
 
 /// <summary>
+/// A generic struct whose members that reach the buffer of <c>Slot</c> are partial: their defining declarations hold no
+/// code (#543).
+/// </summary>
+public unsafe partial struct SharedGenericPartialForms<T> where T : unmanaged
+{
+    public int Lane;
+
+    public partial int Stored { get; set; }
+
+    public int* Source
+    {
+        get
+        {
+            fixed (int* start = &Buffer[0])
+            {
+                return start + Lane;
+            }
+        }
+        set => Buffer[Lane] = *value;
+    }
+}
+
+public unsafe partial struct SharedGenericPartialForms<T> where T : unmanaged
+{
+    private SharedMemory<int> Buffer => new SharedMemory<int>(32);
+
+    public partial int Stored
+    {
+        get => Buffer[Lane];
+        set => Buffer[Lane] = value;
+    }
+}
+
+/// <summary>
 /// A non-generic struct with the same members, to show that the key of a non-generic struct does not change (#543).
 /// </summary>
 public struct SharedPlainCell
@@ -680,6 +714,56 @@ public static partial class SharedMemoryGenericStructKernels
                     read.Buffer[lane] == expected;
         output[lane] = same ? expected : -1;
     }
+
+    // A partial property: the code is in the implementing declaration
+    [GpuKernel]
+    public static void PartialMembersKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericPartialForms<byte>);
+        first.Lane = lane;
+        first.Stored = 50 + lane;
+        Gpu.SyncThreads();
+        first.Stored += 50;
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericPartialForms<short>);
+        second.Lane = lane;
+        second.Stored = 200 + lane;
+        Gpu.SyncThreads();
+
+        output[lane] = first.Stored;
+    }
+
+    // A pointer property written by the expression body of a void method and of a void local function
+    [GpuKernel]
+    public static unsafe void PointerStatementBodyKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        int value = 100 + lane;
+        int other = 200 + lane;
+        var first = default(SharedGenericPartialForms<byte>);
+        first.Lane = lane;
+        SetSource(first, &value);
+        Gpu.SyncThreads();
+
+        SetOther(lane, &other);
+        Gpu.SyncThreads();
+
+        output[lane] = *first.Source;
+
+        static void SetOther(int lane, int* source)
+        {
+            var second = default(SharedGenericPartialForms<short>);
+            second.Lane = lane;
+            Set(second, source);
+
+            static void Set(SharedGenericPartialForms<short> cell, int* source) => cell.Source = source;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public static unsafe void SetSource(SharedGenericPartialForms<byte> cell, int* source) => cell.Source = source;
 
     [GpuDeviceFunction]
     public static void SetSlot(ref int slot, int value) => slot = value;

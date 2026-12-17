@@ -154,6 +154,12 @@ internal static class ManagedTypeKeyedMembers
     /// </summary>
     public static bool IsAutoProperty(IPropertySymbol property)
     {
+        // The defining declaration of a partial property looks like one; its implementing declaration has the code
+        if (property.OriginalDefinition.PartialImplementationPart is not null)
+        {
+            return false;
+        }
+
         foreach (var syntaxRef in property.OriginalDefinition.DeclaringSyntaxReferences)
         {
             if (syntaxRef.GetSyntax() is not PropertyDeclarationSyntax

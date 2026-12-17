@@ -60,6 +60,14 @@ public partial struct InScopeCell<T> where T : unmanaged
         return new InScopeCell<T> { Lane = lane };
     }
 
+    // The device function uses the closed struct whose scope the getter runs in
+    public int ValueThroughFunction => TypeKeyedUseInScopeKernels.ReadAny<T>(Lane);
+
+    // The device function uses no member that needs a scope, and nameof runs nothing
+    public int DoubledThroughFunction() => TypeKeyedUseInScopeKernels.Double(Lane);
+
+    public string FunctionName() => nameof(TypeKeyedUseInScopeKernels.ReadByte);
+
     public string Name() => nameof(Value);
 
     // The operand of nameof runs nothing, qualified or as the receiver of another name
@@ -74,6 +82,17 @@ public partial struct InScopeCell<T> where T : unmanaged
 
 public static partial class TypeKeyedUseInScopeKernels
 {
+    [GpuDeviceFunction]
+    public static int Double(int lane) => new InScopeCell<int> { Lane = lane }.Doubled;
+
+    [GpuDeviceFunction]
+    public static int ReadAny<T>(int lane) where T : unmanaged
+    {
+        InScopeCell<T> cell = default;
+        cell.Lane = lane;
+        return cell.Value;
+    }
+
     [GpuDeviceFunction]
     public static int ReadByte(int lane)
     {

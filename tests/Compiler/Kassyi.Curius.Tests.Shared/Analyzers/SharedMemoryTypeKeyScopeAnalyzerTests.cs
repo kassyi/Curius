@@ -1,6 +1,9 @@
+using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Kassyi.Curius.Compiler.Diagnostics;
 using Kassyi.Curius.Tests.Shared.Helpers;
+using Microsoft.CodeAnalysis;
 using Xunit;
 
 namespace Kassyi.Curius.Tests.Shared.Analyzers;
@@ -20,11 +23,18 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
                                                    .WithDialect("Cpu")
                                                    .GetDiagnosticsAsync();
 
-        // The other closed type in a getter, a method, a member named alone in a device function, another struct's
-        // getter, an
-        // initializer in a method, and a deconstruction and an initializer of two closed types
-        Assert.Equal(7, diagnostics.Length);
+        // In order: the other closed type in a getter, a method, an initializer in a method, a member named alone in a
+        // device function, another struct's getter, three calls of a device function from members that run as written,
+        // and an initializer and a deconstruction of two closed types
+        // mutant: no AnalyzeCall (the three calls are missing)
         Assert.All(diagnostics, diagnostic => Assert.Equal("CURI0128", diagnostic.Id));
+        Assert.Equal(
+            [
+                "030:20-030:31", "035:26-035:31", "038:54-038:94", "042:34-042:39",
+                "055:20-055:30", "065:48-065:56", "067:58-067:69", "069:56-069:70",
+                "105:20-105:90", "116:9-116:45"
+            ],
+            diagnostics.Select(diagnostic => Describe(diagnostic)).OrderBy(line => line, StringComparer.Ordinal));
     }
 
     [Fact]
@@ -41,5 +51,13 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
     public async Task TypeKeyedUses_CudaOnlyProject_HaveNoDiagnostics()
     {
         await GeneratorTestRunner.TestAnalyzer(OutsideScope, s_analyzer).ReportsNoDiagnosticsAsync();
+    }
+
+    // line:column-line:column of the report
+    private static string Describe(Diagnostic diagnostic)
+    {
+        var span = diagnostic.Location.GetLineSpan();
+        return $"{span.StartLinePosition.Line + 1:D3}:{span.StartLinePosition.Character + 1}-" +
+               $"{span.EndLinePosition.Line + 1:D3}:{span.EndLinePosition.Character + 1}";
     }
 }

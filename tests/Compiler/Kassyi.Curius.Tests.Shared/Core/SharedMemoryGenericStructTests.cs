@@ -332,6 +332,36 @@ public class SharedMemoryGenericStructTests : TranspilerTestBase
         Assert.Equal(Lanes(100), output);
     }
 
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructPartialMembers_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged,
+            () => SharedMemoryGenericStructKernels.LaunchPartialMembersKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructPointerWrittenByAVoidExpressionBody_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged,
+            () => SharedMemoryGenericStructKernels.LaunchPointerStatementBodyKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
     private void Run(bool forceManaged, Action launch)
     {
         Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");

@@ -57,6 +57,38 @@ public struct OutsideScopeHolder
     }
 }
 
+// CURI0128 at each call: the member runs the device function as written, without the scopes of its managed copy
+public struct OutsideScopeCaller
+{
+    public int Lane;
+
+    public int Direct => OutsideScopeFunctions.ReadByte(Lane);
+
+    public int ThroughAnother() => OutsideScopeFunctions.ReadThrough(Lane);
+
+    public int OfTypeArgument => OutsideScopeFunctions.ReadAny<short>(Lane);
+}
+
+public static partial class OutsideScopeFunctions
+{
+    [GpuDeviceFunction]
+    public static int ReadByte(int lane)
+    {
+        var cell = new OutsideScopeCell<byte> { Lane = lane };
+        return cell.Value;
+    }
+
+    [GpuDeviceFunction]
+    public static int ReadThrough(int lane) => ReadByte(lane);
+
+    [GpuDeviceFunction]
+    public static int ReadAny<T>(int lane) where T : unmanaged
+    {
+        var cell = new OutsideScopeCell<T> { Lane = lane };
+        return cell.Value;
+    }
+}
+
 public struct OutsideScopePair
 {
     public OutsideScopeCell<byte> First;

@@ -42,11 +42,11 @@ internal sealed partial class ManagedExecutionRewriter
 
     // (<pointer type>)<context>.EndPointerTypeKeyScope(<begin>, <use>): C# takes no pointer as a type argument
     // (CS0306). A use that is a statement is the call alone
-    private static ExpressionSyntax EndPointerTypeKeyScope(ExpressionSyntax use, ITypeSymbol pointer,
+    private ExpressionSyntax EndPointerTypeKeyScope(ExpressionSyntax use, ITypeSymbol pointer,
         INamedTypeSymbol closedStruct, ArgumentSyntax value)
     {
         var call = EndTypeKeyScope("EndPointerTypeKeyScope", closedStruct, value);
-        return use.Parent is ExpressionStatementSyntax or ForStatementSyntax
+        return ManagedConditionalAccess.IsStatement(use, semanticModel)
             ? call
             : SyntaxFactory.ParenthesizedExpression(SyntaxFactory.CastExpression(pointer.ToCsharpTypeSyntax(), call));
     }

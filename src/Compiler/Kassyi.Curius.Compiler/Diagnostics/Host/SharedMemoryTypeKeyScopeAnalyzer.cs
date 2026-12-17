@@ -13,8 +13,9 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 /// other members of a struct run as the user wrote them, inside the scope of whatever called them: only an accessor or
 /// a constructor of the same closed struct is in the right scope there. A use without <c>this.</c> in a copied device
 /// function of the struct, and a deconstruction, a creation or a <c>with</c> that runs members of two closed structs,
-/// have no scope either. The warning stands only where the project builds the CPU paths: CUDA gives every use its own
-/// closed type's buffer.
+/// have no scope either. A device function that such a member calls runs as written too, without the scopes of its copy
+/// (<see cref="TypeKeyedUnscopedCalls"/>). The warning stands only where the project builds the CPU paths: CUDA gives
+/// every use its own closed type's buffer.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
@@ -129,6 +130,11 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         MemberDeclarationSyntax member, MemberKind kind, INamedTypeSymbol self)
     {
         var model = context.SemanticModel;
+        if (kind != MemberKind.Copied && use is SimpleNameSyntax name)
+        {
+            AnalyzeCall(context, name, member, kind, self);
+        }
+
         if (use is IdentifierNameSyntax identifier)
         {
             // The managed copy wraps a use with a receiver; a member named alone has none to wrap
@@ -160,6 +166,25 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             ? $"use of '{used.Name}'"
             : DescribeExpression(use);
         Report(context, use, label, scopeStruct, GetCallerScopeReason(member, model, context.CancellationToken));
+    }
+
+    // A member that is not copied calls the device function as the user wrote it, not the copy that opens the scopes
+    private static void AnalyzeCall(SyntaxNodeAnalysisContext context, SimpleNameSyntax name,
+        MemberDeclarationSyntax member, MemberKind kind, INamedTypeSymbol self)
+    {
+        var model = context.SemanticModel;
+        if (model.GetSymbol(name, context.CancellationToken) is not IMethodSymbol called ||
+            !called.HasDeviceFunctionAttribute() ||
+            NameofOperator.Encloses(name, model) ||
+            TypeKeyedUnscopedCalls.FindStruct(called, kind == MemberKind.OwnScope ? self : null, model.Compilation)
+                is not { } reached)
+        {
+            return;
+        }
+
+        var caller = GetMemberSymbol(member, model, context.CancellationToken)?.Name ?? "the member";
+        Report(context, name, $"call of '{called.Name}'", reached,
+            $"'{caller}' calls the function as written, not the managed copy of it that enters the scope");
     }
 
     private static string DescribeExpression(ExpressionSyntax expression) => expression switch

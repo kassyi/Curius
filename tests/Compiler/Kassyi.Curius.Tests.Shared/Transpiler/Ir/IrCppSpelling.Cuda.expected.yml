@@ -1289,11 +1289,21 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 16}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryGenericStructKernels.PartialMembersKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 11}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedMemoryGenericStructKernels.PointerPropertyFormKernel":
     "IrBinary/Helper": {matched: 3, unobservable: 2}
     "IrConstant/Literal": {matched: 3}
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 12}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryGenericStructKernels.PointerStatementBodyKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 1}
   "SharedMemoryGenericStructKernels.ReadCellInDeviceFunction":
     "IrVariableReference/Local": {matched: 2}
@@ -1341,6 +1351,8 @@
   "SharedMemoryGenericStructKernels.SetSlot":
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+  "SharedMemoryGenericStructKernels.SetSource":
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedMemoryGenericStructKernels.SetterKernel":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 3}
@@ -26456,6 +26468,8 @@
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseInScopeKernels.cu.cs":
+  "TypeKeyedUseInScopeKernels.Double":
+    "IrVariableReference/Parameter": {matched: 1}
   "TypeKeyedUseInScopeKernels.InScopeKernel":
     "IrBinary/Helper": {unobservable: 3}
     "IrConstant/Literal": {matched: 2}
@@ -26466,6 +26480,11 @@
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs":
+  "OutsideScopeFunctions.ReadByte":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OutsideScopeFunctions.ReadThrough":
+    "IrVariableReference/Parameter": {matched: 1}
   "TypeKeyedUseOutsideScopeKernels.MixedDeconstructionKernel":
     "IrBinary/Helper": {unobservable: 1}
     "IrSequence/Plain": {unobservable: 1}
