@@ -68,7 +68,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<unsigned int> __curius_id_0_output;
 int __curius_id_1_n;
-Kassyi_Curius_Core_SharedMemory<unsigned int> __curius_id_2_s;
+unsigned int* __curius_id_2_s;
 int __curius_id_3_tid;
 int __curius_id_4_i;
 };

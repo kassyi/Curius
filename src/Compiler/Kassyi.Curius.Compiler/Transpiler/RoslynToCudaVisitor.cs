@@ -185,6 +185,9 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         if (node.Parent is ReturnStatementSyntax or ArrowExpressionClauseSyntax)
         {
             Visit(node.Expression);
+
+            // A ref return of a SharedMemory<T> field returns the pointer that the field's wrapper holds (T*&)
+            RefSyntaxHelper.AppendSharedMemoryFieldPointer(ref Context, node.Expression);
             return;
         }
 

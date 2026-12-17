@@ -149,9 +149,19 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(583225142u, "ResumeLocalKe
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(540882473u, "ResumeLocalKernels.cs", 259, 9, "StackLinqBeforeBarrierKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1911357581u, "ResumeLocalKernels.cs", 270, 9, "LambdaCapturedIntKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1819650461u, "ResumeLocalKernels.cs", 282, 9, "LocalFunctionCapturedIntKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(670465072u, "ResumeLocalKernels.cs", 292, 13, "RecursiveLocalFuncCapturedIntKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1716288953u, "ResumeLocalKernels.cs", 295, 9, "RecursiveLocalFuncCapturedIntKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1735278152u, "ResumeLocalKernels.cs", 292, 9, "RecursiveLocalFuncCapturedIntKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1552593030u, "ResumeLocalKernels.cs", 305, 13, "MutuallyRecursiveLocalFuncCapturedIntKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1757635304u, "ResumeLocalKernels.cs", 306, 13, "MutuallyRecursiveLocalFuncCapturedIntKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1724655489u, "ResumeLocalKernels.cs", 309, 9, "MutuallyRecursiveLocalFuncCapturedIntKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(284687413u, "ResumeLocalKernels.cs", 305, 9, "MutuallyRecursiveLocalFuncCapturedIntKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(716138365u, "ResumeLocalKernels.cs", 306, 9, "MutuallyRecursiveLocalFuncCapturedIntKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(606781640u, "ResumeLocalKernels.cs", 319, 13, "AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1549368216u, "ResumeLocalKernels.cs", 320, 13, "AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1792424577u, "ResumeLocalKernels.cs", 323, 9, "AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2092074117u, "ResumeLocalKernels.cs", 319, 9, "AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel", "Insufficient stack to continue executing the program."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(79916473u, "ResumeLocalKernels.cs", 320, 9, "AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1386780354u, "ResumeLocalKernels.cs", 331, 9, "ReadOnlyCollectionSpanKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(21075058u, "ResumeLocalKernels.cs", 333, 9, "ReadOnlyCollectionSpanKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1586716806u, "ResumeLocalKernels.cs", 341, 9, "EmptyCollectionSpanKernel", "Curius: a null array is read"),
@@ -188,8 +198,11 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_LambdaCapturedIntKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__LambdaCapturedIntKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_LocalFunctionCapturedIntKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__LocalFunctionCapturedIntKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_RecursiveLocalFuncCapturedIntKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__RecursiveLocalFuncCapturedIntKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_RecursiveLocalFuncCapturedIntKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("ResumeLocalKernels.RecursiveLocalFuncCapturedIntKernel", "SumTo at ResumeLocalKernels.cs(292,13)");
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_MutuallyRecursiveLocalFuncCapturedIntKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__MutuallyRecursiveLocalFuncCapturedIntKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_MutuallyRecursiveLocalFuncCapturedIntKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("ResumeLocalKernels.MutuallyRecursiveLocalFuncCapturedIntKernel", "A at ResumeLocalKernels.cs(305,13); B at ResumeLocalKernels.cs(306,13)");
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("ResumeLocalKernels.AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel", "A at ResumeLocalKernels.cs(319,13); B at ResumeLocalKernels.cs(320,13)");
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ReadOnlyCollectionSpanKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__ReadOnlyCollectionSpanKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_EmptyCollectionSpanKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__EmptyCollectionSpanKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_CollectionSpanBeforeBarrierKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__ResumeLocalKernels__CollectionSpanBeforeBarrierKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
@@ -2915,6 +2928,7 @@ auto __curius_id_3_SumTo = [&](int __curius_id_4_n) -> int
 return __curius_lf_self___curius_id_3_SumTo(__curius_lf_self___curius_id_3_SumTo, __curius_id_4_n);
 }
 ;
+__curius_ensure_stack(670465072u);
 {
 return (__curius_id_4_n<=0?__curius_id_2_v:__curius_add_i32(__curius_id_4_n,__curius_id_3_SumTo(__curius_sub_i32(__curius_id_4_n,1))));
 }
@@ -2980,6 +2994,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveLocalFuncCapturedIntKernel);
 // Copy back array: result
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -3032,6 +3047,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveLocalFuncCapturedIntKernel);
 }
 finally
 {
@@ -3055,6 +3071,7 @@ auto __curius_id_5_B = [&](int __curius_id_6_n) -> int
 return __curius_lf_self___curius_id_5_B(__curius_lf_self___curius_id_3_A, __curius_lf_self___curius_id_5_B, __curius_id_6_n);
 }
 ;
+__curius_ensure_stack(1552593030u);
 {
 return (__curius_id_4_n<=0?__curius_id_2_v:__curius_id_5_B(__curius_sub_i32(__curius_id_4_n,1)));
 }
@@ -3072,6 +3089,7 @@ auto __curius_id_5_B = [&](int __curius_id_6_n) -> int
 return __curius_lf_self___curius_id_5_B(__curius_lf_self___curius_id_3_A, __curius_lf_self___curius_id_5_B, __curius_id_6_n);
 }
 ;
+__curius_ensure_stack(1757635304u);
 {
 return (__curius_id_6_n<=0?__curius_id_2_v:__curius_id_3_A(__curius_sub_i32(__curius_id_6_n,1)));
 }
@@ -3142,6 +3160,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_MutuallyRecursiveLocalFuncCapturedIntKernel);
 // Copy back array: result
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -3194,6 +3213,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_MutuallyRecursiveLocalFuncCapturedIntKernel);
 }
 finally
 {
@@ -3217,6 +3237,7 @@ auto __curius_id_5_B = [&](int __curius_id_6_n) -> int
 return __curius_lf_self___curius_id_5_B(__curius_lf_self___curius_id_3_A, __curius_lf_self___curius_id_5_B, __curius_id_6_n);
 }
 ;
+__curius_ensure_stack(606781640u);
 {
 return (__curius_id_4_n<=0?0:__curius_id_5_B(__curius_sub_i32(__curius_id_4_n,1)));
 }
@@ -3234,6 +3255,7 @@ auto __curius_id_5_B = [&](int __curius_id_6_n) -> int
 return __curius_lf_self___curius_id_5_B(__curius_lf_self___curius_id_3_A, __curius_lf_self___curius_id_5_B, __curius_id_6_n);
 }
 ;
+__curius_ensure_stack(1549368216u);
 {
 return (__curius_id_6_n<=0?__curius_id_2_v:__curius_id_3_A(__curius_sub_i32(__curius_id_6_n,1)));
 }
@@ -3304,6 +3326,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel);
 // Copy back array: result
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -3356,6 +3379,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.ResumeLocalKernels.__curius_host.__curius_functions.__curius_recursion_AsymmetricMutuallyRecursiveLocalFuncCapturedIntKernel);
 }
 finally
 {

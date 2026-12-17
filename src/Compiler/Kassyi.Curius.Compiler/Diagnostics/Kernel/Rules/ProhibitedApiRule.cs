@@ -6,8 +6,8 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 /// Reports, in GPU code (CURI0003): a member of <c>System.Math</c> or <c>System.MathF</c> that the project's dialect
 /// maps to a native function, used as a method group (its native function is an overload set, which converts to no
 /// delegate); a member of <c>System.Threading.Interlocked</c> or <c>System.Numerics.BitOperations</c> that
-/// <c>[BclIntrinsicMap]</c> maps and that is used as a method group (#570); and
-/// the host-only StackLinq operators.
+/// <c>[BclIntrinsicMap]</c> maps and that is used as a method group (#570); <c>Warp.ActiveMask</c> used as a method
+/// group; and the host-only StackLinq operators.
 /// </summary>
 /// <remarks>
 /// A member that neither the dialect nor <c>[BclIntrinsicMap]</c> maps is reported by <see cref="CallTargetRule"/>
@@ -62,14 +62,15 @@ internal sealed class ProhibitedApiRule :
         AnalyzeSymbol(symbol, node, ref context);
     }
 
-    // A Math, MathF, Interlocked or BitOperations method named without its type (using static) and not called: a method
-    // group. A called one is analyzed at its invocation, a qualified one at its member access
+    // A Math, MathF, Interlocked, BitOperations or Warp.ActiveMask method named without its type (using static) and not
+    // called: a method group. A called one is analyzed at its invocation, a qualified one at its member access
     public void Analyze(IdentifierNameSyntax node, ref ValidationContext context)
     {
         if ((node.Parent is InvocationExpressionSyntax invocation && invocation.Expression == node) ||
             (node.Parent is MemberAccessExpressionSyntax member && member.Name == node) ||
             context.SemanticModel.GetSymbol(node) is not IMethodSymbol { ContainingType: var type } method ||
-            !(type.IsSystemMathType() || IsInterlockedOrBitOperations(method)))
+            !(type.IsSystemMathType() || IsInterlockedOrBitOperations(method) ||
+              SyncIntrinsicClassifier.IsWarpActiveMask(method)))
         {
             return;
         }
@@ -91,6 +92,10 @@ internal sealed class ProhibitedApiRule :
         else if (IsInterlockedOrBitOperations(method))
         {
             AnalyzeMappedBclMember(method, locationNode, ref context);
+        }
+        else if (SyncIntrinsicClassifier.IsWarpActiveMask(method))
+        {
+            AnalyzeActiveMask(method, locationNode, ref context);
         }
         else if (StackLinqHelper.IsHostOnly(method))
         {
@@ -128,6 +133,18 @@ internal sealed class ProhibitedApiRule :
             return;
         }
 
+        if (!IsInvoked(locationNode))
+        {
+            ReportMethodGroup(method, locationNode, ref context);
+        }
+    }
+
+    // [WHY] Neither overload of Warp.ActiveMask has a native function of its shape to convert to a delegate: the
+    // transpiler writes the call in place, the default overload narrowed to the lanes of the same iteration of its loops
+    // (and, in a stack model, with the warp frame and the place), the scoped one as __activemask(), which takes no
+    // scope. A method group named only the bare instruction, which failed to build or read the wrong lanes.
+    private static void AnalyzeActiveMask(IMethodSymbol method, SyntaxNode locationNode, ref ValidationContext context)
+    {
         if (!IsInvoked(locationNode))
         {
             ReportMethodGroup(method, locationNode, ref context);

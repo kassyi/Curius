@@ -554,12 +554,15 @@ internal static class EvaluationOrder
     {
         var writer = context.Emitter.Writer;
         var byReference = IsByReference(argument, parameter);
-        if (byReference && (!isCall || IsPassedAsLocation(argument, parameter, context.Query.SemanticModel)))
+        var asLocation = byReference && (!isCall || IsPassedAsLocation(argument, parameter, context.Query.SemanticModel));
+        if (asLocation)
         {
             writer.Append("auto&&");
         }
+        // A SharedMemory<T> parameter is the pointer to the memory (T*), while its C++ type names the wrapper of a field
+        // (StructMemberEmitter), which a pointer does not convert to
         else if (parameter == null || parameter.Type is IPointerTypeSymbol ||
-                 !TypeMapping.HasDirectCppType(parameter.Type))
+                 !TypeMapping.HasDirectCppType(parameter.Type) || parameter.Type.IsSharedMemoryType())
         {
             writer.Append("auto");
         }
@@ -572,6 +575,13 @@ internal static class EvaluationOrder
         if (isCall && byReference)
         {
             context.Visitor.Visit(argument.Expression);
+
+            // The location of a SharedMemory<T> field is the pointer that its wrapper holds, which the call takes the
+            // address of (RefSyntaxHelper.TranspileAsByRefArgument)
+            if (asLocation)
+            {
+                RefSyntaxHelper.AppendSharedMemoryFieldPointer(ref context, argument.Expression);
+            }
         }
         else
         {

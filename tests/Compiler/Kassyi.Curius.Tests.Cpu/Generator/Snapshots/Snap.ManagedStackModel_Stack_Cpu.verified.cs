@@ -301,7 +301,7 @@ bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_n;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_s;
+int* __curius_id_3_s;
 int __curius_id_4_tid;
 int __curius_arg_temp_0;
 int __curius_call_temp_1;

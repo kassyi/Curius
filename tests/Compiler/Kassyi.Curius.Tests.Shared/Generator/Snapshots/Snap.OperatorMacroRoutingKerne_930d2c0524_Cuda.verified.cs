@@ -270,6 +270,7 @@ return __curius_self;
 }
 #endif
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__SumTo(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__RouteCtx* __curius_id_0_ctx, int __curius_id_1_n){
+__curius_ensure_stack(238322248u);
 if(__curius_id_1_n<=0)
 {
 return 0;
@@ -385,6 +386,7 @@ public static int __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__Operat
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__SumTo(ref global::Kassyi.Curius.Tests.Shared.Syntax.RouteCtx ctx, int n)
 {
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("SumTo", "OperatorMacroRoutingKernels.cs(102,23)");
 if (n <= 0)
 {
 return 0;
@@ -458,12 +460,14 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1423937995u, "OperatorMacr
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1779971726u, "OperatorMacroRoutingKernels.cs", 161, 21, "ExtensionMethodGroupKernel", "Value cannot be null. (Parameter 'source')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1855333979u, "OperatorMacroRoutingKernels.cs", 165, 9, "ExtensionMethodGroupKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1315330526u, "OperatorMacroRoutingKernels.cs", 165, 21, "ExtensionMethodGroupKernel", "Value cannot be null. (Parameter 'source')"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(238322248u, "OperatorMacroRoutingKernels.cs", 102, 23, "SumTo", "Insufficient stack to continue executing the program."),
 };
 }
 internal static partial class __curius_functions
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_TransitiveKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__TransitiveKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_RecursionKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__RecursionKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_RecursionKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("OperatorMacroRoutingKernels.RecursionKernel", "SumTo at OperatorMacroRoutingKernels.cs(102,23)");
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ExtensionKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_LambdaKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__LambdaKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ExtensionMethodGroupKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__ExtensionMethodGroupKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
@@ -702,6 +706,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroRoutingKernels.__curius_host.__curius_functions.__curius_recursion_RecursionKernel);
 // Copy back array: result
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -754,6 +759,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroRoutingKernels.__curius_host.__curius_functions.__curius_recursion_RecursionKernel);
 }
 finally
 {
@@ -1518,6 +1524,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(119792240u, "OperatorMacro
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(33535299u, "OperatorMacroRoutingKernels.cs", 188, 44, "NestedKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(236784373u, "OperatorMacroRoutingKernels.cs", 188, 55, "NestedKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(687901170u, "OperatorMacroRoutingKernels.cs", 189, 13, "NestedKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(238322248u, "OperatorMacroRoutingKernels.cs", 102, 23, "SumTo", "Insufficient stack to continue executing the program."),
 };
 }
 internal static partial class __curius_functions

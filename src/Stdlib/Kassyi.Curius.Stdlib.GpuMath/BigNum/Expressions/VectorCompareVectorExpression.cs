@@ -31,9 +31,11 @@ internal class VectorCompareVectorExpression(
     public object GetOperand(int index) => index == 0 ? left : right;
 
     // The lengths are checked before the inputs are evaluated, so that a rejected request evaluates nothing
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public void Enter(in VectorRequest request) =>
         VectorShape.ThrowIfLengthsDiffer(Capacity, _rightCapacity, "Lengths must match");
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public VectorResult Apply(GpuWorkspace workspace, scoped in VectorRequest request, VectorResult first,
         VectorResult second)
     {

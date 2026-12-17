@@ -495,7 +495,7 @@ CuriusArray<int> __curius_id_1_blockSums;
 CuriusArray<int> __curius_id_2_totalSum;
 int __curius_id_3_tid;
 int __curius_id_4_myVal;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_5_shared;
+int* __curius_id_5_shared;
 int __curius_id_6_localTid;
 int __curius_id_7_stride;
 };
