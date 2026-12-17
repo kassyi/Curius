@@ -250,7 +250,7 @@ CuriusArray<unsigned int> __curius_id_3_blockSums;
 __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntVectorKernels__ElementCountContext __curius_id_4_count;
 CuriusArray<unsigned int> __curius_id_5_total;
 bool __curius_id_6_flags;
-Kassyi_Curius_Core_SharedMemory<unsigned int> __curius_id_7_sharedMem;
+unsigned int* __curius_id_7_sharedMem;
 int __curius_id_8_tid;
 int __curius_id_9_bIdx;
 int __curius_id_10_elementsPerBlock;

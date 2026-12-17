@@ -480,7 +480,7 @@ internal static class EvaluationOrder
     private static OmittedArgument PlanOmittedArgument(IParameterSymbol parameter, IMethodSymbol callee,
         SeparatedSyntaxList<ArgumentSyntax> arguments, SemanticModel model) =>
         OmittedArgument.Plan(parameter, arguments[0].Parent?.Parent, model,
-            visitsDefaultSyntax: callee.MethodKind != MethodKind.Constructor);
+            isMethodCall: callee.MethodKind != MethodKind.Constructor);
 
     // The receiver as the call writes it: an address, or a value of the parameter type. A stack array is moved as its
     // address, since the array itself would become a pointer to its first element
@@ -630,11 +630,13 @@ internal static class EvaluationOrder
         }
     }
 
-    // static_cast<<type>>( ... ), or nothing for a type that the operand deduces (a CUDA delegate has no name to cast to)
+    // static_cast<<type>>( ... ), or nothing for a type that the operand deduces: a CUDA delegate has no name to cast to,
+    // and a SharedMemory<T> parameter is the pointer to the memory (T*), while its C++ type names the wrapper of a field
     private static SourceWriterInlineScope ConvertedTo(ITypeSymbol? type, ref TranspileContext context)
     {
         if (type is null or IPointerTypeSymbol ||
             !TypeMapping.HasDirectCppType(type) ||
+            type.IsSharedMemoryType() ||
             CppTypeWriter.IsSpelledAsAuto(context.Emitter.Dialect, type))
         {
             return default;

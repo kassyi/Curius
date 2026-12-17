@@ -34,7 +34,7 @@ int __curius_state = 0;
 int __curius_id_0_value;
 int __curius_id_1_length;
 int __curius_id_2_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_shared;
+int* __curius_id_3_shared;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__Exchange(int __curius_in___curius_id_0_value, int __curius_in___curius_id_1_length, __curius_frame_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__Exchange* __curius_ctx, TRoot* __curius_root, int* __curius_result){
 #define __curius_state __curius_ctx->__curius_state

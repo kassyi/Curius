@@ -26,7 +26,7 @@ template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared_
 struct __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate {
 int __curius_state = 0;
 int __curius_id_0_tag;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_1_shared;
+int* __curius_id_1_shared;
 int __curius_id_2_tid;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate(int __curius_in___curius_id_0_tag, __curius_frame_Kassyi__Curius__Tests__Shared__Syntax__StructHostOnlyMemberKernels__TaggedRotate* __curius_ctx, TRoot* __curius_root, int* __curius_result){

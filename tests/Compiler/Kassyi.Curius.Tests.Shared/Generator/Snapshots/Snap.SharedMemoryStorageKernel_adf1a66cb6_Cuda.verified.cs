@@ -100,7 +100,8 @@ public static partial class AotContexts
 public const string PatternVariableKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryStorageKernels__PatternVariableKernel(CuriusArray<int> __curius_id_0_output, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
-__shared__ int __curius_id_2_a[8];
+__shared__ int __curius_smem_0[8];
+int* __curius_id_2_a = __curius_smem_0;
 int* __curius_id_3_v;
 if(([&]() {
 auto __curius_seq_0 = __curius_id_2_a;

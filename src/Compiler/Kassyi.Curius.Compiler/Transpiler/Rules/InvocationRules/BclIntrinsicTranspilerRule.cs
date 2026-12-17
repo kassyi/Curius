@@ -45,7 +45,7 @@ internal sealed class BclIntrinsicTranspilerRule : IInvocationTranspilerRule
                     {
                         sequence.AppendOmittedArgument(symbol.Parameters[i],
                             OmittedArgument.Plan(symbol.Parameters[i], node, context.Query.SemanticModel,
-                                visitsDefaultSyntax: false),
+                                isMethodCall: false),
                             ref context);
                     }
                 }

@@ -102,6 +102,22 @@ A a; B b; C c; D d; E e; F f; G g; H h;
 template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d, e, f, g, h); }
 };
 
+// The C++ form of a C# SharedMemory<T>, in a struct field and in the frame of a state machine: the pointer to the
+// block's buffer, with the operators that read it as one
+template <typename T>
+struct Kassyi_Curius_Core_SharedMemory {
+T* data;
+// The length of the Span<T> that the C# SharedMemory<T> holds, which nothing reads here: it gives the wrapper the
+// size of the C# struct, so that a struct with a SharedMemory<T> field has the layout of its C# struct
+int length;
+// A const wrapper is a readonly handle (a field read through an in or readonly receiver): the handle cannot be
+// assigned, while the memory it points to stays writable, as the elements of a readonly C# SharedMemory<T> are
+__device__ inline T& operator[](int index) const { return data[index]; }
+// The frame of a state machine keeps a SharedMemory<T> local, which a device function result or a copy assigns
+__device__ inline Kassyi_Curius_Core_SharedMemory<T>& operator=(T* pointer) { data = pointer; return *this; }
+__device__ inline operator T*() const { return data; }
+};
+
 // T as a single name, so that __curius_type<unsigned char>() and __curius_type<int*>() are valid functional casts
 template <class T> using __curius_type = T;
 
@@ -578,6 +594,13 @@ __builtin_unreachable();
 __curius_trap_site(code, site_id);
 __builtin_unreachable();
 }
+
+// The first statement of a function that can call itself (RecursionCycles) has no instruction on CUDA: the thread stack
+// is the hardware's, and a thread whose recursion needs more than CU_LIMIT_STACK_SIZE faults with an illegal address,
+// which the host reports with the kernel that reaches recursion (RecursiveLaunchNote). The CPU preludes check the stack
+// pointer here (ErrorChannel.hpp)
+template <typename TSite>
+__device__ __forceinline__ void __curius_ensure_stack(TSite) {}
 
 template <CuriusErrorCode ErrorCode>
 __device__ inline const char* __curius_range_message() {

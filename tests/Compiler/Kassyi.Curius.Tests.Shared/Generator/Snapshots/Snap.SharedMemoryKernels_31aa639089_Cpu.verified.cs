@@ -69,7 +69,7 @@ CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_length;
 int __curius_id_3_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_4_shared;
+int* __curius_id_4_shared;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryKernels__ReverseArrayWithSharedMemoryKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<int>& __curius_in___curius_id_1_output, int __curius_in___curius_id_2_length, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryKernels__ReverseArrayWithSharedMemoryKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state

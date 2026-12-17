@@ -85,11 +85,13 @@ internal static class __curius_sites
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1840605771u, "FiniteGrowthKernels.cs", 28, 9, "FiniteGrowthKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(785134212u, "FiniteGrowthKernels.cs", 16, 12, "FiniteGrowthKernel", "Insufficient stack to continue executing the program."),
 };
 }
 internal static partial class __curius_functions
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_FiniteGrowthKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Layout__FiniteGrowthKernels__FiniteGrowthKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_FiniteGrowthKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("FiniteGrowthKernels.FiniteGrowthKernel", "Fin at FiniteGrowthKernels.cs(16,12)");
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
@@ -119,6 +121,7 @@ static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Fin_g1_b
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Fin_g1_bKassyi__Curius__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e)==4,""Kassyi.Curius.Tests.Shared.Layout.Fin<Kassyi.Curius.Tests.Shared.Layout.Box<System.Int32>>: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Fin_g1_bKassyi__Curius__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e,__curius_mb_N)==0,""Kassyi.Curius.Tests.Shared.Layout.Fin<Kassyi.Curius.Tests.Shared.Layout.Box<System.Int32>>.N: offset"");
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Layout__Fin_g1_bKassyi__Curius__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e __curius_ctor_Kassyi__Curius__Tests__Shared__Layout__Fin_g1_bKassyi__Curius__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e(int __curius_id_0_n) {
+__curius_ensure_stack(785134212u);
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__Fin_g1_bKassyi__Curius__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e __curius_self{};
 __curius_self.__curius_mb_N=(__curius_id_0_n>0?__curius_add_i32(__curius_ctor_Kassyi__Curius__Tests__Shared__Layout__Fin_g1_bKassyi__Curius__Tests__Shared__Layout__Box_g1_bSystem__Int32_e_e(__curius_sub_i32(__curius_id_0_n,1)).__curius_mb_N,1):0);
 return __curius_self;
@@ -197,6 +200,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_recursion_FiniteGrowthKernel);
 // Copy back array: data
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -249,6 +253,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Layout.FiniteGrowthKernels.__curius_host.__curius_functions.__curius_recursion_FiniteGrowthKernel);
 }
 finally
 {
