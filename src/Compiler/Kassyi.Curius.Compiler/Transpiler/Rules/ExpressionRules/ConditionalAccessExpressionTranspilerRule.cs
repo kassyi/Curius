@@ -12,7 +12,7 @@ namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 public sealed class ConditionalAccessExpressionTranspilerRule
     : SyntaxNodeTranspilerRuleBase<ConditionalAccessExpressionSyntax>
 {
-    // The names of the receiver of the access, read by the identifiers that stand for it
+    // The name of the receiver of the access, read by the identifiers that stand for it
     private const string ReceiverName = "__curius_cond_receiver";
 
     /// <inheritdoc />

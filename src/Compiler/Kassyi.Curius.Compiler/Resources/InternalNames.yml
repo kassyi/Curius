@@ -318,6 +318,17 @@ Launcher:
     CudaContextScope: __curius_cuda_context_scope
     # The CUDA launcher's DeviceArrayRegions: one device region per host array that its struct arguments hold (#707)
     DeviceArrays: __curius_device_arrays
+    # The CPU launcher's HostArrayRegions: the arrays the launch passed, with the address the kernel saw, from which an
+    # array the kernel assigned to a struct field or a ref / out parameter is resolved; also the GCHandles of Marshal_
+    HostArrays: __curius_host_arrays
+    # The array that the write-back of a ref / out array parameter finds among the arrays that struct arguments hold
+    HeldArray: __curius_held_array
+    # The caller's array of an argument that the CPU launcher replaces with a copy for the kernel ([In]), which the
+    # launch's HostArrayRegions records for the copy
+    OriginalArrayPrefix: __curius_original_
+    # The caller's array of a ref / out array argument that may be a field of a struct argument, as it was before the
+    # launch, which the struct's write-back may change before the argument is resolved
+    ArgumentBeforePrefix: __curius_before_
     # The arguments of a launch that overlap (HostAliasGroups, #857): the groups, the pinned address, byte length and
     # element size of each compared argument, and the pinned pointer of each, followed by the parameter ordinal; on the
     # CPU, the copy that the [In] members of a group share and the element index of a member in it
@@ -336,6 +347,14 @@ Launcher:
     ReferenceReadBackPrefix: __curius_back_
     ReferenceValuePrefix: __curius_assigned_
     ReferenceOffset: __curius_offset
+    # The value that an out array parameter had before the launch, which the launcher gives back when the kernel failed
+    # before it assigned the parameter (C# leaves the variable as it was), and the exception of a kernel that failed,
+    # which the launcher throws once it has given the caller what the kernel assigned before
+    ReferencePriorPrefix: __curius_prior_
+    ReferenceFailure: __curius_launch_failure
+    # True from the clearing of the out arrays until the launcher gives the caller what the kernel left: a failure while it
+    # is true (before the kernel ran) gives each out variable the value it had
+    ReferenceOutPending: __curius_out_pending
     # A group of converted elements (HostAliasStaging): the loop over the groups, the host elements and their device
     # layout of one group, the loop over its elements, and the handles that the CPU Marshal_ calls pin
     AliasGroup: __curius_alias_group
@@ -608,6 +627,14 @@ Prelude:
     TrailingZeroCountFor64: { Value: __curius_tzc_64, Prelude: MathAndBitOps.hpp }
     TempAddress: { Value: __curius_temp_address, Prelude: StandardTypes.hpp }
     TempMutableAddress: { Value: __curius_temp_mutable_address, Prelude: StandardTypes.hpp }
+    # A copy of a struct that may lie at an address its alignment does not divide (UnalignedReceiverEmitter)
+    UnalignedCopy: { Value: __curius_unaligned_copy, Prelude: StandardTypes.hpp }
+    # The store back of that copy, of the bytes the call changed, also when the call throws on a CPU path; Store does it
+    # on the ordinary path, at the place where C# has finished the call
+    UnalignedStoreBack: { Value: __curius_unaligned_store_back, Prelude: StandardTypes.hpp }
+    UnalignedStore: { Value: __curius_store, Prelude: StandardTypes.hpp }
+    # The copy that the guard holds and the call writes
+    UnalignedValue: { Value: __curius_value, Prelude: StandardTypes.hpp }
     # The type T as one name: __curius_type<long long>{} is the default value of a type that is written with several
     # words or as a pointer, where a plain long long{} or int*{} is not a functional cast (DefaultValue)
     TypedValue: { Value: __curius_type, Prelude: StandardTypes.hpp }

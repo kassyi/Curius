@@ -13,6 +13,9 @@ namespace CrossAssemblyConsumer
             Scaled c = default;
             c = a + b;
             data[2] = c.V;
+            var d = new Scaled { V = data[3] };
+            c = a + b + d;
+            data[4] = c.V;
         }
     }
 }

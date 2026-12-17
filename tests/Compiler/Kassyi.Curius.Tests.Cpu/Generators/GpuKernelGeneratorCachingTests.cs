@@ -47,6 +47,12 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
     private static readonly string s_managedVersionCallee =
         RoslynTestUtility.ReadTestCase("Generators/GpuDevice_ManagedVersionCallee.cu.cs");
 
+    private static readonly string s_switchOutVariable =
+        RoslynTestUtility.ReadTestCase("Generators/SwitchSharedOutVariableKernel.cs");
+
+    private static readonly string s_switchOutVariableReader =
+        RoslynTestUtility.ReadTestCase("Generators/SwitchSharedOutVariableReader.cs");
+
     private const string UnrelatedSource = "namespace Other { class Unrelated { } }";
 
     private static readonly CSharpParseOptions s_parseOptions = new(LanguageVersion.Preview);
@@ -393,6 +399,58 @@ public class GpuKernelGeneratorCachingTests(ITestOutputHelper output)
             .ToList();
         Assert.NotEmpty(stateMachineOutputs);
         Assert.All(stateMachineOutputs, static o => Assert.Equal(IncrementalStepRunReason.Cached, o.Reason));
+    }
+
+    // Roslyn reuses the tree of the file that did not change, so what the compiler keeps for its switch must not carry
+    // the type of the first compilation into the second
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void OutParameterInAnotherFileChangesType_SharedSwitchVariable_MatchesAFreshRun()
+    {
+        var edited = s_switchOutVariableReader.Replace("out int value", "out long value", StringComparison.Ordinal);
+        Assert.NotEqual(s_switchOutVariableReader, edited);
+        var compilation = CreateCompilation(
+            ("kernel.cs", s_switchOutVariable), ("reader.cs", s_switchOutVariableReader));
+
+        var incremental = CreateDriver("Cuda")
+            .RunGenerators(compilation)
+            .RunGenerators(WithChangedText(compilation, compilation.SyntaxTrees[1], edited));
+
+        var fresh = CreateDriver("Cuda")
+            .RunGenerators(CreateCompilation(("kernel.cs", s_switchOutVariable), ("reader.cs", edited)));
+        AssertSameOutput(fresh, incremental);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void SharedSwitchVariable_SwitchOutlivesTheRun_KeepsNoReferenceToTheCompilation()
+    {
+        var (switchStatement, compilation) = RunOnceAndKeepTheSwitch();
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(compilation.TryGetTarget(out _), "The switch keeps the compilation of the run alive.");
+        GC.KeepAlive(switchStatement);
+    }
+
+    // The node itself is kept: the statements of a method are held weakly by their tree. Not inlined so that no local
+    // of this frame keeps the compilation alive
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (SwitchStatementSyntax Switch, WeakReference<CSharpCompilation> Compilation)
+        RunOnceAndKeepTheSwitch()
+    {
+        var compilation = CreateCompilation(
+            ("kernel.cs", s_switchOutVariable), ("reader.cs", s_switchOutVariableReader));
+        var switchStatement = compilation.SyntaxTrees[0].GetRoot()
+            .DescendantNodes()
+            .OfType<SwitchStatementSyntax>()
+            .Single();
+        var result = CreateDriver("Cuda").RunGenerators(compilation).GetRunResult().Results.Single();
+        Assert.Null(result.Exception);
+        Assert.NotEmpty(result.GeneratedSources);
+        return (switchStatement, new WeakReference<CSharpCompilation>(compilation));
     }
 
     private static string GetWrapper(ImmutableArray<GeneratedSourceResult> sources) =>

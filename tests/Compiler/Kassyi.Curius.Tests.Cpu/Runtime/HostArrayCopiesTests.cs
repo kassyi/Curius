@@ -53,6 +53,32 @@ public class HostArrayCopiesTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Runtime)]
     [Scenario(TestScenario.Boundary)]
+    public void OriginalOf_CopiedSharedKeptAndUnknownArrays_GivesTheCallersArray()
+    {
+        // mutant: a copy recorded as its own copy is taken as its original (copied gives the copy)
+        var copies = new HostArrayCopies();
+        int[] copied = [1, 2];
+        int[] shared = [3];
+        int[] sharedCopy = [3];
+        int[] kept = [4];
+        int[] unknown = [5];
+        int[]? holder = copied;
+        copies.Share(shared, sharedCopy);
+        copies.Keep(kept);
+        copies.Copy(ref holder);
+        Assert.NotSame(copied, holder);
+
+        Assert.Same(copied, copies.OriginalOf(holder));
+        Assert.Same(copied, copies.OriginalOf(copied));
+        Assert.Same(shared, copies.OriginalOf(sharedCopy));
+        Assert.Same(kept, copies.OriginalOf(kept));
+        Assert.Same(unknown, copies.OriginalOf(unknown));
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
     public void Copy_TheCopyItself_IsNotCopiedAgain()
     {
         var copies = new HostArrayCopies();

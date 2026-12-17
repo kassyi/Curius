@@ -692,7 +692,7 @@ handle.Free();
 }
 else
 {
-native.RotateValues.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.RotateValues.Data = deviceArrays?.ShareEmptyArray(host.RotateValues, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.RotateValues.Length = host.RotateValues.Length;
 }
@@ -722,7 +722,7 @@ handle.Free();
 }
 else
 {
-native.LeftAddends.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.LeftAddends.Data = deviceArrays?.ShareEmptyArray(host.LeftAddends, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.LeftAddends.Length = host.LeftAddends.Length;
 }
@@ -752,7 +752,7 @@ handle.Free();
 }
 else
 {
-native.RightAddends.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.RightAddends.Data = deviceArrays?.ShareEmptyArray(host.RightAddends, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.RightAddends.Length = host.RightAddends.Length;
 }
@@ -925,7 +925,7 @@ handle.Free();
 }
 else
 {
-native.Rotated.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Rotated.Data = deviceArrays?.ShareEmptyArray(host.Rotated, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Rotated.Length = host.Rotated.Length;
 }
@@ -955,7 +955,7 @@ handle.Free();
 }
 else
 {
-native.Sums.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Sums.Data = deviceArrays?.ShareEmptyArray(host.Sums, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Sums.Length = host.Sums.Length;
 }

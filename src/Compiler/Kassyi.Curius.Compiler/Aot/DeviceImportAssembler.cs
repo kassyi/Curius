@@ -123,10 +123,19 @@ internal static class DeviceImportAssembler
             source.AppendLine(record.GetDialect(isCuda, onStacks).Signature);
         }
 
+        // [WHY] Every record of a cycle of bodies carries the text of the whole cycle (DeviceExportEmitter
+        // .ComposeStructText), so a cycle of N reached structs would be placed N times: the include guards keep the
+        // copies from redefining it, but the compiler still reads each. The first copy comes after what any struct of
+        // the cycle needs, since each record names the references of the whole cycle
+        var placedBodies = new HashSet<string>(StringComparer.Ordinal);
         var orderedStructs = OrderStructs(structs, isCuda, onStacks);
         foreach (var record in orderedStructs)
         {
-            source.Append(record.GetDialect(isCuda, onStacks).Body);
+            var body = record.GetDialect(isCuda, onStacks).Body;
+            if (placedBodies.Add(body))
+            {
+                source.Append(body);
+            }
         }
 
         foreach (var record in orderedStructs)

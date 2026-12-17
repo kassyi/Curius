@@ -467,6 +467,57 @@ internal static class GpuCodeConstraints
     public const string MultiArgumentIndexer =
         "indexer with more than one argument (C++ reads the comma inside [] as the comma operator and would use only the last argument; pass the arguments to a [GpuDeviceFunction] method instead)";
 
+    /// <summary>The CURI0003 text for an indexer of a struct that returns a reference (<c>ref int this[int i]</c>).</summary>
+    public const string RefReturningIndexer =
+        "indexer that returns a reference (the accessor functions of a struct indexer return values; use a [GpuDeviceFunction] method that takes the struct by ref instead)";
+
+    /// <summary>The CURI0003 text for an indexer of a struct that has a <c>params</c> parameter.</summary>
+    public const string ParamsIndexer =
+        "indexer with a params parameter (a call in the expanded form creates an array)";
+
+    /// <summary>The CURI0003 text for an indexer of a struct that has a <c>ref</c>, <c>in</c> or <c>out</c> parameter.</summary>
+    public const string ByReferenceIndexerParameter =
+        "indexer with a ref, in or out parameter (the accessor functions of a struct indexer take their arguments by value)";
+
+    /// <summary>
+    /// The CURI0003 text for an indexer of a struct whose parameter or result is a reference type other than an array
+    /// (<c>string</c>, <c>object</c>, a class).
+    /// </summary>
+    public const string ReferenceTypeIndexer =
+        "indexer with a parameter or a result of a reference type (string, object, a class: a device function cannot take or return one)";
+
+    /// <summary>
+    /// The CURI0003 text for an indexer of a struct whose parameter or result is a value type the device has no type for
+    /// (<c>decimal</c>, <c>DateTime</c>).
+    /// </summary>
+    public const string NoDeviceTypeIndexer =
+        "indexer with a parameter or a result of a type the device has no representation for (decimal, DateTime: a device function cannot take or return one)";
+
+    /// <summary>The CURI0003 text for an indexer of a struct that another assembly declares.</summary>
+    public const string ImportedStructIndexer =
+        "indexer of a struct from another assembly (the record of the library does not carry its accessor functions)";
+
+    /// <summary>
+    /// The CURI0003 text for an indexer of a struct that lies at an offset its alignment does not divide (a struct field
+    /// of a <c>[StructLayout(Pack = n)]</c> struct).
+    /// </summary>
+    public const string UnalignedStructIndexer =
+        "indexer of a struct at an offset its alignment does not divide (a struct field of a [StructLayout(Pack = n)] struct: the accessor would read it with the struct's own alignment, CUDA error 716; copy the struct to a local, use the indexer there and assign the local back)";
+
+    /// <summary>The CURI0003 text for a write to a struct indexer other than a simple assignment statement.</summary>
+    public const string StructIndexerWrite =
+        "write to a struct indexer other than a simple assignment statement (a compound assignment, an increment or decrement, or an assignment whose value is used)";
+
+    /// <summary>The CURI0003 text for the assignment to a struct indexer whose index and value interfere.</summary>
+    public const string StructIndexerInterference =
+        "assignment to a struct indexer whose arguments and value read or write the same variable (C++ does not fix their order; assign the index to a local first)";
+
+    /// <summary>
+    /// The CURI0003 text for the read of a struct indexer whose arguments interfere with each other and with the receiver.
+    /// </summary>
+    public const string StructIndexerReceiverInterference =
+        "read of a struct indexer whose arguments read or write the same variable as each other and as the receiver (C++ does not fix their order; assign the receiver or an index to a local first)";
+
     /// <summary>
     /// The CURI0003 text for an array of length zero: C# gives a non-null empty array, which the Curius representation of a
     /// null array (no data) cannot tell apart from null.
