@@ -5099,7 +5099,7 @@ __curius_first_failure?.Throw();
 return;
 }
 __curius_delegate_InArrayAndInFieldKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_InArrayAndInFieldKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__InArrayAndInFieldKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.__curius_host.__curius_sites.Table);
-global::Kassyi.Curius.Runtime.Interop.HostArrayRegions __curius_host_arrays = new();
+global::Kassyi.Curius.Runtime.Interop.HostArrayRegions __curius_host_arrays = new(__curius_array_copies);
 byte[]? __curius_shadow_1 = null;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_1 = __curius_host_arrays;
 int __curius_size_1 = checked((bags?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.DiffDeepBag));
@@ -5478,7 +5478,7 @@ __curius_first_failure?.Throw();
 return;
 }
 __curius_delegate_TwoInFieldsKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_TwoInFieldsKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__TwoInFieldsKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.__curius_host.__curius_sites.Table);
-global::Kassyi.Curius.Runtime.Interop.HostArrayRegions __curius_host_arrays = new();
+global::Kassyi.Curius.Runtime.Interop.HostArrayRegions __curius_host_arrays = new(__curius_array_copies);
 byte[]? __curius_shadow_0 = null;
 global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = __curius_host_arrays;
 int __curius_size_0 = checked((pairs?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.AotContexts.DiffArrayPair));
@@ -5716,6 +5716,7 @@ global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gri
 }
 return;
 }
+global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
 global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;
 try
@@ -5750,7 +5751,6 @@ __curius_alias_ranges[15] = sizeof(global::System.Int32);
 __curius_alias_ranges[16] = 4;
 __curius_alias_ranges[17] = 0;
 __curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)), __curius_alias_held.Combine(new byte[] {9, 21, 11}), __curius_alias_held.Combine("array,bags,observed"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {4, -1, 4}));
-global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 __curius_array_copies.Keep(observed);
 if (__curius_aliases != null)
 {

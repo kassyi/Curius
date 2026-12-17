@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Xunit;
@@ -582,6 +583,95 @@ public sealed class StructHeldArrayDifferentialTests
                 source, blockDimX: 1));
             Assert.True(ReferenceEquals(source, shared[0].Items), $"{path.Name}: shared[0].Items is not source");
             Assert.Equal([4, 4], source);
+        }
+    }
+
+    // The CPU launcher gives the kernel a copy of an array that an element of an [In] or read-only container holds; the
+    // caller gets the array itself, without the kernel's writes to it, as the device never sends them back. The managed
+    // fallback hands out its copy, as above
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignInElementHeld_ArrayOfAnInElement_CallerGetsThatArray()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            var pairs = TwoPairs();
+            int[] a = [1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignInElementHeldKernel(pairs, out a, blockDimX: 1));
+            Assert.True(ReferenceEquals(pairs[1].Items, a), $"{path.Name}: a is not pairs[1].Items");
+            Assert.Equal([7, 8, 9], a);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignImmutableElementHeld_ArrayOfAnImmutableElement_CallerGetsThatArray()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            var pairs = TwoPairs();
+            int[] a = [1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignImmutableElementHeldKernel(
+                ImmutableArray.Create(pairs), out a, blockDimX: 1));
+            Assert.True(ReferenceEquals(pairs[1].Items, a), $"{path.Name}: a is not pairs[1].Items");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignInElementHeldSegment_SliceOfAnInElementsArray_CallerGetsTheSlice()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            var pairs = TwoPairs();
+            ArraySegment<int> a = new int[] { 1 };
+            path.Run(() =>
+                StructHeldArrayDifferentialKernels.LaunchAssignInElementHeldSegmentKernel(pairs, ref a, blockDimX: 1));
+            Assert.True(ReferenceEquals(pairs[1].Items, a.Array), $"{path.Name}: the segment is not over pairs[1].Items");
+            Assert.Equal((1, 2), (a.Offset, a.Count));
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignInElementHeldToField_ArrayOfAnInElement_FieldHoldsThatArray()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            var pairs = TwoPairs();
+            int[] kept = [3];
+            var pair = new HeldArrayPair { Items = [1], Other = kept };
+            path.Run(() =>
+                StructHeldArrayDifferentialKernels.LaunchAssignInElementHeldToFieldKernel(ref pair, pairs, blockDimX: 1));
+            Assert.True(ReferenceEquals(pairs[1].Items, pair.Items), $"{path.Name}: pair.Items is not pairs[1].Items");
+            Assert.True(ReferenceEquals(kept, pair.Other), $"{path.Name}: pair.Other changed");
+        }
+    }
+
+    private static HeldArrayPair[] TwoPairs() =>
+    [
+        new() { Items = [4, 5], Other = [6] },
+        new() { Items = [7, 8, 9], Other = [10] }
+    ];
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignThroughSetter_CallerPassesTheFieldForRead_ReadSeesTheWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var outer = new HeldPropertyOuter { Tag = 1, Inner = new HeldPropertyPair { Items = [1] } };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignThroughSetterKernel(ref outer,
+                ref outer.Inner.Items, other, o, blockDimX: 1));
+            Assert.True(o[0] == 9, $"{path.Name}: read saw {o[0]}");
+            Assert.True(ReferenceEquals(other, outer.Inner.Items), $"{path.Name}: the field is not other");
         }
     }
 

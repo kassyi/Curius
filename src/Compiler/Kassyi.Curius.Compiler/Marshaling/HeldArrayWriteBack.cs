@@ -111,10 +111,17 @@ internal static class HeldArrayWriteBack
             : null;
     }
 
-    // HostArrayRegions __curius_host_arrays = new();
-    /// <summary>Declares the CPU launcher's <c>HostArrayRegions</c> when it keeps one (<see cref="UsesHostArrays"/>).</summary>
-    public static void WriteCpuDeclaration(SourceWriter writer, in KernelHostModel kernel) =>
-        writer.AppendLineIf(UsesHostArrays(kernel), $"{HostTypeNames.HostArrayRegions} {HostArrays} = new();");
+    // HostArrayRegions __curius_host_arrays = new();   or   new(__curius_array_copies);
+    /// <summary>
+    /// Declares the CPU launcher's <c>HostArrayRegions</c> when it keeps one (<see cref="UsesHostArrays"/>). It takes the
+    /// launch's table of copies, when there is one, to give the caller an array itself where the kernel assigned the
+    /// copy that an element of an <c>[In]</c> or read-only container holds.
+    /// </summary>
+    public static void WriteCpuDeclaration(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
+    {
+        var copies = sharing.UsesCopyTable ? CuriusInternalNames.Launcher.ArrayCopies : "";
+        writer.AppendLineIf(UsesHostArrays(kernel), $"{HostTypeNames.HostArrayRegions} {HostArrays} = new({copies});");
+    }
 
     /// <summary>
     /// CPU: whether the shadow of the converted <c>T[]</c> parameter is rented and recorded before any element or struct

@@ -34,6 +34,19 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     // The arrays claimed without an entry, created only when such a claim happens
     private HashSet<object>? _unrecordedClaims;
     private string? _unresolvedField;
+    private readonly HostArrayCopies? _copies;
+
+    /// <summary>Creates the table of a launch that passes every held array itself.</summary>
+    public HostArrayRegions()
+    {
+    }
+
+    /// <summary>
+    /// Creates the table of a launch that passes copies of some arrays (<c>[In]</c> and read-only containers): an array
+    /// the kernel assigned is then found as the caller's array and not as its copy.
+    /// </summary>
+    /// <param name="copies">The copies of the launch.</param>
+    public HostArrayRegions(HostArrayCopies copies) => _copies = copies;
 
     /// <summary>
     /// Records that the kernel sees the first element of <paramref name="array"/> at <paramref name="data"/>; a
@@ -149,7 +162,7 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
             if (_entries[i].Array is T[] candidate &&
                 (offset = ArrayReferenceMatch.OffsetIn(value, _entries[i].Data, candidate.Length, elementSize)) >= 0)
             {
-                array = candidate;
+                array = OriginalOf(candidate);
                 return true;
             }
         }
@@ -166,7 +179,7 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
         {
             if (_entries[i].Array is T[] candidate && candidate.Length == value.Length)
             {
-                array = candidate;
+                array = OriginalOf(candidate);
                 return true;
             }
         }
@@ -174,6 +187,10 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
         array = null;
         return false;
     }
+
+    // [WHY] The device table holds the caller's array of an [In] container's element, so CUDA gives the caller that one;
+    // the kernel's own writes to the copy stay in the copy, as the device never sends them back
+    private T[] OriginalOf<T>(T[] array) => _copies is null ? array : _copies.OriginalOf(array);
 
     // The index of the first entry after the entry at index after (-1: from the start) whose address is data, or -1
     private int FindAt(IntPtr data, int after)

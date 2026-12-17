@@ -59,7 +59,7 @@ Such a parameter goes through a slot. The launcher reads the slot back after the
 
 The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, a launch array-like argument of the same element type, an array that a struct argument holds (at any depth, also in an element of an array of structs), or a slice of one of them. The caller's variable gets that array, sliced as C# slices it. Assigning anything else throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [CURI0091](../diagnostics/CURI0091.md).
 
-A `ref` struct argument that holds a field of the parameter's type may be passed beside it (`K(ref s, ref s.Items)`, `K(ref s, out s.Items)`). The parameter is then that field, so an assignment through one is what the other reads.
+A `ref` struct argument that holds a field of the parameter's type may be passed beside it (`K(ref s, ref s.Items)`, `K(ref s, out s.Items)`). The parameter is then that field, so an assignment through one is what the other reads. A field of an array element (`K(hs, ref hs[0].Items)`) is not supported: the kernel does not see an assignment through one in the other.
 
 In C# a parameter is an alias of the caller's variable, so a kernel that fails with a run-time error has already made its assignments. When the exception arrives, the caller's variable holds what the kernel assigned, on every path, and the exception is the kernel's own. An assigned array that is none of the arguments leaves the variable unchanged instead of throwing the exception above. This holds when one thread assigns the parameter or every thread assigns the same array; threads that assign different arrays race, and the result is not defined.
 
@@ -89,7 +89,7 @@ A kernel may assign an array field of a `ref` struct argument, or of an element 
 
 The elements the kernel wrote go back to the array that the field held before the launch, so a write made before the assignment reaches that array, as in C#. An array that is none of the launch's throws `InvalidOperationException` naming the kernel and the field, after the launch's own error. A kernel that failed reports its own error, and the fields it assigned before it failed hold the arrays it assigned.
 
-On CUDA an empty array has an address but no memory. Each empty array of the launch gets an address of its own, so the field gets the empty array the kernel assigned. Past 32,768 empty arrays in one launch the rest share one address, and a field assigned one of them gets an empty array, not necessarily that one.
+On CUDA an empty array has an address but no memory. When the launcher resolves such an assignment or the kernel has a `ref` or `out` array parameter, each empty array of the launch gets an address of its own, so the field gets the empty array the kernel assigned. Past 32,768 empty arrays in one launch the rest share one address, and a field assigned one of them gets an empty array, not necessarily that one.
 
 A field of another array-like type (`Memory<T>`, `ArraySegment<T>`, ...) that the kernel assigns is not written back yet.
 

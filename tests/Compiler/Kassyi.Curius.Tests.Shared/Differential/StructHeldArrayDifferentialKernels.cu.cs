@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using Kassyi.Curius.Core;
 
@@ -213,6 +214,44 @@ public static partial class StructHeldArrayDifferentialKernels
     {
         twins.Left[0].Items = source;
         twins.Left[0].Items[0] = 7;
+    }
+
+    /// <summary>Writes the array that an element of the <c>[In]</c> argument holds, then assigns it.</summary>
+    [GpuKernel]
+    public static void AssignInElementHeldKernel([In] HeldArrayPair[] pairs, out int[] a)
+    {
+        pairs[1].Items[0] = 99;
+        a = pairs[1].Items;
+    }
+
+    /// <summary>Assigns the array that an element of a read-only container holds.</summary>
+    [GpuKernel]
+    public static void AssignImmutableElementHeldKernel(ImmutableArray<HeldArrayPair> pairs, out int[] a)
+    {
+        a = pairs[1].Items;
+    }
+
+    /// <summary>Assigns a slice of the array that an element of the <c>[In]</c> argument holds.</summary>
+    [GpuKernel]
+    public static void AssignInElementHeldSegmentKernel([In] HeldArrayPair[] pairs, ref ArraySegment<int> a)
+    {
+        ArraySegment<int> whole = pairs[1].Items;
+        a = whole.Slice(1, 2);
+    }
+
+    /// <summary>Assigns the array that an element of the <c>[In]</c> argument holds to a field the caller sees.</summary>
+    [GpuKernel]
+    public static void AssignInElementHeldToFieldKernel(ref HeldArrayPair pair, [In] HeldArrayPair[] pairs)
+    {
+        pair.Items = pairs[1].Items;
+    }
+
+    /// <summary>Assigns the field that the caller also passes for <paramref name="read"/> through a setter.</summary>
+    [GpuKernel]
+    public static void AssignThroughSetterKernel(ref HeldPropertyOuter outer, ref int[] read, int[] other, int[] o)
+    {
+        outer.Inner.Wrapped = other;
+        o[0] = read[0];
     }
 
     /// <summary>
@@ -738,6 +777,26 @@ public struct HeldBagTwins
 public struct HeldBagHolder
 {
     public HeldBag[] Bags;
+}
+
+/// <summary>A struct whose setter and indexer assign its array field.</summary>
+public struct HeldPropertyPair
+{
+    public int[] Items;
+
+    /// <summary>Wraps <see cref="Items"/>.</summary>
+    public int[] Wrapped
+    {
+        readonly get => Items;
+        set => Items = value;
+    }
+}
+
+/// <summary>A struct that holds a <see cref="HeldPropertyPair"/>.</summary>
+public struct HeldPropertyOuter
+{
+    public int Tag;
+    public HeldPropertyPair Inner;
 }
 
 /// <summary>A struct whose method assigns its array field.</summary>

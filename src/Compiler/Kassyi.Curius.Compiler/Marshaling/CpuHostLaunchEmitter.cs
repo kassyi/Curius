@@ -70,6 +70,7 @@ internal static class CpuHostLaunchEmitter
             {
                 AliasGroupEmitter.WriteCpuInReferenceDeclarations(writer, sharing);
                 HeldArrayWriteBack.WriteCpuOriginals(writer, kernel.Host, sharing);
+                CpuArrayCopyEmitter.WriteCopyTableDeclaration(writer, sharing);
                 using (AliasGroupEmitter.WriteCpuHeldTry(writer, sharing.Aliases))
                 {
                     using (AliasGroupEmitter.WriteCpuGroups(writer, sharing))
@@ -192,7 +193,7 @@ internal static class CpuHostLaunchEmitter
         var parameters = kernel.Parameters;
         var hasConverted = false;
         var hostArrays = HeldArrayWriteBack.UsesHostArrays(kernel);
-        HeldArrayWriteBack.WriteCpuDeclaration(writer, kernel);
+        HeldArrayWriteBack.WriteCpuDeclaration(writer, kernel, sharing);
         for (var i = 0; i < parameters.Length; i++)
         {
             hasConverted |= TryWriteConvertedDeclaration(writer, sharing, i, hostArrays);
