@@ -22,8 +22,8 @@ internal enum StructHelpers
 
 /// <summary>
 /// Decides which helper methods a struct gets in a dialect. The emitter writes them by this decision
-/// (<see cref="StructMarshalingEmitter"/>, <see cref="NullableShadowPlan"/>), and the check for a shadow that takes the
-/// name of a helper (CURI0058) counts the same ones, so a name that no helper has is never reported.
+/// (<see cref="StructMarshalingEmitter"/>, <see cref="NullableShadowPlan"/>), and <see cref="AotShadowNames"/> counts
+/// the same ones when it looks for a shadow that would take the name of a helper.
 /// </summary>
 internal static class StructHelperMethods
 {
@@ -56,28 +56,29 @@ internal static class StructHelperMethods
     public static bool Has(this StructHelpers helpers, StructHelpers helper) => (helpers & helper) != 0;
 
     /// <summary>The names of the helpers that <see cref="Of"/> gives.</summary>
-    public static ImmutableArray<string> GetNames(INamedTypeSymbol structType, ITranspilerDialect dialect)
+    public static ImmutableArray<string> GetNames(INamedTypeSymbol structType, ITranspilerDialect dialect,
+        AotShadowNames names)
     {
         var helpers = Of(structType, dialect);
-        var names = ImmutableArray.CreateBuilder<string>();
-        names.Add(AotHostNames.GetMarshalMethodName(structType));
-        names.Add(AotHostNames.GetUnmarshalMethodName(structType));
+        var methods = ImmutableArray.CreateBuilder<string>();
+        methods.Add(AotHostNames.GetMarshalMethodName(structType, names));
+        methods.Add(AotHostNames.GetUnmarshalMethodName(structType, names));
         if (helpers.Has(StructHelpers.HeldArrays))
         {
-            names.Add(AotHostNames.GetUnmarshalArraysMethodName(structType));
-            names.Add(AotHostNames.GetAliasHeldArraysMethodName(structType));
+            methods.Add(AotHostNames.GetUnmarshalArraysMethodName(structType, names));
+            methods.Add(AotHostNames.GetAliasHeldArraysMethodName(structType, names));
         }
 
         if (helpers.Has(StructHelpers.CopyArrays))
         {
-            names.Add(AotHostNames.GetCopyArraysMethodName(structType));
+            methods.Add(AotHostNames.GetCopyArraysMethodName(structType, names));
         }
 
         if (helpers.Has(StructHelpers.HoldsArray))
         {
-            names.Add(AotHostNames.GetHoldsArrayMethodName(structType));
+            methods.Add(AotHostNames.GetHoldsArrayMethodName(structType, names));
         }
 
-        return names.ToImmutable();
+        return methods.ToImmutable();
     }
 }

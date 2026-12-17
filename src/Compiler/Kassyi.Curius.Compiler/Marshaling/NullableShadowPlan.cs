@@ -93,7 +93,8 @@ internal sealed record NullableShadowPlan(
     /// <exception cref="InvalidOperationException">
     /// <paramref name="nullableType"/> has no shadow (<see cref="HostShadowStructs.TryGetNullableValue"/>).
     /// </exception>
-    public static NullableShadowPlan Create(INamedTypeSymbol nullableType, ITranspilerDialect dialect)
+    public static NullableShadowPlan Create(INamedTypeSymbol nullableType, ITranspilerDialect dialect,
+        AotShadowNames names)
     {
         if (!HostShadowStructs.TryGetNullableValue(nullableType, out var value))
         {
@@ -113,37 +114,40 @@ internal sealed record NullableShadowPlan(
         };
         var isShadow = form == NullableValueForm.Shadow;
         var helpers = StructHelperMethods.Of(nullableType, dialect);
-        var heldArrays = helpers.Has(StructHelpers.HeldArrays) ? PlanHeldArrays(nullableType, value, dialect) : null;
+        var heldArrays = helpers.Has(StructHelpers.HeldArrays)
+            ? PlanHeldArrays(nullableType, value, dialect, names)
+            : null;
         return new NullableShadowPlan(
             nullableType.GetFullyQualifiedCsharpName(),
             value.GetFullyQualifiedCsharpName(),
-            AotHostNames.GetNativeStructName(nullableType),
-            AotHostNames.GetAotStructPath(nullableType),
-            AotHostNames.GetMarshalMethodName(nullableType),
-            AotHostNames.GetUnmarshalMethodName(nullableType),
+            AotHostNames.GetNativeStructName(nullableType, names),
+            AotHostNames.GetAotStructPath(nullableType, names),
+            AotHostNames.GetMarshalMethodName(nullableType, names),
+            AotHostNames.GetUnmarshalMethodName(nullableType, names),
             device.Size,
             TypeLayoutCalculator.AlignUp(1, valueLayout.Alignment),
             valueLayout.Size,
             form,
-            isShadow ? AotHostNames.GetAotStructPath(value) : null,
-            isShadow ? AotHostNames.GetMarshalMethodName(value) : null,
-            isShadow ? AotHostNames.GetUnmarshalMethodName(value) : null,
-            heldArrays is not null ? AotHostNames.GetUnmarshalArraysMethodName(nullableType) : null,
-            isShadow && heldArrays is not null ? AotHostNames.GetUnmarshalArraysMethodName(value) : null,
+            isShadow ? AotHostNames.GetAotStructPath(value, names) : null,
+            isShadow ? AotHostNames.GetMarshalMethodName(value, names) : null,
+            isShadow ? AotHostNames.GetUnmarshalMethodName(value, names) : null,
+            heldArrays is not null ? AotHostNames.GetUnmarshalArraysMethodName(nullableType, names) : null,
+            isShadow && heldArrays is not null ? AotHostNames.GetUnmarshalArraysMethodName(value, names) : null,
             StructArrayHelperEmitter.ArraysParameter(dialect),
             dialect.IsCuda ? $"{StructMarshalingEmitter.DeviceArrayRegionsType}?" : $"{HostTypeNames.PointerList}?",
-            isArray ? ArrayFieldView.Create(value, dialect) : null,
-            helpers.Has(StructHelpers.CopyArrays) ? PlanArrayHelpers(nullableType, value, helpers) : null,
+            isArray ? ArrayFieldView.Create(value, dialect, names) : null,
+            helpers.Has(StructHelpers.CopyArrays) ? PlanArrayHelpers(nullableType, value, helpers, names) : null,
             heldArrays);
     }
 
     private static NullableHeldArrays? PlanHeldArrays(INamedTypeSymbol nullableType, ITypeSymbol value,
-        ITranspilerDialect dialect) =>
-        PlanHeldValue(value, dialect) is { } heldValue
-            ? new NullableHeldArrays(AotHostNames.GetAliasHeldArraysMethodName(nullableType), heldValue)
+        ITranspilerDialect dialect, AotShadowNames names) =>
+        PlanHeldValue(value, dialect, names) is { } heldValue
+            ? new NullableHeldArrays(AotHostNames.GetAliasHeldArraysMethodName(nullableType, names), heldValue)
             : null;
 
-    private static NullableHeldValue? PlanHeldValue(ITypeSymbol type, ITranspilerDialect dialect)
+    private static NullableHeldValue? PlanHeldValue(ITypeSymbol type, ITranspilerDialect dialect,
+        AotShadowNames names)
     {
         if (type is IArrayTypeSymbol arrayType)
         {
@@ -153,7 +157,7 @@ internal sealed record NullableShadowPlan(
                 : TypeLayoutCalculator.GetDeviceLayout(element, dialect).Alignment;
             var converted = KernelParameterShape.IsConverted(element, dialect);
             var cuda = StructArrayHelperEmitter.HeldCudaAlignment(element, dialect);
-            var child = StructArrayHelperEmitter.HoldsArrays(element) ? PlanHeldValue(element, dialect) : null;
+            var child = StructArrayHelperEmitter.HoldsArrays(element) ? PlanHeldValue(element, dialect, names) : null;
             return new NullableHeldArray(alignment, cuda, converted, child);
         }
 
@@ -164,19 +168,19 @@ internal sealed record NullableShadowPlan(
                 return null;
             }
 
-            var view = ArrayFieldView.Create(type, dialect);
+            var view = ArrayFieldView.Create(type, dialect, names);
             var alignment = element.IsReferenceType
                 ? 0
                 : TypeLayoutCalculator.GetDeviceLayout(element, dialect).Alignment;
             var converted = KernelParameterShape.IsConverted(element, dialect);
             var cuda = StructArrayHelperEmitter.HeldCudaAlignment(element, dialect);
-            var child = StructArrayHelperEmitter.HoldsArrays(element) ? PlanHeldValue(element, dialect) : null;
+            var child = StructArrayHelperEmitter.HoldsArrays(element) ? PlanHeldValue(element, dialect, names) : null;
             return new NullableHeldView(view, alignment, cuda, converted, child);
         }
 
         if (HostShadowStructs.HoldsArrayFields(type) || type.IsNullableArrayLike())
         {
-            return new NullableHeldMethod(AotHostNames.GetAliasHeldArraysMethodName(type));
+            return new NullableHeldMethod(AotHostNames.GetAliasHeldArraysMethodName(type, names));
         }
 
         return null;
@@ -185,14 +189,14 @@ internal sealed record NullableShadowPlan(
     // CopyArrays_ for a value that holds arrays or is one (the [In] copy of the view), HoldsArray_ for a value whose
     // arrays are compared by identity (a struct with array fields); the CPU only
     private static NullableArrayHelpers PlanArrayHelpers(INamedTypeSymbol nullableType, ITypeSymbol value,
-        StructHelpers helpers)
+        StructHelpers helpers, AotShadowNames names)
     {
         var comparesArrays = helpers.Has(StructHelpers.HoldsArray);
         return new NullableArrayHelpers(
-            AotHostNames.GetCopyArraysMethodName(nullableType),
-            comparesArrays ? AotHostNames.GetHoldsArrayMethodName(nullableType) : null,
-            comparesArrays ? AotHostNames.GetCopyArraysMethodName(value) : null,
-            comparesArrays ? AotHostNames.GetHoldsArrayMethodName(value) : null);
+            AotHostNames.GetCopyArraysMethodName(nullableType, names),
+            comparesArrays ? AotHostNames.GetHoldsArrayMethodName(nullableType, names) : null,
+            comparesArrays ? AotHostNames.GetCopyArraysMethodName(value, names) : null,
+            comparesArrays ? AotHostNames.GetHoldsArrayMethodName(value, names) : null);
     }
 }
 

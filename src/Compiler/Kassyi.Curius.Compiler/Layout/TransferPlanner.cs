@@ -87,7 +87,7 @@ internal static class TransferPlanner
                 scope.Current.LowestCut = Math.Min(scope.Current.LowestCut, openDepth);
                 return new TransferPlan.StructRef(
                     structType.GetFullyQualifiedCsharpName(),
-                    AotHostNames.GetAotStructPath(structType),
+                    AotHostNames.GetAotStructPath(structType, AotShadowNames.Readable),
                     HostLayoutCalculator.TryGetHostLayout(structType, out var host) ? host.Size : null,
                     TypeLayoutCalculator.GetDeviceLayout(structType, dialect).Size
                 );
@@ -272,7 +272,7 @@ internal static class TransferPlanner
 
         return new TransferPlan.Convert(
             csharpType,
-            AotHostNames.GetAotStructPath(structType),
+            AotHostNames.GetAotStructPath(structType, AotShadowNames.Readable),
             members,
             layout.Host.IsKnown ? layout.Host.Size : null,
             layout.Device.Size

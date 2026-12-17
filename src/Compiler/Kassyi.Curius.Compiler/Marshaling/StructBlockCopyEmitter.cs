@@ -8,8 +8,8 @@ internal static class StructBlockCopyEmitter
     // the captured primary constructor parameters and the fields generated code cannot name
     // (NativeStructEmitter.NeedsHostMirror). The size and offset checks
     // catch a mirror that does not have the CLR layout of S.
-    internal static void WriteHostMirrorBinding(SourceWriter writer, INamedTypeSymbol s, bool hasMirror,
-        bool readOnly = false)
+    internal static void WriteHostMirrorBinding(SourceWriter writer, AotShadowNames names, INamedTypeSymbol s,
+        bool hasMirror, bool readOnly = false)
     {
         if (!hasMirror)
         {
@@ -19,27 +19,27 @@ internal static class StructBlockCopyEmitter
         writer.Append($"if ({HostTypeNames.Unsafe}.SizeOf<");
         writer.AppendFullyQualifiedCsharpName(s);
         writer.Append($">() != {HostTypeNames.Unsafe}.SizeOf<");
-        writer.AppendAotStructPath(s);
+        writer.AppendAotStructPath(s, names);
         writer.Append($".{NativeStructEmitter.HostMirrorName}>()) ");
         writer.Append("global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch(\"");
         writer.Append(TypeLayoutCalculator.FormatTypeName(s));
         writer.Append($"\", {HostTypeNames.Unsafe}.SizeOf<");
-        writer.AppendAotStructPath(s);
+        writer.AppendAotStructPath(s, names);
         writer.Append($".{NativeStructEmitter.HostMirrorName}>(), {HostTypeNames.Unsafe}.SizeOf<");
         writer.AppendFullyQualifiedCsharpName(s);
         writer.AppendLine(">());");
         writer.Append("if (!");
-        writer.AppendAotStructPath(s);
+        writer.AppendAotStructPath(s, names);
         writer.Append($".{NativeStructEmitter.HostMirrorName}.{NativeStructEmitter.HostMirrorOffsetsMatch}) ");
         writer.Append("global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch(\"");
         writer.Append(TypeLayoutCalculator.FormatTypeName(s));
         writer.AppendLine("\");");
         writer.Append(readOnly ? "ref readonly " : "ref ");
-        writer.AppendAotStructPath(s);
+        writer.AppendAotStructPath(s, names);
         writer.Append($".{NativeStructEmitter.HostMirrorName} host = ref {HostTypeNames.Unsafe}.As<");
         writer.AppendFullyQualifiedCsharpName(s);
         writer.Append(", ");
-        writer.AppendAotStructPath(s);
+        writer.AppendAotStructPath(s, names);
         writer.Append($".{NativeStructEmitter.HostMirrorName}>(ref ");
         if (readOnly)
         {
@@ -59,8 +59,8 @@ internal static class StructBlockCopyEmitter
     // whose element lays out differently on the device, or holds arrays, is copied element by element instead
     // (host[k] is the element, whatever the field's accessibility).
     // <resolves> is the overload of Marshal_ / Unmarshal_ being written (StructMarshalingEmitter.RenderStructs)
-    internal static void WriteBlockCopy(SourceWriter writer, StructAbiMember member, bool toNative,
-        ITranspilerDialect dialect, bool resolves)
+    internal static void WriteBlockCopy(SourceWriter writer, AotShadowNames names, StructAbiMember member,
+        bool toNative, ITranspilerDialect dialect, bool resolves)
     {
         var name = member.Name.ToCSharpIdentifier();
         switch (member.Kind)
@@ -71,7 +71,7 @@ internal static class StructBlockCopyEmitter
                 {
                     if (NeedsElementCopy(member.Type, dialect))
                     {
-                        WriteInlineArrayElementCopy(writer, member, toNative, dialect, resolves);
+                        WriteInlineArrayElementCopy(writer, names, member, toNative, dialect, resolves);
                     }
                     else
                     {
@@ -128,8 +128,8 @@ internal static class StructBlockCopyEmitter
         elementType.IsArrayLikeType() || HostShadowStructs.IsConverted(elementType, dialect);
 
     // for (int k = 0; k < <N>; k++) { <copy host[k] and ((<element shadow>*)pField)[k]> }
-    internal static void WriteInlineArrayElementCopy(SourceWriter writer, StructAbiMember member, bool toNative,
-        ITranspilerDialect dialect, bool resolves)
+    internal static void WriteInlineArrayElementCopy(SourceWriter writer, AotShadowNames names, StructAbiMember member,
+        bool toNative, ITranspilerDialect dialect, bool resolves)
     {
         writer.AppendLine($"for (int k = 0; k < {member.ElementCount}; k++)");
         using (writer.Scope())
@@ -140,27 +140,27 @@ internal static class StructBlockCopyEmitter
                 if (toNative)
                 {
                     StructMarshalMethodEmitter.WriteMarshalArrayLikeMember(
-                        writer, "host[k]", NativeElement, member.Type, dialect, resolves);
+                        writer, names, "host[k]", NativeElement, member.Type, dialect, resolves);
                 }
                 else
                 {
                     StructUnmarshalMethodEmitter.WriteUnmarshalArrayLikeMember(
-                        writer, "host[k]", NativeElement, member.Type, dialect,
+                        writer, names, "host[k]", NativeElement, member.Type, dialect,
                         StructUnmarshalMethodEmitter.FieldLabel(member), resolves);
                 }
 
                 return;
             }
 
-            var shadow = AotHostNames.GetAotStructPath(member.Type);
+            var shadow = AotHostNames.GetAotStructPath(member.Type, names);
             if (toNative)
             {
-                writer.AppendMarshalMethodName(member.Type);
+                writer.AppendMarshalMethodName(member.Type, names);
                 writer.AppendLine($"(ref host[k], ref (({shadow}*)pField)[k], {StructArrayHelperEmitter.ArraysParameter(dialect)}, hStream);");
             }
             else
             {
-                writer.AppendUnmarshalMethodName(member.Type);
+                writer.AppendUnmarshalMethodName(member.Type, names);
                 writer.AppendLine($"(ref host[k], ref (({shadow}*)pField)[k], {StructMarshalingEmitter.UnmarshalTail(resolves)});");
             }
         }
@@ -199,12 +199,13 @@ internal static class StructBlockCopyEmitter
     }
 
 
-    internal static void WriteArrayElementSize(SourceWriter writer, string host, ITypeSymbol elementType)
+    internal static void WriteArrayElementSize(SourceWriter writer, AotShadowNames names, string host,
+        ITypeSymbol elementType)
     {
         writer.Append($"int size = checked({host}.Length * sizeof(");
         if (HostShadowStructs.UsesShadow(elementType, HostDialects.Cuda))
         {
-            writer.AppendAotStructPath(elementType);
+            writer.AppendAotStructPath(elementType, names);
         }
         else
         {

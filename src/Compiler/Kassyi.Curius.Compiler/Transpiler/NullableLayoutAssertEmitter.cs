@@ -14,11 +14,11 @@ internal static class NullableLayoutAssertEmitter
     /// the return value of <paramref name="kernel"/>, each once, with their device layout under
     /// <paramref name="dialect"/>.
     /// </summary>
-    public static ImmutableArray<(ITypeSymbol Type, int Size, int ValueOffset)> Plan(IMethodSymbol kernel,
+    public static ImmutableArray<(INamedTypeSymbol Type, int Size, int ValueOffset)> Plan(IMethodSymbol kernel,
         ITranspilerDialect dialect)
     {
         var seen = new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default);
-        var asserts = ImmutableArray.CreateBuilder<(ITypeSymbol, int, int)>();
+        var asserts = ImmutableArray.CreateBuilder<(INamedTypeSymbol, int, int)>();
         foreach (var parameter in kernel.Parameters)
         {
             Add(parameter.Type, dialect, seen, asserts);
@@ -33,8 +33,8 @@ internal static class NullableLayoutAssertEmitter
     // static_assert(offsetof(System_Nullable<T>,Value)==<offset>,"<T?>: value offset");
     // A value whose C++ type has a template argument list with a comma (System_ValueTuple<int, int>) is named through an
     // alias first: offsetof is a macro, which would take the comma as its own
-    // using __curius_nullable_layout_<key> = System_Nullable<T>;
-    // static_assert(offsetof(__curius_nullable_layout_<key>,Value)==<offset>,"<T?>: value offset");
+    // using __curius_nullable_layout_<path> = System_Nullable<T>;
+    // static_assert(offsetof(__curius_nullable_layout_<path>,Value)==<offset>,"<T?>: value offset");
     public static void Write(IMethodSymbol kernel, ref TranspileContext context)
     {
         foreach (var (type, size, valueOffset) in Plan(kernel, context.Emitter.Dialect))
@@ -47,9 +47,9 @@ internal static class NullableLayoutAssertEmitter
                 continue;
             }
 
-            using var key = new SourceWriter();
-            key.AppendMarshalTypeKey(type);
-            var alias = CuriusInternalNames.Launcher.NullableLayoutPrefix + key.ToString();
+            // [WHY] The kernels of a module share the alias, so it names the whole path: (N1.S, int)? and (N2.S, int)?
+            // under one name would be a redefinition
+            var alias = GlobalCppNames.GetTypeDerivedName(CuriusInternalNames.Launcher.NullableLayoutPrefix, type);
             var writer = context.Emitter.Writer;
             writer.Append($"using {alias} = ");
             context.Emitter.Dialect.AppendType(ref context, type);
@@ -92,7 +92,7 @@ internal static class NullableLayoutAssertEmitter
     }
 
     private static void Add(ITypeSymbol type, ITranspilerDialect dialect, HashSet<ITypeSymbol> seen,
-        ImmutableArray<(ITypeSymbol, int, int)>.Builder asserts)
+        ImmutableArray<(INamedTypeSymbol, int, int)>.Builder asserts)
     {
         var marshaled = type.UnwrapNullableArrayLike() ?? type;
         if (marshaled.TryGetArrayLikeElementType(out var element))
@@ -100,15 +100,17 @@ internal static class NullableLayoutAssertEmitter
             marshaled = element;
         }
 
-        if (!HostShadowStructs.TryGetNullableValue(marshaled, out var value) || !seen.Add(marshaled))
+        if (marshaled is not INamedTypeSymbol nullable ||
+            !HostShadowStructs.TryGetNullableValue(nullable, out var value) ||
+            !seen.Add(nullable))
         {
             return;
         }
 
         var valueLayout = TypeLayoutCalculator.GetDeviceLayout(value, dialect);
         asserts.Add((
-            marshaled,
-            TypeLayoutCalculator.GetDeviceLayout(marshaled, dialect).Size,
+            nullable,
+            TypeLayoutCalculator.GetDeviceLayout(nullable, dialect).Size,
             TypeLayoutCalculator.AlignUp(1, valueLayout.Alignment)
         ));
     }

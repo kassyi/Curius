@@ -1,43 +1,114 @@
+using System.Text;
 using Kassyi.Curius.Tests.Shared.Generator.AotContextName;
+using Microsoft.CodeAnalysis.Text;
 
 namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
-/// Verifies that two structs which would share one <c>AotContexts</c> name are reported instead of failing in the
-/// generated code with CS0102.
+/// Verifies that structs which would share one <c>AotContexts</c> name, or have the name of a helper, get names of their
+/// own, and that every other struct keeps its readable name.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class AotContextNameTests
 {
-    // The sources are test cases that must not build with the test project, so they are read from TestCases. The
-    // analyzer reports the second struct at its declaration; the generator reports nothing.
+    // Both structs of a collision take the name of their C++ type, which spells the whole C# path, so that neither of them
+    // is AotContexts.Pair; the demangler and the C++ output use the same name
     [Theory]
-    [Scenario(TestScenario.SadPath)]
-    [InlineData("AotContextName_Namespaces.cs", "Cpu", 4, 30, 4, 34)]
-    [InlineData("AotContextName_Namespaces.cs", "Cuda", 4, 30, 4, 34)]
-    [InlineData("AotContextName_ContextSuffix.cs", "Cpu", 7, 19, 7, 22)]
-    [InlineData("AotContextName_ContextSuffix.cs", "Cuda", 7, 19, 7, 22)]
-    [InlineData("AotContextName_GenericNameCollision.cs", "Cpu", 6, 19, 6, 28)]
-    [InlineData("AotContextName_GenericNameCollision.cs", "Cuda", 6, 19, 6, 28)]
-    [InlineData("AotContextName_NestedArgumentNames.cs", "Cpu", 9, 19, 9, 23)]
-    [InlineData("AotContextName_NestedArgumentNames.cs", "Cuda", 9, 19, 9, 23)]
-    public async Task AotContext_StructsWithSameName_ReportsCURI0058(
-        string file,
-        string dialect,
-        int startLine,
-        int startColumn,
-        int endLine, int endColumn)
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("AotContextName_Namespaces.cs", "Pair", "__curius_ty_N1__Pair", "__curius_ty_N2__Pair")]
+    [InlineData("AotContextName_ContextSuffix.cs", "Foo",
+        "__curius_ty_AotNameTest__FooContext", "__curius_ty_AotNameTest__Foo")]
+    [InlineData("AotContextName_GenericNameCollision.cs", "Box_Int32",
+        "__curius_ty_AotNameTest__Box_g1_bSystem__Int32_e", "__curius_ty_AotNameTest__Box_uInt32")]
+    [InlineData("AotContextName_NestedArgumentNames.cs", "Pair_Holder1_Int32_Inner_Q",
+        "__curius_ty_AotNameTest__Pair_g2_*", "__curius_ty_AotNameTest__Pair_g3_*")]
+    public async Task AotContext_StructsWithSameName_GetNamesOfTheirOwn(string file, string readable, string first,
+        string second)
     {
         var source = RoslynTestUtility.ReadTestCase(Path.Combine("Generator", file));
+        foreach (var dialect in new[] { "Cpu", "Cuda" })
+        {
+            var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+            Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
 
-        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
-        Assert.Equal(
-            [(DiagnosticOrigin.Analyzer, startLine, startColumn, endLine, endColumn)],
-            diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
+            var names = GetShadowNames(source, dialect, "AotNameTest.K");
+            Assert.DoesNotContain(readable, names);
+            Assert.Single(names, name => Matches(name, first));
+            Assert.Single(names, name => Matches(name, second));
+        }
+    }
 
-        // The second struct gets no helper, so the generated code does not add CS0102 on top of the report.
-        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
-        Assert.DoesNotContain(output.GetDiagnostics(), d => d.Id == "CS0102");
+    // Box<(int A, int B)> and Box<(int, int)> are one type at run time, so they share one shadow with a readable name
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task AotContext_TupleElementNamesInATypeArgument_ShareOneShadow(string dialect)
+    {
+        const string Source = """
+            using Kassyi.Curius.Core;
+
+            public struct Box<T> where T : unmanaged { public T Value; public int[] Data; }
+
+            public static partial class TupleNameKernels
+            {
+                [GpuKernel]
+                public static void ReadKernel(int[] data, Box<(int A, int B)> named, Box<(int, int)> unnamed)
+                {
+                    data[0] = named.Value.A + unnamed.Value.Item2;
+                }
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(Source, dialect);
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
+
+        var names = GetShadowNames(Source, dialect, "TupleNameKernels");
+        Assert.Single(names, static name => name.StartsWith("Box_", StringComparison.Ordinal));
+    }
+
+    // The launcher of a kernel in one file uses a name that a kernel in another file decides: after the edit that adds
+    // N2.Pair, the first file's launcher and the shadow it names change together
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void AotContext_CollisionAddedInAnotherFile_RenamesInBothFiles(string dialect)
+    {
+        const string First = """
+            using Kassyi.Curius.Core;
+
+            namespace N1 { public struct Pair { public int A; public int[] Data; } }
+            namespace N2 { public struct Pair { public long A; public int[] Data; } }
+
+            public static partial class TwoFileKernels
+            {
+                [GpuKernel]
+                public static void FirstKernel(N1.Pair pair) => pair.Data[0] = (int)pair.A;
+            }
+            """;
+        const string Second = """
+            using Kassyi.Curius.Core;
+
+            public static partial class TwoFileKernels
+            {
+                [GpuKernel]
+                public static void SecondKernel(N1.Pair pair) => pair.Data[0] = (int)pair.A;
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(First, Second);
+        var tree = compilation.SyntaxTrees[1];
+        var edited = compilation.ReplaceSyntaxTree(tree, tree.WithChangedText(
+            SourceText.From(Second.Replace("N1.Pair", "N2.Pair", StringComparison.Ordinal), Encoding.UTF8)));
+
+        var (driver, before, _) = GeneratorTestRunner.RunGenerator(compilation, dialect);
+        Assert.Contains("Pair", GetShadowNames(before, "TwoFileKernels"));
+        driver.RunGeneratorsAndUpdateCompilation(edited, out var after, out _);
+
+        var names = GetShadowNames(after, "TwoFileKernels");
+        Assert.DoesNotContain("Pair", names);
+        Assert.Contains("__curius_ty_N1__Pair", names);
+        Assert.Contains("__curius_ty_N2__Pair", names);
     }
 
     // A struct used by several kernels keeps one readable name, and a generic struct appends its type argument.
@@ -146,15 +217,15 @@ public class AotContextNameTests
     }
 
     // AotContexts declares the helpers of each struct next to the shadows: Marshal_Box<int> is the struct
-    // Marshal_Box_Int32, the name of the Marshal_ helper of Box<int>. The shadow is reported at its declaration
-    // (line 5) in either parameter order, and the generated class does not declare both (CS0102)
+    // Marshal_Box_Int32, the name of the Marshal_ helper of Box<int>. The shadow takes a name of its own in either
+    // parameter order; Box<int>, which no other struct is named like, keeps Box_Int32
     [Theory]
-    [Scenario(TestScenario.SadPath)]
+    [Scenario(TestScenario.Boundary)]
     [InlineData("Cpu", "Box<int> box, Marshal_Box<int> marshalBox")]
     [InlineData("Cuda", "Box<int> box, Marshal_Box<int> marshalBox")]
     [InlineData("Cpu", "Marshal_Box<int> marshalBox, Box<int> box")]
     [InlineData("Cuda", "Marshal_Box<int> marshalBox, Box<int> box")]
-    public async Task AotContext_ShadowWithTheNameOfAHelper_ReportsCURI0058(string dialect, string parameters)
+    public async Task AotContext_ShadowWithTheNameOfAHelper_GetsANameOfItsOwn(string dialect, string parameters)
     {
         var source = $$"""
             using Kassyi.Curius.Core;
@@ -174,36 +245,27 @@ public class AotContextNameTests
             """;
 
         var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
-        Assert.Equal(
-            [(DiagnosticOrigin.Analyzer, 5, 15, 5, 26)],
-            diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
-        var report = Assert.Single(diagnostics, static d => d.Id == CuriusDiagnostics.DuplicateAotContextName.Id);
-        Assert.Contains(
-            "'global::Box<global::System.Int32>' and 'global::Marshal_Box<global::System.Int32>' both map to " +
-            "'AotContexts.Marshal_Box_Int32'",
-            report.Message);
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
 
-        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
-        Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Id == "CS0102");
-        var generated = string.Concat(output.SyntaxTrees.Select(static tree => tree.ToString()));
-        Assert.DoesNotContain("partial struct Marshal_Box_Int32", generated);
-        Assert.Contains("void Marshal_Box_Int32(", generated);
+        var names = GetShadowNames(source, dialect, "ShadowHelperNameKernels");
+        Assert.Contains("Box_Int32", names);
+        Assert.Contains("__curius_ty_Marshal_uBox_g1_bSystem__Int32_e", names);
+        Assert.DoesNotContain("Marshal_Box_Int32", names);
     }
 
-    // Box is a struct without arrays, so no dialect writes CopyArrays_Box for it, and CUDA writes it for no struct; a
-    // struct of that name compiles. With an array in Box the CPU writes the helper, and the shadow is reported there
-    // mutant: StructHelperMethods.Of counts the array helpers of every struct, or those of the CPU on CUDA
+    // Box is a struct without arrays, so no dialect writes CopyArrays_Box for it, and a struct of that name keeps it.
+    // With an array in Box the CPU writes the helper, and the shadow has the same new name on CUDA, because code that
+    // names it compiles in both
+    // mutant: StructHelperMethods.Of counts the array helpers of every struct
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Cpu", "", "CopyArrays_Box", false)]
-    [InlineData("Cuda", "", "CopyArrays_Box", false)]
-    [InlineData("Cpu", "public float[] Data;", "CopyArrays_Box", true)]
-    [InlineData("Cuda", "public float[] Data;", "CopyArrays_Box", false)]
-    [InlineData("Cpu", "", "UnmarshalArrays_Box", false)]
-    [InlineData("Cuda", "public float[] Data;", "UnmarshalArrays_Box", true)]
-    [InlineData("Cuda", "", "Marshal_Box", true)]
-    public async Task AotContext_ShadowWithTheNameOfAHelperThatMayNotExist_IsReportedOnlyWhereItExists(string dialect,
-        string arrayField, string shadow, bool isReported)
+    [InlineData("", "CopyArrays_Box", false)]
+    [InlineData("public float[] Data;", "CopyArrays_Box", true)]
+    [InlineData("", "UnmarshalArrays_Box", false)]
+    [InlineData("public float[] Data;", "UnmarshalArrays_Box", true)]
+    [InlineData("", "Marshal_Box", true)]
+    public void AotContext_ShadowWithTheNameOfAHelperThatMayNotExist_IsRenamedOnlyWhereItExists(string arrayField,
+        string shadow, bool isRenamed)
     {
         var source = $$"""
             using Kassyi.Curius.Core;
@@ -222,43 +284,12 @@ public class AotContextNameTests
             }
             """;
 
-        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
-        Assert.Equal(isReported ? 1 : 0, diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id).Count());
-
-        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect);
-        var errors = output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error);
-        Assert.DoesNotContain(errors, d => !isReported || d.Id == "CS0102");
-    }
-
-    // Only CUDA converts the elements of E[] (Float4 has another layout there), so only CUDA writes Marshal_E; on the CPU
-    // a struct of that name compiles
-    // mutant: CollectUniqueStructs takes the helper owners from the structs of both dialects
-    [Theory]
-    [Scenario(TestScenario.Boundary)]
-    [InlineData("Cpu", 0)]
-    [InlineData("Cuda", 1)]
-    public async Task AotContext_HelperOfAnElementOnlyCudaConverts_IsReportedOnlyOnCuda(string dialect, int reports)
-    {
-        const string Source = """
-            using Kassyi.Curius.Core;
-
-            public struct E { public float X; public Float4 F; }
-
-            public struct Marshal_E { public int V; }
-
-            public static partial class ConvertedElementHelperKernels
-            {
-                [GpuKernel]
-                public static void ReadKernel(int[] data, E[] a, Marshal_E b)
-                {
-                    data[0] = (int)a[0].X + b.V;
-                }
-            }
-            """;
-
-        var diagnostics = await KernelDiagnostics.RunAsync(Source, dialect);
-
-        Assert.Equal(reports, diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id).Count());
+        foreach (var dialect in new[] { "Cpu", "Cuda" })
+        {
+            var names = GetShadowNames(source, dialect, "UnwrittenHelperNameKernels");
+            Assert.Equal(!isRenamed, names.Contains(shadow));
+            Assert.Contains("Box", names);
+        }
     }
 
     // A name that starts like a helper is not changed: with no Box<int> in the kernel class there is no helper
@@ -292,5 +323,25 @@ public class AotContextNameTests
         var generated = string.Concat(output.SyntaxTrees.Select(static tree => tree.ToString()));
         Assert.Contains("partial struct Marshal_Box_Int32\n", generated.Replace("\r\n", "\n"));
         Assert.DoesNotContain("Marshal_Box_Int32_", generated);
+    }
+
+    // A pattern that ends with * gives the start of the name
+    private static bool Matches(string name, string pattern) =>
+        pattern.EndsWith('*') ? name.StartsWith(pattern[..^1], StringComparison.Ordinal) : name == pattern;
+
+    private static List<string> GetShadowNames(string source, string dialect, string kernelClass)
+    {
+        var (_, output, diagnostics) = GeneratorTestRunner.RunGenerator(source, dialect);
+        Assert.DoesNotContain(diagnostics, static d => d.Severity == DiagnosticSeverity.Error);
+        return GetShadowNames(output, kernelClass);
+    }
+
+    // The structs that AotContexts of a class declares, in output that builds
+    private static List<string> GetShadowNames(Compilation output, string kernelClass)
+    {
+        Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+        var contexts = output.GetTypeByMetadataName($"{kernelClass}+AotContexts");
+        Assert.NotNull(contexts);
+        return [.. contexts.GetTypeMembers().Select(static type => type.Name)];
     }
 }

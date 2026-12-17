@@ -71,7 +71,7 @@ The Curius compiler and Roslyn analyzers enforce GPU safety and memory managemen
 | [CURI0055](CURI0055.md) | Error | Identifier containing '__' is reserved |
 | [CURI0056](CURI0056.md) | Error | GPU method name is a C++ keyword (Deprecated) |
 | [CURI0057](CURI0057.md) | Error | Malformed trusted key line |
-| [CURI0058](CURI0058.md) | Error | Two structs share one AotContexts name |
+| [CURI0058](CURI0058.md) | Error | Structs of two assemblies share one AotContexts name |
 | [CURI0059](CURI0059.md) | Error | A kernel declares or makes Curius generate a member that its class already has |
 | [CURI0060](CURI0060.md) | Error | User-defined operators are not supported in GPU code |
 | [CURI0061](CURI0061.md) | Error | Device functions that reach a barrier cannot be recursive |

@@ -5238,6 +5238,16 @@
 - {file: "Marshaling/EnumFieldPrivateKernels.cu.cs", method: "EnumFieldPrivateKernels.WritePrivateEnumFieldsKernel", kind: "Kernel", count: 1}
 - {file: "Marshaling/ProtectedNestedLaunchKernels.cu.cs", method: "Kernels.ScaleKernel", kind: "Kernel", count: 1}
 - {file: "Marshaling/ProtectedNestedLaunchKernels.cu.cs", method: "ProtectedNestedLaunchBase.DirectScaleKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/ShadowNameCollisionKernels.Other.cu.cs", method: "ShadowNameCollisionKernels.NullablesKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/ShadowNameCollisionKernels.Other.cu.cs", method: "ShadowNameCollisionKernels.OtherTuplesKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/ShadowNameCollisionKernels.Other.cu.cs", method: "ShadowNameCollisionKernels.SecondAloneKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/ShadowNameCollisionKernels.Other.cu.cs", method: "ShadowNameCollisionKernels.TuplesKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/ShadowNameCollisionKernels.cu.cs", method: "ShadowNameCollisionKernels.ContextSuffixKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/ShadowNameCollisionKernels.cu.cs", method: "ShadowNameCollisionKernels.ElementsKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/ShadowNameCollisionKernels.cu.cs", method: "ShadowNameCollisionKernels.GenericNamesKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/ShadowNameCollisionKernels.cu.cs", method: "ShadowNameCollisionKernels.NamespacesKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/ShadowNameCollisionKernels.cu.cs", method: "ShadowNameCollisionKernels.NestedKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/ShadowNameCollisionKernels.cu.cs", method: "ShadowNameCollisionKernels.PartsKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/AutoAllocateReturnArraysKernels.cu.cs", method: "AutoAllocateReturnArraysKernels.AutoLayoutResultKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/AutoAllocateReturnArraysKernels.cu.cs", method: "AutoAllocateReturnArraysKernels.LinearThreadIndex", kind: "DeviceFunction", count: 1}
 - {file: "Runtime/AutoAllocateReturnArraysKernels.cu.cs", method: "AutoAllocateReturnArraysKernels.LinearThreadIndex", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
@@ -10004,6 +10014,7 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/MiddleConsumer.cs", method: "MiddleKernels.CallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/MiddleLibrary.cs", method: "LibMiddle.IncTwice", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/MiddleLibrary.cs", method: "LibMiddle.IncTwice", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/ParameterPathConsumer.cs", method: "ParameterPathKernels.ReadKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ParameterlessConsumer.cs", method: "ConsumerKernels.CountKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ParameterlessDirectConsumer.cs", method: "ConsumerKernels.CountKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/PlainRefMemberConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}

@@ -32,7 +32,7 @@ public class AotHostNamesTests
     {
         var type = GetFieldType(field);
 
-        Assert.Equal(expected, AotHostNames.GetNativeStructName(type));
+        Assert.Equal(expected, AotHostNames.GetNativeStructName(type, AotShadowNames.Readable));
     }
 
     [Theory]
@@ -46,7 +46,7 @@ public class AotHostNamesTests
     {
         var type = GetFieldType(field);
 
-        Assert.Equal(expected, AotHostNames.GetAotStructPath(type));
+        Assert.Equal(expected, AotHostNames.GetAotStructPath(type, AotShadowNames.Readable));
     }
 
     [Theory]
@@ -57,28 +57,28 @@ public class AotHostNamesTests
     {
         var type = GetFieldType(field);
 
-        Assert.Equal(expected, AotHostNames.GetNativeStructName(type));
+        Assert.Equal(expected, AotHostNames.GetNativeStructName(type, AotShadowNames.Readable));
     }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void GetMarshalMethodName_TwoConstructions_AreDifferent()
     {
-        var first = AotHostNames.GetMarshalMethodName(GetFieldType("BoxInt"));
-        var second = AotHostNames.GetMarshalMethodName(GetFieldType("BoxLong"));
+        var first = AotHostNames.GetMarshalMethodName(GetFieldType("BoxInt"), AotShadowNames.Readable);
+        var second = AotHostNames.GetMarshalMethodName(GetFieldType("BoxLong"), AotShadowNames.Readable);
 
         Assert.Equal("Marshal_Box_Int32", first);
         Assert.Equal("Marshal_Box_Int64", second);
     }
 
-    // The separator of a nested type is not in the name of a type argument, so these two share a name: CURI0058
-    // reports them (AotContextNameTests)
+    // The separator of a nested type is not in the name of a type argument, so these two share a readable name, and
+    // AotShadowNames tells them apart in a kernel class (AotContextNameTests)
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void GetNativeStructName_NestedArgumentAndSplitArguments_ShareAName()
     {
-        var nested = AotHostNames.GetNativeStructName(GetFieldType("NestedArgument"));
-        var split = AotHostNames.GetNativeStructName(GetFieldType("SplitArguments"));
+        var nested = AotHostNames.GetNativeStructName(GetFieldType("NestedArgument"), AotShadowNames.Readable);
+        var split = AotHostNames.GetNativeStructName(GetFieldType("SplitArguments"), AotShadowNames.Readable);
 
         Assert.Equal("Pair_Holder1_Int32_Inner_Q", nested);
         Assert.Equal(nested, split);
@@ -88,8 +88,8 @@ public class AotHostNamesTests
     [Scenario(TestScenario.Boundary)]
     public void GetMarshalMethodName_ConstructedFirstArgumentAndThreeArguments_AreDifferent()
     {
-        var constructed = AotHostNames.GetMarshalMethodName(GetFieldType("PairConstructedFirst"));
-        var three = AotHostNames.GetMarshalMethodName(GetFieldType("PairThreeArguments"));
+        var constructed = AotHostNames.GetMarshalMethodName(GetFieldType("PairConstructedFirst"), AotShadowNames.Readable);
+        var three = AotHostNames.GetMarshalMethodName(GetFieldType("PairThreeArguments"), AotShadowNames.Readable);
 
         Assert.NotEqual(three, constructed);
     }

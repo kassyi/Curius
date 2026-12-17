@@ -24,9 +24,9 @@ internal static class StructArrayHelperEmitter
     // never sends back (#798). Copying the elements is not enough when they hold arrays, which the CPU kernel would
     // otherwise write in place, so every array they hold, at any depth, is copied as well. Only a struct that holds
     // arrays gets the method.
-    internal static void WriteCopyArraysMethod(SourceWriter writer, INamedTypeSymbol s, StructLayoutInfo structLayout,
-        IAssemblySymbol launcherAssembly) =>
-        WriteStructMethod(writer, s, structLayout, launcherAssembly, new CopyArraysAction());
+    internal static void WriteCopyArraysMethod(SourceWriter writer, AotShadowNames names, INamedTypeSymbol s,
+        StructLayoutInfo structLayout, IAssemblySymbol launcherAssembly) =>
+        WriteStructMethod(writer, names, s, structLayout, launcherAssembly, new CopyArraysAction(names));
 
     // _ = copies.Copy(ref <value>);
     // or if (copies.Copy(ref <value>)) { for (...) CopyArrays_<E>(ref <value>[i], copies); }
@@ -34,9 +34,9 @@ internal static class StructArrayHelperEmitter
     // [WHY] The launch's HostArrayCopies gives every holder of one array the same copy, and none to an array that a
     // writable argument holds (#985); only a new copy has elements still to copy, which also ends the walk of an array
     // that its own elements hold
-    internal static void WriteCopyArraysValue(SourceWriter writer, string value, ITypeSymbol type)
+    internal static void WriteCopyArraysValue(SourceWriter writer, AotShadowNames names, string value, ITypeSymbol type)
     {
-        if (ArrayFieldView.PlanCopyArraysStep(type) is { } step)
+        if (ArrayFieldView.PlanCopyArraysStep(type, names) is { } step)
         {
             WriteCopyArraysStep(writer, value, step, depth: 0);
         }
@@ -85,15 +85,15 @@ internal static class StructArrayHelperEmitter
     // argument compares the address ranges of the arrays that the struct holds with the ranges of its other arguments
     // (HostAliasHeldArrays), as C# sees one memory in an array field and a slice of the same array (#1849). Only a
     // struct that holds arrays gets the method.
-    internal static void WriteAliasHeldArraysMethod(SourceWriter writer, INamedTypeSymbol s,
+    internal static void WriteAliasHeldArraysMethod(SourceWriter writer, AotShadowNames names, INamedTypeSymbol s,
         StructLayoutInfo structLayout, ITranspilerDialect dialect, IAssemblySymbol launcherAssembly) =>
-        WriteStructMethod(writer, s, structLayout, launcherAssembly, new AliasHeldArraysAction(dialect));
+        WriteStructMethod(writer, names, s, structLayout, launcherAssembly, new AliasHeldArraysAction(dialect, names));
 
     // AliasHeldArrays_<S>(ref <value>, held);   for a struct or Nullable that holds arrays
     // held.AddView<E>(<memory of value>, <writable>, <alignment>, 0, <converted>); [element walk]  for a view
     // if (<value> != null) { held.Add(<value>, <alignment>, 0, <converted>); [element walk] }       for a T[]
-    private static void WriteAliasHeldArraysValue(SourceWriter writer, string value, ITypeSymbol type,
-        ITranspilerDialect dialect, int depth = 0)
+    private static void WriteAliasHeldArraysValue(SourceWriter writer, AotShadowNames names, string value,
+        ITypeSymbol type, ITranspilerDialect dialect, int depth = 0)
     {
         if (type is IArrayTypeSymbol arrayType)
         {
@@ -114,7 +114,7 @@ internal static class StructArrayHelperEmitter
                 writer.AppendLine($"for (int {indexVar} = 0; {indexVar} < {value}.Length; {indexVar}++)");
                 using (writer.Scope())
                 {
-                    WriteAliasHeldArraysValue(writer, $"{value}[{indexVar}]", element, dialect, depth + 1);
+                    WriteAliasHeldArraysValue(writer, names, $"{value}[{indexVar}]", element, dialect, depth + 1);
                 }
             }
 
@@ -123,11 +123,12 @@ internal static class StructArrayHelperEmitter
 
         if (type.IsArrayLikeType())
         {
-            WriteAliasHeldArraysView(writer, value, type, ArrayFieldView.Create(type, dialect), dialect, depth);
+            WriteAliasHeldArraysView(writer, names, value, type, ArrayFieldView.Create(type, dialect, names), dialect,
+                depth);
             return;
         }
 
-        writer.AppendAliasHeldArraysMethodName(type);
+        writer.AppendAliasHeldArraysMethodName(type, names);
         writer.AppendLine($"(ref {value}, {HeldParameter});");
     }
 
@@ -152,8 +153,8 @@ internal static class StructArrayHelperEmitter
     internal static string CudaAlignmentArgument(int alignment, int cudaAlignment) =>
         cudaAlignment == 0 || cudaAlignment == alignment ? "" : $", cudaAlignment: {cudaAlignment}";
 
-    private static void WriteAliasHeldArraysView(SourceWriter writer, string value, ITypeSymbol viewType,
-        ArrayFieldView view, ITranspilerDialect dialect, int depth)
+    private static void WriteAliasHeldArraysView(SourceWriter writer, AotShadowNames names, string value,
+        ITypeSymbol viewType, ArrayFieldView view, ITranspilerDialect dialect, int depth)
     {
         if (!viewType.TryGetArrayLikeElementType(out var element))
         {
@@ -183,14 +184,14 @@ internal static class StructArrayHelperEmitter
             {
                 if (element.IsArrayLikeType())
                 {
-                    WriteAliasHeldArraysValue(writer, $"{spanVar}[{indexVar}]", element, dialect, depth + 1);
+                    WriteAliasHeldArraysValue(writer, names, $"{spanVar}[{indexVar}]", element, dialect, depth + 1);
                 }
                 else
                 {
                     var elementRef = view.IsReadOnly
                         ? $"{HostTypeNames.Unsafe}.AsRef(in {spanVar}[{indexVar}])"
                         : $"{spanVar}[{indexVar}]";
-                    writer.AppendAliasHeldArraysMethodName(element);
+                    writer.AppendAliasHeldArraysMethodName(element, names);
                     writer.AppendLine($"(ref {elementRef}, {HeldParameter});");
                 }
             }
@@ -215,19 +216,19 @@ internal static class StructArrayHelperEmitter
     // copies back (#721), so the CPU launcher gives such an [In] argument the caller's array instead of a copy; these
     // methods find the field, at any depth. Only a T[] has an identity to compare, so only T[] fields are compared and
     // walked into. Only a struct that holds arrays gets the methods.
-    internal static void WriteHoldsArrayMethods(SourceWriter writer, INamedTypeSymbol s, StructLayoutInfo structLayout,
-        IAssemblySymbol launcherAssembly)
+    internal static void WriteHoldsArrayMethods(SourceWriter writer, AotShadowNames names, INamedTypeSymbol s,
+        StructLayoutInfo structLayout, IAssemblySymbol launcherAssembly)
     {
-        WriteStructMethod(writer, s, structLayout, launcherAssembly, new HoldsArrayAction());
-        WriteHoldsArrayItemsMethod(writer, s);
+        WriteStructMethod(writer, names, s, structLayout, launcherAssembly, new HoldsArrayAction(names));
+        WriteHoldsArrayItemsMethod(writer, names, s);
     }
 
     // public static bool HoldsArray_<key>(ReadOnlySpan<<S>> items, object array)
     // { for (int i = 0; i < items.Length; i++) { if (HoldsArray_<key>(items[i], array)) { return true; } } return false; }
-    private static void WriteHoldsArrayItemsMethod(SourceWriter writer, INamedTypeSymbol s)
+    private static void WriteHoldsArrayItemsMethod(SourceWriter writer, AotShadowNames names, INamedTypeSymbol s)
     {
         writer.Append("public static bool ");
-        writer.AppendHoldsArrayMethodName(s);
+        writer.AppendHoldsArrayMethodName(s, names);
         using (writer.Parentheses())
         {
             writer.Append("global::System.ReadOnlySpan<");
@@ -244,7 +245,7 @@ internal static class StructArrayHelperEmitter
                 writer.Append("if ");
                 using (writer.Parentheses())
                 {
-                    writer.AppendHoldsArrayMethodName(s);
+                    writer.AppendHoldsArrayMethodName(s, names);
                     writer.Append("(items[i], array)");
                 }
 
@@ -264,7 +265,8 @@ internal static class StructArrayHelperEmitter
     // if (ReferenceEquals(<value>, array) [|| HoldsArray_<E>(<value>, array)]) { return true; }    (a T[] value)
     // if (ReferenceEquals(<value>, array)) { return true; } if (<value> != null) { for (...) ... } (jagged T[][])
     // if (HoldsArray_<S>(<value>, array)) { return true; }                          (a struct that holds T[] fields)
-    private static void WriteHoldsArrayValue(SourceWriter writer, string value, ITypeSymbol type, int depth = 0)
+    private static void WriteHoldsArrayValue(SourceWriter writer, AotShadowNames names, string value, ITypeSymbol type,
+        int depth = 0)
     {
         if (type is IArrayTypeSymbol jaggedType && jaggedType.ElementType is IArrayTypeSymbol)
         {
@@ -281,7 +283,7 @@ internal static class StructArrayHelperEmitter
                 writer.AppendLine($"for (int {indexVar} = 0; {indexVar} < {value}.Length; {indexVar}++)");
                 using (writer.Scope())
                 {
-                    WriteHoldsArrayValue(writer, $"{value}[{indexVar}]", jaggedType.ElementType, depth + 1);
+                    WriteHoldsArrayValue(writer, names, $"{value}[{indexVar}]", jaggedType.ElementType, depth + 1);
                 }
             }
 
@@ -297,13 +299,13 @@ internal static class StructArrayHelperEmitter
                 if (HoldsComparableArrays(arrayType.ElementType))
                 {
                     writer.Append(" || ");
-                    writer.AppendHoldsArrayMethodName(arrayType.ElementType);
+                    writer.AppendHoldsArrayMethodName(arrayType.ElementType, names);
                     writer.Append($"({value}, array)");
                 }
             }
             else
             {
-                writer.AppendHoldsArrayMethodName(type);
+                writer.AppendHoldsArrayMethodName(type, names);
                 writer.Append($"({value}, array)");
             }
         }
@@ -320,7 +322,7 @@ internal static class StructArrayHelperEmitter
     // [WHY] CopyArrays_, AliasHeldArrays_ and HoldsArray_ walk the same members of a struct (the members that hold
     // arrays, an inline array element by element) and differ only in what they do with each value, so one walker
     // takes the action and a new array form is added in one place
-    private static void WriteStructMethod<TAction>(SourceWriter writer, INamedTypeSymbol s,
+    private static void WriteStructMethod<TAction>(SourceWriter writer, AotShadowNames names, INamedTypeSymbol s,
         StructLayoutInfo structLayout, IAssemblySymbol launcherAssembly, TAction action)
         where TAction : struct, IMemberAction
     {
@@ -338,7 +340,7 @@ internal static class StructArrayHelperEmitter
         writer.AppendLine();
         using (writer.Scope())
         {
-            StructBlockCopyEmitter.WriteHostMirrorBinding(writer, s, hasMirror);
+            StructBlockCopyEmitter.WriteHostMirrorBinding(writer, names, s, hasMirror);
             foreach (var member in StructAbiMembers.Get(s))
             {
                 WriteMember(writer, member, action);
@@ -398,7 +400,7 @@ internal static class StructArrayHelperEmitter
         void WriteEnd(SourceWriter writer);
     }
 
-    private readonly struct CopyArraysAction : IMemberAction
+    private readonly struct CopyArraysAction(AotShadowNames names) : IMemberAction
     {
         public string ReturnType => "void";
 
@@ -406,19 +408,19 @@ internal static class StructArrayHelperEmitter
 
         public string ExtraParameter => $"{HostArrayCopiesType} {CopiesParameter}";
 
-        public void WriteName(SourceWriter writer, ITypeSymbol type) => writer.AppendCopyArraysMethodName(type);
+        public void WriteName(SourceWriter writer, ITypeSymbol type) => writer.AppendCopyArraysMethodName(type, names);
 
         public bool Holds(ITypeSymbol type) => HoldsArrays(type);
 
         public void WriteValue(SourceWriter writer, string value, ITypeSymbol type) =>
-            WriteCopyArraysValue(writer, value, type);
+            WriteCopyArraysValue(writer, names, value, type);
 
         public void WriteEnd(SourceWriter writer)
         {
         }
     }
 
-    private readonly struct AliasHeldArraysAction(ITranspilerDialect dialect) : IMemberAction
+    private readonly struct AliasHeldArraysAction(ITranspilerDialect dialect, AotShadowNames names) : IMemberAction
     {
         public string ReturnType => "void";
 
@@ -426,19 +428,20 @@ internal static class StructArrayHelperEmitter
 
         public string ExtraParameter => $"{HeldArraysType} {HeldParameter}";
 
-        public void WriteName(SourceWriter writer, ITypeSymbol type) => writer.AppendAliasHeldArraysMethodName(type);
+        public void WriteName(SourceWriter writer, ITypeSymbol type) =>
+            writer.AppendAliasHeldArraysMethodName(type, names);
 
         public bool Holds(ITypeSymbol type) => HoldsArrays(type);
 
         public void WriteValue(SourceWriter writer, string value, ITypeSymbol type) =>
-            WriteAliasHeldArraysValue(writer, value, type, dialect);
+            WriteAliasHeldArraysValue(writer, names, value, type, dialect);
 
         public void WriteEnd(SourceWriter writer)
         {
         }
     }
 
-    private readonly struct HoldsArrayAction : IMemberAction
+    private readonly struct HoldsArrayAction(AotShadowNames names) : IMemberAction
     {
         public string ReturnType => "bool";
 
@@ -446,12 +449,12 @@ internal static class StructArrayHelperEmitter
 
         public string ExtraParameter => "object array";
 
-        public void WriteName(SourceWriter writer, ITypeSymbol type) => writer.AppendHoldsArrayMethodName(type);
+        public void WriteName(SourceWriter writer, ITypeSymbol type) => writer.AppendHoldsArrayMethodName(type, names);
 
         public bool Holds(ITypeSymbol type) => HoldsComparableArrays(type);
 
         public void WriteValue(SourceWriter writer, string value, ITypeSymbol type) =>
-            WriteHoldsArrayValue(writer, value, type);
+            WriteHoldsArrayValue(writer, names, value, type);
 
         public void WriteEnd(SourceWriter writer) => writer.AppendLine("return false;");
     }

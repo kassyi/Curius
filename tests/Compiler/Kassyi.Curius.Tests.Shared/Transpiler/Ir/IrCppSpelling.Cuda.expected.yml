@@ -16840,6 +16840,72 @@
   "ProtectedNestedLaunchBase.DirectScaleKernel":
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+"Marshaling/ShadowNameCollisionKernels.Other.cu.cs":
+  "ShadowNameCollisionKernels.NullablesKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 5}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrUnary/Folded": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 7}
+  "ShadowNameCollisionKernels.OtherTuplesKernel":
+    "IrBinary/Helper": {unobservable: 4}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrConversion/FloatToInteger": {unobservable: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 9}
+  "ShadowNameCollisionKernels.SecondAloneKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "ShadowNameCollisionKernels.TuplesKernel":
+    "IrBinary/Helper": {unobservable: 3}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrConversion/FloatToInteger": {unobservable: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 8}
+"Marshaling/ShadowNameCollisionKernels.cu.cs":
+  "ShadowNameCollisionKernels.ContextSuffixKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "ShadowNameCollisionKernels.ElementsKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConversion/FloatToInteger": {unobservable: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 5}
+  "ShadowNameCollisionKernels.GenericNamesKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrConversion/Cast": {unobservable: 3}
+    "IrVariableReference/Parameter": {matched: 8}
+  "ShadowNameCollisionKernels.NamespacesKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/RefParameter": {matched: 8}
+  "ShadowNameCollisionKernels.NestedKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/RefParameter": {matched: 8}
+  "ShadowNameCollisionKernels.PartsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
 "Runtime/AutoAllocateReturnArraysKernels.cu.cs":
   "AutoAllocateReturnArraysKernels.AutoLayoutResultKernel":
     "IrBinary/Helper": {matched: 3}
@@ -28597,6 +28663,10 @@
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/CrossAssembly/MiddleConsumer.cs":
   "MiddleKernels.CallKernel":
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/CrossAssembly/ParameterPathConsumer.cs":
+  "ParameterPathKernels.ReadKernel":
+    "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/CrossAssembly/ParameterlessConsumer.cs":
   "ConsumerKernels.CountKernel":

@@ -49,6 +49,13 @@ internal static class GlobalCppNames
             Shorten(CuriusNameEncoding.TypePrefix, CuriusNameEncoding.Encode(GetTypePath((INamedTypeSymbol)symbol))));
 
     /// <summary>
+    /// Returns <paramref name="prefix"/> followed by the encoded path of <paramref name="type"/>, for a C++ name that
+    /// Curius makes up for one type.
+    /// </summary>
+    public static string GetTypeDerivedName(string prefix, INamedTypeSymbol type) =>
+        Shorten(prefix, CuriusNameEncoding.Encode(GetTypePath(type)));
+
+    /// <summary>
     /// Returns <c>__curius_ctor_{type path}</c> for a user-defined struct constructor, with <c>_o{n}</c> when the
     /// struct declares more than one constructor.
     /// </summary>

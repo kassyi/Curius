@@ -61,9 +61,27 @@ internal static class AotHostNames
     public static ref readonly SourceWriter AppendAotStructPath(this in SourceWriter writer, ISymbol symbol,
         INamedTypeSymbol? kernelClass)
     {
+        AppendAotStructPath(writer, symbol, kernelClass, AotShadowNames.Of(kernelClass));
+        return ref writer;
+    }
+
+    /// <summary>
+    /// Appends the path that <see cref="AppendAotStructPath(in SourceWriter, ISymbol, INamedTypeSymbol?)"/> writes
+    /// within <c>AotContexts</c> itself.
+    /// </summary>
+    public static ref readonly SourceWriter AppendAotStructPath(this in SourceWriter writer, ISymbol symbol,
+        AotShadowNames names)
+    {
+        AppendAotStructPath(writer, symbol, kernelClass: null, names);
+        return ref writer;
+    }
+
+    private static void AppendAotStructPath(in SourceWriter writer, ISymbol symbol, INamedTypeSymbol? kernelClass,
+        AotShadowNames names)
+    {
         if (GetEnclosingCustomStruct(symbol) is { } parentType)
         {
-            writer.AppendAotStructPath(parentType, kernelClass);
+            AppendAotStructPath(writer, parentType, kernelClass, names);
             writer.Append('.');
         }
         else
@@ -71,39 +89,46 @@ internal static class AotHostNames
             AppendAotContextsQualifier(writer, kernelClass);
         }
 
-        writer.Append(GetNativeStructName(symbol));
-        return ref writer;
+        writer.Append(GetNativeStructName(symbol, names));
     }
-
-    /// <summary>Appends the path that <see cref="AppendAotStructPath(in SourceWriter, ISymbol, INamedTypeSymbol?)"/> writes within <c>AotContexts</c> itself.</summary>
-    public static ref readonly SourceWriter AppendAotStructPath(this in SourceWriter writer, ISymbol symbol) =>
-        ref writer.AppendAotStructPath(symbol, kernelClass: null);
 
     /// <summary>Gets the path that <see cref="AppendAotStructPath(in SourceWriter, ISymbol, INamedTypeSymbol?)"/> writes.</summary>
-    public static string GetAotStructPath(ISymbol symbol, INamedTypeSymbol? kernelClass)
+    public static string GetAotStructPath(ISymbol symbol, INamedTypeSymbol? kernelClass) =>
+        GetAotStructPath(symbol, kernelClass, AotShadowNames.Of(kernelClass));
+
+    /// <summary>
+    /// Gets the path that <see cref="AppendAotStructPath(in SourceWriter, ISymbol, AotShadowNames)"/> writes within
+    /// <c>AotContexts</c> itself.
+    /// </summary>
+    public static string GetAotStructPath(ISymbol symbol, AotShadowNames names) =>
+        GetAotStructPath(symbol, kernelClass: null, names);
+
+    private static string GetAotStructPath(ISymbol symbol, INamedTypeSymbol? kernelClass, AotShadowNames names)
     {
         using var writer = new SourceWriter();
-        writer.AppendAotStructPath(symbol, kernelClass);
+        AppendAotStructPath(writer, symbol, kernelClass, names);
         return writer.ToString();
     }
-
-    /// <summary>Gets the path that <see cref="AppendAotStructPath(in SourceWriter, ISymbol)"/> writes within <c>AotContexts</c> itself.</summary>
-    public static string GetAotStructPath(ISymbol symbol) =>
-        GetAotStructPath(symbol, kernelClass: null);
 
     /// <summary>
     /// The name that the native shadow struct of <paramref name="symbol"/> declares: the type name without a trailing
     /// <c>Context</c>, as C# source spells it (<c>@struct</c>), followed by <c>_</c> and the key of each type argument
     /// when the struct or a class around it is constructed (<c>Box&lt;int&gt;</c> is <c>Box_Int32</c>), so that two
-    /// constructions of one generic type declare different shadows.
+    /// constructions of one generic type declare different shadows. A struct whose readable name another one in the
+    /// kernel class has too takes its distinguished name (<see cref="AotShadowNames"/>).
     /// </summary>
-    public static string GetNativeStructName(ISymbol symbol)
+    public static string GetNativeStructName(ISymbol symbol, AotShadowNames names)
     {
+        if (names.TryGetDistinguished(symbol, out var distinguished))
+        {
+            return distinguished;
+        }
+
         if (symbol is ITypeSymbol type &&
             (HostShadowStructs.TryGetNullableValue(type, out _) || type is INamedTypeSymbol { IsTupleType: true }))
         {
             using var keyWriter = new SourceWriter();
-            keyWriter.AppendMarshalTypeKey(symbol);
+            AppendKey(keyWriter, symbol, asArgument: false);
             return keyWriter.ToString();
         }
 
@@ -137,9 +162,7 @@ internal static class AotHostNames
     // Value_Int32, whose shadow declares the constant DebugName_Value_Int32: CS0542), of the shadow around it
     // (Box<int>.Box_Int32: CS0542) or of a member of that shadow (CS0102), none of which C# lets the struct itself
     // have. An underscore is appended until it is none of them; the declaration and every reference take the name from here.
-    // The helpers next to a shadow directly in AotContexts belong to the other structs of the kernel class, which this
-    // function does not see, so a shadow that takes the name of one (Marshal_Box<int> next to the Marshal_Box_Int32 of
-    // Box<int>) is not renamed: CollectUniqueStructs drops it and CURI0058 reports it
+    // The names of the other structs of the kernel class, and of their helpers, are the matter of AotShadowNames
     private static string AvoidMemberNames(INamedTypeSymbol named, string name)
     {
         var parent = GetEnclosingCustomStruct(named);
@@ -213,7 +236,7 @@ internal static class AotHostNames
     // [WHY] A type argument that is itself constructed names its arity (Pair<Q<int>> is Pair_Q1_Int32, Pair<Q, int> is
     // Pair_Q_Int32), which keeps most constructions of different arities apart. The separator of a nested type is not
     // in the name, so a few shapes still share one: Pair<Holder<int>.Inner, Q> and Pair<Holder<int>, Inner, Q>.
-    // CURI0058 reports those
+    // AotShadowNames tells those apart
     private static void AppendTypeArgumentKeys(SourceWriter writer, INamedTypeSymbol type)
     {
         for (var i = 0; i < type.TypeArguments.Length; i++)
@@ -243,11 +266,21 @@ internal static class AotHostNames
     /// <summary>Appends the key of a struct in the marshaling method names: <c>Parent_Child</c> for a nested type.</summary>
     /// <remarks>
     /// A <c>Nullable&lt;T&gt;</c> is keyed <c>__curius_nullable_of_{key of T}</c>, which also names its shadow struct.
-    /// A constructed type is followed by the key of each type argument (<c>Box_Int32</c>).
+    /// A constructed type is followed by the key of each type argument (<c>Box_Int32</c>). A struct with a
+    /// distinguished name (<see cref="AotShadowNames"/>) has that name as its key.
     /// </remarks>
-    public static ref readonly SourceWriter AppendMarshalTypeKey(this in SourceWriter writer, ISymbol symbol)
+    public static ref readonly SourceWriter AppendMarshalTypeKey(this in SourceWriter writer, ISymbol symbol,
+        AotShadowNames names)
     {
-        AppendKey(writer, symbol, asArgument: false);
+        if (names.TryGetDistinguished(symbol, out var distinguished))
+        {
+            writer.Append(distinguished);
+        }
+        else
+        {
+            AppendKey(writer, symbol, asArgument: false);
+        }
+
         return ref writer;
     }
 
@@ -302,72 +335,81 @@ internal static class AotHostNames
     }
 
     /// <summary>Appends <c>Marshal_{key}</c>.</summary>
-    public static ref readonly SourceWriter AppendMarshalMethodName(this in SourceWriter writer, ISymbol symbol)
+    public static ref readonly SourceWriter AppendMarshalMethodName(this in SourceWriter writer, ISymbol symbol,
+        AotShadowNames names)
     {
-        writer.Append(MarshalMethodPrefix).AppendMarshalTypeKey(symbol);
+        writer.Append(MarshalMethodPrefix).AppendMarshalTypeKey(symbol, names);
         return ref writer;
     }
 
     /// <summary>Appends <c>Unmarshal_{key}</c>.</summary>
-    public static ref readonly SourceWriter AppendUnmarshalMethodName(this in SourceWriter writer, ISymbol symbol)
+    public static ref readonly SourceWriter AppendUnmarshalMethodName(this in SourceWriter writer, ISymbol symbol,
+        AotShadowNames names)
     {
-        writer.Append(UnmarshalMethodPrefix).AppendMarshalTypeKey(symbol);
+        writer.Append(UnmarshalMethodPrefix).AppendMarshalTypeKey(symbol, names);
         return ref writer;
     }
 
     /// <summary>Appends <c>UnmarshalArrays_{key}</c>.</summary>
     public static ref readonly SourceWriter AppendUnmarshalArraysMethodName(this in SourceWriter writer,
-        ISymbol symbol)
+        ISymbol symbol, AotShadowNames names)
     {
-        writer.Append(UnmarshalArraysMethodPrefix).AppendMarshalTypeKey(symbol);
+        writer.Append(UnmarshalArraysMethodPrefix).AppendMarshalTypeKey(symbol, names);
         return ref writer;
     }
 
     /// <summary>Appends <c>CopyArrays_{key}</c>.</summary>
-    public static ref readonly SourceWriter AppendCopyArraysMethodName(this in SourceWriter writer, ISymbol symbol)
+    public static ref readonly SourceWriter AppendCopyArraysMethodName(this in SourceWriter writer, ISymbol symbol,
+        AotShadowNames names)
     {
-        writer.Append(CopyArraysMethodPrefix).AppendMarshalTypeKey(symbol);
+        writer.Append(CopyArraysMethodPrefix).AppendMarshalTypeKey(symbol, names);
         return ref writer;
     }
 
     /// <summary>Appends <c>HoldsArray_{key}</c>.</summary>
-    public static ref readonly SourceWriter AppendHoldsArrayMethodName(this in SourceWriter writer, ISymbol symbol)
+    public static ref readonly SourceWriter AppendHoldsArrayMethodName(this in SourceWriter writer, ISymbol symbol,
+        AotShadowNames names)
     {
-        writer.Append(HoldsArrayMethodPrefix).AppendMarshalTypeKey(symbol);
+        writer.Append(HoldsArrayMethodPrefix).AppendMarshalTypeKey(symbol, names);
         return ref writer;
     }
 
     /// <summary>Appends <c>AliasHeldArrays_{key}</c>.</summary>
     public static ref readonly SourceWriter AppendAliasHeldArraysMethodName(this in SourceWriter writer,
-        ISymbol symbol)
+        ISymbol symbol, AotShadowNames names)
     {
-        writer.Append(AliasHeldArraysMethodPrefix).AppendMarshalTypeKey(symbol);
+        writer.Append(AliasHeldArraysMethodPrefix).AppendMarshalTypeKey(symbol, names);
         return ref writer;
     }
 
     /// <summary>Gets <c>Marshal_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>
-    public static string GetMarshalMethodName(ISymbol symbol) => GetName(symbol, MarshalMethodPrefix);
+    public static string GetMarshalMethodName(ISymbol symbol, AotShadowNames names) =>
+        GetName(symbol, MarshalMethodPrefix, names);
 
     /// <summary>Gets <c>Unmarshal_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>
-    public static string GetUnmarshalMethodName(ISymbol symbol) => GetName(symbol, UnmarshalMethodPrefix);
+    public static string GetUnmarshalMethodName(ISymbol symbol, AotShadowNames names) =>
+        GetName(symbol, UnmarshalMethodPrefix, names);
 
     /// <summary>Gets <c>UnmarshalArrays_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>
-    public static string GetUnmarshalArraysMethodName(ISymbol symbol) =>
-        GetName(symbol, UnmarshalArraysMethodPrefix);
+    public static string GetUnmarshalArraysMethodName(ISymbol symbol, AotShadowNames names) =>
+        GetName(symbol, UnmarshalArraysMethodPrefix, names);
 
     /// <summary>Gets <c>CopyArrays_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>
-    public static string GetCopyArraysMethodName(ISymbol symbol) => GetName(symbol, CopyArraysMethodPrefix);
+    public static string GetCopyArraysMethodName(ISymbol symbol, AotShadowNames names) =>
+        GetName(symbol, CopyArraysMethodPrefix, names);
 
     /// <summary>Gets <c>AliasHeldArrays_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>
-    public static string GetAliasHeldArraysMethodName(ISymbol symbol) => GetName(symbol, AliasHeldArraysMethodPrefix);
+    public static string GetAliasHeldArraysMethodName(ISymbol symbol, AotShadowNames names) =>
+        GetName(symbol, AliasHeldArraysMethodPrefix, names);
 
     /// <summary>Gets <c>HoldsArray_{key}</c>, as code inside <c>AotContexts</c> calls it.</summary>
-    public static string GetHoldsArrayMethodName(ISymbol symbol) => GetName(symbol, HoldsArrayMethodPrefix);
+    public static string GetHoldsArrayMethodName(ISymbol symbol, AotShadowNames names) =>
+        GetName(symbol, HoldsArrayMethodPrefix, names);
 
-    private static string GetName(ISymbol symbol, string prefix)
+    private static string GetName(ISymbol symbol, string prefix, AotShadowNames names)
     {
         using var writer = new SourceWriter();
-        writer.Append(prefix).AppendMarshalTypeKey(symbol);
+        writer.Append(prefix).AppendMarshalTypeKey(symbol, names);
         return writer.ToString();
     }
 
@@ -375,7 +417,7 @@ internal static class AotHostNames
     public static ref readonly SourceWriter AppendQualifiedMarshalMethodName(this in SourceWriter writer, ISymbol symbol,
         INamedTypeSymbol? kernelClass)
     {
-        AppendAotContextsQualifier(writer, kernelClass).AppendMarshalMethodName(symbol);
+        AppendAotContextsQualifier(writer, kernelClass).AppendMarshalMethodName(symbol, AotShadowNames.Of(kernelClass));
         return ref writer;
     }
 
@@ -383,7 +425,8 @@ internal static class AotHostNames
     public static ref readonly SourceWriter AppendQualifiedUnmarshalMethodName(this in SourceWriter writer, ISymbol symbol,
         INamedTypeSymbol? kernelClass)
     {
-        AppendAotContextsQualifier(writer, kernelClass).AppendUnmarshalMethodName(symbol);
+        AppendAotContextsQualifier(writer, kernelClass).AppendUnmarshalMethodName(symbol,
+            AotShadowNames.Of(kernelClass));
         return ref writer;
     }
 
@@ -394,7 +437,8 @@ internal static class AotHostNames
     public static ref readonly SourceWriter AppendQualifiedUnmarshalArraysMethodName(this in SourceWriter writer,
         ISymbol symbol, INamedTypeSymbol? kernelClass)
     {
-        AppendAotContextsQualifier(writer, kernelClass).AppendUnmarshalArraysMethodName(symbol);
+        AppendAotContextsQualifier(writer, kernelClass).AppendUnmarshalArraysMethodName(symbol,
+            AotShadowNames.Of(kernelClass));
         return ref writer;
     }
 
@@ -402,7 +446,8 @@ internal static class AotHostNames
     public static string GetQualifiedCopyArraysMethodName(ISymbol symbol, INamedTypeSymbol? kernelClass)
     {
         using var writer = new SourceWriter();
-        AppendAotContextsQualifier(writer, kernelClass).AppendCopyArraysMethodName(symbol);
+        AppendAotContextsQualifier(writer, kernelClass).AppendCopyArraysMethodName(symbol,
+            AotShadowNames.Of(kernelClass));
         return writer.ToString();
     }
 
@@ -413,7 +458,8 @@ internal static class AotHostNames
     public static string GetQualifiedAliasHeldArraysMethodName(ISymbol symbol, INamedTypeSymbol? kernelClass)
     {
         using var writer = new SourceWriter();
-        AppendAotContextsQualifier(writer, kernelClass).AppendAliasHeldArraysMethodName(symbol);
+        AppendAotContextsQualifier(writer, kernelClass).AppendAliasHeldArraysMethodName(symbol,
+            AotShadowNames.Of(kernelClass));
         return writer.ToString();
     }
 
@@ -421,7 +467,8 @@ internal static class AotHostNames
     public static string GetQualifiedHoldsArrayMethodName(ISymbol symbol, INamedTypeSymbol? kernelClass)
     {
         using var writer = new SourceWriter();
-        AppendAotContextsQualifier(writer, kernelClass).AppendHoldsArrayMethodName(symbol);
+        AppendAotContextsQualifier(writer, kernelClass).AppendHoldsArrayMethodName(symbol,
+            AotShadowNames.Of(kernelClass));
         return writer.ToString();
     }
 
@@ -461,7 +508,7 @@ internal static class AotHostNames
         return ref writer;
     }
 
-    private static INamedTypeSymbol? GetEnclosingCustomStruct(ISymbol symbol) =>
+    internal static INamedTypeSymbol? GetEnclosingCustomStruct(ISymbol symbol) =>
         symbol.ContainingType is { } parentType && TypeLayoutCalculator.IsUserStruct(parentType) ? parentType : null;
 
     private static string TrimContextSuffix(string name) =>
