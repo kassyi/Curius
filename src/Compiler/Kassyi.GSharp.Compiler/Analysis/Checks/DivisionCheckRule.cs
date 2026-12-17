@@ -18,9 +18,12 @@ internal static class DivisionCheckRule
     /// <summary>
     /// The check of a division or remainder whose operator works in <paramref name="operatorType"/> (int, uint, long or
     /// ulong after the numeric promotions), with the operands in <paramref name="dividend"/> and
-    /// <paramref name="divisor"/>; <see cref="DivisionCheck.None"/> for any other type.
+    /// <paramref name="divisor"/>; <see cref="DivisionCheck.None"/> for any other type. In a checked context
+    /// (<paramref name="isChecked"/>) a signed division that may divide the minimum by -1 throws
+    /// <see cref="OverflowException"/>, so the answer tells apart the divisor check and the overflow check.
     /// </summary>
-    public static DivisionCheck Decide(SpecialType operatorType, IntegerRange dividend, IntegerRange divisor)
+    public static DivisionCheck Decide(SpecialType operatorType, IntegerRange dividend, IntegerRange divisor,
+        bool isChecked = false)
     {
         if (MinimumOfSigned(operatorType) is not { } minimum)
         {
@@ -29,9 +32,20 @@ internal static class DivisionCheckRule
                 : DivisionCheck.None;
         }
 
-        return divisor.Contains(0) || MayDivideMinimumByMinusOne(operatorType, dividend, divisor)
-            ? DivisionCheck.Divisor
-            : DivisionCheck.None;
+        var zero = divisor.Contains(0);
+        var overflow = MayDivideMinimumByMinusOne(operatorType, dividend, divisor);
+        if (isChecked)
+        {
+            return (zero, overflow) switch
+            {
+                (true, true) => DivisionCheck.DivisorAndOverflow,
+                (true, false) => DivisionCheck.Divisor,
+                (false, true) => DivisionCheck.Overflow,
+                _ => DivisionCheck.None
+            };
+        }
+
+        return zero || overflow ? DivisionCheck.Divisor : DivisionCheck.None;
     }
 
     /// <summary>

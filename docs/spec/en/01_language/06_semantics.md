@@ -43,21 +43,23 @@ G# treats a form that neither C# nor the GPU defines like `1 / 0` in C#:
 | :--- | :--- | :--- |
 | At compile time, with certainty | `1 / 0` is a compile error | A compile error. The message shows the explicit form that does what you meant |
 | Only at run time | `1 / x` throws | A run-time error, with the source location, on the native CPU build, the managed path and the checked CUDA build |
-| In the release CUDA build | (C# always checks) | Not checked, except for the three checks listed below: detecting races or bounds while running is too slow for production |
+| In the release CUDA build | (C# always checks) | Not checked, except for the four checks listed below: detecting races or bounds while running is too slow for production |
 
 ### Checks Kept in Release CUDA Builds
 
-The release CUDA build keeps three checks. Each adds one compare and one branch that normal use does not take:
+The release CUDA build keeps four checks. Each adds one compare and one branch that normal use does not take:
 
 | Check | Trigger Condition | Exception |
 | :--- | :--- | :--- |
 | Integer division and remainder | Divisor of `/`, `%`, `/=`, or `%=` may be `0` (§6.4) | `DivideByZeroException` |
 | Minimum-value `Math.Abs` | `Math.Abs` on the minimum value of `int`, `long`, `short`, `sbyte`, or `nint` | `OverflowException` |
+| Overflow in a checked context | `+`, `-`, `*`, `/`, `%`, unary `-`, `++`, `--`, compound assignment, and explicit numeric conversion inside `checked(...)`, `checked { }`, or a project with `CheckForOverflowUnderflow` (§6.4) | `OverflowException` |
 | Unmatched branch trap | Branch reached only by an unmatched case, such as a `switch` expression without a discard arm (removing it would leave undefined behavior in the output) | `SwitchExpressionException` |
 
 ```csharp
 int q = a / b;              // kept in release CUDA if b may be 0
 int m = Math.Abs(x);        // kept in release CUDA for int/long/short/sbyte/nint MinValue
+int s = checked(a + b);     // kept in release CUDA: throws OverflowException when the sum does not fit
 int r = tag switch          // kept in release CUDA: unmatched arm traps instead of UB
 {
     0 => 10,
@@ -167,6 +169,18 @@ static void Kernel(float[] input)    // kernel parameter: checked on read regard
 }
 ```
 
+### Checked Arithmetic
+
+`checked(...)`, `checked { }`, and a project with `CheckForOverflowUnderflow` (the `<CheckForOverflowUnderflow>` property) make the integer operations in them throw `OverflowException` when the result does not fit, on every path: native CPU, managed, and CUDA (release included). `unchecked(...)` and `unchecked { }` turn it off again, and the innermost marker wins. The context does not flow into a method that is called; each method follows its own markers and the project option, as in C#.
+
+```csharp
+int Sum(int a, int b) => checked(a + b);          // int.MaxValue + 1 throws OverflowException
+byte Narrow(int x) { checked { return (byte)x; } } // 256 and -1 throw
+int Wrap(int a, int b) => unchecked(a + b);       // wraps, also in a project with CheckForOverflowUnderflow
+```
+
+The checked operations are `+`, `-`, `*`, `/`, `%` (`int.MinValue % -1` throws in a checked context), unary `-`, `++`, `--`, the compound assignments, and the explicit conversions between integer types, from a floating-point type to an integer type (a `NaN`, an infinity or a value outside the range throws), and to or from an enum. The result of an operation on a type narrower than `int` is checked when it is narrowed back (`byte b = 255; b++;`). A constant expression that overflows is a compile error in C#, as before. An operation whose operands the compiler can prove to fit has no check. Pointer arithmetic and lifted operators of nullable operands are not checked.
+
 ### Explicit Opt-Out Markers
 
 Removing remaining checks for speed is always explicit: you write a marker, in the same way `[SkipLocalsInit]` turns off zero-initialization in C#. `Gpu.SyncGrid(GridSyncMode.Fast)` is such a marker for the pre-arrival failure check on a grid barrier (§6.3).
@@ -180,7 +194,7 @@ Warp.ActiveMask(ActiveMaskScope.AnyIteration); // overload on a G# API
 [GpuKernel(SharedMemoryLimit.Oversized)]       // enum argument on a declaration attribute
 ```
 
-Markers defined by C# itself keep their C# meaning (`[SkipLocalsInit]` works as in C#; `checked` and `unchecked` are reported as [`GSH0003`](../03_bcl_api/diagnostics/GSH0003.md) until #723 is done), and markers that add meaning (§6.1) are not affected. `GridSyncMode.Fast` (§6.3) predates this rule and will be renamed to a value that names the check it gives up.
+Markers defined by C# itself keep their C# meaning (`[SkipLocalsInit]` works as in C#; `checked` and `unchecked` set the overflow context as in C#, §6.4), and markers that add meaning (§6.1) are not affected. `GridSyncMode.Fast` (§6.3) predates this rule and will be renamed to a value that names the check it gives up.
 
 ## 6.5 The CPU paths
 

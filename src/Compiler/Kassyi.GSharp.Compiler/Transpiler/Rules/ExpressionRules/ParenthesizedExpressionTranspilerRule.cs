@@ -17,11 +17,15 @@ public sealed class ParenthesizedExpressionTranspilerRule : SyntaxNodeTranspiler
     }
 
     /// <inheritdoc />
-    public override void Transpile(ParenthesizedExpressionSyntax node, ref TranspileContext context)
+    public override void Transpile(ParenthesizedExpressionSyntax node, ref TranspileContext context) =>
+        AppendParenthesized(node.Expression, ref context);
+
+    /// <summary>Writes <paramref name="operand"/> in parentheses.</summary>
+    internal static void AppendParenthesized(ExpressionSyntax operand, ref TranspileContext context)
     {
         using (context.Emitter.Writer.Parentheses())
         {
-            context.Visitor.Visit(node.Expression);
+            context.Visitor.Visit(operand);
         }
     }
 }

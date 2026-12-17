@@ -10,8 +10,12 @@ namespace Kassyi.GSharp.Compiler.Ir.Decisions;
 /// The C# promoted type when C++ integral promotion differs, or <see langword="null"/>.
 /// </param>
 /// <param name="convertsOperand">Whether the operand must be cast to <paramref name="promotedType"/>.</param>
+/// <param name="site">
+/// The overflow check error site when <paramref name="helper"/> is the negation of a checked context, or
+/// <see langword="null"/>.
+/// </param>
 internal sealed class IrUnaryDecision(IrFoldedConstant? folded, string? helper, ITypeSymbol? narrowEnumType,
-    ITypeSymbol? promotedType, bool convertsOperand) : IrDecision
+    ITypeSymbol? promotedType, bool convertsOperand, IrErrorSite? site = null) : IrDecision
 {
     /// <summary>The constant or negated literal value when folded, or <see langword="null"/>.</summary>
     public IrFoldedConstant? Folded { get; } = folded;
@@ -27,4 +31,7 @@ internal sealed class IrUnaryDecision(IrFoldedConstant? folded, string? helper, 
 
     /// <summary>Whether the operand must be cast to <see cref="PromotedType"/>.</summary>
     public bool ConvertsOperand { get; } = convertsOperand;
+
+    /// <summary>The overflow check error site when <see cref="Helper"/> takes one, or <see langword="null"/>.</summary>
+    public IrErrorSite? Site { get; } = site;
 }

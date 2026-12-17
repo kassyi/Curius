@@ -19,9 +19,13 @@ namespace Kassyi.GSharp.Compiler.Ir.Decisions;
 /// <param name="convertsLeft">Whether the left operand must be cast to <paramref name="promotedType"/>.</param>
 /// <param name="convertsRight">Whether the right operand must be cast to <paramref name="promotedType"/>.</param>
 /// <param name="managedDivision">The managed division plan when applicable, or <see langword="null"/>.</param>
+/// <param name="secondSite">
+/// The overflow check error site when <paramref name="helper"/> takes both the divisor check and the overflow check (a
+/// division in a checked context), or <see langword="null"/>.
+/// </param>
 internal sealed class IrBinaryDecision(IrFoldedConstant? folded, string? floatingRemainder, string? helper,
     IrErrorSite? site, int shiftMask, ITypeSymbol? narrowEnumType, ITypeSymbol? promotedType, bool convertsLeft,
-    bool convertsRight, ManagedDivisionPlan? managedDivision) : IrDecision
+    bool convertsRight, ManagedDivisionPlan? managedDivision, IrErrorSite? secondSite = null) : IrDecision
 {
     /// <summary>The constant value when folded, or <see langword="null"/>.</summary>
     public IrFoldedConstant? Folded { get; } = folded;
@@ -32,8 +36,17 @@ internal sealed class IrBinaryDecision(IrFoldedConstant? folded, string? floatin
     /// <summary>The Prelude integer helper name, or <see langword="null"/>.</summary>
     public string? Helper { get; } = helper;
 
-    /// <summary>The divisor check error site when <see cref="Helper"/> takes one, or <see langword="null"/>.</summary>
+    /// <summary>
+    /// The first error site when <see cref="Helper"/> takes one (the divisor check, or the overflow check of a helper
+    /// that takes no other), or <see langword="null"/>.
+    /// </summary>
     public IrErrorSite? Site { get; } = site;
+
+    /// <summary>
+    /// The overflow check error site when <see cref="Helper"/> takes it after the divisor check, or
+    /// <see langword="null"/>.
+    /// </summary>
+    public IrErrorSite? SecondSite { get; } = secondSite;
 
     /// <summary>The shift count mask (31 or 63), or 0 when unmasked.</summary>
     public int ShiftMask { get; } = shiftMask;

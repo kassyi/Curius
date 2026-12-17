@@ -52,14 +52,15 @@ internal static class IrSpelling
         var counting = countParentheses;
         while (true)
         {
-            if (syntax.Parent is ParenthesizedExpressionSyntax parenthesized)
+            // [WHY] checked(x) and unchecked(x) are written as the parenthesized operand, as (x) is
+            if (syntax.Parent is (ParenthesizedExpressionSyntax or CheckedExpressionSyntax) and { } wrapper)
             {
                 if (counting)
                 {
                     parentheses++;
                 }
 
-                syntax = parenthesized;
+                syntax = wrapper;
             }
             else if (syntax.Parent is PostfixUnaryExpressionSyntax suppressed &&
                      suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression))

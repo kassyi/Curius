@@ -18,10 +18,17 @@ namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
 /// library is a host-only template for operands of two types (<c>fmod(double, int)</c>), so the value temporary is
 /// declared with the target type, as C# converts it.
 /// </param>
-/// <param name="Site">The place of the divisor check of a division helper (<see cref="DivisorCheck"/>), or
+/// <param name="Site">The first place that the helper takes as its last argument: the divisor check of a division
+/// (<see cref="DivisorCheck"/>) or the overflow check of checked arithmetic (<see cref="OverflowCheck"/>), or
 /// null.</param>
+/// <param name="SecondSite">The second place of a checked division (the divisor check comes first), or null.</param>
+/// <param name="NarrowSite">
+/// The place of the overflow check of the narrowing of the result to a target narrower than <see langword="int"/> in a
+/// checked context (<c>byte b; checked { b += 100; }</c>), or null where the result is cast without a test.
+/// </param>
 internal readonly record struct CompoundOperator(string Operator, string? Helper, int ShiftMask,
-    bool ConvertsValue = false, NullCheckSite? Site = null)
+    bool ConvertsValue = false, NullCheckSite? Site = null, NullCheckSite? SecondSite = null,
+    NullCheckSite? NarrowSite = null)
 {
     /// <summary>
     /// The operator of the compound assignment <paramref name="node"/>, bound as <paramref name="operation"/> (null when
@@ -38,8 +45,12 @@ internal readonly record struct CompoundOperator(string Operator, string? Helper
         var remainder = operation == null ? null : FloatingPointRemainder.GetCompoundHelper(operation);
         var helper = operation == null ? null : IntegerSemantics.GetCompoundHelper(operation) ?? remainder;
         var shiftMask = operation != null && helper == null ? IntegerSemantics.GetCompoundShiftMask(operation) : 0;
-        return new CompoundOperator(binaryOperator, helper, shiftMask, ConvertsValue: remainder != null,
-            DivisorCheckEmitter.PlanSite(helper, node, ref context));
+        var (site, secondSite) = DivisorCheckEmitter.PlanSites(helper, node, ref context);
+        var narrowSite = operation != null && IntegerSemantics.IsCompoundNarrowingChecked(operation)
+            ? DivisorCheckEmitter.PlanOverflowSite(node, ref context)
+            : (NullCheckSite?)null;
+        return new CompoundOperator(binaryOperator, helper, shiftMask, ConvertsValue: remainder != null, site,
+            secondSite, narrowSite);
     }
 
     /// <summary>
@@ -48,13 +59,21 @@ internal readonly record struct CompoundOperator(string Operator, string? Helper
     /// <c>-</c>.
     /// </summary>
     public static CompoundOperator ForStep(IIncrementOrDecrementOperation operation, ExpressionSyntax node,
-        ref TranspileContext context) =>
-        new(operation.Kind == OperationKind.Increment ? "+" : "-",
-            IntegerSemanticsEmitter.GetIncrementHelper(operation, node, ref context), 0);
+        ref TranspileContext context)
+    {
+        var helper = IntegerSemanticsEmitter.GetIncrementHelper(operation, node, ref context);
+        var (site, secondSite) = DivisorCheckEmitter.PlanSites(helper, node, ref context);
+        var narrowSite = helper != null && IntegerSemantics.IsStepNarrowingChecked(operation)
+            ? DivisorCheckEmitter.PlanOverflowSite(node, ref context)
+            : (NullCheckSite?)null;
+        return new CompoundOperator(operation.Kind == OperationKind.Increment ? "+" : "-", helper, 0,
+            ConvertsValue: false, site, secondSite, narrowSite);
+    }
 
     /// <summary>
     /// Writes the operation on the temporaries <paramref name="left"/> and <paramref name="right"/>, or on the constant
-    /// 1 when <paramref name="right"/> is null (a step).
+    /// 1 when <paramref name="right"/> is null (a step). With a <see cref="NarrowSite"/> it also writes the end of the
+    /// <c>__gsharp_narrow_checked&lt;T&gt;(</c> that the caller opens in place of the cast.
     /// </summary>
     public void AppendOperation(SourceWriter writer, int left, int? right)
     {
@@ -70,21 +89,27 @@ internal readonly record struct CompoundOperator(string Operator, string? Helper
             if (right is not { } value)
             {
                 writer.Append('1');
-                return;
+                NullCheckSiteWriter.AppendSiteArguments(writer, (Site, SecondSite));
             }
-
-            if (ShiftMask == 0)
+            else if (ShiftMask == 0)
             {
                 EvaluationOrder.AppendTempName(writer, value);
-                NullCheckSiteWriter.AppendSiteArgument(writer, Site);
-                return;
+                NullCheckSiteWriter.AppendSiteArguments(writer, (Site, SecondSite));
             }
-
-            using (writer.Parentheses())
+            else
             {
-                EvaluationOrder.AppendTempName(writer, value);
-                writer.Append($"&{ShiftMask}");
+                using (writer.Parentheses())
+                {
+                    EvaluationOrder.AppendTempName(writer, value);
+                    writer.Append($"&{ShiftMask}");
+                }
             }
+        }
+
+        if (NarrowSite != null)
+        {
+            NullCheckSiteWriter.AppendSiteArgument(writer, NarrowSite);
+            writer.Append(')');
         }
     }
 

@@ -694,6 +694,40 @@ IntegerSemantics:
     RemainderInt64: { Value: __gsharp_rem_i64, Prelude: IntegerDivision.hpp, Managed: ManagedGpuContext.IntegerDivision.cs }
     RemainderUInt32: { Value: __gsharp_rem_u32, Prelude: IntegerDivision.hpp }
     RemainderUInt64: { Value: __gsharp_rem_u64, Prelude: IntegerDivision.hpp }
+    # Integer arithmetic and conversions in a checked context (checked(...), checked { }, CheckForOverflowUnderflow):
+    # OverflowException on every build, the release CUDA build included. The division forms take the place of the divisor
+    # check and of the overflow (DivideChecked, RemainderChecked) or of the overflow alone (DivideOverflow, RemainderOverflow)
+    AddCheckedInt32: { Value: __gsharp_add_checked_i32, Prelude: CheckedArithmetic.hpp }
+    AddCheckedInt64: { Value: __gsharp_add_checked_i64, Prelude: CheckedArithmetic.hpp }
+    AddCheckedUInt32: { Value: __gsharp_add_checked_u32, Prelude: CheckedArithmetic.hpp }
+    AddCheckedUInt64: { Value: __gsharp_add_checked_u64, Prelude: CheckedArithmetic.hpp }
+    SubtractCheckedInt32: { Value: __gsharp_sub_checked_i32, Prelude: CheckedArithmetic.hpp }
+    SubtractCheckedInt64: { Value: __gsharp_sub_checked_i64, Prelude: CheckedArithmetic.hpp }
+    SubtractCheckedUInt32: { Value: __gsharp_sub_checked_u32, Prelude: CheckedArithmetic.hpp }
+    SubtractCheckedUInt64: { Value: __gsharp_sub_checked_u64, Prelude: CheckedArithmetic.hpp }
+    MultiplyCheckedInt32: { Value: __gsharp_mul_checked_i32, Prelude: CheckedArithmetic.hpp }
+    MultiplyCheckedInt64: { Value: __gsharp_mul_checked_i64, Prelude: CheckedArithmetic.hpp }
+    MultiplyCheckedUInt32: { Value: __gsharp_mul_checked_u32, Prelude: CheckedArithmetic.hpp }
+    MultiplyCheckedUInt64: { Value: __gsharp_mul_checked_u64, Prelude: CheckedArithmetic.hpp }
+    NegateCheckedInt32: { Value: __gsharp_neg_checked_i32, Prelude: CheckedArithmetic.hpp }
+    NegateCheckedInt64: { Value: __gsharp_neg_checked_i64, Prelude: CheckedArithmetic.hpp }
+    DivideCheckedInt32: { Value: __gsharp_div_checked_i32, Prelude: CheckedArithmetic.hpp }
+    DivideOverflowInt32: { Value: __gsharp_div_overflow_i32, Prelude: CheckedArithmetic.hpp }
+    DivideCheckedInt64: { Value: __gsharp_div_checked_i64, Prelude: CheckedArithmetic.hpp }
+    DivideOverflowInt64: { Value: __gsharp_div_overflow_i64, Prelude: CheckedArithmetic.hpp }
+    RemainderCheckedInt32: { Value: __gsharp_rem_checked_i32, Prelude: CheckedArithmetic.hpp }
+    RemainderOverflowInt32: { Value: __gsharp_rem_overflow_i32, Prelude: CheckedArithmetic.hpp }
+    RemainderCheckedInt64: { Value: __gsharp_rem_checked_i64, Prelude: CheckedArithmetic.hpp }
+    RemainderOverflowInt64: { Value: __gsharp_rem_overflow_i64, Prelude: CheckedArithmetic.hpp }
+    NarrowChecked: { Value: __gsharp_narrow_checked, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedSByte: { Value: __gsharp_to_checked_i8, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedByte: { Value: __gsharp_to_checked_u8, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedInt16: { Value: __gsharp_to_checked_i16, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedUInt16: { Value: __gsharp_to_checked_u16, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedInt32: { Value: __gsharp_to_checked_i32, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedUInt32: { Value: __gsharp_to_checked_u32, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedInt64: { Value: __gsharp_to_checked_i64, Prelude: CheckedArithmetic.hpp }
+    ConvertToCheckedUInt64: { Value: __gsharp_to_checked_u64, Prelude: CheckedArithmetic.hpp }
     # Math.Abs of a signed integer: OverflowException for the minimum value on every build (#947)
     AbsInt32: { Value: __gsharp_abs_i32, Prelude: IntegerDivision.hpp }
     AbsInt64: { Value: __gsharp_abs_i64, Prelude: IntegerDivision.hpp }

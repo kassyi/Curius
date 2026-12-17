@@ -148,9 +148,10 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
     private static void AppendCompoundInPlace(AssignmentExpressionSyntax node, ICompoundAssignmentOperation? compound,
         CompoundOperator? compoundOperator, ref TranspileContext context)
     {
-        if (compound != null && compoundOperator is { Helper: { } helper, Site: var site })
+        if (compound != null && compoundOperator is { } integerOperator &&
+            (integerOperator.Helper != null || (integerOperator.NarrowSite != null && integerOperator.ShiftMask != 0)))
         {
-            IntegerSemanticsEmitter.AppendCompound(compound, node, helper, site, ref context);
+            IntegerSemanticsEmitter.AppendCompound(compound, node, integerOperator, ref context);
             return;
         }
 
@@ -258,9 +259,18 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         sequence.Return();
         EvaluationOrder.AppendLocation(ref context, in target);
         writer.Append(" = ");
-        using (writer.Parentheses())
+        if (binaryOperator.NarrowSite != null)
         {
+            writer.Append(GSharpInternalNames.IntegerSemantics.NarrowChecked).Append('<');
             AppendTargetType(node.Left, current, ref context);
+            writer.Append('>').Append('(');
+        }
+        else
+        {
+            using (writer.Parentheses())
+            {
+                AppendTargetType(node.Left, current, ref context);
+            }
         }
 
         binaryOperator.AppendOperation(writer, current, value);

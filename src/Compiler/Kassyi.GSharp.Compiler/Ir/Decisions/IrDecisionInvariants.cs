@@ -118,6 +118,13 @@ internal static class IrDecisionInvariants
             AddI30(violations, node, "Site requires a Helper that takes an error site");
         }
 
+        if ((d.SecondSite is not null) !=
+            (d.Helper is not null && IntegerSemantics.GetErrorSites(d.Helper) ==
+                (CheckSites.DivideByZero | CheckSites.Overflow)))
+        {
+            AddI30(violations, node, "SecondSite iff the Helper takes the divisor check and the overflow check");
+        }
+
         if (d.Folded is not null && !node.ConstantValue.HasValue)
         {
             AddI30(violations, node, "Folded requires a constant value on the node");
@@ -171,6 +178,13 @@ internal static class IrDecisionInvariants
         if (d.Site is not null && (d.Helper is null || !IntegerSemantics.TakesErrorSite(d.Helper)))
         {
             AddI30(violations, node, "Site requires a Helper that takes an error site");
+        }
+
+        if ((d.SecondSite is not null) !=
+            (d.Helper is not null && IntegerSemantics.GetErrorSites(d.Helper) ==
+                (CheckSites.DivideByZero | CheckSites.Overflow)))
+        {
+            AddI30(violations, node, "SecondSite iff the Helper takes the divisor check and the overflow check");
         }
 
         if (d.ShiftMask is not (0 or 31 or 63))

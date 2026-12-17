@@ -25,10 +25,12 @@ internal static class IrCppUnaryWriter
 
         if (decided.Helper is { } helper)
         {
+            NullCheckSite? site = decided.Site is { } errorSite ? context.Outputs.PlanSite(errorSite) : null;
             writer.Append(helper);
             using (writer.Parentheses())
             {
                 IrCppExpressionWriter.WriteUnwrapped(unary.Operand, in context);
+                NullCheckSiteWriter.AppendSiteArgument(writer, site);
             }
 
             return;

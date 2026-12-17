@@ -162,6 +162,10 @@ internal sealed class TranspilerRuleRegistry
         registry.Register(SyntaxKind.ImplicitObjectCreationExpression,
             new ImplicitObjectCreationExpressionTranspilerRule());
         registry.Register(SyntaxKind.ParenthesizedExpression, new ParenthesizedExpressionTranspilerRule());
+        registry.Register([
+            SyntaxKind.CheckedExpression,
+            SyntaxKind.UncheckedExpression
+        ], new CheckedExpressionTranspilerRule());
         registry.Register(SyntaxKind.IsPatternExpression, new IsPatternExpressionTranspilerRule());
         registry.Register([
             SyntaxKind.PostIncrementExpression,

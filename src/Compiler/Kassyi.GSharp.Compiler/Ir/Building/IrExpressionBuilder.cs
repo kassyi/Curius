@@ -279,7 +279,8 @@ internal static class IrExpressionBuilder
             return Opaque(operation, IrOpaqueReason.UnsupportedShape, category, context);
         }
 
-        var @operator = new IrOperator<BinaryOperatorKind>(kind, operation.OperatorMethod, operation.IsChecked);
+        var @operator = new IrOperator<BinaryOperatorKind>(kind, operation.OperatorMethod,
+            IntegerOperationFacts.IsChecked(operation));
         return new IrBinary(@operator, BuildRead(operation.LeftOperand, context),
             BuildRead(operation.RightOperand, context), type, category, operation.ConstantValue, source);
     }
@@ -355,7 +356,8 @@ internal static class IrExpressionBuilder
         }
 
         var kind = IrConversionKinds.Of(operation.Conversion, operand.Type, type, operand.ConstantValue.HasValue);
-        var conversion = new IrOperator<IrConversionKind>(kind, operation.OperatorMethod, operation.IsChecked);
+        var conversion = new IrOperator<IrConversionKind>(kind, operation.OperatorMethod,
+            IntegerOperationFacts.IsChecked(operation));
         return new IrConversion(BuildRead(operand, context), conversion, operation.IsImplicit, type, category,
             operation.ConstantValue, source);
     }
@@ -391,7 +393,7 @@ internal static class IrExpressionBuilder
         var inConversion = IrConversionKinds.Of(operation.InConversion, targetType, null, false);
         var outConversion = IrConversionKinds.Of(operation.OutConversion, null, targetType, false);
         var @operator = new IrOperator<BinaryOperatorKind>(operation.OperatorKind, operation.OperatorMethod,
-            operation.IsChecked);
+            IntegerOperationFacts.IsChecked(operation));
         return new IrCompoundAssignment(@operator, Build(operation.Target, IrCategory.Location, context),
             BuildRead(operation.Value, context), inConversion, outConversion, category, source);
     }

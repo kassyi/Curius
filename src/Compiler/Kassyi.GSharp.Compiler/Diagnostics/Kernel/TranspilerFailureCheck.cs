@@ -23,14 +23,6 @@ internal static class TranspilerFailureCheck
     // The failures that a rule of the analyzer reports itself in the method it walks, by ID and message arguments
     private static readonly (string Id, Func<object?[], bool> Matches)[] s_reportedByRules =
     [
-        // UnsupportedConstructRule reports checked and unchecked, also where the transpiler writes a constant as its
-        // value and never visits them; the generator still states them in the native source
-        (
-            GSharpDiagnostics.UnsupportedSyntax.Id,
-            static args => args is
-                [nameof(SyntaxKind.CheckedExpression) or nameof(SyntaxKind.UncheckedExpression) or
-                nameof(SyntaxKind.CheckedStatement) or nameof(SyntaxKind.UncheckedStatement)]
-        ),
         // CallTargetRule reports a call that the project's dialect does not implement, with the project's dialect;
         // this run's verdict is the CUDA dialect's
         (GSharpDiagnostics.UnmappedMethodCalledFromGpuCode.Id, static _ => true),

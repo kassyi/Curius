@@ -216,7 +216,10 @@ internal static class IrCppSpellingComparer
         var syntax = IrClassificationEquivalence.FindExpression(root, expression.Source.Span);
         for (var i = 0; i < expression.Parentheses && syntax is not null; i++)
         {
-            syntax = syntax.Parent as ParenthesizedExpressionSyntax;
+            // checked(x) and unchecked(x) count as a pair of parentheses, as the IR does (IrSpelling)
+            syntax = syntax.Parent is (ParenthesizedExpressionSyntax or CheckedExpressionSyntax) and ExpressionSyntax wrapper
+                ? wrapper
+                : null;
         }
 
         return syntax;

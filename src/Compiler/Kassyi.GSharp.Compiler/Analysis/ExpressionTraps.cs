@@ -168,21 +168,22 @@ internal static class ExpressionTraps
         IPropertyReferenceOperation { Property: var property } reference =>
             IsTrapFreeProperty(property) && !ReadsArrayThatMayBeNull(reference),
         IBinaryOperation binary =>
-            binary is { OperatorMethod: null, IsChecked: false } &&
+            binary is { OperatorMethod: null } && !IntegerOperationFacts.IsChecked(binary) &&
             !MayFailDivision(binary.OperatorKind, binary.Type, binary.LeftOperand, binary.RightOperand),
         ICompoundAssignmentOperation compound =>
             compound is
             {
-                OperatorMethod: null, IsChecked: false, InConversion.IsUserDefined: false,
-                OutConversion.IsUserDefined: false
+                OperatorMethod: null, InConversion.IsUserDefined: false, OutConversion.IsUserDefined: false
             } &&
+            !IntegerOperationFacts.IsChecked(compound) &&
             !MayFailCompoundDivision(compound),
         IIncrementOrDecrementOperation step => step is { OperatorMethod: null, IsChecked: false },
         IUnaryOperation unary => unary is { OperatorMethod: null, IsChecked: false },
         // An implicit numeric conversion never overflows, so it is checked only in name
         IConversionOperation conversion =>
             conversion.OperatorMethod is null &&
-            (!conversion.IsChecked || conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
+            (!IntegerOperationFacts.IsChecked(conversion) ||
+             conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
             !UnwrapsNullable(conversion),
         IInvocationOperation invocation => IsFloatingPointMath(invocation.TargetMethod),
         _ => false

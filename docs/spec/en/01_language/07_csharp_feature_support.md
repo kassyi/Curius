@@ -114,7 +114,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Operands and arguments with side effects are evaluated left to right | 1 | Supported |
 | `is` on a value type (always true) | 1 | Supported |
 | Statements without an effect: parenthesized assignment, `++` on a discarded result, empty blocks | 1 | Supported |
-| `checked` and `unchecked` expressions and blocks | 1 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#723) |
+| `checked` and `unchecked` expressions and blocks, and the `CheckForOverflowUnderflow` project option: `+ - * /`, unary `-`, `++ --`, compound assignment and explicit numeric, enum and floating-point conversions throw `OverflowException` | 1 | Supported ([semantics, checked arithmetic](06_semantics.md)); pointer arithmetic and lifted operators of nullable operands are not checked |
 | User-defined binary, unary, relational and equality operators, `++` / `--`, compound assignment, `&` and `\|` with `operator true` / `operator false` | 1 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) (#900) |
 | User-defined `operator true` / `operator false` used by `if`, `while`, `?:` or `!` | 1 | Broken: the native and CUDA builds fail, no diagnostic (#2176) |
 | User-defined implicit and explicit conversion operators | 1 | Supported |
@@ -479,7 +479,7 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | Constant string pattern on a `ReadOnlySpan<char>` (`s is "abc"`, `case "abc"`) | 11 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#2510) |
 | Auto-default struct (a constructor that leaves fields unassigned) | 11 | Supported |
 | `operator checked +` and the other checked user-defined operators | 11 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) (#900) |
-| `checked(a + b)` and `checked { }` | 1, 11 | Not supported yet: [GSH0003](../03_bcl_api/diagnostics/GSH0003.md) (#723) |
+| `checked(a + b)` and `checked { }` | 1, 11 | Supported |
 | UTF-8 string literal (`"abc"u8`) | 11 | Broken: build fails, no diagnostic (#2499) |
 | `>>>` and `>>>=` on integer types | 11 | Supported |
 | User-defined `operator >>>` and `operator <<(S, S)` with a struct count | 11 | Not supported yet: [GSH0060](../03_bcl_api/diagnostics/GSH0060.md) (#900) |

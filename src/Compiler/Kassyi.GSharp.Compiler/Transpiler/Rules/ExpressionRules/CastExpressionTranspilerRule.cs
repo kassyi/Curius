@@ -1,3 +1,4 @@
+using Kassyi.GSharp.Compiler.Analysis.Checks;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.GSharp.Compiler.Transpiler.Rules.ExpressionRules;
@@ -69,6 +70,14 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
         var isLiftedNumeric = (sourceType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } ||
                                targetType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T }) &&
                               sourceUnderlying != null && targetUnderlying != null;
+
+        // A conversion in a checked context throws OverflowException for a value that does not fit (#2265)
+        // (the cast that the lowering of a foreach writes has no bound operation: its context is that of the loop)
+        if (operation is null or IConversionOperation &&
+            TryAppendCheckedConversion(node, operation as IConversionOperation, sourceType, targetType, ref context))
+        {
+            return;
+        }
 
         var helper = isLiftedNumeric
             ? IntegerSemantics.GetConversionHelper(sourceUnderlying, targetUnderlying, out var needsCast)
@@ -158,7 +167,7 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
                 }
             }
 
-            IntegerSemanticsEmitter.AppendUnaryCall(helper, node.Expression, ref context);
+            IntegerSemanticsEmitter.AppendUnaryCall(helper, node.Expression, site: null, ref context);
             return;
         }
 
@@ -178,6 +187,88 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
 
         context.Visitor.Visit(node.Expression);
     }
+
+    // checked((byte)x): __gsharp_narrow_checked<unsigned char,int>((int)(x),<site>), checked((int)f):
+    // __gsharp_to_checked_i32(f,<site>); a nullable operand reads its Value, a nullable target wraps the result, and a
+    // nullable converted to a nullable is the lambda that tests HasValue first
+    private static bool TryAppendCheckedConversion(CastExpressionSyntax node, IConversionOperation? operation,
+        ITypeSymbol? sourceType, ITypeSymbol? targetType, ref TranspileContext context)
+    {
+        var isChecked = operation != null
+            ? operation.OperatorMethod == null && IntegerOperationFacts.IsChecked(operation)
+            : sourceType != null && OverflowContext.IsChecked(context.Query.SemanticModel, node);
+        if (targetType == null || !isChecked)
+        {
+            return false;
+        }
+
+        var sourceNullable = IsNullable(sourceType);
+        var targetNullable = IsNullable(targetType);
+        if (CheckedIntegerSemantics.GetConversion(
+                UnwrapNullable(sourceType),
+                UnwrapNullable(targetType),
+                sourceNullable || operation == null ? null : OperationRanges.Of(operation.Operand)
+            ) is not { } conversion)
+        {
+            return false;
+        }
+
+        var site = DivisorCheckEmitter.PlanOverflowSite(node, ref context);
+        var writer = context.Emitter.Writer;
+        if (sourceNullable && targetNullable)
+        {
+            const string temp = GSharpInternalNames.Lowering.CoalesceTemp;
+            using (writer.ImmediatelyInvokedLambda())
+            {
+                writer.Append($"auto {temp} = ");
+                context.Visitor.Visit(node.Expression);
+                writer.AppendLine(";");
+                writer.Append($"return {temp}.HasValue ? ");
+                context.Emitter.Dialect.AppendType(ref context, targetType);
+                using (writer.Parentheses())
+                {
+                    IntegerSemanticsEmitter.AppendCheckedPrefix(conversion, ref context);
+                    writer.Append($"{temp}.Value");
+                    IntegerSemanticsEmitter.AppendCheckedSuffix(conversion, site, ref context);
+                }
+
+                writer.Append(" : ");
+                context.Emitter.Dialect.AppendType(ref context, targetType);
+                writer.AppendLine("();");
+            }
+
+            return true;
+        }
+
+        if (targetNullable)
+        {
+            context.Emitter.Dialect.AppendType(ref context, targetType);
+            writer.Append('(');
+        }
+
+        IntegerSemanticsEmitter.AppendCheckedPrefix(conversion, ref context);
+        if (sourceNullable)
+        {
+            AppendValueOf(node.Expression, ref context);
+        }
+        else
+        {
+            context.Visitor.Visit(node.Expression);
+        }
+
+        IntegerSemanticsEmitter.AppendCheckedSuffix(conversion, site, ref context);
+        if (targetNullable)
+        {
+            writer.Append(')');
+        }
+
+        return true;
+    }
+
+    private static ITypeSymbol? UnwrapNullable(ITypeSymbol? type) =>
+        type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [var s] }
+            ? s
+            : type;
 
     // A Nullable<S> converted to S or to another type reads its Value, then converts it as S converts (#1143):
     // (int)opt is (opt).Value, (long)opt is (long long)(opt).Value

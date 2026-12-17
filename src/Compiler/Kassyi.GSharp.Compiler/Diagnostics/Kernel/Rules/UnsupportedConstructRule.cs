@@ -3,15 +3,12 @@ namespace Kassyi.GSharp.Compiler.Diagnostics.Kernel.Rules;
 /// <summary>
 /// Reports the constructs that the transpiler cannot emit: <c>new</c> of a class (GSH0001), <see cref="string"/>
 /// (GSH0002), and function pointer variables, stack arrays of a dynamic size, unsupported switch expression arms,
-/// operator macros without a target, <c>checked</c> / <c>unchecked</c> and calls of a <c>[GpuKernel]</c> method
-/// (GSH0003).
+/// operator macros without a target and calls of a <c>[GpuKernel]</c> method (GSH0003).
 /// </summary>
 /// <remarks>
 /// The transpiler decides with the same <see cref="GpuCodeConstraints"/> members and emits nothing for these.
-/// <c>checked</c> and <c>unchecked</c> (#723) are reported here rather than from the transpiler's failures: inside a
-/// constant (<c>unchecked((int)3e10) * 1</c>) the transpiler writes the value and never visits them, and C# leaves that
-/// value unspecified. Where the transpiler does visit them it still fails (the generator's <c>#error</c>), and
-/// <c>TranspilerFailureCheck</c> drops that failure so that the analyzer reports each one once.
+/// <c>checked</c> and <c>unchecked</c> are not among them: they set the overflow context of the operations inside
+/// (<see cref="OverflowContext"/>, #2265).
 /// </remarks>
 internal sealed class UnsupportedConstructRule :
     ISyntaxValidationRule<VariableDeclarationSyntax>,
@@ -19,8 +16,6 @@ internal sealed class UnsupportedConstructRule :
     ISyntaxValidationRule<BaseObjectCreationExpressionSyntax>,
     ISyntaxValidationRule<SwitchExpressionArmSyntax>,
     ISyntaxValidationRule<AssignmentExpressionSyntax>,
-    ISyntaxValidationRule<CheckedExpressionSyntax>,
-    ISyntaxValidationRule<CheckedStatementSyntax>,
     ISyntaxValidationRule<InvocationExpressionSyntax>,
     ISyntaxValidationRule<MemberAccessExpressionSyntax>,
     ISyntaxValidationRule<IdentifierNameSyntax>,
@@ -83,12 +78,6 @@ internal sealed class UnsupportedConstructRule :
     private static bool IsReceiverOfIsNullOrEmpty(PredefinedTypeSyntax node, SemanticModel model) =>
         node.Parent is MemberAccessExpressionSyntax access && access.Expression == node &&
         model.GetSymbol(access) is IMethodSymbol method && InvocationRuleClaims.ClaimsStringIsNullOrEmpty(method);
-
-    public void Analyze(CheckedExpressionSyntax node, ref ValidationContext context) =>
-        context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
-
-    public void Analyze(CheckedStatementSyntax node, ref ValidationContext context) =>
-        context.ReportDiagnostic(GSharpDiagnostics.UnsupportedSyntax, node, node.Kind().ToString());
 
     // A kernel runs only through its launcher; in device code a call of it has no C++ form (#880). A call that C#
     // removes, or one in its arguments, never runs (#1728)

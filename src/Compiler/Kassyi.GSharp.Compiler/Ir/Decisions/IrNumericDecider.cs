@@ -40,10 +40,9 @@ internal static class IrNumericDecider
 
         if (IntegerSemantics.GetBinaryHelper(in facts) is { } helper)
         {
-            var site = IntegerSemantics.TakesErrorSite(helper)
-                ? new IrErrorSite(binary.Source, DivisorCheck.TrapKind, DivisorCheck.Message)
-                : (IrErrorSite?)null;
-            return new IrBinaryDecision(null, null, helper, site, 0, null, null, false, false, managedDivision);
+            var (site, secondSite) = PlanSites(helper, binary.Source);
+            return new IrBinaryDecision(null, null, helper, site, 0, null, null, false, false, managedDivision,
+                secondSite);
         }
 
         var shiftMask = IntegerSemantics.GetShiftMask(in facts);
@@ -98,7 +97,7 @@ internal static class IrNumericDecider
 
         if (IntegerSemantics.GetNegationHelper(in facts) is { } helper)
         {
-            return new IrUnaryDecision(null, helper, null, null, false);
+            return new IrUnaryDecision(null, helper, null, null, false, PlanSites(helper, unary.Source).First);
         }
 
         if (IntegerSemantics.TryGetNarrowEnumResultType(in facts, out var narrowEnumType))
@@ -124,10 +123,16 @@ internal static class IrNumericDecider
     public static IrStepDecision DecideStep(IrIncrement increment)
     {
         var facts = IrNumericFacts.Step(increment);
+        var helper = IntegerSemantics.GetStepHelper(in facts, undo: false);
+        var site = helper is not null && IntegerSemantics.TakesErrorSite(helper) ||
+                   IntegerSemantics.IsStepNarrowingChecked(in facts)
+            ? new IrErrorSite(increment.Source, OverflowCheck.TrapKind, OverflowCheck.Message)
+            : (IrErrorSite?)null;
         return new IrStepDecision(
-            IntegerSemantics.GetStepHelper(in facts, undo: false),
+            helper,
             IntegerSemantics.GetStepHelper(in facts, undo: true),
-            IntegerSemantics.GetStepNarrowing(in facts));
+            IntegerSemantics.GetStepNarrowing(in facts),
+            site);
     }
 
     /// <summary>
@@ -147,15 +152,17 @@ internal static class IrNumericDecider
             compound.Target.Type);
         var helper = IntegerSemantics.GetCompoundHelper(in facts);
         var shiftMask = helper is null ? IntegerSemantics.GetCompoundShiftMask(in facts) : 0;
-        var site = helper is not null && IntegerSemantics.TakesErrorSite(helper)
-            ? new IrErrorSite(compound.Source, DivisorCheck.TrapKind, DivisorCheck.Message)
-            : (IrErrorSite?)null;
+        var (site, secondSite) = helper is null ? (null, null) : PlanSites(helper, compound.Source);
         var narrowing = IntegerSemantics.GetCompoundNarrowing(in facts);
+        var narrowingSite = IntegerSemantics.IsCompoundNarrowingChecked(in facts)
+            ? new IrErrorSite(compound.Source, OverflowCheck.TrapKind, OverflowCheck.Message)
+            : (IrErrorSite?)null;
         var convertsValue = remainder is not null &&
             ArithmeticConversions.IsConverted(IrNumericFacts.SourceType(compound.Value, temporaries),
                 compound.Target.Type);
 
-        return new IrCompoundDecision(remainder, helper, site, shiftMask, narrowing, operatorType, convertsValue);
+        return new IrCompoundDecision(remainder, helper, site, shiftMask, narrowing, operatorType, convertsValue,
+            secondSite, narrowingSite);
     }
 
     /// <summary>
@@ -179,6 +186,13 @@ internal static class IrNumericDecider
                 null,
                 false,
                 new IrFoldedConstant(typeAtUse, constValue));
+        }
+
+        // A conversion that tests its value in a checked context is left to the syntax path
+        if (!conversion.IsImplicit && !conversion.ConstantValue.HasValue && conversion.Conversion.IsChecked &&
+            IsCheckedConversion(conversion))
+        {
+            return new IrConversionDecision(IrConversionForm.Unsupported, null, false, null);
         }
 
         if (!conversion.ConstantValue.HasValue &&
@@ -224,6 +238,32 @@ internal static class IrNumericDecider
         unary.Operator.Kind == UnaryOperatorKind.Minus &&
         unary.Operand is IrConstant { LiteralText: not null, Parentheses: 0 } constant &&
         constant.Type.SpecialType != SpecialType.System_Char;
+
+    // The places of the error sites that a Prelude function takes, in order (the divisor check, then the overflow check)
+    private static (IrErrorSite? First, IrErrorSite? Second) PlanSites(string helper, IrSource source)
+    {
+        var sites = IntegerSemantics.GetErrorSites(helper);
+        var zero = new IrErrorSite(source, DivisorCheck.TrapKind, DivisorCheck.Message);
+        var overflow = new IrErrorSite(source, OverflowCheck.TrapKind, OverflowCheck.Message);
+        return sites switch
+        {
+            CheckSites.DivideByZero => (zero, null),
+            CheckSites.Overflow => (overflow, null),
+            CheckSites.DivideByZero | CheckSites.Overflow => (zero, overflow),
+            _ => (null, null)
+        };
+    }
+
+    private static bool IsCheckedConversion(IrConversion conversion) =>
+        CheckedIntegerSemantics.GetConversion(
+            UnwrapNullable(conversion.Operand.Type),
+            UnwrapNullable(conversion.Type),
+            null) is not null;
+
+    private static ITypeSymbol? UnwrapNullable(ITypeSymbol? type) =>
+        type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [var t] }
+            ? t
+            : type;
 
     private static bool IsUnsupportedConversion(IrConversion conversion) =>
         conversion.Conversion.Method is not null ||

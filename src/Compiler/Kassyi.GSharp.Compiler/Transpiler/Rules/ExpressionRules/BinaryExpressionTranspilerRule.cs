@@ -76,14 +76,14 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         // unspecified, so interfering operands go through temporaries
         if (operation != null && IntegerSemantics.GetBinaryHelper(operation) is { } helper)
         {
-            var site = DivisorCheckEmitter.PlanSite(helper, node, ref context);
+            var sites = DivisorCheckEmitter.PlanSites(helper, node, ref context);
             if (OperandsInterfere(node, ref context))
             {
-                TranspileSequencedCall(node, helper, site, ref context);
+                TranspileSequencedCall(node, helper, sites, ref context);
                 return;
             }
 
-            IntegerSemanticsEmitter.AppendCall(helper, node.Left, node.Right, site, ref context);
+            IntegerSemanticsEmitter.AppendCall(helper, node.Left, node.Right, sites, ref context);
             return;
         }
 
@@ -108,20 +108,26 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         var unsequenced = IsUnsequencedInCpp(node);
         var promotion = unsequenced ? GetPromotion(operation) : null;
         var narrowEnumType = IntegerSemantics.TryGetNarrowEnumResultType(operation, out var narrowType) ? narrowType : null;
+        // e + 1 of a byte enum computes in int, and throws in a checked context when the result does not fit the enum
+        var narrowEnumSite = narrowEnumType != null && operation != null &&
+                             IntegerSemantics.IsNarrowEnumChecked(operation)
+            ? DivisorCheckEmitter.PlanOverflowSite(node, ref context)
+            : (NullCheckSite?)null;
         if (unsequenced && OperandsInterfere(node, ref context))
         {
-            TranspileSequenced(node, promotion, narrowEnumType, ref context);
+            TranspileSequenced(node, promotion, narrowEnumType, narrowEnumSite, ref context);
             return;
         }
 
         if (narrowEnumType != null)
         {
-            ArithmeticConversionsEmitter.AppendConversion(narrowEnumType, ref context);
+            IntegerSemanticsEmitter.AppendNarrowing(narrowEnumType, narrowEnumSite, ref context);
             using (context.Emitter.Writer.Parentheses())
             {
                 context.Visitor.Visit(node.Left);
                 AppendOperator(node, node.Right, ref context);
                 context.Visitor.Visit(node.Right);
+                IntegerSemanticsEmitter.AppendNarrowingSite(narrowEnumSite, ref context);
             }
 
             return;
@@ -252,7 +258,8 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     // auto keeps the C++ type of each operand, so the operator promotes them as it would in place. Where C# promotes
     // them to another type (#671), the temporaries are converted where they are used: (long long)__gsharp_seq_0
     private static void TranspileSequenced(BinaryExpressionSyntax node,
-        (IBinaryOperation Operation, ITypeSymbol Type)? promotion, ITypeSymbol? narrowEnumType, ref TranspileContext context)
+        (IBinaryOperation Operation, ITypeSymbol Type)? promotion, ITypeSymbol? narrowEnumType,
+        NullCheckSite? narrowEnumSite, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         using var sequence = EvaluationOrder.BeginSequence(writer);
@@ -261,12 +268,13 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         sequence.Return();
         if (narrowEnumType != null)
         {
-            ArithmeticConversionsEmitter.AppendConversion(narrowEnumType, ref context);
+            IntegerSemanticsEmitter.AppendNarrowing(narrowEnumType, narrowEnumSite, ref context);
             using (writer.Parentheses())
             {
                 EvaluationOrder.AppendTempName(writer, left);
                 AppendOperator(node, right: null, ref context);
                 EvaluationOrder.AppendTempName(writer, right);
+                IntegerSemanticsEmitter.AppendNarrowingSite(narrowEnumSite, ref context);
             }
 
             return;
@@ -286,9 +294,9 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     }
 
     // ([&]() { auto __gsharp_seq_0 = <left>; auto __gsharp_seq_1 = <right>;
-    //   return <helper>(__gsharp_seq_0,__gsharp_seq_1[,<site>]); }())
-    private static void TranspileSequencedCall(BinaryExpressionSyntax node, string helper, NullCheckSite? site,
-        ref TranspileContext context)
+    //   return <helper>(__gsharp_seq_0,__gsharp_seq_1[,<site>[,<site>]]); }())
+    private static void TranspileSequencedCall(BinaryExpressionSyntax node, string helper,
+        (NullCheckSite? First, NullCheckSite? Second) sites, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         using var sequence = EvaluationOrder.BeginSequence(writer);
@@ -301,7 +309,7 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             EvaluationOrder.AppendTempName(writer, left);
             writer.Append(',');
             EvaluationOrder.AppendTempName(writer, right);
-            NullCheckSiteWriter.AppendSiteArgument(writer, site);
+            NullCheckSiteWriter.AppendSiteArguments(writer, sites);
         }
     }
 

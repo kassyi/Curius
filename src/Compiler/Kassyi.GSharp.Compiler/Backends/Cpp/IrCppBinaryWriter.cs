@@ -90,6 +90,7 @@ internal static class IrCppBinaryWriter
     {
         var writer = context.Environment.Writer;
         NullCheckSite? site = binary.Decided.Site is { } errorSite ? context.Outputs.PlanSite(errorSite) : null;
+        NullCheckSite? secondSite = binary.Decided.SecondSite is { } second ? context.Outputs.PlanSite(second) : null;
         writer.Append(helper);
         using (writer.Parentheses())
         {
@@ -97,6 +98,7 @@ internal static class IrCppBinaryWriter
             writer.Append(',');
             IrCppExpressionWriter.WriteUnwrapped(binary.Right, in context);
             NullCheckSiteWriter.AppendSiteArgument(writer, site);
+            NullCheckSiteWriter.AppendSiteArgument(writer, secondSite);
         }
     }
 
