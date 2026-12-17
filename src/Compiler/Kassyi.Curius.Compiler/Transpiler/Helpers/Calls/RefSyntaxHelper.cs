@@ -43,8 +43,8 @@ internal static class RefSyntaxHelper
 
         if (HasExplicitRefSyntax(expression) || IsCppLValue(expression, semanticModel))
         {
-            // A SharedMemory<T> field is the T* itself (StructMemberEmitter), so its address is the T** that a reference
-            // to it is (#2406)
+            // A SharedMemory<T> field is the T* itself (StructMemberEmitter), so its address is the T** that a
+            // reference to it is (#2406)
             context.Emitter.Writer.Append("&");
             context.Visitor.Visit(expression);
             return;
@@ -166,7 +166,7 @@ internal static class RefSyntaxHelper
             else
             {
                 // A SharedMemory<T> temporary is the T* that a local holds (#2406)
-                SharedMemoryStorageType.Append(ref context, targetType);
+                context.Emitter.Dialect.AppendType(ref context, targetType);
             }
         }
     }

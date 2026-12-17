@@ -171,7 +171,7 @@ internal static class EvaluationOrder
         if (!reference && type is not { TypeKind: TypeKind.Enum } && TypeMapping.HasDirectCppType(type))
         {
             // A SharedMemory<T> temporary is the T* that a local holds, not the CPU wrapper type (#2295)
-            SharedMemoryStorageType.Append(ref context, type);
+            context.Emitter.Dialect.AppendType(ref context, type);
         }
         else
         {
@@ -486,7 +486,7 @@ internal static class EvaluationOrder
                 }
                 else
                 {
-                    SharedMemoryStorageType.Append(ref context, receiverPlan.ValueType);
+                    context.Emitter.Dialect.AppendType(ref context, receiverPlan.ValueType);
                 }
 
                 var valueTemp = AppendDeclaredName(ref context);
@@ -568,7 +568,7 @@ internal static class EvaluationOrder
         }
         else
         {
-            SharedMemoryStorageType.Append(ref context, parameter.Type);
+            context.Emitter.Dialect.AppendType(ref context, parameter.Type);
         }
 
         var temp = AppendDeclaredName(ref context);

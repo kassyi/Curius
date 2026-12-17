@@ -267,7 +267,7 @@ internal static class RefLocals
         var isReadOnly = local.RefKind == RefKind.RefReadOnly;
         var isSharedMemory = local.Type.IsSharedMemoryType();
         CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly && !isSharedMemory, local.Type);
-        SharedMemoryStorageType.Append(ref context, local.Type);
+        context.Emitter.Dialect.AppendType(ref context, local.Type);
         context.Emitter.Writer.AppendIf(isReadOnly && isSharedMemory, " const");
         CppTypeWriter.AppendReadOnlyAfter(context.Emitter.Writer, isReadOnly && !isSharedMemory, local.Type);
         context.Emitter.Writer.Append("* ");

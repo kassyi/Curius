@@ -500,7 +500,7 @@ public static class MethodTranspiler
     private static void WriteMember(ITypeSymbol type, string name, ref TranspileContext context)
     {
         StructOrdering.RegisterUsedStructIfApplicable(type, ref context);
-        SharedMemoryStorageType.Append(ref context, type);
+        context.Emitter.Dialect.AppendType(ref context, type);
         context.Emitter.Writer.Append(' ').Append(name).AppendLine(";");
     }
 
