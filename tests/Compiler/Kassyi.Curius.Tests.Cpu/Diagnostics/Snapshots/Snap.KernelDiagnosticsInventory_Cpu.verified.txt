@@ -27,7 +27,6 @@
 
 ## Diagnostics/UnsupportedSyntaxKinds.cu.cs
 (13,26)-(13,28) CURI0003 analyzer: The syntax 'IndexExpression' is not supported in Curius GPU kernels
-(20,21)-(20,33) CURI0003 analyzer: The syntax 'TupleExpression' is not supported in Curius GPU kernels
 (22,13)-(22,19) CURI0003 analyzer: The syntax 'Switch expression patterns other than constant and discard are not supported' is not supported in Curius GPU kernels
 (29,50)-(29,66) CURI0080 analyzer: The values of '(int X, int Y)' are converted element by element because its host and device layouts differ (LayoutKind.Auto lets the runtime reorder the fields on the host). Use a struct with the same fields to transfer them as one block.
 (32,9)-(35,10) CURI0003 analyzer: The syntax 'ForEachVariableStatement' is not supported in Curius GPU kernels

@@ -151,7 +151,7 @@ handle.Free();
 }
 else
 {
-native.Left.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Left.Data = deviceArrays?.ShareEmptyArray(host.Left, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Left.Length = host.Left.Length;
 }
@@ -181,7 +181,7 @@ handle.Free();
 }
 else
 {
-native.Right.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Right.Data = deviceArrays?.ShareEmptyArray(host.Right, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Right.Length = host.Right.Length;
 }
@@ -320,7 +320,7 @@ handle.Free();
 }
 else
 {
-native.Sum.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Sum.Data = deviceArrays?.ShareEmptyArray(host.Sum, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Sum.Length = host.Sum.Length;
 }
@@ -350,7 +350,7 @@ handle.Free();
 }
 else
 {
-native.CarryOut.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.CarryOut.Data = deviceArrays?.ShareEmptyArray(host.CarryOut, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.CarryOut.Length = host.CarryOut.Length;
 }
@@ -380,7 +380,7 @@ handle.Free();
 }
 else
 {
-native.Difference.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Difference.Data = deviceArrays?.ShareEmptyArray(host.Difference, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Difference.Length = host.Difference.Length;
 }
@@ -410,7 +410,7 @@ handle.Free();
 }
 else
 {
-native.BorrowOut.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.BorrowOut.Data = deviceArrays?.ShareEmptyArray(host.BorrowOut, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.BorrowOut.Length = host.BorrowOut.Length;
 }

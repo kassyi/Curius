@@ -25,6 +25,8 @@ public sealed class HostArrayCopies
 {
     private readonly Dictionary<object, object> _copies = new(ReferenceEqualityComparer.Instance);
     private Dictionary<(IntPtr Address, nint ByteLength, Type ElementType), object?>? _viewCopies;
+    // The array each copy was made of, built at the first lookup: only a launch whose kernel assigned an array asks
+    private Dictionary<object, object>? _originals;
 
     /// <summary>
     /// Records the copy of <paramref name="array"/> that another owner made (the copy of a group of overlapping
@@ -46,6 +48,31 @@ public sealed class HostArrayCopies
         {
             _copies.TryAdd(array, array);
         }
+    }
+
+    /// <summary>
+    /// The caller's array of which <paramref name="array"/> is the copy, or <paramref name="array"/> itself when this
+    /// table made no such copy. The launcher asks after the kernel ran, when every copy is made.
+    /// </summary>
+    /// <param name="array">An array that the launch passed to the kernel.</param>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <returns>The array that C# would have assigned where the kernel assigned <paramref name="array"/>.</returns>
+    public T[] OriginalOf<T>(T[] array)
+    {
+        if (_originals is null)
+        {
+            _originals = new Dictionary<object, object>(ReferenceEqualityComparer.Instance);
+            foreach (var (original, copy) in _copies)
+            {
+                // A copy is recorded as its own copy too, and a kept array as its own
+                if (!ReferenceEquals(original, copy))
+                {
+                    _originals.TryAdd(copy, original);
+                }
+            }
+        }
+
+        return _originals.TryGetValue(array, out var found) ? (T[])found : array;
     }
 
     /// <summary>

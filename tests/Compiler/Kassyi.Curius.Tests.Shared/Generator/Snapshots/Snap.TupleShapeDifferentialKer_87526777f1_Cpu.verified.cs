@@ -4480,7 +4480,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocate
 int __curius_size_0 = checked(s.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.AotContexts.__curius_tuple_of_2_Int32_Int32));
 try
 {
-__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_0);
+__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_0, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.AotContexts.__curius_tuple_of_2_Int32_Int32> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.AotContexts.__curius_tuple_of_2_Int32_Int32>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.Span<(global::System.Int32 A, global::System.Int32 B)> __curius_host_0 = s;
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
@@ -5846,7 +5846,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocate
 int __curius_size_0 = checked((a?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.AotContexts.__curius_tuple_of_2_Int32_Int32));
 try
 {
-__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_0);
+__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_0, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.AotContexts.__curius_tuple_of_2_Int32_Int32> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.TupleShapeDifferentialKernels.AotContexts.__curius_tuple_of_2_Int32_Int32>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.Span<(global::System.Int32 A, global::System.Int32 B)> __curius_host_0 = a;
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)

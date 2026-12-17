@@ -256,12 +256,15 @@ internal static class KernelHostNames
         LauncherLocal.OutValue => CuriusInternalNames.Launcher.OutValuePrefix,
         LauncherLocal.AliasPinned => CuriusInternalNames.Launcher.AliasPinPrefix,
         LauncherLocal.AliasCopy => CuriusInternalNames.Launcher.AliasCopyPrefix,
+        LauncherLocal.OriginalArray => CuriusInternalNames.Launcher.OriginalArrayPrefix,
+        LauncherLocal.ArgumentBefore => CuriusInternalNames.Launcher.ArgumentBeforePrefix,
         LauncherLocal.AliasStart => CuriusInternalNames.Launcher.AliasStartPrefix,
         LauncherLocal.AliasReference => CuriusInternalNames.Launcher.AliasReferencePrefix,
         LauncherLocal.ReferenceSlot => CuriusInternalNames.Launcher.ReferenceSlotPrefix,
         LauncherLocal.SharedReferenceSlot => CuriusInternalNames.Launcher.ReferenceSlotSharedPrefix,
         LauncherLocal.ReferenceReadBack => CuriusInternalNames.Launcher.ReferenceReadBackPrefix,
         LauncherLocal.ReferenceValue => CuriusInternalNames.Launcher.ReferenceValuePrefix,
+        LauncherLocal.ReferencePrior => CuriusInternalNames.Launcher.ReferencePriorPrefix,
         _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, null)
     };
 

@@ -22,7 +22,7 @@ internal static class CpuArrayCopyEmitter
     /// <summary>Emits the copy of every argument that <see cref="ArraySharingPlan.NeedsKernelCopy"/>.</summary>
     public static void WriteKernelCopies(SourceWriter writer, in ArraySharingPlan plan)
     {
-        WriteCopyTable(writer, plan);
+        WriteKeptArrays(writer, plan);
         if (AliasGroupEmitter.HasHeldViewSources(plan))
         {
             AliasGroupEmitter.WriteCpuTypedCopiesFirst(writer, plan, withCopyArrays: false);
@@ -63,17 +63,25 @@ internal static class CpuArrayCopyEmitter
         }
     }
 
-    // HostArrayCopies __curius_array_copies = new(); __curius_array_copies.Keep(<writable T[]>); ...
+    // HostArrayCopies __curius_array_copies = new();
+    /// <summary>
+    /// Declares the launch's table of copies, when it keeps one, outside the scopes in which the copies are made: the
+    /// write-back of the native call reads it as well (<see cref="HeldArrayWriteBack.WriteCpuDeclaration"/>).
+    /// </summary>
+    public static void WriteCopyTableDeclaration(SourceWriter writer, in ArraySharingPlan plan) =>
+        writer.AppendLineIf(plan.UsesCopyTable,
+            $"{StructArrayHelperEmitter.HostArrayCopiesType} {ArrayCopies} = new();");
+
+    // __curius_array_copies.Keep(<writable T[]>); ...
     // [WHY] The kernel gets a writable array argument itself; an element field of an [In] container that holds the same
     // array must see the kernel's writes to it, as the shared device region shows them on CUDA (#985)
-    private static void WriteCopyTable(SourceWriter writer, in ArraySharingPlan plan)
+    private static void WriteKeptArrays(SourceWriter writer, in ArraySharingPlan plan)
     {
         if (!plan.UsesCopyTable)
         {
             return;
         }
 
-        writer.AppendLine($"{StructArrayHelperEmitter.HostArrayCopiesType} {ArrayCopies} = new();");
         for (var i = 0; i < plan.Parameters.Length; i++)
         {
             var shape = plan.Parameters[i];
