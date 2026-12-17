@@ -24967,7 +24967,8 @@
     "IrVariableReference/Parameter": {matched: 1}
   "RefConditionalTargetSplitKernels.PlainOperationsKernel":
     "IrBinary/Helper": {matched: 1, unobservable: 4}
-    "IrConstant/Literal": {matched: 5}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
     "IrConstant/Value": {matched: 4}
     "IrConversion/Cast": {matched: 2}
     "IrLogical/Logical": {unobservable: 1}

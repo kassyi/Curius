@@ -305,8 +305,7 @@ internal static class FrameUnholdableSplitContexts
             IConditionalOperation or IParenthesizedOperation or IArgumentOperation or ILocalReferenceOperation or
                 IParameterReferenceOperation or IInstanceReferenceOperation or IFieldReferenceOperation or
                 IArrayElementReferenceOperation or IInlineArrayAccessOperation or ILiteralOperation or
-                IDefaultValueOperation or ISimpleAssignmentOperation or IIsPatternOperation or IConstantPatternOperation or
-                IRelationalPatternOperation or IBinaryPatternOperation or INegatedPatternOperation => true,
+                IDefaultValueOperation or ISimpleAssignmentOperation => true,
             IBinaryOperation binary => binary.OperatorMethod is null,
             IUnaryOperation unary => unary.OperatorMethod is null,
             IIncrementOrDecrementOperation step => step.OperatorMethod is null,

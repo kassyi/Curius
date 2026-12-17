@@ -126,7 +126,7 @@ public static partial class RefConditionalTargetSplitKernels
         (c ? ref u : ref v)[1] = SyncStore(log, i);
         (c ? ref h : ref g).Total = Warp.ShuffleXorSync(Full, i, 0);
         (c ? ref h : ref g).Stored += Warp.ShuffleXorSync(Full, i, 0);
-        (ThreadIndex.X is > 1 and < 5 && !c ? ref a[-k + i] : ref b[(int)(uint)i]) = Warp.ShuffleXorSync(Full, i, 0);
+        (ThreadIndex.X > 1 && !c ? ref a[-k + i] : ref b[(int)(uint)i]) = Warp.ShuffleXorSync(Full, i, 0);
         b[i] = u[0] + v[0] + h.At + g.At + h.Stored;
     }
 }
