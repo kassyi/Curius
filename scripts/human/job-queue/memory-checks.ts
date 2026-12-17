@@ -900,6 +900,15 @@ export function checkMemoryRestore(assert: AssertModule): void {
         jobs: [{ ...good, id: 1, holders: [["1:1", { key: "srv:x", samples: 2 }], 3] }],
       },
       { worktrees: [["srv:x", "wa", "job", false]], jobs: [{ ...good, id: 99 }] },
+      ...[
+        { start: -5, peak: 2, samples: 2 },
+        { start: 3, peak: 2, samples: 2 },
+        { start: 1, peak: 2, samples: 2.5 },
+        { start: "1", peak: 2, samples: 2 },
+      ].map((growth) => ({
+        worktrees: [["srv:x", "wa", "job", false]],
+        jobs: [{ id: 1, worktree: "wa", shared: false, holders: [["1:1", { key: "srv:x", ...growth }]] }],
+      })),
     ]) {
       fs.writeFileSync(server.store.path, JSON.stringify({ ...saved, memory }));
       const damaged = made();

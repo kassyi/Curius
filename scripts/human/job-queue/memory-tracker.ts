@@ -123,15 +123,17 @@ export interface MemorySnapshot {
   jobs: { id: number; worktree: string; shared: boolean; holders: [process: string, growth: Growth][] }[];
 }
 
-/** A saved Growth, or undefined when a field is missing or no number. */
+/** A saved Growth, or undefined when it is none that a sample could have made. */
 function readGrowth(value: unknown): Growth | undefined {
   if (!isObject(value) || typeof value.key !== "string") {
     return undefined;
   }
   const { key, start, peak, samples } = value;
-  return Number.isFinite(start) && Number.isFinite(peak) && Number.isFinite(samples)
-    ? { key, start: start as number, peak: peak as number, samples: samples as number }
-    : undefined;
+  if (typeof start !== "number" || typeof peak !== "number" || typeof samples !== "number") {
+    return undefined;
+  }
+  const possible = start >= 0 && peak >= start && Number.isFinite(peak) && Number.isInteger(samples) && samples >= 1;
+  return possible ? { key, start, peak, samples } : undefined;
 }
 
 /** True when the process `parent` (made at `created`) is the client or the command of the job. */
