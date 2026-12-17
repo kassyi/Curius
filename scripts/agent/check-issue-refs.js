@@ -313,31 +313,32 @@ function firstIssueCreateProblem(command, dialect, check, cwd) {
 // A cheap test that a command line may close something, before it is read word by word
 const mayClose = /\bgh\b[\s\S]*\bclose/i;
 
+// A close joined by && to a reopen of the same number in the same repository (restarts CI). Only this exact form is
+// excused: after || or ; the reopen may not run, and another flag may keep it from working.
+const closeThenReopen = new RegExp(
+    String.raw`\bgh (issue|pr) close (\d+(?: (?:-R|--repo) [\w./-]+)?)(?: (?:[12&]?>\s?/dev/null|2>&1))*`
+    + String.raw` && gh \1 reopen \2(?=\s*(?:$|[\n;&|>)]|[12]>))`, 'g');
+
 // The denial text when a command line closes an issue or a pull request without saying why, else null. The reason is a
 // closing comment (--comment), or --duplicate-of for an issue, which shows the other issue. --reason alone only sets a
-// state such as "completed" and does not count. A close followed by a `reopen` of the same target in the same command
-// line restarts CI and needs no reason. A close through `gh api` cannot carry a comment, so it is denied; a body read
-// with --input is not looked at.
+// state such as "completed" and does not count. A closeThenReopen needs no reason. A close through `gh api`
+// cannot carry a comment, so it is denied; a body read with --input is not looked at.
 function closeReasonProblem(command, dialect) {
     if (!mayClose.test(command)) return null;
-    const unexplained = new Map();
-    const direct = firstCommandProblem(command, dialect, list => {
+    const unexplained = [];
+    const direct = firstCommandProblem(command.replace(closeThenReopen, 'gh $1 reopen $2'), dialect, list => {
         if (closesThroughApi(list)) {
             return 'Do not close an issue or a pull request through gh api: it leaves no reason. '
                 + 'Use gh issue close or gh pr close with --comment "<why>".';
         }
-        const state = stateCommand(list);
-        if (state === null) return null;
-        const key = `${state.kind} ${state.target}`;
-        if (state.action === 'reopen') unexplained.delete(key);
-        else if (!state.explained) unexplained.set(key, state);
+        const close = closeCommand(list);
+        if (close !== null && !close.explained) unexplained.push(`gh ${close.kind} close ${close.target}`);
         return null;
     });
     if (direct !== null) return direct;
-    if (unexplained.size === 0) return null;
-    const names = [...unexplained.values()].map(s => `gh ${s.kind} close ${s.target}`).join(', ');
-    return `Closing needs a reason: ${names} has no --comment. Add --comment "<why it is closed>": what replaces it `
-        + '(number and title) and why, or why it is not needed. --reason alone is not enough. If an earlier comment '
+    if (unexplained.length === 0) return null;
+    return `Closing needs a reason: ${unexplained.join(', ')} has no --comment. `
+        + 'Add --comment "<why it is closed>": what replaces it (number and title) and why, or why it is not needed. --reason alone is not enough. If an earlier comment '
         + 'already says why, point to it in one line.';
 }
 
@@ -349,11 +350,11 @@ function ghArguments(list) {
     return list.slice(i);
 }
 
-// A `gh issue|pr close|reopen`: its kind, action, target and whether it says why; null for another command.
-function stateCommand(list) {
+// A `gh issue|pr close`: its kind, target and whether it says why; null for another command.
+function closeCommand(list) {
     const args = ghArguments(list);
-    if (args === null || !['issue', 'pr'].includes(args[0]) || !['close', 'reopen'].includes(args[1])) return null;
-    const result = { kind: args[0], action: args[1], target: '', explained: false };
+    if (args === null || !['issue', 'pr'].includes(args[0]) || args[1] !== 'close') return null;
+    const result = { kind: args[0], target: '', explained: false };
     for (let i = 2; i < args.length; i++) {
         const w = args[i];
         // -c v, -cv, -c=v, and -dc v (--delete-branch in the same word)
@@ -828,15 +829,27 @@ function selfTest() {
             assert.ok(closeDenied('gh pr close 1 --comment x && gh issue close 1'));
             assert.ok(closeDenied('gh pr close 1 && gh issue close 1 --comment x'));
         });
-        test('close: a reopen of the same target right after it needs no reason', () => {
-            assert.ok(!closeDenied('gh pr close 1 >/dev/null && gh pr reopen 1'));
+        test('close: only && and a reopen of the same item in the same repository excuse a close', () => {
+            for (const command of ['gh pr close 1 && gh pr reopen 1', 'gh pr close 1 >/dev/null && gh pr reopen 1',
+                'gh pr close 1 >/dev/null 2>&1 && gh pr reopen 1 >/dev/null && sleep 2',
+                'gh pr close 1 --repo o/n && gh pr reopen 1 --repo o/n']) {
+                assert.ok(!closeDenied(command), command);
+            }
+            assert.ok(closeDenied('gh pr close 1 || gh pr reopen 1'));
+            assert.ok(closeDenied('gh pr close 1; gh pr reopen 1'));
+            assert.ok(closeDenied('gh pr close 1 -R a/b && gh pr reopen 1 -R c/d'));
+            assert.ok(closeDenied('gh pr close 1 -R a/b && gh pr reopen 1'));
+            assert.ok(closeDenied('gh pr close 1 && gh pr reopen 1 -R a/b'));
+            assert.ok(closeDenied('gh pr close 1 && gh issue reopen 1'));
+            assert.ok(closeDenied('gh pr close 1 && gh pr reopen 12'));
             assert.ok(closeDenied('gh pr close 1 && gh pr reopen 2'));
             assert.ok(closeDenied('gh pr reopen 1 && gh pr close 1'));
         });
         test('close: closing through gh api is denied, reading closed items is not', () => {
             assert.ok(closeDenied('gh api -X PATCH repos/o/n/issues/1 -f state=closed'));
             assert.ok(closeDenied('gh api --method PATCH repos/o/n/pulls/1 --raw-field=state=closed'));
-            assert.ok(closeDenied("gh api graphql -f query='mutation { closePullRequest(input: {}) { clientMutationId } }'"));
+            const mutation = 'mutation { closePullRequest(input: {}) { clientMutationId } }';
+            assert.ok(closeDenied(`gh api graphql -f query='${mutation}'`));
             assert.strictEqual(hook("gh api 'repos/o/n/issues?state=closed&per_page=100'"), null);
             assert.strictEqual(hook('gh api -X GET repos/o/n/issues -f state=closed'), null);
             assert.strictEqual(hook('gh api -X PATCH repos/o/n/milestones/1 -f state=closed'), null);
