@@ -232,5 +232,5 @@ internal static class IrNumericDecider
         conversion.Type.TypeKind == TypeKind.Delegate ||
         conversion.Operand.Type.TypeKind == TypeKind.Delegate ||
         // A tuple of other element types is converted element by element, which no C++ cast does
-        TupleConversions.ConvertsElements(conversion.Operand.Type, conversion.Type);
+        TupleElementConversion.ConvertsElements(conversion.Operand.Type, conversion.Type);
 }

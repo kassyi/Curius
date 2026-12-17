@@ -65,7 +65,7 @@ internal static class TupleValues
         {
             // C++ has no conversion between two System_ValueTuple specializations, also as the value of a Nullable:
             // (int, int)? to (long, long)? keeps an absent value and converts the elements of a present one
-            if (TupleConversions.ConvertsElements(operandType, type))
+            if (TupleElementConversion.ConvertsElements(operandType, type))
             {
                 TupleConversions.Append(operandType, type, (ref TranspileContext ctx) => ctx.Visitor.Visit(operand),
                     ref context);

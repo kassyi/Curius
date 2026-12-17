@@ -38,7 +38,7 @@ internal readonly record struct DeconstructionConversion(ITypeSymbol Source, ITy
         Target != null &&
         !SymbolEqualityComparer.Default.Equals(Target, Converted) &&
         (compilation.ClassifyConversion(Converted, Target) is { IsUserDefined: true, MethodSymbol: not null } ||
-         TupleConversions.ConvertsElements(Converted, Target));
+         TupleElementConversion.ConvertsElements(Converted, Target));
 
     /// <summary>
     /// Whether the explicit conversion of a tuple cast converts the element, or an element of it at any depth, with a

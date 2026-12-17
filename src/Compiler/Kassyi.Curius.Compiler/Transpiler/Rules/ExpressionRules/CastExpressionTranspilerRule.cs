@@ -199,7 +199,7 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
     {
         if (sourceType is null || targetType is null ||
             node.Expression.UnwrapParentheses() is TupleExpressionSyntax ||
-            !TupleConversions.ConvertsElements(sourceType, targetType))
+            !TupleElementConversion.ConvertsElements(sourceType, targetType))
         {
             return false;
         }

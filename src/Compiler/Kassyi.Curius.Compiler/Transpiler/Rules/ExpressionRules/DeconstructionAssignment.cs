@@ -302,7 +302,7 @@ internal static class DeconstructionAssignment
         var model = context.Query.SemanticModel;
         if (slotType != null &&
             (model.GetConvertedTypeSymbol(expression) ?? model.GetTypeSymbol(expression)) is { } valueType &&
-            TupleConversions.ConvertsElements(valueType, slotType))
+            TupleElementConversion.ConvertsElements(valueType, slotType))
         {
             TupleConversions.Append(valueType, slotType, (ref TranspileContext ctx) => ctx.Visitor.Visit(expression),
                 ref context);
