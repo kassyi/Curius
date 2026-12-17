@@ -24,6 +24,9 @@ internal sealed class StackArrayEscapeAnalysis
     // The storages that a local or a value parameter may point into, and those that a closure returned by a local
     // function refers to (the key is the local function)
     private readonly Dictionary<ISymbol, ImmutableArray<Storage>.Builder> _held = new(SymbolEqualityComparer.Default);
+
+    // The storages that each ref local initialized with a ref expression points into (StorageGatherer)
+    private readonly Dictionary<ISymbol, ImmutableArray<Storage>.Builder> _places = new(SymbolEqualityComparer.Default);
     private readonly StorageGatherer _gatherer;
 
     // The functions that capture each local or parameter, and the locals whose reference or address is taken: a
@@ -40,7 +43,7 @@ internal sealed class StackArrayEscapeAnalysis
     public StackArrayEscapeAnalysis(SemanticModel model)
     {
         _model = model;
-        _gatherer = new StorageGatherer(model, _held);
+        _gatherer = new StorageGatherer(model, _held, _places);
     }
 
     /// <summary>What each lambda or local function of the analyzed body captures.</summary>
@@ -201,6 +204,7 @@ internal sealed class StackArrayEscapeAnalysis
                     declarator.Initializer is { } initializer)
                 {
                     changed |= AddHeld(local, _gatherer.StorageOf(initializer.Value));
+                    changed |= AddPlaces(local, initializer.Value);
                 }
             }
 
@@ -256,6 +260,26 @@ internal sealed class StackArrayEscapeAnalysis
         while (changed);
     }
 
+    // Records where a ref local points, once per local, so that a use does not walk the initializers behind it again
+    private bool AddPlaces(ILocalSymbol local, ExpressionSyntax initializer)
+    {
+        if (initializer is not RefExpressionSyntax target)
+        {
+            return false;
+        }
+
+        // A local without storages is recorded too: it stands for a variable of its own
+        if (!_places.TryGetValue(local, out var places))
+        {
+            places = ImmutableArray.CreateBuilder<Storage>();
+            _places.Add(local, places);
+        }
+
+        var storages = ImmutableArray.CreateBuilder<Storage>();
+        _gatherer.Gather(target.Expression, storages, Carry.Location);
+        return AddMissing(local, places, storages.ToImmutable(), argumentOf: null);
+    }
+
     // Gives the local function around a returned value the closures' storages that its caller gets with the value. One
     // that lives inside the local function ends there and is reported at that return, and so is a stack array that is
     // returned by its name. What its own value parameters brought is left out: they hold the arguments of every call, and
@@ -300,6 +324,15 @@ internal sealed class StackArrayEscapeAnalysis
             _held.Add(local, held);
         }
 
+        return AddMissing(local, held, storages, argumentOf);
+    }
+
+    private static bool AddMissing(
+        ISymbol local,
+        ImmutableArray<Storage>.Builder held,
+        ImmutableArray<Storage> storages,
+        ISymbol? argumentOf)
+    {
         var added = false;
         foreach (var source in storages)
         {

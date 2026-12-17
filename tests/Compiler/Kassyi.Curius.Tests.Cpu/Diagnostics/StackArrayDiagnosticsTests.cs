@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 using Kassyi.Curius.Compiler.Transpiler.Helpers.StackArrays;
 using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
 
@@ -19,6 +20,8 @@ public class StackArrayDiagnosticsTests
     private const string ArrayLikeMultidimensionalField = "Analyzers/ArrayLikeMultidimensionalField.cu.cs";
     private const string CyclicStructParameter = "Analyzers/CyclicStructParameter.cu.cs";
     private const string CollectionSpanSpread = "Analyzers/StackArrays/CollectionSpanSpreadWithBarrier.cu.cs";
+    private const string RefLocalChain = "Analyzers/StackArrays/RefLocalChain.cu.cs";
+    private const string CarrierStructs = "Analyzers/CarrierStructs.cs";
     private const string RefArrayParameter = "Analyzers/StackArrays/RefArrayParameterStackArray.cu.cs";
 
     [Theory]
@@ -63,12 +66,64 @@ public class StackArrayDiagnosticsTests
                 (Analyzer, 384, 16, 384, 21),
                 (Analyzer, 432, 17, 432, 30),
                 (Analyzer, 434, 17, 434, 29),
-                (Analyzer, 495, 17, 495, 38),
-                (Analyzer, 496, 17, 496, 55),
-                (Analyzer, 498, 17, 498, 53),
-                (Analyzer, 523, 20, 523, 37)
+                (Analyzer, 504, 17, 504, 38),
+                (Analyzer, 505, 17, 505, 53),
+                (Analyzer, 507, 17, 507, 51),
+                (Analyzer, 532, 20, 532, 37),
+                (Analyzer, 545, 13, 545, 47)
             ],
             diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id));
+    }
+
+    // A form that is not valid C# is one that no user code has. Two old cases are not: the address of a local outside a
+    // fixed statement (148) and a stackalloc assigned to a pointer after its declaration (296)
+    [Theory]
+    [InlineData(Escapes, new[] { 148, 296 })]
+    [InlineData(RefLocalChain, new int[0])]
+    [Scenario(TestScenario.HappyPath)]
+    public void StackArrayTestCase_CompiledAsCSharp_HasOnlyTheKnownErrors(string testCase, int[] knownErrorLines)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(testCase));
+
+        Assert.Equal(
+            knownErrorLines,
+            compilation.GetDiagnostics()
+                .Where(static d => d.Severity == DiagnosticSeverity.Error)
+                .Select(static d => d.Location.GetLineSpan().StartLinePosition.Line + 1)
+                .Order());
+    }
+
+    // The analysis of a chain of conditional refs must not grow with the number of paths through it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task StackArrayThatOutlivesScope_ChainOfConditionalRefLocals_ReportsCuri0091InTime()
+    {
+        var diagnostics = await Task.Run(static () => KernelDiagnostics.RunTestCaseAsync(RefLocalChain, "Cpu"))
+            .WaitAsync(TimeSpan.FromMinutes(2));
+
+        Assert.Equal(
+            [(Analyzer, 67, 13, 67, 38)],
+            diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id));
+    }
+
+    // The name of each field says whether a value of its type can refer to a stack array
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task IsCarrier_GenericStructs_FollowsTheFieldsAndEndsForARecursiveStruct()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(CarrierStructs));
+        var structs = compilation.GetTypeByMetadataName("Kassyi.Curius.Tests.TestCases.Analyzers.CarrierStructs");
+        Assert.NotNull(structs);
+        var fields = structs.GetMembers().OfType<IFieldSymbol>().ToArray();
+        Assert.Equal(11, fields.Length);
+
+        var carriers = await Task.Run(() =>
+        {
+            var types = new CarrierTypes();
+            return fields.Where(field => types.IsCarrier(field.Type)).Select(static field => field.Name).ToArray();
+        }).WaitAsync(TimeSpan.FromMinutes(2));
+
+        Assert.Equal(fields.Select(static field => field.Name).Where(static name => name.StartsWith("Yes", StringComparison.Ordinal)), carriers);
     }
 
     // The message names the storage and the use, so that the user sees which rule applies

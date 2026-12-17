@@ -481,6 +481,15 @@ public static unsafe partial class StackArrayEscapeKernels
         void Keep(EscapePointerHolder h) => kept = Advance(start, in h.Count);
     }
 
+    [GpuDeviceFunction]
+    public static int* PointerTo(in int value)
+    {
+        fixed (int* p = &value)
+        {
+            return p;
+        }
+    }
+
     // X27: an int of a struct that lives in the array, reached through a pointer, an element or a ref local
     [GpuKernel]
     public static void CountInsideArrayKernel(int[] output)
@@ -493,9 +502,9 @@ public static unsafe partial class StackArrayEscapeKernels
             fixed (EscapePointerHolder* p = a)
             {
                 byPointer = &p->Count;
-                byElement = SamePointer(in a[0].Count);
+                byElement = PointerTo(in a[0].Count);
                 ref EscapePointerHolder r = ref a[1];
-                byRefLocal = SamePointer(in r.Count);
+                byRefLocal = PointerTo(in r.Count);
             }
         }
 
@@ -521,6 +530,35 @@ public static unsafe partial class StackArrayEscapeKernels
         {
             StartDeep(p, out EscapeDeep1 deep);
             return ReadDeep(in deep);
+        }
+    }
+
+    // X29: a ref field refers to the element that it is set to
+    [GpuKernel]
+    public static void RefFieldKernel(int[] output)
+    {
+        int* outer = null;
+        {
+            int[] a = new int[4];
+            EscapeRefHolder holder = default;
+            holder.Value = ref a[0];
+            outer = PointerTo(in holder.Value);
+        }
+
+        output[0] = *outer;
+    }
+
+    // Not reported: an int of the struct that a conditional ref selects
+    [GpuDeviceFunction]
+    public static int* CountOfConditionalRef(int* start, int form)
+    {
+        int[] a = [1, 2];
+        fixed (int* p = a)
+        {
+            EscapePointerHolder c = new EscapePointerHolder { Start = p, Count = 1 };
+            EscapePointerHolder d = new EscapePointerHolder { Start = p, Count = 2 };
+            ref EscapePointerHolder r = ref (form == 0 ? ref c : ref d);
+            return Advance(start, in r.Count);
         }
     }
 }
@@ -559,6 +597,11 @@ public struct EscapeDeep4
 public unsafe struct EscapeDeep5
 {
     public int* Start;
+}
+
+public ref struct EscapeRefHolder
+{
+    public ref int Value;
 }
 
 public ref struct EscapeSpanHolder

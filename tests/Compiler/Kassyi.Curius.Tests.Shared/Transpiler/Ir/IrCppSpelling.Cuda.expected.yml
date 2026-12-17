@@ -26855,6 +26855,12 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+"TestCases/Analyzers/StackArrays/RefLocalChain.cu.cs":
+  "RefLocalChainKernels.RefLocalChainKernel":
+    "IrBinary/Plain": {matched: 40}
+    "IrConstant/Literal": {matched: 41}
+    "IrVariableReference/Local": {matched: 42}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs":
   "StackArrayEscapeKernels.AddressOfValueFromCallWithStackArrayKernel":
     "IrConstant/Literal": {matched: 1}
@@ -26940,6 +26946,10 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 3}
+  "StackArrayEscapeKernels.RefFieldKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
   "StackArrayEscapeKernels.RefLocalToElement":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}

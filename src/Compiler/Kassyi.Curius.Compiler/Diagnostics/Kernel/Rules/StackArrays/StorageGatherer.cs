@@ -15,13 +15,18 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// a row carries none. A child read as a value is followed only when its type can hold a reference
 /// (<see cref="IsCarrier"/>), so an index, a length or an argument of another type carries none.
 /// </remarks>
-internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, ImmutableArray<Storage>.Builder> held)
+/// <param name="model">The semantic model of the analyzed body.</param>
+/// <param name="held">What each local, value parameter and local function holds.</param>
+/// <param name="places">
+/// Where each ref local that is initialized with a <c>ref</c> expression points: the storages that the variable it stands
+/// for lives in, without what that variable holds.
+/// </param>
+internal sealed class StorageGatherer(
+    SemanticModel model,
+    Dictionary<ISymbol, ImmutableArray<Storage>.Builder> held,
+    Dictionary<ISymbol, ImmutableArray<Storage>.Builder> places)
 {
-    // Deeper than any struct in practice: it only ends the walk of a generic struct that contains a larger instance of
-    // itself, which does not compile
-    private const int MaxStructDepth = 32;
-
-    private readonly Dictionary<ITypeSymbol, bool> _carriers = new(SymbolEqualityComparer.Default);
+    private readonly CarrierTypes _carriers = new();
     private readonly Stack<ChildList> _childLists = new();
     private readonly Dictionary<SyntaxNode, ImmutableArray<CapturedSymbol>> _captures = new();
 
@@ -47,7 +52,7 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         }
 
         // The address of an int gives access to nothing but the int, also when it is a field beside a pointer
-        if (carry == Carry.Address && !isCarrier)
+        if (carry == Carry.Address && !isCarrier && value is not RefExpressionSyntax)
         {
             carry = Carry.Location;
         }
@@ -70,7 +75,7 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
             AddChildren(value, children);
             foreach (var (child, childCarry) in children)
             {
-                Gather(child, storages, childCarry == Carry.Through ? ThroughCarry(value, carry) : childCarry);
+                Gather(child, storages, ChildCarry(value, carry, childCarry));
             }
         }
         finally
@@ -79,6 +84,15 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
             _childLists.Push(children);
         }
     }
+
+    // How a child of value is read when value is read as carry
+    private Carry ChildCarry(ExpressionSyntax value, Carry carry, Carry childCarry) => childCarry switch
+    {
+        Carry.Through => ThroughCarry(value, carry),
+        // A branch of a conditional ref whose place alone counts (ref (c ? ref x : ref y).Count)
+        Carry.Address when carry == Carry.Location && value is RefExpressionSyntax => Carry.Location,
+        _ => childCarry
+    };
 
     // How a child that passes its reference through is read. A field lives where its struct does; any other member (a
     // field behind a pointer, a property, a ref field) may live where the child points, so what the child holds counts
@@ -278,14 +292,10 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
                 return;
             }
 
-            // A ref local lives where the variable that it stands for does. The check of the order ends the walk in code
-            // that does not compile (ref int r = ref r)
-            if (symbol is ILocalSymbol refLocal &&
-                refLocal.TryGetDeclaringSyntax<VariableDeclaratorSyntax>(out var refDeclarator) &&
-                refDeclarator.Initializer?.Value is RefExpressionSyntax target &&
-                refDeclarator.Span.End <= identifier.SpanStart)
+            // A ref local lives where the variable that it stands for does
+            if (symbol is ILocalSymbol && places.TryGetValue(symbol, out var placesOfSymbol))
             {
-                Gather(target.Expression, storages, Carry.Location);
+                storages.AddRange(placesOfSymbol);
                 return;
             }
         }
@@ -324,49 +334,8 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         return info.ConvertedType ?? info.Type;
     }
 
-    /// <summary>An array, a span, a pointer, or a struct with a field of such a type (tuples included) can refer to a storage.</summary>
-    public bool IsCarrier(ITypeSymbol? type, int depth = 0)
-    {
-        switch (type)
-        {
-            case null:
-                return false;
-            case IArrayTypeSymbol or IPointerTypeSymbol:
-                return true;
-            // A delegate refers to the variables that its lambda captures
-            case { TypeKind: TypeKind.Delegate }:
-                return true;
-        }
-
-        if (type.IsArrayLikeType())
-        {
-            return true;
-        }
-
-        if (type is not INamedTypeSymbol { TypeKind: TypeKind.Struct } || depth > MaxStructDepth)
-        {
-            return false;
-        }
-
-        if (_carriers.TryGetValue(type, out var known))
-        {
-            return known;
-        }
-
-        _carriers[type] = false;
-        var carries = false;
-        foreach (var member in type.GetMembers())
-        {
-            if (member is IFieldSymbol { IsStatic: false } field && IsCarrier(field.Type, depth + 1))
-            {
-                carries = true;
-                break;
-            }
-        }
-
-        _carriers[type] = carries;
-        return carries;
-    }
+    /// <inheritdoc cref="CarrierTypes.IsCarrier"/>
+    public bool IsCarrier(ITypeSymbol? type) => _carriers.IsCarrier(type);
 
     /// <summary>A variable or local function that a lambda or local function captures, and how.</summary>
     /// <param name="Symbol">The captured local, parameter or local function.</param>
