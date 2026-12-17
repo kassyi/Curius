@@ -95,6 +95,7 @@ global::System.Collections.Generic.List<global::System.IntPtr> pinnedHandles = a
 global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(host.Values, global::System.Runtime.InteropServices.GCHandleType.Pinned);
 pinnedHandles.Add(global::System.Runtime.InteropServices.GCHandle.ToIntPtr(handle));
 native.Values.Data = handle.AddrOfPinnedObject();
+(allocatedPtrs as global::Kassyi.Curius.Runtime.Interop.HostArrayRegions)?.Record(host.Values, native.Values.Data);
 native.Values.Length = host.Values.Length;
 }
 native.Offset = host.Offset;
@@ -108,6 +109,15 @@ host.Values = default;
 host.Offset = native.Offset;
 }
 public static unsafe void UnmarshalArrays_ArrayHolderElement(in global::Kassyi.Curius.Tests.Shared.Syntax.ArrayHolderElement host, ref AotContexts.ArrayHolderElement native, global::System.IntPtr hStream = default)
+{
+}
+public static unsafe void Unmarshal_ArrayHolderElement(ref global::Kassyi.Curius.Tests.Shared.Syntax.ArrayHolderElement host, ref AotContexts.ArrayHolderElement native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+if (native.Values.Data == global::System.IntPtr.Zero) host.Values = default;
+else if (global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.IsReassigned(launchArrays, host.Values, native.Values)) host.Values = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Int32>(launchArrays, native.Values, sizeof(global::System.Int32), host.Values, "ArrayHolderElement.Values");
+host.Offset = native.Offset;
+}
+public static unsafe void UnmarshalArrays_ArrayHolderElement(in global::Kassyi.Curius.Tests.Shared.Syntax.ArrayHolderElement host, ref AotContexts.ArrayHolderElement native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
 }
 public static void AliasHeldArrays_ArrayHolderElement(ref global::Kassyi.Curius.Tests.Shared.Syntax.ArrayHolderElement host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
@@ -512,12 +522,13 @@ __curius_first_failure?.Throw();
 return;
 }
 __curius_delegate_ArrayOfHoldersKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_ArrayOfHoldersKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ParameterValueKernels__ArrayOfHoldersKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Interop.HostArrayRegions __curius_host_arrays = new();
 byte[]? __curius_shadow_0 = null;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = __curius_host_arrays;
 int __curius_size_0 = checked((holders?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement));
 try
 {
-__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_0);
+__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_0, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Syntax.ArrayHolderElement> __curius_host_0 = holders;
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
@@ -528,17 +539,31 @@ fixed (byte* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.
 fixed (global::System.Int32* __curius_p_1 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(holders) ? global::System.IntPtr.Zero : (global::System.IntPtr)__curius_p_0, Length = (holders?.Length ?? 0) }, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_1, Length = (o?.Length ?? 0) });
-global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
-}
+try
+{
+__curius_host_arrays.Record(holders, global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(holders) ? global::System.IntPtr.Zero : (global::System.IntPtr)__curius_p_0);
+__curius_host_arrays.Record(o, (global::System.IntPtr)__curius_p_1);
+if (holders is not null && global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(__curius_host_arrays, holders))
+{
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
 {
-global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.Unmarshal_ArrayHolderElement(ref __curius_host_0[__curius_index_0], ref __curius_native_0[__curius_index_0], hStream);
+global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.Unmarshal_ArrayHolderElement(ref __curius_host_0[__curius_index_0], ref __curius_native_0[__curius_index_0], __curius_host_arrays, hStream);
+}
+}
+}
+catch
+{
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+throw;
+}
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+__curius_host_arrays.ThrowIfUnresolved("ParameterValueKernels.ArrayOfHoldersKernel");
 }
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
 if (__curius_shadow_0 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_0);
+foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -896,15 +921,16 @@ __curius_first_failure?.Throw();
 return;
 }
 __curius_delegate_SpanOfHoldersKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_SpanOfHoldersKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ParameterValueKernels__SpanOfHoldersKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Interop.HostArrayRegions __curius_host_arrays = new();
 byte[]? __curius_shadow_0 = null;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = __curius_host_arrays;
 int __curius_size_0 = checked(holders.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement));
 global::System.Collections.Generic.List<global::System.IntPtr>? __curius_alias_handles = null;
 try
 {
 if (__curius_aliases != null)
 {
-__curius_alias_handles = new();
+__curius_alias_handles = __curius_host_arrays;
 fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(holders), __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(o))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[12];
@@ -937,7 +963,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.Mars
 }
 if (!(__curius_aliases?.IsMember(0) == true))
 {
-__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_0);
+__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_0, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Syntax.ArrayHolderElement> __curius_host_0 = holders;
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
@@ -949,15 +975,16 @@ fixed (byte* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.
 fixed (global::System.Int32* __curius_p_1 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(holders) ? global::System.IntPtr.Zero : __curius_aliases?.IsMember(0) == true ? global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBufferPointer(__curius_aliases, 0) : (global::System.IntPtr)__curius_p_0, Length = holders.Length }, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_1, Length = (o?.Length ?? 0) });
-global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
-}
+try
+{
+__curius_host_arrays.Record(o, (global::System.IntPtr)__curius_p_1);
 if (!(__curius_aliases?.IsMember(0) == true))
 {
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Syntax.ArrayHolderElement> __curius_host_0 = holders;
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
 {
-global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.Unmarshal_ArrayHolderElement(ref __curius_host_0[__curius_index_0], ref __curius_native_0[__curius_index_0], hStream);
+global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.Unmarshal_ArrayHolderElement(ref __curius_host_0[__curius_index_0], ref __curius_native_0[__curius_index_0], __curius_host_arrays, hStream);
 }
 }
 if (__curius_aliases != null)
@@ -986,18 +1013,26 @@ if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
 {
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
-global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.Unmarshal_ArrayHolderElement(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], hStream);
+global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.Unmarshal_ArrayHolderElement(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_host_arrays, hStream);
 }
 }
 }
 }
+}
+}
+catch
+{
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+throw;
+}
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+__curius_host_arrays.ThrowIfUnresolved("ParameterValueKernels.SpanOfHoldersKernel");
 }
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
 if (__curius_shadow_0 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_0);
-if (__curius_alias_handles != null) foreach (global::System.IntPtr __curius_handle in __curius_alias_handles) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
 }
 }
 #pragma warning restore CS8500
@@ -1191,6 +1226,7 @@ global::System.Int32[] __curius_csharp_arg_1 = o;
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.ImmutableArrayOfHoldersKernel(__curius_csharp_arg_0, __curius_csharp_arg_1));
 return;
 }
+global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
 global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;
 try
@@ -1219,7 +1255,6 @@ __curius_alias_ranges[9] = sizeof(global::System.Int32);
 __curius_alias_ranges[10] = 4;
 __curius_alias_ranges[11] = 0;
 __curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), __curius_alias_held.Combine(new byte[] {5, 11}), __curius_alias_held.Combine("holders,o"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {-1, 4}));
-global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 __curius_array_copies.Keep(o);
 if (__curius_aliases != null)
 {
@@ -1419,7 +1454,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.Mars
 }
 if (!(__curius_aliases?.IsMember(0) == true))
 {
-__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_0);
+__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_0, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.ReadOnlySpan<global::Kassyi.Curius.Tests.Shared.Syntax.ArrayHolderElement> __curius_host_0 = holders.AsSpan();
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
@@ -1792,12 +1827,13 @@ __curius_first_failure?.Throw();
 return;
 }
 __curius_delegate_WriteHeldArrayKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_WriteHeldArrayKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ParameterValueKernels__WriteHeldArrayKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Interop.HostArrayRegions __curius_host_arrays = new();
 byte[]? __curius_shadow_0 = null;
-global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = new();
+global::System.Collections.Generic.List<global::System.IntPtr> __curius_allocated_ptrs_0 = __curius_host_arrays;
 int __curius_size_0 = checked((holders?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement));
 try
 {
-__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_0);
+__curius_shadow_0 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(global::System.Math.Max(__curius_size_0, 1));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement> __curius_native_0 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.ArrayHolderElement>(__curius_shadow_0.AsSpan(0, __curius_size_0));
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Syntax.ArrayHolderElement> __curius_host_0 = holders;
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
@@ -1808,17 +1844,31 @@ fixed (byte* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.
 fixed (global::System.Int32* __curius_p_1 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(o))
 {
 __curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, __curius_launch_block_count, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(holders) ? global::System.IntPtr.Zero : (global::System.IntPtr)__curius_p_0, Length = (holders?.Length ?? 0) }, new global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy { Data = (global::System.IntPtr)__curius_p_1, Length = (o?.Length ?? 0) });
-global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
-}
+try
+{
+__curius_host_arrays.Record(holders, global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(holders) ? global::System.IntPtr.Zero : (global::System.IntPtr)__curius_p_0);
+__curius_host_arrays.Record(o, (global::System.IntPtr)__curius_p_1);
+if (holders is not null && global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(__curius_host_arrays, holders))
+{
 for (int __curius_index_0 = 0; __curius_index_0 < __curius_native_0.Length; __curius_index_0++)
 {
-global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.Unmarshal_ArrayHolderElement(ref __curius_host_0[__curius_index_0], ref __curius_native_0[__curius_index_0], hStream);
+global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.Unmarshal_ArrayHolderElement(ref __curius_host_0[__curius_index_0], ref __curius_native_0[__curius_index_0], __curius_host_arrays, hStream);
+}
+}
+}
+catch
+{
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+throw;
+}
+global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
+__curius_host_arrays.ThrowIfUnresolved("ParameterValueKernels.WriteHeldArrayKernel");
 }
 }
 finally
 {
-foreach (global::System.IntPtr __curius_handle in __curius_allocated_ptrs_0) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
 if (__curius_shadow_0 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_0);
+foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
 }
 }
 #pragma warning restore CS8500

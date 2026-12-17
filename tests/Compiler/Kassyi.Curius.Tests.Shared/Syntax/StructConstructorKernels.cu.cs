@@ -32,6 +32,33 @@ public struct CtorWithInitializers
     }
 }
 
+// Two structs whose constructors take each other, one by value and one by reference: each is complete before the
+// constructors of both
+public struct CtorFirst
+{
+    public int Value;
+
+    public CtorFirst(int value)
+    {
+        Value = value;
+    }
+
+    public CtorFirst(CtorSecond other)
+    {
+        Value = other.Value * 3 + 1;
+    }
+}
+
+public struct CtorSecond
+{
+    public int Value;
+
+    public CtorSecond(in CtorFirst other)
+    {
+        Value = other.Value * 5 + 2;
+    }
+}
+
 public static partial class StructConstructorKernels
 {
     [GpuKernel]
@@ -81,5 +108,14 @@ public static partial class StructConstructorKernels
         var s1 = new CtorWithInitializers();
         var s2 = new CtorWithInitializers { Result = tid + 10 };
         output[tid] = s1.BaseValue + s1.Bonus + s2.BaseValue + s2.Bonus + s2.Result;
+    }
+
+    [GpuKernel]
+    public static void ConstructorsTakingEachOtherKernel(int[] output)
+    {
+        int tid = ThreadIndex.X;
+        var second = new CtorSecond(new CtorFirst(tid));
+        var first = new CtorFirst(second);
+        output[tid] = second.Value * 1000 + first.Value;
     }
 }

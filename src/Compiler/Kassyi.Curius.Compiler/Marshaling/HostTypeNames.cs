@@ -14,10 +14,14 @@ internal static class HostTypeNames
     public const string RecursiveLaunchNote = "global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote";
     public const string IntPtr = "global::System.IntPtr";
     public const string ArgumentNullException = "global::System.ArgumentNullException";
+    public const string Exception = "global::System.Exception";
     public const string CpuKernelLoader = "global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader";
     public const string ArrayProxy = "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy";
     public const string ArrayPinning = "global::Kassyi.Curius.Runtime.Interop.ArrayPinning";
     public const string ArrayReferenceMatch = "global::Kassyi.Curius.Runtime.Interop.ArrayReferenceMatch";
+    public const string HeldArrayResolution = "global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution";
+    public const string LaunchArrayRegions = "global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions";
+    public const string HostArrayRegions = "global::Kassyi.Curius.Runtime.Interop.HostArrayRegions";
     public const string MemoryExtensions = "global::System.MemoryExtensions";
     public const string Unsafe = "global::System.Runtime.CompilerServices.Unsafe";
     public const string GCHandle = "global::System.Runtime.InteropServices.GCHandle";

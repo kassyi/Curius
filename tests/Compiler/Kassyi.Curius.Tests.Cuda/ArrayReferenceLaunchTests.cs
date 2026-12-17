@@ -165,6 +165,51 @@ public sealed class ArrayReferenceLaunchTests
         Assert.Same(original, dst);
     }
 
+    // [WHY] The struct's write-back assigns its field before the launch's error is read; a ref array that is that field
+    // keeps the caller's array all the same when the launch is thrown before the assignments
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void AssignFieldThenFail_SharedRecordConsumedElsewhere_ThrowsAndTheFieldKeepsTheArray()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        int[] src = [1, 2, 3, 4];
+        int[] original = [5, 6];
+        var holder = new ArrayReferenceHolder { Items = original };
+
+        var (thrown, consumed, epoch) = LaunchWhileRecordIsTaken(() =>
+            ArrayReferenceLaunchKernels.LaunchAssignFieldThenFailKernel(FailingKeys(), src, ref holder,
+                ref holder.Items, new int[BlockSize], blockDimX: BlockSize));
+
+        AssertFailureTakenElsewhere(thrown, consumed, epoch, "ArrayReferenceLaunchKernels.AssignFieldThenFailKernel",
+            "AssignFieldThenFailKernel at ArrayReferenceLaunchKernels.cu.cs(52,21)");
+        Assert.Same(original, holder.Items);
+    }
+
+    // [WHY] A launch whose record another synchronization took is thrown before the assignments (the launcher cannot
+    // know what failed), and the restore of an out variable that the launcher cleared gives it back its value: the
+    // two rules together leave the caller's variable as it was
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void AssignOutThenFail_SharedRecordConsumedElsewhere_ThrowsAndKeepsThePriorValue()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        int[] src = [1, 2, 3, 4];
+        int[] dst = [5, 6];
+        var original = dst;
+
+        var (thrown, consumed, epoch) = LaunchWhileRecordIsTaken(() =>
+            ArrayReferenceLaunchKernels.LaunchAssignOutThenFailKernel(FailingKeys(), src, out dst,
+                new int[BlockSize], blockDimX: BlockSize));
+
+        Assert.True(consumed.HasValue, $"nothing consumed the record of the launch; the launcher threw {thrown}");
+        Assert.Equal(consumed.Value.Epoch, epoch);
+        var error = Assert.IsType<InvalidOperationException>(thrown);
+        Assert.Equal(
+            LaunchErrorRecords.FailedLaunchRecordTakenMessage("ArrayReferenceLaunchKernels.AssignOutThenFailKernel"),
+            error.Message);
+        Assert.Same(original, dst);
+    }
+
     // [WHY] The launcher finds the launch's abort word at the epoch modulo the number of words, which it takes from the
     // size of the module's global as the device does: the epoch 0x80000000 | 0x7FFFF805 gives index 2053 of 4096, but
     // 5 for a count of 2048 and 14341 for 16384, where the launch wrote nothing
@@ -202,15 +247,17 @@ public sealed class ArrayReferenceLaunchTests
         var epochs = new List<uint>();
         using var read = LaunchErrorRecords.BeforeSharedRecordReadForTest(epochs.Add);
         int[] dst = [5, 6];
-        var original = dst;
+        int[] assigned = [1, 2, 3, 4];
         // The counter passes 2^31 - 1, as when it wraps around: both launches take the epoch 0x80000000
         using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
         {
             Assert.Throws<SwitchExpressionException>(() => ArrayReferenceLaunchKernels.LaunchAssignThenFailKernel(
-                FailingKeys(), [1, 2, 3, 4], ref dst, new int[BlockSize], blockDimX: BlockSize));
+                FailingKeys(), assigned, ref dst, new int[BlockSize], blockDimX: BlockSize));
         }
 
-        Assert.Same(original, dst);
+        // [WHY] The kernel's own error (its record was read by the launcher) leaves the caller's variable with what the
+        // kernel assigned before it failed, as C# does through the alias
+        Assert.Same(assigned, dst);
         int[] src = [7, 8, 9];
         using (LaunchErrorRecords.SharedEpochsAfterForTest(int.MaxValue))
         {
@@ -286,7 +333,8 @@ public sealed class ArrayReferenceLaunchTests
         return keys;
     }
 
-    private static void AssertFailureTakenElsewhere(Exception? thrown, CuriusDeviceErrorSlot? consumed, uint epoch)
+    private static void AssertFailureTakenElsewhere(Exception? thrown, CuriusDeviceErrorSlot? consumed, uint epoch,
+        string name = AssignThenFailName, string switchSite = AssignThenFailSwitchSite)
     {
         // The consumption took the record of this launch (its epoch, of the shared range): the switch expression of
         // AssignThenFailKernel failed. The case reached the window it is about.
@@ -296,10 +344,10 @@ public sealed class ArrayReferenceLaunchTests
         var slot = consumed.Value;
         var recorded = Assert.IsType<SwitchExpressionException>(
             CuriusErrorMapper.CreateExceptionFromSlot(in slot, innerException: null));
-        Assert.Contains(AssignThenFailSwitchSite, recorded.Message);
+        Assert.Contains(switchSite, recorded.Message);
         var error = Assert.IsType<InvalidOperationException>(thrown);
-        Assert.Equal(LaunchErrorRecords.FailedLaunchRecordTakenMessage(AssignThenFailName), error.Message);
-        Assert.Contains("'ArrayReferenceLaunchKernels.AssignThenFailKernel'", error.Message);
+        Assert.Equal(LaunchErrorRecords.FailedLaunchRecordTakenMessage(name), error.Message);
+        Assert.Contains($"'{name}'", error.Message);
     }
 
     // Runs launch with every record held, so that it records into the shared record, and consumes that record as the
