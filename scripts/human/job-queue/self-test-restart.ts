@@ -170,8 +170,16 @@ async function checkStateFileFormats(fixture: QueueFixture, port: number): Promi
   const plain = await rawClient(port + 1);
   plain.send(registration("F-plain", 1, process.pid));
   assert.ok((await plain.until("granted")) !== null, "granted at once");
+  plain.send({ type: "done", completed: true, exitCode: 0 });
+  assert.ok((await plain.until("done-ok")) !== null);
   [refused, plain].forEach((c) => c.close());
+  await Promise.all([refused.closed, plain.closed]);
+  await delay(300); // the scheduler writes the file when it sees a client leave, too
+  // A stop writes the file once more: the memory samples since the last event are in none
+  const file = path.join(fixture.dir, `jobs-${port + 1}.json`);
+  fs.rmSync(file);
   await request(port + 1, { type: "stop" });
+  assert.ok(fs.existsSync(file), "the state file is written at the stop");
 }
 
 export async function checkRestarts(fixture: QueueFixture, port: number): Promise<void> {

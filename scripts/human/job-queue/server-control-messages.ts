@@ -222,6 +222,8 @@ function stop(connection: Connection): void {
   const { server, socket } = connection;
   const scheduler = server.scheduler;
   server.log("stop requested");
+  // The samples since the last event are in no file yet
+  server.store.persist();
   server.stopping = true;
   server.probes.stopAll();
   server.memory.stop();

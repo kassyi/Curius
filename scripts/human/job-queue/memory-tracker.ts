@@ -5,7 +5,7 @@
 
 import { createRequire } from "node:module";
 import { BudgetedSampleMaxAgeMs } from "./constants.ts";
-import { errorMessage } from "./history.ts";
+import { errorMessage, isObject } from "./history.ts";
 import { formatJobId } from "./job-id.ts";
 import type { ExternalMemoryHolder, ExternalMemoryIdentity } from "./plugin-api.ts";
 import type { ProcessLivenessModule } from "./lib/types.ts";
@@ -114,6 +114,24 @@ interface JobTrack {
   shared: boolean;
   /** By process (`pid:startMs`): the private MB in the first sample taken during the job, the largest since, and the count. */
   holders: Map<string, Growth>;
+}
+
+/** What the next scheduler needs of the tracker, as the state file keeps it (MemoryTracker.snapshot). */
+export interface MemorySnapshot {
+  /** Per holder key: its worktree, where that came from, and whether the key is ambiguous. */
+  worktrees: [key: string, worktree: string, source: MappingSource, ambiguous: boolean][];
+  jobs: { id: number; worktree: string; shared: boolean; holders: [process: string, growth: Growth][] }[];
+}
+
+/** A saved Growth, or undefined when a field is missing or no number. */
+function readGrowth(value: unknown): Growth | undefined {
+  if (!isObject(value) || typeof value.key !== "string") {
+    return undefined;
+  }
+  const { key, start, peak, samples } = value;
+  return Number.isFinite(start) && Number.isFinite(peak) && Number.isFinite(samples)
+    ? { key, start: start as number, peak: peak as number, samples: samples as number }
+    : undefined;
 }
 
 /** True when the process `parent` (made at `created`) is the client or the command of the job. */
@@ -541,6 +559,72 @@ export class MemoryTracker {
       }
     }
     return growth;
+  }
+
+  /**
+   * What a restarted scheduler cannot find out again: the worktree of each holder alive (the process that started it may
+   * be gone) and how far the holders grew during the running jobs. Keys without a live holder or a job are left out.
+   */
+  snapshot(): MemorySnapshot {
+    const keys = new Set([...this.live.values()].filter((held) => held.attributable).map((held) => held.key));
+    for (const track of this.tracks.values()) {
+      for (const growth of track.holders.values()) {
+        keys.add(growth.key);
+      }
+    }
+    return {
+      worktrees: [...this.worktreeOf]
+        .filter(([key]) => keys.has(key))
+        .map(([key, { worktree, source }]) => [key, worktree, source, this.ambiguous.has(key)]),
+      jobs: [...this.tracks].map(([id, { worktree, shared, holders }]) => ({
+        id,
+        worktree,
+        shared,
+        holders: [...holders],
+      })),
+    };
+  }
+
+  /** Takes over the snapshot of the scheduler before, for the jobs still running; what does not read well is left out. */
+  restore(saved: unknown, running: readonly TrackedJob[]): void {
+    if (!isObject(saved)) {
+      return;
+    }
+    for (const entry of Array.isArray(saved.worktrees) ? (saved.worktrees as unknown[]) : []) {
+      if (!Array.isArray(entry)) {
+        continue;
+      }
+      const [key, worktree, source, ambiguous] = entry as unknown[];
+      if (
+        typeof key === "string" &&
+        typeof worktree === "string" &&
+        (source === "build-root" || source === "job") &&
+        !this.worktreeOf.has(key)
+      ) {
+        this.worktreeOf.set(key, { worktree, source });
+        if (ambiguous !== false) {
+          this.ambiguous.add(key);
+        }
+      }
+    }
+    const jobs = measured(running);
+    for (const entry of Array.isArray(saved.jobs) ? (saved.jobs as unknown[]) : []) {
+      if (!isObject(entry) || typeof entry.worktree !== "string" || !Array.isArray(entry.holders)) {
+        continue;
+      }
+      const job = jobs.find((candidate) => candidate.id === entry.id);
+      if (job === undefined || this.tracks.has(job.id)) {
+        continue;
+      }
+      const holders = new Map<string, Growth>();
+      for (const item of entry.holders as unknown[]) {
+        const growth = Array.isArray(item) ? readGrowth(item[1]) : undefined;
+        if (Array.isArray(item) && typeof item[0] === "string" && growth !== undefined) {
+          holders.set(item[0], growth);
+        }
+      }
+      this.tracks.set(job.id, { job, worktree: entry.worktree, shared: entry.shared !== false, holders });
+    }
   }
 
   /** The job ended: its record is dropped and what it saw is returned (null when the tracker never saw it run). */
