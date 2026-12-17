@@ -225,13 +225,25 @@ internal static class FrameUnholdableSplitContexts
             _ => false
         };
 
-    // The condition and the indices of the branches are evaluated again after the split, so the target stays in place only
-    // when nothing before the value could differ then: no call, and no read of memory (another thread may write it across
-    // the split) or of a variable that the value writes. A variable or an element that a branch names is the same place
-    // before and after the split, whatever its value. What else the order decides is left to ValueWritesMemory
+    // The whole target is evaluated after the split, so it stays in place only when that gives what C# gets before the
+    // value: it is made of the operations of IsPlainSelection alone, and reads no memory (another thread may write it
+    // across the split) and no variable that the value writes. A variable or an element that a branch names is the same
+    // place before and after the split, whatever its value. What else the order decides is left to ValueWritesMemory
     private static bool StaysInPlace(IConditionalOperation conditional, ExpressionSyntax value, SemanticModel model)
     {
-        if (conditional.Syntax is not ConditionalExpressionSyntax syntax || HasInvocation(syntax))
+        // [WHY] The value of ??= runs only when the target is null, so the target must be read before it
+        if (conditional.Syntax is not ConditionalExpressionSyntax syntax ||
+            value.Parent is AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.CoalesceAssignmentExpression } ||
+            !IsPlainSelection(conditional))
+        {
+            return false;
+        }
+
+        var isCompound = value.Parent is AssignmentExpressionSyntax { RawKind: not (int)SyntaxKind.SimpleAssignmentExpression };
+        var selection = ExpressionEffects.Of(syntax.Condition, model)
+            .Union(PlaceEffects(syntax.WhenTrue, model))
+            .Union(PlaceEffects(syntax.WhenFalse, model));
+        if (!TryAddMemberPath(conditional, isCompound, model, ref selection))
         {
             return false;
         }
@@ -240,20 +252,95 @@ internal static class FrameUnholdableSplitContexts
         var writes = effects.Writes;
         // [WHY] Set for every split, whatever the value itself writes: the other threads run before it ends
         writes.Memory = true;
-        var acrossSplit = new ExpressionEffects(effects.Reads, writes);
-        var selection = ExpressionEffects.Of(syntax.Condition, model)
-            .Union(PlaceEffects(syntax.WhenTrue, model))
-            .Union(PlaceEffects(syntax.WhenFalse, model));
-        if (selection.DataInterferesWith(acrossSplit))
+        if (selection.DataInterferesWith(new ExpressionEffects(effects.Reads, writes)))
         {
             return false;
         }
 
         // A check that C# makes before the value (a divisor of the condition, the bounds of an element that a branch
         // names) would come after what the value writes, and a compound assignment would read its target after it
-        var isCompound = value.Parent is AssignmentExpressionSyntax { RawKind: not (int)SyntaxKind.SimpleAssignmentExpression };
         return !(selection.MayThrow || isCompound) || !ValueWritesMemory(value, model);
     }
+
+    // Adds the members and elements that the target names of the selected variable, (c ? ref u : ref v)[k].F: their
+    // indices are evaluated before the value too. Any other operation around the conditional is refused
+    private static bool TryAddMemberPath(IConditionalOperation conditional, bool isCompound, SemanticModel model,
+        ref ExpressionEffects selection)
+    {
+        for (var parent = conditional.Parent; parent is not (IAssignmentOperation or ITupleOperation); parent = parent.Parent)
+        {
+            switch (parent)
+            {
+                case IParenthesizedOperation or IFieldReferenceOperation:
+                    break;
+                case IInlineArrayAccessOperation { Argument: { Syntax: ExpressionSyntax index } argument }
+                    when IsPlainSelection(argument):
+                    // A variable index is checked against the length when the element is named
+                    selection = selection.Union(ExpressionEffects.Of(index, model))
+                        .WithThrow(!argument.ConstantValue.HasValue);
+                    break;
+                // A compound assignment calls the getter before the value
+                case IPropertyReferenceOperation { Arguments.IsEmpty: true } property
+                    when !isCompound || ExpressionTraps.IsTrapFreeProperty(property.Property):
+                    break;
+                default:
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
+    // [WHY] A closed list: an operation that runs code of the user (a call, a getter, an operator or a conversion), or that
+    // is not known here, is refused, since its effects cannot be ordered against the split
+    private static bool IsPlainSelection(IOperation operation)
+    {
+        if (operation.ConstantValue.HasValue)
+        {
+            return true;
+        }
+
+        var isPlain = operation switch
+        {
+            IConditionalOperation or IParenthesizedOperation or IArgumentOperation or ILocalReferenceOperation or
+                IParameterReferenceOperation or IInstanceReferenceOperation or IFieldReferenceOperation or
+                IArrayElementReferenceOperation or IInlineArrayAccessOperation or ILiteralOperation or
+                IDefaultValueOperation or ISimpleAssignmentOperation or IIsPatternOperation or IConstantPatternOperation or
+                IRelationalPatternOperation or IBinaryPatternOperation or INegatedPatternOperation => true,
+            IBinaryOperation binary => binary.OperatorMethod is null,
+            IUnaryOperation unary => unary.OperatorMethod is null,
+            IIncrementOrDecrementOperation step => step.OperatorMethod is null,
+            IConversionOperation conversion => conversion.OperatorMethod is null,
+            ICompoundAssignmentOperation compound => compound is
+            {
+                OperatorMethod: null, InConversion.IsUserDefined: false, OutConversion.IsUserDefined: false
+            },
+            IPropertyReferenceOperation property => IsPlainProperty(property),
+            _ => ExpressionTraps.IsPointerAccess(operation)
+        };
+        if (!isPlain)
+        {
+            return false;
+        }
+
+        foreach (var child in operation.ChildOperations)
+        {
+            if (!IsPlainSelection(child))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // A stored or intrinsic property, or an element of a span that a variable holds
+    private static bool IsPlainProperty(IPropertyReferenceOperation reference) =>
+        reference.Property.IsIndexer
+            ? reference.Instance is { Type: INamedTypeSymbol { IsRefLikeType: true } type } instance &&
+              instance.IsVariable() &&
+              !EmittedUserTypes.IsEmittedUserType(type)
+            : reference.Property.RefKind == RefKind.None && ExpressionTraps.IsTrapFreeProperty(reference.Property);
 
     // Whether evaluating the value writes memory that the program can see. [WHY] A warp collective exchanges values and
     // writes no memory of the program, but ExpressionEffects counts it as a write to keep its order among other operands.

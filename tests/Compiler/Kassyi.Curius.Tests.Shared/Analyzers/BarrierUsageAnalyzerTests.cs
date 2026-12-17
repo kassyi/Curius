@@ -498,14 +498,17 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 d.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal));
     }
 
-    // The condition and the indices of a ref conditional run again after the split of the value: the target is reported only
-    // when they could choose another variable then, or throw after the value has written memory
+    // The condition and the indices of a ref conditional run after the split of the value: the target is reported only
+    // when they could choose another variable then, run code of the user, or throw after the value has written memory
     // mutant: StaysInPlace returning false reports the statements of StaysInPlaceKernel
     // mutant: ValueWritesMemory without the case of a warp collective reports its element and compound targets
     // mutant: the receiver that memory holds taken as a variable drops the report of holders[i].Data[0]
+    // mutant: IsPlainSelection returning true drops the reports of the getters, the conversion and the pure call
+    // mutant: TryAddMemberPath returning true at once drops the reports of the index outside the conditional
+    // mutant: ValueWritesMemory without the ref argument check drops the report of MatchAllSync
     [Theory]
-    [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74 })]
-    [InlineData("Cuda", new[] { 68, 69, 70, 71, 73 })]
+    [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111 })]
+    [InlineData("Cuda", new[] { 68, 69, 70, 71, 73, 108 })]
     [Scenario(TestScenario.Boundary)]
     public async Task RefConditionalTargetSplit_SelectionChangesAcrossSplit_ReportsOnlyThatTarget(string dialect,
         int[] lines)

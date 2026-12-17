@@ -8503,7 +8503,9 @@
 - {file: "TestCases/Analyzers/BarrierUsage/RecursiveLocalFunctionBarrierKernels.cu.cs", method: "RecursiveLocalFunctionBarrierKernels.RecursiveLocalFunctionBarrierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.IsFirst", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.IsFirst", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.PlainOperationsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.ReportedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.ReportedOperationsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.StaysInPlaceKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncOnly", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncStore", kind: "SuspendingDeviceFunction", count: 1}

@@ -24965,6 +24965,17 @@
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "RefConditionalTargetSplitKernels.PlainOperationsKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 4}
+    "IrConstant/Literal": {matched: 5}
+    "IrConstant/Value": {matched: 4}
+    "IrConversion/Cast": {matched: 2}
+    "IrLogical/Logical": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrUnary/Helper": {matched: 1}
+    "IrUnary/Plain": {matched: 1}
+    "IrVariableReference/Local": {matched: 18}
+    "IrVariableReference/Parameter": {matched: 8}
   "RefConditionalTargetSplitKernels.ReportedKernel":
     "IrBinary/Helper": {matched: 2, unobservable: 1}
     "IrBinary/Plain": {matched: 2, unobservable: 2}
@@ -24973,6 +24984,15 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 44}
     "IrVariableReference/Parameter": {matched: 32}
+  "RefConditionalTargetSplitKernels.ReportedOperationsKernel":
+    "IrBinary/Helper": {unobservable: 7}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 12, unobservable: 1}
+    "IrConstant/Value": {matched: 8}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 31, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 17}
   "RefConditionalTargetSplitKernels.StaysInPlaceKernel":
     "IrBinary/Helper": {matched: 2, unobservable: 3}
     "IrBinary/Plain": {matched: 1}

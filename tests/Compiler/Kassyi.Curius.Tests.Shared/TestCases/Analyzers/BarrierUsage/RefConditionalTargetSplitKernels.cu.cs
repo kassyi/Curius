@@ -85,4 +85,74 @@ public static partial class RefConditionalTargetSplitKernels
 
     [GpuDeviceFunction]
     public static bool IsFirst(int i) => i == 0;
+
+    // Getters, operators and calls of the target, the index outside the conditional, ??= and a ref argument of a
+    // collective: C# evaluates each before the value, or not at all
+    [GpuKernel]
+    public static void ReportedOperationsKernel(int[] a, int[] b, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        int k = 0;
+        int? m = null;
+        int? n = 5;
+        RefConditionalInline u = default;
+        RefConditionalInline v = default;
+        RefConditionalCursor h = new RefConditionalCursor { Data = a, At = i };
+        RefConditionalCursor g = h;
+        (c ? ref h.Next : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+        (c ? ref a[h.Step] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+        (h ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+        (Math.Max(i, 3) > 2 ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
+        (c ? ref u : ref v)[k] = Warp.ShuffleXorSync(Full, (k = 1) + 6, 0);
+        (c ? ref u : ref v)[log[i]] = Warp.ShuffleXorSync(Full, i, 0);
+        (c ? ref u : ref v)[i] = SyncStore(log, i);
+        (c ? ref h : ref g).Total += Warp.ShuffleXorSync(Full, i, 0);
+        (c ? ref n : ref m) ??= Warp.ShuffleXorSync(Full, k = 3, 0);
+        (c ? ref a[i] : ref b[i]) += (int)Gpu.MatchAllSync(Full, i, ref a[i]);
+        b[i] = u[0] + v[0] + k + n.GetValueOrDefault() + m.GetValueOrDefault() + h.At + g.At;
+    }
+
+    // The same places with operations that only read locals
+    [GpuKernel]
+    public static void PlainOperationsKernel(int[] a, int[] b, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        int k = 0;
+        RefConditionalInline u = default;
+        RefConditionalInline v = default;
+        RefConditionalCursor h = new RefConditionalCursor { Data = a, At = i };
+        RefConditionalCursor g = h;
+        (c ? ref u : ref v)[k] = Warp.ShuffleXorSync(Full, i, 0);
+        (c ? ref u : ref v)[1] = SyncStore(log, i);
+        (c ? ref h : ref g).Total = Warp.ShuffleXorSync(Full, i, 0);
+        (c ? ref h : ref g).Stored += Warp.ShuffleXorSync(Full, i, 0);
+        (ThreadIndex.X is > 1 and < 5 && !c ? ref a[-k + i] : ref b[(int)(uint)i]) = Warp.ShuffleXorSync(Full, i, 0);
+        b[i] = u[0] + v[0] + h.At + g.At + h.Stored;
+    }
+}
+
+[System.Runtime.CompilerServices.InlineArray(4)]
+public struct RefConditionalInline
+{
+    private int _element;
+}
+
+public struct RefConditionalCursor
+{
+    public int[] Data;
+    public int At;
+
+    public int Stored { get; set; }
+
+    public ref int Next => ref Data[At++];
+
+    public int Step => At++;
+
+    public int Total
+    {
+        get => At++;
+        set => At = value;
+    }
+
+    public static implicit operator bool(RefConditionalCursor cursor) => cursor.At > 0;
 }
