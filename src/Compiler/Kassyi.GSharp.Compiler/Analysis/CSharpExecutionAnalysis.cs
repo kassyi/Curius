@@ -124,14 +124,22 @@ internal static class CSharpExecutionAnalysis
     }
 
     // The name of each call and method group of a device function (F, T.F, x.F, F<int>), walked where it is named
+    // and the Dispose of a struct that a using or a call runs, which the managed path copies (#1073)
     private static string? FindInCallee(SyntaxNode node, SemanticModel model, Query query, Compilation compilation,
-        HashSet<IMethodSymbol> visited) =>
-        node is SimpleNameSyntax &&
-        model.GetSymbolInfo(node).Symbol is IMethodSymbol callee &&
-        ManagedVersionAnalysis.GetDefinition(callee) is var definition &&
-        definition.HasAttribute(KnownAttributes.GpuDeviceFunction)
-            ? Find(definition, query, compilation, visited)
+        HashSet<IMethodSymbol> visited)
+    {
+        if (node is SimpleNameSyntax &&
+            model.GetSymbolInfo(node).Symbol is IMethodSymbol callee &&
+            ManagedVersionAnalysis.GetDefinition(callee) is var definition &&
+            definition.HasAttribute(KnownAttributes.GpuDeviceFunction))
+        {
+            return Find(definition, query, compilation, visited);
+        }
+
+        return ManagedMemberAnalysis.GetReachedMember(node, model) is { } member
+            ? Find(member, query, compilation, visited)
             : null;
+    }
 
     // An intrinsic that takes the other threads, a shared memory declaration or a managed-only rewrite
     private static string? FindInNode(SyntaxNode node, SemanticModel model)

@@ -215,6 +215,15 @@ internal static class ManagedVersionAnalysis
             }
         }
 
+        // A struct member that the body runs through a using or a call of Dispose, whose copy the version calls (#1073)
+        foreach (var member in ManagedMemberAnalysis.GetReachedMembers(declaration, model))
+        {
+            if (ManagedMemberAnalysis.NeedOf(member, compilation) != ManagedCopyNeed.None)
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 

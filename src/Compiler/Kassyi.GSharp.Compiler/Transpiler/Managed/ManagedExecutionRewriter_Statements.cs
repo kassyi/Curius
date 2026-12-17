@@ -324,6 +324,11 @@ internal sealed partial class ManagedExecutionRewriter
     public override SyntaxNode? VisitUsingStatement(UsingStatementSyntax node)
     {
         var rewritten = base.VisitUsingStatement(node);
+        if (rewritten is UsingStatementSyntax lowerable && TryLowerUsingStatement(node, lowerable) is { } lowered)
+        {
+            return lowered;
+        }
+
         if (rewritten is not UsingStatementSyntax visited ||
             visited is not { Declaration: null, Expression: IdentifierNameSyntax variable })
         {

@@ -93,6 +93,42 @@ internal static class WrapperEmitter
         return writer.ToString();
     }
 
+    /// <summary>
+    /// Emits the file of a holder class that is a top-level class of <paramref name="namespaceName"/>
+    /// (<see cref="ManagedMemberHolders"/>).
+    /// </summary>
+    /// <param name="namespaceName">The namespace of the holder.</param>
+    /// <param name="definedSymbols">The symbols that the user's file of the struct defines (<see cref="HostClassHeader.DefinedSymbols"/>).</param>
+    /// <param name="source">The holder class.</param>
+    /// <param name="referencesStackLinq">Whether the compilation references StackLinq.</param>
+    public static string GenerateManagedMemberHolder(string namespaceName, EquatableArray<string> definedSymbols,
+        string source, bool referencesStackLinq)
+    {
+        var writer = new SourceWriter();
+        writer.AppendGeneratedFileHeader(enableNullable: false);
+        foreach (var symbol in definedSymbols)
+        {
+            writer.AppendLine($"#define {symbol}");
+        }
+
+        writer.AppendLine("#nullable enable annotations");
+        writer.AppendLine($"""
+            using System;
+            using global::Kassyi.GSharp.Core;
+            using static {ManagedNames.Context};
+            """);
+        writer.AppendLineIf(referencesStackLinq, "using global::Kassyi.ZeroAlloc.Linq;");
+        writer.AppendLine(GeneratedCSharpWarningSuppressions);
+        writer.AppendLine();
+        writer.AppendLine($"namespace {namespaceName}");
+        using (writer.Scope())
+        {
+            writer.AppendLine(source);
+        }
+
+        return writer.ToString();
+    }
+
     // #define <symbol> for each symbol that the user's files of the class define and the kept [Conditional] calls
     // of the copied bodies need; before the first token of the file, as C# requires (CS1032)
     private static void WriteDefinedSymbols(SourceWriter writer, in HostClassHeader header)

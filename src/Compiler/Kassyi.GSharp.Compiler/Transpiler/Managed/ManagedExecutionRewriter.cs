@@ -395,6 +395,11 @@ internal sealed partial class ManagedExecutionRewriter(
 
     public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node)
     {
+        if (TryRewriteSelfMemberAccess(node) is { } selfMember)
+        {
+            return selfMember;
+        }
+
         var visited = base.VisitMemberAccessExpression(node);
         if (TryRouteMemberAccess(node, visited) is { } routed)
         {
@@ -455,7 +460,7 @@ internal sealed partial class ManagedExecutionRewriter(
                     node
                 ).WithTriviaFrom(node),
             // The generated file has none of the user's using directives
-            _ => RouteOrQualify(node, base.VisitIdentifierName(node))
+            _ => RewriteImplicitSelf(node, RouteOrQualify(node, base.VisitIdentifierName(node)))
         };
     }
 

@@ -285,6 +285,17 @@ internal readonly record struct KernelHostModel
                 $"'{TypeLayoutCalculator.FormatTypeName(block.Type)}' ({GSharpDiagnostics.FileLocalTypeInManagedCopy.Id}).");
         }
 
+        if (ManagedMemberObstacles.FindReachable(kernel, model.Compilation) is { } obstacle)
+        {
+            // <kernel> cannot run on the managed path of the CPU dialect: it reaches '<member>', which holds <what>, and
+            // G# cannot write its managed copy: <reason> (GSH0140).
+            return (ManagedKernelMode.Unavailable,
+                $"{kernel.Name} cannot run on the managed path of the CPU dialect: it reaches " +
+                $"'{FileLocalNames.FormatMethod(obstacle.Member)}', which holds " +
+                $"{ManagedMemberAnalysis.Describe(obstacle.Member, model.Compilation)}, and G# cannot write its " +
+                $"managed copy: {obstacle.Reason} ({GSharpDiagnostics.ManagedCopyOfStructMemberUnavailable.Id}).");
+        }
+
         return FileLocalNames.FindOwnName(kernel, model.Compilation) is null
             ? (ManagedKernelMode.Copy, null)
             : (ManagedKernelMode.UserMethod, null);

@@ -19,6 +19,11 @@ internal sealed partial class ManagedExecutionRewriter
                 .WithTriviaFrom(node);
         }
 
+        if (TryRouteDispose(node) is { } dispose)
+        {
+            return dispose;
+        }
+
         if (TryRewriteStackBarrier(node) is { } stackBarrier)
         {
             return stackBarrier;

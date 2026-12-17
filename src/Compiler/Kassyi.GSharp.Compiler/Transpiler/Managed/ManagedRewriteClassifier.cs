@@ -40,6 +40,20 @@ internal static class ManagedRewriteClassifier
         Describe(node, semanticModel) is not null;
 
     /// <summary>
+    /// Whether <paramref name="node"/> is a managed-only rewrite whose absence changes the result or fails on the
+    /// managed path: every rewrite of <see cref="IsSemanticRewrite"/> except the integer division, which the user's C#
+    /// runs (with .NET's <see cref="OverflowException"/> for the minimum divided by -1).
+    /// </summary>
+    public static bool IsRequiredRewrite(SyntaxNode node, SemanticModel semanticModel) =>
+        node switch
+        {
+            AssignmentExpressionSyntax assignment => TryGetOperatorMacro(assignment, semanticModel, out _),
+            InvocationExpressionSyntax invocation => IsSequentialSum(invocation, semanticModel) ||
+                                                     IsInlinePtx(invocation, semanticModel),
+            _ => false
+        };
+
+    /// <summary>
     /// What the managed path rewrites <paramref name="node"/> for, as a noun phrase for a message, or
     /// <see langword="null"/> when it does not (<see cref="IsSemanticRewrite"/>).
     /// </summary>

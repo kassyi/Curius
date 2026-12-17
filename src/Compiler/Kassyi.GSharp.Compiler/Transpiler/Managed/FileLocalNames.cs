@@ -180,6 +180,18 @@ internal static class FileLocalNames
                            "division or remainder)";
                 }
             }
+
+            // A struct member that it runs through a using or a call of Dispose, whose copy its copy calls (#1073)
+            var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
+            foreach (var member in ManagedMemberAnalysis.GetReachedMembers(body, model))
+            {
+                if (ManagedMemberAnalysis.NeedOf(member, compilation) != ManagedCopyNeed.None)
+                {
+                    return $"it runs '{FormatMethod(member)}', which needs the managed path's own rewrite of what it " +
+                           "holds (an operator macro, a float or double StackLinq Sum, Gpu.InlinePtx or an integer " +
+                           "division or remainder)";
+                }
+            }
         }
 
         return null;
