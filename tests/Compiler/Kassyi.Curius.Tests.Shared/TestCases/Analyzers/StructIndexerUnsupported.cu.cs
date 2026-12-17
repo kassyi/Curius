@@ -116,4 +116,48 @@ public static partial class StructIndexerUnsupported
         output[1] = aligned->Inner[1];
         aligned->Inner[0] = 2;
     }
+
+    public struct Scaled
+    {
+        public int A;
+
+        public int this[int x, int y] => A * 100 + 10 * x + y;
+    }
+
+    public struct ScaledHolder
+    {
+        public int Tag;
+
+        public Scaled Auto { get; set; }
+    }
+
+    [GpuDeviceFunction]
+    public static int Reset(ref Scaled cell)
+    {
+        cell.A = 9;
+        return 1;
+    }
+
+    [GpuDeviceFunction]
+    public static int ResetHolder(ref ScaledHolder holder)
+    {
+        holder.Auto = new Scaled { A = 8 };
+        return 1;
+    }
+
+    // C# copies the receiver before the arguments, which may write it through alias, interfere with each other
+    [GpuDeviceFunction]
+    public static int IndexCopied(in Scaled cell, ref Scaled alias) => cell[Reset(ref alias), alias.A];
+
+    // The value of an auto property is such a copy; arguments that write nothing the copy reads are sequenced as usual
+    [GpuKernel]
+    public static void CopiedReceiverInterferenceKernel(int[] output)
+    {
+        var cell = new Scaled { A = 2 };
+        output[0] = IndexCopied(in cell, ref cell);
+        var holder = new ScaledHolder { Auto = cell };
+        output[1] = holder.Auto[ResetHolder(ref holder), holder.Auto.A];
+        int i = 0;
+        output[2] = holder.Auto[i++, i];
+    }
 }

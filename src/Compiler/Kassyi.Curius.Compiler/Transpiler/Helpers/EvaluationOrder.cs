@@ -235,10 +235,11 @@ internal static class EvaluationOrder
     /// <summary>
     /// Whether <see cref="BeginCall"/> would leave the arguments of an instance call on <paramref name="receiver"/> in the
     /// order C++ picks: two arguments interfere, and an argument that would be moved into a temporary interferes with
-    /// the receiver, which C++ evaluates first.
+    /// the receiver, which C++ evaluates first. With <paramref name="copiesReceiver"/> the call is made on a copy of the
+    /// receiver, which C# takes before the arguments, so an argument that writes the receiver interferes as well.
     /// </summary>
     public static bool LeavesArgumentsUnsequenced(ExpressionSyntax receiver,
-        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model)
+        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model, bool copiesReceiver)
     {
         if (arguments.Count < 2)
         {
@@ -251,7 +252,7 @@ internal static class EvaluationOrder
             var effectsSpan = effects.AsSpan(0, arguments.Count);
             CollectCallEffects(default, arguments, callee, model, effectsSpan);
             var last = LastSpilledOperand(effectsSpan);
-            return last >= 0 && InterferesWithReceiver(receiver, effectsSpan, last, model);
+            return last >= 0 && InterferesWithReceiver(receiver, effectsSpan, last, model, copiesReceiver);
         }
         finally
         {
@@ -594,11 +595,12 @@ internal static class EvaluationOrder
         return current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax;
     }
 
-    // Whether an argument up to last interferes with the receiver, which the lambda would evaluate after it
+    // Whether an argument up to last interferes with the receiver, which the lambda would evaluate after it: its
+    // location, and its value as well when the call is made on a copy of it
     private static bool InterferesWithReceiver(ExpressionSyntax receiver, ReadOnlySpan<ExpressionEffects> effects, int last,
-        SemanticModel model)
+        SemanticModel model, bool copiesReceiver = false)
     {
-        var receiverEffects = ExpressionEffects.OfLocation(receiver, model);
+        var receiverEffects = ExpressionEffects.OfLocation(receiver, model, readsValue: copiesReceiver);
         for (var i = 0; i <= last && i < effects.Length; i++)
         {
             if (!effects[i].IsEmpty && receiverEffects.InterferesWith(effects[i]))

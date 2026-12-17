@@ -36,7 +36,9 @@ internal static class StructIndexerEmitter
         // [WHY] The arguments would be evaluated into temporaries before the receiver, which C# evaluates first, so
         // BeginCall leaves them in the order C++ picks
         var arguments = node.ArgumentList.Arguments;
-        if (EvaluationOrder.LeavesArgumentsUnsequenced(node.Expression, arguments, getter, context.Query.SemanticModel))
+        var copyType = PlanCopyType(node, indexer, ref context);
+        if (EvaluationOrder.LeavesArgumentsUnsequenced(node.Expression, arguments, getter, context.Query.SemanticModel,
+                copiesReceiver: copyType is not null))
         {
             DeconstructionAssignment.Fail(node, GpuCodeConstraints.StructIndexerReceiverInterference, ref context);
             return true;
@@ -44,7 +46,7 @@ internal static class StructIndexerEmitter
 
         using var sequence = EvaluationOrder.BeginCall(ref context, arguments, getter, node.Expression,
             spillAll: false);
-        AppendReceiver(node, indexer, ref context);
+        AppendReceiver(node, copyType, ref context);
         context.Emitter.Writer.Append('.').AppendCppName(CppName.Member(IndexerAccessorCall.GetAccessorName(getter)));
         using (context.Emitter.Writer.Parentheses())
         {
@@ -86,7 +88,7 @@ internal static class StructIndexerEmitter
         }
 
         // C++17 evaluates the receiver of the call before its arguments, and the arguments do not interfere
-        AppendReceiver(access, indexer, ref context);
+        AppendReceiver(access, copyType: null, ref context);
         context.Emitter.Writer.Append('.').AppendCppName(CppName.Member(IndexerAccessorCall.GetAccessorName(setter)));
         using (context.Emitter.Writer.Parentheses())
         {
@@ -138,12 +140,14 @@ internal static class StructIndexerEmitter
         return false;
     }
 
+    private static INamedTypeSymbol? PlanCopyType(ElementAccessExpressionSyntax access, IPropertySymbol indexer,
+        ref TranspileContext context) =>
+        IndexerAccessorCall.PlanCopyType(access, indexer, context.Query.SemanticModel, context.Emitter.CurrentStructType);
+
     // <receiver>, or <struct type>(<receiver>) when C# calls the getter on a copy of a readonly receiver (#610)
-    private static void AppendReceiver(ElementAccessExpressionSyntax access, IPropertySymbol indexer,
+    private static void AppendReceiver(ElementAccessExpressionSyntax access, INamedTypeSymbol? copyType,
         ref TranspileContext context)
     {
-        var copyType = IndexerAccessorCall.PlanCopyType(access, indexer, context.Query.SemanticModel,
-            context.Emitter.CurrentStructType);
         if (copyType is null)
         {
             context.Visitor.Visit(access.Expression);
