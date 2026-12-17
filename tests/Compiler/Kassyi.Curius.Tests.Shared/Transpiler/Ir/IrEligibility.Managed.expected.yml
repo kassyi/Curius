@@ -1590,6 +1590,18 @@
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.SetXAndReturn", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.SetXAndReturn", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.SetXAndReturn", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.AddressOfField", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.AdvanceByPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.FieldOfParameter", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.FieldOfRefLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.InField", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.NestedField", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.RefLocalToField", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/StackLinqParameterDifferentialKernels.cu.cs", method: "StackLinqParameterDifferentialKernels.SumInSharedMemory", reason: "SharedMemoryLocal", count: 1}
 - {file: "Differential/StackLinqSumDifferentialKernels.cu.cs", method: "StackLinqSumDifferentialKernels.DeviceDoubleSum", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Differential/StackLinqSumDifferentialKernels.cu.cs", method: "StackLinqSumDifferentialKernels.DeviceDoubleSum", unsupported: "Managed:IrBlock/-", count: 1}
@@ -4456,6 +4468,9 @@
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Advance", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Advance", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Advance", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.AdvanceByPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.CountBesidePointer", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.CountOfParameter", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Fill", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Fill", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Fill", unsupported: "Managed:IrBlock/-", count: 1}
@@ -4478,6 +4493,15 @@
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.OwnArray", unsupported: "Managed:IrLocalDeclaration/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.OwnArray", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.OwnArray", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.PointerInDeepStruct", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartDeep", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartDeep", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartDeep", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartDeep", unsupported: "Managed:IrConversion/Transparent", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartDeep", unsupported: "Managed:IrDefaultValue/-", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartDeep", unsupported: "Managed:IrExpressionStatement/-", count: 2}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartDeep", unsupported: "Managed:IrFieldReference/-", count: 5}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.StartDeep", unsupported: "Managed:IrVariableReference/-", count: 3}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SumTo", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SumTo", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.SumTo", unsupported: "Managed:IrBinary/-", count: 1}

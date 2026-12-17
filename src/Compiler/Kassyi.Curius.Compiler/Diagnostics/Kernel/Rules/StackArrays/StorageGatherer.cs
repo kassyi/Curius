@@ -17,6 +17,10 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// </remarks>
 internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, ImmutableArray<Storage>.Builder> held)
 {
+    // Deeper than any struct in practice: it only ends the walk of a generic struct that contains a larger instance of
+    // itself, which does not compile
+    private const int MaxStructDepth = 32;
+
     private readonly Dictionary<ITypeSymbol, bool> _carriers = new(SymbolEqualityComparer.Default);
     private readonly Stack<ChildList> _childLists = new();
     private readonly Dictionary<SyntaxNode, ImmutableArray<CapturedSymbol>> _captures = new();
@@ -30,19 +34,25 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
 
     /// <summary>
     /// Adds the storages that <paramref name="value"/> refers to; with <see cref="Carry.Address"/>, value is a variable
-    /// whose address is taken, which refers to where the variable or element lives.
+    /// whose address is taken, which refers to where the variable or element lives and gives access to what it holds.
     /// </summary>
     public void Gather(ExpressionSyntax value, ImmutableArray<Storage>.Builder storages, Carry carry)
     {
-        var address = carry == Carry.Address;
+        var isCarrier = IsCarrier(TypeOf(value));
 
         // A ref expression has the type of the variable, which is often not a carrier (return ref a[0])
-        if (!address && value is not RefExpressionSyntax && !IsCarrier(TypeOf(value)))
+        if (carry == Carry.Value && value is not RefExpressionSyntax && !isCarrier)
         {
             return;
         }
 
-        if (TryAddSource(value, storages))
+        // The address of an int gives access to nothing but the int, also when it is a field beside a pointer
+        if (carry == Carry.Address && !isCarrier)
+        {
+            carry = Carry.Location;
+        }
+
+        if (TryAddSource(value, storages, carry))
         {
             return;
         }
@@ -60,7 +70,7 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
             AddChildren(value, children);
             foreach (var (child, childCarry) in children)
             {
-                Gather(child, storages, childCarry == Carry.Through ? carry : childCarry);
+                Gather(child, storages, childCarry == Carry.Through ? ThroughCarry(value, carry) : childCarry);
             }
         }
         finally
@@ -70,13 +80,22 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         }
     }
 
+    // How a child that passes its reference through is read. A field lives where its struct does; any other member (a
+    // field behind a pointer, a property, a ref field) may live where the child points, so what the child holds counts
+    private Carry ThroughCarry(ExpressionSyntax value, Carry carry) =>
+        carry == Carry.Location && value is MemberAccessExpressionSyntax member &&
+        !(member.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
+          model.GetSymbol(member) is IFieldSymbol { RefKind: RefKind.None })
+            ? Carry.Address
+            : carry;
+
     // The sources: a node that is or holds a storage itself
-    private bool TryAddSource(ExpressionSyntax value, ImmutableArray<Storage>.Builder storages)
+    private bool TryAddSource(ExpressionSyntax value, ImmutableArray<Storage>.Builder storages, Carry carry)
     {
         switch (value)
         {
             case IdentifierNameSyntax identifier:
-                GatherLocal(identifier, storages);
+                GatherLocal(identifier, storages, carry);
                 return true;
             case StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax:
                 storages.Add(new Storage(CppScopes.GetScope(value), StackArrayEscapeRule.StackAllocName));
@@ -233,7 +252,8 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         }
     }
 
-    private void GatherLocal(IdentifierNameSyntax identifier, ImmutableArray<Storage>.Builder storages)
+    private void GatherLocal(
+        IdentifierNameSyntax identifier, ImmutableArray<Storage>.Builder storages, Carry carry)
     {
         var symbol = model.GetSymbol(identifier);
         // A local function that is converted to a delegate refers to what it captures
@@ -248,6 +268,26 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         if (symbol is ILocalSymbol local && StackArrayLocals.IsStackArray(local, out var declarator))
         {
             storages.Add(new Storage(CppScopes.GetScope(declarator), local.Name));
+        }
+
+        if (carry == Carry.Location)
+        {
+            // A variable of its own lives in its scope, whatever it holds
+            if (symbol is ILocalSymbol { IsRef: false } or IParameterSymbol { RefKind: RefKind.None })
+            {
+                return;
+            }
+
+            // A ref local lives where the variable that it stands for does. The check of the order ends the walk in code
+            // that does not compile (ref int r = ref r)
+            if (symbol is ILocalSymbol refLocal &&
+                refLocal.TryGetDeclaringSyntax<VariableDeclaratorSyntax>(out var refDeclarator) &&
+                refDeclarator.Initializer?.Value is RefExpressionSyntax target &&
+                refDeclarator.Span.End <= identifier.SpanStart)
+            {
+                Gather(target.Expression, storages, Carry.Location);
+                return;
+            }
         }
 
         // A variable that is used by reference (in x, ref x, &x) gives access to what it holds, like its value does
@@ -303,7 +343,7 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
             return true;
         }
 
-        if (type is not INamedTypeSymbol { TypeKind: TypeKind.Struct } || depth > 3)
+        if (type is not INamedTypeSymbol { TypeKind: TypeKind.Struct } || depth > MaxStructDepth)
         {
             return false;
         }

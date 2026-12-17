@@ -9730,6 +9730,13 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+"Differential/StackArrayFieldDifferentialKernels.cu.cs":
+  "StackArrayFieldDifferentialKernels.Advance":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "StackArrayFieldDifferentialKernels.AdvanceByPointer":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
 "Differential/StackLinqDifferentialKernels.cu.cs":
   "StackLinqDifferentialKernels.ContainsEvaluationOrderKernel":
     "IrBinary/Helper": {matched: 7, unobservable: 2}
@@ -26856,6 +26863,9 @@
   "StackArrayEscapeKernels.Advance":
     "IrBinary/Plain": {unobservable: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+  "StackArrayEscapeKernels.AdvanceByPointer":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
   "StackArrayEscapeKernels.AliasKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
@@ -26874,6 +26884,11 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayEscapeKernels.CountInsideArrayKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "StackArrayEscapeKernels.Fill":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
@@ -26908,9 +26923,13 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "StackArrayEscapeKernels.PointerInDeepStruct":
+    "IrConstant/Literal": {matched: 1}
   "StackArrayEscapeKernels.PointerStackAllocKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "StackArrayEscapeKernels.ReadDeep":
+    "IrVariableReference/RefParameter": {matched: 1}
   "StackArrayEscapeKernels.ReassignKernel":
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 3}
@@ -26948,6 +26967,8 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
+  "StackArrayEscapeKernels.StartDeep":
+    "IrVariableReference/RefParameter": {matched: 2}
   "StackArrayEscapeKernels.StoreKernel":
     "IrConstant/Literal": {matched: 7}
     "IrVariableReference/Local": {matched: 2}

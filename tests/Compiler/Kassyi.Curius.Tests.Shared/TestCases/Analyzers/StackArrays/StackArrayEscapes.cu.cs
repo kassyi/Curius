@@ -437,6 +437,128 @@ public static unsafe partial class StackArrayEscapeKernels
 
         output[0] = *outer + *other;
     }
+
+    [GpuDeviceFunction]
+    public static int* AdvanceByPointer(int* start, int* count) => start + *count;
+
+    // X26: not reported: an int beside a pointer into the array holds no reference to the array
+    [GpuDeviceFunction]
+    public static int* CountBesidePointer(int* start, int form)
+    {
+        int[] a = [1, 2];
+        fixed (int* p = a)
+        {
+            EscapePointerHolder c = new EscapePointerHolder { Start = p, Count = 1 };
+            EscapePointerOuter nested = new EscapePointerOuter { Inner = c };
+            ref int n = ref c.Count;
+            ref EscapePointerHolder r = ref c;
+            return form switch
+            {
+                0 => Advance(start, in c.Count),
+                1 => AdvanceByPointer(start, &c.Count),
+                2 => Advance(start, in n),
+                3 => Advance(start, in r.Count),
+                _ => Advance(start, in nested.Inner.Count)
+            };
+        }
+    }
+
+    // Not reported: the same for the int of a value parameter that a local function reads
+    [GpuDeviceFunction]
+    public static int* CountOfParameter(int* start)
+    {
+        int* kept = start;
+        {
+            int[] a = [1, 2];
+            fixed (int* p = a)
+            {
+                Keep(new EscapePointerHolder { Start = p, Count = 1 });
+            }
+        }
+
+        return kept;
+
+        void Keep(EscapePointerHolder h) => kept = Advance(start, in h.Count);
+    }
+
+    // X27: an int of a struct that lives in the array, reached through a pointer, an element or a ref local
+    [GpuKernel]
+    public static void CountInsideArrayKernel(int[] output)
+    {
+        int* byPointer = null;
+        int* byElement = null;
+        int* byRefLocal = null;
+        {
+            EscapePointerHolder[] a = new EscapePointerHolder[2];
+            fixed (EscapePointerHolder* p = a)
+            {
+                byPointer = &p->Count;
+                byElement = SamePointer(in a[0].Count);
+                ref EscapePointerHolder r = ref a[1];
+                byRefLocal = SamePointer(in r.Count);
+            }
+        }
+
+        output[0] = *byPointer + *byElement + *byRefLocal;
+    }
+
+    [GpuDeviceFunction]
+    public static void StartDeep(int* values, out EscapeDeep1 deep)
+    {
+        deep = default;
+        deep.Next.Next.Next.Next.Start = values;
+    }
+
+    [GpuDeviceFunction]
+    public static int* ReadDeep(in EscapeDeep1 deep) => deep.Next.Next.Next.Next.Start;
+
+    // X28: a pointer five structs deep
+    [GpuDeviceFunction]
+    public static int* PointerInDeepStruct()
+    {
+        int[] a = new int[4];
+        fixed (int* p = a)
+        {
+            StartDeep(p, out EscapeDeep1 deep);
+            return ReadDeep(in deep);
+        }
+    }
+}
+
+public unsafe struct EscapePointerHolder
+{
+    public int* Start;
+    public int Count;
+}
+
+public struct EscapePointerOuter
+{
+    public EscapePointerHolder Inner;
+}
+
+public struct EscapeDeep1
+{
+    public EscapeDeep2 Next;
+}
+
+public struct EscapeDeep2
+{
+    public EscapeDeep3 Next;
+}
+
+public struct EscapeDeep3
+{
+    public EscapeDeep4 Next;
+}
+
+public struct EscapeDeep4
+{
+    public EscapeDeep5 Next;
+}
+
+public unsafe struct EscapeDeep5
+{
+    public int* Start;
 }
 
 public ref struct EscapeSpanHolder
