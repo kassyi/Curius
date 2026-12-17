@@ -62,6 +62,8 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
 
         try
         {
+            // The block sizes of the Newton-Raphson kernel are what this test checks, so the ladder stays off
+            InverseSqrtLadderLauncher.MinWordsOverride = int.MaxValue;
             foreach (var blockSize in CandidateBlockSizes)
             {
                 CooperativeMegaKernelLauncher.CandidateBlockSizesOverride = [blockSize];
@@ -100,6 +102,7 @@ public class MegaKernelBlockSizeInvarianceTests(ITestOutputHelper output)
         finally
         {
             CooperativeMegaKernelLauncher.CandidateBlockSizesOverride = null;
+            InverseSqrtLadderLauncher.MinWordsOverride = null;
         }
     }
 

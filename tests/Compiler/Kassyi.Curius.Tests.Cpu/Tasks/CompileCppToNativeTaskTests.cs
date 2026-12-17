@@ -84,6 +84,26 @@ public class CompileCppToNativeTaskTests
                  i.Arguments.Contains("-fopenmp"));
     }
 
+    [Theory]
+    [InlineData("g++", "g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0", true)]
+    [InlineData("clang++", "Ubuntu clang version 18.1.3 (1ubuntu1)", false)]
+    [InlineData("c++", "Ubuntu clang version 18.1.3 (1ubuntu1)", false)]
+    [Scenario(TestScenario.Boundary)]
+    public void CompileCppToNativeTask_GccClangToolchain_BoundsInlinedFrameOnGccOnly(
+        string compiler, string version, bool expected)
+    {
+        using var ctx = new CompileTaskTestContext();
+        ctx.CreateDummySource("kernel.cpp", "// source");
+        ctx.Runner.VersionCheckOutput = version;
+
+        var task = ctx.CreateCppTask(["kernel.cpp"], ctx.CreateGccClangToolchain(compiler));
+
+        Assert.True(task.Execute());
+        var compile = Assert.Single(ctx.Runner.Invocations,
+            i => i.Arguments.StartsWith("-c ", StringComparison.Ordinal));
+        Assert.Equal(expected, compile.Arguments.Contains("--param=large-stack-frame-growth=0"));
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void CompileCppToNativeTask_GccClangToolchain_WhenCompilerMissing_SkipsWithWarningAndSucceeds()

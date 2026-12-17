@@ -20,6 +20,7 @@ internal static class KernelLaunchEmitter
     private const string IntPtrType = HostTypeNames.IntPtr;
     private const string ArrayProxyType = HostTypeNames.ArrayProxy;
     private const string LaunchErrorRecordsType = HostTypeNames.LaunchErrorRecords;
+    private const string RecursiveLaunchNoteType = HostTypeNames.RecursiveLaunchNote;
 
     /// <summary>
     /// Whether the launcher reads the device error record of its launch itself: the managed-array launcher after its
@@ -120,6 +121,19 @@ internal static class KernelLaunchEmitter
         writer.AppendLine();
 
         WriteLaunchKernelCall(writer, kernel.Host.IsCooperative);
+
+        // [WHY] A thread that recurses past its stack faults with an illegal address and no record; the note lets the
+        // exception name the kernel. It is written after the driver accepted the launch, so that a rejected launch
+        // keeps the note of the last one that ran
+        if (kernel.Host.ReachedRecursion != null)
+        {
+            var note = KernelHostNames.GetRecursionNoteFieldName(kernel.MemberKey);
+            writer.AppendLine(
+                $"{RecursiveLaunchNoteType}.Launched(" +
+                $"{KernelHostNames.GetFunctionExpression(kernel.Host.ClassQualifiedName, note)});");
+            writer.AppendLine();
+        }
+
         // A parameter that is a field of a ref struct argument keeps the caller's array when the launch throws before
         // the assignments, though the struct's write-back assigned the field
         var guardsFieldAliases = ArrayReferenceWriteBack.GuardsFieldAliases(kernel.Host, isDevicePtr);

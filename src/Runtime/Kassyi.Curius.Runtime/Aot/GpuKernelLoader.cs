@@ -341,14 +341,21 @@ public static unsafe class GpuKernelLoader
     /// Unloads all cached GPU modules and clears the module cache. A later launch loads its module again.
     /// </summary>
     /// <remarks>
+    /// <para>
+    /// It also drops the recursion note of every context (<see cref="RecursiveLaunchNote"/>), so a later illegal address
+    /// fault names only a kernel submitted after the call.
+    /// </para>
+    /// <para>
     /// Do not call it while another thread launches a kernel or loads a module: such a launch can still use a function
     /// of a module that is being unloaded.
+    /// </para>
     /// </remarks>
     // ReSharper disable once UnusedMember.Global -- Public API exposed for runtime consumers
     public static void Shutdown()
     {
         DynamicSharedMemoryOptIn.Clear();
         CooperativeLaunchOccupancy.Clear();
+        RecursiveLaunchNote.Reset();
 
         if (!s_isGlobalInit || s_driverState == CudaDriverState.Unsupported)
         {
@@ -411,6 +418,7 @@ public static unsafe class GpuKernelLoader
     {
         CudaStreamCompletionSource.AbandonContext(context);
         CudaModuleCache.ForgetContext(context);
+        RecursiveLaunchNote.ForgetContext(context);
         CudaException.ThrowIfError(CudaDriverApi.cuCtxDestroy_v2(context));
     }
 

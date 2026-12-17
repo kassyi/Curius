@@ -3883,7 +3883,7 @@ CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_tid;
 int __curius_id_3_blockStart;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_4_smem;
+int* __curius_id_4_smem;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__IntrinsicDifferentialKernels__CopyAsyncAndSleepKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<int>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Differential__IntrinsicDifferentialKernels__CopyAsyncAndSleepKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
