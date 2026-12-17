@@ -763,6 +763,23 @@ public sealed class StructHeldArrayDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void AssignThroughIndexer_CallerPassesTheFieldForRead_ReadSeesTheWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var pair = new HeldPropertyPair { Items = [1] };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignThroughIndexerKernel(ref pair, ref pair.Items,
+                other, o, blockDimX: 1));
+            Assert.True(o[0] == 9, $"{path.Name}: read saw {o[0]}");
+            Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: the field is not other");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void OutAndRefOfOneField_CallerPassesTheFieldForBoth_ReadSeesTheWrite()
     {
         foreach (var path in Paths())

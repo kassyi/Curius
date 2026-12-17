@@ -198,8 +198,19 @@ internal sealed partial class ManagedExecutionRewriter(
                       _nextDivisionCurrentId++.ToString(CultureInfo.InvariantCulture);
         var name = property.Name.Identifier.ValueText;
         var receiverTypeSyntax = receiverType.ToCsharpTypeSyntax();
-        var valueTypeSyntax = SyntaxFactory.PredefinedType(SyntaxFactory.Token(
-            valueType.SpecialType == SpecialType.System_Int64 ? SyntaxKind.LongKeyword : SyntaxKind.IntKeyword));
+        // int, long or nint, or int?, long? or nint? for a lifted assignment, which takes the Nullable overloads of the
+        // helpers: the setter takes the type of the property, so that the helper infers it for the value and the setter
+        TypeSyntax valueTypeSyntax = valueType.UnwrapNullable().SpecialType switch
+        {
+            SpecialType.System_Int64 => SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.LongKeyword)),
+            SpecialType.System_IntPtr => SyntaxFactory.IdentifierName("nint"),
+            _ => SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.IntKeyword))
+        };
+        if (valueType.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
+        {
+            valueTypeSyntax = SyntaxFactory.NullableType(valueTypeSyntax);
+        }
+
         var byReference = plan.Form == ManagedDivisionForm.PropertyByReference;
         var getter = CreatePropertyGetter(receiverTypeSyntax, name, byReference);
         var setter = CreatePropertySetter(receiverTypeSyntax, valueTypeSyntax, name, byReference);

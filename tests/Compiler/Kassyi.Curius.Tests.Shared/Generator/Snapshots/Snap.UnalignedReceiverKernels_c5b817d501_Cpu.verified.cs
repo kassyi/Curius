@@ -16332,9 +16332,9 @@ unsigned char __curius_mb_A;
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner __curius_mb_Inner;
 __device__ inline int __curius_mb_OwnTwice() const {
 return ([&]() {
-auto&& __curius_seq_9 = (*this);
-auto __curius_seq_10 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_9.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_9.__curius_mb_Inner));
-return __curius_seq_10.__curius_mb_Twice();
+auto&& __curius_seq_16 = (*this);
+auto __curius_seq_17 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_16.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_16.__curius_mb_Inner));
+return __curius_seq_17.__curius_mb_Twice();
 }());
 }
 }
@@ -16391,21 +16391,33 @@ return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : (-1);
 __curius_array_at(__curius_id_1_r, 2, 1190841236u)=([&]() {
 auto __curius_coalesce_tmp = ([&]() {
 auto __curius_seq_6 = __curius_id_2_q;
-return (__curius_seq_6.HasValue) ? System_Nullable<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpGet(__curius_temp_mutable_address(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner(__curius_seq_6.Value.__curius_mb_Inner)))) : System_Nullable<int>();
+return (__curius_seq_6.HasValue) ? System_Nullable<int>(([&]() {
+auto&& __curius_seq_7 = __curius_seq_6.Value;
+auto __curius_seq_8 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_7.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_7.__curius_mb_Inner));
+auto&& __curius_seq_9 = __curius_seq_8.__curius_value();
+auto __curius_seq_10 = __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__BumpGet(&__curius_seq_9);
+__curius_seq_8.__curius_store();
+return __curius_seq_10;
+}())) : System_Nullable<int>();
 }());
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : (-1);
 }());
 __curius_array_at(__curius_id_1_r, 3, 2016829876u)=([&]() {
 auto __curius_coalesce_tmp = ([&]() {
-auto __curius_seq_7 = __curius_id_2_q;
-return (__curius_seq_7.HasValue) ? System_Nullable<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(__curius_temp_mutable_address(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner(__curius_seq_7.Value.__curius_mb_Inner)),__curius_array_at(__curius_id_1_r, 0, 252592679u))) : System_Nullable<int>();
+auto __curius_seq_11 = __curius_id_2_q;
+return (__curius_seq_11.HasValue) ? System_Nullable<int>(([&]() {
+auto&& __curius_seq_12 = __curius_seq_11.Value;
+int __curius_seq_13 = __curius_array_at(__curius_id_1_r, 0, 252592679u);
+auto __curius_seq_14 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_12.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_12.__curius_mb_Inner));
+return __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner__Plus(&__curius_seq_14,__curius_seq_13);
+}())) : System_Nullable<int>();
 }());
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : (-1);
 }());
 __curius_array_at(__curius_id_1_r, 4, 1464858748u)=([&]() {
 auto __curius_coalesce_tmp = ([&]() {
-auto __curius_seq_8 = __curius_id_2_q;
-return (__curius_seq_8.HasValue) ? System_Nullable<int>(__curius_seq_8.Value.__curius_mb_Inner.__curius_mb_X) : System_Nullable<int>();
+auto __curius_seq_15 = __curius_id_2_q;
+return (__curius_seq_15.HasValue) ? System_Nullable<int>(__curius_seq_15.Value.__curius_mb_Inner.__curius_mb_X) : System_Nullable<int>();
 }());
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : (-1);
 }());
@@ -16818,17 +16830,25 @@ return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : (-1);
 __curius_array_at(__curius_id_1_r, 1, 412294112u)=([&]() {
 auto __curius_coalesce_tmp = ([&]() {
 auto __curius_seq_3 = __curius_id_2_q;
-return (__curius_seq_3.HasValue) ? System_Nullable<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedPick__AddToPicked(__curius_temp_mutable_address(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPick(__curius_seq_3.Value.__curius_mb_Inner)),5)) : System_Nullable<int>();
+return (__curius_seq_3.HasValue) ? System_Nullable<int>(([&]() {
+auto&& __curius_seq_4 = __curius_seq_3.Value;
+int __curius_seq_5 = 5;
+auto __curius_seq_6 = __curius_unaligned_store_back<std::remove_reference_t<decltype(__curius_seq_4.__curius_mb_Inner)>>(static_cast<void*>(&__curius_seq_4.__curius_mb_Inner));
+auto&& __curius_seq_7 = __curius_seq_6.__curius_value();
+auto __curius_seq_8 = __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedPick__AddToPicked(&__curius_seq_7,__curius_seq_5);
+__curius_seq_6.__curius_store();
+return __curius_seq_8;
+}())) : System_Nullable<int>();
 }());
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : (-1);
 }());
 __curius_array_at(__curius_id_1_r, 2, 1485155548u)=([&]() {
 auto __curius_coalesce_tmp = ([&]() {
-auto __curius_seq_4 = __curius_id_2_q;
-return (__curius_seq_4.HasValue) ? System_Nullable<int>(([&]() {
-auto&& __curius_seq_5 = __curius_seq_4.Value;
-auto __curius_seq_6 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_5.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_5.__curius_mb_Inner));
-return __curius_seq_6.__curius_mb_Picked();
+auto __curius_seq_9 = __curius_id_2_q;
+return (__curius_seq_9.HasValue) ? System_Nullable<int>(([&]() {
+auto&& __curius_seq_10 = __curius_seq_9.Value;
+auto __curius_seq_11 = __curius_unaligned_copy<std::remove_reference_t<decltype(__curius_seq_10.__curius_mb_Inner)>>(static_cast<const void*>(&__curius_seq_10.__curius_mb_Inner));
+return __curius_seq_11.__curius_mb_Picked();
 }())) : System_Nullable<int>();
 }());
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : (-1);

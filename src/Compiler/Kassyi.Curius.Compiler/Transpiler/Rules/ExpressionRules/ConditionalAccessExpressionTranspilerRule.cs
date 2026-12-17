@@ -58,7 +58,8 @@ public sealed class ConditionalAccessExpressionTranspilerRule
         ConditionalAccessPlan plan, IdentifierNameSyntax receiver, Compilation compilation) =>
         plan.Receiver switch
         {
-            ConditionalReceiverKind.Nullable => SyntaxFactory.IdentifierName(ConditionalReceiverValue.Name),
+            ConditionalReceiverKind.Nullable =>
+                SyntaxFactory.IdentifierName(CuriusInternalNames.Lowering.ConditionalReceiverValue),
             ConditionalReceiverKind.NeverNull => ConditionalAccess.NeverNullReceiver(node, compilation),
             _ => receiver
         };
@@ -156,7 +157,8 @@ public sealed class ConditionalAccessExpressionTranspilerRule
         public static ReceiverNames Bind(OverrideScopeStack overrides, string tempName)
         {
             var cookie = overrides.Push(ReceiverName, new OverrideValue(tempName));
-            overrides.Push(ConditionalReceiverValue.Name, new OverrideValue(tempName + ".Value"));
+            overrides.Push(CuriusInternalNames.Lowering.ConditionalReceiverValue,
+                new OverrideValue(tempName + ".Value"));
             return new ReceiverNames(overrides, cookie);
         }
 

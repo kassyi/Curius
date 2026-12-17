@@ -292,6 +292,14 @@ public static partial class StructHeldArrayDifferentialKernels
     }
 #pragma warning restore CS8500
 
+    /// <summary>Assigns the field that the caller also passes for <paramref name="read"/> through an indexer.</summary>
+    [GpuKernel]
+    public static void AssignThroughIndexerKernel(ref HeldPropertyPair pair, ref int[] read, int[] other, int[] o)
+    {
+        pair[0] = other;
+        o[0] = read[0];
+    }
+
     /// <summary>Assigns the field that the caller also passes for <paramref name="read"/> through a setter.</summary>
     [GpuKernel]
     public static void AssignThroughSetterKernel(ref HeldPropertyOuter outer, ref int[] read, int[] other, int[] o)
@@ -832,6 +840,13 @@ public struct HeldPropertyPair
 
     /// <summary>Wraps <see cref="Items"/>.</summary>
     public int[] Wrapped
+    {
+        readonly get => Items;
+        set => Items = value;
+    }
+
+    /// <summary>Wraps <see cref="Items"/> for every index.</summary>
+    public int[] this[int index]
     {
         readonly get => Items;
         set => Items = value;
