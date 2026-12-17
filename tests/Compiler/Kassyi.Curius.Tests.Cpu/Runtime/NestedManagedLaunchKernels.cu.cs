@@ -69,6 +69,48 @@ public static partial class NestedMaskHelper
     public static int Touch(int x) => x;
 }
 
+[SkipSnapshotConsistency("Verified by NestedManagedLaunchTests")]
+public static partial class NestedSaltHelper
+{
+    [GpuDeviceFunction]
+    public static int Touch(int x) => x;
+}
+
+[SkipSnapshotConsistency("Verified by NestedManagedLaunchTests")]
+public static partial class NestedFailingGridHelper
+{
+    [GpuDeviceFunction]
+    public static int Touch(int x) => x;
+}
+
+/// <summary>
+/// A struct whose constructor declares shared memory, one region per type argument. <c>Value</c> is what the region
+/// held before. The type argument is part of the key of the region, which a nested launch must not lose.
+/// </summary>
+public struct NestedSalted<T>
+    where T : unmanaged
+{
+    public int Value;
+
+    public NestedSalted(int mode, int seed)
+    {
+        int touched = 0;
+        if (mode == 1)
+        {
+            touched = NestedSaltHelper.Touch(0);
+        }
+
+        if (mode == 2)
+        {
+            touched = NestedFailingGridHelper.Touch(0);
+        }
+
+        var shared = new SharedMemory<int>(1);
+        Value = shared[0] + touched;
+        shared[0] = seed;
+    }
+}
+
 /// <summary>
 /// The outer kernels: each calls the device function that triggers the static constructor of its helper class, then
 /// reads every coordinate of its own thread. The value is <c>10 * BlockIndex + 100 * GridDimension +
@@ -97,6 +139,18 @@ public static partial class NestedOuterKernels
         int touched = NestedThrowingHelper.Touch(0);
         values[BlockIndex.X * BlockDimension.X + ThreadIndex.X] = touched + 10 * BlockIndex.X +
             100 * GridDimension.X + 1000 * BlockDimension.X;
+    }
+
+    // The float region holds 77 and the int region 11 when the third constructor triggers the static constructor
+    [GpuKernel]
+    public static void SaltOuterKernel(int[] values, int mode)
+    {
+        var writeFloat = new NestedSalted<float>(0, 77);
+        var writeInt = new NestedSalted<int>(0, 11);
+        var readFloat = new NestedSalted<float>(mode, 22);
+        var readInt = new NestedSalted<int>(0, 33);
+        values[0] = readFloat.Value;
+        values[1] = readInt.Value;
     }
 
     [GpuKernel]

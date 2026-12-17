@@ -80,6 +80,39 @@ public sealed class NestedManagedLaunchTests
         Assert.IsType<DivideByZeroException>(NestedThrowingHelper.Caught);
     }
 
+    // The shared memory of a generic struct is found by a key that holds its type argument. The static constructor runs
+    // in the middle of such a constructor, so the key must come back for the region to be found again
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_StaticConstructorRunsInsideAGenericConstructor_OuterKernelFindsItsSharedMemory()
+    {
+        var values = new int[2];
+
+        using (GpuExecution.Use(KernelExecution.Managed))
+        {
+            NestedOuterKernels.LaunchSaltOuterKernel(values, 1, blockDimX: 1);
+        }
+
+        Assert.Equal([77, 11], values);
+        Assert.Equal([1001, 1002, 1003, 1004, 1005, 1006, 1007, 1000], NestedSaltHelper.InnerValues);
+    }
+
+    // A launch whose grid cannot be set up never reaches EndGrid, so InitializeGrid must leave the context as it was
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void InitializeGrid_FailsInsideAGenericConstructor_OuterKernelFindsItsSharedMemory()
+    {
+        var values = new int[2];
+
+        using (GpuExecution.Use(KernelExecution.Managed))
+        {
+            NestedOuterKernels.LaunchSaltOuterKernel(values, 2, blockDimX: 1);
+        }
+
+        Assert.Equal([77, 11], values);
+        Assert.IsType<ArgumentOutOfRangeException>(NestedFailingGridHelper.Caught);
+    }
+
     // The outer launch runs the C# body of the kernel one GPU thread at a time; the inner launch is a managed one,
     // whose warp mask has eight lanes. The outer kernel finishes with its own values
     [Fact]

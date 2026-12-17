@@ -572,12 +572,6 @@ public static class ManagedStackRunner
                 launch.HandOverCount++;
                 ManagedBaton.HandOver(nextWorker.Go, launch.Scheduler);
 
-                if (warp)
-                {
-                    // [WHY] A launch that a wait of this step ran on the scheduler's thread left its own dimensions there
-                    BindWarpScheduler();
-                }
-
                 if (launch.CurrentWorker is { } yielded)
                 {
                     if (yielded.Failure is { } failure)

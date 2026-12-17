@@ -279,7 +279,6 @@ public static partial class ManagedGpuContext
         // [WHY] A static constructor that a GPU thread triggers can launch a kernel on this host thread; its launch
         // overwrites the coordinates and ends with IsActive false, so the thread context is taken before any change
         var outerThread = CaptureThreadState();
-        s_currentTypeKeySalt = 0;
         state.SharedMemBytes = sharedMemBytes;
         state.BlocksRunInPhases = blocksRunInPhases;
         state.DynamicOwner = -1;
@@ -316,10 +315,12 @@ public static partial class ManagedGpuContext
         }
 
         // [WHY] Last, so that nothing can throw after them: the state and the detector stay in place until EndGrid ends
-        // the launch, and a launch that fails to initialize the grid leaves both as they were for the next one
+        // the launch, and a launch that fails to initialize the grid leaves both as they were for the next one. The
+        // thread context changes after them for the same reason: EndGrid does not run for such a launch
         t_blockState = state;
         BeginRaceLaunch(state, ranges);
         state.OuterThread = outerThread;
+        s_currentTypeKeySalt = 0;
         // The launch runs as the managed path whatever mode the launch it interrupted ran in
         IsCSharpExecution = false;
         RunsAsManagedFallback = false;

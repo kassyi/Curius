@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using Kassyi.Curius.Core;
 using Kassyi.Curius.Runtime;
 
 namespace Kassyi.Curius.Tests.Cpu.Runtime;
@@ -27,7 +28,11 @@ public static partial class NestedLaunchingHelper
 
     static NestedLaunchingHelper()
     {
-        NestedInnerKernels.LaunchRotateKernel(InnerValues, gridDimX: 3, blockDimX: 8);
+        // A static constructor on a worker of the stack launcher does not see the execution of the test
+        using (GpuExecution.Use(KernelExecution.Managed))
+        {
+            NestedInnerKernels.LaunchRotateKernel(InnerValues, gridDimX: 3, blockDimX: 8);
+        }
     }
 }
 
@@ -39,9 +44,42 @@ public static partial class NestedThrowingHelper
     {
         try
         {
-            NestedInnerKernels.LaunchDivideKernel(new int[8], 0, blockDimX: 8);
+            using (GpuExecution.Use(KernelExecution.Managed))
+            {
+                NestedInnerKernels.LaunchDivideKernel(new int[8], 0, blockDimX: 8);
+            }
         }
         catch (DivideByZeroException failure)
+        {
+            Caught = failure;
+        }
+    }
+}
+
+public static partial class NestedSaltHelper
+{
+    public static readonly int[] InnerValues = new int[8];
+
+    static NestedSaltHelper()
+    {
+        using (GpuExecution.Use(KernelExecution.Managed))
+        {
+            NestedInnerKernels.LaunchRotateKernel(InnerValues, gridDimX: 1, blockDimX: 8);
+        }
+    }
+}
+
+public static partial class NestedFailingGridHelper
+{
+    public static Exception? Caught;
+
+    static NestedFailingGridHelper()
+    {
+        try
+        {
+            ManagedGpuContext.InitializeGrid(-1);
+        }
+        catch (ArgumentOutOfRangeException failure)
         {
             Caught = failure;
         }
