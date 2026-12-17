@@ -113,6 +113,21 @@ public class SharedMemoryFieldTests : TranspilerTestBase
         Assert.Equal([90, 91, 92, 93, 94, 95, 96, 97], data);
     }
 
+    // mutant: TryGetPointedAtType does not look into SharedMemory<T> (const int** takes no int**)
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ForRefLocals_OfSharedMemory_ReadAndWriteTheMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var data = new int[8];
+
+        Run(forceManaged, () => SharedMemoryFieldKernels.LaunchForRefLocalsKernel(data, blockDimX: 8));
+
+        Assert.Equal([0, 11, 22, 33, 44, 55, 66, 77], data);
+    }
+
     // mutant: StructOrdering does not look into SharedMemory<T> (the C++ names the item before its definition)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]

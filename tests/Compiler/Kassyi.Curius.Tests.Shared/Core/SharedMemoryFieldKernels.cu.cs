@@ -143,6 +143,26 @@ public static partial class SharedMemoryFieldKernels
         data[t] = 30 + t;
     }
 
+    // Two declarators: each one carries the star of its SharedMemory<T>
+    [GpuKernel]
+    public static void ForRefLocalsKernel(int[] data)
+    {
+        int t = ThreadIndex.X;
+        var a = new SharedMemory<int>(8);
+        var b = new SharedMemory<int>(8);
+        int i = 0;
+        for (ref SharedMemory<int> x = ref a, y = ref b; i < 1; i++)
+        {
+            x[t] = t;
+            y[t] = 10 * t;
+        }
+
+        for (ref readonly SharedMemory<int> x = ref a, y = ref b; i < 2; i++)
+        {
+            data[t] = x[t] + y[t];
+        }
+    }
+
     [GpuKernel]
     public static void LocalFunctionRefReturnKernel(int[] data)
     {

@@ -1181,6 +1181,8 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryFieldKernels.ForRefLocalsKernel":
+    "IrConstant/Literal": {matched: 3}
   "SharedMemoryFieldKernels.LocalFunctionRefReturnKernel":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 3}

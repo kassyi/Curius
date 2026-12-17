@@ -122,9 +122,9 @@ internal static class RefLocals
         var isReadOnly = local.RefKind == RefKind.RefReadOnly;
         var pointedAt = local.Type;
         var depth = 0;
-        while (pointedAt is IPointerTypeSymbol pointer)
+        while (TryGetPointedAtType(pointedAt, out var next))
         {
-            pointedAt = pointer.PointedAtType;
+            pointedAt = next;
             depth++;
         }
 
@@ -147,6 +147,18 @@ internal static class RefLocals
         }
 
         return true;
+    }
+
+    // A SharedMemory<T> is written as T*, so its star and its const belong to the declarator as well
+    private static bool TryGetPointedAtType(ITypeSymbol type, [NotNullWhen(true)] out ITypeSymbol? pointedAt)
+    {
+        pointedAt = type switch
+        {
+            IPointerTypeSymbol pointer => pointer.PointedAtType,
+            INamedTypeSymbol { TypeArguments: [var element] } when type.IsSharedMemoryType() => element,
+            _ => null
+        };
+        return pointedAt is not null;
     }
 
     /// <summary>

@@ -368,6 +368,7 @@
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.FieldPassedByInKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.FieldPassedByRefKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.FieldWriteReadKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.ForRefLocalsKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.LocalFunctionRefReturnKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.PropertyWriteReadKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.ReadOnlyFieldElementWriteKernel", kind: "Kernel", count: 1}
