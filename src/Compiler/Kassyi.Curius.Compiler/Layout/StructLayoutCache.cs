@@ -91,8 +91,10 @@ internal static class StructLayoutCache
         return true;
     }
 
-    // The source assembly of the types that make up the construction; null when the types come from more than one source
-    // assembly, since a table kept under either would hold symbols of the other past its own life. A construction of
+    // The source assembly of the types that make up the construction; null when the types come from more than one
+    // source assembly, since a table kept under either would hold symbols of the other past its own life, or from a library
+    // that the source assembly does not reference (the tuple (A.S, Lib.S) of a project that references the project A
+    // and Lib): A outlives an edit that replaces Lib, and its table would keep the old Lib.S. A construction of
     // metadata only (ValueTuple<Lib.S, int>) goes under the one of its assemblies that references all the others (Lib,
     // which references corlib), and is not kept by value when none does: a table kept under corlib would hold Lib.S
     // after an editor replaced the reference to Lib, since corlib is shared by both compilations
@@ -105,20 +107,32 @@ internal static class StructLayoutCache
             return null;
         }
 
-        return owner ?? FindReferencingAssembly(metadata);
+        if (owner is null)
+        {
+            return FindReferencingAssembly(metadata);
+        }
+
+        return ReferencesAll(owner, metadata) ? owner : null;
+    }
+
+    private static bool ReferencesAll(IAssemblySymbol assembly, List<IAssemblySymbol> others)
+    {
+        foreach (var other in others)
+        {
+            if (!References(assembly, other))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static IAssemblySymbol? FindReferencingAssembly(List<IAssemblySymbol> assemblies)
     {
         foreach (var candidate in assemblies)
         {
-            var referencesAll = true;
-            foreach (var other in assemblies)
-            {
-                referencesAll &= References(candidate, other);
-            }
-
-            if (referencesAll)
+            if (ReferencesAll(candidate, assemblies))
             {
                 return candidate;
             }
@@ -161,7 +175,8 @@ internal static class StructLayoutCache
         return false;
     }
 
-    private static bool TryCollectAssemblies(ITypeSymbol type, ref IAssemblySymbol? owner, List<IAssemblySymbol> metadata)
+    private static bool TryCollectAssemblies(ITypeSymbol type, ref IAssemblySymbol? owner,
+        List<IAssemblySymbol> metadata)
     {
         switch (type)
         {
@@ -231,8 +246,8 @@ internal static class StructLayoutCache
     }
 
     /// <summary>
-    /// The transfer plan kept for <paramref name="structType"/> under <paramref name="dialect"/>, if there is one. It is
-    /// found by the symbol itself, not by an equal one: a plan is also kept per call of the planner, by value.
+    /// The transfer plan kept for <paramref name="structType"/> under <paramref name="dialect"/>, if there is one. It
+    /// is found by the symbol itself, not by an equal one: a plan is also kept per call of the planner, by value.
     /// </summary>
     public static bool TryGetPlan(INamedTypeSymbol structType, ITranspilerDialect dialect,
         [NotNullWhen(true)] out CachedStructPlan? plan)

@@ -299,6 +299,48 @@ public class StructLayoutCacheTests
         return (oldLibrary, edited);
     }
 
+    // A struct of another source project (A, a CompilationReference) beside the struct of the library, in both orders: A
+    // does not reference the library and outlives the edit, so a table kept under A would hold the old library
+    // mutant: FindOwner returns the source assembly without asking for its references
+    [Theory]
+    [InlineData("(A.P, Lib.S)")]
+    [InlineData("(Lib.S, A.P)")]
+    [Scenario(TestScenario.SadPath)]
+    public void GetStructLayout_TupleOfProjectAndLibraryStructs_DoesNotKeepTheOldLibrary(string tupleType)
+    {
+        var project = RoslynTestUtility.CreateCompilation("namespace A { public struct P { public int X; } }")
+            .WithAssemblyName("ProjectA");
+        var (oldLibrary, edited) = LayOutProjectTupleBeforeAndAfterReplacingTheLibrary(project, tupleType);
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(oldLibrary.IsAlive);
+        GC.KeepAlive(edited);
+        GC.KeepAlive(project);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (WeakReference OldLibrary, Compilation Edited) LayOutProjectTupleBeforeAndAfterReplacingTheLibrary(
+        Compilation project, string tupleType)
+    {
+        var source = $$"""public struct H { public {{tupleType}} T; }""";
+        var oldReference = EmitLibrary("namespace Lib { public struct S { public int X; } }");
+        var compilation = RoslynTestUtility.CreateCompilation(source)
+            .AddReferences(project.ToMetadataReference(), oldReference);
+        var tuple = (INamedTypeSymbol)GetType(compilation, "H").GetMembers("T").OfType<IFieldSymbol>().Single().Type;
+        var before = TypeLayoutCalculator.GetStructLayout(tuple, s_cudaDialect);
+        var oldLibrary = new WeakReference(compilation.GetAssemblyOrModuleSymbol(oldReference));
+
+        var newReference = EmitLibrary("namespace Lib { public struct S { public int X; public int Y; } }");
+        var edited = compilation.ReplaceReference(oldReference, newReference)!;
+        var after = TypeLayoutCalculator.GetStructLayout(GetType(edited, "H"), s_cudaDialect);
+
+        Assert.Equal((8, 12), (before.Device.Size, after.Device.Size));
+        return (oldLibrary, edited);
+    }
+
     private static MetadataReference EmitLibrary(string source)
     {
         var library = RoslynTestUtility.CreateCompilation(source);
