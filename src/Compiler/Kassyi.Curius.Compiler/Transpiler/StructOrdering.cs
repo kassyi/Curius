@@ -261,8 +261,7 @@ internal static class StructOrdering
     {
         // [WHY] CUDA C++ requires full struct definitions in dependency order before value-type usage as fields.
         var structSet = new HashSet<INamedTypeSymbol>(usedStructs, SymbolEqualityComparer.Default);
-        // [WHY] A construction past the limit has been reported; its definition would name and register the next one
-        structSet.RemoveWhere(ConstructionLimit.IsPast);
+        ConstructionLimit.RemoveReached(structSet);
         var tarjan = new ComponentSearch(structSet, compilation);
         foreach (var s in structSet)
         {

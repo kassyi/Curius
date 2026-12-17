@@ -9,9 +9,11 @@ namespace Kassyi.Curius.Compiler.Layout;
 /// <see cref="GrowingGenericStructs"/>) report an endless expansion at its first turn, but they follow calls, and each
 /// form they do not model (a field read of <c>default(H&lt;L&lt;T&gt;&gt;)</c>, arguments that trade places as they
 /// grow) would overflow the stack or never return. Every endless expansion nests its type arguments without bound, so
-/// this limit ends all of them, on one condition: no definition of a construction past the limit is ever written
-/// (<see cref="IsPast"/>), because its body would name the next one. It is far above what a program writes or an
-/// expression of generic structs builds.
+/// this limit ends all of them, on two conditions. Once a construction past the limit has been met, no definition of a
+/// grown one is written (<see cref="RemoveReached"/>), because its body would name the next ones. And a list that the
+/// bodies themselves extend (the truth operators they test, the structs they dispose) counts its entries, because it
+/// grows level by level: one that branches has too many entries long before the first is past the limit. Both are far
+/// above what a program writes or an expression of generic structs builds.
 /// </remarks>
 internal static class ConstructionLimit
 {
@@ -26,8 +28,10 @@ internal static class ConstructionLimit
     /// <summary>The nesting from which a construction counts as one that grew.</summary>
     private const int GrownNesting = 4;
 
-    /// <summary>The truth operators of grown constructions of one struct that one walk follows.</summary>
-    private const int MaxGrownOperators = 256;
+    /// <summary>
+    /// The grown constructions of one struct whose truth operator, or whose <c>Dispose</c>, one walk follows.
+    /// </summary>
+    private const int MaxGrownMembers = 256;
 
     /// <summary>
     /// Whether a walk that has met <paramref name="met"/> ends at <paramref name="type"/>: the type is past the limit,
@@ -46,18 +50,19 @@ internal static class ConstructionLimit
              .Any(IsPast));
 
     /// <summary>
-    /// Whether a walk that follows the truth operators <paramref name="met"/> ends at <paramref name="truthOperator"/>:
-    /// its struct is past the limit, or the walk follows too many operators of grown constructions of that struct.
+    /// Whether a walk that follows <paramref name="met"/>, truth operators or disposed structs, ends at
+    /// <paramref name="next"/>: its struct is past the limit, or the walk follows too many grown constructions of that
+    /// struct.
     /// </summary>
-    /// <param name="truthOperator">The operator that a condition tests.</param>
-    /// <param name="met">The operators that the walk follows already.</param>
+    /// <param name="next">The operator that a condition tests, or the struct that a <c>using</c> disposes.</param>
+    /// <param name="met">The operators or the structs that the walk follows already.</param>
     /// <param name="isInStruct">
-    /// Whether the body of a struct member holds the condition. The conditions that a kernel itself writes are as many
-    /// as its source has, so they are not counted.
+    /// Whether the body of a struct member holds the condition or the <c>using</c>. Those that a kernel itself writes
+    /// are as many as its source has, so they are not counted.
     /// </param>
-    public static bool IsReached(IMethodSymbol truthOperator, IEnumerable<IMethodSymbol> met, bool isInStruct)
+    public static bool IsReached(ISymbol next, IEnumerable<ISymbol> met, bool isInStruct)
     {
-        var type = truthOperator.ContainingType;
+        var type = GetStruct(next);
         if (!Exceeds(type, GrownNesting))
         {
             return false;
@@ -76,26 +81,43 @@ internal static class ConstructionLimit
         var grown = 0;
         foreach (var earlier in met)
         {
-            if (SymbolEqualityComparer.Default.Equals(earlier, truthOperator))
+            if (SymbolEqualityComparer.Default.Equals(earlier, next))
             {
                 return false;
             }
 
-            if (SymbolEqualityComparer.Default.Equals(earlier.OriginalDefinition, truthOperator.OriginalDefinition) &&
-                Exceeds(earlier.ContainingType, GrownNesting))
+            if (SymbolEqualityComparer.Default.Equals(earlier.OriginalDefinition, next.OriginalDefinition) &&
+                Exceeds(GetStruct(earlier), GrownNesting))
             {
                 grown++;
             }
         }
 
-        return grown >= MaxGrownOperators;
+        return grown >= MaxGrownMembers;
     }
 
     /// <summary>
-    /// Whether <paramref name="type"/> itself is past the limit: its use is reported, and its definition is not
-    /// written.
+    /// Removes the structs whose definitions are not written from <paramref name="structs"/>: the grown ones, when one
+    /// of the set is past the limit. That one has been reported, so the program fails without them.
     /// </summary>
-    public static bool IsPast(INamedTypeSymbol type) => Exceeds(type, MaxNesting);
+    /// <remarks>
+    /// [WHY] Removing only the ones past the limit is not enough when the expansion branches: the first branch is
+    /// reported, and the definitions of the others would name twice as many constructions at every level up to the
+    /// limit.
+    /// </remarks>
+    public static void RemoveReached(HashSet<INamedTypeSymbol> structs)
+    {
+        if (structs
+            .AsStackEnumerable()
+            .Any(IsPast))
+        {
+            structs.RemoveWhere(static type => Exceeds(type, GrownNesting));
+        }
+    }
+
+    private static INamedTypeSymbol GetStruct(ISymbol symbol) => symbol as INamedTypeSymbol ?? symbol.ContainingType;
+
+    private static bool IsPast(INamedTypeSymbol type) => Exceeds(type, MaxNesting);
 
     private static bool Exceeds(INamedTypeSymbol type, int nesting)
     {

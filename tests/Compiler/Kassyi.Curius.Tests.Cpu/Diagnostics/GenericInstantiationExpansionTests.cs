@@ -14,6 +14,7 @@ public class GenericInstantiationExpansionTests
     private const string ThroughNew = "Diagnostics/GenericInstantiationExpansionThroughNew.cu.cs";
     private const string TruthOperator = "Diagnostics/GenericTruthOperatorExpansion.cu.cs";
     private const string Limit = "Diagnostics/GenericExpansionLimit.cu.cs";
+    private const string LimitInDefinitions = "Diagnostics/GenericExpansionLimitInDefinitions.cu.cs";
     private const string ManyOperators = "Diagnostics/GenericManyTruthOperators.cu.cs";
 
     // new Deep<Wrap<T>>(n - 1) on line 19
@@ -131,6 +132,24 @@ public class GenericInstantiationExpansionTests
             diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
+    // The definitions and the Dispose bodies that the compiler writes name the next constructions
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_ExpansionInWrittenBodies_ReportsCURI0126(string dialect)
+    {
+        // mutant: no limit in UsingTranspiler.TryUseDispose (the run overflows the stack)
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(LimitInDefinitions, dialect);
+
+        Assert.Equal(
+            [
+                (Analyzer, 25, 17, 25, 67), (Analyzer, 26, 17, 26, 68), (Analyzer, 33, 15, 33, 29),
+                (Analyzer, 39, 15, 39, 18), (Analyzer, 50, 15, 50, 18), (Analyzer, 51, 15, 51, 18)
+            ],
+            diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
     // More constructions than the limit counts inside a struct, all of them written in the kernel, and one twice
     [Theory]
     [InlineData("Cpu")]
@@ -142,6 +161,19 @@ public class GenericInstantiationExpansionTests
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(ManyOperators, dialect);
 
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
+    // The generator alone writes every definition that the kernels discover, also after the limit has been reported
+    [Theory]
+    [InlineData(Limit)]
+    [InlineData(LimitInDefinitions)]
+    [Scenario(TestScenario.SadPath)]
+    public void RunGenerator_ExpansionPastTheLimit_Returns(string testCase)
+    {
+        // mutant: ConstructionLimit.RemoveReached removes only the structs past the limit (the run does not end)
+        var (driver, _, _) = GeneratorTestRunner.RunGenerator(RoslynTestUtility.ReadTestCase(testCase));
+
+        Assert.All(driver.GetRunResult().Results, static result => Assert.Null(result.Exception));
     }
 
     // The generator alone, without the analyzers, also returns

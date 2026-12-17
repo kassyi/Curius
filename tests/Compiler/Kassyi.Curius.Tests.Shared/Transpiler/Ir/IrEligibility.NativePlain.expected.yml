@@ -9990,6 +9990,9 @@
 - {file: "TestCases/Diagnostics/GenericExpansionLimit.cu.cs", method: "GenericExpansionLimitKernels.PairKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericExpansionLimit.cu.cs", method: "GenericExpansionLimitKernels.SignatureKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericExpansionLimit.cu.cs", method: "GenericExpansionLimitKernels.TupleKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/GenericExpansionLimitInDefinitions.cu.cs", method: "GenericExpansionLimitInDefinitionsKernels.DisposeForkKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/GenericExpansionLimitInDefinitions.cu.cs", method: "GenericExpansionLimitInDefinitionsKernels.DisposeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/GenericExpansionLimitInDefinitions.cu.cs", method: "GenericExpansionLimitInDefinitionsKernels.LocalForkKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.A", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.B", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/GenericForwarderChain.cu.cs", method: "GenericCycles.CycleKernel", kind: "Kernel", count: 1}
