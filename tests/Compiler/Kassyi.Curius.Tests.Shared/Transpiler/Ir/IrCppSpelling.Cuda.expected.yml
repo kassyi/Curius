@@ -10337,10 +10337,18 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+  "StructHeldArrayDifferentialKernels.AssignInArgumentKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
   "StructHeldArrayDifferentialKernels.AssignInArgumentThroughTwinKernel":
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "StructHeldArrayDifferentialKernels.AssignInElementHeldBesideArgumentKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
   "StructHeldArrayDifferentialKernels.AssignInElementHeldKernel":
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
@@ -10362,6 +10370,10 @@
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "StructHeldArrayDifferentialKernels.AssignInSegmentSliceKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
   "StructHeldArrayDifferentialKernels.AssignInternalHeldFirstKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
@@ -10397,6 +10409,10 @@
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 3}
+  "StructHeldArrayDifferentialKernels.AssignThroughPointerKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
   "StructHeldArrayDifferentialKernels.AssignThroughSecondTwinKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
@@ -34107,10 +34123,24 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 2}
+  "Kernels.GetterOfWritingGetterRead":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 3}
   "Kernels.HolderDeconstructed":
     "IrBinary/Helper": {unobservable: 2}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "Kernels.HolderEnumerated":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "Kernels.HolderEnumeratedIntoTuple":
+    "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
   "Kernels.HolderOnPathWritten":
@@ -34141,6 +34171,16 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 2}
+  "Kernels.PlainGettersOfHolderRead":
+    "IrBinary/Helper": {unobservable: 4}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 5}
+  "Kernels.PointerToHolderTaken":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
   "Kernels.PropertyOfHolderDeconstructed":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}

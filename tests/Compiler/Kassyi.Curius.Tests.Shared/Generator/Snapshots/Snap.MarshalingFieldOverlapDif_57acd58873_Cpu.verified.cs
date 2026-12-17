@@ -3015,7 +3015,7 @@ global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gri
 }
 return;
 }
-object? __curius_original_0 = bags;
+global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag[] __curius_original_0 = bags;
 global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
 global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;
@@ -17446,7 +17446,7 @@ global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gri
 }
 return;
 }
-object? __curius_original_0 = holders;
+global::Kassyi.Curius.Tests.Shared.Differential.DiffPaddedHolder[] __curius_original_0 = holders;
 global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
 global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;

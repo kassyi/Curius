@@ -53,11 +53,11 @@ public static void SelectSlice(int[] a, int[] b, bool useSecond, out Span<int> c
 }
 ```
 
-A kernel may reassign the parameter when it is `out`, when the kernel assigns it, passes it as `ref`/`out`, or takes a `ref` to it, or when it aliases an assigned parameter of the same type. Shadowed lambda and local-function parameters do not count.
+A kernel may reassign the parameter when it is `out`, when the kernel assigns it, passes it as `ref`/`out`, or takes a `ref` to it, or when it aliases an assigned parameter of the same type. It also does when the caller may pass it a field of a `ref` struct argument and the kernel writes that field: by an assignment, through a pointer to the struct, or through a member that runs code of the struct (a method, a setter, or a getter that does more than read). Shadowed lambda and local-function parameters do not count.
 
 Such a parameter goes through a slot. The launcher reads the slot back after the element data returns to the host. Parameters that share one caller variable share one slot, so a write through one is visible through the other.
 
-The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, a launch array-like argument of the same element type, an array that a struct argument holds (at any depth, also in an element of an array of structs), or a slice of one of them. The caller's variable gets that array, sliced as C# slices it. Assigning anything else throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [CURI0091](../diagnostics/CURI0091.md).
+The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, a launch array-like argument of the same element type, an array that a struct argument holds (at any depth, also in an element of an array of structs), or a slice of one of them. The caller's variable gets that array, sliced as C# slices it. On the native CPU path and on CUDA that is the caller's own array also when the argument is `[In]`; managed execution returns the copy that the kernel worked on. Assigning anything else throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [CURI0091](../diagnostics/CURI0091.md).
 
 A `ref` struct argument that holds a field of the parameter's type may be passed beside it (`K(ref s, ref s.Items)`, `K(ref s, out s.Items)`). The parameter is then that field, so an assignment through one is what the other reads. A field of an array element (`K(hs, ref hs[0].Items)`) is not supported: the kernel does not see an assignment through one in the other.
 

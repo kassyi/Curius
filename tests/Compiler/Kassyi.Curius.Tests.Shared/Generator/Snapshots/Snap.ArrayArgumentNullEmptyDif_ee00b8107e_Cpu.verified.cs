@@ -1776,7 +1776,7 @@ global::System.Int32[] __curius_csharp_arg_2 = o;
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.ArrayArgumentNullEmptyDifferentialKernels.ConvertedArrayKernel(__curius_csharp_arg_0, __curius_csharp_arg_1, __curius_csharp_arg_2));
 return;
 }
-object? __curius_original_0 = a;
+global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag[] __curius_original_0 = a;
 global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 __curius_array_copies.Keep(o);
 if (a != null)

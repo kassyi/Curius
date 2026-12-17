@@ -652,6 +652,73 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
+    // The array is also the [In] argument beside the container, whose copy is the first that the write-back meets
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignInElementHeldBesideArgument_OneArrayHeldTwice_CallerGetsThatArray()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            var pairs = TwoPairs();
+            int[] r = [1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignInElementHeldBesideArgumentKernel(
+                pairs[0].Items, pairs, out r, blockDimX: 1));
+            Assert.True(ReferenceEquals(pairs[0].Items, r), $"{path.Name}: r is not pairs[0].Items");
+            Assert.Equal([4, 5], r);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignInArgument_InArray_CallerGetsThatArray()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            int[] a = [4, 5];
+            int[] r = [1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignInArgumentKernel(a, out r, blockDimX: 1));
+            Assert.True(ReferenceEquals(a, r), $"{path.Name}: r is not a");
+            Assert.Equal([4, 5], a);
+        }
+    }
+
+    // The two [In] arguments overlap, so the kernel gets one copy for both
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignInSegmentSlice_OverlappingInArguments_CallerGetsTheSlice()
+    {
+        foreach (var path in NativePaths())
+        {
+            path.Preflight?.Invoke();
+            int[] a = [4, 5, 6, 7, 8];
+            ArraySegment<int> r = new int[] { 1 };
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignInSegmentSliceKernel(
+                a, new ArraySegment<int>(a, 1, 4), ref r, blockDimX: 1));
+            Assert.True(ReferenceEquals(a, r.Array), $"{path.Name}: the segment is not over a");
+            Assert.Equal((2, 2), (r.Offset, r.Count));
+            Assert.Equal([4, 5, 6, 7, 8], a);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignThroughPointer_CallerPassesTheFieldForRead_ReadSeesTheWrite()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var pair = new HeldArrayPair { Items = [1], Other = [2] };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignThroughPointerKernel(ref pair, ref pair.Items,
+                other, o, blockDimX: 1));
+            Assert.True(o[0] == 9, $"{path.Name}: read saw {o[0]}");
+            Assert.True(ReferenceEquals(other, pair.Items), $"{path.Name}: the field is not other");
+        }
+    }
+
     private static HeldArrayPair[] TwoPairs() =>
     [
         new() { Items = [4, 5], Other = [6] },

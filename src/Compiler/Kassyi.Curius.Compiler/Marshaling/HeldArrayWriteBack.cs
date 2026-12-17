@@ -57,24 +57,32 @@ internal static class HeldArrayWriteBack
         writer.AppendLineIf(regions is not null,
             $"{regions}.ThrowIfUnresolved({SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true)});");
 
-    // object? __curius_original_<k> = <name>;   for each T[] argument the CPU launcher replaces with a copy
+    // <type> __curius_original_<k> = <name>;   for each argument the CPU launcher may replace with a copy
     /// <summary>
-    /// Keeps, before the CPU launcher replaces an <c>[In]</c> <c>T[]</c> argument with a copy for the kernel, the
-    /// caller's array, which <see cref="WriteCpuArgumentRecords"/> records for the copy.
+    /// Keeps, before the CPU launcher replaces an <c>[In]</c> or read-only argument with a copy for the kernel, the
+    /// caller's array or view: <see cref="WriteCpuArgumentRecords"/> records it for the copy, and the write-back of a
+    /// <c>ref</c> / <c>out</c> array gives it to the caller (<see cref="ArrayReferenceWriteBack"/>).
     /// </summary>
     public static void WriteCpuOriginals(SourceWriter writer, in KernelHostModel kernel, in ArraySharingPlan sharing)
     {
-        if (!UsesHostArrays(kernel))
-        {
-            return;
-        }
-
         foreach (var shape in kernel.Parameters)
         {
-            writer.AppendLineIf(IsCopied(sharing, shape),
-                $"object? {KernelHostNames.GetLocal(LauncherLocal.OriginalArray, shape)} = {shape.Identifier};");
+            writer.AppendLineIf(KeepsOriginal(kernel, sharing, shape),
+                $"{shape.TypeName} {KernelHostNames.GetLocal(LauncherLocal.OriginalArray, shape)} = {shape.Identifier};");
         }
     }
+
+    /// <summary>
+    /// Whether the CPU launcher of <paramref name="kernel"/> keeps the caller's value of <paramref name="shape"/>
+    /// (<see cref="WriteCpuOriginals"/>): the launcher may replace it, and the launch's <c>HostArrayRegions</c> or a
+    /// <c>ref</c> / <c>out</c> array that the kernel assigned asks for it.
+    /// </summary>
+    public static bool KeepsOriginal(in KernelHostModel kernel, in ArraySharingPlan sharing,
+        in KernelParameterShape shape) =>
+        (UsesHostArrays(kernel) && IsCopied(sharing, shape)) ||
+        (shape is { IsArray: true, IsArrayReference: false } &&
+         (sharing.NeedsKernelCopy(shape.Ordinal) || sharing.Aliases.MayTakeGroupCopy(shape.Ordinal)) &&
+         ArrayReferenceWriteBack.IsCandidate(kernel, shape));
 
     private static bool IsCopied(in ArraySharingPlan sharing, in KernelParameterShape shape) =>
         shape.IsArray && shape.Container == ArrayContainerKind.Array && sharing.NeedsKernelCopy(shape.Ordinal);

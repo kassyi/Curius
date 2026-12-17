@@ -101,8 +101,9 @@ internal enum LauncherLocal
     AliasCopy,
 
     /// <summary>
-    /// The caller's array of an argument that the CPU launcher replaces with a copy for the kernel, which the launch's
-    /// <c>HostArrayRegions</c> records for the copy, <c>__curius_original_{ordinal}</c>.
+    /// The caller's array or view of an argument that the CPU launcher may replace with a copy for the kernel: the
+    /// launch's <c>HostArrayRegions</c> records it for the copy, and a <c>ref</c> / <c>out</c> array gets it,
+    /// <c>__curius_original_{ordinal}</c>.
     /// </summary>
     OriginalArray,
 

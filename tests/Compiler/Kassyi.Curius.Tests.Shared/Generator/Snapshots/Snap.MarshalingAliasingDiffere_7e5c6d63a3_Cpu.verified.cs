@@ -5663,7 +5663,7 @@ global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gri
 }
 return;
 }
-object? __curius_original_0 = topReadOnly;
+global::System.Int32[] __curius_original_0 = topReadOnly;
 global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
 global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;
 try
@@ -6201,7 +6201,7 @@ global::System.Int32[] __curius_csharp_arg_2 = observed;
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.CrossAliasInDeepArrayAndRwArrayKernel(__curius_csharp_arg_0, __curius_csharp_arg_1, __curius_csharp_arg_2));
 return;
 }
-object? __curius_original_0 = inBags;
+global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag[] __curius_original_0 = inBags;
 global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 __curius_array_copies.Keep(rwArr);
 __curius_array_copies.Keep(observed);
@@ -6664,9 +6664,9 @@ global::System.Single[] __curius_csharp_arg_3 = outObserved;
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.InArrayMutationIsolationKernel(__curius_csharp_arg_0, __curius_csharp_arg_1, __curius_csharp_arg_2, __curius_csharp_arg_3));
 return;
 }
-object? __curius_original_0 = inPrimitives;
-object? __curius_original_1 = inConvertStructs;
-object? __curius_original_2 = inDeepStructs;
+global::System.Int32[] __curius_original_0 = inPrimitives;
+global::Kassyi.Curius.Tests.Shared.Differential.DiffVec2Padded[] __curius_original_1 = inConvertStructs;
+global::Kassyi.Curius.Tests.Shared.Differential.DiffNestedDeep[] __curius_original_2 = inDeepStructs;
 global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 __curius_array_copies.Keep(outObserved);
 global::System.Int32[] __curius_source_0 = inPrimitives;
@@ -9503,7 +9503,7 @@ global::System.Int32[] __curius_csharp_arg_2 = output;
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.NullableTopLevelArrayKernel(__curius_csharp_arg_0, __curius_csharp_arg_1, __curius_csharp_arg_2));
 return;
 }
-object? __curius_original_1 = optDeep;
+global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag[] __curius_original_1 = optDeep;
 global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 __curius_array_copies.Keep(optPrim);
 __curius_array_copies.Keep(output);

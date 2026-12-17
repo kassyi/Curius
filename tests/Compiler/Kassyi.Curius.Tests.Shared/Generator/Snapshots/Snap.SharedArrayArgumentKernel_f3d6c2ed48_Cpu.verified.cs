@@ -5873,7 +5873,7 @@ global::Kassyi.Curius.Tests.Shared.Core.ConvertBag[] __curius_csharp_arg_1 = bag
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.InAndElementFieldKernel(__curius_csharp_arg_0, __curius_csharp_arg_1));
 return;
 }
-object? __curius_original_0 = input;
+global::System.Int32[] __curius_original_0 = input;
 if (input != null)
 {
 if (!global::System.Object.ReferenceEquals(input, bags) && !global::Kassyi.Curius.Tests.Shared.Core.SharedArrayArgumentKernels.AotContexts.HoldsArray_ConvertBag(bags, input))

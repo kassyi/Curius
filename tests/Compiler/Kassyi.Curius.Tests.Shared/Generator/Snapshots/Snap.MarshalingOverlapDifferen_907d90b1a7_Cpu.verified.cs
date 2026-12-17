@@ -4942,8 +4942,8 @@ global::System.Int32[] __curius_csharp_arg_2 = observed;
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.InArrayAndInFieldKernel(__curius_csharp_arg_0, __curius_csharp_arg_1, __curius_csharp_arg_2));
 return;
 }
-object? __curius_original_0 = array;
-object? __curius_original_1 = bags;
+global::System.Int32[] __curius_original_0 = array;
+global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag[] __curius_original_1 = bags;
 global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 __curius_array_copies.Keep(observed);
 global::System.Int32[] __curius_source_0 = array;
@@ -5336,7 +5336,7 @@ global::System.Int32[] __curius_csharp_arg_1 = observed;
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.MarshalingOverlapDifferentialKernels.TwoInFieldsKernel(__curius_csharp_arg_0, __curius_csharp_arg_1));
 return;
 }
-object? __curius_original_0 = pairs;
+global::Kassyi.Curius.Tests.Shared.Differential.DiffArrayPair[] __curius_original_0 = pairs;
 global::Kassyi.Curius.Runtime.Interop.HostArrayCopies __curius_array_copies = new();
 __curius_array_copies.Keep(observed);
 if (pairs != null)

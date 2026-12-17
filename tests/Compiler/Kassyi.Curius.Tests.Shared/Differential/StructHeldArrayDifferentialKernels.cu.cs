@@ -246,6 +246,44 @@ public static partial class StructHeldArrayDifferentialKernels
         pair.Items = pairs[1].Items;
     }
 
+    /// <summary>Assigns an array that the <c>[In]</c> argument <paramref name="a"/> and an element of another hold.</summary>
+    [GpuKernel]
+    public static void AssignInElementHeldBesideArgumentKernel([In] int[] a, [In] HeldArrayPair[] pairs, out int[] r)
+    {
+        pairs[0].Items[0] = 99;
+        r = pairs[0].Items;
+    }
+
+    /// <summary>Writes an <c>[In]</c> array, then assigns it.</summary>
+    [GpuKernel]
+    public static void AssignInArgumentKernel([In] int[] a, out int[] r)
+    {
+        a[0] = 99;
+        r = a;
+    }
+
+    /// <summary>Assigns a slice of an <c>[In]</c> segment that the caller makes overlap <paramref name="a"/>.</summary>
+    [GpuKernel]
+    public static void AssignInSegmentSliceKernel([In] int[] a, [In] ArraySegment<int> b, ref ArraySegment<int> r)
+    {
+        a[0] = 99;
+        r = b.Slice(1, 2);
+    }
+
+#pragma warning disable CS8500 // The pointer stays inside the fixed statement
+    /// <summary>Assigns the field that the caller also passes for <paramref name="read"/> through a pointer.</summary>
+    [GpuKernel]
+    public static unsafe void AssignThroughPointerKernel(ref HeldArrayPair pair, ref int[] read, int[] other, int[] o)
+    {
+        fixed (HeldArrayPair* pointer = &pair)
+        {
+            pointer->Items = other;
+        }
+
+        o[0] = read[0];
+    }
+#pragma warning restore CS8500
+
     /// <summary>Assigns the field that the caller also passes for <paramref name="read"/> through a setter.</summary>
     [GpuKernel]
     public static void AssignThroughSetterKernel(ref HeldPropertyOuter outer, ref int[] read, int[] other, int[] o)
@@ -779,7 +817,7 @@ public struct HeldBagHolder
     public HeldBag[] Bags;
 }
 
-/// <summary>A struct whose setter and indexer assign its array field.</summary>
+/// <summary>A struct whose setter assigns its array field.</summary>
 public struct HeldPropertyPair
 {
     public int[] Items;

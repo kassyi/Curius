@@ -519,16 +519,38 @@ internal static class ArrayReferenceWriteBack
         return targets.ToImmutable();
     }
 
-    // An argument of the same element type whose container converts to the target's
+    /// <summary>
+    /// Whether a <c>ref</c> / <c>out</c> array of <paramref name="kernel"/> may be given <paramref name="argument"/>.
+    /// </summary>
+    public static bool IsCandidate(in KernelHostModel kernel, in KernelParameterShape argument)
+    {
+        foreach (var target in kernel.Parameters)
+        {
+            if (target.IsArrayReference && target.Ordinal != argument.Ordinal &&
+                FindConversion(target, argument) is not null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static void AddCandidate(ImmutableArray<ArrayReferenceCandidate>.Builder candidates,
         in KernelParameterShape target, in KernelParameterShape candidate)
     {
-        if (candidate.IsArray && candidate.ElementTypeName == target.ElementTypeName &&
-            GetConversion(target.Container, candidate.Container) is { } conversion)
+        if (FindConversion(target, candidate) is { } conversion)
         {
             candidates.Add(new ArrayReferenceCandidate(candidate.Ordinal, conversion));
         }
     }
+
+    // An argument of the same element type whose container converts to the target's
+    private static ArrayReferenceConversion? FindConversion(in KernelParameterShape target,
+        in KernelParameterShape candidate) =>
+        candidate.IsArray && candidate.ElementTypeName == target.ElementTypeName
+            ? GetConversion(target.Container, candidate.Container)
+            : null;
 
     // The conversions that an assignment in the kernel can make: an implicit conversion of the argument's container to
     // the target's, followed by a slice (a T[] or an ImmutableArray<T> cannot be sliced into its own type)
@@ -944,8 +966,8 @@ internal static class ArrayReferenceWriteBack
                 }
 
                 writer.Append($") {assigned} = ");
-                WriteConversion(writer, ValueBefore(argument), ConvertedArrayEmitter.GetElementTypeName(argument),
-                    candidate.Conversion, value);
+                WriteConversion(writer, CallerValue(kernel, argument, sources),
+                    ConvertedArrayEmitter.GetElementTypeName(argument), candidate.Conversion, value);
                 writer.AppendLine(";");
                 writer.Append("else ");
             }
@@ -955,6 +977,19 @@ internal static class ArrayReferenceWriteBack
                 $"{assigned} = {Failure} is null ? throw {Match}.NotAnArgument({Literal(kernel.MessageName)}, " +
                 $"{Literal(shape.Name)}) : {unchanged};");
         }
+    }
+
+    // [WHY] The CPU launcher may have replaced an [In] argument with a copy, where C# assigns the caller's own array
+    private static string CallerValue(in KernelHostModel kernel, in KernelParameterShape argument,
+        in Sources sources)
+    {
+        if (sources.IsCuda || !HeldArrayWriteBack.KeepsOriginal(kernel, ArraySharingPlan.ForCpu(kernel), argument))
+        {
+            return ValueBefore(argument);
+        }
+
+        var original = KernelHostNames.GetLocal(LauncherLocal.OriginalArray, argument);
+        return argument.IsNullableValue ? original + ".GetValueOrDefault()" : original;
     }
 
     // if (HeldArrayResolution.TryFindHeld<E>(<regions>, <value>, sizeof(<element>), out E[]? __curius_held_array, out __curius_offset)[ && <whole>])
