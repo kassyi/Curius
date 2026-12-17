@@ -474,6 +474,17 @@ A device function that can call itself (`RecursionCycles.IsRecursive`: a cycle o
 
 The stacks outlive the launch. When a launch ends, each OS thread keeps the stacks it used, up to 256 stacks and 256 MiB of reserved address space, and its next launch reuses them: the OS creates and deletes stacks one at a time for the whole process, so creating them for every launch stops the launch from scaling with threads. On Windows x64 a fiber whose stack has committed more than 64 KiB is not kept. On Linux the stacks that all threads keep take at most a quarter of `vm.max_map_count`. On Windows, and on Linux with Clang or `-fno-gnu-unique`, each native module has its own kept stacks and its own quarter; with the default GCC the kept stacks and their total are shared by all native modules, so the cap is per thread across modules, and a module with another stack size discards the stacks of the others. A thread frees its stacks when it ends.
 
+### 1.5.6 Endless Loops in the GCC / Clang Native Build
+
+C# defines a loop that never ends, and a kernel may contain one. C++ lets the compiler assume that a loop without I/O, volatile or atomic accesses ends, even when it writes memory. At `-O2` g++ and clang++ delete such a loop or everything that leads to it. `GccClangToolchain` therefore passes `-fno-finite-loops`, so the native build keeps the loop as C# defines it.
+
+```csharp
+// ✅ Kept in the native build (the thread never leaves the loop)
+while (x != 1u) { x = (x & 1u) != 0 ? x * 3u + 1u : x >> 1; }
+```
+
+The option is documented from GCC 10 and Clang 12, and an older compiler stops the build on an unknown option. The toolchain reads the version line of `--version` and leaves the option out for GCC before 10 and Clang before 12. A line without a readable version is taken as a new compiler.
+
 ## 1.6 Expression Lowering (IIFE)
 
 To support expressive C# syntax like `switch` expressions, tuple swaps `(a,b) = (b,a)`, and null-coalescing `??` without incurring managed heap allocations or breaking C++ structural constraints, the transpiler employs **Immediately Invoked Function Expressions (IIFE)**.

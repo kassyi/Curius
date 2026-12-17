@@ -104,6 +104,35 @@ public class CompileCppToNativeTaskTests
         Assert.Equal(expected, compile.Arguments.Contains("--param=large-stack-frame-growth=0"));
     }
 
+    [Theory]
+    [InlineData("g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0", true)]
+    [InlineData("g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-28)", false)]
+    [InlineData("g++-9 (Ubuntu 9.4.0-1ubuntu1~20.04) 9.4.0", false)]
+    [InlineData("g++ (GCC) 10.1.0", true)]
+    [InlineData("x86_64-conda-linux-gnu-g++ (conda-forge gcc 12.3.0-1) 12.3.0", true)]
+    [InlineData("g++ (Vendor (build 7) 9) 11.2.0", true)]
+    [InlineData("Ubuntu clang version 18.1.3 (1ubuntu1)", true)]
+    [InlineData("clang version 11.1.0", false)]
+    [InlineData("clang version 12.0.0", true)]
+    [InlineData("clang version 9.0.1", false)]
+    [InlineData("unknown", true)]
+    [InlineData("compiler version check ok", true)]
+    [Scenario(TestScenario.Boundary)]
+    public void CompileCppToNativeTask_GccClangToolchain_KeepsEndlessLoopsWhereCompilerAcceptsFlag(
+        string version, bool expected)
+    {
+        using var ctx = new CompileTaskTestContext();
+        ctx.CreateDummySource("kernel.cpp", "// source");
+        ctx.Runner.VersionCheckOutput = version;
+
+        var task = ctx.CreateCppTask(["kernel.cpp"], ctx.CreateGccClangToolchain("g++"));
+
+        Assert.True(task.Execute());
+        var compile = Assert.Single(ctx.Runner.Invocations,
+            i => i.Arguments.StartsWith("-c ", StringComparison.Ordinal));
+        Assert.Equal(expected, compile.Arguments.Contains(" -fno-finite-loops "));
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void CompileCppToNativeTask_GccClangToolchain_WhenCompilerMissing_SkipsWithWarningAndSucceeds()
