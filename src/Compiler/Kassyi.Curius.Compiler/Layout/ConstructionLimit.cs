@@ -9,7 +9,9 @@ namespace Kassyi.Curius.Compiler.Layout;
 /// <see cref="GrowingGenericStructs"/>) report an endless expansion at its first turn, but they follow calls, and each
 /// form they do not model (a field read of <c>default(H&lt;L&lt;T&gt;&gt;)</c>, arguments that trade places as they
 /// grow) would overflow the stack or never return. Every endless expansion nests its type arguments without bound, so
-/// this limit ends all of them. It is far above what a program writes or an expression of generic structs builds.
+/// this limit ends all of them, on one condition: no definition of a construction past the limit is ever written
+/// (<see cref="IsPast"/>), because its body would name the next one. It is far above what a program writes or an
+/// expression of generic structs builds.
 /// </remarks>
 internal static class ConstructionLimit
 {
@@ -25,7 +27,7 @@ internal static class ConstructionLimit
     private const int GrownNesting = 4;
 
     /// <summary>The truth operators of grown constructions of one struct that one walk follows.</summary>
-    private const int MaxGrownOperators = 64;
+    private const int MaxGrownOperators = 256;
 
     /// <summary>
     /// Whether a walk that has met <paramref name="met"/> ends at <paramref name="type"/>: the type is past the limit,
@@ -38,16 +40,22 @@ internal static class ConstructionLimit
     /// </remarks>
     public static bool IsReached(INamedTypeSymbol type, HashSet<INamedTypeSymbol> met) =>
         Exceeds(type, GrownNesting) &&
-        (Exceeds(type, MaxNesting) ||
+        (IsPast(type) ||
          met
              .AsStackEnumerable()
-             .Any(static earlier => Exceeds(earlier, MaxNesting)));
+             .Any(IsPast));
 
     /// <summary>
     /// Whether a walk that follows the truth operators <paramref name="met"/> ends at <paramref name="truthOperator"/>:
     /// its struct is past the limit, or the walk follows too many operators of grown constructions of that struct.
     /// </summary>
-    public static bool IsReached(IMethodSymbol truthOperator, IEnumerable<IMethodSymbol> met)
+    /// <param name="truthOperator">The operator that a condition tests.</param>
+    /// <param name="met">The operators that the walk follows already.</param>
+    /// <param name="isInStruct">
+    /// Whether the body of a struct member holds the condition. The conditions that a kernel itself writes are as many
+    /// as its source has, so they are not counted.
+    /// </param>
+    public static bool IsReached(IMethodSymbol truthOperator, IEnumerable<IMethodSymbol> met, bool isInStruct)
     {
         var type = truthOperator.ContainingType;
         if (!Exceeds(type, GrownNesting))
@@ -55,23 +63,39 @@ internal static class ConstructionLimit
             return false;
         }
 
-        if (Exceeds(type, MaxNesting))
+        if (IsPast(type))
         {
             return true;
+        }
+
+        if (!isInStruct)
+        {
+            return false;
         }
 
         var grown = 0;
         foreach (var earlier in met)
         {
-            if (SymbolEqualityComparer.Default.Equals(earlier.OriginalDefinition, truthOperator.OriginalDefinition) &&
-                Exceeds(earlier.ContainingType, GrownNesting) && ++grown == MaxGrownOperators)
+            if (SymbolEqualityComparer.Default.Equals(earlier, truthOperator))
             {
-                return true;
+                return false;
+            }
+
+            if (SymbolEqualityComparer.Default.Equals(earlier.OriginalDefinition, truthOperator.OriginalDefinition) &&
+                Exceeds(earlier.ContainingType, GrownNesting))
+            {
+                grown++;
             }
         }
 
-        return false;
+        return grown >= MaxGrownOperators;
     }
+
+    /// <summary>
+    /// Whether <paramref name="type"/> itself is past the limit: its use is reported, and its definition is not
+    /// written.
+    /// </summary>
+    public static bool IsPast(INamedTypeSymbol type) => Exceeds(type, MaxNesting);
 
     private static bool Exceeds(INamedTypeSymbol type, int nesting)
     {

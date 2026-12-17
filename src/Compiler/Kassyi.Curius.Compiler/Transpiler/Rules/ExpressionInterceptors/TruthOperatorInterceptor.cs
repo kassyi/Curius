@@ -39,7 +39,8 @@ internal sealed class TruthOperatorInterceptor : IExpressionInterceptor
             return false;
         }
 
-        if (ConstructionLimit.IsReached(truthOperator, context.Emitter.TestedTruthOperators))
+        if (ConstructionLimit.IsReached(truthOperator, context.Emitter.TestedTruthOperators,
+                isInStruct: context.Emitter.CurrentStructType is not null))
         {
             context.Reporter.Fail(CuriusDiagnostics.GenericInstantiationDoesNotTerminate, expression,
                 (context.Emitter.CurrentStructType ?? truthOperator.ContainingType).OriginalDefinition,

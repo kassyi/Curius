@@ -14,6 +14,7 @@ public class GenericInstantiationExpansionTests
     private const string ThroughNew = "Diagnostics/GenericInstantiationExpansionThroughNew.cu.cs";
     private const string TruthOperator = "Diagnostics/GenericTruthOperatorExpansion.cu.cs";
     private const string Limit = "Diagnostics/GenericExpansionLimit.cu.cs";
+    private const string ManyOperators = "Diagnostics/GenericManyTruthOperators.cu.cs";
 
     // new Deep<Wrap<T>>(n - 1) on line 19
     [Theory]
@@ -123,11 +124,24 @@ public class GenericInstantiationExpansionTests
 
         Assert.Equal(
             [
-                (Analyzer, 16, 15, 16, 25), (Analyzer, 20, 58, 20, 93), (Analyzer, 20, 98, 20, 99),
-                (Analyzer, 29, 26, 29, 53), (Analyzer, 39, 21, 39, 80), (Analyzer, 50, 10, 50, 65),
-                (Analyzer, 51, 10, 51, 65), (Analyzer, 66, 18, 66, 70)
+                (Analyzer, 20, 58, 20, 93), (Analyzer, 20, 98, 20, 99), (Analyzer, 39, 21, 39, 80),
+                (Analyzer, 50, 10, 50, 65), (Analyzer, 51, 10, 51, 65), (Analyzer, 66, 18, 66, 70),
+                (Analyzer, 163, 17, 163, 58), (Analyzer, 178, 17, 178, 59), (Analyzer, 189, 21, 189, 71)
             ],
             diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
+    // More constructions than the limit counts inside a struct, all of them written in the kernel, and one twice
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task Analyze_ManyTruthOperatorsOfFiniteTypes_ReportsNothing(string dialect)
+    {
+        // mutant: the interceptor passes isInStruct: true and the limit is 64
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(ManyOperators, dialect);
+
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
     // The generator alone, without the analyzers, also returns

@@ -128,4 +128,63 @@ public static partial class GenericExpansionLimitKernels
         var b = new LimitFinite<LimitLayer<int>> { N = d[0] };
         d[1] = a.P + b.P;
     }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void LocalKernel(int[] d)
+    {
+        d[1] = new LimitLocal<int> { N = d[0] }.P;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void TupleKernel(int[] d)
+    {
+        d[1] = new LimitTuple<int, int> { N = d[0] }.P;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void SignatureKernel(int[] d)
+    {
+        d[1] = new LimitSignature<int, int> { N = d[0] }.N;
+    }
+}
+
+// The definition of each construction declares a local of the next one
+public struct LimitLocal<T>
+{
+    public int N;
+
+    public int P
+    {
+        get
+        {
+            var next = default(LimitLocal<LimitLayer<T>>);
+            return next.N + N;
+        }
+    }
+}
+
+// The same with type arguments that double at every turn
+public struct LimitTuple<A, B>
+{
+    public int N;
+
+    public int P
+    {
+        get
+        {
+            var next = default(LimitTuple<(A, B), (B, A)>);
+            return next.N + N;
+        }
+    }
+}
+
+// The definition names the next construction in a signature
+public struct LimitSignature<A, B>
+{
+    public int N;
+
+    public int this[LimitSignature<LimitLayer<B>, LimitOther<A>> index] => N;
 }

@@ -330,7 +330,7 @@ internal static class StructBodyDependencies
             truthOperator = StructTruthOperatorEmitter.Resolve(truthOperator, _context, Compilation);
             if (!StructTruthOperatorEmitter.IsEmittedTruthOperator(truthOperator, Compilation) &&
                 StructTruthOperatorEmitter.FindGrownFrom(truthOperator, _testedOperators, Compilation) is null &&
-                !ConstructionLimit.IsReached(truthOperator, _testedOperators) &&
+                !ConstructionLimit.IsReached(truthOperator, _testedOperators, isInStruct: true) &&
                 _testedOperators.Add(truthOperator))
             {
                 _pending.Add(truthOperator);
