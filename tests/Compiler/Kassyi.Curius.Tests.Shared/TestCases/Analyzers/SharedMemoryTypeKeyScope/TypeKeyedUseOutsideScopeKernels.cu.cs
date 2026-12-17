@@ -156,7 +156,7 @@ public interface IOutsideScopeReader
     static abstract int ReadLane(int lane);
 }
 
-public struct OutsideScopeByteReader : IOutsideScopeReader
+public partial struct OutsideScopeByteReader : IOutsideScopeReader
 {
     [GpuDeviceFunction]
     public static int ReadLane(int lane) => OutsideScopeFunctions.ReadByte(lane);
