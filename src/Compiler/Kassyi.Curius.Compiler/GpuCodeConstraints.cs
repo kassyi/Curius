@@ -452,7 +452,8 @@ internal static class GpuCodeConstraints
     /// moves the local into a context struct and has no stack array form for it there.
     /// </summary>
     public const string StackArrayAcrossBarrier =
-        "a constant-size local array that lives across a barrier on the CPU state machine (declare it after the last barrier it lives across, or build with CuriusNativeBarrierModel=Stack)";
+        "a constant-size local array that lives across a barrier on the CPU state machine " +
+        "(declare it after the last barrier it lives across, or build with CuriusNativeBarrierModel=Stack)";
 
     /// <summary>The CURI0003 text for an array of more than one dimension, which has no stack array form.</summary>
     public const string MultidimensionalArray =

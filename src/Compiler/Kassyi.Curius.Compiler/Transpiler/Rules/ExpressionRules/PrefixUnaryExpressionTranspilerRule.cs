@@ -58,9 +58,9 @@ public sealed class PrefixUnaryExpressionTranspilerRule : SyntaxNodeTranspilerRu
         if (operation?.Syntax.RawKind == node.RawKind)
         {
             // A lifted operator (-p, ++p, !b of a Nullable) tests HasValue and operates on the value, as C# lowers it
-            if (LiftedOperatorEmitter.TryAppendUnary(node, operation, ref context) ||
+            if (LiftedUnaryEmitter.TryAppendUnary(node, operation, ref context) ||
                 (operation is IIncrementOrDecrementOperation liftedStep &&
-                 LiftedOperatorEmitter.TryAppendStep(node, node.Operand, liftedStep, ref context)))
+                 LiftedAssignmentEmitter.TryAppendStep(node, node.Operand, liftedStep, ref context)))
             {
                 return;
             }

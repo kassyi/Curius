@@ -122,8 +122,8 @@ public static class LoweringAnnotations
     public const string ArrayNullCheckAnnotationKind = "CuriusArrayNullCheck";
 
     /// <summary>
-    /// Annotation kind of a <c>switch</c> statement on a <c>Nullable&lt;T&gt;</c> with a split point in a section, which
-    /// the CPU state machine does not flatten (the transpiler reports it).
+    /// Annotation kind of a <c>switch</c> statement on a <c>Nullable&lt;T&gt;</c> with a split point in a section,
+    /// which the CPU state machine does not flatten (the transpiler reports it).
     /// </summary>
     public const string NullableSwitchAcrossBarrierAnnotationKind = "CuriusNullableSwitchAcrossBarrier";
 

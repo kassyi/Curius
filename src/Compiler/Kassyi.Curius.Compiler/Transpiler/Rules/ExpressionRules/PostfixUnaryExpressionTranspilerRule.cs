@@ -48,7 +48,7 @@ public sealed class PostfixUnaryExpressionTranspilerRule : SyntaxNodeTranspilerR
         // A lifted ++ / -- (p++ of a Nullable) tests HasValue and steps the value, as C# lowers it
         if (context.Query.SemanticModel.GetSafeOperation(node) is IIncrementOrDecrementOperation liftedStep &&
             liftedStep.Syntax.RawKind == node.RawKind &&
-            LiftedOperatorEmitter.TryAppendStep(node, node.Operand, liftedStep, ref context))
+            LiftedAssignmentEmitter.TryAppendStep(node, node.Operand, liftedStep, ref context))
         {
             return;
         }

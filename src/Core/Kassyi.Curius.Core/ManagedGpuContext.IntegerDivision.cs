@@ -253,7 +253,9 @@ public static partial class ManagedGpuContext
     // The lifted compound assignments (int? x /= d): the same forms on Nullable locations, storing null when an operand
     // is null, as the native path does
 
-    /// <summary><c>target /= b</c> of a Nullable, <c>MinValue / -1</c> giving MinValue and a null operand null.</summary>
+    /// <summary>
+    /// <c>target /= b</c> of a Nullable, <c>MinValue / -1</c> giving MinValue and a null operand null.
+    /// </summary>
     /// <param name="target">The variable divided and assigned.</param>
     /// <param name="b">The divisor.</param>
     /// <returns>The value assigned.</returns>
@@ -261,7 +263,9 @@ public static partial class ManagedGpuContext
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int? __curius_div_assign_i32(ref int? target, int? b) => target = __curius_div_i32(target, b);
 
-    /// <summary><c>target /= b</c> of a Nullable, <c>MinValue / -1</c> giving MinValue and a null operand null.</summary>
+    /// <summary>
+    /// <c>target /= b</c> of a Nullable, <c>MinValue / -1</c> giving MinValue and a null operand null.
+    /// </summary>
     /// <param name="target">The variable divided and assigned.</param>
     /// <param name="b">The divisor.</param>
     /// <returns>The value assigned.</returns>
@@ -312,7 +316,8 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
-    /// Stores <c>current / b</c> into the Nullable <paramref name="target"/>, <c>MinValue / -1</c> giving MinValue and a null operand null.
+    /// Stores <c>current / b</c> into the Nullable <paramref name="target"/>, <c>MinValue / -1</c> giving MinValue and
+    /// a null operand null.
     /// </summary>
     /// <param name="target">The location of the compound assignment.</param>
     /// <param name="current">The value the location held before the divisor was evaluated.</param>
@@ -324,7 +329,8 @@ public static partial class ManagedGpuContext
         target = __curius_div_i32(current, b);
 
     /// <summary>
-    /// Stores <c>current / b</c> into the Nullable <paramref name="target"/>, <c>MinValue / -1</c> giving MinValue and a null operand null.
+    /// Stores <c>current / b</c> into the Nullable <paramref name="target"/>, <c>MinValue / -1</c> giving MinValue and
+    /// a null operand null.
     /// </summary>
     /// <param name="target">The location of the compound assignment.</param>
     /// <param name="current">The value the location held before the divisor was evaluated.</param>
@@ -336,7 +342,8 @@ public static partial class ManagedGpuContext
         target = __curius_div_i64(current, b);
 
     /// <summary>
-    /// Stores <c>current % b</c> into the Nullable <paramref name="target"/>, <c>MinValue % -1</c> giving 0 and a null operand null.
+    /// Stores <c>current % b</c> into the Nullable <paramref name="target"/>, <c>MinValue % -1</c> giving 0 and a null
+    /// operand null.
     /// </summary>
     /// <param name="target">The location of the compound assignment.</param>
     /// <param name="current">The value the location held before the divisor was evaluated.</param>
@@ -348,7 +355,8 @@ public static partial class ManagedGpuContext
         target = __curius_rem_i32(current, b);
 
     /// <summary>
-    /// Stores <c>current % b</c> into the Nullable <paramref name="target"/>, <c>MinValue % -1</c> giving 0 and a null operand null.
+    /// Stores <c>current % b</c> into the Nullable <paramref name="target"/>, <c>MinValue % -1</c> giving 0 and a null
+    /// operand null.
     /// </summary>
     /// <param name="target">The location of the compound assignment.</param>
     /// <param name="current">The value the location held before the divisor was evaluated.</param>
@@ -460,7 +468,9 @@ public static partial class ManagedGpuContext
     public static nint? __curius_rem_i64(nint? a, nint? b) =>
         a.HasValue && b.HasValue ? __curius_rem_i64(a.Value, b.Value) : null;
 
-    /// <summary><c>target /= b</c> of a Nullable, <c>MinValue / -1</c> giving MinValue and a null operand null.</summary>
+    /// <summary>
+    /// <c>target /= b</c> of a Nullable, <c>MinValue / -1</c> giving MinValue and a null operand null.
+    /// </summary>
     /// <param name="target">The variable divided and assigned.</param>
     /// <param name="b">The divisor.</param>
     /// <returns>The value assigned.</returns>
@@ -490,7 +500,8 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
-    /// Stores <c>current / b</c> into the Nullable <paramref name="target"/>, <c>MinValue / -1</c> giving MinValue and a null operand null.
+    /// Stores <c>current / b</c> into the Nullable <paramref name="target"/>, <c>MinValue / -1</c> giving MinValue and
+    /// a null operand null.
     /// </summary>
     /// <param name="target">The location of the compound assignment.</param>
     /// <param name="current">The value the location held before the divisor was evaluated.</param>
@@ -502,7 +513,8 @@ public static partial class ManagedGpuContext
         target = __curius_div_i64(current, b);
 
     /// <summary>
-    /// Stores <c>current % b</c> into the Nullable <paramref name="target"/>, <c>MinValue % -1</c> giving 0 and a null operand null.
+    /// Stores <c>current % b</c> into the Nullable <paramref name="target"/>, <c>MinValue % -1</c> giving 0 and a null
+    /// operand null.
     /// </summary>
     /// <param name="target">The location of the compound assignment.</param>
     /// <param name="current">The value the location held before the divisor was evaluated.</param>
@@ -624,7 +636,9 @@ public static partial class ManagedGpuContext
     // The lifted forms (int? P /= d): the result is null when the property or the divisor is null, as the lifted
     // operator gives
 
-    /// <summary>Sets the property to <c>current / b</c>, null when either is null, <c>MinValue / -1</c> giving MinValue.</summary>
+    /// <summary>
+    /// Sets the property to <c>current / b</c>, null when either is null, <c>MinValue / -1</c> giving MinValue.
+    /// </summary>
     /// <typeparam name="TReceiver">The type of the variable.</typeparam>
     /// <typeparam name="TValue">The value type of the property (int or long).</typeparam>
     /// <param name="receiver">The variable the property belongs to.</param>
@@ -642,7 +656,9 @@ public static partial class ManagedGpuContext
         return result;
     }
 
-    /// <summary>Sets the property to <c>current % b</c>, null when either is null, <c>MinValue % -1</c> giving 0.</summary>
+    /// <summary>
+    /// Sets the property to <c>current % b</c>, null when either is null, <c>MinValue % -1</c> giving 0.
+    /// </summary>
     /// <typeparam name="TReceiver">The type of the variable.</typeparam>
     /// <typeparam name="TValue">The value type of the property (int or long).</typeparam>
     /// <param name="receiver">The variable the property belongs to.</param>

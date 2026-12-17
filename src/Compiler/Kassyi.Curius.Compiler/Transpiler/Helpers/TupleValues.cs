@@ -12,8 +12,8 @@ internal static class TupleValues
     public const int ItemsBeforeRest = 7;
 
     /// <summary>
-    /// Writes <c>System_ValueTuple&lt;...&gt;{e1, ..., e7, {e8, ...}}</c> for the tuple type <paramref name="type"/> and
-    /// the <paramref name="elements"/> of its literal (the operations after their implicit conversions).
+    /// Writes <c>System_ValueTuple&lt;...&gt;{e1, ..., e7, {e8, ...}}</c> for the tuple type <paramref name="type"/>
+    /// and the <paramref name="elements"/> of its literal (the operations after their implicit conversions).
     /// </summary>
     public static void AppendLiteral(INamedTypeSymbol type, ImmutableArray<IOperation> elements, SyntaxNode original,
         SyntaxNode lowered, ref TranspileContext context)
@@ -51,8 +51,8 @@ internal static class TupleValues
     /// (<see cref="TupleConversions"/>), the element as written otherwise (an explicit cast included).
     /// </summary>
     /// <remarks>
-    /// <paramref name="original"/> is the expression the semantic model knows and <paramref name="lowered"/> the one that
-    /// is written (<see cref="NullChecks.LoweredOperands"/>).
+    /// <paramref name="original"/> is the expression the semantic model knows and <paramref name="lowered"/> the one
+    /// that is written (<see cref="NullChecks.LoweredOperands"/>).
     /// </remarks>
     public static void AppendElement(IOperation element, ITypeSymbol type, SyntaxNode original, SyntaxNode lowered,
         ref TranspileContext context)

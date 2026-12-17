@@ -5,9 +5,13 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <summary>Transpiles the switch statement and its sections to CUDA C++.</summary>
 internal static class SwitchStatementTranspilers
 {
-    /// <summary>The CURI0003 text for a switch on a <c>Nullable&lt;T&gt;</c> that holds a barrier in a section, on the CPU state machine.</summary>
+    /// <summary>
+    /// The CURI0003 text for a switch on a <c>Nullable&lt;T&gt;</c> that holds a barrier in a section, on the CPU state
+    /// machine.
+    /// </summary>
     public const string NullableSwitchAcrossBarrier =
-        "a switch on a Nullable value with a barrier in a section on the CPU state machine (switch on its Value after testing HasValue, or build with CuriusNativeBarrierModel=Stack)";
+        "a switch on a Nullable value with a barrier in a section on the CPU state machine " +
+        "(switch on its Value after testing HasValue, or build with CuriusNativeBarrierModel=Stack)";
 
     /// <summary>
     /// Transpiles a switch statement and its case sections into C++ switch-case syntax.
@@ -80,9 +84,9 @@ internal static class SwitchStatementTranspilers
     private static bool IsNullable(SwitchStatementSyntax statement, SemanticModel model) =>
         GetGoverningType(statement, model) is { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T };
 
-    // The type the switch dispatches on: the type of its expression, or the type that a user-defined implicit conversion
-    // converts it to (C# spec §13.8.3: S? with an operator to int switches on an int, with one to int? on an int?). The
-    // expression is written with that conversion (ImplicitConversionInterceptor)
+    // The type the switch dispatches on: the type of its expression, or the type that a user-defined implicit
+    // conversion converts it to (C# spec §13.8.3: S? with an operator to int switches on an int, with one to int? on an
+    // int?). The expression is written with that conversion (ImplicitConversionInterceptor)
     private static ITypeSymbol? GetGoverningType(SwitchStatementSyntax statement, SemanticModel model) =>
         model.GetSafeOperation(statement) is ISwitchOperation { Value.Type: { } governingType }
             ? governingType

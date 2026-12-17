@@ -122,8 +122,9 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
                        operation.Syntax.RawKind == node.RawKind
             ? operation
             : null;
-        // A lifted compound assignment (p += q of a Nullable) tests HasValue and operates on the values, as C# lowers it
-        if (compound != null && LiftedOperatorEmitter.TryAppendCompound(node, compound, ref context))
+        // A lifted compound assignment (p += q of a Nullable) tests HasValue and operates on the values, as C# lowers
+        // it
+        if (compound != null && LiftedAssignmentEmitter.TryAppendCompound(node, compound, ref context))
         {
             return;
         }

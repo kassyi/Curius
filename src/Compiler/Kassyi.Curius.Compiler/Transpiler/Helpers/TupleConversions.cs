@@ -3,12 +3,13 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 /// <summary>
 /// Writes a value converted to another type where C++ cannot convert it as a whole: a tuple to a tuple of other element
 /// types element by element (C++ has no conversion between two <c>System_ValueTuple</c> specializations), a
-/// <c>Nullable</c> to its value or to another <c>Nullable</c>, and a <c>float</c> or <c>double</c> to an integer as .NET
-/// converts it (saturating, NaN giving 0).
+/// <c>Nullable</c> to its value or to another <c>Nullable</c>, and a <c>float</c> or <c>double</c> to an integer as
+/// .NET converts it (saturating, NaN giving 0).
 /// </summary>
 /// <remarks>
 /// A tuple is evaluated once into a temporary, and the target is built from its converted elements:
-/// <c>([&amp;]() { auto __curius_seq_0 = &lt;value&gt;; return System_ValueTuple&lt;long long, long long&gt;{static_cast&lt;long long&gt;(__curius_seq_0.Item1), ...}; }())</c>.
+/// <c>([&amp;]() { auto __curius_seq_0 = &lt;value&gt;; return System_ValueTuple&lt;long long, long
+/// long&gt;{static_cast&lt;long long&gt;(__curius_seq_0.Item1), ...}; }())</c>.
 /// </remarks>
 internal static class TupleConversions
 {
@@ -20,9 +21,10 @@ internal static class TupleConversions
         AddUserDefinedOperators(source, target, compilation, null);
 
     /// <summary>
-    /// Whether the conversion of <paramref name="source"/> to <paramref name="target"/> converts the elements of a tuple
-    /// to other element types, also as the value of a <c>Nullable</c> on either side (<c>(int, int)?</c> to
-    /// <c>(long, long)?</c>): C++ cannot make it of the whole value, and <see cref="Append"/> makes it element by element.
+    /// Whether the conversion of <paramref name="source"/> to <paramref name="target"/> converts the elements of a
+    /// tuple to other element types, also as the value of a <c>Nullable</c> on either side (<c>(int, int)?</c> to
+    /// <c>(long, long)?</c>): C++ cannot make it of the whole value, and <see cref="Append"/> makes it element by
+    /// element.
     /// </summary>
     public static bool ConvertsElements(ITypeSymbol source, ITypeSymbol target) =>
         source.UnwrapNullable() is INamedTypeSymbol { IsTupleType: true } sourceTuple &&
@@ -88,10 +90,9 @@ internal static class TupleConversions
     /// Writes the value that <paramref name="writeValue"/> writes, of the type <paramref name="source"/>, converted to
     /// <paramref name="target"/>. A user-defined conversion, of the value or of an element, is a call of its function.
     /// </summary>
-    public static void Append(ITypeSymbol source, ITypeSymbol target, UserDefinedConversionHelper.WriteOperand writeValue,
-        ref TranspileContext context)
+    public static void Append(ITypeSymbol source, ITypeSymbol target,
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context)
     {
-        var writer = context.Emitter.Writer;
         if (SymbolEqualityComparer.Default.Equals(source, target))
         {
             writeValue(ref context);
@@ -112,70 +113,92 @@ internal static class TupleConversions
             target is INamedTypeSymbol { IsTupleType: true } targetTuple &&
             sourceTuple.TupleElements.Length == targetTuple.TupleElements.Length)
         {
-            using var sequence = EvaluationOrder.BeginSequence(writer);
-            var number = EvaluationOrder.BeginDeclaration(ref context);
-            writeValue(ref context);
-            writer.AppendLine(";");
-            sequence.Return();
-            context.Emitter.Dialect.AppendType(ref context, targetTuple);
-            AppendElements(sourceTuple, targetTuple, number, 0, ref context);
+            AppendTuple(sourceTuple, targetTuple, writeValue, ref context);
             return;
         }
 
-        var sourceIsNullable = IsNullable(source);
-        var targetIsNullable = IsNullable(target);
-        if (sourceIsNullable && targetIsNullable)
+        switch (IsNullable(source), IsNullable(target))
         {
-            // HasValue ? T?(<value converted>) : T?()
-            using var sequence = EvaluationOrder.BeginSequence(writer);
-            var number = EvaluationOrder.BeginDeclaration(ref context);
-            writeValue(ref context);
-            writer.AppendLine(";");
-            sequence.Return();
-            EvaluationOrder.AppendTempName(writer, number);
-            writer.Append(".HasValue ? ");
-            context.Emitter.Dialect.AppendType(ref context, target);
-            using (writer.Parentheses())
-            {
-                Append(source.UnwrapNullable(), target.UnwrapNullable(), (ref TranspileContext ctx) =>
-                {
-                    EvaluationOrder.AppendTempName(ctx.Emitter.Writer, number);
-                    ctx.Emitter.Writer.Append(".Value");
-                }, ref context);
-            }
-
-            writer.Append(" : ");
-            context.Emitter.Dialect.AppendType(ref context, target);
-            writer.Append("()");
-            return;
+            case (true, true):
+                AppendNullableToNullable(source, target, writeValue, ref context);
+                return;
+            case (true, false):
+                AppendValueOfNullable(source, target, writeValue, ref context);
+                return;
+            case (false, true):
+                AppendAsNullable(source, target, writeValue, ref context);
+                return;
+            default:
+                AppendScalar(source, target, writeValue, ref context);
+                return;
         }
+    }
 
-        if (sourceIsNullable)
+    // The tuple is evaluated once, and the target built from its converted elements
+    private static void AppendTuple(INamedTypeSymbol source, INamedTypeSymbol target,
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context)
+    {
+        using var sequence = EvaluationOrder.BeginSequence(context.Emitter.Writer);
+        var number = DeclareValue(writeValue, ref context);
+        sequence.Return();
+        context.Emitter.Dialect.AppendType(ref context, target);
+        AppendElements(source, target, number, 0, ref context);
+    }
+
+    // HasValue ? T?(<value converted>) : T?()
+    private static void AppendNullableToNullable(ITypeSymbol source, ITypeSymbol target,
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        using var sequence = EvaluationOrder.BeginSequence(writer);
+        var number = DeclareValue(writeValue, ref context);
+        sequence.Return();
+        EvaluationOrder.AppendTempName(writer, number);
+        writer.Append(".HasValue ? ");
+        context.Emitter.Dialect.AppendType(ref context, target);
+        using (writer.Parentheses())
         {
-            // An explicit conversion of a Nullable to a value reads its Value
-            Append(source.UnwrapNullable(), target, (ref TranspileContext ctx) =>
+            Append(source.UnwrapNullable(), target.UnwrapNullable(), (ref TranspileContext ctx) =>
             {
-                using (ctx.Emitter.Writer.Parentheses())
-                {
-                    writeValue(ref ctx);
-                }
-
+                EvaluationOrder.AppendTempName(ctx.Emitter.Writer, number);
                 ctx.Emitter.Writer.Append(".Value");
             }, ref context);
-            return;
         }
 
-        if (targetIsNullable)
+        writer.Append(" : ");
+        context.Emitter.Dialect.AppendType(ref context, target);
+        writer.Append("()");
+    }
+
+    // An explicit conversion of a Nullable to a value reads its Value
+    private static void AppendValueOfNullable(ITypeSymbol source, ITypeSymbol target,
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context) =>
+        Append(source.UnwrapNullable(), target, (ref TranspileContext ctx) =>
         {
-            context.Emitter.Dialect.AppendType(ref context, target);
-            using (writer.Parentheses())
+            using (ctx.Emitter.Writer.Parentheses())
             {
-                Append(source, target.UnwrapNullable(), writeValue, ref context);
+                writeValue(ref ctx);
             }
 
-            return;
-        }
+            ctx.Emitter.Writer.Append(".Value");
+        }, ref context);
 
+    // T?(<value converted to T>)
+    private static void AppendAsNullable(ITypeSymbol source, ITypeSymbol target,
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context)
+    {
+        context.Emitter.Dialect.AppendType(ref context, target);
+        using (context.Emitter.Writer.Parentheses())
+        {
+            Append(source, target.UnwrapNullable(), writeValue, ref context);
+        }
+    }
+
+    // A saturating Prelude call where C++ does not convert as .NET does, or a static_cast
+    private static void AppendScalar(ITypeSymbol source, ITypeSymbol target,
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
         if (IntegerSemantics.GetConversionHelper(source, target, out var needsCast) is { } helper)
         {
             if (needsCast)
@@ -187,21 +210,27 @@ internal static class TupleConversions
             }
 
             writer.Append(helper);
-            using (writer.Parentheses())
-            {
-                writeValue(ref context);
-            }
-
-            return;
+        }
+        else
+        {
+            writer.Append("static_cast<");
+            context.Emitter.Dialect.AppendType(ref context, target);
+            writer.Append(">");
         }
 
-        writer.Append("static_cast<");
-        context.Emitter.Dialect.AppendType(ref context, target);
-        writer.Append(">");
         using (writer.Parentheses())
         {
             writeValue(ref context);
         }
+    }
+
+    // auto __curius_seq_<n> = <value>;
+    private static int DeclareValue(UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context)
+    {
+        var number = EvaluationOrder.BeginDeclaration(ref context);
+        writeValue(ref context);
+        context.Emitter.Writer.AppendLine(";");
+        return number;
     }
 
     // {e1, ..., e7, {e8, ...}} from the element <first>, each element of the temporary converted to the target's

@@ -572,7 +572,8 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         }
         else if (IsContextFieldValue(node))
         {
-            Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.StackArrayAcrossBarrier);
+            Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node,
+                GpuCodeConstraints.StackArrayAcrossBarrier);
         }
         else
         {

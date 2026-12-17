@@ -65,7 +65,8 @@ internal static class LoweredOperands
             // The operand itself may have been replaced by another form (a call that suspends is read from a context
             // temporary), but the nodes above it keep their kind
             var isOperand = step == path.Count - 1;
-            if (originalStep == null || loweredStep == null || (!isOperand && originalStep.RawKind != loweredStep.RawKind))
+            if (originalStep == null || loweredStep == null ||
+                (!isOperand && originalStep.RawKind != loweredStep.RawKind))
             {
                 return operand;
             }

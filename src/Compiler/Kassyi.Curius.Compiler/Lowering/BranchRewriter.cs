@@ -31,11 +31,13 @@ public class BranchRewriter(SemanticModel? semanticModel = null) : SplitPointBlo
 
         // The dispatch compares the temporary with == against each constant, which a Nullable<T> does not support as
         // C# tests it (HasValue, then the value). Until the state machine goes (#2105), the transpiler reports the form
-        if (semanticModel?.GetTypeSymbol(node.Expression) is { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } &&
+        if (semanticModel?.GetTypeSymbol(node.Expression) is
+                { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } &&
             base.VisitSwitchStatement(node) is SwitchStatementSyntax unflattened)
         {
             return unflattened
-                .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.NullableSwitchAcrossBarrierAnnotationKind))
+                .WithAdditionalAnnotations(
+                    new SyntaxAnnotation(LoweringAnnotations.NullableSwitchAcrossBarrierAnnotationKind))
                 .WithOriginalSpanFrom(node);
         }
 
