@@ -5,12 +5,13 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <c>SharedMemory&lt;T&gt;</c> (#543). Such an accessor is emitted for each closed struct type on CUDA and on the
 /// native CPU path, so its declarations are one buffer per closed type; the managed path runs the one compiled
 /// accessor, so the use that reaches it enters a type-key scope of the closed struct
-/// (<c>ManagedGpuContext.BeginTypeKeyScope</c>) that salts the key of the declaration. The managed bodies that hold such
-/// a use are the kernels and the device functions that <see cref="ManagedRewriteClassifier"/> lists.
+/// (<c>ManagedGpuContext.BeginTypeKeyScope</c>) that salts the key of the declaration. The managed bodies that hold
+/// such a use are the kernels and the device functions that <see cref="ManagedRewriteClassifier"/> lists.
 /// </summary>
 /// <remarks>
 /// A static or instance method of a generic struct is emitted once for the struct definition, in every dialect, so it
-/// takes no scope; a constructor has its own wrap (<c>ManagedExecutionRewriter.TryWrapGenericStructConstructor</c>).
+/// takes no scope. A creation or a <c>with</c> is wrapped for its constructor and its initializer
+/// (<see cref="TypeKeyedCreations"/>).
 /// </remarks>
 internal static class ManagedTypeKeyedMembers
 {
@@ -19,13 +20,14 @@ internal static class ManagedTypeKeyedMembers
 
     /// <summary>
     /// Returns the closed struct whose type-key scope <paramref name="use"/> enters, or <see langword="null"/> when the
-    /// use needs none or cannot have one (a store through a <c>ref</c>, an object initializer, a ref-like value).
+    /// use needs none or cannot have one (<see cref="HasNoWrap"/>, or members of two closed structs).
     /// </summary>
     /// <remarks>
     /// A use that reads a property or an indexer, or an assignment that writes one, is an expression that a call can
     /// wrap. The target of an assignment or an increment is not wrapped itself, inside parentheses or a deconstruction
     /// too: its assignment or increment is. A deconstruction is wrapped as a whole when the properties and indexers it
-    /// writes belong to one closed struct.
+    /// writes belong to one closed struct. A property that returns by reference is wrapped itself wherever it stands:
+    /// the call returns the reference.
     /// </remarks>
     public static INamedTypeSymbol? FindScopeStruct(ExpressionSyntax use, SemanticModel model)
     {
@@ -38,6 +40,11 @@ internal static class ManagedTypeKeyedMembers
             return other is null ? first : null;
         }
 
+        if (use is BaseObjectCreationExpressionSyntax or WithExpressionSyntax)
+        {
+            return TypeKeyedCreations.FindScopeStruct(use, model, out _, out _);
+        }
+
         // A name inside nameof is read by nothing, and the operator takes no call in place of its name
         var property = GetUsedProperty(use, model);
         if (property is null || !IsWrappable(use, property) || NameofOperator.Encloses(use, model))
@@ -45,7 +52,7 @@ internal static class ManagedTypeKeyedMembers
             return null;
         }
 
-        return AsScopeStruct(property.ContainingType, model.Compilation);
+        return GetScopeStruct(property, model.Compilation);
     }
 
     // The closed structs whose members the targets of a deconstruction write, nested tuples and parentheses included:
@@ -67,32 +74,45 @@ internal static class ManagedTypeKeyedMembers
             }
             else if (FindTargetStruct(target, model) is { } closedStruct)
             {
-                if (first is null)
-                {
-                    first = closedStruct;
-                }
-                else if (!SymbolEqualityComparer.Default.Equals(first, closedStruct))
-                {
-                    other = closedStruct;
-                }
+                AddStruct(closedStruct, ref first, ref other);
             }
         }
     }
 
     /// <summary>
-    /// Whether the deconstruction <paramref name="assignment"/> writes members of two closed structs
-    /// (<paramref name="first"/> and <paramref name="other"/>), which no one type-key scope serves: the managed path
-    /// runs it without a scope (CURI0128).
+    /// Records <paramref name="closedStruct"/> as the first closed struct of an expression, or as the first other one.
     /// </summary>
-    public static bool IsMixedDeconstruction(AssignmentExpressionSyntax assignment, SemanticModel model,
+    public static void AddStruct(INamedTypeSymbol closedStruct, ref INamedTypeSymbol? first,
+        ref INamedTypeSymbol? other)
+    {
+        if (first is null)
+        {
+            first = closedStruct;
+        }
+        else if (other is null && !SymbolEqualityComparer.Default.Equals(first, closedStruct))
+        {
+            other = closedStruct;
+        }
+    }
+
+    /// <summary>
+    /// Whether <paramref name="expression"/>, a deconstruction, a creation or a <c>with</c>, runs members of two closed
+    /// structs (<paramref name="first"/> and <paramref name="other"/>), which no one type-key scope serves: the managed
+    /// path runs it without a scope (CURI0128).
+    /// </summary>
+    public static bool MixesClosedStructs(ExpressionSyntax expression, SemanticModel model,
         [NotNullWhen(true)] out INamedTypeSymbol? first, [NotNullWhen(true)] out INamedTypeSymbol? other)
     {
         first = null;
         other = null;
-        if (assignment is { Left: TupleExpressionSyntax targets } &&
-            assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
+        if (expression is AssignmentExpressionSyntax { Left: TupleExpressionSyntax targets } &&
+            expression.IsKind(SyntaxKind.SimpleAssignmentExpression))
         {
             FindDeconstructionStructs(targets, model, ref first, ref other);
+        }
+        else
+        {
+            TypeKeyedCreations.FindScopeStruct(expression, model, out first, out other);
         }
 
         return first is not null && other is not null;
@@ -100,18 +120,31 @@ internal static class ManagedTypeKeyedMembers
 
     /// <summary>
     /// The closed struct whose type-key scope a use of <paramref name="property"/> needs: its containing type when that
-    /// is a generic struct that declares <c>SharedMemory&lt;T&gt;</c> and the property returns a value that a call can
-    /// wrap; otherwise <see langword="null"/>.
+    /// is a generic struct that declares <c>SharedMemory&lt;T&gt;</c> and an accessor of the property may reach a
+    /// declaration (<see cref="SharedMemoryReach"/>); otherwise <see langword="null"/>.
     /// </summary>
     public static INamedTypeSymbol? GetScopeStruct(IPropertySymbol property, Compilation compilation) =>
-        !property.ReturnsByRef && !property.ReturnsByRefReadonly && !property.Type.IsRefLikeType
-            ? AsScopeStruct(property.ContainingType, compilation)
+        AsScopeStruct(property.ContainingType, compilation) is { } closedStruct &&
+        SharedMemoryReach.MayReach(property, compilation)
+            ? closedStruct
             : null;
 
-    // An auto-property target reaches no declaration, so it needs no scope and takes none from the other targets
+    /// <summary>
+    /// Whether no call can wrap a use of <paramref name="property"/>: it returns a pointer by reference, and C# takes
+    /// no pointer as a type argument (CS0306). The managed path runs such a use without a scope (CURI0128).
+    /// </summary>
+    public static bool HasNoWrap(IPropertySymbol property) =>
+        ReturnsReference(property) && property.Type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer;
+
+    /// <summary>Whether <paramref name="property"/> returns by <c>ref</c> or <c>ref readonly</c>.</summary>
+    public static bool ReturnsReference(IPropertySymbol property) =>
+        property.ReturnsByRef || property.ReturnsByRefReadonly;
+
+    // A target that returns by reference is wrapped itself, and an auto-property target reaches no declaration: neither
+    // needs the scope of the whole deconstruction
     private static INamedTypeSymbol? FindTargetStruct(ExpressionSyntax target, SemanticModel model) =>
         AsAccess(target) is { } access && model.GetSymbol(access) is IPropertySymbol property &&
-        !IsAutoProperty(property)
+        !ReturnsReference(property)
             ? GetScopeStruct(property, model.Compilation)
             : null;
 
@@ -123,7 +156,11 @@ internal static class ManagedTypeKeyedMembers
     {
         foreach (var syntaxRef in property.OriginalDefinition.DeclaringSyntaxReferences)
         {
-            if (syntaxRef.GetSyntax() is not PropertyDeclarationSyntax { ExpressionBody: null, AccessorList: { } accessors })
+            if (syntaxRef.GetSyntax() is not PropertyDeclarationSyntax
+                {
+                    ExpressionBody: null,
+                    AccessorList: { } accessors
+                })
             {
                 return false;
             }
@@ -140,7 +177,11 @@ internal static class ManagedTypeKeyedMembers
         return property.OriginalDefinition.DeclaringSyntaxReferences.Length > 0;
     }
 
-    private static INamedTypeSymbol? AsScopeStruct(INamedTypeSymbol? closedStruct, Compilation compilation) =>
+    /// <summary>
+    /// <paramref name="closedStruct"/> when it is a generic struct that declares <c>SharedMemory&lt;T&gt;</c>;
+    /// otherwise <see langword="null"/>.
+    /// </summary>
+    public static INamedTypeSymbol? AsScopeStruct(INamedTypeSymbol? closedStruct, Compilation compilation) =>
         closedStruct is { TypeKind: TypeKind.Struct, IsGenericType: true } &&
         DeclaresSharedMemoryInStruct(closedStruct, compilation)
             ? closedStruct
@@ -152,9 +193,9 @@ internal static class ManagedTypeKeyedMembers
     /// expression.
     /// </summary>
     /// <remarks>
-    /// A binding (<c>?.Cell</c>, <c>?[i]</c>) is a use only inside a null-conditional access that the managed copy writes
-    /// on a pattern variable (<c>ManagedConditionalAccess.NeedsReceiverVariable</c>), which asks for the uses whose
-    /// target starts with one: the scope then wraps the use on the variable, where a binding could not stand.
+    /// A binding (<c>?.Cell</c>, <c>?[i]</c>) is a use only inside a null-conditional access that the managed copy
+    /// writes on a pattern variable (<c>ManagedConditionalAccess.NeedsReceiverVariable</c>), which asks for the uses
+    /// whose target starts with one: the scope then wraps the use on the variable, where a binding could not stand.
     /// </remarks>
     public static ExpressionSyntax? GetAccessTarget(ExpressionSyntax use) =>
         use switch
@@ -175,31 +216,27 @@ internal static class ManagedTypeKeyedMembers
             ? target
             : null;
 
-    private static IPropertySymbol? GetUsedProperty(ExpressionSyntax use, SemanticModel model) =>
+    /// <summary>
+    /// The property or indexer that <paramref name="use"/> reads or writes (<see cref="GetAccessTarget"/>).
+    /// </summary>
+    public static IPropertySymbol? GetUsedProperty(ExpressionSyntax use, SemanticModel model) =>
         GetAccessTarget(use) is { } target ? model.GetSymbol(target) as IPropertySymbol : null;
 
     private static bool IsWrappable(ExpressionSyntax use, IPropertySymbol property)
     {
-        // The call can wrap a value; it cannot wrap a variable, a reference or a type that C# keeps out of a type
-        // argument
-        if (property.ReturnsByRef || property.ReturnsByRefReadonly || property.Type.IsRefLikeType)
+        var isAccess = use is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax
+            or MemberBindingExpressionSyntax or ElementBindingExpressionSyntax;
+        if (ReturnsReference(property))
         {
-            return false;
+            // The wrapped access is a variable: an assignment, an increment or a ref argument takes it as one
+            return isAccess && !HasNoWrap(property);
         }
 
-        switch (use)
-        {
-            case MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or MemberBindingExpressionSyntax
-                or ElementBindingExpressionSyntax:
-                // A target is wrapped through its assignment, increment or deconstruction; a ref argument cannot be
-                // wrapped
-                return !PropertyAccessorCall.IsAssignmentTarget(use) &&
-                       use.Parent is not ArgumentSyntax { RefKindKeyword.RawKind: not 0 };
-            default:
-                // An assignment inside an object initializer is a member initializer, not an expression
-                return use.Parent is not InitializerExpressionSyntax &&
-                       use.Parent is not ArgumentSyntax { RefKindKeyword.RawKind: not 0 };
-        }
+        // A target is wrapped through its assignment, increment or deconstruction. An assignment inside an object
+        // initializer is a member initializer, not an expression: the creation is wrapped
+        return isAccess
+            ? !PropertyAccessorCall.IsAssignmentTarget(use)
+            : use.Parent is not InitializerExpressionSyntax;
     }
 
     private static bool IsIncrementOrDecrement(SyntaxKind kind) =>

@@ -34,6 +34,9 @@ public partial struct OutsideScopeCell<T> where T : unmanaged
     // CURI0128: a method of the struct runs in the scope of whatever called it
     public int Read() => Value;
 
+    // CURI0128: the initializer runs the setter in the scope of whatever called the method
+    public static OutsideScopeCell<byte> Create() => new OutsideScopeCell<byte> { Value = 1 };
+
     // CURI0128: the managed copy wraps a use with a receiver, and a member named alone has none
     [GpuDeviceFunction]
     public int ReadOnDevice() => Value;
@@ -54,8 +57,23 @@ public struct OutsideScopeHolder
     }
 }
 
+public struct OutsideScopePair
+{
+    public OutsideScopeCell<byte> First;
+    public OutsideScopeCell<short> Second;
+}
+
 public static partial class TypeKeyedUseOutsideScopeKernels
 {
+    [GpuKernel]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void MixedInitializerKernel(int[] output)
+    {
+        // CURI0128: one scope serves one closed type, so the creation runs without one
+        var pair = new OutsideScopePair { First = { Value = 1 }, Second = { Value = 2 } };
+        output[ThreadIndex.X] = pair.First.Lane + pair.Second.Lane;
+    }
+
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void MixedDeconstructionKernel(int[] output)

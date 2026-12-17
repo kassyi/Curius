@@ -115,8 +115,8 @@ public static partial class ManagedGpuContext
     }
 
     // A generic struct constructor is monomorphized per closed struct type on CUDA and on the native CPU path (#543), so
-    // each closed generic struct gets a distinct 64-bit salt on the managed path without reflection. A generic ref struct
-    // is a key too, so the type parameter allows one.
+    // each closed generic struct gets a distinct 64-bit salt on the managed path without reflection. A generic ref
+    // struct is a key too, so the type parameter allows one.
     private static class TypeKeySalt<TKey>
         where TKey : allows ref struct
     {
@@ -151,6 +151,52 @@ public static partial class ManagedGpuContext
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static T EndTypeKeyScope<T>(ulong previousSalt, T value)
         where T : allows ref struct
+    {
+        s_currentTypeKeySalt = previousSalt;
+        return value;
+    }
+
+    /// <summary>
+    /// <see cref="EndTypeKeyScope{T}"/> for a use that returns by reference: gives the reference back (#543). For
+    /// generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the variable.</typeparam>
+    /// <param name="previousSalt">The salt returned by <see cref="BeginTypeKeyScope{TKey}"/>.</param>
+    /// <param name="value">The variable that the use returned.</param>
+    /// <returns>A reference to <paramref name="value"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static ref T EndReferenceTypeKeyScope<T>(ulong previousSalt, ref T value)
+        where T : allows ref struct
+    {
+        s_currentTypeKeySalt = previousSalt;
+        return ref value;
+    }
+
+    /// <summary>
+    /// <see cref="EndTypeKeyScope{T}"/> for a use that returns by read-only reference: gives the reference back (#543).
+    /// For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the variable.</typeparam>
+    /// <param name="previousSalt">The salt returned by <see cref="BeginTypeKeyScope{TKey}"/>.</param>
+    /// <param name="value">The variable that the use returned.</param>
+    /// <returns>A read-only reference to <paramref name="value"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static ref readonly T EndReadOnlyReferenceTypeKeyScope<T>(ulong previousSalt, ref readonly T value)
+        where T : allows ref struct
+    {
+        s_currentTypeKeySalt = previousSalt;
+        return ref value;
+    }
+
+    /// <summary>
+    /// <see cref="EndTypeKeyScope{T}"/> for a use that is a pointer or a function pointer, which C# does not take as a
+    /// type argument (#543). For generated code only.
+    /// </summary>
+    /// <param name="previousSalt">The salt returned by <see cref="BeginTypeKeyScope{TKey}"/>.</param>
+    /// <param name="value">The pointer.</param>
+    /// <returns><paramref name="value"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static unsafe void* EndPointerTypeKeyScope(ulong previousSalt, void* value)
     {
         s_currentTypeKeySalt = previousSalt;
         return value;

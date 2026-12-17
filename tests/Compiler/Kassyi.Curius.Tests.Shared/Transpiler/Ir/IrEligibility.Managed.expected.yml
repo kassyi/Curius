@@ -167,6 +167,16 @@
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.WriteThroughRef", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.WriteThroughRef", unsupported: "Managed:IrVariableReference/-", count: 3}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericCell.StaticCell", reason: "SharedMemoryLocal", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericFormsCreation.CreateOfByte", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericFormsCreation.CreateOfByte", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericFormsCreation.CreateOfByte", unsupported: "Managed:IrLocalDeclaration/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericFormsCreation.CreateOfByte", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericFormsCreation.CreateOfByte", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericFormsCreation.CreateOfShort", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericFormsCreation.CreateOfShort", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericFormsCreation.CreateOfShort", unsupported: "Managed:IrLocalDeclaration/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericFormsCreation.CreateOfShort", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericFormsCreation.CreateOfShort", unsupported: "Managed:IrVariableReference/-", count: 2}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.ReadCellInDeviceFunction", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.ReadCellInDeviceFunction", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.ReadCellInDeviceFunction", unsupported: "Managed:IrBlock/-", count: 1}
@@ -177,6 +187,11 @@
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.ReadCellInDeviceFunction", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.ReadCellInDeviceFunction", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.ReadCellInDeviceFunction", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.SetSlot", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.SetSlot", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.SetSlot", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.SetSlot", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.SetSlot", unsupported: "Managed:IrVariableReference/-", count: 2}
 - {file: "Core/SharedMemoryLocalFormsKernels.cu.cs", method: "SharedMemoryLocalFormsKernels.StoreAndLoad", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Core/SharedMemoryLocalFormsKernels.cu.cs", method: "SharedMemoryLocalFormsKernels.StoreAndLoad", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryLocalFormsKernels.cu.cs", method: "SharedMemoryLocalFormsKernels.StoreAndLoad", unsupported: "Managed:IrBlock/-", count: 1}

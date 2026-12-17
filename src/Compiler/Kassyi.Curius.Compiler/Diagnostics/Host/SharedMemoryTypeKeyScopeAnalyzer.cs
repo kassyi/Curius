@@ -12,8 +12,9 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 /// each use in a kernel or a device function body that it copies (<see cref="ManagedTypeKeyedMembers"/>, #543). The
 /// other members of a struct run as the user wrote them, inside the scope of whatever called them: only an accessor or
 /// a constructor of the same closed struct is in the right scope there. A use without <c>this.</c> in a copied device
-/// function of the struct, and a deconstruction that writes members of two closed structs, have no scope either. The
-/// warning stands only where the project builds the CPU paths: CUDA gives every use its own closed type's buffer.
+/// function of the struct, and a deconstruction, a creation or a <c>with</c> that runs members of two closed structs,
+/// have no scope either. The warning stands only where the project builds the CPU paths: CUDA gives every use its own
+/// closed type's buffer.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
@@ -38,8 +39,8 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
 
-        // [WHY] Gated per compilation: the struct walk asks the semantic model about every name and member access, and a
-        // compilation without a generic struct that declares SharedMemory<T> has no use to report
+        // [WHY] Gated per compilation: the struct walk asks the semantic model about every name and member access, and
+        // a compilation without a generic struct that declares SharedMemory<T> has no use to report
         context.RegisterCompilationStartAction(static start =>
         {
             if (!CpuBarrierModels.Read(start.Options.AnalyzerConfigOptionsProvider.GlobalOptions).BuildsCpuPaths ||
@@ -50,7 +51,12 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
 
             start.RegisterSyntaxNodeAction(AnalyzeStruct, SyntaxKind.StructDeclaration,
                 SyntaxKind.RecordStructDeclaration);
-            start.RegisterSyntaxNodeAction(AnalyzeDeconstruction, SyntaxKind.SimpleAssignmentExpression);
+            start.RegisterSyntaxNodeAction(AnalyzeMixedClosedStructs, SyntaxKind.SimpleAssignmentExpression,
+                SyntaxKind.ObjectCreationExpression, SyntaxKind.ImplicitObjectCreationExpression,
+                SyntaxKind.WithExpression);
+            start.RegisterSyntaxNodeAction(AnalyzeUnwrappableUse, SyntaxKind.SimpleMemberAccessExpression,
+                SyntaxKind.ElementAccessExpression, SyntaxKind.MemberBindingExpression,
+                SyntaxKind.ElementBindingExpression);
         });
     }
 
@@ -67,7 +73,8 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
                 if (node is TypeDeclarationSyntax typeDecl &&
                     typeDecl.Kind() is SyntaxKind.StructDeclaration or SyntaxKind.RecordStructDeclaration &&
                     IsGenericOrInGeneric(typeDecl) &&
-                    compilation.GetCachedSemanticModel(tree).GetDeclaredSymbol(typeDecl, cancellationToken) is { } symbol &&
+                    compilation.GetCachedSemanticModel(tree).GetDeclaredSymbol(typeDecl, cancellationToken) is
+                        { } symbol &&
                     ManagedTypeKeyedMembers.DeclaresSharedMemoryInStruct(symbol, compilation))
                 {
                     return true;
@@ -118,8 +125,8 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static void AnalyzeUse(SyntaxNodeAnalysisContext context, ExpressionSyntax use, MemberDeclarationSyntax member,
-        MemberKind kind, INamedTypeSymbol self)
+    private static void AnalyzeUse(SyntaxNodeAnalysisContext context, ExpressionSyntax use,
+        MemberDeclarationSyntax member, MemberKind kind, INamedTypeSymbol self)
     {
         var model = context.SemanticModel;
         if (use is IdentifierNameSyntax identifier)
@@ -127,7 +134,6 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             // The managed copy wraps a use with a receiver; a member named alone has none to wrap
             if (IsBareMemberUse(identifier) &&
                 model.GetSymbol(identifier, context.CancellationToken) is IPropertySymbol property &&
-                !ManagedTypeKeyedMembers.IsAutoProperty(property) &&
                 ManagedTypeKeyedMembers.GetScopeStruct(property, model.Compilation) is { } closedStruct &&
                 !IsInOwnScope(kind, closedStruct, self) &&
                 !NameofOperator.Encloses(identifier, model))
@@ -140,8 +146,9 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        // The copied bodies are scoped by the managed rewrite; a deconstruction of two closed structs has no scope
-        // anywhere (AnalyzeDeconstruction). FindScopeStruct leaves out the operand of nameof, which runs nothing
+        // The copied bodies are scoped by the managed rewrite; an expression that runs members of two closed structs
+        // has no scope anywhere (AnalyzeMixedClosedStructs). FindScopeStruct leaves out the operand of nameof, which
+        // runs nothing
         if (kind == MemberKind.Copied ||
             ManagedTypeKeyedMembers.FindScopeStruct(use, model) is not { } scopeStruct ||
             IsInOwnScope(kind, scopeStruct, self))
@@ -149,39 +156,52 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        string? label = null;
-        if (use is AssignmentExpressionSyntax { Left: TupleExpressionSyntax })
-        {
-            label = "deconstruction";
-        }
-        else if (ManagedTypeKeyedMembers.GetAccessTarget(use) is { } target &&
-                 model.GetSymbol(target, context.CancellationToken) is IPropertySymbol used &&
-                 !ManagedTypeKeyedMembers.IsAutoProperty(used))
-        {
-            label = $"use of '{used.Name}'";
-        }
-
-        if (label is not null)
-        {
-            Report(context, use, label, scopeStruct, GetCallerScopeReason(member, model, context.CancellationToken));
-        }
+        var label = ManagedTypeKeyedMembers.GetUsedProperty(use, model) is { } used
+            ? $"use of '{used.Name}'"
+            : DescribeExpression(use);
+        Report(context, use, label, scopeStruct, GetCallerScopeReason(member, model, context.CancellationToken));
     }
 
-    // A deconstruction that writes members of two closed structs stays without a scope (ManagedTypeKeyedMembers)
-    private static void AnalyzeDeconstruction(SyntaxNodeAnalysisContext context)
+    private static string DescribeExpression(ExpressionSyntax expression) => expression switch
     {
-        var assignment = (AssignmentExpressionSyntax)context.Node;
-        if (assignment.Left is not TupleExpressionSyntax ||
-            !ManagedTypeKeyedMembers.IsMixedDeconstruction(assignment, context.SemanticModel, out var first,
+        AssignmentExpressionSyntax => "deconstruction",
+        WithExpressionSyntax => "'with' expression",
+        _ => "creation"
+    };
+
+    // An expression that runs members of two closed structs stays without a scope (ManagedTypeKeyedMembers)
+    private static void AnalyzeMixedClosedStructs(SyntaxNodeAnalysisContext context)
+    {
+        var expression = (ExpressionSyntax)context.Node;
+        if (!ManagedTypeKeyedMembers.MixesClosedStructs(expression, context.SemanticModel, out var first,
                 out var other) ||
-            !IsInDeviceBody(assignment, context.SemanticModel, context.CancellationToken))
+            !IsInDeviceBody(expression, context.SemanticModel, context.CancellationToken))
         {
             return;
         }
 
-        context.ReportDiagnostic(CuriusDiagnostics.TypeKeyedSharedMemoryUseOutsideScope, assignment, "deconstruction",
-            first.GetFullyQualifiedCsharpName(),
-            $"it also writes a member of '{other.GetFullyQualifiedCsharpName()}', and one scope serves one closed type");
+        Report(context, expression, DescribeExpression(expression), first,
+            $"it also writes a member of '{other.GetFullyQualifiedCsharpName()}', " +
+            "and one scope serves one closed type");
+    }
+
+    // A property that returns a pointer by reference: no call can take it (ManagedTypeKeyedMembers.HasNoWrap)
+    private static void AnalyzeUnwrappableUse(SyntaxNodeAnalysisContext context)
+    {
+        var use = (ExpressionSyntax)context.Node;
+        var model = context.SemanticModel;
+        if (model.GetSymbol(use, context.CancellationToken) is not IPropertySymbol property ||
+            !ManagedTypeKeyedMembers.HasNoWrap(property) ||
+            ManagedTypeKeyedMembers.GetScopeStruct(property, model.Compilation) is not { } closedStruct ||
+            SymbolEqualityComparer.Default.Equals(context.ContainingSymbol?.ContainingType, closedStruct) ||
+            NameofOperator.Encloses(use, model) ||
+            !IsInDeviceBody(use, model, context.CancellationToken))
+        {
+            return;
+        }
+
+        Report(context, use, $"use of '{property.Name}'", closedStruct,
+            "it returns a pointer by reference, which managed execution cannot pass through a scope");
     }
 
     private static void Report(SyntaxNodeAnalysisContext context, ExpressionSyntax use, string label,

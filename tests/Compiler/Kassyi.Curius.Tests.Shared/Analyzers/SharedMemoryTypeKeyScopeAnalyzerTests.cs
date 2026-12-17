@@ -21,8 +21,9 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
                                                    .GetDiagnosticsAsync();
 
         // The other closed type in a getter, a method, a member named alone in a device function, another struct's
-        // getter and a deconstruction of two closed types
-        Assert.Equal(5, diagnostics.Length);
+        // getter, an
+        // initializer in a method, and a deconstruction and an initializer of two closed types
+        Assert.Equal(7, diagnostics.Length);
         Assert.All(diagnostics, diagnostic => Assert.Equal("CURI0128", diagnostic.Id));
     }
 

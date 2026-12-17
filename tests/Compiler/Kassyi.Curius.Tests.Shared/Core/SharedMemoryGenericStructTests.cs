@@ -206,6 +206,132 @@ public class SharedMemoryGenericStructTests : TranspilerTestBase
         Assert.Equal(Lanes(100), output);
     }
 
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructObjectInitializerForm_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericStructKernels.LaunchObjectInitializerFormKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructWithForm_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericStructKernels.LaunchWithFormKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructNestedInitializerForm_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericStructKernels.LaunchNestedInitializerFormKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructRefPropertyForm_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericStructKernels.LaunchRefPropertyFormKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructRefArgumentForm_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericStructKernels.LaunchRefArgumentFormKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructRefLikePropertyForm_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericStructKernels.LaunchRefLikePropertyFormKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructPointerPropertyForm_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericStructKernels.LaunchPointerPropertyFormKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructConstructorSetterForm_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericStructKernels.LaunchConstructorSetterFormKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructReadByEveryForm_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericStructKernels.LaunchReadFormsKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
     private void Run(bool forceManaged, Action launch)
     {
         Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");

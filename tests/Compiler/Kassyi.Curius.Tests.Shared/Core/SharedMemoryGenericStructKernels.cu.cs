@@ -120,6 +120,68 @@ public ref struct SharedGenericRefCell<T> where T : unmanaged
 }
 
 /// <summary>
+/// A generic struct whose members reach the one buffer of <c>Slot</c>, each in a form that the managed copy has to wrap
+/// in its own way (#543). <c>Plain</c> runs code that reaches no declaration.
+/// </summary>
+public unsafe struct SharedGenericForms<T> where T : unmanaged
+{
+    public int Lane;
+
+    public SharedGenericForms(int lane, int value)
+    {
+        Lane = lane;
+        Stored = value;
+    }
+
+    public SharedMemory<int> Buffer => new SharedMemory<int>(32);
+
+    public ref int Slot => ref Buffer[Lane];
+
+    public ref readonly int ReadOnlySlot => ref Buffer[Lane];
+
+    public int* Pointer
+    {
+        get
+        {
+            fixed (int* start = &Buffer[0])
+            {
+                return start + Lane;
+            }
+        }
+    }
+
+    public int Stored
+    {
+        get => Buffer[Lane];
+        set => Buffer[Lane] = value;
+    }
+
+    public int Plain => Lane * 2;
+}
+
+/// <summary>Holds a <see cref="SharedGenericForms{T}"/> in a field, for a nested initializer.</summary>
+public struct SharedGenericFormsHolder<T> where T : unmanaged
+{
+    public SharedGenericForms<T> Inner;
+}
+
+/// <summary>Creates a <see cref="SharedGenericForms{T}"/> in device functions without a barrier.</summary>
+public static partial class SharedGenericFormsCreation
+{
+    [GpuDeviceFunction]
+    public static void CreateOfByte(int lane, int value)
+    {
+        var created = new SharedGenericForms<byte>(lane, value);
+    }
+
+    [GpuDeviceFunction]
+    public static void CreateOfShort(int lane, int value)
+    {
+        var created = new SharedGenericForms<short>(lane, value);
+    }
+}
+
+/// <summary>
 /// A non-generic struct with the same members, to show that the key of a non-generic struct does not change (#543).
 /// </summary>
 public struct SharedPlainCell
@@ -435,6 +497,192 @@ public static partial class SharedMemoryGenericStructKernels
 
         output[lane] = ReadCellInDeviceFunction(lane) + bad;
     }
+
+    // An object initializer runs the setter inside the creation
+    [GpuKernel]
+    public static unsafe void ObjectInitializerFormKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericForms<byte>);
+        first.Lane = lane;
+        first = new SharedGenericForms<byte> { Lane = lane, Stored = 100 + lane };
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericForms<short>);
+        second.Lane = lane;
+        second = new SharedGenericForms<short> { Lane = lane, Stored = 200 + lane };
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericForms<byte>);
+        read.Lane = lane;
+        output[lane] = read.Stored + read.Plain - (lane * 2);
+    }
+
+    // A with expression runs the setter inside itself
+    [GpuKernel]
+    public static unsafe void WithFormKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericForms<byte>);
+        first.Lane = lane;
+        first = first with { Stored = 100 + lane };
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericForms<short>);
+        second.Lane = lane;
+        second = second with { Stored = 200 + lane };
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericForms<byte>);
+        read.Lane = lane;
+        output[lane] = read.Stored + read.Plain - (lane * 2);
+    }
+
+    // A nested initializer runs the setter of a field of the created struct
+    [GpuKernel]
+    public static unsafe void NestedInitializerFormKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericForms<byte>);
+        first.Lane = lane;
+        first = new SharedGenericFormsHolder<byte> { Inner = { Lane = lane, Stored = 100 + lane } }.Inner;
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericForms<short>);
+        second.Lane = lane;
+        second = new SharedGenericFormsHolder<short> { Inner = { Lane = lane, Stored = 200 + lane } }.Inner;
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericForms<byte>);
+        read.Lane = lane;
+        output[lane] = read.Stored + read.Plain - (lane * 2);
+    }
+
+    // A property that returns by reference is an assignment target
+    [GpuKernel]
+    public static unsafe void RefPropertyFormKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericForms<byte>);
+        first.Lane = lane;
+        first.Slot = 100 + lane;
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericForms<short>);
+        second.Lane = lane;
+        second.Slot = 200 + lane;
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericForms<byte>);
+        read.Lane = lane;
+        output[lane] = read.Stored + read.Plain - (lane * 2);
+    }
+
+    // and a ref argument
+    [GpuKernel]
+    public static unsafe void RefArgumentFormKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericForms<byte>);
+        first.Lane = lane;
+        SetSlot(ref first.Slot, 100 + lane);
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericForms<short>);
+        second.Lane = lane;
+        SetSlot(ref second.Slot, 200 + lane);
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericForms<byte>);
+        read.Lane = lane;
+        output[lane] = read.Stored + read.Plain - (lane * 2);
+    }
+
+    // A property that returns the SharedMemory<T> itself
+    [GpuKernel]
+    public static unsafe void RefLikePropertyFormKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericForms<byte>);
+        first.Lane = lane;
+        first.Buffer[lane] = 100 + lane;
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericForms<short>);
+        second.Lane = lane;
+        second.Buffer[lane] = 200 + lane;
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericForms<byte>);
+        read.Lane = lane;
+        output[lane] = read.Stored + read.Plain - (lane * 2);
+    }
+
+    // A pointer, which C# takes as no type argument
+    [GpuKernel]
+    public static unsafe void PointerPropertyFormKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericForms<byte>);
+        first.Lane = lane;
+        *first.Pointer = 100 + lane;
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericForms<short>);
+        second.Lane = lane;
+        *second.Pointer = 200 + lane;
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericForms<byte>);
+        read.Lane = lane;
+        output[lane] = read.Stored + read.Plain - (lane * 2);
+    }
+
+    // A constructor that uses a setter, called in a device function without a barrier
+    [GpuKernel]
+    public static unsafe void ConstructorSetterFormKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericForms<byte>);
+        first.Lane = lane;
+        SharedGenericFormsCreation.CreateOfByte(lane, 100 + lane);
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericForms<short>);
+        second.Lane = lane;
+        SharedGenericFormsCreation.CreateOfShort(lane, 200 + lane);
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericForms<byte>);
+        read.Lane = lane;
+        output[lane] = read.Stored + read.Plain - (lane * 2);
+    }
+
+    // The read forms: each gives the value that the setter of the same closed type stored
+    [GpuKernel]
+    public static unsafe void ReadFormsKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericForms<byte>);
+        first.Lane = lane;
+        first.Stored = 100 + lane;
+        Gpu.SyncThreads();
+
+        var second = default(SharedGenericForms<short>);
+        second.Lane = lane;
+        second.Stored = 200 + lane;
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericForms<byte>);
+        read.Lane = lane;
+        int expected = 100 + lane;
+        bool same = read.Slot == expected && read.ReadOnlySlot == expected && *read.Pointer == expected &&
+                    read.Buffer[lane] == expected;
+        output[lane] = same ? expected : -1;
+    }
+
+    [GpuDeviceFunction]
+    public static void SetSlot(ref int slot, int value) => slot = value;
 
     // A non-generic struct: one buffer per declaration, as before
     [GpuKernel]

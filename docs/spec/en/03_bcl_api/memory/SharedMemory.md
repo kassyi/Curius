@@ -142,18 +142,22 @@ A declaration in a member of a generic struct (a constructor, or a property or i
 ```csharp
 public struct Cell<T> where T : unmanaged
 {
-    public int Slot
-    {
-        get
-        {
-            var box = new SharedMemory<int>(32);   // one buffer per block for Cell<byte>, another for Cell<short>
-            return box[ThreadIndex.X];
-        }
-    }
+    // One buffer per block for Cell<byte>, another for Cell<short>
+    public int Slot => CellFunctions.Read(new SharedMemory<int>(32));
+}
+
+public static partial class CellFunctions
+{
+    [GpuDeviceFunction]
+    public static int Read(SharedMemory<int> box) => box[ThreadIndex.X];
 }
 ```
 
-The rule covers static declarations. A dynamic declaration (a count that is not a C# constant) in a `static` `[GpuDeviceFunction]` is one region per declaration, whichever closed type runs it (see [Dynamic Shared Memory](#dynamic-shared-memory)); a constructor or accessor of a generic struct cannot hold one on CUDA (CURI0003). A `static` `[GpuDeviceFunction]` of a generic struct is emitted once for the struct definition, so its declarations are one buffer for all closed types in every dialect. Managed execution enters the key scope of the closed struct wherever a kernel or a device function uses such a member, and a use inside another use takes the scope of its own closed type. The other members of a struct run as ordinary C# there and keep the scope of their caller, so a use written in one of them gets the buffer of its closed type only when it is an accessor or a constructor of that same struct that uses its own type; any other such use is reported as [CURI0128](../diagnostics/CURI0128.md), and so are a use by name alone, without `this.`, in a device function of the struct and a deconstruction that writes members of two closed types.
+The rule covers static declarations. A dynamic declaration (a count that is not a C# constant) in a `static` `[GpuDeviceFunction]` is one region per declaration, whichever closed type runs it (see [Dynamic Shared Memory](#dynamic-shared-memory)); a constructor or accessor of a generic struct cannot hold one on CUDA (CURI0003). A `static` `[GpuDeviceFunction]` of a generic struct is emitted once for the struct definition, so its declarations are one buffer for all closed types in every dialect.
+
+Managed execution selects the buffer by entering the key scope of the closed struct around each use that a kernel or a device function makes of such a member: a property, an indexer, a constructor, an object initializer, a `with` expression and a deconstruction. A use inside another use takes the scope of its own closed type.
+
+The other members of a struct run as ordinary C# there and keep the scope of their caller. Only an accessor or a constructor that uses its own closed type is in the right scope. Every other use, and the uses that no one scope can serve, are reported as [CURI0128](../diagnostics/CURI0128.md).
 
 The CPU and managed dialects allocate shared memory at run time, not statically. To keep one buffer per declaration, the compiler gives every declaration a **site key**: a 64-bit FNV-1a hash of the declaring method's documentation comment ID and the declaration's ordinal. The native CPU runtime looks up buffers by site key. The managed runtime looks up static buffers by site key and element type. For generic device functions, the key comes from the generic definition (see [Generic device functions](#generic-device-functions)).
 

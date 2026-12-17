@@ -49,6 +49,17 @@ public partial struct InScopeCell<T> where T : unmanaged
 
     public int GetCount() => Count;
 
+    // A computed property that reaches no declaration needs no scope
+    public int Doubled => Lane * 2;
+
+    public int GetDoubled() => Doubled;
+
+    public static InScopeCell<T> operator +(InScopeCell<T> a, InScopeCell<T> b)
+    {
+        int lane = a.Doubled + b.Doubled;
+        return new InScopeCell<T> { Lane = lane };
+    }
+
     public string Name() => nameof(Value);
 
     // The operand of nameof runs nothing, qualified or as the receiver of another name
@@ -80,6 +91,10 @@ public static partial class TypeKeyedUseInScopeKernels
         // An auto-property of another closed type reaches no buffer, so it leaves the deconstruction one closed type
         var other = new InScopeCell<int>(ThreadIndex.X);
         (cell.Value, other.Count) = (3, 4);
-        output[ThreadIndex.X] = cell.Value + cell.Sum + ReadByte(ThreadIndex.X);
+        // An initializer and a with that write one closed type are wrapped as a whole
+        int lane = ThreadIndex.X;
+        var created = new InScopeCell<byte> { Lane = lane, Value = 5, Other = 6 };
+        created = created with { Value = 7 };
+        output[ThreadIndex.X] = created.Value + cell.Value + cell.Sum + ReadByte(ThreadIndex.X);
     }
 }
