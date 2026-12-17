@@ -152,6 +152,11 @@ public class NullableLiftedOperatorDifferentialTests
         ["not_default", "not_null", "negated_null", "user_defined_null_conversion", "nested_lifted_comparison",
             "nested_tuple_comparison"]);
 
+    internal static readonly DifferentialCase s_userConversion = Case(
+        NullableLiftedOperatorDifferentialKernels.LaunchLiftedUserConversionKernel,
+        ["sum", "reversed_difference", "compound", "equal", "less", "wide_sum", "nullable_sum", "nullable_compound",
+            "nullable_equal", "explicit_cast"]);
+
     internal static readonly DifferentialCase s_compoundDivisionAtTheMinimum = Case(
         NullableLiftedOperatorDifferentialKernels.LaunchLiftedCompoundDivisionAtTheMinimumKernel,
         ["int_quotient", "int_remainder", "long_quotient", "null_quotient", "field_quotient", "uint_dividend_quotient",
@@ -286,6 +291,15 @@ public class NullableLiftedOperatorDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void NullableOperations_NullConstantOperandsAndNestedComparisons_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_nullConstantForms);
+
+    // mutant: RunsUserDefinedOperator looks at the outer conversion only (the C++ declares an int from a Nullable and
+    // does not compile)
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableOperations_OperandsOfUserDefinedConversions_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_userConversion);
 
     // mutant: PlanCompound keeps the operator of a lifted /= (the managed path throws OverflowException)
     [SkippableFact]

@@ -5,13 +5,17 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// <summary>What a lifted operator does with one operand (C# spec §12.4.8).</summary>
 internal enum LiftedOperandKind
 {
-    /// <summary>A value of a <c>Nullable&lt;T&gt;</c> type: the operator tests <c>HasValue</c> and reads <c>Value</c>.</summary>
+    /// <summary>
+    /// A value of a <c>Nullable&lt;T&gt;</c> type: the operator tests <c>HasValue</c> and reads <c>Value</c>.
+    /// </summary>
     Nullable,
 
     /// <summary>A value that is converted to <c>Nullable&lt;T&gt;</c> by the lifting only: never null.</summary>
     NonNull,
 
-    /// <summary>The constant <see langword="null"/> (a null literal or <see langword="default"/>): always null.</summary>
+    /// <summary>
+    /// The constant <see langword="null"/> (a null literal or <see langword="default"/>): always null.
+    /// </summary>
     NullConstant
 }
 
@@ -28,10 +32,15 @@ internal readonly record struct LiftedOperand(LiftedOperandKind Kind, Expression
 /// <summary>The shape of the result of a lifted binary operator.</summary>
 internal enum LiftedBinaryForm
 {
-    /// <summary>Arithmetic, bitwise and shift operators: <c>null</c> when an operand is, else the operation on the values.</summary>
+    /// <summary>
+    /// Arithmetic, bitwise and shift operators: <c>null</c> when an operand is, else the operation on the values.
+    /// </summary>
     Arithmetic,
 
-    /// <summary><c>==</c> and <c>!=</c> (null equals null) and <c>&lt; &gt; &lt;= &gt;=</c> (false when an operand is null): a <c>bool</c>.</summary>
+    /// <summary>
+    /// <c>==</c> and <c>!=</c> (null equals null) and <c>&lt; &gt; &lt;= &gt;=</c> (false when an operand is null): a
+    /// <c>bool</c>.
+    /// </summary>
     Comparison,
 
     /// <summary><c>&amp;</c> and <c>|</c> of <c>bool?</c>: three-valued logic.</summary>
@@ -113,27 +122,36 @@ internal static class LiftedOperators
         // The implicit conversion of a value to T?: the value is never null (a lifted conversion, short? to int?, has a
         // Nullable operand and stays one). The value is declared as T, which C++ converts as C# does for an implicit
         // numeric conversion. A cast ((int?)d) is written as it is, since its conversion (saturating double to int) is
-        // not C++'s; a user-defined conversion is not lifted here
+        // not C++'s. So is a value that a user-defined operator converts: the operand is written with every implicit
+        // conversion it has, up to T?
         if (operand is IConversionOperation
             {
                 Operand: { Type: { } source, Syntax: ExpressionSyntax inner }
             } conversion &&
-            !IsNullable(source))
+            !IsNullable(source) && conversion.IsImplicit && !RunsUserDefinedOperator(conversion))
         {
-            if (conversion.OperatorMethod is not null)
-            {
-                return null;
-            }
-
-            if (conversion.IsImplicit)
-            {
-                return new LiftedOperand(LiftedOperandKind.NonNull, inner, type.UnwrapNullable());
-            }
+            return new LiftedOperand(LiftedOperandKind.NonNull, inner, type.UnwrapNullable());
         }
 
         return operand.Syntax is ExpressionSyntax syntax
             ? new LiftedOperand(LiftedOperandKind.Nullable, syntax, type)
             : null;
+    }
+
+    // Whether one of the implicit conversions of the operand, from conversion inwards, is a user-defined operator
+    private static bool RunsUserDefinedOperator(IConversionOperation conversion)
+    {
+        for (IOperation current = conversion;
+             current is IConversionOperation { IsImplicit: true } step;
+             current = step.Operand)
+        {
+            if (step.OperatorMethod is not null)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsNullable(ITypeSymbol type) =>

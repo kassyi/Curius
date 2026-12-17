@@ -498,3 +498,57 @@ public struct NullablePropertyCell
 
     public long? Wide { get; set; }
 }
+
+/// <summary>A struct with an implicit conversion to <c>int</c>, which a lifted operator lifts to <c>int?</c>.</summary>
+public struct ConvertsToInt
+{
+    public int Value;
+
+    public static implicit operator int(ConvertsToInt source) => source.Value * 3;
+}
+
+/// <summary>A struct with an implicit conversion to <c>int?</c>, null for an odd value.</summary>
+public struct ConvertsToNullableInt
+{
+    public int Value;
+
+    public static implicit operator int?(ConvertsToNullableInt source) =>
+        (source.Value & 1) == 0 ? source.Value : null;
+}
+
+public static partial class NullableLiftedOperatorDifferentialKernels
+{
+    // An operand that a user-defined operator converts to the value type, or to its Nullable, of a lifted operator
+    [GpuKernel]
+    public static void LiftedUserConversionKernel(int[] a, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int x = a[t] >> 4;
+        int? p = (x & 1) == 0 ? null : x;
+        long? wide = p;
+        var s = new ConvertsToInt { Value = x & 3 };
+        var maybe = new ConvertsToNullableInt { Value = (x >> 1) & 7 };
+        int? compound = p;
+        compound += s;
+        int? compoundMaybe = p;
+        compoundMaybe -= maybe;
+        long? wideSum = wide + s;
+
+        int col = t * 10;
+        dst[col + 0] = Code(p + s);
+        dst[col + 1] = Code(s - p);
+        dst[col + 2] = Code(compound);
+        dst[col + 3] = p == s ? 1 : 0;
+        dst[col + 4] = p < s ? 1 : 0;
+        dst[col + 5] = wideSum.HasValue ? (int)wideSum.Value : int.MinValue;
+        dst[col + 6] = Code(p + maybe);
+        dst[col + 7] = Code(compoundMaybe);
+        dst[col + 8] = p == maybe ? 1 : 0;
+        dst[col + 9] = Code(p + (int)s);
+    }
+}
