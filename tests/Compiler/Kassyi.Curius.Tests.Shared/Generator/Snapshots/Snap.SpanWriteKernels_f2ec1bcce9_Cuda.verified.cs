@@ -259,7 +259,7 @@ handle.Free();
 }
 else
 {
-native.Buffer.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Buffer.Data = deviceArrays?.ShareEmptyArray(host.Buffer, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Buffer.Length = host.Buffer.Length;
 }
@@ -359,7 +359,7 @@ handle.Free();
 }
 else
 {
-native.Buffer.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Buffer.Data = deviceArrays?.ShareEmptyArray(host.Buffer, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Buffer.Length = host.Buffer.Length;
 }
@@ -480,7 +480,7 @@ handle.Free();
 }
 else
 {
-native.Buffer.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Buffer.Data = deviceArrays?.ShareEmptyArray(host.Buffer, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Buffer.Length = host.Buffer.Length;
 }
@@ -575,7 +575,7 @@ handle.Free();
 }
 else
 {
-native.Buffer.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Buffer.Data = deviceArrays?.ShareEmptyArray(host.Buffer, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Buffer.Length = host.Buffer.Length;
 }
@@ -676,7 +676,7 @@ handle.Free();
 }
 else
 {
-native.SliceCopyTarget.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.SliceCopyTarget.Data = deviceArrays?.ShareEmptyArray(host.SliceCopyTarget, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.SliceCopyTarget.Length = host.SliceCopyTarget.Length;
 }
@@ -706,7 +706,7 @@ handle.Free();
 }
 else
 {
-native.FillTarget.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.FillTarget.Data = deviceArrays?.ShareEmptyArray(host.FillTarget, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.FillTarget.Length = host.FillTarget.Length;
 }
@@ -736,7 +736,7 @@ handle.Free();
 }
 else
 {
-native.ArrayCopyTarget.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.ArrayCopyTarget.Data = deviceArrays?.ShareEmptyArray(host.ArrayCopyTarget, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.ArrayCopyTarget.Length = host.ArrayCopyTarget.Length;
 }
@@ -766,7 +766,7 @@ handle.Free();
 }
 else
 {
-native.Counters.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Counters.Data = deviceArrays?.ShareEmptyArray(host.Counters, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Counters.Length = host.Counters.Length;
 }
@@ -2769,6 +2769,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_2[0] = __curius_d_2;
 }
+else if (copied is not null) __curius_proxy_2[0] = __curius_device_arrays.ShareEmptyArray(copied, __curius_proxy_2[0]);
 __curius_kernel_params[2] = __curius_proxy_2;
 __curius_kernel_params[3] = &__curius_epoch;
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
@@ -4775,6 +4776,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_0[0] = __curius_d_0;
 }
+else if (src is not null) __curius_proxy_0[0] = __curius_device_arrays.ShareEmptyArray(src, __curius_proxy_0[0]);
 __curius_kernel_params[0] = __curius_proxy_0;
 global::Kassyi.Curius.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.EvaluationOrderSpanTargets __curius_native_1 = default;
 global::Kassyi.Curius.Tests.Shared.Syntax.SpanWriteKernels.AotContexts.Marshal_EvaluationOrderSpanTargets(ref targets, ref __curius_native_1, __curius_device_arrays, hStream);
