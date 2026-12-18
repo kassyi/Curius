@@ -253,12 +253,6 @@ function extractCandidateResult(response) {
   return { text };
 }
 
-/** Extracts the non-thought text parts of a GenerateContentResponse, or null when empty/incomplete. */
-function extractResponseText(response) {
-  const outcome = extractCandidateResult(response);
-  return 'text' in outcome ? outcome.text : null;
-}
-
 /**
  * Reads the inline results of an ended Gemini batch, returning the same Map shape as Anthropic's `fetchResults`.
  * @returns {Promise<Map<string, {text: string} | {error: string}>>}
@@ -305,5 +299,4 @@ module.exports = {
   waitForBatch,
   fetchResults,
   extractCandidateResult,
-  extractResponseText,
 };
