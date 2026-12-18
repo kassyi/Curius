@@ -1443,6 +1443,9 @@
 - {file: "Differential/DelegateTypeArgumentOrderKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.TypeArgumentOrderDeviceFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Differential/DelegateTypeArgumentOrderKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.TypeArgumentOrderDeviceFunctionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/DelegateTypeArgumentOrderKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.TypeArgumentOrderKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EmptyArrayIdentityDifferentialKernels.cu.cs", method: "EmptyArrayIdentityDifferentialKernels.CompareInKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EmptyArrayIdentityDifferentialKernels.cu.cs", method: "EmptyArrayIdentityDifferentialKernels.CompareKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EmptyArrayIdentityDifferentialKernels.cu.cs", method: "EmptyArrayIdentityDifferentialKernels.CompareThreeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", unsupported: "NativePlain:IrAssignment/-", count: 1}

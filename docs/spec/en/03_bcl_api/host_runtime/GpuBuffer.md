@@ -155,8 +155,10 @@ The CUDA driver failed to free the device allocation (`cuMemFree_v2`).
 ## ToProxy()
 
 Returns the array argument that passes this buffer to a `Launch{Kernel}Ptr` launcher or a field of a native shadow
-struct: the kernel sees an array of [Length](#length) elements. An empty buffer becomes an empty array, not a `null` one,
-as an empty C# array does.
+struct: the kernel sees an array of [Length](#length) elements.
+
+An empty buffer becomes [CuriusArrayProxy.Empty](CuriusArrayProxy.md#empty): an empty array, not a `null` one. Every empty
+buffer is that one array, as `Array.Empty<T>()` is in C#, so `x == y` in a kernel is `true` for two empty buffers.
 
 ```csharp
 public CuriusArrayProxy ToProxy();
@@ -165,7 +167,7 @@ public CuriusArrayProxy ToProxy();
 #### Returns
 
 _[CuriusArrayProxy](CuriusArrayProxy.md)_<br>
-`DevicePointer` and `Length` of this buffer.
+`DevicePointer` and `Length` of this buffer, or `CuriusArrayProxy.Empty` when `Length` is `0`.
 
 #### Exceptions
 
