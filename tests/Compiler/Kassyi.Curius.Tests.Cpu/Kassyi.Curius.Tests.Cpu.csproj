@@ -109,6 +109,10 @@
     <AssemblyMetadata Include="CuriusNativeCompiler" Value="$(CuriusNativeCompiler)" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(CuriusNativeInstructionSet)' != ''">
+    <AssemblyMetadata Include="CuriusNativeInstructionSet" Value="$(CuriusNativeInstructionSet)" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(CuriusManagedBarrierModel)' != ''">
     <AssemblyMetadata Include="CuriusManagedBarrierModel" Value="$(CuriusManagedBarrierModel)" />
   </ItemGroup>

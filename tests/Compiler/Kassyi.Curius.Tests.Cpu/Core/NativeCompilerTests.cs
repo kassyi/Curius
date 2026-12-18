@@ -23,10 +23,20 @@ public class NativeCompilerTests
 
     // Whether this build compiled the native modules with clang-cl (CuriusNativeCompiler=ClangCl)
     internal static bool IsClangClBuild() =>
+        string.Equals(ReadBuildProperty("CuriusNativeCompiler"), "ClangCl", StringComparison.OrdinalIgnoreCase);
+
+    // The level the module must name: x86-64-v3 unless CuriusNativeInstructionSet says otherwise, none for the baseline
+    private static string? ExpectedClangClLevel()
+    {
+        var level = ReadBuildProperty("CuriusNativeInstructionSet")?.ToLowerInvariant() ?? "x86-64-v3";
+        return string.Equals(level, "x86-64", StringComparison.Ordinal) ? null : level;
+    }
+
+    private static string? ReadBuildProperty(string name) =>
         typeof(NativeCompilerTests).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
-            .Any(static a => string.Equals(a.Key, "CuriusNativeCompiler", StringComparison.OrdinalIgnoreCase) &&
-                             string.Equals(a.Value, "ClangCl", StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(a => string.Equals(a.Key, name, StringComparison.OrdinalIgnoreCase))
+            ?.Value;
 
     // The name stands in the import table as ASCII text
     private static bool ImportsMsvcOpenMp(ReadOnlySpan<byte> module) =>
@@ -53,7 +63,7 @@ public class NativeCompilerTests
         var libomp = Path.Combine(Path.GetDirectoryName(s_dllPath) ?? string.Empty, "libomp.dll");
         if (IsClangClBuild())
         {
-            Assert.Equal("x86-64-v3", level);
+            Assert.Equal(ExpectedClangClLevel(), level);
             Assert.True(File.Exists(libomp), "libomp.dll is not next to the native module");
             Assert.True(IsLoaded("libomp.dll"));
             // The import table of the module, not the process: another test may have loaded the MSVC runtime
